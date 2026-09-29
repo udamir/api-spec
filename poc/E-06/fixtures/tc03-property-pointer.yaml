@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info: { title: TC-E06-03 pointer to a component property, version: 1.0.0 }
+paths:
+  /orders/{id}/status:
+    get:
+      operationId: getOrderStatus
+      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Order/properties/status' } } } } }
+  /orders/status:
+    put:
+      operationId: putOrderStatus
+      requestBody: { content: { application/json: { schema: { type: object, properties: { status: { $ref: '#/components/schemas/Order/properties/status' } } } } } }
+      responses: { '204': { description: none } }
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } } } }
+components:
+  schemas:
+    Order:
+      type: object
+      properties:
+        id: { type: string }
+        status: { type: object, properties: { code: { type: string }, since: { type: string, format: date-time } } }

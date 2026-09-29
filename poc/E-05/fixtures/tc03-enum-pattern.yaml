@@ -1,0 +1,16 @@
+openapi: 3.1.0
+info: { title: TC-E05-03 enum with pattern, version: 1.0.0 }
+paths:
+  /a:
+    get:
+      operationId: getA
+      parameters: [ { name: code, in: query, schema: { $ref: '#/components/schemas/Code' } } ]
+      responses: { '204': { description: none } }
+  /b:
+    get:
+      operationId: getB
+      parameters: [ { name: code, in: query, schema: { $ref: '#/components/schemas/Code' } } ]
+      responses: { '204': { description: none } }
+components:
+  schemas:
+    Code: { type: string, enum: [AA, BB], pattern: '^[A-Z]{2}$' }

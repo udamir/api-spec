@@ -1,0 +1,28 @@
+/** File kind from the merged path alone (DD §6.14.1 step 1, proposal P-8): the driver never reads the manifest. */
+import type { TreeFileKind } from '../layout/tree.ts';
+
+export function fileKindFromPath(p: string): TreeFileKind {
+  const segs = p.replace(/\\/g, '/').split('/');
+  const base = segs[segs.length - 1] ?? '';
+  let k = -1;
+  for (let i = segs.length - 2; i >= 0; i--) if (segs[i] === 'operations' || segs[i] === 'shared' || segs[i] === 'exports') { k = i; break; }
+  if (k < 0) return base === 'openapi.yaml' ? 'root' : 'unknown';
+  const rest = segs.slice(k + 1);
+  const top = segs[k];
+  if (top === 'operations') {
+    if (rest.length === 2 && rest[1] === 'operation.yaml') return 'operation';
+    if (rest.length === 3 && rest[1] === 'schemas' && rest[2]!.endsWith('.yaml')) return 'local-schema';
+    if (rest.length === 3 && rest[1] === 'examples' && rest[2]!.endsWith('.yaml')) return 'local-example';
+    return 'unknown';
+  }
+  if (top === 'exports') return rest.length === 1 && rest[0]!.endsWith('.yaml') ? 'export' : 'unknown';
+  if (rest.length !== 2 || !rest[1]!.endsWith('.yaml')) return 'unknown';
+  switch (rest[0]) {
+    case 'enums': return 'shared-enum';
+    case 'types': return 'shared-type';
+    case 'errors': return 'shared-error';
+    case 'schemas': return 'shared-exception';
+    case 'securitySchemes': return 'security-scheme';
+    default: return 'unknown';
+  }
+}

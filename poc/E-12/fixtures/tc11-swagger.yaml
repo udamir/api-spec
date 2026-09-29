@@ -1,0 +1,3 @@
+swagger: '2.0'
+info: { title: TC-E12-11 Swagger 2.0, version: 1.0.0 }
+paths: {}

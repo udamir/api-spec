@@ -1,0 +1,44 @@
+{
+  "name": "@apispectree/apicli",
+  "version": "0.0.0-poc",
+  "private": true,
+  "type": "module",
+  "description": "ApiSpecTree CLI - proof of concept (design v1.8)",
+  "bin": {
+    "apicli": "dist/apicli.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "poc": "tsx poc/run.ts",
+    "apicli": "tsx src/cli/main.ts"
+  },
+  "dependencies": {
+    "@redocly/openapi-core": "2.54.3",
+    "@stoplight/spectral-core": "1.23.1",
+    "@stoplight/spectral-parsers": "1.0.5",
+    "@stoplight/spectral-rulesets": "1.22.7",
+    "ajv": "^8.20.0",
+    "allof-merge": "0.6.8",
+    "api-ref-bundler": "0.5.1",
+    "commander": "^12.1.0",
+    "node-diff3": "3.2.1",
+    "openapi-format": "1.33.7",
+    "picomatch": "^4.0.7",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.0",
+    "@types/picomatch": "4.0.3",
+    "api-smart-diff": "1.0.6",
+    "esbuild": "0.28.2",
+    "fast-check": "^3.23.2",
+    "tsx": "4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

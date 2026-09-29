@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apispectree.dev/schemas/sync-state.schema.json",
+  "title": "ApiSpecTree sync state (<git-dir>/apispectree/sync-state.json)",
+  "description": "DD Appendix B.2. Written by split --sync while sync conflicts are open; pendingRecord is written to upstream/<source>.sync.json when the last conflict is resolved.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "key", "inputs", "conflicts", "groups"],
+  "properties": {
+    "schema": { "const": "apispectree-sync-state/1" },
+    "key": { "type": "string", "pattern": "^sync:[a-z0-9][a-z0-9-]*:[0-9a-f]{64}$" },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "input", "treeBefore"],
+      "properties": {
+        "base": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "input": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "treeBefore": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "rule", "file", "identityPath", "state", "validTakes"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9a-f]{12}$" },
+          "rule": { "type": "string", "pattern": "^SP-[0-9]{3}$" },
+          "mg": { "type": "string", "pattern": "^MG-[0-9]{3}$" },
+          "file": { "type": "string", "minLength": 1 },
+          "identityPath": { "type": "string" },
+          "state": { "enum": ["open", "resolved"] },
+          "validTakes": { "type": "array", "uniqueItems": true, "items": { "enum": ["current", "incoming", "base"] } },
+          "resolution": { "type": "object" }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "members"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "members": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "pendingRecord": { "$ref": "https://apispectree.dev/schemas/sync-record.schema.json" }
+  }
+}

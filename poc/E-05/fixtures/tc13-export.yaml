@@ -1,0 +1,14 @@
+openapi: 3.1.0
+info: { title: TC-E05-13 unreachable schema, version: 1.0.0 }
+paths:
+  /a:
+    get:
+      operationId: getA
+      responses: { '200': { description: ok, content: { application/json: { schema: { type: object, properties: { x: { type: string } } } } } } }
+components:
+  schemas:
+    LegacyAuditRecord:
+      type: object
+      properties: { at: { type: string, format: date-time }, kind: { $ref: '#/components/schemas/AuditKind' } }
+      examples: [ { at: '2026-01-01T00:00:00Z', kind: login } ]
+    AuditKind: { type: string, enum: [login, logout] }

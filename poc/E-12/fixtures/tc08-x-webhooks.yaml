@@ -1,0 +1,9 @@
+openapi: 3.0.1
+info: { title: TC-E12-08 x-webhooks, version: 1.0.0 }
+paths: {}
+x-webhooks:
+  newPet:
+    post:
+      operationId: onNewPet
+      requestBody: { content: { application/json: { schema: { type: object, properties: { id: { type: string, nullable: true } } } } } }
+      responses: { '200': { description: received } }

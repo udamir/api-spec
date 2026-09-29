@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info: { title: TC-E12-07 binary and byte formats in bodies, version: 1.0.0 }
+paths:
+  /upload:
+    post:
+      operationId: upload
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+                thumbnail: { type: string, format: byte }
+            encoding:
+              file: { contentType: image/png }
+      responses:
+        '200': { description: ok, content: { application/pdf: { schema: { type: string, format: binary } } } }
+  /raw:
+    put:
+      operationId: putRaw
+      parameters: [ { name: token, in: header, schema: { type: string, format: byte } } ]
+      requestBody: { content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+      responses: { '204': { description: none } }

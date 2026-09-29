@@ -1,0 +1,37 @@
+{
+  "id": "stripe",
+  "files": 569193,
+  "ok": true,
+  "differences": 0,
+  "sample": [],
+  "stages": {
+    "split": {
+      "ms": 196231,
+      "heapGiB": 2.99,
+      "rssGiB": 5.81
+    },
+    "treeFromValues": {
+      "ms": 15186,
+      "heapGiB": 3.39,
+      "rssGiB": 5.98
+    },
+    "compareInputFromTree": {
+      "ms": 55236,
+      "heapGiB": 4.79,
+      "rssGiB": 6.32
+    },
+    "gate": {
+      "ms": 449539,
+      "heapGiB": 6.51,
+      "rssGiB": 1.65
+    }
+  },
+  "gateStages": {
+    "beforeModel": 3466,
+    "afterModel": 441218,
+    "compare": 4853
+  },
+  "recorded": "2026-09-28, macOS arm64 16 GiB, node --max-old-space-size=8192, other POC tracks running concurrently",
+  "wallSeconds": 723.7,
+  "peakRssBytes": 6915141632
+}

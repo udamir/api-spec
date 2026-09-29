@@ -1,0 +1,6 @@
+type: object
+properties:
+  name: { type: string }
+  tag: { $ref: '#/$defs/Tag' }
+$defs:
+  Tag: { type: object, properties: { label: { type: string, maxLength: 20 } } }

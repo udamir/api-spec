@@ -1,0 +1,23 @@
+{
+  "serializer.sampleTree": "b99fbb15497b6333bb2c8ea2aab90c43a8c2a92308ec0a4a52af062520360f2b",
+  "serializer.corpus": "2a31461eaeff04613331a39d71d547b087f09446baca195fcb847b6e19f635be",
+  "serializer.linemap": "2b30600140fb1fdc1efff9ad8bbcefad9279604717f6ab7b8b436d2990d67388",
+  "serializer.scalars": "ecb9c4b6948ecdfb4646b962e2ba6df1fb715de9a38ec0a99171712ef6e5d05f",
+  "names.encoded": "4efb8cc80576d2d407b1789aa031a2b8dd0daa79da9aa29c186b6f3e32259a3b",
+  "names.sortedCodePoint": "8decd30cbb9df589a4f4aaeb1cf811e561f90c2f27dc6118baa545080113761d",
+  "names.pascal": "ad9f5691ae12c0b2feb8f3cca09158edff59596eee10217d1adde74e48532fce",
+  "names.shorten": "596f04a7e1f4a54f73b5478d7a3a88cf7b0f59755950a923812ce88264eee7b1",
+  "names.example": "29aa3cfaf39b7a51f4755a2515f35aa831edc3e55b99d103f695b50240f1d13b",
+  "bundle.render": "69faa7ea1d7b3c6758b8fc9d80eb67600e1b4ce9d9d7930e5bd3e184c9f6c398",
+  "bundle.generator": "69faa7ea1d7b3c6758b8fc9d80eb67600e1b4ce9d9d7930e5bd3e184c9f6c398",
+  "bundle.json": "927caaef5dc3c9c5fce661ef80fe652eaaa97f70e3c51be2f345ace5fcae486b",
+  "bundle.sourcemap": "9c1f331c66c3944d9157847729b664319f690c2a74d4672a6c5723e9a0cd04f8",
+  "sourceDigest.memory": "3200d6185d964ce2b4d598e8aed81f7c6ba664ad8827c2e947f219da9466439a",
+  "outputSet": "1c3925d968d12fc3c2b7e0d5ae1885852667405900e220e83b524a2a537f2ea1",
+  "sourceDigest.checkoutLf": "3200d6185d964ce2b4d598e8aed81f7c6ba664ad8827c2e947f219da9466439a",
+  "autocrlf.detected": true,
+  "referenceDate.utc": "2026-09-27",
+  "referenceDate.committerIso": "2026-09-27T23:30:00+02:00",
+  "compose.value": "ed47d69796e44d16b79f0071e2ce31c2301cea30a8660731557587107bf9dffb",
+  "compose.origins": "27921ea9778f4a7bba896c2649799f95dfad51ed881fc0ae98d6edac193a35b3"
+}

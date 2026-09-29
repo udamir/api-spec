@@ -1,0 +1,31 @@
+total sampled 37803 ms
+   6584 ms  17.4%  (program) :0
+   5541 ms  14.7%  (idle) :0
+   2262 ms   6.0%  (garbage collector) :0
+   1435 ms   3.8%  readFileHandle node:internal/fs/promises:510
+   1224 ms   3.2%  join node:path:1332
+   1159 ms   3.1%  visit_ yaml/dist/visit.js:57
+    891 ms   2.4%  normalize node:path:1293
+    760 ms   2.0%  next yaml/dist/parse/parser.js:176
+    693 ms   1.8%  fstat :0
+    665 ms   1.8%  close :0
+    652 ms   1.7%  lstat node:internal/fs/promises:1020
+    541 ms   1.4%  plainString yaml/dist/stringify/stringifyString.js:251
+    533 ms   1.4%  NodeBase yaml/dist/nodes/Node.js:8
+    491 ms   1.3%  stringifyPair yaml/dist/stringify/stringifyPair.js:8
+    449 ms   1.2%  __name src/oas/context.ts:1
+    436 ms   1.2%  set TextDecoder :0
+    415 ms   1.1%  read :0
+    408 ms   1.1%  read src/store/store.ts:1
+    401 ms   1.1%  open node:internal/fs/promises:633
+    389 ms   1.0%  (anon) node:internal/fs/utils:700
+    362 ms   1.0%  openFileHandle :0
+    353 ms   0.9%  stringify yaml/dist/schema/common/string.js:10
+    335 ms   0.9%  orderValue src/normalize/order.ts:1
+    321 ms   0.8%  createNode yaml/dist/doc/createNode.js:18
+    309 ms   0.8%  clone src/util/canon.ts:1
+    297 ms   0.8%  Pair yaml/dist/nodes/Pair.js:14
+    291 ms   0.8%  stringify yaml/dist/stringify/stringify.js:94
+    271 ms   0.7%  getStatsFromBinding node:internal/fs/utils:550
+    259 ms   0.7%  walkWithContext src/oas/context.ts:1
+    225 ms   0.6%  loadTree src/layout/tree.ts:1

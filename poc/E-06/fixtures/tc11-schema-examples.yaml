@@ -1,0 +1,16 @@
+openapi: 3.1.0
+info: { title: TC-E06-11/12 schema examples, version: 1.0.0 }
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      parameters: [ { name: kind, in: query, schema: { $ref: '#/components/schemas/Kind' } } ]
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Pet' } } } } }
+components:
+  schemas:
+    Pet:
+      type: object
+      properties: { name: { type: string }, kind: { $ref: '#/components/schemas/Kind' } }
+      examples: [ { name: Rex, kind: dog }, { name: Tom, kind: cat } ]
+    Kind: { type: string, enum: [dog, cat], examples: [dog] }
+    Archived: { type: object, properties: { at: { type: string } }, examples: [ { at: '2020-01-01' } ] }

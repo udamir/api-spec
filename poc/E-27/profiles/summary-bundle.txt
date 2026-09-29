@@ -1,0 +1,65 @@
+total sampled 11639 ms
+
+self time
+    700 ms   6.0%  (anon) allof-merge/dist/index.mjs:6
+    696 ms   6.0%  next yaml/dist/parse/parser.js:176
+    651 ms   5.6%  (idle) :0
+    425 ms   3.7%  (garbage collector) :0
+    397 ms   3.4%  __name src/oas/context.ts:1
+    391 ms   3.4%  set TextDecoder :0
+    353 ms   3.0%  (program) :0
+    348 ms   3.0%  walkWithContext src/oas/context.ts:1
+    293 ms   2.5%  parse yaml/dist/parse/parser.js:165
+    286 ms   2.5%  r allof-merge/dist/index.mjs:6
+    275 ms   2.4%  (anon) src/util/canon.ts:1
+    271 ms   2.3%  visit_ yaml/dist/visit.js:57
+    262 ms   2.3%  i allof-merge/dist/index.mjs:6
+    256 ms   2.2%  childContext src/oas/context.ts:1
+    206 ms   1.8%  readFileHandle node:internal/fs/promises:510
+    205 ms   1.8%  orderValue src/normalize/order.ts:1
+    181 ms   1.6%  decodeName src/layout/encode.ts:1
+    154 ms   1.3%  clone src/util/canon.ts:1
+    139 ms   1.2%  parseDocument yaml/dist/parse/lexer.js:319
+    125 ms   1.1%  h allof-merge/dist/index.mjs:6
+    114 ms   1.0%  close :0
+    113 ms   1.0%  addPairToJSMap yaml/dist/nodes/addPairToJSMap.js:9
+    111 ms   1.0%  emitMap src/yaml/fastemit.ts:2
+    109 ms   0.9%  Node src/yaml/parse.ts:1
+    108 ms   0.9%  blockMap yaml/dist/parse/parser.js:484
+    100 ms   0.9%  escapePointer src/util/canon.ts:1
+     92 ms   0.8%  unescapePointer src/util/canon.ts:1
+     88 ms   0.8%  fstat :0
+     86 ms   0.7%  parseNext yaml/dist/parse/lexer.js:225
+     83 ms   0.7%  read :0
+
+inclusive time (apicli functions)
+   4668 ms  40.1%  bundleOutputs src/bundle/bundle.ts
+   3680 ms  31.6%  loadTree src/layout/tree.ts
+   3386 ms  29.1%  (anon) src/bundle/bundle.ts
+   2979 ms  25.6%  parseYaml src/yaml/parse.ts
+   2113 ms  18.2%  compose src/compose/compose.ts
+   1551 ms  13.3%  walkWithContext src/oas/context.ts
+   1212 ms  10.4%  childContext src/oas/context.ts
+    780 ms   6.7%  __name src/oas/context.ts
+    638 ms   5.5%  fastEmit src/yaml/fastemit.ts
+    638 ms   5.5%  outputText src/bundle/bundle.ts
+    638 ms   5.5%  get text src/bundle/bundle.ts
+    617 ms   5.3%  assembleAndInline src/bundle/bundle.ts
+    592 ms   5.1%  emitMap src/yaml/fastemit.ts
+    549 ms   4.7%  assemble src/assemble/assemble.ts
+    539 ms   4.6%  read src/store/store.ts
+    525 ms   4.5%  orderValue src/normalize/order.ts
+    466 ms   4.0%  pruneOrigins src/bundle/sourcemap.ts
+    450 ms   3.9%  parsePointer src/util/canon.ts
+    415 ms   3.6%  validateOutput src/bundle/bundle.ts
+    367 ms   3.2%  (anon) src/util/canon.ts
+    333 ms   2.9%  preBundleCheck src/bundle/bundle.ts
+    320 ms   2.8%  buildGraph src/graph/graph.ts
+    303 ms   2.6%  (anon) src/assemble/assemble.ts
+    288 ms   2.5%  decodeName src/layout/encode.ts
+    272 ms   2.3%  materializeAndStrip src/bundle/materialize.ts
+    254 ms   2.2%  (anon) src/bundle/sourcemap.ts
+    224 ms   1.9%  isCanonical src/layout/encode.ts
+    204 ms   1.8%  inlineString src/yaml/fastemit.ts
+    160 ms   1.4%  (anon) src/compose/compose.ts
+    154 ms   1.3%  clone src/util/canon.ts

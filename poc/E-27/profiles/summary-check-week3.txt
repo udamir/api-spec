@@ -1,0 +1,31 @@
+total sampled 20618 ms
+   1795 ms   8.7%  writeFileUtf8 :0
+   1756 ms   8.5%  (idle) :0
+   1111 ms   5.4%  (program) :0
+    837 ms   4.1%  (garbage collector) :0
+    687 ms   3.3%  visit_ yaml/dist/visit.js:57
+    646 ms   3.1%  next yaml/dist/parse/parser.js:176
+    457 ms   2.2%  walkNode @redocly/openapi-core/lib/walk.js:46
+    432 ms   2.1%  set TextDecoder :0
+    420 ms   2.0%  __name src/oas/context.ts:1
+    311 ms   1.5%  childContext src/oas/context.ts:1
+    282 ms   1.4%  NodeBase yaml/dist/nodes/Node.js:8
+    279 ms   1.4%  mkdir :0
+    279 ms   1.4%  plainString yaml/dist/stringify/stringifyString.js:251
+    267 ms   1.3%  stringifyPair yaml/dist/stringify/stringifyPair.js:8
+    248 ms   1.2%  readFileUtf8 :0
+    222 ms   1.1%  walk @redocly/openapi-core/lib/resolve.js:180
+    213 ms   1.0%  (anon) src/lint/rules/util.ts:1
+    184 ms   0.9%  walkWithContext src/oas/context.ts:1
+    181 ms   0.9%  stringify yaml/dist/schema/common/string.js:10
+    176 ms   0.9%  addPairToJSMap yaml/dist/nodes/addPairToJSMap.js:9
+    175 ms   0.8%  read :0
+    171 ms   0.8%  parseDocument yaml/dist/parse/lexer.js:319
+    151 ms   0.7%  readFileHandle node:internal/fs/promises:510
+    148 ms   0.7%  stringify yaml/dist/stringify/stringify.js:94
+    145 ms   0.7%  decodeName src/layout/encode.ts:1
+    145 ms   0.7%  createNode yaml/dist/doc/createNode.js:18
+    143 ms   0.7%  lstat node:internal/fs/promises:1020
+    134 ms   0.7%  join node:path:1332
+    128 ms   0.6%  Node src/yaml/parse.ts:1
+    128 ms   0.6%  loadTree src/layout/tree.ts:1

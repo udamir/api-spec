@@ -1,0 +1,16 @@
+openapi: 3.1.0
+info: { title: TC-E05-18 default sibling next to a shared enum, version: 1.0.0 }
+paths:
+  /users:
+    get:
+      operationId: listUsers
+      parameters: [ { name: status, in: query, schema: { $ref: '#/components/schemas/Status', default: active } } ]
+      responses: { '204': { description: none } }
+  /users/{id}:
+    get:
+      operationId: getUser
+      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { description: ok, content: { application/json: { schema: { type: object, properties: { status: { $ref: '#/components/schemas/Status' } } } } } } }
+components:
+  schemas:
+    Status: { type: string, enum: [active, blocked] }

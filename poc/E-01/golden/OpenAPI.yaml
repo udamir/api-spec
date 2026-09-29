@@ -1,0 +1,14 @@
+openapi: v-openapi
+info: v-info
+jsonSchemaDialect: v-jsonSchemaDialect
+servers: v-servers
+tags: v-tags
+externalDocs: v-externalDocs
+paths: v-paths
+webhooks: v-webhooks
+components: v-components
+security: v-security
+aUnlisted: 2
+zUnlisted: 1
+x-a: 4
+x-z: 3

@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: TC-E12-09 locations of converted nodes
+  version: 1.0.0
+paths:
+  /things:
+    get:
+      operationId: listThings
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thing'
+components:
+  schemas:
+    Thing:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        kind:
+          type: string
+          enum: [a, b]
+          nullable: true
+        owner:
+          $ref: '#/components/schemas/Owner'
+          nullable: true
+        weight:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        label:
+          type: string
+          example: first
+    Owner:
+      type: object
+      properties:
+        id:
+          type: string

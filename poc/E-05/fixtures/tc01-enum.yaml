@@ -1,0 +1,24 @@
+openapi: 3.1.0
+info: { title: TC-E05-01 pure enum, version: 1.0.0 }
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/Status' } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } } }
+    post:
+      operationId: createOrder
+      requestBody: { content: { application/json: { schema: { type: object, properties: { status: { $ref: '#/components/schemas/Status' } } } } } }
+      responses: { '201': { description: created } }
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { type: object, properties: { status: { $ref: '#/components/schemas/Status' } } } } } }
+components:
+  schemas:
+    Status: { type: string, enum: [pending, paid, shipped] }
+    Order: { type: object, properties: { id: { type: string }, status: { $ref: '#/components/schemas/Status' } } }

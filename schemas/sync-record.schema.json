@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apispectree.dev/schemas/sync-record.schema.json",
+  "title": "ApiSpecTree sync record (upstream/<source>.sync.json)",
+  "description": "DD Appendix B.1. Written only by split and split --sync; validated offline by TR-016.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "source", "input", "splitProfile", "apicliVersion"],
+  "properties": {
+    "schema": { "const": "apispectree-sync-record/1" },
+    "source": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest"],
+      "properties": {
+        "origin": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^https?://[^/@?#]+(/[^?#]*)?/[0-9a-f]{64}\\.yaml$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "splitProfile": { "type": "integer", "minimum": 1 },
+    "apicliVersion": { "type": "string", "minLength": 1 },
+    "postSyncTreeDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "lastUpstreamChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "changes"],
+      "properties": {
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["breaking", "nonBreaking", "annotation"],
+          "properties": {
+            "breaking": { "type": "integer", "minimum": 0 },
+            "nonBreaking": { "type": "integer", "minimum": 0 },
+            "annotation": { "type": "integer", "minimum": 0 },
+            "unclassified": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "changes": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}

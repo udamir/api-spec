@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+**/.DS_Store
+
+node_modules/
+dist/
+*.local
+.vite/
+.env
+quizlet
+temp
+
+# apicli generated files
+.apispectree/
+*.tsbuildinfo
+*.cpuprofile
+*.heapprofile
+coverage/
+
+# test corpus downloads (fetched by test/corpus/fetch.ts)
+test/corpus/cache/
+
+# POC run artifacts (poc/results/E-*.json and summary.json are kept as the recorded results)
+poc/results
+poc/scratch/
+poc/E-31/transcripts/

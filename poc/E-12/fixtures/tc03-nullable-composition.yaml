@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info: { title: TC-E12-03 nullable next to $ref and compositions, version: 1.0.0 }
+paths:
+  /a:
+    get:
+      operationId: getA
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Holder' } } } }
+components:
+  schemas:
+    Holder:
+      type: object
+      properties:
+        byRef: { $ref: '#/components/schemas/Address', nullable: true }
+        byAllOf: { allOf: [ { $ref: '#/components/schemas/Address' } ], nullable: true }
+        byOneOf: { oneOf: [ { $ref: '#/components/schemas/Address' }, { type: string } ], nullable: true }
+        byAnyOf: { anyOf: [ { $ref: '#/components/schemas/Address' }, { type: integer } ], nullable: true }
+    Address: { type: object, properties: { street: { type: string } } }

@@ -1,0 +1,15 @@
+x-apispectree-template: v-x-apispectree-template
+$ref: v-$ref
+description: v-description
+required: v-required
+deprecated: v-deprecated
+style: v-style
+explode: v-explode
+schema: v-schema
+content: v-content
+example: v-example
+examples: v-examples
+aUnlisted: 2
+zUnlisted: 1
+x-a: 4
+x-z: 3

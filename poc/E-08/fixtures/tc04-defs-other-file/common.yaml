@@ -1,0 +1,3 @@
+$defs:
+  Money: { type: object, properties: { amount: { type: integer }, currency: { type: string, minLength: 3, maxLength: 3 } } }
+  Line: { type: object, properties: { sku: { type: string }, price: { $ref: '#/$defs/Money' } } }

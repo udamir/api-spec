@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info: { title: TC-E12-05 schema example, version: 1.0.0 }
+paths:
+  /a:
+    get:
+      operationId: getA
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Pet' } } } }
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        name: { type: string, example: Rex }
+      example: { name: Rex }

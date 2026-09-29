@@ -1,0 +1,31 @@
+total sampled 17648 ms
+   3711 ms  21.0%  (idle) :0
+   1660 ms   9.4%  (program) :0
+   1460 ms   8.3%  (anon) api-ref-bundler/dist/index.mjs:6
+    905 ms   5.1%  (garbage collector) :0
+    515 ms   2.9%  (anon) allof-merge/dist/index.mjs:6
+    459 ms   2.6%  join node:path:1332
+    375 ms   2.1%  readFileHandle node:internal/fs/promises:510
+    347 ms   2.0%  walkWithContext src/oas/context.ts:1
+    343 ms   1.9%  set TextDecoder :0
+    336 ms   1.9%  __name src/oas/context.ts:1
+    260 ms   1.5%  childContext src/oas/context.ts:1
+    238 ms   1.4%  visit_ yaml/dist/visit.js:57
+    232 ms   1.3%  read src/store/store.ts:1
+    209 ms   1.2%  fstat :0
+    201 ms   1.1%  lstat node:internal/fs/promises:1020
+    197 ms   1.1%  r allof-merge/dist/index.mjs:6
+    175 ms   1.0%  read :0
+    170 ms   1.0%  i allof-merge/dist/index.mjs:6
+    152 ms   0.9%  close :0
+    143 ms   0.8%  plainString yaml/dist/stringify/stringifyString.js:251
+    142 ms   0.8%  next yaml/dist/parse/parser.js:176
+    136 ms   0.8%  (anon) src/util/canon.ts:1
+    125 ms   0.7%  readFileUtf8 :0
+    124 ms   0.7%  open node:internal/fs/promises:633
+    124 ms   0.7%  clone src/util/canon.ts:1
+    119 ms   0.7%  escapePointer src/util/canon.ts:1
+    110 ms   0.6%  orderValue src/normalize/order.ts:1
+    104 ms   0.6%  NodeBase yaml/dist/nodes/Node.js:8
+    103 ms   0.6%  stringifyPair yaml/dist/stringify/stringifyPair.js:8
+    101 ms   0.6%  h allof-merge/dist/index.mjs:6

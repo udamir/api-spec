@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info: { title: TC-E12-06 media-type and parameter example, version: 1.0.0 }
+paths:
+  /a:
+    get:
+      operationId: getA
+      parameters: [ { name: q, in: query, schema: { type: string }, example: shoes } ]
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { type: object, properties: { n: { type: integer } } }, example: { n: 1 } } } }

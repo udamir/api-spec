@@ -1,0 +1,4 @@
+type: object
+properties:
+  money: { $ref: './common.yaml#/$defs/Money' }
+  lines: { type: array, items: { $ref: './common.yaml#/$defs/Line' } }

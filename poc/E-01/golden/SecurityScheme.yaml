@@ -1,0 +1,12 @@
+type: v-type
+description: v-description
+name: v-name
+in: v-in
+scheme: v-scheme
+bearerFormat: v-bearerFormat
+flows: v-flows
+openIdConnectUrl: v-openIdConnectUrl
+aUnlisted: 2
+zUnlisted: 1
+x-a: 4
+x-z: 3

@@ -1,0 +1,12 @@
+openapi: 3.1.0
+info: { title: TC-E05-04 simple type, version: 1.0.0 }
+paths:
+  /users:
+    get:
+      operationId: listUsers
+      parameters: [ { name: email, in: query, schema: { $ref: '#/components/schemas/Email' } } ]
+      responses: { '200': { description: ok, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/User' } } } } } }
+components:
+  schemas:
+    Email: { type: string, format: email, maxLength: 254 }
+    User: { type: object, properties: { email: { $ref: '#/components/schemas/Email' } } }

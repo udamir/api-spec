@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info: { title: openapi-format context-blindness probe, version: 1.0.0 }
+paths:
+  /a:
+    get:
+      operationId: getA
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Probe' }
+              example: { type: string, example: not-a-schema }
+components:
+  schemas:
+    Probe:
+      type: object
+      properties:
+        type: { type: string }
+        example: { type: string }
+        mode: { type: string, enum: [only] }
+      default: { type: string, nullable: true }

@@ -1,0 +1,21 @@
+openapi: 3.1.0
+info: { title: TC-E06-08 extraction precondition, version: 1.0.0 }
+paths:
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } } } }
+  /shipping:
+    get:
+      operationId: getShipping
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Order/properties/shipping' } } } } }
+components:
+  schemas:
+    Order:
+      type: object
+      properties:
+        id: { type: string }
+        shipping:
+          type: object
+          properties: { a: { type: string }, b: { type: string }, c: { type: string }, d: { type: string }, e: { type: string }, f: { type: string } }

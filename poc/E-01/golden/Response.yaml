@@ -1,0 +1,10 @@
+x-apispectree-template: v-x-apispectree-template
+$ref: v-$ref
+description: v-description
+headers: v-headers
+content: v-content
+links: v-links
+aUnlisted: 2
+zUnlisted: 1
+x-a: 4
+x-z: 3

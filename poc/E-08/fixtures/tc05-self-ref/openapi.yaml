@@ -1,0 +1,7 @@
+openapi: 3.1.0
+info: { title: TC-E08-05 self reference in an external file, version: 1.0.0 }
+paths:
+  /categories:
+    get:
+      operationId: listCategories
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: './category.yaml' } } } } }
