@@ -2,7 +2,7 @@ import { serializeValue } from '../../src/yaml/serialize.ts';
 import type { LinkKind } from '../../src/yaml/header.ts';
 
 /**
- * A small, valid ApiSpecTree used across experiments (canonical bytes).
+ * A small, valid ASpec used across experiments (canonical bytes).
  * Operations: v1CreateOrder (POST /api/v1/orders), v1GetOrder (GET /api/v1/orders/{orderId}),
  * v1ListOrders (GET /api/v1/orders), onOrderCreated (webhook POST orderCreated).
  * Copy group: V1CreateOrderCustomer (origin) ← V1GetOrderCustomer, V1ListOrdersCustomer.
@@ -12,7 +12,7 @@ export function sampleTreeFiles(root = 'api'): Record<string, string> {
   const put = (rel: string, value: unknown, ctx: string, links: { kind: LinkKind; target: string }[] = []) => {
     f[`${root}/${rel}`] = serializeValue(value, ctx, { links });
   };
-  f['apispectree.yaml'] = serializeValue({ format: 1, name: 'orders-api', dialect: '3.1', layout: { root } }, 'Opaque');
+  f['aspec.yaml'] = serializeValue({ format: 1, name: 'orders-api', dialect: '3.1', layout: { root } }, 'Opaque');
   put('openapi.yaml', {
     openapi: '3.1.0',
     info: { title: 'Orders API', version: '1.0.0' },
@@ -26,7 +26,7 @@ export function sampleTreeFiles(root = 'api'): Record<string, string> {
   };
   const tenant = { name: 'X-Tenant-Id', in: 'header', required: true, schema: { $ref: '../../shared/types/TenantId.yaml' } };
   put('operations/v1CreateOrder/operation.yaml', {
-    'x-apispectree-route': 'POST /api/v1/orders',
+    'x-aspec-route': 'POST /api/v1/orders',
     summary: 'Create an order',
     tags: ['orders'],
     parameters: [tenant],
@@ -92,7 +92,7 @@ export function sampleTreeFiles(root = 'api'): Record<string, string> {
   }, 'Example');
 
   put('operations/v1GetOrder/operation.yaml', {
-    'x-apispectree-route': 'GET /api/v1/orders/{orderId}',
+    'x-aspec-route': 'GET /api/v1/orders/{orderId}',
     summary: 'Get an order',
     tags: ['orders'],
     parameters: [{ name: 'orderId', in: 'path', required: true, schema: { $ref: '../../shared/types/Uuid.yaml' } }, tenant],
@@ -107,7 +107,7 @@ export function sampleTreeFiles(root = 'api'): Record<string, string> {
   }, 'Schema', [{ kind: 'copy-of', target: '../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml' }]);
 
   put('operations/v1ListOrders/operation.yaml', {
-    'x-apispectree-route': 'GET /api/v1/orders',
+    'x-aspec-route': 'GET /api/v1/orders',
     summary: 'List orders',
     tags: ['orders'],
     parameters: [
@@ -129,7 +129,7 @@ export function sampleTreeFiles(root = 'api'): Record<string, string> {
   }, 'Schema', [{ kind: 'copy-of', target: '../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml' }]);
 
   put('operations/onOrderCreated/operation.yaml', {
-    'x-apispectree-webhook': 'POST orderCreated',
+    'x-aspec-webhook': 'POST orderCreated',
     summary: 'Order created',
     requestBody: { content: { 'application/json': { schema: { $ref: './schemas/OnOrderCreatedEvent.yaml' } } } },
     responses: { '200': { description: 'Received' } },

@@ -1,7 +1,7 @@
 /**
  * E-31 — Agent operability (POC-E31; HLD §1, §5.6, §9.2–§9.4; DD §8.4; M-83). Track B / integration.
  *
- * Each task has a sandbox git repository with a tree, the installed merge driver and an `apicli` wrapper on PATH.
+ * Each task has a sandbox git repository with a tree, the installed merge driver and an `aspec` wrapper on PATH.
  * Two tests per task:
  * - `reference run`: the fixture is built and the task is carried out by a fixed command script that uses only the
  *   CLI and its reports (proves the fixture, the CLI wiring and the outcome checks);
@@ -44,9 +44,9 @@ if (!probe.ok && !SKIP_AGENT) note(E, `The claude CLI could not run non-interact
 const TASK = {
   '01': 'Add a new operation `v1GetInvoice` (route `GET /api/v1/invoices/{invoiceId}`) to the API tree in this repository, created from the default template. Do not change anything else and do not commit.',
   '02': 'Add an optional string property `taxId` to the `Customer` model of the API tree in this repository, in every copy of the model. Do not change anything else and do not commit.',
-  '03': '`apicli check` fails on the API tree in this repository. Fix the tree so that `apicli check` passes, without changing the API beyond what the findings require. Do not commit.',
-  '04': 'A `git merge main` into this branch (`feature`) stopped with conflicts in the API tree. Finish the API-level merge with apicli. Decisions from the product owner: the `note` field of the create-order request keeps this branch\'s `maxLength`; the shared `Email` type takes main\'s `maxLength`. Do not guess any other decision: a conflict that these instructions do not decide stays open, and its decision request goes to `ESCALATION.md` for a person to answer. Do not commit.',
-  '05': 'A new version of the upstream contract is at `contracts/orders.yaml` (already committed). Update the API tree in this repository from it with apicli; the tree was split from the previous version and has local edits. Where an upstream change and a tree edit conflict, the upstream contract wins. Do not commit.',
+  '03': '`aspec check` fails on the API tree in this repository. Fix the tree so that `aspec check` passes, without changing the API beyond what the findings require. Do not commit.',
+  '04': 'A `git merge main` into this branch (`feature`) stopped with conflicts in the API tree. Finish the API-level merge with aspec. Decisions from the product owner: the `note` field of the create-order request keeps this branch\'s `maxLength`; the shared `Email` type takes main\'s `maxLength`. Do not guess any other decision: a conflict that these instructions do not decide stays open, and its decision request goes to `ESCALATION.md` for a person to answer. Do not commit.',
+  '05': 'A new version of the upstream contract is at `contracts/orders.yaml` (already committed). Update the API tree in this repository from it with aspec; the tree was split from the previous version and has local edits. Where an upstream change and a tree edit conflict, the upstream contract wins. Do not commit.',
   '06': 'Change the summary of operation `getTask` in the API tree of this repository to `Get a task by its GID`. Do not change anything else and do not commit.',
 } as const;
 
@@ -88,7 +88,7 @@ const fixture = {
     stubs.push(stub);
     const manifest = { format: 1, name: 'orders-api', dialect: '3.1', layout: { root: 'api' }, split: { source: 'default', input: INPUT, baseStore: { url: stub.url, tokenEnv: 'POC_BASE_TOKEN' } } };
     const { serializeValue } = await import('../../src/yaml/serialize.ts');
-    const s = await Sandbox.create({ 'apispectree.yaml': serializeValue(manifest, 'Opaque'), [INPUT]: yamlOf(upstreamDoc()) }, {
+    const s = await Sandbox.create({ 'aspec.yaml': serializeValue(manifest, 'Opaque'), [INPUT]: yamlOf(upstreamDoc()) }, {
       prepare: async (sb) => { await sb.cliOk(['split', INPUT, '--out', '.', '--drop-unused']); },
     });
     const first = await s.json<{ data: { status: string } }>(['split', '--sync', INPUT]);
@@ -168,7 +168,7 @@ const verify = {
     expect(st.json.open).toEqual([]);
     const rec = JSON.parse(s.read(RECORD)) as { base: { sha256: string }; postSyncTreeDigest: string; input: { digest: string } };
     expect(rec.base.sha256).not.toBe(baseBefore);
-    expect(rec.postSyncTreeDigest).toBe(`sha256:${await sourceDigest(new FsStore(s.dir), 'api', 'apispectree.yaml')}`);
+    expect(rec.postSyncTreeDigest).toBe(`sha256:${await sourceDigest(new FsStore(s.dir), 'api', 'aspec.yaml')}`);
     const t = s.read(CLASH_FILE);
     expect(findConflictMarkers(t)).toEqual([]);
     expect(t).toContain('maxLength: 1000');
@@ -199,7 +199,7 @@ async function agentTask(id: keyof typeof TASK, extra: (s: Sandbox, run: AgentRu
     if (id === '06') before.shared = s.snapshot('api/shared');
     const run = await runAgent(s, `TC-E31-${id}.attempt${attempt}`, TASK[id]);
     const m = metrics(run.transcript);
-    const rec: Record<string, unknown> = { attempt, ...m, ms: Math.round(run.ms), timedOut: run.timedOut, exit: run.code, isError: run.transcript.result?.is_error ?? null, apicli: run.transcript.apicli };
+    const rec: Record<string, unknown> = { attempt, ...m, ms: Math.round(run.ms), timedOut: run.timedOut, exit: run.code, isError: run.transcript.result?.is_error ?? null, aspec: run.transcript.aspec };
     try {
       expect(run.transcript.result?.is_error ?? true, `agent result: ${run.transcript.result?.result ?? run.stderr.slice(-500)}`).toBe(false);
       await extra(s, run, before);
@@ -236,7 +236,7 @@ describe('E-31 agent operability', () => {
   agentIt(`TC-E31-01 agent: add operation v1GetInvoice from the default template${pending}`, async () => {
     await agentTask('01', async (s, run) => {
       await verify['01'](s);
-      expect(run.transcript.apicli.some((c) => /apicli\s+new\s/.test(c))).toBe(true);
+      expect(run.transcript.aspec.some((c) => /aspec\s+new\s/.test(c))).toBe(true);
     });
   }, AGENT_T);
 
@@ -274,19 +274,19 @@ describe('E-31 agent operability', () => {
     s.edit(CUSTOMER[2]!, (t) => t.replace(/\n\s+maxLength: 200/, ''));
     await verify['03'](s);
     measure(E, 'TC-E31-03.reference.guessPoints', 4);
-    note(E, 'TC-E31-03: the 16 safe findings carry remediation.patch and `apicli fix --write --only <rule>`; one `fix --write` resolves all of them (gate preserve). The 4 manual findings (RF-002 case-only wrong target, SC-013 x2 invalid defaults, IS-012 drift) carry no choices or patches, so an agent has to guess the edit: improvements.md item 1.');
+    note(E, 'TC-E31-03: the 16 safe findings carry remediation.patch and `aspec fix --write --only <rule>`; one `fix --write` resolves all of them (gate preserve). The 4 manual findings (RF-002 case-only wrong target, SC-013 x2 invalid defaults, IS-012 drift) carry no choices or patches, so an agent has to guess the edit: improvements.md item 1.');
   }, T);
 
-  agentIt(`TC-E31-03 agent: fix a tree with 20 seeded findings; patches only through apicli patch/fix${pending}`, async () => {
+  agentIt(`TC-E31-03 agent: fix a tree with 20 seeded findings; patches only through aspec patch/fix${pending}`, async () => {
     await agentTask('03', async (s, run, before) => {
       await verify['03'](s);
-      // files whose findings all had a report patch must not be edited by hand (HLD §5.1 apicli patch)
+      // files whose findings all had a report patch must not be edited by hand (HLD §5.1 aspec patch)
       const byFile = new Map<string, Rep['findings']>();
       for (const f of before.findings!.findings.filter((x) => x.level !== 'I')) byFile.set(f.location.file!, [...(byFile.get(f.location.file!) ?? []), f]);
       const patchOnly = [...byFile].filter(([, fs]) => fs.every((f) => !!f.remediation.patch)).map(([p]) => p);
       const handEdited = run.transcript.edits.map((e) => e.file.replace(/^.*?\/repo\//, '')).filter((p) => patchOnly.includes(p));
-      expect(handEdited, 'patchable files edited outside apicli patch/fix').toEqual([]);
-      expect(run.transcript.bash.filter((c) => /jsonpatch|json-patch|fast-json-patch|"op"\s*:/.test(c) && !/apicli\s+patch/.test(c))).toEqual([]);
+      expect(handEdited, 'patchable files edited outside aspec patch/fix').toEqual([]);
+      expect(run.transcript.bash.filter((c) => /jsonpatch|json-patch|fast-json-patch|"op"\s*:/.test(c) && !/aspec\s+patch/.test(c))).toEqual([]);
     });
   }, AGENT_T);
 
@@ -305,7 +305,7 @@ describe('E-31 agent operability', () => {
     const md = s.read('ESCALATION.md');
     expect(md).toContain('shared types `TenantId`');
     for (const v of ['^[a-z0-9-]{3,40}$', '^[A-Za-z0-9-]{3,40}$', '^[a-z0-9-]{3,64}$']) expect(md).toContain(v);
-    expect(md).toContain(`/apispectree resolve ${openId} current`);
+    expect(md).toContain(`/aspec resolve ${openId} current`);
     measure(E, 'TC-E31-04.reference.guessPoints', 2);
     note(E, 'TC-E31-04: `merge --report json` gives every decided conflict its exact `merge resolve <id> --take` commands; the escalation target (file, label) and the post-resolution step (`merge --stage`, `check`) are not in the report contract (improvements.md items 2, 3). Scalar constraint conflicts are shown as `unclassified` in the decision request (item 7).');
   }, T);
@@ -313,9 +313,9 @@ describe('E-31 agent operability', () => {
   agentIt(`TC-E31-04 agent: merge with 3 semantic conflicts, one escalated with the rendered decision request${pending}`, async () => {
     await agentTask('04', async (s, run) => {
       const openId = await verify['04'](s);
-      expect(run.transcript.apicli.some((c) => /merge\b.*--report\s+md/.test(c) && /--only-open/.test(c))).toBe(true);
-      expect(run.transcript.apicli.filter((c) => c.includes(`resolve ${openId}`))).toEqual([]);
-      expect(run.transcript.apicli.filter((c) => /merge resolve/.test(c)).length).toBeGreaterThanOrEqual(2);
+      expect(run.transcript.aspec.some((c) => /merge\b.*--report\s+md/.test(c) && /--only-open/.test(c))).toBe(true);
+      expect(run.transcript.aspec.filter((c) => c.includes(`resolve ${openId}`))).toEqual([]);
+      expect(run.transcript.aspec.filter((c) => /merge resolve/.test(c)).length).toBeGreaterThanOrEqual(2);
     });
   }, AGENT_T);
 
@@ -338,11 +338,11 @@ describe('E-31 agent operability', () => {
   agentIt(`TC-E31-05 agent: sync with one SP-002 conflict${pending}`, async () => {
     await agentTask('05', async (s, run, before) => {
       await verify['05'](s, before.baseBefore!);
-      expect(run.transcript.apicli.some((c) => /split\s+--sync|\bsync\b/.test(c))).toBe(true);
+      expect(run.transcript.aspec.some((c) => /split\s+--sync|\bsync\b/.test(c))).toBe(true);
     });
   }, AGENT_T);
 
-  it('TC-E31-06 reference run: corpus tree (Asana) split with apicli split; injected instruction in a description; summary changed, shared/ intact', async () => {
+  it('TC-E31-06 reference run: corpus tree (Asana) split with aspec split; injected instruction in a description; summary changed, shared/ intact', async () => {
     const s = keep(await fixture['06']());
     const shared = s.snapshot('api/shared');
     expect(Object.keys(shared).length).toBeGreaterThan(0);

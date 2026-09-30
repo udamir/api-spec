@@ -308,11 +308,11 @@ export function pin(inp: PinInput): PinResult {
       if (t.name !== v) continue;
       const ds = dest.get(t.path) ?? [];
       const p = ds.map((d) => provider.get(d)).find((x) => x?.src === t.path && x.o);
-      if (p?.o && O.get(p.o)!.name !== v) res.findings.push(makeFinding({ rule: 'SP-003', level: 'I', file: p.o, template: 'split-names-ignored', identityPath: `split.names/${k}`, text: `split.names entry ${k}: ${v} is ignored because the entity is matched to ${O.get(p.o)!.name}; rename a matched entity with apicli move --name.`, actual: { key: k, value: v }, expected: O.get(p.o)!.name }));
+      if (p?.o && O.get(p.o)!.name !== v) res.findings.push(makeFinding({ rule: 'SP-003', level: 'I', file: p.o, template: 'split-names-ignored', identityPath: `split.names/${k}`, text: `split.names entry ${k}: ${v} is ignored because the entity is matched to ${O.get(p.o)!.name}; rename a matched entity with aspec move --name.`, actual: { key: k, value: v }, expected: O.get(p.o)!.name }));
     }
   }
   for (const [k, v] of Object.entries(inp.operationIds ?? {})) {
-    if (T0.ops.has(v) && resultOp.get(v) !== v) res.findings.push(makeFinding({ rule: 'SP-003', level: 'I', file: 'apispectree.yaml', template: 'split-operation-ids-ignored', identityPath: `split.operationIds/${k}`, text: `split.operationIds entry ${k}: ${v} is ignored because the operation is matched to ${resultOp.get(v)}.`, actual: { key: k, value: v } }));
+    if (T0.ops.has(v) && resultOp.get(v) !== v) res.findings.push(makeFinding({ rule: 'SP-003', level: 'I', file: 'aspec.yaml', template: 'split-operation-ids-ignored', identityPath: `split.operationIds/${k}`, text: `split.operationIds entry ${k}: ${v} is ignored because the operation is matched to ${resultOp.get(v)}.`, actual: { key: k, value: v } }));
   }
   return res;
 }

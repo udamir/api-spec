@@ -12,7 +12,7 @@ import { rmDir, tempDir } from '../lib.ts';
 import { A, digest, files, fsTree, readAll, writeFiles } from '../E-13/helpers.ts';
 
 const dirs: string[] = [];
-const tmp = () => { const d = tempDir('apicli-e17-'); dirs.push(d); return d; };
+const tmp = () => { const d = tempDir('aspec-e17-'); dirs.push(d); return d; };
 afterAll(() => { for (const d of dirs) rmDir(d); });
 const gateAvailable = !!(await loadGate());
 const NONE = { engine: 'none' as const };
@@ -71,15 +71,15 @@ describe('E-17 scaffolding: new, --copy-from, move, templates', () => {
     expect(r.txn.status).toBe('applied');
     const all = readAll(d);
     const opText = all['api/operations/v1GetInvoice/operation.yaml']!;
-    expect(opText.split('\n')[0]).toBe('x-apispectree-route: GET /api/v1/orders/{orderId}/invoice');
+    expect(opText.split('\n')[0]).toBe('x-aspec-route: GET /api/v1/orders/{orderId}/invoice');
     expect(opText).toContain('summary: Operation v1GetInvoice');
     expect(opText).toContain('description: V1GetInvoice result');
     expect(opText).toContain('$ref: ./schemas/V1GetInvoiceResponse.yaml');
     expect(opText).toContain('$ref: ../../shared/types/TenantId.yaml');
-    expect(opText).toMatch(/- x-apispectree-template: default\/operation.yaml#\/parameters\/0\n {4}name: X-Tenant-Id/);
-    expect(opText).toMatch(/"200":\n {4}x-apispectree-template: default\/operation.yaml#\/responses\/200\n/);
+    expect(opText).toMatch(/- x-aspec-template: default\/operation.yaml#\/parameters\/0\n {4}name: X-Tenant-Id/);
+    expect(opText).toMatch(/"200":\n {4}x-aspec-template: default\/operation.yaml#\/responses\/200\n/);
     const sch = all['api/operations/v1GetInvoice/schemas/V1GetInvoiceResponse.yaml']!;
-    expect(sch.split('\n')[0]).toBe('x-apispectree-template: default/schemas/{{Op}}Response.yaml');
+    expect(sch.split('\n')[0]).toBe('x-aspec-template: default/schemas/{{Op}}Response.yaml');
     expect(sch).toContain('v1GetInvoiceRef:');
     expect(sch).toContain('description: Result of v1GetInvoice');
     expect(r.report.planned?.[0]).toEqual({ type: 'new-operation', detail: { type: 'new-operation', route: 'GET /api/v1/orders/{orderId}/invoice', operationId: 'v1GetInvoice', names: ['V1GetInvoiceResponse'] } });
@@ -119,13 +119,13 @@ describe('E-17 scaffolding: new, --copy-from, move, templates', () => {
     expect(r.txn.status).toBe('applied');
     const all = readAll(d);
     const c = all['api/operations/v1GetInvoice/schemas/V1GetInvoiceCustomer.yaml']!;
-    expect(c.split('\n')[0]).toBe('# apispectree:copy-of ../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml');
+    expect(c.split('\n')[0]).toBe('# aspec:copy-of ../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml');
     expect(c).toContain('$ref: ./V1GetInvoiceCustomerAddress.yaml');
     expect(c).toContain('$ref: ../../../shared/types/Email.yaml');
     const ca = all['api/operations/v1GetInvoice/schemas/V1GetInvoiceCustomerAddress.yaml']!;
-    expect(ca.split('\n')[0]).toBe('# apispectree:copy-of ../../v1ListOrders/schemas/V1ListOrdersCustomerAddress.yaml');
-    expect(all['api/operations/v1CreateOrder/schemas/V1CreateOrderCustomer.yaml']).toContain('# apispectree:copy ../../v1GetInvoice/schemas/V1GetInvoiceCustomer.yaml');
-    expect(all['api/operations/v1ListOrders/schemas/V1ListOrdersCustomerAddress.yaml']).toContain('# apispectree:copy ../../v1GetInvoice/schemas/V1GetInvoiceCustomerAddress.yaml');
+    expect(ca.split('\n')[0]).toBe('# aspec:copy-of ../../v1ListOrders/schemas/V1ListOrdersCustomerAddress.yaml');
+    expect(all['api/operations/v1CreateOrder/schemas/V1CreateOrderCustomer.yaml']).toContain('# aspec:copy ../../v1GetInvoice/schemas/V1GetInvoiceCustomer.yaml');
+    expect(all['api/operations/v1ListOrders/schemas/V1ListOrdersCustomerAddress.yaml']).toContain('# aspec:copy ../../v1GetInvoice/schemas/V1GetInvoiceCustomerAddress.yaml');
     expect(r.report.findings.filter((x) => x.rule === 'IS-013')).toEqual([]);
   });
 
@@ -134,10 +134,10 @@ describe('E-17 scaffolding: new, --copy-from, move, templates', () => {
     const r = out(await newCommand(d, 'v1GetInvoice', { route: 'GET /api/v1/invoices/{id}', copyFrom: ['v1ListOrders/V1ListOrdersResponseItem'], ...NONE }, ['new']));
     expect(r.txn.status).toBe('applied');
     const all = readAll(d);
-    expect(all['api/operations/v1GetInvoice/schemas/V1GetInvoiceResponseItem.yaml']!.split('\n')[0]).toBe('# apispectree:copy-of ../../v1ListOrders/schemas/V1ListOrdersResponseItem.yaml');
-    expect(all['api/operations/v1ListOrders/schemas/V1ListOrdersResponseItem.yaml']!.split('\n')[0]).toBe('# apispectree:copy ../../v1GetInvoice/schemas/V1GetInvoiceResponseItem.yaml');
+    expect(all['api/operations/v1GetInvoice/schemas/V1GetInvoiceResponseItem.yaml']!.split('\n')[0]).toBe('# aspec:copy-of ../../v1ListOrders/schemas/V1ListOrdersResponseItem.yaml');
+    expect(all['api/operations/v1ListOrders/schemas/V1ListOrdersResponseItem.yaml']!.split('\n')[0]).toBe('# aspec:copy ../../v1GetInvoice/schemas/V1GetInvoiceResponseItem.yaml');
     // the nested copy still links to its group origin
-    expect(all['api/operations/v1GetInvoice/schemas/V1GetInvoiceCustomer.yaml']!.split('\n')[0]).toBe('# apispectree:copy-of ../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml');
+    expect(all['api/operations/v1GetInvoice/schemas/V1GetInvoiceCustomer.yaml']!.split('\n')[0]).toBe('# aspec:copy-of ../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml');
   });
 
   it.skipIf(!gateAvailable)('TC-E17-06 additive gate rejects a scaffold that edits another operation (injected)', async () => {
@@ -157,11 +157,11 @@ describe('E-17 scaffolding: new, --copy-from, move, templates', () => {
     expect(r.txn.status).toBe('applied');
     const all = readAll(d);
     expect(all['api/operations/v1CreateOrder/schemas/V1CreateOrderCustomer.yaml']).toBeUndefined();
-    expect(all['api/operations/v1CreateOrder/schemas/V1CreateOrderBuyer.yaml']).toMatch(/^# apispectree:copy \.\.\/\.\.\/v1GetOrder/);
+    expect(all['api/operations/v1CreateOrder/schemas/V1CreateOrderBuyer.yaml']).toMatch(/^# aspec:copy \.\.\/\.\.\/v1GetOrder/);
     expect(all['api/operations/v1CreateOrder/schemas/V1CreateOrderRequest.yaml']).toContain('$ref: ./V1CreateOrderBuyer.yaml');
     expect(all['api/operations/v1CreateOrder/schemas/V1CreateOrderResponse.yaml']).toContain('$ref: ./V1CreateOrderBuyer.yaml');
-    expect(all['api/operations/v1GetOrder/schemas/V1GetOrderCustomer.yaml']!.split('\n')[0]).toBe('# apispectree:copy-of ../../v1CreateOrder/schemas/V1CreateOrderBuyer.yaml');
-    expect(all['api/operations/v1ListOrders/schemas/V1ListOrdersCustomer.yaml']!.split('\n')[0]).toBe('# apispectree:copy-of ../../v1CreateOrder/schemas/V1CreateOrderBuyer.yaml');
+    expect(all['api/operations/v1GetOrder/schemas/V1GetOrderCustomer.yaml']!.split('\n')[0]).toBe('# aspec:copy-of ../../v1CreateOrder/schemas/V1CreateOrderBuyer.yaml');
+    expect(all['api/operations/v1ListOrders/schemas/V1ListOrdersCustomer.yaml']!.split('\n')[0]).toBe('# aspec:copy-of ../../v1CreateOrder/schemas/V1CreateOrderBuyer.yaml');
     expect(r.report.planned).toEqual([{ type: 'rename', detail: { type: 'rename', kind: 'schema', from: 'V1CreateOrderCustomer', to: 'V1CreateOrderBuyer' } }]);
     if (gateAvailable) expect(r.txn.gate?.ok).toBe(true);
     // a discriminator mapping target
@@ -198,7 +198,7 @@ describe('E-17 scaffolding: new, --copy-from, move, templates', () => {
     ]);
     expect(all['api/operations/v1CreateOrder/operation.yaml']).toContain('operationId: v1FetchOrder');
     expect(all['api/operations/v1FetchOrder/schemas/V1FetchOrderResponse.yaml']).toContain('$ref: ./V1FetchOrderCustomer.yaml');
-    expect(all['api/operations/v1CreateOrder/schemas/V1CreateOrderCustomer.yaml']).toContain('# apispectree:copy ../../v1FetchOrder/schemas/V1FetchOrderCustomer.yaml');
+    expect(all['api/operations/v1CreateOrder/schemas/V1CreateOrderCustomer.yaml']).toContain('# aspec:copy ../../v1FetchOrder/schemas/V1FetchOrderCustomer.yaml');
     expect(r.report.planned?.map((p) => (p.detail as { kind: string; to: string }).to)).toEqual(['v1FetchOrder', 'V1FetchOrderCustomer', 'V1FetchOrderResponse']);
     expect(r.report.findings.filter((x) => x.level === 'E')).toEqual([]);
     if (gateAvailable) { expect(r.txn.gate?.mode).toBe('planned'); expect(r.txn.gate?.ok).toBe(true); }

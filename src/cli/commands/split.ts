@@ -1,7 +1,7 @@
 /**
- * `apicli split <input> --out <dir>` (HLD §3.1, DD §6.13). Plans the tree in memory with `splitPlanner`, runs the
+ * `aspec split <input> --out <dir>` (HLD §3.1, DD §6.13). Plans the tree in memory with `splitPlanner`, runs the
  * round-trip gate (mode `planned`), then writes the files through the journaled apply of the fix transaction and the
- * plain-split sync record `upstream/<source>.sync.json` (HLD §3.3). `--sync` delegates to `apicli sync`.
+ * plain-split sync record `upstream/<source>.sync.json` (HLD §3.3). `--sync` delegates to `aspec sync`.
  * Plain split refuses an `--out` directory that already contains a tree.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -44,7 +44,7 @@ export async function splitCommand(input: string, o: SplitCliOpts, args: string[
   const inputAbs = resolve(input);
   if (!existsSync(inputAbs)) return report({ command: 'split', arguments: args, findings: [], conditions: ['missing'], extra: { data: { message: `input not found: ${input}` } } });
   const outAbs = resolve(o.out);
-  const mPath = join(outAbs, 'apispectree.yaml');
+  const mPath = join(outAbs, 'aspec.yaml');
   let manifest: Partial<Manifest> | undefined;
   if (existsSync(mPath)) {
     const m = loadManifest(readFileSync(mPath, 'utf8'));
@@ -109,7 +109,7 @@ export async function splitCommand(input: string, o: SplitCliOpts, args: string[
 }
 
 export function register(program: Command, cli: Cli): void {
-  program.command('split [input]').description('OpenAPI → ApiSpecTree: split a contract into a tree (or --sync an existing tree)')
+  program.command('split [input]').description('OpenAPI → ASpec: split a contract into a tree (or --sync an existing tree)')
     .option('--out <dir>', 'output directory (repository root; the tree goes under layout.root)')
     .option('--upgrade', 'accept OpenAPI 3.0.x input and convert it to 3.1')
     .option('--dialect-check <mode>', 'strict|warn (accepted; the POC planner always warns)')
@@ -119,7 +119,7 @@ export function register(program: Command, cli: Cli): void {
     .option('--allow-remote', 'fetch remote references once into the snapshot')
     .option('--as-of <date>', 'reference date for sharing-exception expiry')
     .option('--dry-run', 'run everything including the gate, write only the report')
-    .option('--sync', 'update an existing tree from a new upstream contract (same as `apicli sync`)')
+    .option('--sync', 'update an existing tree from a new upstream contract (same as `aspec sync`)')
     .option('--dir <dir>', 'with --sync: repository directory', '.')
     .option('--rebaseline', 'with --sync: re-derive the base tree first')
     .option('--base-file <file>', 'with --sync: recover a lost base from the old upstream contract')
@@ -132,7 +132,7 @@ export function register(program: Command, cli: Cli): void {
           const cwd = resolve(o.dir ?? '.');
           let inp = input;
           if (!inp) {
-            const mp = join(cwd, 'apispectree.yaml');
+            const mp = join(cwd, 'aspec.yaml');
             inp = existsSync(mp) ? loadManifest(readFileSync(mp, 'utf8')).manifest?.split.input : undefined;
           }
           if (!inp) throw new UsageError('no input: give <input> or set split.input in the manifest');

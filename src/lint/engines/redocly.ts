@@ -16,7 +16,7 @@ class RefusingResolver extends BaseResolver {
   readonly refused: string[] = [];
   override async resolveDocument(base: string | null, ref: string): Promise<never> {
     this.refused.push(ref);
-    throw new Error(`apicli: external reference refused: ${ref} (from ${base ?? ''})`);
+    throw new Error(`aspec: external reference refused: ${ref} (from ${base ?? ''})`);
   }
 }
 
@@ -29,7 +29,7 @@ export class RedoclyEngine implements LintEngine {
     const config = await createConfig({ extends: [], rules } as never);
     const resolver = new RefusingResolver();
     const t = performance.now();
-    const absoluteRef = '/apispectree/assembled.yaml';
+    const absoluteRef = '/aspec/assembled.yaml';
     // the root document is served from memory: pre-seed the resolver cache so it is never read from disk
     const res = await lintFromString({ source: doc.text, absoluteRef, config, externalRefResolver: resolver });
     const ms = performance.now() - t;

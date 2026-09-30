@@ -44,7 +44,7 @@ describe('E-29 CI template and gates', () => {
   it.skip('TC-E29-01 MR with findings: lint job fails; Code Quality annotations on the MR diff at tree lines (pending: needs a live GitLab sandbox project)', () => {});
   it('TC-E29-01a (static) lint job runs check --strict with the gitlab-codequality report and publishes it as a Code Quality report', () => {
     const j = tpl.lint;
-    expect(j.script.join('\n')).toContain('check --strict --target "$APICLI_TARGET_SHA" --report gitlab-codequality=gl-code-quality.json,json=check.json');
+    expect(j.script.join('\n')).toContain('check --strict --target "$ASPEC_TARGET_SHA" --report gitlab-codequality=gl-code-quality.json,json=check.json');
     expect(j.artifacts.reports.codequality).toBe('gl-code-quality.json');
     expect(j.artifacts.when).toBe('always');
   });
@@ -72,15 +72,15 @@ describe('E-29 CI template and gates', () => {
       [`POST ${base}`]: (b?: string) => { const n = { id: 100 + notes.length, body: JSON.parse(b!).body }; notes.push(n); return n; },
       [`PUT ${base}/101`]: (b?: string) => { notes.find((n) => n.id === 101)!.body = JSON.parse(b!).body; return notes[1]; },
     };
-    const o = { apiBase: 'https://gitlab.example/api/v4', project: '7', iid: '42', token: 't', marker: 'apispectree:review', fetchImpl: stubFetch(routes, log) };
+    const o = { apiBase: 'https://gitlab.example/api/v4', project: '7', iid: '42', token: 't', marker: 'aspec:review', fetchImpl: stubFetch(routes, log) };
     const r1 = await upsertNote({ ...o, body: '## Review (push 1)' });
     const r2 = await upsertNote({ ...o, body: '## Review (push 2)' });
     expect(r1).toEqual({ action: 'created', noteId: 101 });
     expect(r2).toEqual({ action: 'updated', noteId: 101 });
-    expect(notes.filter((n) => n.body.startsWith(markerLine('apispectree:review'))).length).toBe(1);
+    expect(notes.filter((n) => n.body.startsWith(markerLine('aspec:review'))).length).toBe(1);
     expect(notes[1]!.body).toContain('push 2');
     expect(log.map((l) => l.method)).toEqual(['GET', 'POST', 'GET', 'PUT']);
-    expect(tpl.review.script.join('\n')).toContain('post-note.mjs --marker apispectree:review');
+    expect(tpl.review.script.join('\n')).toContain('post-note.mjs --marker aspec:review');
   });
 
   it('TC-E29-05 needs-decision label set: decision-gate fails', () => {
@@ -111,7 +111,7 @@ describe('E-29 CI template and gates', () => {
     writeFileSync(join(d, 'review.json'), JSON.stringify(review));
     const log: { method: string; url: string }[] = [];
     const routes = { 'GET /projects/7/merge_requests/42': rec('mr.json'), 'GET /projects/7/merge_requests/42/approval_state': rec('approval-state-approved.json'), 'GET /projects/7/approvals': rec('project-approvals.json') };
-    const env = { CI_API_V4_URL: 'https://gitlab.example/api/v4', CI_PROJECT_ID: '7', CI_MERGE_REQUEST_IID: '42', APICLI_API_TOKEN: 'read-only', CI_MERGE_REQUEST_SOURCE_BRANCH_SHA: HEAD1 };
+    const env = { CI_API_V4_URL: 'https://gitlab.example/api/v4', CI_PROJECT_ID: '7', CI_MERGE_REQUEST_IID: '42', ASPEC_API_TOKEN: 'read-only', CI_MERGE_REQUEST_SOURCE_BRANCH_SHA: HEAD1 };
     const code = await withEnv(env, () => gateMain(['--review', join(d, 'review.json')], stubFetch(routes, log)));
     expect(code).toBe(0);
     expect(log.every((l) => l.method === 'GET')).toBe(true);
@@ -155,8 +155,8 @@ describe('E-29 CI template and gates', () => {
     const md = mergeReportMarkdown(r);
     expect(md).toContain('MG-001');
     const posted: string[] = [];
-    await upsertNote({ apiBase: 'https://gitlab.example/api/v4', project: '7', iid: '42', token: 't', marker: 'apispectree:merge-check', body: md, fetchImpl: stubFetch({ 'GET /projects/7/merge_requests/42/notes': [], 'POST /projects/7/merge_requests/42/notes': (b?: string) => { posted.push(JSON.parse(b!).body); return { id: 1 }; } }) });
-    expect(posted[0]).toContain('/apispectree resolve');
+    await upsertNote({ apiBase: 'https://gitlab.example/api/v4', project: '7', iid: '42', token: 't', marker: 'aspec:merge-check', body: md, fetchImpl: stubFetch({ 'GET /projects/7/merge_requests/42/notes': [], 'POST /projects/7/merge_requests/42/notes': (b?: string) => { posted.push(JSON.parse(b!).body); return { id: 1 }; } }) });
+    expect(posted[0]).toContain('/aspec resolve');
     expect(g(['merge', '--abort']).status).toBe(0);
     expect(origin.git(['show-ref']).stdout).toBe(refsBefore); // nothing pushed
     expect(tpl['merge-check'].script.join('\n')).not.toMatch(/git push/);

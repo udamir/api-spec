@@ -32,7 +32,7 @@ self time
     200 ms   0.8%  (anon) src/lint/fingerprint.ts:1
     199 ms   0.8%  normalize node:path:1293
 
-inclusive time (apicli functions)
+inclusive time (aspec functions)
    6186 ms  26.1%  loadTree src/layout/tree.ts
    5142 ms  21.7%  runRules src/lint/runner.ts
    5125 ms  21.6%  parseYaml src/yaml/parse.ts

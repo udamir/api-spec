@@ -1,11 +1,11 @@
-/** Conflict report renderers for `apicli merge --report json|md` (HLD §6.5, DD §6.14.9 step 7, M-56). */
+/** Conflict report renderers for `aspec merge --report json|md` (HLD §6.5, DD §6.14.9 step 7, M-56). */
 import { serializeValue } from '../yaml/serialize.ts';
 import { mdEscape, mdFencedBlock, mdInlineCode } from '../report/sanitize.ts';
 import type { MergeRunResult } from './tree.ts';
 import type { ConflictGroup } from './state.ts';
 import type { Conflict, Side } from './types.ts';
 
-export const MERGE_REPORT_SCHEMA = 'apispectree-merge-report/1';
+export const MERGE_REPORT_SCHEMA = 'aspec-merge-report/1';
 
 export function mergeReportJson(r: MergeRunResult, opts: { onlyOpen?: boolean } = {}): Record<string, unknown> {
   const conflicts = opts.onlyOpen ? r.conflicts.filter((c) => c.state === 'open') : r.conflicts;
@@ -28,8 +28,8 @@ export function mergeReportJson(r: MergeRunResult, opts: { onlyOpen?: boolean } 
 }
 
 export function resolveCommands(c: Conflict): string[] {
-  if (!c.validTakes.length) return [`apicli merge resolve ${c.id} --done`];
-  return [...c.validTakes.map((t) => `apicli merge resolve ${c.id} --take ${t}`), `apicli merge resolve ${c.id} --value-file <file>`];
+  if (!c.validTakes.length) return [`aspec merge resolve ${c.id} --done`];
+  return [...c.validTakes.map((t) => `aspec merge resolve ${c.id} --take ${t}`), `aspec merge resolve ${c.id} --value-file <file>`];
 }
 
 const yamlBlock = (v: unknown) => (v === undefined ? '_(absent)_' : mdFencedBlock(serializeValue(v, 'Opaque'), 'yaml'));
@@ -61,8 +61,8 @@ function renderConflict(c: Conflict, members?: Conflict[]): string {
   const id = members ? c.groupId! : c.id;
   const takes = c.validTakes.length ? c.validTakes : [];
   out.push('Reply with one line per decision (or a custom value in a code block):', '');
-  if (takes.length) for (const t of takes) out.push(`- ${mdInlineCode(`/apispectree resolve ${id} ${t}`)}`);
-  else out.push(`- ${mdInlineCode(`/apispectree resolve ${id} done`)} after editing the tree`);
+  if (takes.length) for (const t of takes) out.push(`- ${mdInlineCode(`/aspec resolve ${id} ${t}`)}`);
+  else out.push(`- ${mdInlineCode(`/aspec resolve ${id} done`)} after editing the tree`);
   out.push('');
   return out.join('\n');
 }

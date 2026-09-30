@@ -32,7 +32,7 @@ interface Level { perOp: 'full' | 'lines' | 'count'; groupDiffs: boolean; option
 function verdictSection(r: ReviewReport): string {
   const v = r.verdict;
   const lines = ['## API review', ''];
-  // the verdict text is built by apicli from counts and fixed words; it carries no API content except the partial reason
+  // the verdict text is built by aspec from counts and fixed words; it carries no API content except the partial reason
   const text = `${v.partial ? 'partial report; ' : ''}${v.text.replace(/partial: [^;]*;?\s*/, '')}`.replace(/[<>@#[\]`|*_\\]/g, (c) => `\\${c}`);
   lines.push(`**Verdict:** ${text}`);
   if (r.partialReason) lines.push('', `Status: incomplete. Reason: ${code(r.partialReason)}`);

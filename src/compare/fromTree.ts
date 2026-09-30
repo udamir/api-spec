@@ -1,7 +1,7 @@
 import { isExamplesFileKind } from '../layout/kinds.ts';
 /**
  * Gate input from a tree: the assembled standard document with example-file references inlined (DD §6.8.1 step 2) and
- * `x-apispectree-examples` bindings materialized into schema `examples` (bundle step 5), its origin index, and a line
+ * `x-aspec-examples` bindings materialized into schema `examples` (bundle step 5), its origin index, and a line
  * resolver for first-difference reports. Track A2.
  *
  * Scale: the assembled document is fresh, so it is edited in place (no whole-document clone; a full-copy tree such as
@@ -29,14 +29,14 @@ export function compareInputFromTree(tree: Tree): CompareInput {
     const { v, path } = work.pop()!;
     if (Array.isArray(v)) { v.forEach((x, i) => work.push({ v: x, path: [...path, i] })); continue; }
     if (!isPlainObject(v)) continue;
-    const bindings = v['x-apispectree-examples'];
+    const bindings = v['x-aspec-examples'];
     if (Array.isArray(bindings)) {
       const file = fileAt(path);
       v.examples = bindings.map((r) => {
         const ex = tree.file(posix.normalize(posix.join(posix.dirname(file), String(isPlainObject(r) ? r.$ref : r))))?.value;
         return isPlainObject(ex) ? structuredClone(ex.value) : undefined;
       });
-      delete v['x-apispectree-examples'];
+      delete v['x-aspec-examples'];
     }
     for (const [k, c] of Object.entries(v)) {
       if (isPlainObject(c) && typeof c.$ref === 'string' && !c.$ref.startsWith('#')) {

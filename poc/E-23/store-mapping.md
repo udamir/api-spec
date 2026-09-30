@@ -38,7 +38,7 @@ The token is read from `process.env[tokenEnv]` inside one closure at request tim
 
 - GitLab: Settings > Packages and registries > Duplicate packages: turn off "Allow duplicates" for generic packages (project or group), no cleanup policy for the base packages, a token with `api` (or `write_package_registry` for deploy tokens) scope; in CI use `auth: header:JOB-TOKEN` and `tokenEnv: CI_JOB_TOKEN` (the job token can publish to the same project).
 - Nexus: a raw hosted repository with deployment policy "Disable redeploy", no cleanup policy on it, a user with `nx-repository-view-raw-<repo>-add` and `-read`; `auth: basic` with `<user>:<password>` in the token variable.
-- `apicli split --sync --dry-run` runs the probe and prints the matching instruction when the store accepts a second upload.
+- `aspec split --sync --dry-run` runs the probe and prints the matching instruction when the store accepts a second upload.
 
 ## Running the real-store cases
 

@@ -17,7 +17,7 @@ import { measure, note, tempDir, rmDir, POC_ROOT } from '../lib.ts';
 const E = 'E-23';
 /** Distinctive secret; TC-E23-11 greps every captured output for it. */
 const TOKEN = `glpat-POCSECRET-${randomBytes(6).toString('hex')}`;
-const NEXUS_USER = 'apicli-bot';
+const NEXUS_USER = 'aspec-bot';
 const captured: string[] = [];
 const stubs: StoreStub[] = [];
 
@@ -234,20 +234,20 @@ describe('E-23 base store behaviour', () => {
 
   it('TC-E23-13 TR-016: malformed JSON, wrong URL prefix, wrong hash suffix, extra file; offline', async () => {
     const storeUrl = 'https://packages.example.com/bases';
-    const manifest = serializeValue({ format: 1, name: 'orders-api', dialect: '3.1', layout: { root: 'api' }, split: { source: 'default', baseStore: { url: storeUrl, tokenEnv: 'APISPECTREE_BASE_TOKEN' } } }, 'Opaque');
+    const manifest = serializeValue({ format: 1, name: 'orders-api', dialect: '3.1', layout: { root: 'api' }, split: { source: 'default', baseStore: { url: storeUrl, tokenEnv: 'ASPEC_BASE_TOKEN' } } }, 'Opaque');
     const sha = sha256(base1);
     const good: SyncRecord = {
-      schema: 'apispectree-sync-record/1', source: 'default',
+      schema: 'aspec-sync-record/1', source: 'default',
       input: { origin: 'https://example.org/openapi.yaml', digest: `sha256:${sha256(base2)}` },
       base: { path: `${storeUrl}/orders-api/default/${sha}.yaml`, sha256: sha },
-      splitProfile: 1, apicliVersion: '0.0.0-poc', postSyncTreeDigest: `sha256:${sha}`,
+      splitProfile: 1, aspecVersion: '0.0.0-poc', postSyncTreeDigest: `sha256:${sha}`,
     };
     const orig = Socket.prototype.connect;
     let connects = 0;
     Socket.prototype.connect = function () { connects++; throw new Error('network disabled in TC-E23-13'); } as typeof orig;
     try {
       const run = async (files: Record<string, string>) => {
-        const t = await loadTree(new MemoryStore({ ...sampleTreeFiles(), 'apispectree.yaml': manifest, ...files }));
+        const t = await loadTree(new MemoryStore({ ...sampleTreeFiles(), 'aspec.yaml': manifest, ...files }));
         return validateSyncRecord(t);
       };
       expect(await run({ 'api/upstream/default.sync.json': serializeSyncRecord(good) })).toEqual([]);
@@ -268,13 +268,13 @@ describe('E-23 base store behaviour', () => {
     } finally { Socket.prototype.connect = orig; }
     expect(connects).toBe(0);
     // record bytes keep Appendix B.1 key order; sync state schema accepts the B.2 example shape
-    expect(Object.keys(JSON.parse(serializeSyncRecord({ ...good, splitProfile: 1 })))).toEqual(['schema', 'source', 'input', 'base', 'splitProfile', 'apicliVersion', 'postSyncTreeDigest']);
+    expect(Object.keys(JSON.parse(serializeSyncRecord({ ...good, splitProfile: 1 })))).toEqual(['schema', 'source', 'input', 'base', 'splitProfile', 'aspecVersion', 'postSyncTreeDigest']);
     expect(validateSyncState({
-      schema: 'apispectree-sync-state/1', key: `sync:default:${sha}`, inputs: { base: sha256(base2), input: sha, treeBefore: `sha256:${sha}` },
+      schema: 'aspec-sync-state/1', key: `sync:default:${sha}`, inputs: { base: sha256(base2), input: sha, treeBefore: `sha256:${sha}` },
       conflicts: [{ id: '3f9a0c21b7de', rule: 'SP-002', mg: 'MG-001', file: 'api/operations/v1GetOrder/operation.yaml', identityPath: '/responses/200', state: 'open', validTakes: ['current', 'incoming', 'base'] }],
       groups: [], pendingRecord: good,
     })).toEqual([]);
-    expect(validateSyncState({ schema: 'apispectree-sync-state/1', key: 'sync:default:x', inputs: {}, conflicts: [], groups: [] }).length).toBeGreaterThan(0);
+    expect(validateSyncState({ schema: 'aspec-sync-state/1', key: 'sync:default:x', inputs: {}, conflicts: [], groups: [] }).length).toBeGreaterThan(0);
     note(E, 'Appendix B.1/B.2 digest formats are mixed: input.digest and postSyncTreeDigest carry a "sha256:" prefix, base.sha256 and sync-state inputs.base/inputs.input are bare hex, inputs.treeBefore is prefixed. The schemas follow the DD literally; one convention (prefixed everywhere except base.sha256, which must equal the path suffix) would be simpler.');
     note(E, 'TR-016 is checked as five findings kinds: malformed JSON, schema violation (first error, count of the rest), base path prefix (split.baseStore.url, then <name>/<source>/), suffix (<base.sha256>.yaml), and any other file in upstream/. The loader also reports extra upstream files as TR-001; check should suppress TR-001 for paths under upstream/ so one problem gives one finding. A base with no split.baseStore.url in the manifest is also TR-016.');
   });

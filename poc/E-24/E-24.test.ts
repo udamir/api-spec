@@ -164,8 +164,8 @@ describe('E-24 sync matching and placement pinning', () => {
     const [s1, s2] = (f.actual as { score: number }[]).map((c) => c.score);
     expect(Math.abs(s1! - s2!)).toBeLessThan(0.1);
     expect(f.remediation.choices!.map((c) => c.command)).toEqual([
-      'apicli split --sync --match api/operations/getOrder/operation.yaml=api/operations/fetchOrderA/operation.yaml',
-      'apicli split --sync --match api/operations/getOrder/operation.yaml=api/operations/fetchOrderB/operation.yaml',
+      'aspec split --sync --match api/operations/getOrder/operation.yaml=api/operations/fetchOrderA/operation.yaml',
+      'aspec split --sync --match api/operations/getOrder/operation.yaml=api/operations/fetchOrderB/operation.yaml',
     ]);
     expect(r.writes.size).toBe(0);
     expect(rp.read('api/operations/getOrder/operation.yaml')).toBe(before);
@@ -207,7 +207,7 @@ describe('E-24 sync matching and placement pinning', () => {
     expect(mig.removes).toEqual(['api/shared/errors/FieldError.yaml']);
     const is009 = r.findings.filter((f) => f.rule === 'IS-009');
     expect(is009.length).toBeGreaterThan(0);
-    expect(is009[0]!.remediation.command).toBe('apicli fix --only SP-003 --write');
+    expect(is009[0]!.remediation.command).toBe('aspec fix --only SP-003 --write');
     const sp003 = r.findings.find((f) => f.rule === 'SP-003' && (f.actual as { id: string }).id === mig.id)!;
     expect(sp003.blocks).toEqual(expect.arrayContaining(is009.map((f) => f.id)));
     expect(r.exitCode).toBe(1); // IS-009 blocks check
@@ -237,7 +237,7 @@ describe('E-24 sync matching and placement pinning', () => {
     expect(r.status).toBe('synced');
     expect(rp.exists(local('listOrders', 'ListOrdersUuid'))).toBe(false);
     expect(parseYaml(rp.read('api/operations/listOrders/operation.yaml')).responses['202'].content['application/json'].schema.$ref).toBe('../../shared/types/Uuid.yaml');
-    expect(rp.read('api/shared/types/Uuid.yaml')).not.toContain('apispectree:copy');
+    expect(rp.read('api/shared/types/Uuid.yaml')).not.toContain('aspec:copy');
     expect(r.migrations.find((m) => m.component === 'Uuid')).toMatchObject({ reason: 'body-root-use', creates: [local('listOrders', 'ListOrdersUuid')] });
   }, T);
 
@@ -288,7 +288,7 @@ describe('E-24 sync matching and placement pinning', () => {
     const { rp, r } = tc09!;
     const files = new Map<string, string>();
     const fs = new FsStore(rp.sb.dir);
-    for (const p of [...await fs.list('api'), 'apispectree.yaml']) if (!p.includes('/upstream/')) files.set(p, Buffer.from((await fs.read(p))!).toString('utf8'));
+    for (const p of [...await fs.list('api'), 'aspec.yaml']) if (!p.includes('/upstream/')) files.set(p, Buffer.from((await fs.read(p))!).toString('utf8'));
     const migs = r.migrations.filter((m) => !m.optional);
     const res = await applyPlacementMigration({ cwd: rp.sb.dir, files, root: 'api', migrations: migs, write: true });
     expect(res.gate.ok).toBe(true);
@@ -307,7 +307,7 @@ describe('E-24 sync matching and placement pinning', () => {
 
   it('TC-E24-16 split.names entry for a matched entity: ignored; information finding', async () => {
     const rp = await repo();
-    rp.edit('apispectree.yaml', (t) => t.replace('  source: default\n', '  source: default\n  names:\n    getOrder/Order: GetOrderDetails\n'));
+    rp.edit('aspec.yaml', (t) => t.replace('  source: default\n', '  source: default\n  names:\n    getOrder/Order: GetOrderDetails\n'));
     rp.commit('add a split.names entry');
     const d = upstreamDoc();
     d.components.schemas.Order.properties.note.maxLength = 800;
@@ -331,8 +331,8 @@ describe('E-24 sync matching and placement pinning', () => {
     expect(r.status).toBe('synced');
     const copy = local('aaSearchOrders', 'AaSearchOrdersOrder');
     expect(r.files.created).toContain(copy);
-    expect(rp.read(copy)).toContain('# apispectree:copy-of ../../createOrder/schemas/CreateOrderOrder.yaml');
-    expect(rp.read(local('createOrder', 'CreateOrderOrder'))).toContain('# apispectree:copy ../../aaSearchOrders/schemas/AaSearchOrdersOrder.yaml');
+    expect(rp.read(copy)).toContain('# aspec:copy-of ../../createOrder/schemas/CreateOrderOrder.yaml');
+    expect(rp.read(local('createOrder', 'CreateOrderOrder'))).toContain('# aspec:copy ../../aaSearchOrders/schemas/AaSearchOrdersOrder.yaml');
     note(E, 'Pinned files take their link header from the current tree; copy groups of pinned components are recomputed with the tree\'s origin kept, so a new copy links to the existing origin (CreateOrderOrder) although split alone would now pick aaSearchOrders as origin.');
     expect(r.gate?.ok).toBe(true);
   }, T);

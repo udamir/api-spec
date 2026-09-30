@@ -1,14 +1,14 @@
-# APICLI — ApiSpecTree Rendering: Requirements and Design
+# ASpec Rendering: Requirements and Design
 
 **Version:** 0.2 (draft; navigation grouping added after the cBridge validation)  
 **Date:** 29 September 2026  
 **Phase:** next phase after the core delivery plan of the technical design (HLD §11); proposed as phase 9  
-**Related documents:** [Technical design v1.8](APICLI-ApiSpecTree-Technical-Design.md) (the HLD), [Detailed design v1.8](APICLI-ApiSpecTree-Detailed-Design-v1.8.md) (the DD), [POC results](APICLI-ApiSpecTree-POC-Results-v1.8.md)  
+**Related documents:** [Technical design v1.8](ASPEC-Technical-Design.md) (the HLD), [Detailed design v1.8](ASPEC-Detailed-Design-v1.8.md) (the DD), [POC results](ASPEC-POC-Results-v1.8.md)  
 **Base project:** [Netcracker/qubership-apihub-apispec-view](https://github.com/Netcracker/qubership-apihub-apispec-view) 2.1.4 (Apache-2.0, a fork of Stoplight Elements), with [qubership-apihub-api-doc-viewer](https://github.com/Netcracker/qubership-apihub-api-doc-viewer) 3.4.x for schemas and [qubership-apihub-api-unifier](https://github.com/Netcracker/qubership-apihub-api-unifier) 2.9.x for normalization, all analysed at their `main` branches on 29 September 2026
 
 ## 1. Purpose and scope
 
-This document defines how an ApiSpecTree API is rendered for people: the requirements, the data format the renderer reads, the loading model, the viewer architecture, and the plan to build the viewer as a simplified fork of `qubership-apihub-apispec-view`.
+This document defines how an ASpec API is rendered for people: the requirements, the data format the renderer reads, the loading model, the viewer architecture, and the plan to build the viewer as a simplified fork of `qubership-apihub-apispec-view`.
 
 The renderer works differently from most OpenAPI renderers, which read one bundled document, resolve and transform all of it, and only then show a page. Three rules drive this design:
 
@@ -16,7 +16,7 @@ The renderer works differently from most OpenAPI renderers, which read one bundl
 2. **Data on demand.** The viewer loads the data it draws, when it draws it: the operation first, then each schema when its node is expanded. It never loads all operations, all schemas, or a whole schema closure up front.
 3. **Fork and simplify.** The viewer is a fork of `qubership-apihub-apispec-view` that keeps its operation and schema presentation and removes everything that assumes a whole document.
 
-In scope: the operation view, the navigation index, schema and example views, the operation diff view, the render data format (the **render pack**) and the `apicli` command that produces it, the data providers, performance budgets, security, the fork plan, the verification plan and a POC plan.
+In scope: the operation view, the navigation index, schema and example views, the operation diff view, the render data format (the **render pack**) and the `aspec` command that produces it, the data providers, performance budgets, security, the fork plan, the verification plan and a POC plan.
 
 Out of scope: a request maker ("Try it"), mock servers, AsyncAPI, GraphQL, Swagger 2.0, and full-text search across descriptions (§4.8 describes the limited search that is in scope). The HLD's `dist/<name>.yaml` render bundle stays for third-party renderers (Swagger UI, Redoc, Scalar); this design does not change it.
 
@@ -48,7 +48,7 @@ What does work in `apispec-view` and is worth keeping: the operation layout (req
 
 1. **The unit of rendering is an operation.** Every screen is one operation (or one webhook operation, or one exported model). Navigation lists operations but never loads them.
 2. **The unit of loading is a schema file.** The tree already stores each named schema in its own file (HLD §2.1). The render data keeps that granularity, so expanding a node loads one small chunk.
-3. **Prepare on the server, not in the browser.** Everything that needs the whole API (validation, reference resolution, `allOf` merging, name resolution, the navigation index) is done once by `apicli`, which already has the tree, the reference graph and the compose module. The browser only fetches and draws.
+3. **Prepare on the server, not in the browser.** Everything that needs the whole API (validation, reference resolution, `allOf` merging, name resolution, the navigation index) is done once by `aspec`, which already has the tree, the reference graph and the compose module. The browser only fetches and draws.
 4. **Every node knows enough to draw itself without its children.** A reference carries a precomputed summary (name, type, required flag, constraints summary, whether it has children, whether it closes a cycle), so the viewer can draw a row and its expand caret without fetching the target.
 5. **Cycles are data, not object identity.** A cycle is recognized by a schema ID that repeats on the current path. The viewer never builds a cyclic object graph.
 6. **Bounded work per interaction.** Opening an operation, expanding a node or switching a `oneOf` option each does a bounded amount of work, independent of the size of the API.
@@ -78,7 +78,7 @@ Requirement IDs are `RR-<area>-<n>`. Each requirement has a priority: **M** (mus
 | RR-SC-02 | A node's children are loaded when the node is expanded, never before. Collapsing and expanding again uses the cache. | M |
 | RR-SC-03 | Expansion depth is unlimited: any depth reachable by expanding is renderable, because each expansion is one bounded step. | M |
 | RR-SC-04 | A reference that closes a cycle on the current path is shown as a cycle marker with the target name, and can be opened in place (continuing the path) or as a new root. | M |
-| RR-SC-05 | `allOf` compositions are shown merged (one property list), with an indicator of the member each property came from. The merge is precomputed by `apicli` (§5.3). | M |
+| RR-SC-05 | `allOf` compositions are shown merged (one property list), with an indicator of the member each property came from. The merge is precomputed by `aspec` (§5.3). | M |
 | RR-SC-06 | `oneOf`/`anyOf` show a selector; only the selected option's first level is loaded. Discriminators show the mapping value for each option. | M |
 | RR-SC-07 | JSON Schema 2020-12 keywords used by OpenAPI 3.1 are shown: `prefixItems`, `items`, `additionalProperties`, `patternProperties`, `unevaluatedProperties`, `dependentRequired`, `dependentSchemas`, `if`/`then`/`else`, `not`, `contentMediaType`, `contentEncoding`. Keywords without a dedicated row are shown in a generic "constraints" row, never dropped. | M |
 | RR-SC-08 | Property lists longer than a threshold (default 200 rows) are virtualized: only visible rows are mounted. | M |
@@ -90,7 +90,7 @@ Requirement IDs are `RR-<area>-<n>`. Each requirement has a priority: **M** (mus
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| RR-EX-01 | Named examples (Example Objects, `x-apispectree-examples` bindings, schema `examples`) are listed by name and loaded when selected. | M |
+| RR-EX-01 | Named examples (Example Objects, `x-aspec-examples` bindings, schema `examples`) are listed by name and loaded when selected. | M |
 | RR-EX-02 | Large example payloads (default above 64 KB) are loaded in parts or shown collapsed with a size indicator; the viewer never blocks on formatting a large payload. | S |
 | RR-EX-03 | Generated examples (samples from the schema) are optional, computed on demand for the expanded part of the schema only, with a node budget. | C |
 
@@ -112,7 +112,7 @@ Requirement IDs are `RR-<area>-<n>`. Each requirement has a priority: **M** (mus
 | --- | --- | --- |
 | RR-DF-01 | The viewer can render one operation compared between two render packs (two revisions), with added, removed and changed nodes marked and classified (breaking, non-breaking, annotation) using the `compare` classifier of the HLD (§5.6). | S |
 | RR-DF-02 | The diff is computed per operation and per expanded node, from the two revisions' chunks; unchanged chunks (equal content hashes) are never diffed. | S |
-| RR-DF-03 | `apicli review` can link each changed operation to the diff view of that operation. | C |
+| RR-DF-03 | `aspec review` can link each changed operation to the diff view of that operation. | C |
 
 ### 4.6 Data loading
 
@@ -120,7 +120,7 @@ Requirement IDs are `RR-<area>-<n>`. Each requirement has a priority: **M** (mus
 | --- | --- | --- |
 | RR-DL-01 | All data is read through a data provider interface (§5.4). The viewer has no knowledge of files, URLs or the tree layout. | M |
 | RR-DL-02 | The primary provider reads a render pack over HTTP (static hosting, CDN or an artifact store). | M |
-| RR-DL-03 | A development provider reads the ApiSpecTree directly (YAML files served from a working copy) for local previews, with the same loading granularity. | S |
+| RR-DL-03 | A development provider reads the ASpec directly (YAML files served from a working copy) for local previews, with the same loading granularity. | S |
 | RR-DL-04 | A compatibility provider accepts a single OpenAPI 3.1 document (for APIs not managed as a tree). It indexes the document in a Web Worker and serves operations and schemas on demand from the worker; the main thread never holds the whole document. | S |
 | RR-DL-05 | Requests are deduplicated, cached in memory (LRU, default 50 MB) and, for immutable content-addressed chunks, cached by the browser without revalidation. | M |
 | RR-DL-06 | While the user reads, the viewer may prefetch the next level of expanded nodes in idle time, within a budget (default 20 chunks), and cancels prefetch on navigation. | S |
@@ -139,7 +139,7 @@ Budgets are measured on a mid-range laptop (4 cores, 8 GB) in a current Chromium
 | RR-PF-05 | JavaScript heap while viewing one operation, after expanding 500 nodes | ≤ 150 MB | M |
 | RR-PF-06 | Data transferred to open the largest operation (cold) | ≤ 500 KB compressed | M |
 | RR-PF-07 | Viewer bundle (web component, including styles), compressed | ≤ 400 KB | S |
-| RR-PF-08 | Render pack build (`apicli render-pack`) for the 5,000-operation synthetic tree | ≤ 60 s, incremental rebuild of one changed operation ≤ 5 s | S |
+| RR-PF-08 | Render pack build (`aspec render-pack`) for the 5,000-operation synthetic tree | ≤ 60 s, incremental rebuild of one changed operation ≤ 5 s | S |
 
 ### 4.8 Search
 
@@ -173,7 +173,7 @@ Budgets are measured on a mid-range laptop (4 cores, 8 GB) in a current Chromium
 
 ```mermaid
 flowchart LR
-  T[ApiSpecTree] -->|apicli render-pack| P[Render pack<br/>index + chunks + source map]
+  T[ASpec] -->|aspec render-pack| P[Render pack<br/>index + chunks + source map]
   P -->|HTTP, CDN, artifact store| DP[Data provider<br/>fetch, cache, verify]
   D[Single OpenAPI document] -->|Web Worker indexer| DP
   W[Working copy tree] -->|dev provider| DP
@@ -186,14 +186,14 @@ flowchart LR
 
 | Component | Where it runs | Responsibility |
 | --- | --- | --- |
-| `apicli render-pack` | CLI, CI | Builds the render pack from a checked tree: index, operation chunks, schema chunks with precomputed summaries and merged `allOf`, example chunks, name index, source map, manifest |
+| `aspec render-pack` | CLI, CI | Builds the render pack from a checked tree: index, operation chunks, schema chunks with precomputed summaries and merged `allOf`, example chunks, name index, source map, manifest |
 | Data provider | Browser | Reads chunks by ID through one interface; caching, deduplication, integrity checks, prefetch; implementations for render packs, working-copy trees and single documents |
 | Lazy model | Browser | Turns chunks into view nodes on demand; tracks the path for cycle detection; holds expansion state; owns budgets |
 | Viewer | Browser | Operation view, schema tree, examples, navigation, diff view; forked from `apispec-view` and `api-doc-viewer` |
 
 ### 5.2 The render pack
 
-The render pack is a directory of JSON files produced by `apicli` from a tree that passes `check`. It is a build product, like the bundle, and is published next to it (HLD §9.6).
+The render pack is a directory of JSON files produced by `aspec` from a tree that passes `check`. It is a build product, like the bundle, and is published next to it (HLD §9.6).
 
 ```text
 render/
@@ -212,7 +212,7 @@ render/
 
 - An **operation chunk** holds the Operation Object as in the assembled document (HLD §4.2 step 2), with `operationId`, route and path-level data already pushed in (HLD §2.1), security schemes referenced by name with their details inlined (they are small and API-wide), and every schema reference replaced by a **reference stub**.
 - A **schema chunk** holds one schema file's content with `allOf` merged at its own level (§5.3), nested schemas inline as in the tree, and every reference to another schema file replaced by a reference stub.
-- A **reference stub** is `{"$id-ref": "<schema ID>", "summary": {…}}` where the summary is precomputed by `apicli`:
+- A **reference stub** is `{"$id-ref": "<schema ID>", "summary": {…}}` where the summary is precomputed by `aspec`:
 
 ```json
 {
@@ -233,22 +233,22 @@ render/
 
 The summary is what lets a row draw its type, badges and expand caret without fetching the target (principle 4). It replaces the look-ahead expansion that api-doc-viewer does today (`api-state-model/src/utils.ts`). The `copyGroup` field carries the related-schema link of HLD §2.7, so the viewer can show "same model as …" and group copies in navigation.
 
-**Inline nesting limit.** A schema file with very deep inline nesting (an inline object inside an inline object, and so on) is split by `apicli` into synthetic sub-chunks when a chunk exceeds a size limit (default 64 KB), using the same stub mechanism with synthetic IDs (`<Name>#<pointer-hash>`). This keeps every expansion bounded even for schemas that were never extracted into files.
+**Inline nesting limit.** A schema file with very deep inline nesting (an inline object inside an inline object, and so on) is split by `aspec` into synthetic sub-chunks when a chunk exceeds a size limit (default 64 KB), using the same stub mechanism with synthetic IDs (`<Name>#<pointer-hash>`). This keeps every expansion bounded even for schemas that were never extracted into files.
 
 **Index.** `index.json` lists, per operation: `operationId`, method, path or webhook name, summary, tags, deprecated flag, chunk file, and a content hash (for diff badges). It also carries the three grouping trees of RR-NV-06 as lists of operation indexes, and the manifest's `render.navigationDefault` and `render.hiddenTagPattern` (RR-NV-07). It also carries the root `info`, `servers`, `tags` and `externalDocs`.
 
-**Manifest.** `manifest.json` records the render pack format version, the API name, the source digest of the tree (HLD §4.2), the apicli version, the chunk table, the budgets the build used (split sizes), and the list of all file names for integrity checks (RR-SE-02, RR-SE-04).
+**Manifest.** `manifest.json` records the render pack format version, the API name, the source digest of the tree (HLD §4.2), the aspec version, the chunk table, the budgets the build used (split sizes), and the list of all file names for integrity checks (RR-SE-02, RR-SE-04).
 
 **Determinism.** The pack is built from canonical content, so the same tree gives byte-identical files (HLD §7.2). CI can verify this the same way as `bundle --verify`.
 
-### 5.3 Work done by `apicli` at pack time
+### 5.3 Work done by `aspec` at pack time
 
 | Step | Reuses | Output |
 | --- | --- | --- |
 | Check the tree (blocking findings stop the build) | `check` | — |
 | Assemble each operation with path-level data pushed in | `assemble` | operation chunk body |
 | Merge `allOf` one level at a time: for each schema file, merge its own `allOf` members' top-level keywords, keep nested schema references as stubs, and record per property the member it came from (RR-SC-05) | `compose` (allof-merge adapter, origin reconstruction, BD rules) | schema chunk body |
-| Materialize `x-apispectree-examples` bindings, split large examples | `bundle` step 5 | example chunks |
+| Materialize `x-aspec-examples` bindings, split large examples | `bundle` step 5 | example chunks |
 | Compute reference summaries and `hasChildren` | `graph`, `compare` model helpers | stubs |
 | Detect cycles in the schema reference graph (SCCs) and mark the stubs that can close a cycle | `graph` SCCs | `summary.cyclic` hint |
 | Build the navigation and name indexes | `layout` inventory | `index.json`, `names.json` |
@@ -295,7 +295,7 @@ The lazy model replaces the model and state trees of api-doc-viewer (`api-data-m
 
 ### 5.6 Diff view
 
-The diff view gets two providers (base and head). For the open operation it compares the two operation chunks; for each expanded schema node it compares the two schema chunks by ID. Equal chunk hashes mean no change and no comparison (RR-DF-02). Changes are classified with the `compare` classifier (HLD §7.1), compiled for the browser, so the viewer shows the same breaking and non-breaking classes as `apicli review`. The render pack can also carry a precomputed per-operation change list produced by `apicli review` for the MR case (RR-DF-03), in which case the viewer only renders it.
+The diff view gets two providers (base and head). For the open operation it compares the two operation chunks; for each expanded schema node it compares the two schema chunks by ID. Equal chunk hashes mean no change and no comparison (RR-DF-02). Changes are classified with the `compare` classifier (HLD §7.1), compiled for the browser, so the viewer shows the same breaking and non-breaking classes as `aspec review`. The render pack can also carry a precomputed per-operation change list produced by `aspec review` for the MR case (RR-DF-03), in which case the viewer only renders it.
 
 ## 6. The viewer: fork of `qubership-apihub-apispec-view`
 
@@ -306,7 +306,7 @@ The diff view gets two providers (base and head). For the open operation it comp
 | Operation layout (`elements-core` `Docs/HttpOperation`: parameters, body, responses, headers, callbacks, security) | Keep, adapt to chunk input | Proven presentation, covered by screenshot tests |
 | Schema presentation (api-doc-viewer components: property rows, combiner selectors, badges, constraints) | Keep, feed from the lazy model | Proven presentation; the model underneath changes |
 | api-doc-viewer model and state trees (`createJsonSchemaTree`, `JsonSchemaState`) | Replace with the lazy model (§5.5) | They require a fully normalized cyclic object graph and do look-ahead expansion |
-| api-unifier normalization in the render path | Drop from the browser | Normalization moves to `apicli` at pack time; `DocumentProvider` uses the pack builder core instead |
+| api-unifier normalization in the render path | Drop from the browser | Normalization moves to `aspec` at pack time; `DocumentProvider` uses the pack builder core instead |
 | `apispec-view` whole-document element, `computeAPITree`, layouts, react-router v5 | Replace with a navigation component that reads the index | They need the whole document (§2) |
 | `@stoplight/json-schema-ref-parser`, `@stoplight/yaml` in the browser | Drop (kept only inside `DocumentProvider`'s worker) | No whole-document parsing on the main thread |
 | Old schema viewer (`packages/json-schema-viewer`, `@stoplight/json-schema-tree`) | Drop | Used only in the old whole-document path |
@@ -351,11 +351,11 @@ React components with the same props are exported for React hosts. Routing is th
 
 `apispec-view` and `api-doc-viewer` are Apache-2.0 (`apispec-view` includes Stoplight Elements under Apache-2.0; its NOTICE credits Stoplight). The fork keeps both LICENSE files, carries the upstream NOTICE with an added line for the fork, marks modified files as required by Apache-2.0 section 4, and lists the removed packages in its changelog. api-doc-viewer has no NOTICE file; its copyright headers are kept.
 
-## 7. Changes to `apicli` and the HLD
+## 7. Changes to `aspec` and the HLD
 
 | Change | Detail |
 | --- | --- |
-| New command `apicli render-pack [<tree-dir>] --out-dir <dir> [--incremental] [--verify] [--sourcemap] [--split-index]` | Builds the render pack (§5.2, §5.3); the same check-first rule as `bundle` (HLD §4.2 step 1) |
+| New command `aspec render-pack [<tree-dir>] --out-dir <dir> [--incremental] [--verify] [--sourcemap] [--split-index]` | Builds the render pack (§5.2, §5.3); the same check-first rule as `bundle` (HLD §4.2 step 1) |
 | Manifest | New optional `render` section: `outDir`, `chunkSizeLimit`, `splitIndexAbove` (operation count), `exampleSplitSize`, `sourcemap`, `navigationDefault` (`auto`, `tag`, `tag-path`, `path`), `hiddenTagPattern` |
 | Module | New module `render` (pack builder core without Node dependencies, so the browser providers reuse it), depending on `assemble`, `compose`, `graph`, `compare` |
 | CI | The `bundle` job also runs `render-pack`; the MR pipeline publishes the head pack so the review comment can link each changed operation to its diff view (RR-DF-03) |
@@ -379,7 +379,7 @@ React components with the same props are exported for React hosts. Routing is th
 | Step | Scope | Exit criterion |
 | --- | --- | --- |
 | 9.0 POC | The experiments of §10 | Go decision on the pack format and the lazy model |
-| 9.1 | `render` module and `apicli render-pack` (full and incremental), pack schemas, pack correctness suite | Pack correctness passes on the corpus; build budget RR-PF-08 recorded |
+| 9.1 | `render` module and `aspec render-pack` (full and incremental), pack schemas, pack correctness suite | Pack correctness passes on the corpus; build budget RR-PF-08 recorded |
 | 9.2 | Fork setup: drop the packages of §6.1, React 18, one core, events, open shadow root; screenshot suite green on the remaining cases | Screenshot suite passes with the old inputs |
 | 9.3 | `PackProvider`, lazy model, operation view and schema tree on packs, virtualization, budgets | Performance budgets RR-PF-01 to RR-PF-06 met on the corpus |
 | 9.4 | Navigation, name index, model view, deep links | RR-NV requirements met on the 5,000-operation tree |

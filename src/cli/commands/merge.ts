@@ -1,6 +1,6 @@
 /**
- * `apicli merge`, `merge status`, `merge resolve` (HLD §6.5, §6.7, §9.4; DD §6.14.9). Track B wiring by the
- * integration step. The merge report has its own schema (`apispectree-merge-report/1`) with `json`, `md` and `text`
+ * `aspec merge`, `merge status`, `merge resolve` (HLD §6.5, §6.7, §9.4; DD §6.14.9). Track B wiring by the
+ * integration step. The merge report has its own schema (`aspec-merge-report/1`) with `json`, `md` and `text`
  * renderers. `merge` also reports MG-012 (sync-record divergence, HLD §3.3) from `detectSyncRecordDivergence`, which
  * `runMerge` does not call. When no git operation is in progress but a sync state exists (conflicts left by
  * `split --sync`), `merge`, `merge status` and `merge resolve` work on the sync conflicts.
@@ -35,7 +35,7 @@ function out(targets: { format: string; file?: string }[], render: (format: stri
 
 async function treeRoot(cwd: string): Promise<string> {
   const top = (await git(cwd, ['rev-parse', '--show-toplevel'], { allowFail: true })).stdout.trim() || cwd;
-  const mp = join(top, 'apispectree.yaml');
+  const mp = join(top, 'aspec.yaml');
   const m = existsSync(mp) ? loadManifest(readFileSync(mp, 'utf8')).manifest : undefined;
   return (m?.layout.root ?? 'api').replace(/\/$/, '');
 }
@@ -97,7 +97,7 @@ async function mergeCommand(cwd: string, o: MergeCliOpts, args: string[]): Promi
   if (flags > 1) throw new UsageError('--prepare-ide, --restore-stages and --abort-state are exclusive');
   if (o.abortState) {
     const removed = await abortState(cwd);
-    log(removed ? 'apicli merge state removed (git state untouched)' : 'no apicli merge state');
+    log(removed ? 'aspec merge state removed (git state untouched)' : 'no aspec merge state');
     return 0;
   }
   if (o.prepareIde || o.restoreStages) {
@@ -133,7 +133,7 @@ async function mergeCommand(cwd: string, o: MergeCliOpts, args: string[]): Promi
 function resolveText(r: ResolveResult): string {
   const lines = [`merge resolve: exit ${r.exitCode} — ${r.message}`, `resolved: ${r.resolved.join(', ') || 'none'}; open conflicts: ${r.open}`];
   for (const x of r.rejected ?? []) lines.push(`  rejected ${x.id}: ${x.reason}`);
-  if (r.exitCode === 0) lines.push('No open conflicts: run apicli check, then git add the resolved files (or apicli merge --stage) and commit.');
+  if (r.exitCode === 0) lines.push('No open conflicts: run aspec check, then git add the resolved files (or aspec merge --stage) and commit.');
   return lines.join('\n') + '\n';
 }
 
@@ -146,7 +146,7 @@ export function register(program: Command, cli: Cli): void {
     .option('--stage', 'git add every tree file without open conflicts or markers')
     .option('--prepare-ide', 'rewrite index stages to canonical form for an IDE merge tool')
     .option('--restore-stages', 'restore the original index stages')
-    .option('--abort-state', "remove apicli's merge state without touching git")
+    .option('--abort-state', "remove aspec's merge state without touching git")
     .option('--dir <dir>', 'repository directory', '.')
     .action(async (o: MergeCliOpts) => {
       try { process.exitCode = await mergeCommand(resolve(o.dir ?? '.'), o, cli.args); } catch (e) {
@@ -157,7 +157,7 @@ export function register(program: Command, cli: Cli): void {
 
   merge.command('status').description('open and resolved conflicts (exit 7 while any is open)')
     .option('--report <spec>', 'report formats: json|text[=file]')
-    .option('--trailers', 'print the Apispectree-Decision commit trailers')
+    .option('--trailers', 'print the Aspec-Decision commit trailers')
     .option('--dir <dir>', 'repository directory', '.')
     .action(async (o: { report?: string; trailers?: boolean; dir?: string }) => {
       try {
@@ -165,7 +165,7 @@ export function register(program: Command, cli: Cli): void {
         const s = await mergeStatus(resolve(o.dir ?? '.'));
         if (o.trailers) { process.stdout.write(s.trailers.map((t) => t + '\n').join('')); process.exitCode = s.exitCode; return; }
         out(targets, (f) => (f === 'json'
-          ? renderJson({ schema: 'apispectree-merge-status/1', command: 'merge status', arguments: cli.args, exitCode: s.exitCode, message: s.message ?? null, open: s.open.map((c) => ({ ...c, commands: resolveCommands(c) })), resolved: s.resolved, groups: s.groups, trailers: s.trailers } as never)
+          ? renderJson({ schema: 'aspec-merge-status/1', command: 'merge status', arguments: cli.args, exitCode: s.exitCode, message: s.message ?? null, open: s.open.map((c) => ({ ...c, commands: resolveCommands(c) })), resolved: s.resolved, groups: s.groups, trailers: s.trailers } as never)
           : `merge status: ${s.open.length} open, ${s.resolved.length} resolved${s.message ? ` (${s.message})` : ''}\n${s.open.map((c) => `  OPEN ${c.id} ${c.rule} ${c.file} ${c.identityPath || '(whole file)'}\n${resolveCommands(c).map((x) => `       ${x}`).join('\n')}`).join('\n')}${s.open.length ? '\n' : ''}`));
         process.exitCode = s.exitCode;
       } catch (e) { log((e as Error).message); process.exitCode = e instanceof UsageError ? 2 : 4; }
@@ -184,7 +184,7 @@ export function register(program: Command, cli: Cli): void {
         if (n !== 1) throw new UsageError('give exactly one of --take, --value-file and --done');
         if (o.take !== undefined && !TAKES.includes(o.take as Take)) throw new UsageError(`--take takes ${TAKES.join('|')}`);
         const r = await mergeResolve(resolve(o.dir ?? '.'), id, { ...(o.take ? { take: o.take as Take } : {}), ...(o.valueFile ? { valueFile: resolve(o.valueFile) } : {}), ...(o.done ? { done: true } : {}) });
-        out(targets, (f) => (f === 'json' ? renderJson({ schema: 'apispectree-merge-resolve/1', command: 'merge resolve', arguments: cli.args, ...r } as never) : resolveText(r)));
+        out(targets, (f) => (f === 'json' ? renderJson({ schema: 'aspec-merge-resolve/1', command: 'merge resolve', arguments: cli.args, ...r } as never) : resolveText(r)));
         process.exitCode = r.exitCode;
       } catch (e) { log((e as Error).message); process.exitCode = e instanceof UsageError ? 2 : 4; }
     });

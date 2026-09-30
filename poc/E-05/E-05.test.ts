@@ -175,7 +175,7 @@ describe('E-05 placement fixpoint and operation planning', () => {
     expect([place(r, 'Address').kind, place(r, 'Geo').kind]).toEqual(['exception', 'exception']);
     expect(has(r, 'shared/schemas/Address.yaml') && has(r, 'shared/schemas/Geo.yaml')).toBe(true);
     expect(tf(r, 'shared/schemas/Address.yaml').value).toMatchObject({ properties: { geo: { $ref: './Geo.yaml' } } });
-    expect((tf(r, 'apispectree.yaml').value as { sharing: unknown }).sharing).toEqual({ exceptions: [
+    expect((tf(r, 'aspec.yaml').value as { sharing: unknown }).sharing).toEqual({ exceptions: [
       { name: 'Address', reason: 'migration', expires: '2027-03-27' },
       { name: 'Geo', reason: 'migration', expires: '2027-03-27' },
     ] });
@@ -241,7 +241,7 @@ describe('E-05 placement fixpoint and operation planning', () => {
     await expectRoundTrip(r, E);
   });
 
-  it('TC-E05-21 push-down respects operation-level parameter and server overrides; path-level summary and empty Path Items go to x-apispectree-paths', async () => {
+  it('TC-E05-21 push-down respects operation-level parameter and server overrides; path-level summary and empty Path Items go to x-aspec-paths', async () => {
     const r = await split(fx('tc21-push-down.yaml'));
     const get = tf(r, 'operations/getItem/operation.yaml').value as { parameters: { name: string; description?: string }[]; servers: unknown };
     const del = tf(r, 'operations/deleteItem/operation.yaml').value as { parameters: { name: string; description?: string }[]; servers: unknown };
@@ -250,7 +250,7 @@ describe('E-05 placement fixpoint and operation planning', () => {
     expect(del.parameters.find((p) => p.name === 'id')!.description).toBe('path-level id');
     expect(get.servers).toEqual([{ url: 'https://path-level.example.com' }]);
     expect(del.servers).toEqual([{ url: 'https://op-level.example.com' }]);
-    expect(tf(r, 'openapi.yaml').value['x-apispectree-paths']).toEqual({
+    expect(tf(r, 'openapi.yaml').value['x-aspec-paths']).toEqual({
       '/items/{id}': { summary: 'One item', 'x-owner': 'team-a' },
       '/status': { summary: 'Path item without operations', parameters: [{ name: 'v', in: 'query', schema: { type: 'string' } }] },
     });
@@ -313,7 +313,7 @@ describe('E-05 placement fixpoint and operation planning', () => {
     const r = await splitPlanner({ store: new MemoryStore({ 'in/openapi.yaml': stringify(doc) }), entry: 'in/openapi.yaml' }, { asOf: '2026-09-28', manifest: { name: 'orders-api' } as never });
     expect(r.stopped).toBeUndefined();
     expect([...r.files.keys()].sort()).toEqual(Object.keys(orig).sort());
-    const strip = (t: string) => t.replace(/^# apispectree:.*\n/gm, '');
+    const strip = (t: string) => t.replace(/^# aspec:.*\n/gm, '');
     for (const [k, v] of Object.entries(orig)) expect({ k, t: r.files.get(k) }).toEqual({ k, t: k.includes('/schemas/') ? expect.any(String) : v });
     for (const [k, v] of Object.entries(orig)) expect(strip(r.files.get(k)!)).toBe(strip(v));
     note(E, 'bundle → split reproduces the harness sample tree (callbacks with operationIds, webhook, link, example files, discriminator, shared enums/types/errors, security scheme, export) byte for byte, except the copy-group link comments: a bundle carries no link information, so the three Customer copies come back as unrelated single-operation schemas. Sync must pin links from the tree (Track D), and a plain re-split of a bundle cannot restore copy groups.');

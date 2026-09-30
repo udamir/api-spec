@@ -20,9 +20,9 @@ export interface BundleOptions {
   allof: 'merge' | 'keep';
   refs?: 'internal';
   format?: 'yaml' | 'json';
-  /** `--skip-check`: bundle despite blocking findings and mark the output `x-apispectree-unchecked: true` */
+  /** `--skip-check`: bundle despite blocking findings and mark the output `x-aspec-unchecked: true` */
   skipCheck?: boolean;
-  /** `bundle.stampSource`: add `x-apispectree-source` (the source digest) to `info` */
+  /** `bundle.stampSource`: add `x-aspec-source` (the source digest) to `info` */
   stampSource?: boolean;
   /** `bundle.stripExtensions`: globs of user extensions to remove */
   stripExtensions?: string[];
@@ -199,8 +199,8 @@ export async function bundleOutputs(tree: Tree, list: BundleOptions[]): Promise<
     stripUserExtensions(doc, opts.stripExtensions ?? []);
     if (opts.skipCheck || opts.stampSource) {
       const info = (isPlainObject(doc.info) ? doc.info : (doc.info = {})) as Record<string, unknown>;
-      if (opts.stampSource) info['x-apispectree-source'] = `sha256:${digest}`;
-      if (opts.skipCheck) info['x-apispectree-unchecked'] = true;
+      if (opts.stampSource) info['x-aspec-source'] = `sha256:${digest}`;
+      if (opts.skipCheck) info['x-aspec-unchecked'] = true;
       doc.info = orderValue(info, 'Info');
     }
     // 8. validate the output

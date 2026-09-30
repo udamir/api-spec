@@ -176,7 +176,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export function createBaseStore(cfg: BaseStoreConfig): BaseStore {
   const type: StoreType = cfg.type ?? 'http';
   const env = cfg.env ?? process.env;
-  const tokenEnv = cfg.tokenEnv ?? 'APISPECTREE_BASE_TOKEN';
+  const tokenEnv = cfg.tokenEnv ?? 'ASPEC_BASE_TOKEN';
   const auth = makeAuth(cfg.auth ?? DEFAULT_AUTH[type], tokenEnv, env);
   const timeoutMs = cfg.timeoutMs ?? 30_000;
   const retries = cfg.retries ?? 3;
@@ -212,7 +212,7 @@ export function createBaseStore(cfg: BaseStoreConfig): BaseStore {
         let m = method;
         for (let hop = 0; ; hop++) {
           if (u.origin !== origin) throw new BaseStoreError('redirect', `refused request to another origin: ${safeUrl(u)}`, safeUrl(u));
-          const r = await exchange(u, m, { accept: '*/*', 'user-agent': 'apicli', ...auth() }, m === 'PUT' ? body : undefined, { timeoutMs, env, ...(cfg.ca ? { ca: cfg.ca } : {}) });
+          const r = await exchange(u, m, { accept: '*/*', 'user-agent': 'aspec', ...auth() }, m === 'PUT' ? body : undefined, { timeoutMs, env, ...(cfg.ca ? { ca: cfg.ca } : {}) });
           if ([301, 302, 303, 307, 308].includes(r.status) && r.headers.location) {
             const next = new URL(r.headers.location, u);
             if (next.origin !== origin) throw new BaseStoreError('redirect', `refused redirect from ${safeUrl(u)} to another origin ${next.origin}; the token is sent only to ${origin}`, safeUrl(u), r.status);
@@ -303,5 +303,5 @@ export async function probeOrThrow(store: BaseStore, ref: BaseRef): Promise<Prob
 export function baseStoreFromManifest(m: Manifest, opts: Omit<BaseStoreConfig, 'url' | 'name' | 'source' | 'tokenEnv' | 'type' | 'auth'> = {}): BaseStore | undefined {
   const s = m.split.baseStore;
   if (!s) return undefined;
-  return createBaseStore({ ...opts, url: s.url, name: m.name, source: m.split.source, tokenEnv: s.tokenEnv ?? 'APISPECTREE_BASE_TOKEN', ...(s.type ? { type: s.type } : {}), ...(s.auth ? { auth: s.auth } : {}) });
+  return createBaseStore({ ...opts, url: s.url, name: m.name, source: m.split.source, tokenEnv: s.tokenEnv ?? 'ASPEC_BASE_TOKEN', ...(s.type ? { type: s.type } : {}), ...(s.auth ? { auth: s.auth } : {}) });
 }

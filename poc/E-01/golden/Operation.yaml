@@ -1,6 +1,6 @@
-x-apispectree-route: v-x-apispectree-route
-x-apispectree-webhook: v-x-apispectree-webhook
-x-apispectree-template: v-x-apispectree-template
+x-aspec-route: v-x-aspec-route
+x-aspec-webhook: v-x-aspec-webhook
+x-aspec-template: v-x-aspec-template
 operationId: v-operationId
 summary: v-summary
 description: v-description

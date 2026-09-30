@@ -1,4 +1,4 @@
-/** `apicli new` (HLD §5.1, DD §6.16): scaffold an operation; gate `additive`. */
+/** `aspec new` (HLD §5.1, DD §6.16): scaffold an operation; gate `additive`. */
 import { resolve } from 'node:path';
 import type { Command } from 'commander';
 import { buildGraph } from '../../graph/graph.ts';

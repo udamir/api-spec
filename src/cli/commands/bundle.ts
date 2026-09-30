@@ -1,5 +1,5 @@
 /**
- * `apicli bundle [<tree-dir>]` (HLD §4.1, DD §6.15): check first, then bundle every selected output and write the
+ * `aspec bundle [<tree-dir>]` (HLD §4.1, DD §6.15): check first, then bundle every selected output and write the
  * output set atomically (`bundle.json` last). `--out <file>` writes exactly one output. Only `--refs internal` is
  * implemented in the POC.
  */
@@ -32,7 +32,7 @@ export async function bundleCommand(dir: string, o: BundleCliOpts, args: string[
   if (o.allof && !['merge', 'keep'].includes(o.allof)) throw new UsageError('--allof takes merge|keep');
   if (o.format && !['yaml', 'json'].includes(o.format)) throw new UsageError('--format takes yaml|json');
   // the parse and lint caches of `check` (E-27): bundle runs the same check first
-  const cacheDir = join(resolve(dir), '.apispectree', 'cache');
+  const cacheDir = join(resolve(dir), '.aspec', 'cache');
   const ws = await loadWorkspace(resolve(dir), undefined, { parseCache: new ParseCache(cacheDir), workers: defaultWorkers() });
   const m = ws.tree.manifest.bundle;
   const names = Object.keys(m.outputs).sort();
@@ -94,7 +94,7 @@ export async function bundleCommand(dir: string, o: BundleCliOpts, args: string[
 }
 
 export function register(program: Command, cli: Cli): void {
-  const cmd = program.command('bundle [dir]').description('ApiSpecTree → OpenAPI: check, then write the bundled outputs')
+  const cmd = program.command('bundle [dir]').description('ASpec → OpenAPI: check, then write the bundled outputs')
     .option('--out-dir <dir>', 'directory of all outputs (default: bundle.outDir, dist)')
     .option('--out <file>', 'write exactly one output (the render output by default) to <file>')
     .option('--output <name>', 'select one declared output (bundle.outputs)')
@@ -102,7 +102,7 @@ export function register(program: Command, cli: Cli): void {
     .option('--refs <mode>', 'internal (inline|keep-files are not in the POC)')
     .option('--format <fmt>', 'yaml|json (overrides the selected outputs)')
     .option('--sourcemap', 'write <output>.map.json next to each output')
-    .option('--skip-check', 'bundle despite blocking findings; marks the output x-apispectree-unchecked')
+    .option('--skip-check', 'bundle despite blocking findings; marks the output x-aspec-unchecked')
     .option('--verify', 'bundle twice and fail with BD-005 when the bytes differ');
   addEngineOption(addReportOptions(cmd)).action(async (dir: string | undefined, o: BundleCliOpts) => {
     await cli.run('bundle', o.report, () => bundleCommand(dir ?? '.', o, cli.args), { rules: ruleInfo() });

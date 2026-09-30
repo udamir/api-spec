@@ -251,4 +251,4 @@ function positions(side: Side, files: SFile[], keyOf: (p: string) => string | un
 }
 
 /** SP-004 command for one candidate (HLD §3.3). */
-export function matchCommand(from: string, to: string): string { return `apicli split --sync --match ${from}=${to}`; }
+export function matchCommand(from: string, to: string): string { return `aspec split --sync --match ${from}=${to}`; }

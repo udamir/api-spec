@@ -66,7 +66,7 @@ export interface Demotion {
 export interface CopyGroupOut { origin: RepoPath; members: RepoPath[]; component: string }
 
 export interface SplitResult {
-  /** canonical tree files incl. `apispectree.yaml` (repository-relative paths) */
+  /** canonical tree files incl. `aspec.yaml` (repository-relative paths) */
   files: Map<RepoPath, string>;
   planned: PlannedChange[];
   findings: Finding[];

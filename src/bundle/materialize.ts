@@ -8,29 +8,29 @@ import type { OriginIndex } from '../assemble/assemble.ts';
 import type { Tree } from '../layout/tree.ts';
 
 /** Output markers are never stripped (HLD §4.2 step 7). */
-export const OUTPUT_MARKERS = new Set(['x-apispectree-unchecked', 'x-apispectree-source']);
+export const OUTPUT_MARKERS = new Set(['x-aspec-unchecked', 'x-aspec-source']);
 
 /**
- * HLD §4.2 step 5: put `x-apispectree-examples` bindings into the schema `examples` array in binding order, with
+ * HLD §4.2 step 5: put `x-aspec-examples` bindings into the schema `examples` array in binding order, with
  * the `materialized` origin role, then remove every tree-only extension. Works in place on `doc`.
  */
 export function materializeAndStrip(tree: Tree, doc: Record<string, unknown>, origins: OriginIndex): Finding[] {
   const findings: Finding[] = [];
   const sites: { node: Record<string, unknown>; path: (string | number)[] }[] = [];
   walkWithContext(doc, 'OpenAPI', (node, ctx, path) => {
-    if (ctx === 'Schema' && isPlainObject(node) && Array.isArray(node['x-apispectree-examples'])) sites.push({ node, path });
+    if (ctx === 'Schema' && isPlainObject(node) && Array.isArray(node['x-aspec-examples'])) sites.push({ node, path });
   });
   for (const { node, path } of sites) {
     const ptr = pointerOf(path);
     const o = origins.lookup(ptr);
-    const bindings = node['x-apispectree-examples'] as unknown[];
+    const bindings = node['x-aspec-examples'] as unknown[];
     const values: unknown[] = [];
     bindings.forEach((raw, i) => {
       if (typeof raw !== 'string' || !o) return;
       const r = resolveTreeRef(tree, o.file, raw);
       const target = r.to && !r.error ? tree.file(r.to) : undefined;
       if (!target || !isPlainObject(target.value)) {
-        findings.push(makeFinding({ rule: 'RF-002', level: 'E', file: o.file, pointer: `${o.pointer}/x-apispectree-examples/${i}`, template: 'unresolved-binding', text: `Example binding cannot be resolved: ${raw}.`, actual: raw }));
+        findings.push(makeFinding({ rule: 'RF-002', level: 'E', file: o.file, pointer: `${o.pointer}/x-aspec-examples/${i}`, template: 'unresolved-binding', text: `Example binding cannot be resolved: ${raw}.`, actual: raw }));
         return;
       }
       const ex = target.value;
@@ -38,10 +38,10 @@ export function materializeAndStrip(tree: Tree, doc: Record<string, unknown>, or
       values.push(clone(hasValue ? ex.value : ex));
       origins.set(pointerOf([...path, 'examples', values.length - 1]), { file: target.path, pointer: hasValue ? '/value' : '', role: 'materialized' });
     });
-    delete node['x-apispectree-examples'];
+    delete node['x-aspec-examples'];
     if (values.length) {
       node.examples = values;
-      if (o) origins.set(pointerOf([...path, 'examples']), { file: o.file, pointer: `${o.pointer}/x-apispectree-examples`, role: 'materialized' });
+      if (o) origins.set(pointerOf([...path, 'examples']), { file: o.file, pointer: `${o.pointer}/x-aspec-examples`, role: 'materialized' });
     }
   }
   stripKeys(doc, (k) => TREE_ONLY_EXTENSIONS.has(k));

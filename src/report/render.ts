@@ -40,7 +40,7 @@ function where(f: Finding): string {
 
 export function renderText(r: Report): string {
   const out: string[] = [];
-  out.push(`apicli ${stripControls(r.command)}: ${r.status} (exit ${r.exitCode}, ${r.exitReason})`);
+  out.push(`aspec ${stripControls(r.command)}: ${r.status} (exit ${r.exitCode}, ${r.exitReason})`);
   out.push(`findings: ${r.counts.total} (E ${r.counts.byLevel.E}, N ${r.counts.byLevel.N}, W ${r.counts.byLevel.W}, I ${r.counts.byLevel.I})`);
   if (r.asOf) out.push(`reference date: ${stripControls(r.asOf.date)} (${r.asOf.source})`);
   for (const f of r.findings) {
@@ -58,7 +58,7 @@ export function renderText(r: Report): string {
 
 export function renderMarkdown(r: Report, opts: RenderOptions = {}): string {
   const out: string[] = [];
-  out.push(`### apicli ${mdEscape(r.command)}: ${mdEscape(r.status)}`);
+  out.push(`### aspec ${mdEscape(r.command)}: ${mdEscape(r.status)}`);
   out.push('');
   out.push(`${r.counts.total} findings: E ${r.counts.byLevel.E}, N ${r.counts.byLevel.N}, W ${r.counts.byLevel.W}, I ${r.counts.byLevel.I}. Exit ${r.exitCode} (${mdEscape(r.exitReason)}).`);
   out.push('');
@@ -102,14 +102,14 @@ export function renderSarif(r: Report, opts: RenderOptions = {}): Record<string,
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
     version: '2.1.0',
     runs: [{
-      tool: { driver: { name: 'apicli', version: r.apicliVersion, rules: ruleIds.map((id) => ({ id, shortDescription: { text: stripControls(info.get(id)?.title ?? id) }, helpUri: undefined, properties: { docs: `apicli rules ${id}` } })) } },
+      tool: { driver: { name: 'aspec', version: r.aspecVersion, rules: ruleIds.map((id) => ({ id, shortDescription: { text: stripControls(info.get(id)?.title ?? id) }, helpUri: undefined, properties: { docs: `aspec rules ${id}` } })) } },
       results: r.findings.map((f) => ({
         ruleId: f.rule,
         level: SARIF_LEVEL[f.level],
         message: { text: stripControls(f.message.text) },
         locations: f.location.file ? [loc(f.location.file, f.location.range)] : [],
         ...(f.related?.length ? { relatedLocations: f.related.filter((x) => x.file).map((x, i) => ({ id: i, ...loc(x.file!, x.range), message: { text: stripControls(x.role) } })) } : {}),
-        partialFingerprints: { 'apispectree/v1': f.id },
+        partialFingerprints: { 'aspec/v1': f.id },
         properties: {
           fixability: f.remediation.fixability,
           ...(f.actual !== undefined ? { actual: untrustedText(f.actual) } : {}),

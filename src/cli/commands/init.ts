@@ -1,5 +1,5 @@
 /**
- * `apicli init [<tree-dir>]` (HLD §5.1, §6.6, §9.1): manifest, root file, `.gitattributes` and `CODEOWNERS` entries.
+ * `aspec init [<tree-dir>]` (HLD §5.1, §6.6, §9.1): manifest, root file, `.gitattributes` and `CODEOWNERS` entries.
  * Idempotent: existing files are kept, missing lines are appended.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -22,13 +22,13 @@ export function register(program: Command, cli: Cli): void {
         const top = resolve(dir ?? '.');
         mkdirSync(top, { recursive: true });
         const created: string[] = [];
-        const mp = join(top, 'apispectree.yaml');
+        const mp = join(top, 'aspec.yaml');
         let root = o.root.replace(/\/$/, '');
         let style: 'folders' | 'paths' = 'folders';
         let pathsDir = '';
         if (existsSync(mp)) {
           const m = loadManifest(readFileSync(mp, 'utf8'));
-          if (!m.manifest) throw new UsageError('existing apispectree.yaml is not a valid manifest');
+          if (!m.manifest) throw new UsageError('existing aspec.yaml is not a valid manifest');
           root = m.manifest.layout.root.replace(/\/$/, '');
           style = m.manifest.layout.style;
           pathsDir = m.manifest.layout.pathsDir;
@@ -36,7 +36,7 @@ export function register(program: Command, cli: Cli): void {
           const name = o.name ?? 'api';
           if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new UsageError(`--name ${name}: lowercase letters, digits and dashes`);
           writeFileSync(mp, serializeValue({ format: 1, name, dialect: '3.1', layout: { root } }, 'Opaque'));
-          created.push('apispectree.yaml');
+          created.push('aspec.yaml');
         }
         const rp = join(top, root, 'openapi.yaml');
         if (!existsSync(rp)) {
@@ -45,11 +45,11 @@ export function register(program: Command, cli: Cli): void {
           created.push(root ? `${root}/openapi.yaml` : 'openapi.yaml');
         }
         const r = initRepoFiles(top, { root, style, pathsDir, owner: o.owner });
-        // HLD §9.1: dist/ and .apispectree/ (cache, transaction journals) are never committed
+        // HLD §9.1: dist/ and .aspec/ (cache, transaction journals) are never committed
         const gi = join(top, '.gitignore');
         const cur = existsSync(gi) ? readFileSync(gi, 'utf8') : '';
         const have = new Set(cur.split('\n').map((l) => l.trim()));
-        const add = ['dist/', '.apispectree/'].filter((l) => !have.has(l) && !have.has(`/${l}`));
+        const add = ['dist/', '.aspec/'].filter((l) => !have.has(l) && !have.has(`/${l}`));
         if (add.length) writeFileSync(gi, (cur && !cur.endsWith('\n') ? cur + '\n' : cur) + add.join('\n') + '\n');
         return report({ command: 'init', arguments: cli.args, findings: [], extra: { data: { created, gitattributesAdded: r.gitattributes, codeownersAdded: r.codeowners, gitignoreAdded: add } } });
       });

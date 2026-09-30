@@ -3,6 +3,7 @@ import { codePointCompare, getAt, isPlainObject, parsePointer, pointerOf } from 
 import { classifyStatus, rootContextForKind, walkWithContext } from '../oas/context.ts';
 import { BoundaryError, resolveRelative, type RepoPath } from '../store/store.ts';
 import type { Tree } from '../layout/tree.ts';
+import { stripRootIndex } from '../layout/rootIndex.ts';
 
 /** Typed reference graph (DD §5.5, §6.5). */
 export type EdgeKind = 'schema-ref' | 'discriminator-mapping' | 'example-ref' | 'example-binding' | 'security-requirement' | 'link-operation' | 'other-ref';
@@ -90,7 +91,8 @@ export function buildGraph(tree: Tree): RefGraph {
     const rootCtx = rootContextForKind(f.kind);
     if (rootCtx === 'Opaque') continue;
     const opStatuses = f.kind === 'operation' && isPlainObject(f.value) && isPlainObject(f.value.responses) ? classifyStatus(Object.keys(f.value.responses)) : undefined;
-    walkWithContext(f.value, rootCtx, (node, ctx, path) => {
+    // the root index (decision 55) is derived from the route extensions; its $refs are not references of the tree
+    walkWithContext(f.kind === 'root' ? stripRootIndex(f.value) : f.value, rootCtx, (node, ctx, path) => {
       const context = useContextOf(f.operationId, path, opStatuses, f.value);
       if (isPlainObject(node)) {
         if (typeof node.$ref === 'string') {
@@ -107,11 +109,11 @@ export function buildGraph(tree: Tree): RefGraph {
             g.add({ kind: 'discriminator-mapping', from: f.path, pointer: pointerOf([...path, 'mapping', k]), path: [...path, 'mapping', k], raw: v, ...(r.error === 'missing' || !r.to ? {} : { to: r.to }), ...(r.error ? { error: r.error } : {}), context });
           }
         }
-        if (ctx === 'Schema' && Array.isArray(node['x-apispectree-examples'])) {
-          (node['x-apispectree-examples'] as unknown[]).forEach((v, i) => {
+        if (ctx === 'Schema' && Array.isArray(node['x-aspec-examples'])) {
+          (node['x-aspec-examples'] as unknown[]).forEach((v, i) => {
             if (typeof v !== 'string') return;
             const r = resolveTreeRef(tree, f.path, v);
-            g.add({ kind: 'example-binding', from: f.path, pointer: pointerOf([...path, 'x-apispectree-examples', i]), path: [...path, 'x-apispectree-examples', i], raw: v, ...(r.error === 'missing' || !r.to ? {} : { to: r.to }), ...(r.error ? { error: r.error } : {}), context });
+            g.add({ kind: 'example-binding', from: f.path, pointer: pointerOf([...path, 'x-aspec-examples', i]), path: [...path, 'x-aspec-examples', i], raw: v, ...(r.error === 'missing' || !r.to ? {} : { to: r.to }), ...(r.error ? { error: r.error } : {}), context });
           });
         }
         if (ctx === 'Link' && typeof node.operationId === 'string') {

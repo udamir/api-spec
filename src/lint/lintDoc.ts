@@ -1,7 +1,7 @@
 import { isExamplesFileKind } from '../layout/kinds.ts';
 /**
  * The document the lint engines see (HLD §5.2 step 6/8, DD §6.10.3): the assembled tree with example files and
- * `x-apispectree-examples` bindings materialized, serialized canonically, plus the origin index to map findings back.
+ * `x-aspec-examples` bindings materialized, serialized canonically, plus the origin index to map findings back.
  */
 import { clone, getAt, isPlainObject, parsePointer, pointerOf, sha256 } from '../util/canon.ts';
 import { assemble, rangeOfPointer, type Assembled, type NodeOrigin } from '../assemble/assemble.ts';
@@ -12,7 +12,7 @@ import type { Tree } from '../layout/tree.ts';
 import type { Range } from '../yaml/parse.ts';
 
 /** Key that replaces a non-internal `$ref` inside an extension value in the lint document. */
-export const NEUTRALIZED_REF = 'x-apispectree-external-ref';
+export const NEUTRALIZED_REF = 'x-aspec-external-ref';
 
 export interface LintDocument {
   doc: Record<string, unknown>;
@@ -61,7 +61,7 @@ export function buildLintDocument(tree: Tree): LintDocument {
           }
         }
       }
-      if (k === 'x-apispectree-examples' && Array.isArray(v)) {
+      if (k === 'x-aspec-examples' && Array.isArray(v)) {
         const origin = a.origins.lookup(pointerOf(p));
         const values: unknown[] = [];
         v.forEach((raw, i) => {
@@ -87,7 +87,7 @@ export function buildLintDocument(tree: Tree): LintDocument {
   let digest: string | undefined;
   const textOf = () => (text ??= fastEmit(doc, 'OpenAPI') ?? serializeValue(doc, 'OpenAPI'));
   return {
-    doc, uri: `apispectree://assembled/${tree.manifest.name}.yaml`, assembled: a,
+    doc, uri: `aspec://assembled/${tree.manifest.name}.yaml`, assembled: a,
     get text() { return textOf(); },
     // the engine cache key: the document's JSON (0.2 s at 5,000 operations) instead of its canonical YAML (10 s, E-27);
     // assembly is deterministic, so equal documents give equal JSON

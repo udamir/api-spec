@@ -1,4 +1,4 @@
-/** `apicli fix` (HLD §5.1, §5.4): `--plan` is read-only; `--write` runs the fix transaction. */
+/** `aspec fix` (HLD §5.1, §5.4): `--plan` is read-only; `--write` runs the fix transaction. */
 import { resolve } from 'node:path';
 import type { Command } from 'commander';
 import { planFixes } from '../../lint/fix.ts';

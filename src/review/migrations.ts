@@ -5,7 +5,7 @@
  * hook here and exposes the same shape: `MIGRATIONS[n]` upgrades a file map from format `n` to `n + 1`.
  *
  * Format 0 is a synthetic predecessor used to exercise the hook: it is the v1.7 tree form, where related-schema links
- * were the extensions `x-apispectree-copyOf` / `x-apispectree-derivedFrom` (a relative path) on the copy, with no
+ * were the extensions `x-aspec-copyOf` / `x-aspec-derivedFrom` (a relative path) on the copy, with no
  * back-link on the origin. Migration 0 → 1 turns them into paired link header lines (decision 28).
  */
 import { parse as parseYamlText } from 'yaml';
@@ -38,12 +38,12 @@ function migrate0to1(files: Map<RepoPath, string>, manifestPath: RepoPath): void
     if (!parsed.ok) throw new Error(`format 0 file does not parse: ${p}`);
     const v = toValue(parsed);
     if (!isPlainObject(v)) continue;
-    const copyOf = v['x-apispectree-copyOf'];
-    const derivedFrom = v['x-apispectree-derivedFrom'];
+    const copyOf = v['x-aspec-copyOf'];
+    const derivedFrom = v['x-aspec-derivedFrom'];
     if (copyOf === undefined && derivedFrom === undefined) continue;
     const nv = { ...v };
-    delete nv['x-apispectree-copyOf'];
-    delete nv['x-apispectree-derivedFrom'];
+    delete nv['x-aspec-copyOf'];
+    delete nv['x-aspec-derivedFrom'];
     values.set(p, nv);
     for (const l of splitHeader(text).header.links) addLink(p, l.kind, resolveLink(p, l.target));
     if (typeof copyOf === 'string') { const t = resolveLink(p, copyOf); addLink(p, 'copy-of', t); addLink(t, 'copy', p); }
@@ -88,7 +88,7 @@ export async function migrateStore(store: FileStore, manifestPath: RepoPath): Pr
   const mb = await store.read(manifestPath);
   const from = manifestFormat(mb ? Buffer.from(mb).toString('utf8') : undefined);
   if (from === undefined || from === CURRENT_FORMAT) return { store, ...(from !== undefined ? { from } : {}), migrated: false, ok: true };
-  if (from > CURRENT_FORMAT) return { store, from, migrated: false, ok: false, reason: `tree format ${from} is newer than this apicli (${CURRENT_FORMAT})` };
+  if (from > CURRENT_FORMAT) return { store, from, migrated: false, ok: false, reason: `tree format ${from} is newer than this aspec (${CURRENT_FORMAT})` };
   const files = new Map<RepoPath, string>();
   for (const p of await store.list('')) {
     const b = await store.read(p);

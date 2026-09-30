@@ -84,7 +84,7 @@ const COMPONENT_CTX: Record<string, string> = {
   parameters: 'Parameter', requestBodies: 'RequestBody', responses: 'Response', headers: 'Header', examples: 'Example', links: 'Link', callbacks: 'Callback', pathItems: 'PathItem',
 };
 const METHOD_SET = new Set<string>(HTTP_METHODS);
-const TREE_ONLY = (k: string) => k.startsWith('x-apispectree-');
+const TREE_ONLY = (k: string) => k.startsWith('x-aspec-');
 /** Keywords whose intersection is the smaller / larger bound. */
 const FOLD_MIN = new Set(['maxLength', 'maxItems', 'maxProperties', 'maximum', 'exclusiveMaximum', 'maxContains']);
 const FOLD_MAX = new Set(['minLength', 'minItems', 'minProperties', 'minimum', 'exclusiveMinimum', 'minContains']);

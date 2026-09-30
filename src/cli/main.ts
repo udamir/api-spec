@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * apicli entry (DD §6.19). Commands live in ./commands/, one file per command, each exporting
+ * aspec entry (DD §6.19). Commands live in ./commands/, one file per command, each exporting
  * `register(program: Command, cli: Cli): void`. Tracks add commands by adding a file there; main discovers them.
  */
 import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Command, CommanderError } from 'commander';
-import { APICLI_VERSION, type Report } from '../report/envelope.ts';
+import { ASPEC_VERSION, type Report } from '../report/envelope.ts';
 import { emit, log, parseReportOption, usageReport, UsageError, type ReportTarget } from './context.ts';
 
 export interface Cli {
@@ -17,7 +17,7 @@ export interface Cli {
 }
 
 export function createProgram(argv: string[]): { program: Command; cli: Cli } {
-  const program = new Command('apicli').version(APICLI_VERSION).exitOverride().showHelpAfterError(false);
+  const program = new Command('aspec').version(ASPEC_VERSION).exitOverride().showHelpAfterError(false);
   program.configureOutput({ writeOut: (s) => process.stderr.write(s), writeErr: (s) => process.stderr.write(s) });
   const cli: Cli = {
     args: argv.slice(2),

@@ -60,7 +60,7 @@ describe('E-18 semantic three-way merge engine', () => {
   });
 
   const op = {
-    'x-apispectree-route': 'GET /api/v1/orders',
+    'x-aspec-route': 'GET /api/v1/orders',
     parameters: [{ name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100 } }, { name: 'X-Tenant-Id', in: 'header', schema: { type: 'string' } }],
     responses: { '200': { description: 'ok' } },
   };
@@ -287,12 +287,12 @@ describe('E-18 semantic three-way merge engine', () => {
   });
 
   it('TC-E18-25 path parameter renamed on one side, route template changed on the other: MG-013', () => {
-    const b = { 'x-apispectree-route': 'GET /orders/{orderId}', parameters: [{ name: 'orderId', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }], responses: { '200': { description: 'ok' } } };
+    const b = { 'x-aspec-route': 'GET /orders/{orderId}', parameters: [{ name: 'orderId', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }], responses: { '200': { description: 'ok' } } };
     const c = clone(b); c.parameters[0]!.name = 'id';
-    const i = { ...clone(b), 'x-apispectree-route': 'GET /orders/{orderId}/items' };
+    const i = { ...clone(b), 'x-aspec-route': 'GET /orders/{orderId}/items' };
     const r = merge(b, c, i, 'operation');
     expect(rules(r)).toEqual(['MG-013']);
-    expect(r.conflicts[0]!.nodes).toEqual(['parameters[path:orderId]', 'x-apispectree-route']);
+    expect(r.conflicts[0]!.nodes).toEqual(['parameters[path:orderId]', 'x-aspec-route']);
   });
 
   it('TC-E18-26 one side not canonically ordered: no spurious changes; result canonical', () => {

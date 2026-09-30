@@ -136,7 +136,7 @@ function touches(ch: ValueChange, isSchema: (p: string) => boolean, rootCtx: str
   }
   // route ↔ path parameters (operation files)
   if (rootCtx === 'Operation') {
-    if (p === 'x-apispectree-route') out.push({ rule: 'route-parameters', role: 'A', container: '', forced: p });
+    if (p === 'x-aspec-route') out.push({ rule: 'route-parameters', role: 'A', container: '', forced: p });
     if ((m = /^(parameters\[path:[^\]]*\])(?:\/.*)?$/.exec(p))) out.push({ rule: 'route-parameters', role: 'B', container: '', forced: m[1]! });
   }
   return out;

@@ -1,4 +1,4 @@
-/** `apicli impact (<file>… | --since <git-ref>) [--report json|md|text]` (HLD §5.1, DD §6.17.6). */
+/** `aspec impact (<file>… | --since <git-ref>) [--report json|md|text]` (HLD §5.1, DD §6.17.6). */
 import { resolve } from 'node:path';
 import type { Command } from 'commander';
 import { buildReport } from '../../report/envelope.ts';

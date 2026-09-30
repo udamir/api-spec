@@ -68,16 +68,16 @@ function problemFinding(ctx: RuleContext, p: LinkProblem): Finding {
     case 'unpaired-outgoing': {
       const back = line?.kind === 'copy-of' ? 'copy' : 'derived';
       const tf = t.file(p.target!);
-      return mk(t, { ...base, template: 'unpaired-outgoing', related: [{ file: p.target!, role: 'target' }], fixability: 'safe', action: 'Add the paired link line to the target file.', patch: [linkAddOp(back, relativeLink(p.target!, p.file))], fileSha256: tf?.sha256, patchFile: p.target!, command: 'apicli fix --write --only IS-013' });
+      return mk(t, { ...base, template: 'unpaired-outgoing', related: [{ file: p.target!, role: 'target' }], fixability: 'safe', action: 'Add the paired link line to the target file.', patch: [linkAddOp(back, relativeLink(p.target!, p.file))], fileSha256: tf?.sha256, patchFile: p.target!, command: 'aspec fix --write --only IS-013' });
     }
     case 'unpaired-incoming':
-      return mk(t, { ...base, related: [{ file: p.target!, role: 'target' }], fixability: 'safe', action: 'Remove the paired line whose file no longer links back.', patch: [linkRemoveOp(line!.kind, line!.target)], fileSha256: src?.sha256, command: 'apicli fix --write --only IS-013' });
+      return mk(t, { ...base, related: [{ file: p.target!, role: 'target' }], fixability: 'safe', action: 'Remove the paired line whose file no longer links back.', patch: [linkRemoveOp(line!.kind, line!.target)], fileSha256: src?.sha256, command: 'aspec fix --write --only IS-013' });
     case 'missing-target': {
       if (line && (line.kind === 'copy' || line.kind === 'derived')) {
-        return mk(t, { ...base, template: 'missing-member', related: [{ file: p.target!, role: 'missing' }], fixability: 'safe', action: 'Remove the paired line of the deleted file.', patch: [linkRemoveOp(line.kind, line.target)], fileSha256: src?.sha256, command: 'apicli fix --write --only IS-013' });
+        return mk(t, { ...base, template: 'missing-member', related: [{ file: p.target!, role: 'missing' }], fixability: 'safe', action: 'Remove the paired line of the deleted file.', patch: [linkRemoveOp(line.kind, line.target)], fileSha256: src?.sha256, command: 'aspec fix --write --only IS-013' });
       }
       if (line?.kind === 'copy-of') {
-        return mk(t, { ...base, template: 'dangling-origin', related: [{ file: p.target!, role: 'missing-origin' }], fixability: 'conditional', action: 'Promote the remaining copy that comes first in code-point order to origin and rewrite the members’ links.', command: 'apicli fix --write --only IS-013', preconditions: ['the origin file was deleted', 'at least one copy remains'] });
+        return mk(t, { ...base, template: 'dangling-origin', related: [{ file: p.target!, role: 'missing-origin' }], fixability: 'conditional', action: 'Promote the remaining copy that comes first in code-point order to origin and rewrite the members’ links.', command: 'aspec fix --write --only IS-013', preconditions: ['the origin file was deleted', 'at least one copy remains'] });
       }
       return mk(t, { ...base, related: p.target ? [{ file: p.target, role: 'missing' }] : undefined, action: 'Point the link at an existing file or remove it.' });
     }
@@ -177,7 +177,7 @@ export const IS_006: RuleDefinition = {
           related: [...(origin ? [{ file: origin, role: 'group-origin' }] : []), ...others.map((o) => ({ file: o, role: 'same-structure' }))],
           action: origin ? 'If this schema describes the same domain object, link it to the group with the listed patch; equal structure alone is not proof.' : 'None required; link the schemas only if they describe the same domain object.',
           ...(origin ? {
-            choices: [{ label: 'link as a copy of the group origin', patch: [linkAddOp('copy-of', relativeLink(f, origin))], command: `apicli patch ${f} --from-report <report.json> --finding <id> --choice 0 --write` }],
+            choices: [{ label: 'link as a copy of the group origin', patch: [linkAddOp('copy-of', relativeLink(f, origin))], command: `aspec patch ${f} --from-report <report.json> --finding <id> --choice 0 --write` }],
             fileSha256: src.sha256,
           } : {}),
         });

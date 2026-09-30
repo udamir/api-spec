@@ -80,7 +80,7 @@ describe('E-19 conflict block rendering', () => {
   });
 
   it('TC-E19-03 conflict inside a sequence of maps: block = the sequence element', () => {
-    const op = { 'x-apispectree-route': 'GET /x', parameters: [{ name: 'a', in: 'query', schema: { type: 'string' } }], responses: { '200': { description: 'ok' } } };
+    const op = { 'x-aspec-route': 'GET /x', parameters: [{ name: 'a', in: 'query', schema: { type: 'string' } }], responses: { '200': { description: 'ok' } } };
     const c = clone(op); c.parameters.push({ name: 'z', in: 'query', schema: { type: 'integer' } } as never);
     const i = clone(op); i.parameters.push({ name: 'z', in: 'query', schema: { type: 'boolean' } } as never);
     const r = mergeFile(O(op), O(c), O(i), 'operation');

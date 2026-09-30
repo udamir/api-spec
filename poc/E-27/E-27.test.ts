@@ -110,7 +110,7 @@ const mib = (b: unknown) => (typeof b === 'number' ? Math.round(b / 2 ** 20) : N
 
 beforeAll(() => {
   dir = tempDir('e27-scale-');
-  cacheDir = join(dir, '.apispectree', 'cache');
+  cacheDir = join(dir, '.aspec', 'cache');
   measure(E, 'environment', { cpus: cpus().length, cpuModel: cpus()[0]?.model, totalMemGiB: Math.round(totalmem() / GiB), node: process.version, platform: process.platform, ci: !!process.env.CI });
   measure(E, 'generatorSettings', { operations: OPS, schemaFiles: SCHEMAS, seed: SEED, copyRate: 0.12 });
 });
@@ -153,7 +153,7 @@ describe('E-27 scale', () => {
     expect(tree.findings).toEqual([]);
     expect(tree.schemas.size).toBe(SCHEMAS);
     measure(E, 'heapAfterLoadMiB', Math.round(process.memoryUsage().heapUsed / 2 ** 20));
-    note(E, 'Tree load after the E-27 mitigations: FsStore reads with 64 reads in flight (O_NOFOLLOW instead of lstat + readFile) and a parallel directory walk; loadTree parses each file once, keeps value, header, text and sha256 and drops the YAML AST (TreeFile.parsed is a lazily re-parsed, releasable property; tree.releaseAsts()); a parse cache keyed by file sha256 (src/layout/parseCache.ts, under .apispectree/cache/parse) skips parsing unchanged files; an optional worker pool (src/layout/parsePool.ts) parses cache misses. This in-process measurement is the plain path (main thread, no cache).');
+    note(E, 'Tree load after the E-27 mitigations: FsStore reads with 64 reads in flight (O_NOFOLLOW instead of lstat + readFile) and a parallel directory walk; loadTree parses each file once, keeps value, header, text and sha256 and drops the YAML AST (TreeFile.parsed is a lazily re-parsed, releasable property; tree.releaseAsts()); a parse cache keyed by file sha256 (src/layout/parseCache.ts, under .aspec/cache/parse) skips parsing unchanged files; an optional worker pool (src/layout/parsePool.ts) parses cache misses. This in-process measurement is the plain path (main thread, no cache).');
     note(E, 'Cold means a fresh process right after the tree was written; the OS page cache is warm (purging it needs root on macOS). A CI run on a fresh checkout is the true cold case.');
   }, T);
 
@@ -279,8 +279,8 @@ describe('E-27 scale', () => {
   }, T);
 
   it('TC-E27-08 git status, git add -A, git commit and git checkout of the tree', async () => {
-    rmSync(join(dir, '.apispectree'), { recursive: true, force: true });
-    writeFileSync(join(dir, '.gitignore'), '.apispectree/\n');
+    rmSync(join(dir, '.aspec'), { recursive: true, force: true });
+    writeFileSync(join(dir, '.gitignore'), '.aspec/\n');
     await git(['init', '-q']);
     await git(['config', 'user.email', 'poc@example.com']);
     await git(['config', 'user.name', 'poc']);

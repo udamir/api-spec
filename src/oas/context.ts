@@ -28,8 +28,8 @@ export function childContext(ctx: string, key: string | number, value?: unknown)
   let c: string;
   if (ctx === 'Opaque') return 'Opaque';
   if (typeof key === 'string' && key.startsWith('x-') && !ctx.startsWith('list<')) {
-    if (key === 'x-apispectree-paths') c = 'map<PathItem>';
-    else if (key === 'x-apispectree-examples') c = 'XExamples';
+    if (key === 'x-aspec-paths') c = 'map<PathItem>';
+    else if (key === 'x-aspec-examples') c = 'XExamples';
     else return 'Opaque';
   } else if (ctx.startsWith('map<') || ctx.startsWith('list<')) {
     c = inner(ctx)!;

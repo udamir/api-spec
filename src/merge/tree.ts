@@ -1,5 +1,5 @@
 /**
- * Tree-level merge `apicli merge` (DD §6.14.9, HLD §6.4; M-53, M-54).
+ * Tree-level merge `aspec merge` (DD §6.14.9, HLD §6.4; M-53, M-54).
  *
  * Runs after git stopped (or before committing a clean merge): recomputes renames per side, rewrites references that
  * the other side added to old names, replays edits git could not pair with a rename, applies the modify/delete rule,
@@ -101,7 +101,7 @@ export async function operationContext(cwd: string): Promise<OpContext | { error
   }
   const top = (await git(cwd, ['rev-parse', '--show-toplevel'])).stdout.trim();
   let root = 'api';
-  const mp = join(top, 'apispectree.yaml');
+  const mp = join(top, 'aspec.yaml');
   if (existsSync(mp) && !hasMarkers(readFileSync(mp, 'utf8'))) {
     const m = loadManifest(readFileSync(mp, 'utf8'));
     root = (m.manifest ?? withDefaults({ name: 'api' })).layout.root.replace(/\/$/, '');
@@ -151,9 +151,9 @@ function valueOfText(t: string | undefined, kind: string): unknown {
   return s.ok ? s.value : undefined;
 }
 
-export interface Rename { from: string; to: string; side: Role; pairedBy: 'git' | 'apicli'; identity: boolean; score: number }
+export interface Rename { from: string; to: string; side: Role; pairedBy: 'git' | 'aspec'; identity: boolean; score: number }
 
-/** Renames of one side against the base (git's pairing plus apicli's identity/similarity pairing, DD §6.14.9 step 3). */
+/** Renames of one side against the base (git's pairing plus aspec's identity/similarity pairing, DD §6.14.9 step 3). */
 export async function sideRenames(cwd: string, ctx: OpContext, side: Role): Promise<{ renames: Rename[]; deleted: string[]; added: string[] }> {
   const ns = await nameStatus(cwd, ctx.revs.base, ctx.revs[side], ctx.root);
   const renames: Rename[] = [];
@@ -166,7 +166,7 @@ export async function sideRenames(cwd: string, ctx: OpContext, side: Role): Prom
   }
   const deleted = ns.filter((x) => x.status === 'D').map((x) => x.path);
   const added = ns.filter((x) => x.status === 'A').map((x) => x.path);
-  // apicli pairing of renames git did not pair (heavy edits): same kind, similarity >= 0.6, greedy by score
+  // aspec pairing of renames git did not pair (heavy edits): same kind, similarity >= 0.6, greedy by score
   const cands: { d: string; a: string; score: number }[] = [];
   for (const d of deleted) {
     const kd = fileKindFromPath(d);
@@ -186,7 +186,7 @@ export async function sideRenames(cwd: string, ctx: OpContext, side: Role): Prom
     if (usedD.has(c.d) || usedA.has(c.a)) continue;
     usedD.add(c.d);
     usedA.add(c.a);
-    renames.push({ from: c.d, to: c.a, side, pairedBy: 'apicli', identity: true, score: c.score });
+    renames.push({ from: c.d, to: c.a, side, pairedBy: 'aspec', identity: true, score: c.score });
   }
   return { renames, deleted: deleted.filter((d) => !usedD.has(d)), added: added.filter((a) => !usedA.has(a)) };
 }
@@ -213,8 +213,8 @@ export function relocationMap(renames: Rename[]): (p: string) => string {
 
 function writeAtomic(abs: string, text: string): void {
   mkdirSync(dirname(abs), { recursive: true });
-  writeFileSync(abs + '.apicli-tmp', text);
-  renameSync(abs + '.apicli-tmp', abs);
+  writeFileSync(abs + '.aspec-tmp', text);
+  renameSync(abs + '.aspec-tmp', abs);
 }
 
 /** Rewrite references (and link lines, discriminator mappings, link operationIds) that point at old names (DD §6.14.9 step 3). */
@@ -329,7 +329,7 @@ export function computeGroups(conflicts: Conflict[], tree: Tree): ConflictGroup[
   return groups.sort((a, b) => codePointCompare(a.id, b.id));
 }
 
-/** `apicli merge` (DD §6.14.9). */
+/** `aspec merge` (DD §6.14.9). */
 export async function runMerge(cwd: string, opts: MergeRunOptions = {}): Promise<MergeRunResult> {
   const empty = (exitCode: number, message: string): MergeRunResult => ({ exitCode, exitReason: 'config', message, conflicts: [], groups: [], events: [], findings: [], renames: { current: [], incoming: [] }, notes: [], staged: [], written: [] });
   const oc = await operationContext(cwd);
@@ -357,7 +357,7 @@ export async function runMerge(cwd: string, opts: MergeRunOptions = {}): Promise
     }
     const mg008 = new Set(treeConflicts.map((c) => c.file));
     // replay of renames git did not pair (modify/delete on the old path)
-    for (const r of all.filter((x) => x.pairedBy === 'apicli' && !mg008.has(x.from))) {
+    for (const r of all.filter((x) => x.pairedBy === 'aspec' && !mg008.has(x.from))) {
       const u = um.get(r.from);
       const other: Role = r.side === 'current' ? 'incoming' : 'current';
       if (!u || !u.stages[1] || !u.stages[ctx.stageOf[other]] || u.stages[ctx.stageOf[r.side]]) continue;

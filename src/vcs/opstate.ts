@@ -8,7 +8,7 @@
  *   - a rebase by the rebase-merge/ or rebase-apply/ directory (current commit: last `pick` of rebase-merge/done,
  *     or rebase-apply/original-commit),
  *   - cherry-pick and revert by the conflict labels git passes as %S/%X/%Y ("parent of <abbrev> (subject)").
- * After the stop (`apicli merge`), the *_HEAD files are read instead; both give the same key.
+ * After the stop (`aspec merge`), the *_HEAD files are read instead; both give the same key.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';

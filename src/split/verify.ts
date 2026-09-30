@@ -38,8 +38,8 @@ export async function selfCheck(result: SplitResult): Promise<SelfCheck> {
   const A: Side = filesSide(new Map([['<input>', input]]), (v) => normalizeCommon(v));
   const B: Side = filesSide(files, (v, pos) => {
     let n = normalizeCommon(v);
-    if (isPlainObject(n) && Array.isArray(n['x-apispectree-examples'])) {
-      const { ['x-apispectree-examples']: bind, ...rest } = n as Obj;
+    if (isPlainObject(n) && Array.isArray(n['x-aspec-examples'])) {
+      const { ['x-aspec-examples']: bind, ...rest } = n as Obj;
       const vals = (bind as string[]).map((r) => {
         const ex = files.get(posix.normalize(posix.join(posix.dirname(pos.file), r)));
         return isPlainObject(ex) ? ex.value : undefined;
@@ -48,7 +48,7 @@ export async function selfCheck(result: SplitResult): Promise<SelfCheck> {
     }
     return n;
   });
-  const opts = { ignoreKeys: new Set(['operationId', 'x-apispectree-route', 'x-apispectree-webhook', '$defs']), mergeSiblings, propertyOrder: true, keyed: (p: string) => (/\/parameters$/.test(p) ? (v: unknown) => (isPlainObject(v) ? `${String(v.in)}:${String(v.name)}` : JSON.stringify(v)) : undefined), unordered: (p: string) => /\/(required|type|tags)$/.test(p) || /\/security\/\d+\/[^/]+$/.test(p) };
+  const opts = { ignoreKeys: new Set(['operationId', 'x-aspec-route', 'x-aspec-webhook', '$defs']), mergeSiblings, propertyOrder: true, keyed: (p: string) => (/\/parameters$/.test(p) ? (v: unknown) => (isPlainObject(v) ? `${String(v.in)}:${String(v.name)}` : JSON.stringify(v)) : undefined), unordered: (p: string) => /\/(required|type|tags)$/.test(p) || /\/security\/\d+\/[^/]+$/.test(p) };
   const opFile = new Map<string, string>();
   for (const op of tree.operations.values()) if (op.route && op.file) opFile.set(op.route.kind === 'path' ? `${op.route.method} ${op.route.path}` : `webhook ${op.route.method} ${op.route.name}`, op.file);
   for (const kind of ['paths', 'webhooks'] as const) {

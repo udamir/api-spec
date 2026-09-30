@@ -1,5 +1,5 @@
 /**
- * `apicli sync [input]` — the POC entry for `apicli split --sync` (HLD §3.1, §3.3). Track D3.
+ * `aspec sync [input]` — the POC entry for `aspec split --sync` (HLD §3.1, §3.3). Track D3.
  * When Track A3 registers `split`, its `--sync` flag should call `runSync` with the same options.
  */
 import type { Command } from 'commander';
@@ -37,7 +37,7 @@ export function register(program: Command, cli: Cli): void {
         const cwd = resolve(o.dir ?? '.');
         let inp = input;
         if (!inp) {
-          const mp = join(cwd, 'apispectree.yaml');
+          const mp = join(cwd, 'aspec.yaml');
           inp = existsSync(mp) ? loadManifest(readFileSync(mp, 'utf8')).manifest?.split.input : undefined;
         }
         if (!inp) throw new UsageError('no input: give <input> or set split.input in the manifest');

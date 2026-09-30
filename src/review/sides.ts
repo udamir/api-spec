@@ -16,7 +16,7 @@ import { git } from '../vcs/git.ts';
 import { migrateStore } from './migrations.ts';
 import type { SideInfo } from './types.ts';
 
-export const MANIFEST_PATH = 'apispectree.yaml';
+export const MANIFEST_PATH = 'aspec.yaml';
 
 /** A store view of a sub-directory of another store (tree directory below the repository root). */
 export class PrefixStore implements FileStore {

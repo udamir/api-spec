@@ -1,13 +1,13 @@
-# APICLI — ApiSpecTree v1.8: Validation on the cBridge Client Contract
+# ASpec v1.8: Validation on the cBridge Client Contract
 
 **Date:** 29 September 2026  
 **Input:** `data/cBridge-client.openapi.yaml` (CP/Client 1.0.0, OpenAPI 3.1.0, 766 KB, 23,528 lines)  
 **Method:** the contract was run through the POC implementation end to end with the CLI and the POC harness: `split`, round-trip gate, `check`, `bundle --verify`, bundle → split → bundle, `init` and `git install`, a two-branch semantic merge, `review`, a first sync and an upstream-change sync against the base-store stub, and a per-operation measurement of render data. Scripts: `poc/validation/cbridge/` (`cb-profile.mjs`, `cb-git.sh`, `cb-sync.ts`, `cb-render.ts`).  
-**Related documents:** [Technical design v1.8](APICLI-ApiSpecTree-Technical-Design.md), [POC results](APICLI-ApiSpecTree-POC-Results-v1.8.md), [Rendering design](APICLI-ApiSpecTree-Rendering-Design.md)
+**Related documents:** [Technical design v1.8](ASPEC-Technical-Design.md), [POC results](ASPEC-POC-Results-v1.8.md), [Rendering design](ASPEC-Rendering-Design.md)
 
 ## 1. Summary
 
-The cBridge contract goes through the whole ApiSpecTree workflow. After two explicit inputs that the design asks for (an `operationId` mapping for a duplicated ID, and `--drop-unused` for ten unused responses) and two POC defects fixed during this check, split produces a 2,631-file tree that passes the round-trip gate with 0 differences. Bundling it back gives a byte-identical bundle after a second split, `check` finds two real defects in the contract, the semantic merge driver merges concurrent edits to a 20-member copy group cleanly, `review` collapses that change to one entry, and sync applies an upstream change with the documented precedence.
+The cBridge contract goes through the whole ASpec workflow. After two explicit inputs that the design asks for (an `operationId` mapping for a duplicated ID, and `--drop-unused` for ten unused responses) and two POC defects fixed during this check, split produces a 2,631-file tree that passes the round-trip gate with 0 differences. Bundling it back gives a byte-identical bundle after a second split, `check` finds two real defects in the contract, the semantic merge driver merges concurrent edits to a 20-member copy group cleanly, `review` collapses that change to one entry, and sync applies an upstream change with the documented precedence.
 
 The check also shows where the design's assumptions do not match this contract. The contract describes errors as shared **responses** with inline schemas, not as shared error **schemas**, so none of the error payloads land in `shared/errors/` and every operation carries its own copy of the 401, 403 and 500 responses. Examples dominate the tree: 2,266 of 2,631 files are example files, only 195 of them distinct, and a third of all file names are hash-shortened. These are design questions, not tool failures, and §6 proposes changes.
 
@@ -64,7 +64,7 @@ These are defects in `cBridge-client.openapi.yaml` that the tool found and locat
 | Shared schemas (enums, simple types, error models, exceptions) were written with their raw component name; only copied schemas were sanitized | `split` crashed with an internal error on `Interval type` | `src/split/emit.ts`: shared names honour a `split.names` entry `shared/<component>`, otherwise characters outside `^[a-zA-Z0-9._-]+$` are removed; each change is a planned rename | cBridge split passes; E-05, E-06, E-08 pass |
 | A `split.operationIds` entry for a duplicated input `operationId` was planned as a global operation rename, so the gate renamed both operations | Round-trip gate failed on the `PUT` that keeps `updateClient` | `src/split/operations.ts`: an override of a duplicated ID is planned as a route-scoped change (`generated-operation-id`); unique IDs keep the global rename, which also rewrites links | cBridge gate passes; TC-E05-22 updated to the route-scoped expectation and now runs the gate |
 | The gate did not apply route-scoped changes to paths whose Path Item is a `$ref` to `components/pathItems` | TC-E05-22 gate failed once it was enabled | `src/compare/gates.ts`: Path Item references are inlined per path before route-scoped changes are applied, and inlined components are dropped (the tree has no `components/pathItems`) | TC-E05-22 passes with the gate; E-10 passes |
-| The `x-apispectree-unchecked` marker from `bundle --skip-check` survives a re-split into `openapi.yaml` | Minor | Not fixed: split should strip the bundle's output markers | — |
+| The `x-aspec-unchecked` marker from `bundle --skip-check` survives a re-split into `openapi.yaml` | Minor | Not fixed: split should strip the bundle's output markers | — |
 
 ## 5. Assumptions checked against the contract
 
@@ -80,7 +80,7 @@ These are defects in `cBridge-client.openapi.yaml` that the tool found and locat
 | Generated names stay short, shortening is rare (decision 41) | 836 file names carry a hash suffix (`…H5908fc`), mostly example files | **Does not hold.** A third of the tree has hash-suffixed names that are hard to read in a diff |
 | Path budget of 199 characters is enough (HLD §2.2) | Longest path 150 characters | Holds |
 | Tags are a good primary navigation (rendering design RR-NV-01) | 117 tags, one tag (`CP`) on 163 operations, many ticket-number tags (`LB-980`) | **Weak.** Grouping by tag gives one huge group plus ticket groups; grouping by path prefix or the `/`-nested tag names (`Rules/Pricing rules`) works better |
-| The semantic merge avoids text conflicts in copies (HLD §6) | The same concurrent edit that gave 3 text conflicts without the driver merged cleanly with it | Holds, **only after `apicli init`**: `split` does not write `.gitattributes`, and without it git never calls the driver |
+| The semantic merge avoids text conflicts in copies (HLD §6) | The same concurrent edit that gave 3 text conflicts without the driver merged cleanly with it | Holds, **only after `aspec init`**: `split` does not write `.gitattributes`, and without it git never calls the driver |
 | `review` shows repeated copy edits once (HLD §5.5) | 20 members: one entry for 17, one for 3 | Holds |
 | Sync applies upstream changes and keeps placements (HLD §3.3) | Enum value in a shared enum, new property in both `ClientBase` copies, new operation, upstream summary wins over a tree summary edit (MG-011) | Holds |
 | Render data per operation is small enough to load on demand (rendering design) | Largest operation with its schemas and examples: about 35 KB; median operation 4.7 KB with no separate schema files; schema reference chains at most 5 deep | Holds easily; on this contract the gain of the rendering design is avoiding whole-document parsing, not large closures |
@@ -93,16 +93,16 @@ These are defects in `cBridge-client.openapi.yaml` that the tool found and locat
 1. **Shared responses.** Add a sharing category for error responses, or treat a response whose use is error-only and whose schema is inline as an error model: move the inline schema to `shared/errors/<ResponseName>.yaml` and keep the Response Object inline with a reference to it. For cBridge this replaces about 700 inline response copies with 29 shared error models and makes the error contract reviewable in one place. This needs a decision, because it changes HLD §2.3.
 2. **Example placement.** Keep schema-level `examples` inline when every value is a scalar or shorter than a threshold (for example 200 bytes), and externalize only Example Object maps and large payloads. For cBridge this removes about 1,400 one-line files. This changes EX-001's scope (HLD §2.6, decision 2).
 3. **Example file names.** Name example files by slot and example name only (`response-401.application-json.Exception.yaml`), and drop the owner schema words from schema-example files, so names stay under 64 characters without hashes.
-4. **Response copies in review.** If responses stay copied, record them as copy groups (link lines on the Response node, like `x-apispectree-template`), so `review` and IS-012 treat them like schema copies.
+4. **Response copies in review.** If responses stay copied, record them as copy groups (link lines on the Response node, like `x-aspec-template`), so `review` and IS-012 treat them like schema copies.
 5. **Operations without `operationId`.** When most operations lack an ID, split should report it as one summary finding with the option to derive IDs by a shorter rule (for example from the summary text), and sync documentation should warn that route changes become removals plus additions for such APIs.
 6. **Repository setup.** `split` should write `.gitattributes` (or `git doctor` should fail when the tree has none), because the semantic merge silently falls back to text merges without it.
-7. **Output markers.** `split` should remove `x-apispectree-unchecked` and `x-apispectree-source` when it reads a bundle produced by apicli.
+7. **Output markers.** `split` should remove `x-aspec-unchecked` and `x-aspec-source` when it reads a bundle produced by aspec.
 8. **Navigation grouping.** The rendering design should allow grouping by path segments and by `/`-nested tag names, not only flat tags.
 
 ## 7. How to reproduce
 
 ```bash
-mkdir -p /tmp/cb/tree && printf 'format: 1\nname: cbridge-client\ndialect: "3.1"\nlayout:\n  root: api\nsplit:\n  operationIds:\n    "GET /api/v1/clients/{client_id}/settings/default": getClientDefaultSettings\n' > /tmp/cb/tree/apispectree.yaml
+mkdir -p /tmp/cb/tree && printf 'format: 1\nname: cbridge-client\ndialect: "3.1"\nlayout:\n  root: api\nsplit:\n  operationIds:\n    "GET /api/v1/clients/{client_id}/settings/default": getClientDefaultSettings\n' > /tmp/cb/tree/aspec.yaml
 ```
 
 ```bash

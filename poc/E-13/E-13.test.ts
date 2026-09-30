@@ -23,7 +23,7 @@ const ENGINES: LintEngine[] = [new SpectralEngine(), new RedoclyEngine()];
 const CHOSEN = PRIMARY_ENGINE; // decision 4
 const REPLACED: Record<string, string[]> = { spectral: ['SC-005'], redocly: ['SC-005'] };
 const REPLACED_CODES: Record<string, string[]> = { spectral: ['array-items'], redocly: ['operation-tag-defined'] };
-const runDoc = (e: LintEngine, d: unknown) => e.run({ text: serializeValue(d, 'OpenAPI'), value: d, uri: 'apispectree://fixture.yaml' }, { codes: codesFor(e.name) });
+const runDoc = (e: LintEngine, d: unknown) => e.run({ text: serializeValue(d, 'OpenAPI'), value: d, uri: 'aspec://fixture.yaml' }, { codes: codesFor(e.name) });
 const rule = (id: string, extra: Partial<RuleDefinition> = {}): RuleDefinition => ({ id, version: 1, family: 'TR', title: 't', stage: 'graph', level: 'E', configurable: false, disableable: false, dependsOn: [], cacheScope: 'document', evaluate: () => [], ...extra });
 
 describe('E-13 lint engine bake-off and finding mapping', () => {
@@ -227,7 +227,7 @@ describe('E-13 lint engine bake-off and finding mapping', () => {
     const seen: Record<string, number> = {};
     for (const e of ENGINES) seen[e.name] = (await e.run({ text: ld.text, value: ld.doc, uri: ld.uri }, { codes: codesFor(e.name, ['OA-002']) })).findings.length;
     measure('E-13', 'oa002CallbackDuplicateByEngineAlone', seen);
-    note('E-13', `OA-002 duplicate operationId involving a callback: engine findings alone spectral=${seen.spectral}, redocly=${seen.redocly}; the apicli supplement walks paths, webhooks and callbacks and always reports it at the callback operationId. Redocly locates operation-operationId-unique at <operation>/<operationId value> (not a node of the file), so its uniqueness findings map to the file with an invented pointer; engine uniqueness findings are dropped in favour of the supplement.`);
+    note('E-13', `OA-002 duplicate operationId involving a callback: engine findings alone spectral=${seen.spectral}, redocly=${seen.redocly}; the aspec supplement walks paths, webhooks and callbacks and always reports it at the callback operationId. Redocly locates operation-operationId-unique at <operation>/<operationId value> (not a node of the file), so its uniqueness findings map to the file with an invented pointer; engine uniqueness findings are dropped in favour of the supplement.`);
   });
 
   it('TC-E13-12 both engines on the scale tree assembled document: run time and memory', async () => {
@@ -269,7 +269,7 @@ describe('E-13 lint engine bake-off and finding mapping', () => {
     for (const c of cases) {
       const input = join(CACHE_DIR, c.file);
       if (!existsSync(input)) throw new Error(`corpus file missing: ${input} (run test/corpus/fetch.ts)`);
-      const dir = tempDir('apicli-e13-');
+      const dir = tempDir('aspec-e13-');
       try {
         const s = spawnSync(process.execPath, ['--import', 'tsx', cli, 'split', input, '--out', dir, ...c.args], { cwd: REPO_ROOT, encoding: 'utf8' });
         expect(s.status, `${c.id} split: ${s.stderr}`).toBe(0);

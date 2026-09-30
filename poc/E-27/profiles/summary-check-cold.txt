@@ -32,7 +32,7 @@ self time
      75 ms   0.7%  structuredClone :0
      68 ms   0.6%  NodeBase yaml/dist/nodes/Node.js:8
 
-inclusive time (apicli functions)
+inclusive time (aspec functions)
    4310 ms  40.8%  runRules src/lint/runner.ts
    3567 ms  33.7%  loadTree src/layout/tree.ts
    3162 ms  29.9%  evaluateRule src/lint/runner.ts

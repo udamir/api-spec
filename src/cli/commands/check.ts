@@ -1,4 +1,4 @@
-/** `apicli check` (HLD §5.1). Never writes the tree (the cache under .apispectree/cache is not tree content). */
+/** `aspec check` (HLD §5.1). Never writes the tree (the cache under .aspec/cache is not tree content). */
 import { join, resolve } from 'node:path';
 import type { Command } from 'commander';
 import { GitIndexStore } from '../../store/store.ts';
@@ -40,13 +40,13 @@ export async function checkCommand(dir: string, o: CheckOpts, args: string[]): P
     changed = ch.changed;
     if (o.staged) {
       const idx = new GitIndexStore(abs);
-      if (await idx.hasUnmerged()) { idx.close(); throw new UsageError(`the index has unmerged entries (${idx.unmerged.length}); resolve them with \`apicli merge\` first`); }
+      if (await idx.hasUnmerged()) { idx.close(); throw new UsageError(`the index has unmerged entries (${idx.unmerged.length}); resolve them with \`aspec merge\` first`); }
       store = idx;
     }
     changedSince = await changeTimes(abs, changed.filter((p) => !ch.deleted.includes(p)), o.changedSince);
   }
   // the parse cache shares the lint cache's directory and its --no-cache switch (E-27)
-  const ws = await loadWorkspace(abs, store, { workers: defaultWorkers(), ...(o.cache === false ? {} : { parseCache: new ParseCache(join(abs, '.apispectree', 'cache')) }) });
+  const ws = await loadWorkspace(abs, store, { workers: defaultWorkers(), ...(o.cache === false ? {} : { parseCache: new ParseCache(join(abs, '.aspec', 'cache')) }) });
   const r = await runCheck(ws.tree, {
     strict: !!o.strict || ws.tree.manifest.lint.strict,
     asOf: asOf.date,
@@ -55,7 +55,7 @@ export async function checkCommand(dir: string, o: CheckOpts, args: string[]): P
     ...(changed ? { changedFiles: changed } : {}),
     ...(changedSince ? { changedSince } : {}),
     ...(o.cache === false ? { noCache: true } : {}),
-    cacheDir: join(abs, '.apispectree', 'cache'),
+    cacheDir: join(abs, '.aspec', 'cache'),
   });
   (store as GitIndexStore | undefined)?.close?.();
   const conditions: ExitCondition[] = [];

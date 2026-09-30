@@ -1,5 +1,5 @@
 /**
- * Git merge driver entry `apicli-merge-file [--inner] <O> <A> <B> <L> <P> [<S> <X> <Y>]` (DD §6.14.1).
+ * Git merge driver entry `aspec-merge-file [--inner] <O> <A> <B> <L> <P> [<S> <X> <Y>]` (DD §6.14.1).
  * Imports only yaml, oas, normalize, the merge engine, the merge state and a minimal git-directory reader.
  * Always exits 0 (clean) or 1 (conflicts), as git requires.
  */
@@ -16,7 +16,7 @@ export interface DriverArgs { inner: boolean; O: string; A: string; B: string; L
 export function parseDriverArgs(argv: string[]): DriverArgs {
   const inner = argv[0] === '--inner';
   const a = inner ? argv.slice(1) : argv;
-  if (a.length < 3) throw new Error('usage: apicli-merge-file [--inner] <O> <A> <B> [<L>] [<P>] [<S> <X> <Y>]');
+  if (a.length < 3) throw new Error('usage: aspec-merge-file [--inner] <O> <A> <B> [<L>] [<P>] [<S> <X> <Y>]');
   return { inner, O: a[0]!, A: a[1]!, B: a[2]!, L: Number(a[3] ?? 7) || 7, P: a[4] ?? a[1]!, ...(a[5] !== undefined ? { S: a[5] } : {}), ...(a[6] !== undefined ? { X: a[6] } : {}), ...(a[7] !== undefined ? { Y: a[7] } : {}) };
 }
 
@@ -62,8 +62,8 @@ export async function runDriver(argv: string[], env: NodeJS.ProcessEnv = process
     timings.state = performance.now() - ts;
   }
   timings.total = performance.now();
-  if (env.APICLI_DRIVER_TIMINGS) {
-    appendFileSync(env.APICLI_DRIVER_TIMINGS, JSON.stringify({ path: args.P, inner: args.inner, lines: current.split('\n').length, exit, ...timings }) + '\n');
+  if (env.ASPEC_DRIVER_TIMINGS) {
+    appendFileSync(env.ASPEC_DRIVER_TIMINGS, JSON.stringify({ path: args.P, inner: args.inner, lines: current.split('\n').length, exit, ...timings }) + '\n');
   }
   return exit;
 }

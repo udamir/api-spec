@@ -7,6 +7,7 @@ import { nodeAt, pairAt } from '../yaml/edit.ts';
 import type { Range } from '../yaml/parse.ts';
 import type { RepoPath } from '../store/store.ts';
 import { parseRoute, type Tree, type TreeFile } from '../layout/tree.ts';
+import { stripRootIndex } from '../layout/rootIndex.ts';
 
 /** Where an assembled node came from (DD §5.2). */
 export interface NodeOrigin {
@@ -71,10 +72,10 @@ export function assemble(tree: Tree, opts: AssembleOptions = {}): Assembled {
   const operationAt = new Map<string, string>();
   const rootFile = tree.rootFile;
   const rootPath = tree.repo('openapi.yaml');
-  const rootVal = isPlainObject(rootFile?.value) ? clone(rootFile!.value) as Record<string, unknown> : { openapi: '3.1.0', info: { title: tree.manifest.name, version: '0.0.0' } };
+  const rootVal = isPlainObject(rootFile?.value) ? clone(stripRootIndex(rootFile!.value)) as Record<string, unknown> : { openapi: '3.1.0', info: { title: tree.manifest.name, version: '0.0.0' } };
   origins.set('', { file: rootPath, pointer: '', role: 'definition' });
-  const pathInfo = isPlainObject(rootVal['x-apispectree-paths']) ? rootVal['x-apispectree-paths'] as Record<string, unknown> : {};
-  delete rootVal['x-apispectree-paths'];
+  const pathInfo = isPlainObject(rootVal['x-aspec-paths']) ? rootVal['x-aspec-paths'] as Record<string, unknown> : {};
+  delete rootVal['x-aspec-paths'];
   const doc: Record<string, unknown> = rootVal;
 
   for (const f of tree.schemaFiles()) if (f.name) { componentFile.set(f.name, f.path); fileComponent.set(f.path, f.name); }
@@ -112,8 +113,8 @@ export function assemble(tree: Tree, opts: AssembleOptions = {}): Assembled {
     const route = parseRoute(f.value);
     if (!route) continue;
     const v = rewrite(f, f.value) as Record<string, unknown>;
-    delete v['x-apispectree-route'];
-    delete v['x-apispectree-webhook'];
+    delete v['x-aspec-route'];
+    delete v['x-aspec-webhook'];
     delete v.operationId;
     const opVal = { operationId: op.operationId, ...v };
     const method = route.method.toLowerCase();
@@ -134,7 +135,7 @@ export function assemble(tree: Tree, opts: AssembleOptions = {}): Assembled {
     if (!isPlainObject(info)) continue;
     const rewritten = rewrite(rootFile!, info) as Record<string, unknown>;
     paths[p] = { ...rewritten, ...(paths[p] ?? {}) };
-    for (const k of Object.keys(info)) origins.set(pointerOf(['paths', p, k]), { file: rootPath, pointer: pointerOf(['x-apispectree-paths', p, k]), role: 'definition' });
+    for (const k of Object.keys(info)) origins.set(pointerOf(['paths', p, k]), { file: rootPath, pointer: pointerOf(['x-aspec-paths', p, k]), role: 'definition' });
   }
   if (Object.keys(paths).length || !Object.keys(webhooks).length) doc.paths = paths;
   if (Object.keys(webhooks).length) doc.webhooks = webhooks;

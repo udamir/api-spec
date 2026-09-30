@@ -40,11 +40,11 @@ function owners(doc: Document): Map<string, string> {
   return out;
 }
 
-const header5 = '# Customer of an order\n\n# apispectree:derived ../../v1GetVipOrder/schemas/V1GetVipOrderCustomer.yaml\n# apispectree:copy ../../v1ListOrders/schemas/V1ListOrdersCustomer.yaml\n# apispectree:copy ../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml\n';
+const header5 = '# Customer of an order\n\n# aspec:derived ../../v1GetVipOrder/schemas/V1GetVipOrderCustomer.yaml\n# aspec:copy ../../v1ListOrders/schemas/V1ListOrdersCustomer.yaml\n# aspec:copy ../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml\n';
 
 describe('E-02 link headers and comment-preserving edits', () => {
   it('TC-E02-01 header with link lines only round-trips byte-identical', () => {
-    const text = '# apispectree:copy-of ../../v1GetOrder/schemas/V1GetOrderCustomer.yaml\n# apispectree:copy ../../a/schemas/A.yaml\n# apispectree:derived ../../b/schemas/B.yaml\ntype: object\n';
+    const text = '# aspec:copy-of ../../v1GetOrder/schemas/V1GetOrderCustomer.yaml\n# aspec:copy ../../a/schemas/A.yaml\n# aspec:derived ../../b/schemas/B.yaml\ntype: object\n';
     const { header, body } = splitHeader(text);
     expect(header.links.map((l) => l.kind)).toEqual(['copy-of', 'copy', 'derived']);
     expect(header.comments).toEqual([]);
@@ -54,11 +54,11 @@ describe('E-02 link headers and comment-preserving edits', () => {
   });
 
   it('TC-E02-02 ordinary comments stay first, links are reordered canonically, blank lines dropped', () => {
-    const text = '# Title comment\n\n# apispectree:derived ./D.yaml\n# a second ordinary comment\n# apispectree:copy-of ./O.yaml\n\ntype: string\n';
+    const text = '# Title comment\n\n# aspec:derived ./D.yaml\n# a second ordinary comment\n# aspec:copy-of ./O.yaml\n\ntype: string\n';
     const p = parseYaml(text);
     expect(p.header.comments).toEqual(['# Title comment', '# a second ordinary comment']);
     const out = serializeDoc(p.doc, 'Schema', p.header);
-    expect(out).toBe('# Title comment\n# a second ordinary comment\n# apispectree:copy-of ./O.yaml\n# apispectree:derived ./D.yaml\ntype: string\n');
+    expect(out).toBe('# Title comment\n# a second ordinary comment\n# aspec:copy-of ./O.yaml\n# aspec:derived ./D.yaml\ntype: string\n');
     note(E, 'Header serialization drops blank lines inside the header and writes ordinary comments before link lines (DD §6.3.6); an ordinary comment written between link lines therefore moves above them. Accepted: link lines are data, their position among comments carries no meaning.');
   });
 
@@ -67,18 +67,18 @@ describe('E-02 link headers and comment-preserving edits', () => {
       { kind: 'derived', target: './z/D2.yaml' }, { kind: 'copy', target: './b/C2.yaml' }, { kind: 'derived', target: './a/D1.yaml' }, { kind: 'copy', target: './a/C1.yaml' }, { kind: 'copy-of', target: './O.yaml' },
     ];
     const r = rng(3);
-    const expected = '# apispectree:copy-of ./O.yaml\n# apispectree:copy ./a/C1.yaml\n# apispectree:copy ./b/C2.yaml\n# apispectree:derived ./a/D1.yaml\n# apispectree:derived ./z/D2.yaml\n';
+    const expected = '# aspec:copy-of ./O.yaml\n# aspec:copy ./a/C1.yaml\n# aspec:copy ./b/C2.yaml\n# aspec:derived ./a/D1.yaml\n# aspec:derived ./z/D2.yaml\n';
     for (let i = 0; i < 50; i++) {
       const sh = [...lines].sort(() => r() - 0.5);
-      const text = sh.map((l) => `# apispectree:${l.kind} ${l.target}`).join('\n') + '\ntype: string\n';
+      const text = sh.map((l) => `# aspec:${l.kind} ${l.target}`).join('\n') + '\ntype: string\n';
       const p = parseYaml(text);
       expect(serializeDoc(p.doc, 'Schema', p.header)).toBe(expected + 'type: string\n');
       expect(renderHeader({ comments: [], links: sh })).toBe(expected);
     }
   });
 
-  it('TC-E02-04 malformed and unknown apispectree lines are recorded for IS-013', async () => {
-    const text = '# apispectree:copyof ./X.yaml\n# apispectree:copy-of\n# apispectree:foo x\n# apispectree:copy-of ./a.yaml ./b.yaml\ntype: string\n';
+  it('TC-E02-04 malformed and unknown aspec lines are recorded for IS-013', async () => {
+    const text = '# aspec:copyof ./X.yaml\n# aspec:copy-of\n# aspec:foo x\n# aspec:copy-of ./a.yaml ./b.yaml\ntype: string\n';
     const p = parseYaml(text);
     expect(p.header.links).toEqual([]);
     expect(p.header.malformed.map((m) => m.line)).toEqual([1, 2, 3, 4]);
@@ -330,10 +330,10 @@ describe('E-02 link headers and comment-preserving edits', () => {
 
   it('TC-E02-14 untouched files parse and serialize byte-identical', () => {
     const files: Record<string, string> = { ...sampleTreeFiles() };
-    files['api/extra/commented.yaml'] = '# Ordinary header\n# apispectree:copy-of ./O.yaml\ntype: object # trailing\n# above required\nrequired:\n  # above first\n  - a\n  - b # trail b\nproperties:\n  # above a\n  a:\n    description: |\n      Multi\n      line\n    type: string\n';
+    files['api/extra/commented.yaml'] = '# Ordinary header\n# aspec:copy-of ./O.yaml\ntype: object # trailing\n# above required\nrequired:\n  # above first\n  - a\n  - b # trail b\nproperties:\n  # above a\n  a:\n    description: |\n      Multi\n      line\n    type: string\n';
     let n = 0;
     for (const [path, text] of Object.entries(files)) {
-      if (path === 'apispectree.yaml') continue;
+      if (path === 'aspec.yaml') continue;
       const kind = path === 'api/extra/commented.yaml' ? 'local-schema' : classify(path.slice(4), 'templates').kind;
       const p = parseYaml(text);
       expect(p.ok, path).toBe(true);

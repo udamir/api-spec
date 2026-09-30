@@ -1,5 +1,5 @@
 /**
- * `apicli review [<tree-dir>] --base <git-ref> [--head <git-ref>] [--report md|json|text[=<file>],…]` (HLD §5.5).
+ * `aspec review [<tree-dir>] --base <git-ref> [--head <git-ref>] [--report md|json|text[=<file>],…]` (HLD §5.5).
  * Review informs and never gates: exit 0 whenever a report is produced (also when it is partial), 2 on usage errors.
  * The `md` format is the review renderer (P-2 truncation, untrusted-content escaping), not the generic finding list.
  */

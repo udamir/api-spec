@@ -2,8 +2,8 @@
 // Create or update one MR note identified by a hidden marker (HLD §9.3: the review comment is updated on every push,
 // not duplicated). No dependencies; Node 18+.
 //
-// Usage: node templates/ci/post-note.mjs --marker apispectree:review --file review.md
-// Environment: CI_API_V4_URL, CI_PROJECT_ID, CI_MERGE_REQUEST_IID, APICLI_NOTE_TOKEN
+// Usage: node templates/ci/post-note.mjs --marker aspec:review --file review.md
+// Environment: CI_API_V4_URL, CI_PROJECT_ID, CI_MERGE_REQUEST_IID, ASPEC_NOTE_TOKEN
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -40,6 +40,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const get = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
   upsertNote({
     apiBase: process.env.CI_API_V4_URL, project: process.env.CI_PROJECT_ID, iid: process.env.CI_MERGE_REQUEST_IID,
-    token: process.env.APICLI_NOTE_TOKEN, marker: get('--marker') ?? 'apispectree:review', body: readFileSync(get('--file') ?? 'review.md', 'utf8'),
+    token: process.env.ASPEC_NOTE_TOKEN, marker: get('--marker') ?? 'aspec:review', body: readFileSync(get('--file') ?? 'review.md', 'utf8'),
   }).then((r) => console.log(`post-note: ${r.action} note ${r.noteId}`), (e) => { console.error(`post-note: ${e.message}`); process.exit(2); });
 }

@@ -32,7 +32,7 @@ self time
      38 ms   0.8%  composeScalar yaml/dist/compose/compose-scalar.js:8
      38 ms   0.8%  read :0
 
-inclusive time (apicli functions)
+inclusive time (aspec functions)
    3412 ms  70.9%  loadTree src/layout/tree.ts
    2759 ms  57.3%  parseYaml src/yaml/parse.ts
     267 ms   5.6%  decodeName src/layout/encode.ts

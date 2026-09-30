@@ -1,4 +1,4 @@
-/** `apicli move --name` (HLD §5.1, DD §6.16): gate `planned` with rename changes. */
+/** `aspec move --name` (HLD §5.1, DD §6.16): gate `planned` with rename changes. */
 import { resolve } from 'node:path';
 import type { Command } from 'commander';
 import { buildGraph } from '../../graph/graph.ts';

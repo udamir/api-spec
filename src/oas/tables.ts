@@ -10,7 +10,7 @@ export type HttpMethod = (typeof HTTP_METHODS)[number];
 export const CHILDREN: Record<string, Record<string, string>> = {
   OpenAPI: {
     info: 'Info', servers: 'list<Server>', tags: 'list<Tag>', externalDocs: 'ExternalDocs', paths: 'Paths', webhooks: 'map<PathItem>',
-    components: 'Components', security: 'list<SecurityRequirement>', 'x-apispectree-paths': 'map<PathItem>',
+    components: 'Components', security: 'list<SecurityRequirement>', 'x-aspec-paths': 'map<PathItem>',
   },
   Info: { contact: 'Contact', license: 'License' },
   Server: { variables: 'map<ServerVariable>' },
@@ -58,12 +58,12 @@ export const PRIORITY: Record<string, string[]> = {
   OpenAPI: ['openapi', 'info', 'jsonSchemaDialect', 'servers', 'tags', 'externalDocs', 'paths', 'webhooks', 'components', 'security'],
   Info: ['title', 'summary', 'description', 'termsOfService', 'contact', 'license', 'version'],
   PathItem: ['$ref', 'summary', 'description', 'servers', 'parameters', 'get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'],
-  Operation: ['x-apispectree-route', 'x-apispectree-webhook', 'x-apispectree-template', 'operationId', 'summary', 'description', 'tags', 'externalDocs', 'deprecated', 'security', 'servers', 'parameters', 'requestBody', 'responses', 'callbacks'],
-  Schema: ['x-apispectree-template', '$ref', 'title', 'description', 'type', 'format', 'readOnly', 'writeOnly', 'deprecated', 'default', 'enum', 'const', 'discriminator', 'required', 'properties', 'prefixItems', 'items', 'additionalProperties', 'allOf', 'oneOf', 'anyOf', 'not', 'minimum', 'exclusiveMinimum', 'maximum', 'exclusiveMaximum', 'multipleOf', 'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems', 'uniqueItems', 'minProperties', 'maxProperties', 'xml', 'externalDocs', 'examples'],
-  Parameter: ['x-apispectree-template', '$ref', 'name', 'in', 'description', 'required', 'deprecated', 'allowEmptyValue', 'style', 'explode', 'allowReserved', 'schema', 'content', 'example', 'examples'],
-  Header: ['x-apispectree-template', '$ref', 'description', 'required', 'deprecated', 'style', 'explode', 'schema', 'content', 'example', 'examples'],
-  RequestBody: ['x-apispectree-template', '$ref', 'description', 'required', 'content'],
-  Response: ['x-apispectree-template', '$ref', 'description', 'headers', 'content', 'links'],
+  Operation: ['x-aspec-route', 'x-aspec-webhook', 'x-aspec-template', 'operationId', 'summary', 'description', 'tags', 'externalDocs', 'deprecated', 'security', 'servers', 'parameters', 'requestBody', 'responses', 'callbacks'],
+  Schema: ['x-aspec-template', '$ref', 'title', 'description', 'type', 'format', 'readOnly', 'writeOnly', 'deprecated', 'default', 'enum', 'const', 'discriminator', 'required', 'properties', 'prefixItems', 'items', 'additionalProperties', 'allOf', 'oneOf', 'anyOf', 'not', 'minimum', 'exclusiveMinimum', 'maximum', 'exclusiveMaximum', 'multipleOf', 'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems', 'uniqueItems', 'minProperties', 'maxProperties', 'xml', 'externalDocs', 'examples'],
+  Parameter: ['x-aspec-template', '$ref', 'name', 'in', 'description', 'required', 'deprecated', 'allowEmptyValue', 'style', 'explode', 'allowReserved', 'schema', 'content', 'example', 'examples'],
+  Header: ['x-aspec-template', '$ref', 'description', 'required', 'deprecated', 'style', 'explode', 'schema', 'content', 'example', 'examples'],
+  RequestBody: ['x-aspec-template', '$ref', 'description', 'required', 'content'],
+  Response: ['x-aspec-template', '$ref', 'description', 'headers', 'content', 'links'],
   MediaType: ['schema', 'example', 'examples', 'encoding'],
   Example: ['$ref', 'summary', 'description', 'value', 'externalValue'],
   Server: ['url', 'description', 'variables'],
@@ -94,14 +94,14 @@ export const ENUM_ALLOWED = new Set(['type', 'enum', 'oneOf', 'title', 'descript
 export const SCALAR_TYPES = new Set(['string', 'number', 'integer', 'boolean']);
 
 export const TREE_ONLY_EXTENSIONS = new Set([
-  'x-apispectree-route', 'x-apispectree-webhook', 'x-apispectree-paths', 'x-apispectree-examples', 'x-apispectree-template',
+  'x-aspec-route', 'x-aspec-webhook', 'x-aspec-paths', 'x-aspec-examples', 'x-aspec-template',
 ]);
-export const IDENTITY_KEYS = new Set(['x-apispectree-route', 'x-apispectree-webhook', 'x-apispectree-template']);
+export const IDENTITY_KEYS = new Set(['x-aspec-route', 'x-aspec-webhook', 'x-aspec-template']);
 
 export const PARAM_IN_RANK: Record<string, number> = { path: 0, query: 1, header: 2, cookie: 3 };
 
 export const SCHEMA_KEYWORDS = new Set([
   ...PRIORITY.Schema!, 'contentEncoding', 'contentMediaType', 'contentSchema', 'dependentRequired', 'dependentSchemas', 'patternProperties',
   'propertyNames', 'unevaluatedItems', 'unevaluatedProperties', 'contains', 'minContains', 'maxContains', 'if', 'then', 'else', '$defs',
-  '$id', '$anchor', '$dynamicRef', '$dynamicAnchor', '$schema', '$comment', 'example', 'nullable', 'x-apispectree-examples',
+  '$id', '$anchor', '$dynamicRef', '$dynamicAnchor', '$schema', '$comment', 'example', 'nullable', 'x-aspec-examples',
 ]);

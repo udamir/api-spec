@@ -10,8 +10,8 @@ dist/
 quizlet
 temp
 
-# apicli generated files
-.apispectree/
+# aspec generated files
+.aspec/
 *.tsbuildinfo
 *.cpuprofile
 *.heapprofile

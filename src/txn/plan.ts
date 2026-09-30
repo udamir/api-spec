@@ -2,7 +2,9 @@
  * Transaction plans (DD §5.7) and materialization of fix-planner edits into file contents.
  */
 import { codePointCompare, sha256 } from '../util/canon.ts';
-import { classify } from '../layout/tree.ts';
+import { classify, classifyFor, parseRoute, type Route } from '../layout/tree.ts';
+import { expectedRootIndex, rootIndexEnabled, writeRootIndex } from '../layout/rootIndex.ts';
+import { parseYaml, toValue } from '../yaml/parse.ts';
 import { rootContextForKind } from '../oas/context.ts';
 import type { PlannedChange, GateMode } from '../compare/types.ts';
 import type { FileStore, RepoPath } from '../store/store.ts';
@@ -32,7 +34,7 @@ export function rootContextOfPath(tree: Tree, path: RepoPath): string {
   return rootContextForKind(classify(tree.relOf(path), tree.manifest.layout.templates).kind);
 }
 
-/** Apply edits in order on top of the store contents (patches go through the AST, like `apicli patch`). */
+/** Apply edits in order on top of the store contents (patches go through the AST, like `aspec patch`). */
 export async function materialize(tree: Tree, store: FileStore, edits: FileEdit[], into = new Map<RepoPath, string | null>()): Promise<Map<RepoPath, string | null>> {
   const current = async (p: RepoPath): Promise<string | undefined> => {
     if (into.has(p)) return into.get(p) ?? undefined;
@@ -89,10 +91,32 @@ export async function buildTxnPlan(tree: Tree, store: FileStore, plans: FixPlan[
     });
     return { id: `op-${String(i + 1).padStart(4, '0')}`, action: p.action, files, resolves: p.resolves, planned: p.planned };
   });
+  const indexOp = withRootIndex(tree, writes);
+  if (indexOp) ops.push({ ...indexOp, id: `op-${String(ops.length + 1).padStart(4, '0')}` });
   // drop no-op writes
   for (const [path, content] of [...writes]) {
     const f = tree.file(path);
     if (content !== null && f && f.text === content) writes.delete(path);
   }
   return { gate, inputs, ops, writes, newNames: plans.flatMap((p) => p.newNames ?? []) };
+}
+
+/**
+ * Keep the root index current (decision 55): when a plan creates, deletes or re-routes operation files, the index of
+ * `openapi.yaml` is regenerated in the same transaction. Returns the extra op record, if the root file changes.
+ */
+function withRootIndex(tree: Tree, writes: Map<RepoPath, string | null>): PlanOp | undefined {
+  const root = tree.repo('openapi.yaml');
+  if (!rootIndexEnabled(tree.manifest.layout) || !tree.rootFile || writes.get(root) === null) return undefined;
+  const overrides = new Map<RepoPath, Route | null>();
+  for (const [path, content] of writes) {
+    if (classifyFor(tree.relOf(path), tree.manifest.layout).kind !== 'operation') continue;
+    overrides.set(path, content === null ? null : parseRoute(toValue(parseYaml(content))) ?? null);
+  }
+  if (!overrides.size) return undefined;
+  const before = writes.get(root) ?? tree.rootFile.text;
+  const after = writeRootIndex(before, expectedRootIndex(tree, overrides));
+  if (after === before) return undefined;
+  writes.set(root, after);
+  return { id: '', action: 'update', files: [{ path: root, beforeSha: tree.rootFile.sha256, afterSha: sha256(after) }], resolves: [], planned: [] };
 }

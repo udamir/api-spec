@@ -146,8 +146,8 @@ const CATEGORY: Partial<Record<TreeFileKind, SchemaEntity['category']>> = {
 
 export function parseRoute(v: unknown): Route | undefined {
   if (!isPlainObject(v)) return undefined;
-  const r = v['x-apispectree-route'];
-  const w = v['x-apispectree-webhook'];
+  const r = v['x-aspec-route'];
+  const w = v['x-aspec-webhook'];
   if (typeof r === 'string' && w === undefined) {
     const i = r.indexOf(' ');
     if (i < 0) return undefined;
@@ -195,7 +195,7 @@ function jsonSafe(v: unknown, depth = 0): boolean {
 
 /** Load a tree: inventory walk, name rules, parse, entity model, TR rules (DD §6.4.4). */
 export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promise<Tree> {
-  const manifestPath = opts.manifestPath ?? 'apispectree.yaml';
+  const manifestPath = opts.manifestPath ?? 'aspec.yaml';
   let manifest = opts.manifest;
   const findings: Finding[] = [];
   if (!manifest) {
@@ -302,7 +302,7 @@ export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promis
       const ent: SchemaEntity = { name: f.name, file: p, category: cat, ...(f.operationId ? { owner: f.operationId } : {}) };
       const prev = tree.schemas.get(f.name);
       if (prev) {
-        tree.findings.push(makeFinding({ rule: 'TR-013', level: 'E', file: p, template: 'model-name-unique', text: msg('TR-013', 'model-name-unique'), actual: f.name, related: [{ file: prev.file, role: 'first-definition' }], command: `apicli move ${p} --name <NewName> --write` }));
+        tree.findings.push(makeFinding({ rule: 'TR-013', level: 'E', file: p, template: 'model-name-unique', text: msg('TR-013', 'model-name-unique'), actual: f.name, related: [{ file: prev.file, role: 'first-definition' }], command: `aspec move ${p} --name <NewName> --write` }));
       } else tree.schemas.set(f.name, ent);
       tree.schemaByFile.set(p, ent);
       if (f.operationId) tree.operations.get(f.operationId)!.schemas.set(f.name, p);
@@ -330,7 +330,7 @@ export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promis
     if (!op.route) continue;
     const k = routeKey(op.route);
     const prev = routes.get(k);
-    if (prev) tree.findings.push(makeFinding({ rule: 'TR-010', level: 'E', file: op.file!, pointer: '/x-apispectree-route', template: 'route-collision', text: msg('TR-010', 'route-collision'), actual: k, expected: { operationId: prev.operationId }, related: [{ file: prev.file!, role: 'first-definition' }] }));
+    if (prev) tree.findings.push(makeFinding({ rule: 'TR-010', level: 'E', file: op.file!, pointer: '/x-aspec-route', template: 'route-collision', text: msg('TR-010', 'route-collision'), actual: k, expected: { operationId: prev.operationId }, related: [{ file: prev.file!, role: 'first-definition' }] }));
     else routes.set(k, op);
   }
   cache?.flush();
@@ -358,16 +358,16 @@ function checkOperationFile(tree: Tree, f: TreeFile, op: OperationEntity): void 
     return;
   }
   const route = parseRoute(v);
-  const hasR = 'x-apispectree-route' in v;
-  const hasW = 'x-apispectree-webhook' in v;
+  const hasR = 'x-aspec-route' in v;
+  const hasW = 'x-aspec-webhook' in v;
   const methodOk = route && (HTTP_METHODS as readonly string[]).includes(route.method.toLowerCase()) && route.method === route.method.toUpperCase();
   const pathOk = route && (route.kind === 'webhook' || route.path.startsWith('/'));
   if (!route || hasR === hasW || !methodOk || !pathOk) {
-    tree.findings.push(makeFinding({ rule: 'TR-005', level: 'E', file: f.path, pointer: hasR ? '/x-apispectree-route' : '/x-apispectree-webhook', template: 'route-form', text: msg('TR-005', 'route-form'), actual: v['x-apispectree-route'] ?? v['x-apispectree-webhook'] ?? null }));
+    tree.findings.push(makeFinding({ rule: 'TR-005', level: 'E', file: f.path, pointer: hasR ? '/x-aspec-route' : '/x-aspec-webhook', template: 'route-form', text: msg('TR-005', 'route-form'), actual: v['x-aspec-route'] ?? v['x-aspec-webhook'] ?? null }));
   } else op.route = route;
   if (typeof v.operationId === 'string') {
     if (v.operationId === op.operationId) {
-      tree.findings.push(makeFinding({ rule: 'TR-012', level: 'N', file: f.path, pointer: '/operationId', template: 'operation-id-field-redundant', text: msg('TR-012', 'operation-id-field-redundant'), fixability: 'safe', action: 'Remove operationId; the folder name is the operationId.', patch: [{ op: 'remove', path: '/operationId' }], fileSha256: f.sha256, command: 'apicli fix --write --only TR-012' }));
+      tree.findings.push(makeFinding({ rule: 'TR-012', level: 'N', file: f.path, pointer: '/operationId', template: 'operation-id-field-redundant', text: msg('TR-012', 'operation-id-field-redundant'), fixability: 'safe', action: 'Remove operationId; the folder name is the operationId.', patch: [{ op: 'remove', path: '/operationId' }], fileSha256: f.sha256, command: 'aspec fix --write --only TR-012' }));
     } else {
       tree.findings.push(makeFinding({ rule: 'TR-012', level: 'E', file: f.path, pointer: '/operationId', template: 'operation-id-field-mismatch', text: msg('TR-012', 'operation-id-field-mismatch'), actual: v.operationId, expected: op.operationId }));
     }

@@ -1,7 +1,7 @@
-# APICLI — ApiSpecTree v1.8: POC Report
+# ASpec v1.8: POC Report
 
 **Date:** 29 September 2026  
-**Scope:** all 31 experiments of `APICLI-ApiSpecTree-POC-Tasks-v1.8.md` (DD §8), plus harness tasks H1 to H3  
+**Scope:** all 31 experiments of `ASPEC-POC-Tasks-v1.8.md` (DD §8), plus harness tasks H1 to H3  
 **Environment:** macOS (Darwin 24.6, 16 CPUs), Node 24.13, git 2.50; Linux cross-check in Docker with Node 16  
 **Raw results:** `poc/results/E-nn.json` (criteria, measurements, findings per experiment), regenerated with `npx tsx poc/run.ts all`
 
@@ -129,12 +129,12 @@ The two largest gaps have identified causes. The changed-operation `check` re-ru
 2. **`$ref` siblings (HLD §2.3, SC-012, DD §6.8.3):** the model intersects `$ref` targets with sibling keywords (stricter bound wins); overlaps without a single-keyword result (two `pattern`s, `multipleOf`, `format`, `const`, `type`) are a new gate difference `ref-sibling-conflict`. The HLD must define what a derived schema contains in that case.
 3. **Planned changes:** add `link-operation-ref`; `$defs` is dropped from the model; state which gate mode allows relocation and ordering.
 4. **Error-model placement (DD §6.13.4):** an error model used directly in a success position stays shared with a linked local copy; one reached indirectly through another component is copied and demotes its referrers.
-5. **Upgrade (HLD §3.2 step 3):** openapi-format is not reliable enough to be the converter (drops `nullable` next to `$ref`/`allOf`, rewrites one-value enums and payloads); apicli converts and uses openapi-format only as a cross-check. 3.0 `$ref` siblings that 3.1 would start applying are reported (RF-005).
+5. **Upgrade (HLD §3.2 step 3):** openapi-format is not reliable enough to be the converter (drops `nullable` next to `$ref`/`allOf`, rewrites one-value enums and payloads); aspec converts and uses openapi-format only as a cross-check. 3.0 `$ref` siblings that 3.1 would start applying are reported (RF-005).
 6. **allof-merge gaps (HLD §4.2 step 6):** contradictory bounds, contradictions inside `oneOf` branches, `number`/`integer`, `if/then/else`, `unevaluated*`, `prefixItems` and `format` are not detected by the library; the adapter detects them as BD-001/BD-003.
 7. **Sync (HLD §3.3):** matching needs upstream component identity from split's copy records; the sync state needs each conflicted file's three inputs; record a digest of split options in the sync record; new rule IDs for profile mismatch, upstream `operationId` rename and ignored `split.names` entries; plain split must write the sync record; a multi-file input digest covers the whole input snapshot.
 8. **Review (HLD §5.5, DD §6.17):** rename-caused changes are assigned before policy; sections for root-file and `exports/` changes; an extra rule for two merged syncs from the same base; `file:line` links need a trusted repository URL template.
 9. **Merge (HLD §6):** fsync required only outside the driver; `merge-check` keys on detached pipelines; the decision gate requires `reset_approvals_on_push` and checks the head SHA; MG-013 for `required`↔`properties` also on property edits.
-10. **Tree format details:** CRLF line endings need an IN rule; `bundle.json` should hash source maps; the location of `x-apispectree-unchecked` (placed in `info`); shortening must always keep the hash; IS-013's "copy with copies" and "origin with copy-of" are one condition; TR-001 must not duplicate TR-016 under `upstream/`.
+10. **Tree format details:** CRLF line endings need an IN rule; `bundle.json` should hash source maps; the location of `x-aspec-unchecked` (placed in `info`); shortening must always keep the hash; IS-013's "copy with copies" and "origin with copy-of" are one condition; TR-001 must not duplicate TR-016 under `upstream/`.
 11. **Scale (HLD §10, DD §7.4):** the changed-file path must reuse cached parse and engine results, not only filter reporting; parse ASTs are not retained; engine results must be keyed per operation to meet 2 s.
 12. **Writes on large trees:** journaling every file with fsync makes an 8k-file split take minutes; large initial writes use per-file atomic writes and the report says so.
 
@@ -142,7 +142,7 @@ The two largest gaps have identified causes. The changed-operation `check` re-ru
 
 - **Pending environment cases (25):** run in CI with Windows runners, a GitLab sandbox (merge trains, generic registry with duplicates off), a Nexus raw repository, a headless browser with Swagger UI/Redoc/Scalar, and Java/TS generators. E-31 agent runs: `npx tsx poc/run.ts E-31` from a session where `claude -p` reaches a model.
 - **Known code gaps:** about 60 finding messages in `split`, `bundle` and the `split` CLI still embed API content (lint output is safe because lint re-texts findings); the parse worker needs its own bundle entry for a built CLI; modify/delete in review is listed, not decided; post-merge safe fixes are not run; MG-004/005/010 resolve with `--done` only; rules are grouped per family, not one file per rule.
-- **Crash-safety depth:** CI should run `APICLI_CRASH_ITERATIONS=100` (the DD's 100 runs per boundary).
+- **Crash-safety depth:** CI should run `ASPEC_CRASH_ITERATIONS=100` (the DD's 100 runs per boundary).
 
 ## 8. What was built
 

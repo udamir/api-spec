@@ -17,7 +17,7 @@ import type { Side } from './sides.ts';
 import type { FileLedger, IdGen } from './ledger.ts';
 import type { CopyGroupItem, CopyPartition, LedgerEntry, NormEdit } from './types.ts';
 
-export const TEMPLATE_MARKER = 'x-apispectree-template';
+export const TEMPLATE_MARKER = 'x-aspec-template';
 
 const REF_LIKE = /^\.{1,2}\/.*\.yaml$/;
 
@@ -146,7 +146,7 @@ export function copyGroupItems(i: CollapseInput): { items: CopyGroupItem[]; clai
   return { items, claims };
 }
 
-/** Identity paths of nodes marked `x-apispectree-template` in an operation value → marker. */
+/** Identity paths of nodes marked `x-aspec-template` in an operation value → marker. */
 export function templateMarks(value: unknown): Map<string, string> {
   const out = new Map<string, string>();
   const walk = (v: unknown, d: ReturnType<typeof rootDesc>, path: string) => {
@@ -174,7 +174,7 @@ export function markedAncestor(marks: Map<string, string>, p: string): string | 
   return best;
 }
 
-/** Template-part groups: nodes carrying the same `x-apispectree-template` marker in several operations. */
+/** Template-part groups: nodes carrying the same `x-aspec-template` marker in several operations. */
 export function templateGroupItems(i: CollapseInput): { items: CopyGroupItem[]; claims: Map<string, LedgerEntry[]> } {
   const { base, head, ledgers } = i;
   const items: CopyGroupItem[] = [];

@@ -1,6 +1,6 @@
-# apicli — ApiSpecTree CLI (proof of concept)
+# aspec — ASpec CLI (proof of concept)
 
-`apicli` manages a REST API contract written in OpenAPI 3.1 as an **ApiSpecTree**: a granular, git-friendly source tree with one isolated folder per operation. The tree is the source of truth, a single-file OpenAPI document is a build product, and AI agents edit the tree while people review the result in merge requests.
+`aspec` manages a REST API contract written in OpenAPI 3.1 as an **ASpec**: a granular, git-friendly source tree with one isolated folder per operation. The tree is the source of truth, a single-file OpenAPI document is a build product, and AI agents edit the tree while people review the result in merge requests.
 
 This repository contains the design documents and a proof-of-concept implementation of design version 1.8. The POC builds every mechanic of the design in the real module layout and exercises it with automated experiments. It is not a released tool: the scale targets are not met yet, and several environment-dependent checks are still pending (see [POC status](#poc-status)).
 
@@ -8,26 +8,26 @@ This repository contains the design documents and a proof-of-concept implementat
 
 | Task | Command |
 | --- | --- |
-| Import an OpenAPI contract into a tree | `apicli split <input> --out <dir>` |
-| Re-sync a tree from a new upstream contract (three-way merge) | `apicli sync <input>` (`split --sync`) |
-| Build render-ready and generator-ready OpenAPI files | `apicli bundle` |
-| Validate, lint and check normalization | `apicli check` |
-| Apply safe and conditional fixes, or a patch from a report | `apicli fix`, `apicli patch` |
-| Scaffold, copy and rename | `apicli new`, `apicli move`, `apicli template diff` |
-| Summarize a change set for human review | `apicli review`, `apicli impact` |
-| Merge concurrent branch changes semantically | `apicli git install` (merge driver), `apicli merge`, `apicli merge resolve` |
-| Set up a repository | `apicli init` |
-| Rule documentation and JSON Schemas | `apicli rules` |
+| Import an OpenAPI contract into a tree | `aspec split <input> --out <dir>` |
+| Re-sync a tree from a new upstream contract (three-way merge) | `aspec sync <input>` (`split --sync`) |
+| Build render-ready and generator-ready OpenAPI files | `aspec bundle` |
+| Validate, lint and check normalization | `aspec check` |
+| Apply safe and conditional fixes, or a patch from a report | `aspec fix`, `aspec patch` |
+| Scaffold, copy and rename | `aspec new`, `aspec move`, `aspec template diff` |
+| Summarize a change set for human review | `aspec review`, `aspec impact` |
+| Merge concurrent branch changes semantically | `aspec git install` (merge driver), `aspec merge`, `aspec merge resolve` |
+| Set up a repository | `aspec init` |
+| Rule documentation and JSON Schemas | `aspec rules` |
 
 A tree looks like this:
 
 ```text
-apispectree.yaml              # manifest (repository root)
+aspec.yaml                  # manifest (repository root)
 api/
 ├── openapi.yaml              # info, servers, tags, root security
 ├── operations/
 │   └── v1GetUser/            # folder name = operationId
-│       ├── operation.yaml    # x-apispectree-route: "GET /api/v1/users/{userId}"
+│       ├── operation.yaml    # x-aspec-route: "GET /api/v1/users/{userId}"
 │       ├── schemas/          # models owned by this operation only
 │       └── examples/
 ├── shared/                   # the only shared definitions
@@ -35,6 +35,8 @@ api/
 ├── exports/                  # public models no operation uses
 └── upstream/                 # sync records (written only by split/sync)
 ```
+
+In the `paths` layout (`layout.style: paths`) operations are `<operationId>.yaml` files in folders named by their URL path, and `openapi.yaml` is the entry point: its `paths` and `webhooks` list every operation as a `$ref` to its file. aspec generates that index; `check` reports drift (TR-016) and `fix` regenerates it.
 
 ## Requirements
 
@@ -52,36 +54,36 @@ pnpm install
 Run the CLI from source:
 
 ```bash
-pnpm apicli --help
+pnpm aspec --help
 ```
 
 Split a contract into a tree, check it and bundle it:
 
 ```bash
-pnpm apicli split path/to/openapi.yaml --out ./my-api
+pnpm aspec split path/to/openapi.yaml --out ./my-api
 ```
 
 ```bash
-pnpm apicli check ./my-api
+pnpm aspec check ./my-api
 ```
 
 ```bash
-pnpm apicli bundle ./my-api
+pnpm aspec bundle ./my-api
 ```
 
-Install the semantic merge driver in a clone (writes git config and a wrapper script under `.git/apispectree/`):
+Install the semantic merge driver in a clone (writes git config and a wrapper script under `.git/aspec/`):
 
 ```bash
-pnpm apicli git install
+pnpm aspec git install
 ```
 
-Build the standalone merge driver bundle (`dist/apicli-merge-file.mjs`):
+Build the standalone merge driver bundle (`dist/aspec-merge-file.mjs`):
 
 ```bash
 pnpm build
 ```
 
-The `bin` entry `dist/apicli.mjs` is not built yet; use `pnpm apicli` (tsx) to run the full CLI.
+The `bin` entry `dist/aspec.mjs` is not built yet; use `pnpm aspec` (tsx) to run the full CLI.
 
 ## Development
 
@@ -115,7 +117,7 @@ pnpm poc E-05
 pnpm poc all
 ```
 
-The scale experiment E-27 generates a 5,000-operation tree and takes 15–20 minutes at full size; set `E27_OPS` and `E27_SCHEMAS` to run it smaller. The agent-operability experiment E-31 drives the `claude` CLI; set `E31_SKIP_AGENT=1` to skip the agent runs. The crash-safety test of E-16 runs 20 iterations per step boundary by default; set `APICLI_CRASH_ITERATIONS=100` for the full design depth.
+The scale experiment E-27 generates a 5,000-operation tree and takes 15–20 minutes at full size; set `E27_OPS` and `E27_SCHEMAS` to run it smaller. The agent-operability experiment E-31 drives the `claude` CLI; set `E31_SKIP_AGENT=1` to skip the agent runs. The crash-safety test of E-16 runs 20 iterations per step boundary by default; set `ASPEC_CRASH_ITERATIONS=100` for the full design depth.
 
 ## Repository layout
 
@@ -127,7 +129,7 @@ The scale experiment E-27 generates a 5,000-operation tree and takes 15–20 min
 | `test/harness/` | Sample tree, synthetic tree generator, git sandbox builder, base store stub |
 | `test/corpus/` | Corpus fetcher and licence notes |
 | `schemas/` | JSON Schemas for reports, sync records and sync state |
-| `rules/` | Rule documentation served by `apicli rules` |
+| `rules/` | Rule documentation served by `aspec rules` |
 | `templates/ci/` | GitLab CI template, decision-gate and MR-note scripts |
 | `scripts/` | Cross-platform determinism helpers |
 | `build.mjs` | esbuild bundle of the merge driver |
@@ -160,10 +162,13 @@ Summary of the last full run (details in [poc/POC-REPORT.md](poc/POC-REPORT.md))
 
 ## Documentation
 
-- [Technical design v1.9](docs/APICLI-ApiSpecTree-Technical-Design.md) — what the tool does and why
-- [Detailed design and POC plan](docs/APICLI-ApiSpecTree-Detailed-Design-v1.8.md) — how it is built
-- [POC task specifications](docs/APICLI-ApiSpecTree-POC-Tasks-v1.8.md) — requirements and test cases per experiment
+- [Technical design v1.9](docs/ASPEC-Technical-Design.md) — what the tool does and why
+- [Detailed design and POC plan](docs/ASPEC-Detailed-Design-v1.8.md) — how it is built
+- [POC task specifications](docs/ASPEC-POC-Tasks-v1.8.md) — requirements and test cases per experiment
 - [POC report](poc/POC-REPORT.md) — results, measurements, decisions and design changes
-- [Detailed POC results](docs/APICLI-ApiSpecTree-POC-Results-v1.8.md) — every experiment with every test case, measurement and finding (regenerate with `npx tsx scripts/poc-results-report.ts`)
-- [Rendering design](docs/APICLI-ApiSpecTree-Rendering-Design.md) — next phase: per-operation, load-on-demand viewer forked from qubership-apihub-apispec-view
-- [Reference linting design](docs/APICLI-MVP-Linting-Technical-Design.md) — rule catalogue and diagnostic contract reused by this design
+- [Detailed POC results](docs/ASPEC-POC-Results-v1.8.md) — every experiment with every test case, measurement and finding (regenerate with `npx tsx scripts/poc-results-report.ts`)
+- [Rendering design](docs/ASPEC-Rendering-Design.md) — next phase: per-operation, load-on-demand viewer forked from qubership-apihub-apispec-view
+- [TypeScript client generation design](docs/ASPEC-TS-Client-Generation-Design.md) — next phase: an npm package per API with axios operations and Zod or Yup schemas
+- [Java model generation design](docs/ASPEC-Java-Model-Generation-Design.md) — next phase: a Maven artifact per API (like the gRPC protocol artifacts) whose records and JAX-RS interfaces replace hand-written REST DTOs
+- [Entity model design](docs/ASPEC-Entity-Model-Design.md) — proposal: versioned entity schemas with endpoint projections, compared with operation isolation on transparency, schema size, rendering, code generation and mock servers
+- [Reference linting design](docs/ASPEC-MVP-Linting-Technical-Design.md) — rule catalogue and diagnostic contract reused by this design

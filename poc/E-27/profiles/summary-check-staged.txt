@@ -32,7 +32,7 @@ self time
      46 ms   0.8%  canonicalize src/util/canon.ts:1
      46 ms   0.8%  structuredClone node:internal/worker/js_transferable:112
 
-inclusive time (apicli functions)
+inclusive time (aspec functions)
    2871 ms  49.1%  runRules src/lint/runner.ts
    2129 ms  36.4%  evaluateRule src/lint/runner.ts
    1285 ms  22.0%  (anon) src/lint/runner.ts

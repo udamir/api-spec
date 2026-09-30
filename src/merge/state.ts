@@ -1,4 +1,4 @@
-/** Merge state (DD §6.14.10, Appendix B.3): `$(git rev-parse --git-path apispectree)/merge-state.json`. */
+/** Merge state (DD §6.14.10, Appendix B.3): `$(git rev-parse --git-path aspec)/merge-state.json`. */
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { keysMatch, type Operation, type OperationKey } from '../vcs/opstate.ts';
@@ -7,7 +7,7 @@ import type { Conflict, MergeEvent } from './types.ts';
 export interface ConflictGroup { id: string; origin: string; identityPath: string; rule: string; members: string[] }
 
 export interface MergeState {
-  schema: 'apispectree-merge-state/1';
+  schema: 'aspec-merge-state/1';
   key: OperationKey;
   labels?: Operation['labels'];
   files: Record<string, { events: MergeEvent[]; conflicts: string[]; fallback?: boolean }>;
@@ -17,11 +17,11 @@ export interface MergeState {
   notes?: string[];
 }
 
-export const stateDir = (gitDir: string) => join(gitDir, 'apispectree');
+export const stateDir = (gitDir: string) => join(gitDir, 'aspec');
 export const statePath = (gitDir: string) => join(stateDir(gitDir), 'merge-state.json');
 
 export function emptyState(key: OperationKey, labels?: Operation['labels']): MergeState {
-  return { schema: 'apispectree-merge-state/1', key, ...(labels ? { labels } : {}), files: {}, conflicts: {}, groups: {} };
+  return { schema: 'aspec-merge-state/1', key, ...(labels ? { labels } : {}), files: {}, conflicts: {}, groups: {} };
 }
 
 export function readState(gitDir: string): MergeState | undefined {

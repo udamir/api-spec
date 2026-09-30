@@ -32,7 +32,7 @@ self time
      86 ms   0.7%  parseNext yaml/dist/parse/lexer.js:225
      83 ms   0.7%  read :0
 
-inclusive time (apicli functions)
+inclusive time (aspec functions)
    4668 ms  40.1%  bundleOutputs src/bundle/bundle.ts
    3680 ms  31.6%  loadTree src/layout/tree.ts
    3386 ms  29.1%  (anon) src/bundle/bundle.ts

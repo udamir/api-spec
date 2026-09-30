@@ -1,6 +1,6 @@
 /**
  * RFC 6902 JSON Patch applied to the comment-preserving YAML AST (DD §6.12.6 step 3, M-41).
- * Used by both `apicli patch` and every single-file fix, so a fix and its exported patch produce identical bytes.
+ * Used by both `aspec patch` and every single-file fix, so a fix and its exported patch produce identical bytes.
  *
  * Extension: paths under `/@links` address the related-schema link header (HLD §2.7), which is not part of the YAML
  * value: `add /@links/-` with `{kind, target}`, `remove` or `test` `/@links/<kind> <target>` (pointer-escaped).

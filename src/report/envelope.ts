@@ -9,7 +9,7 @@ import type { Coverage } from '../lint/types.ts';
 import { contextId, findingsCondition, selectExit, sortFindings, type ExitCondition, type Finding, type Level } from './types.ts';
 
 export const REPORT_SCHEMA_VERSION = '1';
-export const APICLI_VERSION = '0.0.0-poc';
+export const ASPEC_VERSION = '0.0.0-poc';
 
 export type AsOfSource = 'option' | 'head' | 'head-parents' | 'target' | 'clock';
 
@@ -72,7 +72,7 @@ export interface Report {
   command: string;
   /** x-untrusted: arguments can contain operation IDs and names */
   arguments: string[];
-  apicliVersion: string;
+  aspecVersion: string;
   serializer: SerializerInfo;
   manifestDigest?: string;
   sourceDigest?: string;
@@ -200,7 +200,7 @@ export function buildReport(i: BuildReportInput): Report {
     schemaVersion: REPORT_SCHEMA_VERSION,
     command: i.command,
     arguments: i.arguments ?? [],
-    apicliVersion: APICLI_VERSION,
+    aspecVersion: ASPEC_VERSION,
     serializer: { library: SERIALIZER_ID, options: { ...SERIALIZER_OPTIONS } as Record<string, unknown> },
     ...(i.manifestDigest ? { manifestDigest: i.manifestDigest } : {}),
     ...(i.sourceDigest ? { sourceDigest: i.sourceDigest } : {}),

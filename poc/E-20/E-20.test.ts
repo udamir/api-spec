@@ -47,7 +47,7 @@ beforeAll(async () => {
 afterAll(() => {
   for (const s of sandboxes) s.cleanup();
   for (const d of tmpRoots) rmDir(d);
-  note('E-20', 'P-11 counterexample to the DD detection table: while a merge driver runs, git has not written MERGE_HEAD, CHERRY_PICK_HEAD or REVERT_HEAD yet (git 2.50). The driver detects a merge from the GITHEAD_<sha> environment variables, a rebase from rebase-merge/ (commit = last pick in rebase-merge/done) or rebase-apply/ (original-commit), and cherry-pick/revert from the %S/%X/%Y labels ("parent of <abbrev> (subject)"). The install therefore passes %S %X %Y to the driver. Keys match the *_HEAD files read later by `apicli merge` (abbreviated SHAs from labels match by prefix).');
+  note('E-20', 'P-11 counterexample to the DD detection table: while a merge driver runs, git has not written MERGE_HEAD, CHERRY_PICK_HEAD or REVERT_HEAD yet (git 2.50). The driver detects a merge from the GITHEAD_<sha> environment variables, a rebase from rebase-merge/ (commit = last pick in rebase-merge/done) or rebase-apply/ (original-commit), and cherry-pick/revert from the %S/%X/%Y labels ("parent of <abbrev> (subject)"). The install therefore passes %S %X %Y to the driver. Keys match the *_HEAD files read later by `aspec merge` (abbreviated SHAs from labels match by prefix).');
   note('E-20', 'Rebase keys use rebase-merge/orig-head (stable) rather than ORIG_HEAD, which other commands may move during a rebase.');
   note('E-20', 'The inner (recursive) driver receives marker size %L+2 from git (observed 9 for the default 7); it never writes markers, so the value is unused.');
   note('E-20', 'Latency: the first driver build spent ~160 ms (cold JIT) parsing three 2,000-line files with the yaml library and ~40 ms per canonical serialization. Three fast paths fixed this without a V8 snapshot: a line-based parser for the canonical block subset (src/merge/fastyaml.ts, bails out to the strict yaml parse on comments, flow collections, anchors, tags, folded or multi-line quoted scalars), a canonical emitter for comment-free values (src/merge/fastemit.ts, byte-identical to serializeDoc, bails out to the library), and conflict-block rendering that serializes only the blocks of the base/incoming variants and verifies each taken side by re-parsing. Both fast paths are guarded by property tests against the library (TC-E20-17a/b). Hash-consed structural equality replaced repeated JSON.stringify in the engine.');
@@ -149,7 +149,7 @@ describe('E-20 git driver integration and latency', () => {
   it('TC-E20-05 criss-cross history with two merge bases: inner driver used; no MG-009; outer merge semantic', async () => {
     const log = join(tempDir(), 'timings.ndjson');
     tmpRoots.push(dirname(log));
-    const s = await repo(undefined, { env: { APICLI_DRIVER_TIMINGS: log } });
+    const s = await repo(undefined, { env: { ASPEC_DRIVER_TIMINGS: log } });
     s.branch('A', 'main', [{ files: { [P]: S(withProp('a')) } }]);
     s.branch('B', 'main', [{ files: { [P]: S(withProp('b')) } }]);
     const cc = await s.run({ op: 'crisscross', a: 'A', b: 'B' });
@@ -204,7 +204,7 @@ describe('E-20 git driver integration and latency', () => {
   it('TC-E20-07 driver binary removed after install: wrapper writes markers via git merge-file; git sees a conflict', async () => {
     const d = tempDir();
     tmpRoots.push(d);
-    const copy = join(d, 'apicli-merge-file.mjs');
+    const copy = join(d, 'aspec-merge-file.mjs');
     copyFileSync(driver, copy);
     const s = await repo(undefined, { driverPath: copy });
     rmSync(copy);
@@ -306,10 +306,10 @@ describe('E-20 git driver integration and latency', () => {
   it('TC-E20-13 node_modules moved: git doctor reports the stale path', async () => {
     const d = tempDir();
     tmpRoots.push(d);
-    const nm = join(d, 'project', 'node_modules', '@apispectree', 'apicli', 'dist');
+    const nm = join(d, 'project', 'node_modules', '@aspec', 'aspec', 'dist');
     mkdirSync(nm, { recursive: true });
-    copyFileSync(driver, join(nm, 'apicli-merge-file.mjs'));
-    const s = await repo(undefined, { driverPath: join(nm, 'apicli-merge-file.mjs') });
+    copyFileSync(driver, join(nm, 'aspec-merge-file.mjs'));
+    const s = await repo(undefined, { driverPath: join(nm, 'aspec-merge-file.mjs') });
     const ok = await withEnv(s.env, () => gitDoctor(s.dir, { root: 'api' }));
     expect(ok.ok, JSON.stringify(ok.checks)).toBe(true);
     renameSync(join(d, 'project', 'node_modules'), join(d, 'project', 'node_modules.moved'));
@@ -330,7 +330,7 @@ describe('E-20 git driver integration and latency', () => {
       setup(s);
       const r = await s.install({ driverPath: driver, hook: true });
       expect(r.hook!.written).toBe(false);
-      expect(r.hook!.command).toBe('apicli check --staged');
+      expect(r.hook!.command).toBe('aspec check --staged');
       expect(r.hook!.reason).toMatch(/husky|lefthook|core.hooksPath/);
       expect(existsSync(join(s.dir, '.git/hooks/pre-commit'))).toBe(false);
     }
@@ -342,10 +342,10 @@ describe('E-20 git driver integration and latency', () => {
     const r = initRepoFiles(d, { root: 'contracts/api', owner: '@acme/api-team', ciConfig: '.gitlab-ci.yml' });
     const ga = readFileSync(join(d, '.gitattributes'), 'utf8');
     for (const l of gitattributesLines('contracts/api')) expect(ga).toContain(l);
-    expect(ga).toContain('contracts/api/operations/** merge=apispectree text eol=lf');
+    expect(ga).toContain('contracts/api/operations/** merge=aspec text eol=lf');
     const co = readFileSync(join(d, 'CODEOWNERS'), 'utf8').trim().split('\n');
     expect(co).toEqual([
-      '/apispectree.yaml @acme/api-team', '/contracts/api/templates/ @acme/api-team', '/contracts/api/shared/ @acme/api-team', '/CODEOWNERS @acme/api-team', '/.gitlab-ci.yml @acme/api-team',
+      '/aspec.yaml @acme/api-team', '/contracts/api/templates/ @acme/api-team', '/contracts/api/shared/ @acme/api-team', '/CODEOWNERS @acme/api-team', '/.gitlab-ci.yml @acme/api-team',
     ]);
     expect(r.codeowners.length).toBe(5);
     // idempotent
@@ -417,7 +417,7 @@ describe('E-20 git driver integration and latency', () => {
     measure('E-20', 'coldStart.wall.ms', { p50: pct(cold.map((c) => c.wall), 0.5), p95: pct(cold.map((c) => c.wall), 0.95) });
     measure('E-20', 'coldStart.cpu.ms', { p50: pct(cold.map((c) => c.cpu), 0.5), p95: pct(cold.map((c) => c.cpu), 0.95) });
     const s = await repo();
-    const wrapper = join(s.gitDir(), 'apispectree', 'driver.sh');
+    const wrapper = join(s.gitDir(), 'aspec', 'driver.sh');
     const log = join(s.dir, '..', 'timings.ndjson');
     const work = join(s.dir, '..', 'work');
     mkdirSync(work, { recursive: true });
@@ -446,7 +446,7 @@ describe('E-20 git driver integration and latency', () => {
         writeFileSync(join(work, 'O'), S(b));
         writeFileSync(join(work, 'A'), S(c));
         writeFileSync(join(work, 'B'), S(i));
-        const r = timed('sh', [wrapper, join(work, 'O'), join(work, 'A'), join(work, 'B'), '7', P], { cwd: s.dir, env: { ...s.env, APICLI_DRIVER_TIMINGS: log } });
+        const r = timed('sh', [wrapper, join(work, 'O'), join(work, 'A'), join(work, 'B'), '7', P], { cwd: s.dir, env: { ...s.env, ASPEC_DRIVER_TIMINGS: log } });
         expect(r.status === 0 || r.status === 1).toBe(true);
         wall.push(r.wall);
         cpu.push(r.cpu);

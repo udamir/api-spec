@@ -1,7 +1,7 @@
 /**
  * Placement migrations (SP-003; HLD §3.3 "Placement stability", DD §6.13.9; M-61). Track D3.
  *
- * `applyPlacementMigration` is what `apicli fix --only SP-003 --write` does: it moves the pinned placement of one or
+ * `applyPlacementMigration` is what `aspec fix --only SP-003 --write` does: it moves the pinned placement of one or
  * more components to the placement split would choose now, re-homing the tree's current content (tree edits survive),
  * rewriting every reference and copy-group link, and checks the result with gate mode `planned` and a
  * `placement-migration` planned change. Track C's `fix` command is not wired to SP-003 yet, so this is exposed as a
@@ -127,7 +127,7 @@ export function sp003Finding(m: PlacementMigration, blocks: Finding[]): Finding 
   const f = makeFinding({
     rule: 'SP-003', level: m.optional ? 'I' : 'W', file: m.from.files[0] ?? m.to.files[0], identityPath: `migration/${m.id}`, template: 'placement-migration',
     text: `Upstream change makes split place ${m.component} as ${m.to.kind} (now ${m.from.kind}, pinned by sync): ${m.creates.length} file(s) to create, ${m.removes.length} to remove${m.publicNameChanges.length ? `, public names change: ${m.publicNameChanges.map((c) => `${c.from || '∅'}→${c.to || '∅'}`).join(', ')}` : ''}.`,
-    actual: m, fixability: 'conditional', action: m.optional ? 'Optional: apply the migration as a separate commit.' : 'Apply the migration as a separate commit.', command: 'apicli fix --only SP-003 --write',
+    actual: m, fixability: 'conditional', action: m.optional ? 'Optional: apply the migration as a separate commit.' : 'Apply the migration as a separate commit.', command: 'aspec fix --only SP-003 --write',
   });
   if (blocks.length) f.blocks = blocks.map((b) => b.id);
   return f;

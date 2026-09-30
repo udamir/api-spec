@@ -7,7 +7,7 @@ import { codePointCompare, sha256 } from '../util/canon.ts';
 import { buildGraph } from '../graph/graph.ts';
 import { buildLinkGraph } from '../layout/linkGraph.ts';
 import { sortFindings, type Finding, type FindingInput } from '../report/types.ts';
-import { APICLI_VERSION } from '../report/envelope.ts';
+import { ASPEC_VERSION } from '../report/envelope.ts';
 import { resolveRelative, type RepoPath } from '../store/store.ts';
 import type { Tree } from '../layout/tree.ts';
 import type { CheckOptions, CheckResult, Coverage } from './types.ts';
@@ -49,7 +49,7 @@ export async function runRules(tree: Tree, registry: Registry, opts: CheckOption
   let cache: LintCache | undefined;
   if (opts.cacheDir && !opts.noCache) {
     const runKey = runKeyOf({
-      apicliVersion: APICLI_VERSION,
+      aspecVersion: ASPEC_VERSION,
       ruleVersions: registry.all().map((r) => `${r.id}@${r.version}`),
       manifestDigest: sha256(JSON.stringify(tree.manifest)),
       engineVersion,

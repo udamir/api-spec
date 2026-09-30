@@ -7,6 +7,7 @@ import { canonicalJson, clone, codePointCompare, escapePointer, isPlainObject, s
 import { folderPascal, routeFolder } from '../layout/paths.ts';
 import { SHARED_EXAMPLE_KEY } from './errorResponses.ts';
 import type { Manifest } from '../layout/manifest.ts';
+import { buildRootIndex, rootIndexEnabled } from '../layout/rootIndex.ts';
 import { childContext, elementContext } from '../oas/context.ts';
 import { makeFinding, type Finding } from '../report/types.ts';
 import { checkBudget, encodeName, foldKey } from '../layout/encode.ts';
@@ -348,7 +349,7 @@ export function emitTree(inp: EmitInput): EmitResult {
     const o: Obj = {};
     for (const [k, x] of Object.entries(s)) {
       if (k === 'examples' && !paths && env.local && (env.mode !== 'opfile' || env.name !== undefined) && Array.isArray(x) && env.holder !== EXPORTS) {
-        o['x-apispectree-examples'] = bindExamples(x, env, path);
+        o['x-aspec-examples'] = bindExamples(x, env, path);
         continue;
       }
       if (k === 'discriminator' && isPlainObject(x) && isPlainObject(x.mapping)) {
@@ -470,11 +471,12 @@ export function emitTree(inp: EmitInput): EmitResult {
     const env: Env = { holder: '~root', mode: 'root', file: R('openapi.yaml'), source: '/paths', local: false };
     const pe: Obj = {};
     for (const [p, item] of Object.entries(inp.pathsExtra)) pe[p] = emit(item, 'PathItem', { ...env, source: `/paths/${escapePointer(p)}` }, [], 1);
-    rootVal['x-apispectree-paths'] = pe;
+    rootVal['x-aspec-paths'] = pe;
     for (const [c] of kind) void c;
   }
+  if (inp.layout && rootIndexEnabled(inp.layout)) Object.assign(rootVal, buildRootIndex(R('openapi.yaml'), inp.ops.map((op) => ({ file: opFile(op), route: op.route }))));
   put(R('openapi.yaml'), rootVal, 'OpenAPI');
-  put('apispectree.yaml', inp.manifest, 'Opaque');
+  put('aspec.yaml', inp.manifest, 'Opaque');
 
   // ---- copy groups and links
   const copyGroups: CopyGroupOut[] = [];

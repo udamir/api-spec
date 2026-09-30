@@ -9,7 +9,7 @@ export function fileKindFromPath(p: string): TreeFileKind {
   if (k < 0) {
     if (base === 'openapi.yaml') return 'root';
     // paths layout (HLD 1.10): <folder>/<operationId>.yaml, <folder>/schemas/<Name>.yaml, <folder>/examples/<file>.yaml
-    if (!base.endsWith('.yaml') || segs.length < 2 || base === 'apispectree.yaml' || segs.includes('upstream') || segs.includes('templates')) return 'unknown';
+    if (!base.endsWith('.yaml') || segs.length < 2 || base === 'aspec.yaml' || segs.includes('upstream') || segs.includes('templates')) return 'unknown';
     const parent = segs[segs.length - 2];
     if (parent === '_schemas') return 'local-schema';
     if (parent === '_examples') return 'operation-examples';

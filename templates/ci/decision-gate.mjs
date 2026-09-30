@@ -6,7 +6,7 @@
 // The policy part never reads MR labels (the `policy-change` label is informational only).
 //
 // Usage in CI:   node templates/ci/decision-gate.mjs --review review.json
-// Environment:   CI_API_V4_URL, CI_PROJECT_ID, CI_MERGE_REQUEST_IID, APICLI_API_TOKEN (read_api),
+// Environment:   CI_API_V4_URL, CI_PROJECT_ID, CI_MERGE_REQUEST_IID, ASPEC_API_TOKEN (read_api),
 //                CI_MERGE_REQUEST_SOURCE_BRANCH_SHA (head the pipeline checked; CI_COMMIT_SHA as fallback)
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -58,10 +58,10 @@ async function api(path, token, fetchImpl = fetch) {
 export async function main(argv = process.argv.slice(2), fetchImpl = fetch) {
   const k = argv.indexOf('--review');
   const reviewFile = k >= 0 ? argv[k + 1] : 'review.json';
-  const token = process.env.APICLI_API_TOKEN ?? process.env.CI_JOB_TOKEN;
+  const token = process.env.ASPEC_API_TOKEN ?? process.env.CI_JOB_TOKEN;
   const project = encodeURIComponent(process.env.CI_PROJECT_ID ?? '');
   const iid = process.env.CI_MERGE_REQUEST_IID;
-  if (!token || !project || !iid) { console.error('decision-gate: CI_PROJECT_ID, CI_MERGE_REQUEST_IID and APICLI_API_TOKEN are required'); return 2; }
+  if (!token || !project || !iid) { console.error('decision-gate: CI_PROJECT_ID, CI_MERGE_REQUEST_IID and ASPEC_API_TOKEN are required'); return 2; }
   const review = JSON.parse(readFileSync(reviewFile, 'utf8'));
   const mr = await api(`/projects/${project}/merge_requests/${iid}`, token, fetchImpl);
   const approvalState = await api(`/projects/${project}/merge_requests/${iid}/approval_state`, token, fetchImpl);

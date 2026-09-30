@@ -10,7 +10,7 @@ export interface OutputFile { name: string; file: string; text: string; sourceMa
 
 /** `dist/bundle.json` (DD Appendix B.6). */
 export interface BundleManifest {
-  schema: 'apispectree-bundle/1';
+  schema: 'aspec-bundle/1';
   name: string;
   infoVersion: string;
   sourceDigest: string;
@@ -34,19 +34,19 @@ export function jsonText(v: unknown): string {
 
 /**
  * Write the output set atomically (HLD §4.2 step 9, DD §6.15 step 9): every output and source map goes to
- * `<outDir>/../.apispectree-tmp-<random>/`, `bundle.json` (with the SHA-256 of every output) is written last there,
+ * `<outDir>/../.aspec-tmp-<random>/`, `bundle.json` (with the SHA-256 of every output) is written last there,
  * then each file is renamed into `outDir`, `bundle.json` last. A consumer that finds an output whose hash differs from
  * `bundle.json` saw an interrupted write.
  */
 export async function writeOutputSet(tree: Tree, outDir: string, outputs: OutputFile[], opts: WriteOptions = {}): Promise<{ manifest: BundleManifest; files: string[] }> {
   const digest = opts.sourceDigest ?? await sourceDigest(tree.store, tree.root, tree.manifestPath);
-  const tmp = join(dirname(outDir), `.apispectree-tmp-${randomUUID()}`);
+  const tmp = join(dirname(outDir), `.aspec-tmp-${randomUUID()}`);
   mkdirSync(tmp, { recursive: true });
   mkdirSync(outDir, { recursive: true });
   const names: string[] = [];
   {
     const manifest: BundleManifest = {
-      schema: 'apispectree-bundle/1',
+      schema: 'aspec-bundle/1',
       name: tree.manifest.name,
       infoVersion: opts.infoVersion ?? String(((tree.rootFile?.value as { info?: { version?: unknown } } | undefined)?.info?.version) ?? ''),
       sourceDigest: `sha256:${digest}`,

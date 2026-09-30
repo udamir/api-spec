@@ -1,4 +1,4 @@
-/** `apicli template diff [operationId…]` (HLD §5.1, DD §6.16). */
+/** `aspec template diff [operationId…]` (HLD §5.1, DD §6.16). */
 import { resolve } from 'node:path';
 import type { Command } from 'commander';
 import { templateDiff } from '../../scaffold/templateDiff.ts';

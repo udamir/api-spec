@@ -45,5 +45,5 @@ export function operationValue(r: () => number, i: number, nParams = 4, nRespons
   const responses: Record<string, unknown> = {};
   const statuses = ['default', '404', '200', '4XX', '201', '500'];
   for (let s = 0; s < nResponses; s++) responses[statuses[s % statuses.length]!] = { content: { 'application/json': { schema: { $ref: `./schemas/Op${i}Response${s}.yaml` } } }, description: TEXTS[s % TEXTS.length] };
-  return clean({ responses, parameters: params, tags: ['zeta', 'alpha'], summary: `Operation ${i}`, 'x-apispectree-route': `GET /api/v1/things${i}/{p${i}}` });
+  return clean({ responses, parameters: params, tags: ['zeta', 'alpha'], summary: `Operation ${i}`, 'x-aspec-route': `GET /api/v1/things${i}/{p${i}}` });
 }

@@ -1,5 +1,5 @@
 /**
- * `apicli move --name` (HLD §5.1, DD §6.16, M-45): rename a schema file, a security scheme or an operation folder
+ * `aspec move --name` (HLD §5.1, DD §6.16, M-45): rename a schema file, a security scheme or an operation folder
  * through the relocation map, rewriting references, discriminator mapping targets, link lines, `links.*.operationId`
  * and security requirements. `--cascade` also renames the operation's local schemas that start with the old `<Op>`.
  * Gate `planned` with `rename` changes.

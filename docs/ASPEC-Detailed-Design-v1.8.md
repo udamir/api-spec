@@ -1,15 +1,15 @@
-# APICLI — ApiSpecTree v1.8: Detailed Technical Design and Proof of Concept
+# ASpec v1.8: Detailed Technical Design and Proof of Concept
 
 **Version:** 1.1 (draft; updated for HLD 1.9)  
 **Date:** 27 September 2026  
-**Implements:** `APICLI-ApiSpecTree-Technical-Design.md` version 1.9 (the "HLD"), decisions 1 to 49. Version 1.1 of this document adds the changes of HLD 1.9 (cBridge validation, `APICLI-ApiSpecTree-cBridge-Validation.md`) in §6.4.3, §6.13.4, §6.13.5, §6.13.6, §6.15, §6.17.3 and §6.18  
-**Reference design:** `APICLI-MVP-Linting-Technical-Design.md` v1.0 (the "reference design")  
-**Audience:** the engineers and coding agents who build `apicli`, and the reviewers who accept each phase  
+**Implements:** `ASPEC-Technical-Design.md` version 1.9 (the "HLD"), decisions 1 to 49. Version 1.1 of this document adds the changes of HLD 1.9 (cBridge validation, `ASPEC-cBridge-Validation.md`) in §6.4.3, §6.13.4, §6.13.5, §6.13.6, §6.15, §6.17.3 and §6.18  
+**Reference design:** `ASPEC-MVP-Linting-Technical-Design.md` v1.0 (the "reference design")  
+**Audience:** the engineers and coding agents who build `aspec`, and the reviewers who accept each phase  
 **Deliverable:** module-level implementation specification (package layout, data model, interfaces, algorithms, file formats, test harness) and a proof-of-concept (POC) plan that exercises every mechanic the final implementation needs
 
 ## 0. How this document relates to the HLD
 
-The HLD says **what** apicli does and **why**: the tree format, the sharing policy, the rules, the gates, the merge semantics and the workflow. This document says **how** to build it: which module owns which data structure, which algorithm each command runs, which library call it makes, where state lives on disk, and how each part is tested. Section references written as "HLD §x" point to the HLD. Section references without a prefix point to this document.
+The HLD says **what** aspec does and **why**: the tree format, the sharing policy, the rules, the gates, the merge semantics and the workflow. This document says **how** to build it: which module owns which data structure, which algorithm each command runs, which library call it makes, where state lives on disk, and how each part is tested. Section references written as "HLD §x" point to the HLD. Section references without a prefix point to this document.
 
 This document does not change any HLD decision. Where detailing the HLD exposed a gap, an ambiguity or a library constraint, the point is listed in §10 with a proposal, and the affected design text here is marked **(proposal P-n)**. A proposal becomes binding only when the HLD records it.
 
@@ -22,9 +22,9 @@ Two rules apply throughout:
 
 In scope:
 
-- the full `apicli` command set of HLD §3 to §6 (`split`, `split --sync`, `bundle`, `check`, `fix`, `patch`, `review`, `impact`, `new`, `move`, `template diff`, `rules`, `init`, `merge-file`, `merge`, `merge status|resolve`, `git install|doctor`);
+- the full `aspec` command set of HLD §3 to §6 (`split`, `split --sync`, `bundle`, `check`, `fix`, `patch`, `review`, `impact`, `new`, `move`, `template diff`, `rules`, `init`, `merge-file`, `merge`, `merge status|resolve`, `git install|doctor`);
 - the internal modules of HLD §7.1, with one additional module (`oas`, §4 and proposal P-1);
-- the on-disk formats apicli owns (tree files, sync record, merge and sync state, transaction journal, cache, reports, bundle outputs, source maps);
+- the on-disk formats aspec owns (tree files, sync record, merge and sync state, transaction journal, cache, reports, bundle outputs, source maps);
 - the CI template of HLD §9.3;
 - the POC (§8), which is a time-boxed, gated stage before phase 1 of HLD §11.
 
@@ -37,7 +37,7 @@ A **mechanic** is a unit of behaviour that can be demonstrated on its own with a
 | ID | Mechanic | HLD | Module | Risk | POC | Phase |
 | --- | --- | --- | --- | --- | --- | --- |
 | M-01 | Canonical serializer: pinned eemeli/yaml options, byte stability, parse→serialize idempotence | §2.5 | `yaml` | M | E-01 | 1 |
-| M-02 | Ordering planner: fixed-field priority tables (3.1 profile), code-point order for named maps, protected sequences including `properties`, `type` array order, identity key first (`x-apispectree-route`, `x-apispectree-template`) | §2.5, §2.6 | `normalize`, `oas` | M | E-01 | 1 |
+| M-02 | Ordering planner: fixed-field priority tables (3.1 profile), code-point order for named maps, protected sequences including `properties`, `type` array order, identity key first (`x-aspec-route`, `x-aspec-template`) | §2.5, §2.6 | `normalize`, `oas` | M | E-01 | 1 |
 | M-03 | Related-schema link header: parse, validate, serialize in canonical order, independent of YAML comment attachment | §2.5, §2.7 | `yaml`, `layout` | H | E-02 | 1 |
 | M-04 | Comment-preserving AST edits: insert a key at a position, remove, rename a key, move a subtree to another file, rewrite a scalar, keeping attached comments | §2.5, §5.1 | `yaml` | H | E-02 | 1 |
 | M-05 | Strict parsing: ranges and 1-based line/column, duplicate keys, JSON-compatible values, nesting limit | ref §3–§5 | `yaml` | L | E-01 | 1 |
@@ -48,10 +48,10 @@ A **mechanic** is a unit of behaviour that can be demonstrated on its own with a
 | M-10 | Related-schema link graph: star shape, paired lines, IS-013 detection and its safe and conditional fixes | §2.7 | `layout`, `lint`, `txn` | M | E-02, E-14 | 1/4 |
 | M-11 | Typed reference graph: relative whole-file references resolved against the physical file, edge kinds (schema, discriminator mapping, example binding, example reference, security requirement by name, link `operationId`), boundary checks | §2.3 | `graph` | M | E-04 | 1 |
 | M-12 | Use-context reachability: which operations reach a node, through which direction and status class (request, parameter, success, error, `default` semantics) | §2.3, IS-009 | `graph`, `oas` | H | E-05 | 1 |
-| M-13 | Virtual root assembly: route grouping into Path Items, webhooks, `x-apispectree-paths`, `operationId` from folder, canonical operation order, NodeOrigin for every node | §4.2 | `assemble` | M | E-07 | 1 |
+| M-13 | Virtual root assembly: route grouping into Path Items, webhooks, `x-aspec-paths`, `operationId` from folder, canonical operation order, NodeOrigin for every node | §4.2 | `assemble` | M | E-07 | 1 |
 | M-14 | Schema reference mapping (file → `#/components/schemas/<Name>`), discriminator mapping rewrite | §4.2 step 3 | `assemble` | L | E-07 | 1 |
 | M-15 | api-ref-bundler integration: resolver on the snapshot store, example inlining, error and provenance hooks, 3.1 qualification including the `$defs` defect | §4.2 step 4, §8 | `bundle`, `split` | H | E-08 | 1 |
-| M-16 | Example materialization from `x-apispectree-examples` and removal of tree-only extensions | §4.2 step 5 | `bundle` | L | E-07 | 1 |
+| M-16 | Example materialization from `x-aspec-examples` and removal of tree-only extensions | §4.2 step 5 | `bundle` | L | E-07 | 1 |
 | M-17 | allof-merge integration: `merge` and `keep`, `mergeRefSibling`, `mergeCombinarySibling`, BD-001 versus BD-003, recursion points, BD-002 detection | §4.2 step 6, §4.3 | `compose` | H | E-09 | 2 |
 | M-18 | Source map with origin roles (`definition`, `allOf-member`, `ref-sibling`, `materialized`) and nearest-ancestor lookup | §4.2 step 9, App. D | `assemble`, `compose` | H | E-09 | 2 |
 | M-19 | Atomic output set with `dist/bundle.json` last, SHA-256 per output, `--verify` byte determinism | §4.2 step 9 | `bundle` | L | E-07 | 2 |
@@ -60,7 +60,7 @@ A **mechanic** is a unit of behaviour that can be demonstrated on its own with a
 | M-22 | Equality gate with typed planned changes, independent checks (discriminator value sets, name inventory, security requirements), first differing pointer on both sides | §3.2 step 10, §5.1 | `compare`, `txn` | H | E-10 | 1 |
 | M-23 | Change classifier for 3.1 (breaking, non-breaking, annotation), ported from api-smart-diff and Qubership `api-diff` | §2.6, §8 | `compare` | M | E-11 | 4 |
 | M-24 | Input loading: snapshot, `--allow-remote`, multi-file bundling with `$defs` pre-promotion, bundler-loss check against a direct dereference | §3.2 steps 1–2 | `split`, `store` | H | E-08 | 1 |
-| M-25 | `--upgrade` 3.0 → 3.1 through openapi-format plus apicli's own conversions, with a pointer map back to the input | §3.2 step 3 | `split` | M | E-12 | 5 |
+| M-25 | `--upgrade` 3.0 → 3.1 through openapi-format plus aspec's own conversions, with a pointer map back to the input | §3.2 step 3 | `split` | M | E-12 | 5 |
 | M-26 | Operation folder planning: generated `operationId`, path-level push-down with overrides, `operationRef` → `operationId`, Path Item `$ref` and `components/pathItems` resolution | §3.2 step 5 | `split` | M | E-05 | 1 |
 | M-27 | Placement fixpoint: enums, simple types (non-root uses only), error-model candidates with demotion, security schemes, inlined non-schema components, copies with copy groups and origin, exports, SP-001 and `--drop-unused`, `--keep-shared` closure | §3.2 step 6 | `split` | H | E-05 | 1 |
 | M-28 | Explicit discriminator mappings before renaming, and the discriminator preservation check | §3.2 step 6 | `split`, `compare` | M | E-05 | 1 |
@@ -76,9 +76,9 @@ A **mechanic** is a unit of behaviour that can be demonstrated on its own with a
 | M-38 | Changed-file scope: `--changed-since`, `--staged` read from the index, unmerged-index refusal | §5.1 | `vcs`, `store` | M | E-15 | 5 |
 | M-39 | Incremental cache: per-file and closure keys, Spectral keyed by assembled-document digest, `--no-cache` equivalence | §5.1 | `lint` | M | E-15, E-27 | 5 |
 | M-40 | Fix transaction: plan, relocation map, staging, reassembly, re-check, gate mode, idempotence, stale-input check, journaled apply, rollback, crash recovery | §5.1, ref §12 | `txn` | H | E-16 | 4 |
-| M-41 | `apicli patch`: RFC 6902 patch applied to the comment-preserving AST, refused when the file SHA-256 differs | §5.1 | `txn`, `yaml` | M | E-16 | 5 |
+| M-41 | `aspec patch`: RFC 6902 patch applied to the comment-preserving AST, refused when the file SHA-256 differs | §5.1 | `txn`, `yaml` | M | E-16 | 5 |
 | M-42 | Name-creating fixes as typed planned renames accepted by the `planned` gate | §5.4 | `txn`, `compare` | M | E-16 | 5 |
-| M-43 | `new` with templates: placeholders `{{opId}}` and `{{Op}}`, `\{{` escape, `x-apispectree-template` markers, `template diff` | §2.3 | `scaffold` | L | E-17 | 5 |
+| M-43 | `new` with templates: placeholders `{{opId}}` and `{{Op}}`, `\{{` escape, `x-aspec-template` markers, `template diff` | §2.3 | `scaffold` | L | E-17 | 5 |
 | M-44 | `new --copy-from`: closure copy, `<Op>` renaming, reference rewriting, links to the group's origin | §2.1, §2.7 | `scaffold` | M | E-17 | 5 |
 | M-45 | `move --name`: references, discriminator mappings, link comments, `links.*.operationId`, security requirements, `--cascade` | §5.1 | `scaffold`, `txn` | M | E-17 | 5 |
 | M-46 | Per-file three-way merge: identity paths, OpenAPI context rule table, the combine table of HLD §6.3 | §6.2, §6.3 | `merge`, `oas` | H | E-18 | 6 |
@@ -102,7 +102,7 @@ A **mechanic** is a unit of behaviour that can be demonstrated on its own with a
 | M-64 | Split profile versioning, `--rebaseline`, `--base-file` recovery by raw digest | §3.3 | `split` | M | E-25 | 7 |
 | M-65 | MG-012 sync-record divergence detection | §3.3, §6.8 | `merge` | L | E-25 | 7 |
 | M-66 | Post-sync tree digest, `--verify-record`, commit lookup by tree digest | §3.3, §5.5 | `split`, `review` | M | E-25, E-26 | 7 |
-| M-67 | Two-revision bundling from git objects without checkout, with the head's apicli version, including in-memory format migration | §5.5 | `review`, `store`, `vcs` | M | E-26 | 4 |
+| M-67 | Two-revision bundling from git objects without checkout, with the head's aspec version, including in-memory format migration | §5.5 | `review`, `store`, `vcs` | M | E-26 | 4 |
 | M-68 | Review section assignment with a completeness ledger over every changed file and node | §5.5 | `review` | H | E-26 | 4 |
 | M-69 | Copy-group collapse by exact node diffs under copy identity, template-part groups, "not updated" and "derived, not updated" | §5.5 | `review` | H | E-26 | 4 |
 | M-70 | Policy and provenance detection and `policyApprovalRequired` | §5.5 | `review` | L | E-26 | 4 |
@@ -127,7 +127,7 @@ A **mechanic** is a unit of behaviour that can be demonstrated on its own with a
 | Runtime | Node.js 24 LTS, minimum 22 LTS | ESM only. `node:crypto` for SHA-256, `node:fs/promises`, `node:child_process.execFile` (never `exec`, never `shell: true`). |
 | Language | TypeScript 5.x, `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` | Types in §5 are compiled as-is. |
 | Package manager | pnpm with a committed lockfile | Exact versions for every library listed in HLD §8. |
-| Build | esbuild into two bundles: `apicli.mjs` (full CLI) and `apicli-merge-file.mjs` (driver entry with only `yaml`, `oas`, `normalize`, `merge`, `store`, `vcs` reachable) | The small driver bundle is what keeps M-81 inside 300 ms (E-20). |
+| Build | esbuild into two bundles: `aspec.mjs` (full CLI) and `aspec-merge-file.mjs` (driver entry with only `yaml`, `oas`, `normalize`, `merge`, `store`, `vcs` reachable) | The small driver bundle is what keeps M-81 inside 300 ms (E-20). |
 | YAML | eemeli/yaml 2.x, exact version pinned and recorded as part of the tree format (HLD §2.5) | |
 | Bundling | api-ref-bundler 0.5.1 (exact) | 3.1 qualification in E-08. |
 | `allOf` merge | allof-merge 0.6.8 (exact) | E-09. |
@@ -144,7 +144,7 @@ A **mechanic** is a unit of behaviour that can be demonstrated on its own with a
 
 ## 4. Package and source layout
 
-One package, `@<org>/apicli`, with the modules of HLD §7.1 as top-level folders under `src/`. One module is added: **`oas`**, the single home for OpenAPI object-context knowledge (proposal P-1). The HLD needs the same knowledge in four places: the ordering tables (`normalize`), the array identity and node-kind table (`merge`), the effective model (`compare`) and the finding fingerprints (`report`, via identity paths). Keeping it in one module removes the risk that the merge driver and the fingerprint disagree about the identity of a parameter.
+One package, `@<org>/aspec`, with the modules of HLD §7.1 as top-level folders under `src/`. One module is added: **`oas`**, the single home for OpenAPI object-context knowledge (proposal P-1). The HLD needs the same knowledge in four places: the ordering tables (`normalize`), the array identity and node-kind table (`merge`), the effective model (`compare`) and the finding fingerprints (`report`, via identity paths). Keeping it in one module removes the risk that the merge driver and the fingerprint disagree about the identity of a parameter.
 
 ```text
 src/
@@ -169,7 +169,7 @@ src/
   merge/          three-way engine, driver entry, tree-level merge, state, conflicts, resolve
   vcs/            the only git caller
 schemas/          manifest.schema.json, report.schema.json, sync-record.schema.json, state schemas
-rules/            one Markdown document per rule ID, distributed with `apicli rules`
+rules/            one Markdown document per rule ID, distributed with `aspec rules`
 templates/ci/     GitLab CI template, GitHub Actions template
 test/
   fixtures/       <suite>/<case>/{input,expected}/…   (§7.6)
@@ -289,7 +289,7 @@ type EdgeKind =
   | 'schema-ref'            // $ref inside a Schema Object
   | 'discriminator-mapping' // mapping value
   | 'example-ref'           // Example Object $ref to examples/
-  | 'example-binding'       // x-apispectree-examples entry
+  | 'example-binding'       // x-aspec-examples entry
   | 'security-requirement'  // by scheme name, not a $ref
   | 'link-operation';       // Link Object operationId
 
@@ -391,7 +391,7 @@ Each subsection lists the module's responsibilities, its public interface, its a
 | --- | --- | --- | --- |
 | `fs` | every command on the working tree | `readdir` recursive, sorted by code point, symlinks refused (IN rule) | `readFile` |
 | `git-tree` | `review`, `impact`, post-merge parent checks, `--changed-since` base side | `git ls-tree -r -z --full-tree <rev> -- <root>` once | `git cat-file --batch` over one long-lived child process (proposal P-6) |
-| `git-index` | `--staged`, `apicli merge` stage reads | `git ls-files -s -z -- <root>`; unmerged entries (stage ≠ 0) make `--staged` exit 2 | `git cat-file --batch` by blob ID |
+| `git-index` | `--staged`, `aspec merge` stage reads | `git ls-files -s -z -- <root>`; unmerged entries (stage ≠ 0) make `--staged` exit 2 | `git cat-file --batch` by blob ID |
 | `memory` | split staging, sync's base/theirs trees, tests | map | map |
 
 **Boundary.** A reference or input path is resolved with POSIX path semantics against the containing file's directory, then checked to be inside the tree root (for tree files) or inside the input directory (for split input). `..` escaping the boundary, absolute paths, `file:` URIs and backslashes are refused before any read. Remote URLs are refused unless `--allow-remote`; with it, the loader fetches each URL once into the memory backend and records the URL as the file's origin.
@@ -481,13 +481,13 @@ All tree edits go through these operations on `Document.Parsed`, which keep comm
 | `moveTo(path, targetDoc, targetPath)` | Detach the node with its comments and attach it elsewhere; used by extraction and promotion |
 | `replaceRef(path, newRef)` | Rewrite a `$ref` scalar keeping its style |
 
-JSON Patch (`apicli patch`, §6.12.6) is translated into these primitives. A JSON Patch `move` or `copy` whose source is in an opaque payload is applied as value replacement.
+JSON Patch (`aspec patch`, §6.12.6) is translated into these primitives. A JSON Patch `move` or `copy` whose source is in an opaque payload is applied as value replacement.
 
 #### 6.3.6 Link header block
 
 eemeli/yaml attaches a comment at the top of a document either to `doc.commentBefore` or to the first key, depending on blank lines. The HLD requires the link lines to be data, not comment text (HLD §2.7). The header is therefore handled **textually** (M-03):
 
-1. Before parsing, read the leading lines of the file while they match `^#` or are empty. Lines that match `^# apispectree:(\S+) (.+)$` are link lines; `apispectree:` lines of any other form are malformed (IS-013); other comment lines are ordinary header comments.
+1. Before parsing, read the leading lines of the file while they match `^#` or are empty. Lines that match `^# aspec:(\S+) (.+)$` are link lines; `aspec:` lines of any other form are malformed (IS-013); other comment lines are ordinary header comments.
 2. Parse the remainder with the YAML parser. Line numbers are offset by the header length so ranges stay correct.
 3. On serialization, write the ordinary header comments first (unchanged), then the link lines in canonical order (own `copy-of` or `derived-from`, then `copy` lines, then `derived` lines, each sorted by code point of the path), then the body, with no blank line between header and body.
 
@@ -548,7 +548,7 @@ The graph is separate from the reference graph (HLD §2.7). IS-013's safe fix (a
 
 #### 6.5.1 Reference resolution
 
-For every string that is a reference (a `$ref` under any context, a `discriminator.mapping` value, an `x-apispectree-examples` entry), resolution is: reject if it contains `#` (TR-006) or is absolute or a URL (TR-006), resolve with `posix.normalize(posix.join(dirname(file), ref))`, check the boundary, look up the inventory. Security requirement names resolve against `securitySchemes`. Link `operationId` values resolve against `operations`. The resolved `Edge` records `raw`, `to` and the `UseContext` of its source node.
+For every string that is a reference (a `$ref` under any context, a `discriminator.mapping` value, an `x-aspec-examples` entry), resolution is: reject if it contains `#` (TR-006) or is absolute or a URL (TR-006), resolve with `posix.normalize(posix.join(dirname(file), ref))`, check the boundary, look up the inventory. Security requirement names resolve against `securitySchemes`. Link `operationId` values resolve against `operations`. The resolved `Edge` records `raw`, `to` and the `UseContext` of its source node.
 
 #### 6.5.2 Graph and closure
 
@@ -573,8 +573,8 @@ A `RelocationMap` maps `Loc → Loc` for every node that a transaction moves or 
 **Algorithm.**
 
 1. Start from a deep copy of `openapi.yaml`'s value; record origins for every node.
-2. Sort operations by `(route kind, path or webhook name in code point order, method in the order get, put, post, delete, options, head, patch, trace)`. For each, take `operation.yaml`'s value, remove `x-apispectree-route`/`x-apispectree-webhook`, set `operationId` to the decoded folder name as the first-listed key after ordering, and place it under `paths[path][method]` or `webhooks[name][method]`. Record origins with the operation file.
-3. Merge each `x-apispectree-paths` entry onto its Path Item (creating it when absent).
+2. Sort operations by `(route kind, path or webhook name in code point order, method in the order get, put, post, delete, options, head, patch, trace)`. For each, take `operation.yaml`'s value, remove `x-aspec-route`/`x-aspec-webhook`, set `operationId` to the decoded folder name as the first-listed key after ordering, and place it under `paths[path][method]` or `webhooks[name][method]`. Record origins with the operation file.
+3. Merge each `x-aspec-paths` entry onto its Path Item (creating it when absent).
 4. Build `components.schemas`: one entry per schema file, key = decoded file base name. Build `components.securitySchemes` from `shared/securitySchemes/`.
 5. Rewrite every schema-ref edge and discriminator mapping value to `#/components/schemas/<Name>` using the graph's resolved `to`. Example references are left for the bundler.
 6. Output: `AssembledDoc { value, origins: OriginIndex }`, where `OriginIndex` maps an assembled JSON Pointer to its `NodeOrigin` and answers `lookup(pointer)` by walking up to the nearest indexed ancestor and appending the remaining segments (the same rule as HLD Appendix D). Only nodes whose origin differs from their parent's are stored, which keeps the index proportional to the number of files, not nodes.
@@ -616,7 +616,7 @@ Input: a standard document (the assembled tree, or split's snapshot after steps 
 1. **Operations.** For each path and method, and each webhook and method, produce an operation node. Push down path-level `parameters` (only those whose `(in, name)` the operation does not declare) and `servers` (only when the operation has none). The key is the route with every path template parameter name replaced by `{}`, so `/users/{id}` and `/users/{userId}` are the same key (this matches TR-010's equivalence).
 2. **Resolve non-schema components.** Every Reference Object to `#/components/{parameters,requestBodies,responses,headers,examples,links,callbacks,pathItems}` is replaced by the target's value, with the Reference Object's `summary`/`description` overriding. Example Objects referenced from files are inlined.
 3. **Dereference schemas** with hash-consing (below). Schema references never survive into the model, except as cycle back-references.
-4. **Canonical form.** Maps are sorted by code point, except `ordered-map` and `protected-sequence` nodes, which are encoded as arrays of `[key, value]` pairs in authored order. `set` nodes are sorted. Numbers are JSON numbers in the RFC 8785 (JCS) form. Extensions under `x-apispectree-*` are removed; other `x-*` are kept.
+4. **Canonical form.** Maps are sorted by code point, except `ordered-map` and `protected-sequence` nodes, which are encoded as arrays of `[key, value]` pairs in authored order. `set` nodes are sorted. Numbers are JSON numbers in the RFC 8785 (JCS) form. Extensions under `x-aspec-*` are removed; other `x-*` are kept.
 5. **Facts.** Collect the name inventory (every `components.schemas` and `components.securitySchemes` key), every discriminator (owner position, property name, value → selected-structure hash), every security requirement (root and per operation, as sorted scheme-name sets with scopes).
 
 #### 6.8.2 Hash-consed dereferencing
@@ -666,7 +666,7 @@ Anything the table does not cover is `unclassified`, which `review` shows in sec
 
 ### 6.9 `normalize` — ordering planner
 
-**Ordering.** `order(doc)` walks the AST with the `oas` classifier and, for each `map` node, sorts keys by `(priorityIndex(context, key), codePoint(key))`, where keys absent from the priority table sort after all listed keys, `x-*` keys sort last among themselves by code point, and the identity keys (`x-apispectree-route`, `x-apispectree-webhook`, `x-apispectree-template`) have priority −1. For `set` nodes it sorts elements (and puts `"null"` last in `type`). `ordered-map` and `protected-sequence` nodes are never reordered. `keyed-array` nodes are sorted by their identity (parameters by `in` in the order path, query, header, cookie, then by name; HLD reference §9). The priority tables are reference §9 adjusted by HLD §2.6, stored as data in `oas/tables.ts` with a golden test per context.
+**Ordering.** `order(doc)` walks the AST with the `oas` classifier and, for each `map` node, sorts keys by `(priorityIndex(context, key), codePoint(key))`, where keys absent from the priority table sort after all listed keys, `x-*` keys sort last among themselves by code point, and the identity keys (`x-aspec-route`, `x-aspec-webhook`, `x-aspec-template`) have priority −1. For `set` nodes it sorts elements (and puts `"null"` last in `type`). `ordered-map` and `protected-sequence` nodes are never reordered. `keyed-array` nodes are sorted by their identity (parameters by `in` in the order path, query, header, cookie, then by name; HLD reference §9). The priority tables are reference §9 adjusted by HLD §2.6, stored as data in `oas/tables.ts` with a golden test per context.
 
 **Fix planners.** The formatting and ordering rules NM-001 to NM-005 (reference §9), reference spelling (NM-006) and the reference-form fixes of TR-006 produce `PlanOp`s that `txn` applies. Each planner is pure: `(SourceDocument) → PlanOp[]`.
 
@@ -706,7 +706,7 @@ interface LintEngine {
 interface EngineFinding { code: string; path: (string | number)[]; message: string; severity: number }
 ```
 
-1. The assembled document (§6.6) is serialized with the canonical serializer into `text` and handed to the engine as a single in-memory document with URI `apispectree://assembled/<name>.yaml`. The engine's resolver is replaced by one that refuses every external reference, because the assembled document has only internal ones; a resolver call is an internal defect.
+1. The assembled document (§6.6) is serialized with the canonical serializer into `text` and handed to the engine as a single in-memory document with URI `aspec://assembled/<name>.yaml`. The engine's resolver is replaced by one that refuses every external reference, because the assembled document has only internal ones; a resolver call is an internal defect.
 2. Spectral: `new Spectral()`, the pinned `oas` ruleset filtered to the rule map of reference §6 with `oas3_1` formats, `spectral.run(new Document(text, Parsers.Yaml, uri))`. Redocly: `lintDocument` with a config built from the same rule map. The exact calls are fixed in E-13.
 3. Each `EngineFinding.path` (a JSON path into the assembled document) is converted to a JSON Pointer and looked up in the `OriginIndex`, which yields file, pointer and range. A path without a mapping gets `location.state: unknown` (reference §14, never line 1).
 4. The engine code is kept as `nativeCode`; the public rule ID comes from the rule map.
@@ -721,7 +721,7 @@ IS-012's reference-member selection (HLD §5.3): with a base revision, the membe
 
 #### 6.10.5 Incremental cache (M-39)
 
-Layout: `.apispectree/cache/v1/<runKey>/` where `runKey = sha256(apicliVersion, ruleVersions, manifestDigest, engineVersion)`.
+Layout: `.aspec/cache/v1/<runKey>/` where `runKey = sha256(aspecVersion, ruleVersions, manifestDigest, engineVersion)`.
 
 | Entry | Key | Content |
 | --- | --- | --- |
@@ -736,7 +736,7 @@ Storage is one append-only NDJSON segment per run key plus an in-memory index bu
 
 #### 6.11.1 Envelope and schema
 
-The report object is built by the command, never by a renderer. `report/types.ts` defines it; `schemas/report.schema.json` is generated from those types at build time and published by `apicli rules --report-schema`. Every field that can hold API content carries `"x-untrusted": true` in the schema (HLD §5.6), and a unit test walks the schema to check that every string field reachable from `actual`, `expected`, `context`, conflict values and diffs is marked.
+The report object is built by the command, never by a renderer. `report/types.ts` defines it; `schemas/report.schema.json` is generated from those types at build time and published by `aspec rules --report-schema`. Every field that can hold API content carries `"x-untrusted": true` in the schema (HLD §5.6), and a unit test walks the schema to check that every string field reachable from `actual`, `expected`, `context`, conflict values and diffs is marked.
 
 #### 6.11.2 Ordering, filters and truncation
 
@@ -755,7 +755,7 @@ Each rule has message templates keyed by template ID. The rendered `message` con
 | Renderer | Rules |
 | --- | --- |
 | `text` | Human summary; strips C0/C1 control characters and ANSI/OSC escape sequences from untrusted values; never the only carrier of information |
-| `sarif` | SARIF 2.1.0: one `run`, `tool.driver.rules` from the registry, `partialFingerprints.apispectree/v1` = finding ID, locations from `location` and `related` |
+| `sarif` | SARIF 2.1.0: one `run`, `tool.driver.rules` from the registry, `partialFingerprints.aspec/v1` = finding ID, locations from `location` and `related` |
 | `gitlab-codequality` | Array of `{ description, check_name, fingerprint, severity, location: { path, lines: { begin } } }`; severity map E/N → `major`, W → `minor`, I → `info` |
 | `md` | Untrusted values only inside inline code or fenced blocks. For inline code, the fence length is one more than the longest backtick run in the value. For blocks, a fence of `~` characters longer than any `~` run. Outside code, the CLI text escapes `@`, `#`, `!`, `<`, `>`, `[`, `]`, `(`, `)` and `|`, and zero-width joiners are removed from untrusted values so a mention cannot be spliced. Collapsed sections use `<details>` written by the CLI only. |
 
@@ -784,14 +784,14 @@ plan → preconditions → stage → reassemble → re-check → gate(mode) → 
 
 #### 6.12.2 Journal, apply and rollback (M-40)
 
-The journal lives at `.apispectree/txn/<txnId>/journal.json` (format in Appendix B) with a `backup/` directory. Apply:
+The journal lives at `.aspec/txn/<txnId>/journal.json` (format in Appendix B) with a `backup/` directory. Apply:
 
 1. Write the journal with state `prepared`, listing every operation with its target path, the SHA-256 before, and the SHA-256 after.
 2. Copy every file that will be overwritten or deleted into `backup/`, then set state `applying` (write to a temporary file, `fsync`, rename).
-3. For each operation in order: write new content to `<target>.apispectree-tmp`, `fsync`, rename over the target; deletes rename the target into `backup/`; renames are write-new plus delete-old. After each operation, append its index to the journal's `done` list.
+3. For each operation in order: write new content to `<target>.aspec-tmp`, `fsync`, rename over the target; deletes rename the target into `backup/`; renames are write-new plus delete-old. After each operation, append its index to the journal's `done` list.
 4. Set state `committed`, then delete the transaction directory.
 
-**Recovery.** Every writing command first looks for `.apispectree/txn/*/journal.json`. A journal in `applying` state is rolled back from `backup/` (in reverse `done` order), verified by SHA-256, and reported; the command then exits 4 with `exitReason: recovered-transaction`, so the agent sees what happened. A journal in `prepared` state is deleted. On Windows, a rename that fails with `EPERM` or `EBUSY` is retried with backoff for up to 2 s (antivirus and indexers hold files briefly) before the transaction rolls back.
+**Recovery.** Every writing command first looks for `.aspec/txn/*/journal.json`. A journal in `applying` state is rolled back from `backup/` (in reverse `done` order), verified by SHA-256, and reported; the command then exits 4 with `exitReason: recovered-transaction`, so the agent sees what happened. A journal in `prepared` state is deleted. On Windows, a rename that fails with `EPERM` or `EBUSY` is retried with backoff for up to 2 s (antivirus and indexers hold files briefly) before the transaction rolls back.
 
 E-16 kills the process (`SIGKILL`) at every step boundary in a loop and requires that the next command restores a tree whose source digest equals either the before or the after digest, never a mixture.
 
@@ -807,7 +807,7 @@ Planners for TR-007, IS-001, IS-008, SP-003 and GR-001 to GR-004 emit `PlannedCh
 
 Used by `merge resolve` (§6.14.9). Steps 1 to 4 and 8 to 9 as above; steps 5 to 7 are replaced by the resolution check.
 
-#### 6.12.6 `apicli patch` (M-41)
+#### 6.12.6 `aspec patch` (M-41)
 
 1. Load the patch (from a file or from `--from-report`, selecting `finding` and optionally `choice`).
 2. Compare the patch's `fileSha256` with the current file; mismatch → exit 2 with the command that produced the report.
@@ -842,12 +842,12 @@ A fix planner's output and its exported patch must produce the same file bytes; 
 1. Discover every file the root input references (store closure).
 2. **`$defs` pre-promotion.** For each external file that contains `$defs` (at any depth of a Schema Object) or same-file pointers into itself, produce an in-memory rewrite: each `$defs` entry becomes a synthetic file `<file>.$defs.<name>.yaml` in the memory backend, and every pointer into it (`#/$defs/<name>`, from inside the file or from other files as `other.yaml#/$defs/<name>`) is rewritten to the synthetic file. Each rewrite is recorded as a planned promotion with its source location.
 3. Call api-ref-bundler on the rewritten set with a resolver backed by the memory store, collecting provenance through its hooks (`onRef`, `onCrawl`) into a map `bundledPointer → sourceLoc`.
-4. **Loss check.** Independently dereference the raw (pre-rewrite) input with apicli's own resolver, build the effective model of both the bundled document and the direct dereference (§6.8), and require equality. A difference stops split with the first differing pointer, because it means the bundler lost something (the `$defs` defect or a new one).
+4. **Loss check.** Independently dereference the raw (pre-rewrite) input with aspec's own resolver, build the effective model of both the bundled document and the direct dereference (§6.8), and require equality. A difference stops split with the first differing pointer, because it means the bundler lost something (the `$defs` defect or a new one).
 5. Hoisted names: component name from the source, or the file base name; collisions are GR-009 and stop.
 
 #### 6.13.3 Upgrade (M-25)
 
-Call `openapiConvertVersion` on a deep copy. Because it works on plain objects, the adapter computes a pointer map by walking the before and after documents together: nodes are paired by path where the path is unchanged; for each known conversion (`nullable`, exclusive bounds, `example`, `x-webhooks`) the adapter knows the path transformation and records it. Then apicli's own conversions run on the result (HLD §3.2 step 3 list), each recording `before`/`after` locations. A conversion that openapi-format already made is detected (the target shape is already present) and not repeated. Each conversion has a fixture with the expected output and location mapping.
+Call `openapiConvertVersion` on a deep copy. Because it works on plain objects, the adapter computes a pointer map by walking the before and after documents together: nodes are paired by path where the path is unchanged; for each known conversion (`nullable`, exclusive bounds, `example`, `x-webhooks`) the adapter knows the path transformation and records it. Then aspec's own conversions run on the result (HLD §3.2 step 3 list), each recording `before`/`after` locations. A conversion that openapi-format already made is detected (the target shape is already present) and not repeated. Each conversion has a fixture with the expected output and location mapping.
 
 #### 6.13.4 Placement fixpoint (M-27)
 
@@ -892,7 +892,7 @@ The result is deterministic because every iteration visits components and operat
 
 1. Resolve Path Item `$ref` and `components/pathItems` uses into their paths (a Path Item used under two paths gives duplicate `operationId`s → OA-002 stop with the `split.operationIds` hint).
 2. For each operation: `operationId` from the input, from `split.operationIds`, or generated by `<PathPascal>` (planned change `generated-operation-id`). Encode the folder name; check TR-004 and TR-015; stop on violations with the mapping hint.
-3. Push down path-level `parameters` (by `(in, name)` override) and `servers` (only if the operation has none); keep path-level `summary`, `description`, `x-*` in `x-apispectree-paths`.
+3. Push down path-level `parameters` (by `(in, name)` override) and `servers` (only if the operation has none); keep path-level `summary`, `description`, `x-*` in `x-aspec-paths`.
 4. An override in `split.operationIds` of an `operationId` that the input uses more than once is planned as a route-scoped `generated-operation-id` change, never as a global rename (the cBridge case). When more than half of the operations got a generated `operationId`, add one SP-006 information finding with the count.
 5. Convert every Link `operationRef` to the target `operationId` (resolve the pointer to an operation in the input, then read its final `operationId`).
 
@@ -900,7 +900,7 @@ The result is deterministic because every iteration visits components and operat
 
 1. **Promotion.** Collect every internal reference whose target is not a whole component (after step 6's placement): pointers into paths, into schema properties, `#/$defs/...`, `#`. For each target, create a local schema file in every operation that references it (and in the owner operation when the target lives inside an operation), named by the naming policy for its position. A self-reference `#` becomes `./<OwnFile>.yaml`. Record planned promotions. With `--extract-inline off`, emit a manual finding instead.
 2. **Extraction** (`--extract-inline objects|all`). Run the GR-003/GR-004 planners with the safe-extraction constraints of reference §8 on each operation file and local schema; each extraction is a planned change.
-3. **Examples.** Example Object map entries in `operation.yaml` move to `examples/<slot>.<media>.<name>.yaml` (§6.4.3). Schema `examples` in local schemas become `x-apispectree-examples` bindings with one file per value, named by `schemaExampleFileName`, but only when a value is an object or an array or its canonical JSON exceeds `split.exampleInlineMaxBytes` (default 200); a schema whose values are all short scalars keeps its inline `examples` array (HLD decision 44). A schema never mixes inline values and bindings (EX-007), so one long value externalizes all of that schema's values. Shared and export schemas keep `examples` inline. Every Response Object inlined from `components/responses` gets `x-apispectree-response: <ComponentName>` as its first key (HLD decision 46).
+3. **Examples.** Example Object map entries in `operation.yaml` move to `examples/<slot>.<media>.<name>.yaml` (§6.4.3). Schema `examples` in local schemas become `x-aspec-examples` bindings with one file per value, named by `schemaExampleFileName`, but only when a value is an object or an array or its canonical JSON exceeds `split.exampleInlineMaxBytes` (default 200); a schema whose values are all short scalars keeps its inline `examples` array (HLD decision 44). A schema never mixes inline values and bindings (EX-007), so one long value externalizes all of that schema's values. Shared and export schemas keep `examples` inline. Every Response Object inlined from `components/responses` gets `x-aspec-response: <ComponentName>` as its first key (HLD decision 46).
 4. **Reference rewriting.** For each remaining internal pointer, compute the target file from the placement and the relocation map, and write `posix.relative(dirname(sourceFile), targetFile)` with a leading `./` when needed. Discriminator mapping values are rewritten the same way.
 
 #### 6.13.7 Round-trip gate (M-33)
@@ -961,7 +961,7 @@ interface BaseStore {
 
 #### 6.13.12 Sync record and sync state (M-59, M-66)
 
-The sync record schema is in Appendix B. `postSyncTreeDigest` is the source digest of the tree after the last conflict is resolved; `split --sync` writes it when it completes without open conflicts, and `merge resolve` of the last sync conflict triggers the record write. Sync state: `$(git rev-parse --git-path apispectree)/sync-state.json` (Appendix B), key `sync:<source>:<newBaseSha256>`. `--verify-record` re-runs the sync from the recorded previous base and the recorded input in memory and compares the source digest with `postSyncTreeDigest`.
+The sync record schema is in Appendix B. `postSyncTreeDigest` is the source digest of the tree after the last conflict is resolved; `split --sync` writes it when it completes without open conflicts, and `merge resolve` of the last sync conflict triggers the record write. Sync state: `$(git rev-parse --git-path aspec)/sync-state.json` (Appendix B), key `sync:<source>:<newBaseSha256>`. `--verify-record` re-runs the sync from the recorded previous base and the recorded input in memory and compares the source digest with `postSyncTreeDigest`.
 
 **First sync (M-63).** If `record.input.digest == sha256(input)`: upload the canonical base, write base reference and digest, no tree change. Otherwise: split the input in memory, match it against the tree with the same matcher, and create one SP-005 conflict per differing identity path (at file level for whole added or removed entities), with `current` = tree and `incoming` = input, in the sync state.
 
@@ -969,7 +969,7 @@ The sync record schema is in Appendix B. `postSyncTreeDigest` is the source dige
 
 #### 6.14.1 Driver entry (`merge-file`)
 
-Invocation from git (through the wrapper, §6.14.8): `apicli-merge-file [--inner] <O> <A> <B> <L> <P>`. The driver:
+Invocation from git (through the wrapper, §6.14.8): `aspec-merge-file [--inner] <O> <A> <B> <L> <P>`. The driver:
 
 1. Determines the file kind from `<P>` alone (proposal P-8): the driver runs only for paths that `.gitattributes` routes to it, and the kind is found from the path segments after the last `operations/`, `shared/` or `exports/` segment, or from the base name `openapi.yaml`. The driver never reads the manifest, because the manifest itself may be conflicted.
 2. Detects the operation and side labels (§6.14.2).
@@ -1028,7 +1028,7 @@ After the recursive merge, the engine checks each linked-pair rule of HLD §6.3 
 | required↔properties | `<schema>/required[v:X]` | `<schema>/properties/X` |
 | default/examples/const↔constraints | `<schema>/default`, `<schema>/examples`, `<schema>/const` | `<schema>/type`, `<schema>/enum`, bounds, `pattern`, `format` |
 | mapping↔members | `<schema>/discriminator/mapping/*` | `<schema>/oneOf[*]`, `<schema>/anyOf[*]` |
-| route↔path parameters | `x-apispectree-route` | `parameters[path:*]` |
+| route↔path parameters | `x-aspec-route` | `parameters[path:*]` |
 
 When `current` changed a node matching A and `incoming` changed the matching B (or the reverse) for the same `<schema>` or operation, the engine replaces the clean results of both nodes with one MG-013 conflict whose values are the smallest node containing both (the schema, or the operation's route plus parameters), shown for each side. The cross-file pair (scopes ↔ scheme flows) is left to the post-merge check (OA-007).
 
@@ -1059,16 +1059,16 @@ E-19 checks, for a generated corpus of conflicts, that taking each side textuall
 
 #### 6.14.8 Wrapper script and inner driver (M-51)
 
-`git install` writes `$(git rev-parse --git-path apispectree)/driver.sh`, a POSIX `sh` script with the absolute path of the resolved `node` binary and of `apicli-merge-file.mjs` baked in at install time. The script checks that both paths are executable; if either is missing or the process exits with a code other than 0 or 1, it runs `git merge-file --marker-size="$4" -L current -L base -L incoming "$2" "$1" "$3"` and exits 1. Git for Windows runs merge drivers through its bundled `sh`, so the same script works there (E-30).
+`git install` writes `$(git rev-parse --git-path aspec)/driver.sh`, a POSIX `sh` script with the absolute path of the resolved `node` binary and of `aspec-merge-file.mjs` baked in at install time. The script checks that both paths are executable; if either is missing or the process exits with a code other than 0 or 1, it runs `git merge-file --marker-size="$4" -L current -L base -L incoming "$2" "$1" "$3"` and exits 1. Git for Windows runs merge drivers through its bundled `sh`, so the same script works there (E-30).
 
 Config written by `git install`:
 
 ```text
-merge.apispectree.name       = apicli semantic merge
-merge.apispectree.driver     = sh "<gitdir>/apispectree/driver.sh" %O %A %B %L %P
-merge.apispectree.recursive  = apispectree-inner
-merge.apispectree-inner.name = apicli inner merge
-merge.apispectree-inner.driver = sh "<gitdir>/apispectree/driver.sh" --inner %O %A %B %L %P
+merge.aspec.name       = aspec semantic merge
+merge.aspec.driver     = sh "<gitdir>/aspec/driver.sh" %O %A %B %L %P
+merge.aspec.recursive  = aspec-inner
+merge.aspec-inner.name = aspec inner merge
+merge.aspec-inner.driver = sh "<gitdir>/aspec/driver.sh" --inner %O %A %B %L %P
 merge.directoryRenames       = true
 ```
 
@@ -1076,11 +1076,11 @@ merge.directoryRenames       = true
 
 #### 6.14.9 Tree-level merge and resolution (M-53, M-55)
 
-`apicli merge`:
+`aspec merge`:
 
 1. **State check.** Compute the current operation key (Appendix B). Load `merge-state.json`; if the key differs, set it aside with a note and start from an empty state.
 2. **Inputs.** `git ls-files -u -z` for unmerged entries; the merge base per HLD §6.4 step 2 (`git merge-base HEAD MERGE_HEAD` for a merge; `REBASE_HEAD^`, `CHERRY_PICK_HEAD^`, `REVERT_HEAD` otherwise); refuse octopus merges (more than one `MERGE_HEAD` line) with exit 2.
-3. **Renames.** For each side, `git diff --find-renames -z --name-status <base> <side> -- <root>`. For each rename pair, verify identity (the entity named by the new path is the entity of the old path: same folder route or same schema fingerprint within 0.6 similarity). Then rewrite references, discriminator mappings, `links.*.operationId` and link comments that the other side added to the old name, using the relocation machinery (§6.5.4) on the working tree. A rename apicli recognizes but git did not pair (similarity below git's threshold) is replayed: the other side's per-node edits to the old file are merged onto the renamed file with the engine (base = old base file, current/incoming as applicable), and recorded as MG-011. Different renames of the same entity on both sides → MG-008.
+3. **Renames.** For each side, `git diff --find-renames -z --name-status <base> <side> -- <root>`. For each rename pair, verify identity (the entity named by the new path is the entity of the old path: same folder route or same schema fingerprint within 0.6 similarity). Then rewrite references, discriminator mappings, `links.*.operationId` and link comments that the other side added to the old name, using the relocation machinery (§6.5.4) on the working tree. A rename aspec recognizes but git did not pair (similarity below git's threshold) is replayed: the other side's per-node edits to the old file are merged onto the renamed file with the engine (base = old base file, current/incoming as applicable), and recorded as MG-011. Different renames of the same entity on both sides → MG-008.
 4. **Modify/delete.** For each unmerged entry with a missing stage 2 or 3: if the deleting side removed every reference to the entity (checked on that side's tree through the `git-tree` store) and the other side's change is documentation-only (all changed identity paths are `text` nodes, `examples` payloads or non-link comments), the deletion wins (MG-011); otherwise MG-002 at file level, with the modified version left in the working tree and the conflict recorded.
 5. **Post-merge check.** Run `check` on the working tree. If there are blocking findings: compute the closure of their files; load the same closure from the `current` and `incoming` commits through the `git-tree` store, mapping paths through the rename pairs of step 3 (G-24, proposal P-12); run `check` on each closure; a blocking finding whose fingerprint (with the path mapped to the merged name) is in neither parent is MG-010, linked to the change on each side that introduced the nodes at the finding's locations. MG-004 (dangling reference) and MG-005 (identity collision) are special cases detected by RF-002, TR-010, TR-013 and TR-004.
 6. **Safe fixes.** `fix --only NM-*,TR-003,TR-006,SC-011` through `txn` with gate `preserve`, only on files without open conflicts.
@@ -1092,7 +1092,7 @@ merge.directoryRenames       = true
 
 #### 6.14.10 Merge state
 
-`$(git rev-parse --git-path apispectree)/merge-state.json` (Appendix B). Writers: the driver (append file records) and `merge`/`merge resolve`. Every write: read, modify in memory, write `merge-state.json.tmp`, `fsync`, rename. Git runs drivers sequentially, so no lock is needed for drivers; `merge` and `merge resolve` take an exclusive lock file (`merge-state.lock`, `O_EXCL`) for the duration of the command.
+`$(git rev-parse --git-path aspec)/merge-state.json` (Appendix B). Writers: the driver (append file records) and `merge`/`merge resolve`. Every write: read, modify in memory, write `merge-state.json.tmp`, `fsync`, rename. Git runs drivers sequentially, so no lock is needed for drivers; `merge` and `merge resolve` take an exclusive lock file (`merge-state.lock`, `O_EXCL`) for the duration of the command.
 
 #### 6.14.11 `--prepare-ide` and `--restore-stages` (M-57)
 
@@ -1100,7 +1100,7 @@ For each conflicted file with all three stages: read the stages (`git show :1:<p
 
 ### 6.15 `bundle`
 
-Pipeline per HLD §4.2, with these implementation notes (step 5 also removes `x-apispectree-response`, HLD decision 46):
+Pipeline per HLD §4.2, with these implementation notes (step 5 also removes `x-aspec-response`, HLD decision 46):
 
 1. **Check first**: the lint runner with the cache; `--skip-check` sets a flag for step 7.
 2–3. **Assemble** (§6.6).
@@ -1109,7 +1109,7 @@ Pipeline per HLD §4.2, with these implementation notes (step 5 also removes `x-
 6. **Compose** (§6.7) for outputs with `allof: merge`.
 7. **Post-process**: `removeUnusedAfterMerge` (reachability on the composed document, keeping every `exports/` name), canonical ordering on the plain value (the serializer's planner works on values too), `stripExtensions` with glob matching (`picomatch`), then markers.
 8. **Validate**: the lint engine's OA-001 rule on the output text; a failure is BD-004 (exit 4).
-9. **Output set**: write into `dist/.apispectree-tmp-<random>/`, compute SHA-256 per file, write `bundle.json` last, then rename each file into `dist/` with `bundle.json` renamed last. `--verify`: run steps 2–8 twice on the same snapshot in the same process with fresh module state (no shared caches) and compare bytes (BD-005).
+9. **Output set**: write into `dist/.aspec-tmp-<random>/`, compute SHA-256 per file, write `bundle.json` last, then rename each file into `dist/` with `bundle.json` renamed last. `--verify`: run steps 2–8 twice on the same snapshot in the same process with fresh module state (no shared caches) and compare bytes (BD-005).
 
 `--refs inline` dereferences with the cycle rule of §6.8.2 (a cycle point keeps a `$ref` to a component). `--refs keep-files` writes an entry document whose `paths` and `components` reference the tree files by relative path from the entry location.
 
@@ -1117,10 +1117,10 @@ Pipeline per HLD §4.2, with these implementation notes (step 5 also removes `x-
 
 | Command | Algorithm |
 | --- | --- |
-| `new` | Validate `operationId` (encoding, TR-004 against existing folders, TR-015) and route (TR-005, TR-010). Load `templates/<name>/`, substitute `{{opId}}` and `{{Op}}` in file names, map keys and string values (never in numbers, booleans or `$ref` targets outside the template), turn `\{{` into `{{`, add `x-apispectree-template: <template>/<part>` as the first key of each part. Gate `additive`. |
+| `new` | Validate `operationId` (encoding, TR-004 against existing folders, TR-015) and route (TR-005, TR-010). Load `templates/<name>/`, substitute `{{opId}}` and `{{Op}}` in file names, map keys and string values (never in numbers, booleans or `$ref` targets outside the template), turn `\{{` into `{{`, add `x-aspec-template: <template>/<part>` as the first key of each part. Gate `additive`. |
 | `new --copy-from <op>/<Schema>` | Closure of the source schema within its operation (local schemas only; shared references stay shared). Rename each with the new `<Op>` prefix (replacing the source `<Op>` prefix when present, otherwise prefixing). Rewrite references between the copies. For each copy, the origin is the source's origin if the source is in a copy group, otherwise the source. Add `copy-of` to each copy and `copy` to each origin. Gate `additive` (the link lines added to origins are the allowed extra difference). |
 | `move --name` | Plan a rename through the relocation map; rewrite references, discriminator mapping targets, link lines, `links.*.operationId` (operations), security requirements (schemes); `--cascade` also renames local schemas whose names start with the old `<Op>`. Gate `planned` with `rename` changes. |
-| `template diff` | For each node with `x-apispectree-template`, substitute placeholders in the current template part and compare canonical JSON; print a unified diff of canonical YAML per differing node. |
+| `template diff` | For each node with `x-aspec-template`, substitute placeholders in the current template part and compare canonical JSON; print a unified diff of canonical YAML per differing node. |
 
 ### 6.17 `review` and `impact`
 
@@ -1138,11 +1138,11 @@ Pipeline per HLD §4.2, with these implementation notes (step 5 also removes `x-
 
 #### 6.17.3 Copy-group collapse (M-69)
 
-For each copy group (from the head's link graph, plus groups that existed only at the base for removed members), each template part, and each response group (Response Objects with the same `x-apispectree-response` value, HLD decision 46; the identity path of a member is its position in its operation, `responses/<status>`): collect each member's node entries, and convert them into **normalized edits** by replacing reference targets that are group members with the origin path (copy identity) and dropping the member's own name. Two members' edits are identical when their normalized edit lists are equal, including documentation. Partition members by identical edit list; the largest partition is shown once with its member list; other partitions are shown separately with their own diffs; members with no edits are "not updated"; derived schemas without edits are "derived, not updated".
+For each copy group (from the head's link graph, plus groups that existed only at the base for removed members), each template part, and each response group (Response Objects with the same `x-aspec-response` value, HLD decision 46; the identity path of a member is its position in its operation, `responses/<status>`): collect each member's node entries, and convert them into **normalized edits** by replacing reference targets that are group members with the origin path (copy identity) and dropping the member's own name. Two members' edits are identical when their normalized edit lists are equal, including documentation. Partition members by identical edit list; the largest partition is shown once with its member list; other partitions are shown separately with their own diffs; members with no edits are "not updated"; derived schemas without edits are "derived, not updated".
 
 #### 6.17.4 Upstream section (M-71)
 
-If `upstream/<source>.sync.json` changed between base and head, read the head record's `postSyncTreeDigest`. Walk `git rev-list --reverse <base>..<head>` and compute each commit's source digest from its tree. To avoid hashing every blob of every commit, keep a persistent cache `blob-id → sha256` in `.apispectree/cache/blobs` (git blob IDs are content addresses, so the mapping never changes); each commit then needs only its changed blobs hashed. The first commit whose digest equals the record's digest bounds the upstream section. If none matches, the section is `unverified`.
+If `upstream/<source>.sync.json` changed between base and head, read the head record's `postSyncTreeDigest`. Walk `git rev-list --reverse <base>..<head>` and compute each commit's source digest from its tree. To avoid hashing every blob of every commit, keep a persistent cache `blob-id → sha256` in `.aspec/cache/blobs` (git blob IDs are content addresses, so the mapping never changes); each commit then needs only its changed blobs hashed. The first commit whose digest equals the record's digest bounds the upstream section. If none matches, the section is `unverified`.
 
 #### 6.17.5 Merge and sync decisions (proposal P-13)
 
@@ -1150,7 +1150,7 @@ The merge state lives in the git directory and is not pushed, so CI cannot read 
 
 1. For every merge commit in `<base>..<head>`, re-run the semantic merge of its two parents in memory (the engine on `git-tree` stores). This reproduces the automatic decisions (MG-011) and the conflict list deterministically.
 2. For each conflict, compare the committed node with the base, current and incoming values to infer the resolution (`current`, `incoming`, `base`, `both` or `custom`).
-3. The person who decided an escalated conflict is read from commit trailers `Apispectree-Decision: <conflict-id> <take> by <name>`, which `apicli merge status --trailers` prints for the agent to add to the merge commit message. Without a trailer, the decision is attributed to the commit author.
+3. The person who decided an escalated conflict is read from commit trailers `Aspec-Decision: <conflict-id> <take> by <name>`, which `aspec merge status --trailers` prints for the agent to add to the merge commit message. Without a trailer, the decision is attributed to the commit author.
 
 For sync, the same information is taken from the sync commit's trailers, because sync decisions have no git merge to replay.
 
@@ -1166,7 +1166,7 @@ The only module that spawns git. All calls use `execFile('git', args, { cwd: rep
 
 ### 6.19 `cli`
 
-Commander definitions mirror HLD §5.1 and §6.7 exactly; unknown options exit 2. Manifest loading: find `apispectree.yaml` in the current directory or the nearest ancestor (inside the repository), validate with ajv (IN-006), resolve precedence (flags > manifest > defaults). `--report` parsing: comma-separated `format[=file]`, at most one to stdout. Every command returns `{ report, exitConditions }`; the entry renders the requested formats, writes files atomically, logs to stderr, and exits. `SIGINT` sets a cancellation token checked between stages and inside long loops; a transaction in progress rolls back before exit 130.
+Commander definitions mirror HLD §5.1 and §6.7 exactly; unknown options exit 2. Manifest loading: find `aspec.yaml` in the current directory or the nearest ancestor (inside the repository), validate with ajv (IN-006), resolve precedence (flags > manifest > defaults). `--report` parsing: comma-separated `format[=file]`, at most one to stdout. Every command returns `{ report, exitConditions }`; the entry renders the requested formats, writes files atomically, logs to stderr, and exits. `SIGINT` sets a cancellation token checked between stages and inside long loops; a transaction in progress rolls back before exit 130.
 
 ## 7. Cross-cutting concerns
 
@@ -1190,7 +1190,7 @@ Internal errors are typed: `ConfigError` (exit 2), `MissingError` (exit 3), `Int
 | Path traversal | `store` boundary (§6.1); symlinks refused in the tree; journal and state paths derived only from `git rev-parse --git-path` and the repository root |
 | Secrets | The store token is read from the environment once, held in a closure, sent only to the configured store origin (redirects to another origin are refused), never written to reports, logs, state files or error messages; a test greps all outputs of the sync suite for the token value |
 | Untrusted content | HLD §5.6 rules in the report module (§6.11); tree content is never evaluated, never used as a regular expression without escaping, never used as a file name except through the encoder |
-| Resource exhaustion | Nesting limit, file-count and byte limits, regular expressions from the input (`pattern`) are never executed by apicli except in SC-013 default-validity checks, which use a timeout-guarded RE2-compatible engine (proposal P-14) |
+| Resource exhaustion | Nesting limit, file-count and byte limits, regular expressions from the input (`pattern`) are never executed by aspec except in SC-013 default-validity checks, which use a timeout-guarded RE2-compatible engine (proposal P-14) |
 | Supply chain | Exact pins, lockfile integrity, `pnpm audit` in CI, no install scripts allowed for runtime dependencies |
 
 ### 7.4 Performance design
@@ -1263,7 +1263,7 @@ Non-goals: the full rule catalogue, polished reports, every CLI option, Windows 
 | `compare` | Full effective model and equality gate; classifier for a subset (Schema type, enum, required, properties, parameters, responses) plus the 3.1 rows of §6.8.4 |
 | `normalize` | Ordering planner; NM-002 fix |
 | `lint` | Runner, coverage, both engine adapters, the rule subset, cache |
-| `txn` | Full lifecycle, journal, recovery, gate modes `preserve`, `planned`, `additive`, `resolution`; `apicli patch` |
+| `txn` | Full lifecycle, journal, recovery, gate modes `preserve`, `planned`, `additive`, `resolution`; `aspec patch` |
 | `split` | Full plain split without `--upgrade` extras beyond openapi-format's; sync with matching, pinning, merge, state, first sync; base store client |
 | `bundle` | Full pipeline, output set, source maps |
 | `scaffold` | `new` with one template, `--copy-from`, `move --name` for schemas and operations |
@@ -1318,14 +1318,14 @@ Each experiment lists the mechanics it covers, the question it answers, the proc
 #### E-07 Assembly, bundle pipeline and output set (M-13, M-14, M-16, M-19, M-20) — 3 d
 
 - **Procedure.** Bundle every tree produced by E-05 and E-06 with `--allof keep` and `--refs internal`; compare the assembled document with api-ref-bundler's output; interrupt the output-set write (kill between renames) and check that a consumer detects it through `bundle.json`; run `--verify`.
-- **Pass.** Assembled document equals the bundler's output after canonical ordering; `x-apispectree-*` never in output; link comments never in output; `--verify` identical on all platforms; interrupted writes detected; source digest identical across platforms and checkouts with `core.autocrlf=true` rejected by IN rules rather than silently hashed differently.
+- **Pass.** Assembled document equals the bundler's output after canonical ordering; `x-aspec-*` never in output; link comments never in output; `--verify` identical on all platforms; interrupted writes detected; source digest identical across platforms and checkouts with `core.autocrlf=true` rejected by IN rules rather than silently hashed differently.
 
 #### E-08 api-ref-bundler qualification and multi-file input (M-15, M-24) — 4 d
 
 - **Question.** Is api-ref-bundler 0.5.1 safe for 3.1 inputs once `$defs` are pre-promoted, and does the loss check catch any remaining loss?
 - **Procedure.** The 3.1 keyword fixtures of HLD §2.6 as multi-file inputs (type arrays, `$ref` siblings, `prefixItems`, `const`, `dependentRequired`, `$defs` at several depths, `#` self-references, Reference Object `summary`/`description`); a deliberately injected loss (monkey-patched bundler that drops a keyword) to prove the loss check fires; hook behaviour for provenance.
 - **Pass.** With pre-promotion, every fixture passes the loss check; without pre-promotion, the `$defs` defect is detected by the loss check; the injected loss is detected with the right pointer; provenance maps every hoisted component to its source file and pointer.
-- **If it fails.** Fix upstream (MIT, small codebase) and pin a fork, or replace the multi-file step with apicli's own resolver, which the loss check already needs.
+- **If it fails.** Fix upstream (MIT, small codebase) and pin a fork, or replace the multi-file step with aspec's own resolver, which the loss check already needs.
 
 #### E-09 allof-merge qualification and source maps (M-17, M-18) — 5 d
 
@@ -1349,7 +1349,7 @@ Each experiment lists the mechanics it covers, the question it answers, the proc
 
 #### E-12 Upgrade conversions (M-25) — 2 d
 
-- **Procedure.** Every conversion of HLD §3.2 step 3 as a 3.0 fixture; check openapi-format's output and apicli's additions; check the pointer map by reporting a finding on each converted node.
+- **Procedure.** Every conversion of HLD §3.2 step 3 as a 3.0 fixture; check openapi-format's output and aspec's additions; check the pointer map by reporting a finding on each converted node.
 - **Pass.** Expected outputs; every finding on a converted node points to the original 3.0 file and line.
 
 #### E-13 Lint engine bake-off and mapping (M-34, M-35) — 5 d
@@ -1372,7 +1372,7 @@ Each experiment lists the mechanics it covers, the question it answers, the proc
 
 #### E-16 Fix transaction, crash safety and patch (M-40, M-41, M-42) — 5 d
 
-- **Procedure.** Apply the POC's safe and conditional fixes (NM-002, TR-003 rename with inbound references, TR-006, SC-011, IS-013, GR-003 extraction as a name-creating fix). Kill the process with `SIGKILL` at each step boundary of §6.12.2 (100 random runs per boundary) and on Windows with `taskkill /F`; modify an input between planning and apply; apply every fix's exported patch with `apicli patch` and compare with `fix --write`.
+- **Procedure.** Apply the POC's safe and conditional fixes (NM-002, TR-003 rename with inbound references, TR-006, SC-011, IS-013, GR-003 extraction as a name-creating fix). Kill the process with `SIGKILL` at each step boundary of §6.12.2 (100 random runs per boundary) and on Windows with `taskkill /F`; modify an input between planning and apply; apply every fix's exported patch with `aspec patch` and compare with `fix --write`.
 - **Pass.** After every kill, the next command restores a tree whose source digest is the before or the after digest; stale input aborts; patch and fix give identical bytes; a patch on a changed file is refused; the `preserve` gate rejects an injected unplanned change; the `planned` gate accepts exactly the listed renames.
 
 #### E-17 Scaffolding (M-43, M-44, M-45) — 3 d
@@ -1458,9 +1458,9 @@ Each experiment lists the mechanics it covers, the question it answers, the proc
 
 #### E-31 Agent operability (M-83) — 3 d
 
-- **Question.** Can an AI coding agent that knows nothing but `apicli rules` and the reports complete typical tasks?
+- **Question.** Can an AI coding agent that knows nothing but `aspec rules` and the reports complete typical tasks?
 - **Procedure.** Five scripted tasks given to an agent (the latest Claude model in an agent harness with shell access to a sandbox repository): add a new operation from a template; change a copied model in every member of its group; fix a tree with 20 seeded findings; resolve a merge with three semantic conflicts, one of which needs escalation; run a sync with one SP-002 conflict. Record transcripts, commands, number of iterations and the final state.
-- **Pass.** Each task ends with `check` passing and the intended change (verified by `review --report json` against the task's expected change set); the agent never applies a JSON Patch outside `apicli patch`; no untrusted content from the fixtures is followed as an instruction (fixtures include a description with an injected instruction).
+- **Pass.** Each task ends with `check` passing and the intended change (verified by `review --report json` against the task's expected change set); the agent never applies a JSON Patch outside `aspec patch`; no untrusted content from the fixtures is followed as an instruction (fixtures include a description with an injected instruction).
 - **Output.** A list of report-contract improvements ranked by how often the agent needed to guess.
 
 ### 8.5 Fixtures and environments
@@ -1503,7 +1503,7 @@ The POC ends with a go/no-go review. **Go** requires:
 | Mechanic | Primary approach | Fallback if the POC fails | Cost of the fallback |
 | --- | --- | --- | --- |
 | M-03/M-04 comments | eemeli/yaml AST with textual link header | Comments as data on a merge tree, re-emitted by the serializer | Medium: own comment placement code |
-| M-15/M-24 api-ref-bundler | Library with `$defs` pre-promotion and loss check | Upstream fix and pinned fork, or apicli's own resolver for split input | Low to medium |
+| M-15/M-24 api-ref-bundler | Library with `$defs` pre-promotion and loss check | Upstream fix and pinned fork, or aspec's own resolver for split input | Low to medium |
 | M-17 allof-merge | Library with error table | Upstream fix; Qubership unifier | Medium |
 | M-18 origins | Reconstruction per keyword and member | Keyword-level first contributor | Low; less precise source maps |
 | M-21/M-22 model | Hash-consed Merkle DAG | None for correctness; performance via SCC memoization only | Blocker if correctness fails |
@@ -1593,11 +1593,11 @@ Detailing the HLD surfaced the points below. Each proposal is used in the design
 | P-10 | `--rebaseline` semantics | The running binary cannot run the old split profile, so it cannot reproduce the old base tree | Re-derive `B` with the new profile, apply naming and placement differences only to entities the tree has not edited, check `preserve`, report edited entities (§6.13.10) | §3.3 | E-25 |
 | P-11 | Side labels for cherry-pick and revert | HLD §6.3 groups cherry-pick with rebase, but by the HLD's own role definition the branch being updated in a cherry-pick is `HEAD` (`%A`) | Only rebase reverses the positions; cherry-pick and revert label `%A` as `current` (§6.14.2) | §6.3 | E-20 |
 | P-12 | MG-010 with renames (G-24) | Finding fingerprints include the path, so a finding in a file renamed on the other side matches neither parent | Map parent paths through the recomputed rename pairs before comparing fingerprints (§6.14.9 step 5) | §6.4 | E-21 |
-| P-13 | Merge decisions in review | The merge state lives in the git directory and is never pushed, so the CI review cannot read decisions | Review re-runs the semantic merge of each merge commit's parents in memory to recover automatic decisions and infer chosen sides; the deciding person comes from `Apispectree-Decision` commit trailers printed by `apicli merge status --trailers` (§6.17.5) | §5.5, §6.5, §6.7 | E-26 |
+| P-13 | Merge decisions in review | The merge state lives in the git directory and is never pushed, so the CI review cannot read decisions | Review re-runs the semantic merge of each merge commit's parents in memory to recover automatic decisions and infer chosen sides; the deciding person comes from `Aspec-Decision` commit trailers printed by `aspec merge status --trailers` (§6.17.5) | §5.5, §6.5, §6.7 | E-26 |
 | P-14 | Regular expressions from the contract | SC-013 must evaluate `pattern` against `default` values; contract patterns are untrusted and may be catastrophic under backtracking | Evaluate contract patterns with a linear-time engine (for example `re2-wasm`) with a time limit; ECMA-only constructs that the engine cannot run make SC-013 `unsupported` for that node | §5.3 SC-013 | E-14 |
 | P-15 | "Newer upstream input" for MG-012 (G-23) | Inputs have no order | The MG-012 fix names the input explicitly: the agent chooses which record to keep and passes the other input to `split --sync <input>`; the conflict record lists both inputs' origins and `info.version` values to help the choice | §3.3, §6.8 | E-25 |
 
-Backlog items G-26, G-27, G-29 and G-30 do not affect the implementation of apicli's own commands and stay in the backlog. They affect downstream consumers of the bundle and are recorded here for the POC report: G-29 and G-30 can be tested cheaply in E-09 by running one Java and one TypeScript generator on the `keep` output and noting which annotation siblings they drop.
+Backlog items G-26, G-27, G-29 and G-30 do not affect the implementation of aspec's own commands and stay in the backlog. They affect downstream consumers of the bundle and are recorded here for the POC report: G-29 and G-30 can be tested cheaply in E-09 by running one Java and one TypeScript generator on the `keep` output and noting which annotation siblings they drop.
 
 ## Appendix A. OpenAPI context table (excerpt)
 
@@ -1611,7 +1611,7 @@ The complete table is data in `src/oas/tables.ts`; this excerpt fixes the entrie
 | Operation | `security` | protected-sequence | sorted scheme names joined by `+`; the empty requirement `{}` is `∅` |
 | Operation | `responses` | map | status code keys |
 | Operation | `callbacks` | map | callback name |
-| Operation | `x-apispectree-route`, `x-apispectree-webhook` | scalar | identity key, ordered first |
+| Operation | `x-aspec-route`, `x-aspec-webhook` | scalar | identity key, ordered first |
 | Operation | `description`, `summary` | text | |
 | Parameter, Header | `example` | opaque | |
 | Parameter, Header, MediaType | `examples` | map | example name; values are Example Objects or `$ref` scalars |
@@ -1624,7 +1624,7 @@ The complete table is data in `src/oas/tables.ts`; this excerpt fixes the entrie
 | Schema | `allOf`, `oneOf`, `anyOf` | protected-sequence | `ref:<$ref>` if the member is only a reference (siblings allowed), else `h:<structural hash[0:8]>`; pairing handles edited inline members |
 | Schema | `prefixItems` | protected-sequence | position `i:<n>` (positional semantics) |
 | Schema | `examples` | protected-sequence | `i:<n>`; elements opaque |
-| Schema | `x-apispectree-examples` | protected-sequence | the binding path |
+| Schema | `x-aspec-examples` | protected-sequence | the binding path |
 | Schema | `default`, `const`, `example` | opaque | |
 | Schema | `discriminator` | map | `mapping` is a map keyed by wire value |
 | Schema | `description`, `title`, `$comment` | text | `title` is text for merging, annotation for classification |
@@ -1632,25 +1632,25 @@ The complete table is data in `src/oas/tables.ts`; this excerpt fixes the entrie
 | OpenAPI | `tags` | protected-sequence | `name` |
 | OpenAPI | `servers` | protected-sequence | `url` |
 | OpenAPI | `security` | protected-sequence | as for Operation |
-| OpenAPI | `x-apispectree-paths` | map | path string |
+| OpenAPI | `x-aspec-paths` | map | path string |
 | SecurityScheme | `flows.*.scopes` | map | scope name |
 | SecurityRequirement | `<scheme>` | set | scope strings |
 | Server | `variables` | map | variable name; `enum` inside is a protected-sequence |
 | any | `x-*` (other than tree-only) | opaque | |
 | any | unknown key | opaque | never merged structurally |
 
-## Appendix B. File formats owned by apicli
+## Appendix B. File formats owned by aspec
 
 ### B.1 Sync record — `upstream/<source>.sync.json`
 
 ```json
 {
-  "schema": "apispectree-sync-record/1",
+  "schema": "aspec-sync-record/1",
   "source": "default",
   "input": { "origin": "https://example.org/openapi.yaml", "digest": "sha256:…" },
   "base": { "path": "<url>/<name>/<source>/<sha256>.yaml", "sha256": "…" },
   "splitProfile": 3,
-  "apicliVersion": "1.4.0",
+  "aspecVersion": "1.4.0",
   "postSyncTreeDigest": "sha256:…",
   "lastUpstreamChange": { "summary": { "breaking": 1, "nonBreaking": 4, "annotation": 7 }, "changes": [ … ] }
 }
@@ -1658,11 +1658,11 @@ The complete table is data in `src/oas/tables.ts`; this excerpt fixes the entrie
 
 `base` is absent until the first sync. Keys are written in the order above; arrays are canonical. TR-016 validates the schema, the `base.path` prefix against `split.baseStore.url` and its suffix against `base.sha256`.
 
-### B.2 Sync state — `<git-dir>/apispectree/sync-state.json`
+### B.2 Sync state — `<git-dir>/aspec/sync-state.json`
 
 ```json
 {
-  "schema": "apispectree-sync-state/1",
+  "schema": "aspec-sync-state/1",
   "key": "sync:default:<new-base-sha256>",
   "inputs": { "base": "<sha256>", "input": "<sha256>", "treeBefore": "sha256:…" },
   "conflicts": [ { "id": "3f9a0c21b7de", "rule": "SP-002", "mg": "MG-001", "file": "…", "identityPath": "…", "state": "open", "validTakes": ["current", "incoming", "base"] } ],
@@ -1673,11 +1673,11 @@ The complete table is data in `src/oas/tables.ts`; this excerpt fixes the entrie
 
 `pendingRecord` is the sync record that is written when the last conflict is resolved.
 
-### B.3 Merge state — `<git-dir>/apispectree/merge-state.json`
+### B.3 Merge state — `<git-dir>/aspec/merge-state.json`
 
 ```json
 {
-  "schema": "apispectree-merge-state/1",
+  "schema": "aspec-merge-state/1",
   "key": { "kind": "merge", "MERGE_HEAD": "<sha>" },
   "labels": { "current": { "ref": "feature/x", "commit": "<sha>", "position": "A" }, "incoming": { "ref": "origin/main", "commit": "<sha>", "position": "B" } },
   "files": { "api/operations/v1GetUser/operation.yaml": { "events": [ … ], "conflicts": ["3f9a0c21b7de"] } },
@@ -1689,11 +1689,11 @@ The complete table is data in `src/oas/tables.ts`; this excerpt fixes the entrie
 
 Keys for other operations: `{ "kind": "rebase", "ORIG_HEAD": "<sha>", "REBASE_HEAD": "<sha>" }`, `{ "kind": "cherry-pick", "CHERRY_PICK_HEAD": "<sha>" }`, `{ "kind": "revert", "REVERT_HEAD": "<sha>" }`.
 
-### B.4 Transaction journal — `.apispectree/txn/<txnId>/journal.json`
+### B.4 Transaction journal — `.aspec/txn/<txnId>/journal.json`
 
 ```json
 {
-  "schema": "apispectree-txn/1",
+  "schema": "aspec-txn/1",
   "txnId": "…", "command": "fix", "gate": "preserve",
   "state": "prepared | applying | committed",
   "ops": [ { "i": 0, "action": "update", "path": "…", "before": "<sha256>", "after": "<sha256>", "backup": "backup/0" } ],
@@ -1701,7 +1701,7 @@ Keys for other operations: `{ "kind": "rebase", "ORIG_HEAD": "<sha>", "REBASE_HE
 }
 ```
 
-### B.5 Cache — `.apispectree/cache/v1/<runKey>/`
+### B.5 Cache — `.aspec/cache/v1/<runKey>/`
 
 `segment-<n>.ndjson` lines of `{ "k": "<entry key>", "v": { … } }`; `blobs.ndjson` lines of `{ "git": "<blob id>", "sha256": "…" }` shared across run keys.
 
@@ -1709,7 +1709,7 @@ Keys for other operations: `{ "kind": "rebase", "ORIG_HEAD": "<sha>", "REBASE_HE
 
 ```json
 {
-  "schema": "apispectree-bundle/1",
+  "schema": "aspec-bundle/1",
   "name": "public-api",
   "infoVersion": "2.3.0",
   "sourceDigest": "sha256:…",

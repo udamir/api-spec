@@ -1,11 +1,11 @@
 {
-  "name": "@apispectree/apicli",
+  "name": "aspec",
   "version": "0.0.0-poc",
   "private": true,
   "type": "module",
-  "description": "ApiSpecTree CLI - proof of concept (design v1.8)",
+  "description": "ASpec CLI - proof of concept (design v1.8)",
   "bin": {
-    "apicli": "dist/apicli.mjs"
+    "aspec": "dist/aspec.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "poc": "tsx poc/run.ts",
-    "apicli": "tsx src/cli/main.ts"
+    "aspec": "tsx src/cli/main.ts"
   },
   "dependencies": {
     "@redocly/openapi-core": "2.54.3",

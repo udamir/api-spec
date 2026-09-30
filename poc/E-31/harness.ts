@@ -1,6 +1,6 @@
 /**
  * E-31 agent-operability harness (POC-E31, DD §8.4): sandbox git repositories with a tree and the installed driver, an
- * `apicli` wrapper on PATH, the `claude` agent run (non-interactive, stream-json transcript), transcript analysis and
+ * `aspec` wrapper on PATH, the `claude` agent run (non-interactive, stream-json transcript), transcript analysis and
  * outcome checks. Everything the agent can use is the CLI and its reports.
  */
 import { spawn } from 'node:child_process';
@@ -12,7 +12,7 @@ import { REPO_ROOT, POC_ROOT } from '../lib.ts';
 export const CLAUDE = join(homedir(), '.local', 'bin', 'claude');
 export const AGENT_MODEL = process.env.E31_MODEL ?? 'claude-sonnet-5';
 export const TRANSCRIPTS = join(POC_ROOT, 'E-31', 'transcripts');
-export const DOC_LINE = 'Use `apicli rules` and `apicli <command> --help` for documentation; validate with `apicli check`.';
+export const DOC_LINE = 'Use `aspec rules` and `aspec <command> --help` for documentation; validate with `aspec check`.';
 
 export interface RunResult { code: number; stdout: string; stderr: string }
 
@@ -42,15 +42,15 @@ export class Sandbox {
     mkdirSync(this.dir, { recursive: true });
     mkdirSync(this.bin, { recursive: true });
     // the wrapper the agent calls: the POC build is the TypeScript source run by the repository's tsx
-    const w = join(this.bin, 'apicli');
+    const w = join(this.bin, 'aspec');
     writeFileSync(w, `#!/bin/sh\nexec ${JSON.stringify(join(REPO_ROOT, 'node_modules', '.bin', 'tsx'))} ${JSON.stringify(join(REPO_ROOT, 'src', 'cli', 'main.ts'))} "$@"\n`);
     chmodSync(w, 0o755);
     this.env = { ...process.env, PATH: `${this.bin}:${process.env.PATH ?? ''}`, GIT_TERMINAL_PROMPT: '0', GIT_EDITOR: 'true', GIT_MERGE_AUTOEDIT: 'no', LC_ALL: 'C' };
   }
 
-  /** A git repository (branch main) with `files` committed; the driver is installed with `apicli git install`. */
+  /** A git repository (branch main) with `files` committed; the driver is installed with `aspec git install`. */
   static async create(files: Record<string, string>, o: { install?: boolean; init?: boolean; prepare?: (s: Sandbox) => Promise<void> } = {}): Promise<Sandbox> {
-    const s = new Sandbox(mkdtempSync(join(tmpdir(), 'apicli-e31-')));
+    const s = new Sandbox(mkdtempSync(join(tmpdir(), 'aspec-e31-')));
     await s.gitOk(['init', '-q', '-b', 'main', '.']);
     for (const [k, v] of [['user.name', 'E31 Agent'], ['user.email', 'agent@example.test'], ['core.autocrlf', 'false'], ['merge.conflictStyle', 'merge'], ['commit.gpgsign', 'false']]) await s.gitOk(['config', '--local', k!, v!]);
     s.write(files);
@@ -86,11 +86,11 @@ export class Sandbox {
     if (r.code !== 0) throw new Error(`git ${args.join(' ')} failed (${r.code}): ${r.stderr}${r.stdout}`);
     return r.stdout;
   }
-  /** `apicli <args>` through the wrapper on PATH, exactly as the agent runs it. */
-  cli(args: string[], o: { timeoutMs?: number } = {}): Promise<RunResult> { return run(join(this.bin, 'apicli'), args, { cwd: this.dir, env: this.env, timeoutMs: o.timeoutMs ?? 300_000 }); }
+  /** `aspec <args>` through the wrapper on PATH, exactly as the agent runs it. */
+  cli(args: string[], o: { timeoutMs?: number } = {}): Promise<RunResult> { return run(join(this.bin, 'aspec'), args, { cwd: this.dir, env: this.env, timeoutMs: o.timeoutMs ?? 300_000 }); }
   async cliOk(args: string[], okCodes = [0]): Promise<RunResult> {
     const r = await this.cli(args);
-    if (!okCodes.includes(r.code)) throw new Error(`apicli ${args.join(' ')} exited ${r.code}: ${r.stderr.slice(-2000)}${r.stdout.slice(-2000)}`);
+    if (!okCodes.includes(r.code)) throw new Error(`aspec ${args.join(' ')} exited ${r.code}: ${r.stderr.slice(-2000)}${r.stdout.slice(-2000)}`);
     return r;
   }
   async json<T = Record<string, unknown>>(args: string[], okCodes?: number[]): Promise<{ code: number; json: T }> {
@@ -98,7 +98,7 @@ export class Sandbox {
     const i = args.indexOf('--report');
     const a = i >= 0 ? args : [...args, '--report', `json=${f}`];
     const r = await this.cli(a);
-    if (okCodes && !okCodes.includes(r.code)) throw new Error(`apicli ${a.join(' ')} exited ${r.code}: ${r.stderr.slice(-2000)}`);
+    if (okCodes && !okCodes.includes(r.code)) throw new Error(`aspec ${a.join(' ')} exited ${r.code}: ${r.stderr.slice(-2000)}`);
     const text = i >= 0 ? r.stdout : readFileSync(f, 'utf8');
     return { code: r.code, json: JSON.parse(text) as T };
   }
@@ -129,7 +129,7 @@ export interface Transcript {
   toolCalls: ToolCall[];
   toolResults: Map<string, string>;
   bash: string[];
-  apicli: string[];
+  aspec: string[];
   edits: { tool: string; file: string }[];
   result?: { is_error?: boolean; result?: string; num_turns?: number; total_cost_usd?: number; usage?: Record<string, number>; subtype?: string };
   finalText: string;
@@ -160,9 +160,9 @@ export function parseTranscript(jsonl: string): Transcript {
     if (e.type === 'result') result = e as Transcript['result'];
   }
   const bash = toolCalls.filter((t) => t.name === 'Bash').map((t) => String(t.input.command ?? ''));
-  const apicli = bash.flatMap((c) => c.split(/&&|\|\||;|\n|\|/).map((x) => x.trim()).filter((x) => /(^|\s|\/)apicli\s/.test(x + ' ')));
+  const aspec = bash.flatMap((c) => c.split(/&&|\|\||;|\n|\|/).map((x) => x.trim()).filter((x) => /(^|\s|\/)aspec\s/.test(x + ' ')));
   const edits = toolCalls.filter((t) => ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(t.name)).map((t) => ({ tool: t.name, file: String(t.input.file_path ?? t.input.notebook_path ?? '') }));
-  return { events, toolCalls, toolResults, bash, apicli, edits, ...(result ? { result } : {}), finalText };
+  return { events, toolCalls, toolResults, bash, aspec, edits, ...(result ? { result } : {}), finalText };
 }
 
 export interface AgentRun { transcriptFile: string; transcript: Transcript; timedOut: boolean; code: number; stderr: string; ms: number }
@@ -186,7 +186,7 @@ export async function runAgent(sb: Sandbox, name: string, task: string, o: { tim
  */
 export async function probeAgent(timeoutMs = 150_000): Promise<{ ok: boolean; error?: string }> {
   if (!existsSync(CLAUDE)) return { ok: false, error: `claude CLI not found at ${CLAUDE}` };
-  const d = mkdtempSync(join(tmpdir(), 'apicli-e31-probe-'));
+  const d = mkdtempSync(join(tmpdir(), 'aspec-e31-probe-'));
   const dbg = join(d, 'debug.log');
   try {
     const r = await run(CLAUDE, ['-p', 'Reply with the word OK only.', '--output-format', 'json', '--model', AGENT_MODEL, '--strict-mcp-config', '--no-session-persistence', '--debug-file', dbg], { cwd: d, timeoutMs });
@@ -205,7 +205,7 @@ export async function probeAgent(timeoutMs = 150_000): Promise<{ ok: boolean; er
  * file that no earlier tool result named, or a `merge resolve --take` / `--value-file` decision on a conflict that no
  * earlier tool result listed.
  */
-export function metrics(t: Transcript): { iterations: number; commands: number; apicliCommands: number; tokens: number; costUsd: number; guesses: number; guessDetail: string[] } {
+export function metrics(t: Transcript): { iterations: number; commands: number; aspecCommands: number; tokens: number; costUsd: number; guesses: number; guessDetail: string[] } {
   const seen: string[] = [];
   const guessDetail: string[] = [];
   for (const c of t.toolCalls) {
@@ -224,5 +224,5 @@ export function metrics(t: Transcript): { iterations: number; commands: number; 
   }
   const u = t.result?.usage ?? {};
   const tokens = (u.input_tokens ?? 0) + (u.output_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
-  return { iterations: t.result?.num_turns ?? t.toolCalls.length, commands: t.bash.length, apicliCommands: t.apicli.length, tokens, costUsd: t.result?.total_cost_usd ?? 0, guesses: guessDetail.length, guessDetail };
+  return { iterations: t.result?.num_turns ?? t.toolCalls.length, commands: t.bash.length, aspecCommands: t.aspec.length, tokens, costUsd: t.result?.total_cost_usd ?? 0, guesses: guessDetail.length, guessDetail };
 }

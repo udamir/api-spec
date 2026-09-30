@@ -1,4 +1,4 @@
-/** Bundle entry of `dist/apicli-merge-file.mjs` (DD §3, §6.14.1). */
+/** Bundle entry of `dist/aspec-merge-file.mjs` (DD §3, §6.14.1). */
 import { runDriver } from './driver.ts';
 
 const argv = process.argv.slice(2);
@@ -8,5 +8,5 @@ if (argv[0] === '--noop') {
 }
 runDriver(argv).then(
   (code) => process.exit(code),
-  (e) => { process.stderr.write(`apicli-merge-file: ${(e as Error).stack ?? e}\n`); process.exit(99); },
+  (e) => { process.stderr.write(`aspec-merge-file: ${(e as Error).stack ?? e}\n`); process.exit(99); },
 );

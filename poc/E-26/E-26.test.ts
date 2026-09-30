@@ -58,11 +58,11 @@ function ledgerCheck(r: ReviewReport): string[] {
 
 function syncRecord(digest: string, origin = 'https://upstream.example/openapi.yaml'): string {
   return serializeSyncRecord({
-    schema: 'apispectree-sync-record/1', source: 'default', input: { origin, digest: 'a'.repeat(64) }, splitProfile: 1, apicliVersion: '0.0.0-poc',
+    schema: 'aspec-sync-record/1', source: 'default', input: { origin, digest: 'a'.repeat(64) }, splitProfile: 1, aspecVersion: '0.0.0-poc',
     postSyncTreeDigest: digest, lastUpstreamChange: { summary: { breaking: 0, nonBreaking: 1, annotation: 1 }, changes: [] },
   });
 }
-const treeDigest = (f: Files) => sourceDigest(new MemoryStore(f), 'api', 'apispectree.yaml');
+const treeDigest = (f: Files) => sourceDigest(new MemoryStore(f), 'api', 'aspec.yaml');
 const RECORD = 'api/upstream/default.sync.json';
 
 /** Remove fenced blocks and code spans: what is left is interpreted Markdown. */
@@ -184,7 +184,7 @@ describe('E-26 review report', () => {
   it('TC-E26-08 manifest lint.severity change and a link removal fill the policy section with policyApprovalRequired', async () => {
     const files = sampleTreeFiles();
     const head = clone(files);
-    head['apispectree.yaml'] = serializeValue({ format: 1, name: 'orders-api', dialect: '3.1', layout: { root: 'api' }, lint: { severity: { 'IS-012': 'off' } } }, 'Opaque');
+    head['aspec.yaml'] = serializeValue({ format: 1, name: 'orders-api', dialect: '3.1', layout: { root: 'api' }, lint: { severity: { 'IS-012': 'off' } } }, 'Opaque');
     edit(head, 'api/operations/v1GetOrder/schemas/V1GetOrderCustomer.yaml', () => undefined, () => []);
     edit(head, ORIGIN, () => undefined, (l) => l.filter((x) => !x.target.includes('v1GetOrder')));
     const { r } = await scenario('TC-08', files, head);
@@ -201,7 +201,7 @@ describe('E-26 review report', () => {
     t0['api/templates/default/operation.yaml'] = serializeValue({ responses: { default: { description: 'Error' } } }, 'Opaque');
     const t1 = clone(t0);
     t1['api/templates/default/operation.yaml'] = serializeValue({ responses: { default: { description: 'Unexpected error' } } }, 'Opaque');
-    edit(t1, 'api/operations/v1Op1/operation.yaml', (v) => { delete v.responses.default['x-apispectree-template']; });
+    edit(t1, 'api/operations/v1Op1/operation.yaml', (v) => { delete v.responses.default['x-aspec-template']; });
     const { r: r2 } = await scenario('TC-08b', t0, t1);
     expect(r2.policy.map((p) => [p.type, p.approvalRequired])).toEqual(expect.arrayContaining([['template-file', true], ['template-marker-removed', true]]));
     expect(r2.policy.find((p) => p.type === 'template-file')!.operations).toEqual(['v1Op1']);
@@ -231,7 +231,7 @@ describe('E-26 review report', () => {
     const synced = clone(base);
     edit(synced, 'api/operations/v1GetOrder/schemas/V1GetOrderResponse.yaml', (v) => { v.properties.total = { type: 'number' }; });
     synced[RECORD] = syncRecord(await treeDigest(synced), 'https://upstream.example/openapi-v2.yaml');
-    const syncSha = s.commit({ files: delta(base, synced), message: 'apicli split --sync\n\nApispectree-Decision: 0123456789ab incoming by Sync Bot' });
+    const syncSha = s.commit({ files: delta(base, synced), message: 'aspec split --sync\n\nAspec-Decision: 0123456789ab incoming by Sync Bot' });
     const later = clone(synced);
     edit(later, 'api/operations/v1ListOrders/operation.yaml', (v) => { v.summary = 'List all orders'; });
     s.commit({ files: delta(synced, later), message: 'agent edit' });
@@ -305,7 +305,7 @@ describe('E-26 review report', () => {
     edit(resolved, req, (v) => { v.properties.note.maxLength = 600; });
     const ids = mergeFile(base[req], main[req]!, feature[req]!, 'local-schema', { file: req }).conflicts.map((c) => c.id);
     const cids = customers.flatMap((c) => mergeFile(base[c], main[c]!, feature[c]!, 'local-schema', { file: c }).conflicts.map((x) => x.id));
-    const msg = trailers ? `merge feature\n\n${ids.map((id) => `Apispectree-Decision: ${id} incoming by Alice Reviewer`).join('\n')}\n${cids.map((id) => `Apispectree-Decision: ${id} current by Alice Reviewer`).join('\n')}` : 'merge feature';
+    const msg = trailers ? `merge feature\n\n${ids.map((id) => `Aspec-Decision: ${id} incoming by Alice Reviewer`).join('\n')}\n${cids.map((id) => `Aspec-Decision: ${id} current by Alice Reviewer`).join('\n')}` : 'merge feature';
     s.commit({ files: { [req]: resolved[req]!, ...Object.fromEntries(customers.map((c) => [c, main[c]!])) }, message: msg });
     const r = await review(s, { base: s.shas.get('base')!, head: 'HEAD' }, trailers ? 'TC-12' : 'TC-13');
     return { r, ids, cids };
@@ -372,24 +372,24 @@ describe('E-26 review report', () => {
     expect(env.exitCode).toBe(0);
     // c. older tree format migrated in memory
     const f0 = sampleTreeFiles();
-    f0['apispectree.yaml'] = serializeValue({ format: 0, name: 'orders-api', dialect: '3.1', layout: { root: 'api' } }, 'Opaque');
+    f0['aspec.yaml'] = serializeValue({ format: 0, name: 'orders-api', dialect: '3.1', layout: { root: 'api' } }, 'Opaque');
     for (const c of ['api/operations/v1GetOrder/schemas/V1GetOrderCustomer.yaml', 'api/operations/v1ListOrders/schemas/V1ListOrdersCustomer.yaml']) {
-      f0[c] = serializeValue({ ...read(f0, c).value, 'x-apispectree-copyOf': '../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml' }, 'Schema');
+      f0[c] = serializeValue({ ...read(f0, c).value, 'x-aspec-copyOf': '../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml' }, 'Schema');
     }
     f0[ORIGIN] = serializeValue(read(f0, ORIGIN).value, 'Schema');
     const h = sampleTreeFiles();
     edit(h, 'api/operations/v1GetOrder/operation.yaml', (v) => { v.summary = 'Get one order'; });
     const { r: c } = await scenario('TC-15c', f0, h);
     expect(c.base).toMatchObject({ state: 'migrated', format: 0 });
-    note(E, 'Format migration hook: DD §6.17.1 places migrations in layout/migrations/<n>.ts (foundation). The POC keeps MIGRATIONS in src/review/migrations.ts with the same shape (file map n → n+1) and a synthetic format 0 (v1.7 x-apispectree-copyOf/derivedFrom extensions → paired link headers). A failed or unknown migration marks the report partial (state migration-failed).');
+    note(E, 'Format migration hook: DD §6.17.1 places migrations in layout/migrations/<n>.ts (foundation). The POC keeps MIGRATIONS in src/review/migrations.ts with the same shape (file map n → n+1) and a synthetic format 0 (v1.7 x-aspec-copyOf/derivedFrom extensions → paired link headers). A failed or unknown migration marks the report partial (state migration-failed).');
     expect(c.status).toBe('complete');
     expect(c.policy).toEqual([]);
     expect(c.ledger.filter((e) => e.kind !== 'api').map((e) => [e.kind, e.file, e.identityPath])).toEqual([
       ['file', 'api/operations/v1GetOrder/operation.yaml', undefined], ['node', 'api/operations/v1GetOrder/operation.yaml', 'summary'],
     ]);
-    // d. a format this apicli cannot migrate: partial
+    // d. a format this aspec cannot migrate: partial
     const f9 = sampleTreeFiles();
-    f9['apispectree.yaml'] = serializeValue({ format: 9, name: 'orders-api', dialect: '3.1', layout: { root: 'api' } }, 'Opaque');
+    f9['aspec.yaml'] = serializeValue({ format: 9, name: 'orders-api', dialect: '3.1', layout: { root: 'api' } }, 'Opaque');
     const { r: d } = await scenario('TC-15d', f9, h);
     expect(d.base.state).toBe('migration-failed');
     expect(d.status).toBe('incomplete');
@@ -426,7 +426,7 @@ describe('E-26 review report', () => {
     for (const c of [ORIGIN, 'api/operations/v1GetOrder/schemas/V1GetOrderCustomer.yaml']) edit(head, c, (v) => { v.properties.name.description = evil; });
     edit(head, 'api/operations/v1ListOrders/operation.yaml', (v) => { v.summary = evil; });
     edit(head, 'api/shared/enums/OrderStatus.yaml', (v) => { v.enum.push('@here'); });
-    head['apispectree.yaml'] = serializeValue({ format: 1, name: 'orders-api', dialect: '3.1', layout: { root: 'api' }, lint: { severity: { 'IS-012': 'off' } } }, 'Opaque');
+    head['aspec.yaml'] = serializeValue({ format: 1, name: 'orders-api', dialect: '3.1', layout: { root: 'api' }, lint: { severity: { 'IS-012': 'off' } } }, 'Opaque');
     const { r } = await scenario('TC-17', base, head);
     const md = renderReviewMarkdown(r);
     const plain = interpreted(md);
@@ -436,7 +436,7 @@ describe('E-26 review report', () => {
     for (const o of r.operations) expect(md).toContain(`\`${o.operationId}\``);
     for (const g of r.copyGroups) expect(md).toContain(g.key);
     for (const s of r.shared) expect(md).toContain(s.file);
-    expect(md.match(/^- `apispectree\.yaml`/gm)!.length).toBe(r.policy.length);
+    expect(md.match(/^- `aspec\.yaml`/gm)!.length).toBe(r.policy.length);
     expect(md).toContain('Code-owner approval required');
     const env = reviewEnvelope(r);
     expect((env.data as ReviewReport).ledger.length).toBe(r.ledger.length);
@@ -552,11 +552,11 @@ describe('E-26 measurements', () => {
       cur = next;
     }
     const digest = await treeDigest(cur);
-    const cacheFile = `${s.dir}/.apispectree/cache/blobs`;
+    const cacheFile = `${s.dir}/.aspec/cache/blobs`;
     const cold = new BlobDigestCache(cacheFile);
     const ctx: DigestContext = { cwd: s.dir, cache: cold, prefix: '' };
     const t0 = performance.now();
-    const w = await findDigestCommit(ctx, s.shas.get('base')!, 'HEAD', digest, 'api', 'apispectree.yaml');
+    const w = await findDigestCommit(ctx, s.shas.get('base')!, 'HEAD', digest, 'api', 'aspec.yaml');
     const coldMs = Math.round(performance.now() - t0);
     ctx.batch?.close();
     cold.save();
@@ -564,16 +564,16 @@ describe('E-26 measurements', () => {
     expect(w.commit).toBe(s.head());
     // the cached digest equals the store digest
     const fresh: DigestContext = { cwd: s.dir, cache: new BlobDigestCache(), prefix: '' };
-    expect(await commitSourceDigest(fresh, s.head(), 'api', 'apispectree.yaml')).toBe(digest);
+    expect(await commitSourceDigest(fresh, s.head(), 'api', 'aspec.yaml')).toBe(digest);
     fresh.batch?.close();
     const warm = new BlobDigestCache(cacheFile);
     const ctx2: DigestContext = { cwd: s.dir, cache: warm, prefix: '' };
     const t1 = performance.now();
-    const w2 = await findDigestCommit(ctx2, s.shas.get('base')!, 'HEAD', digest, 'api', 'apispectree.yaml');
+    const w2 = await findDigestCommit(ctx2, s.shas.get('base')!, 'HEAD', digest, 'api', 'aspec.yaml');
     const warmMs = Math.round(performance.now() - t1);
     ctx2.batch?.close();
     expect(w2.misses).toBe(0);
-    const files0 = Object.keys(files).filter((p) => p.startsWith('api/') || p === 'apispectree.yaml').length;
+    const files0 = Object.keys(files).filter((p) => p.startsWith('api/') || p === 'aspec.yaml').length;
     measure(E, 'blobCache50Commits', {
       treeFiles: files0, commits: w.walked, coldHits: w.hits, coldMisses: w.misses, coldHitRate: Number((w.hits / (w.hits + w.misses)).toFixed(4)), coldMs,
       warmHits: w2.hits, warmMisses: w2.misses, warmHitRate: 1, warmMs, cacheEntries: warm.size,
