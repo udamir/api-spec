@@ -1,4 +1,5 @@
-import { codePointCompare, isPlainObject, pointerOf } from '../util/canon.ts';
+import { isExamplesFileKind } from '../layout/kinds.ts';
+import { codePointCompare, getAt, isPlainObject, parsePointer, pointerOf } from '../util/canon.ts';
 import { classifyStatus, rootContextForKind, walkWithContext } from '../oas/context.ts';
 import { BoundaryError, resolveRelative, type RepoPath } from '../store/store.ts';
 import type { Tree } from '../layout/tree.ts';
@@ -28,6 +29,8 @@ export interface Edge {
   name?: string;
   context: UseContext;
   error?: 'fragment' | 'boundary' | 'missing' | 'absolute';
+  /** JSON Pointer into the target (only for references into an operation examples file, HLD 1.10) */
+  fragment?: string;
 }
 
 export class RefGraph {
@@ -56,8 +59,20 @@ export class RefGraph {
 }
 
 /** Resolve a reference string of a tree file; the tree allows only whole-file relative references (TR-006). */
-export function resolveTreeRef(tree: Tree, from: RepoPath, raw: string): { to?: RepoPath; error?: Edge['error'] } {
-  if (raw.includes('#')) return { error: 'fragment' };
+export function resolveTreeRef(tree: Tree, from: RepoPath, raw: string): { to?: RepoPath; error?: Edge['error']; fragment?: string } {
+  if (raw.includes('#')) {
+    // the one allowed fragment form: a pointer into an operation examples file (paths layout, HLD 1.10)
+    const i = raw.indexOf('#');
+    const file = raw.slice(0, i);
+    const frag = raw.slice(i + 1);
+    if (!file || !frag.startsWith('/')) return { error: 'fragment' };
+    const r = resolveTreeRef(tree, from, file);
+    const f = r.to ? tree.file(r.to) : undefined;
+    if (!f || !isExamplesFileKind(f.kind)) return { error: 'fragment' };
+    let target: unknown;
+    try { target = getAt(f.value, parsePointer(frag)); } catch { target = undefined; }
+    return target === undefined ? { to: r.to, error: 'missing', fragment: frag } : { to: r.to, fragment: frag };
+  }
   if (raw.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return { error: 'absolute' };
   try {
     const to = resolveRelative(from, raw, tree.root);
@@ -80,8 +95,10 @@ export function buildGraph(tree: Tree): RefGraph {
       if (isPlainObject(node)) {
         if (typeof node.$ref === 'string') {
           const kind: EdgeKind = ctx === 'Schema' ? 'schema-ref' : isExampleRefPath(path) ? 'example-ref' : 'other-ref';
-          const r = resolveTreeRef(tree, f.path, node.$ref);
-          g.add({ kind, from: f.path, pointer: pointerOf([...path, '$ref']), path: [...path, '$ref'], raw: node.$ref, ...(r.to ? { to: r.error === 'missing' ? undefined : r.to } : {}), ...(r.error ? { error: r.error } : {}), context } as Edge);
+          let r = resolveTreeRef(tree, f.path, node.$ref);
+          // a fragment is allowed only for an Example Object reference into an operation examples file (HLD 1.10)
+          if (r.fragment !== undefined && kind !== 'example-ref') r = { error: 'fragment' };
+          g.add({ kind, from: f.path, pointer: pointerOf([...path, '$ref']), path: [...path, '$ref'], raw: node.$ref, ...(r.to ? { to: r.error === 'missing' ? undefined : r.to } : {}), ...(r.error ? { error: r.error } : {}), ...(r.fragment !== undefined ? { fragment: r.fragment } : {}), context } as Edge);
         }
         if (ctx === 'Discriminator' && isPlainObject(node.mapping)) {
           for (const [k, v] of Object.entries(node.mapping)) {

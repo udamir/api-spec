@@ -126,3 +126,56 @@ export function shortenExampleBase(first: string, tokens: string[]): string {
   }
   return head + tail;
 }
+
+// ---- resource rule for generated operationIds (HLD 1.10, decision 50) ----
+
+/** Words that end in `s` but are not plurals (never singularized). Extend with `split.singular` overrides. */
+const NOT_PLURAL = /(ss|us|is|ics|ous|news|status|alias|canvas|series|species)$/i;
+
+/** Singular of a literal path segment's last word: `symbols` → `symbol`, `policies` → `policy`, `addresses` → `address`. */
+export function singularWord(w: string): string {
+  if (NOT_PLURAL.test(w)) return w;
+  if (/ies$/i.test(w) && w.length > 3) return w.slice(0, -3) + (w.slice(-3) === 'IES' ? 'Y' : 'y');
+  if (/(ch|sh|x|z|sses)es$/i.test(w)) return w.slice(0, -2);
+  if (/s$/i.test(w)) return w.slice(0, -1);
+  return w;
+}
+
+const isTemplate = (s: string) => /^\{[^}]*\}$/.test(s);
+
+/**
+ * `<method>` + PascalCase of every literal path segment; template segments are dropped, and a literal segment that is
+ * followed by a template segment is singularized (its last word): `DELETE /api/v1/core/symbols/{symbol_id}` →
+ * `deleteApiV1CoreSymbol`. Collisions are resolved by `resolveResourceCollisions`.
+ */
+export function resourceOperationId(method: string, path: string): string {
+  const segs = path.split('/').filter((s) => s !== '');
+  const parts: string[] = [];
+  segs.forEach((s, i) => {
+    if (isTemplate(s)) return;
+    const next = segs[i + 1];
+    const ws = words(s);
+    if (next !== undefined && isTemplate(next) && ws.length) ws[ws.length - 1] = singularWord(ws[ws.length - 1]!);
+    parts.push(ws.map(cap).join(''));
+  });
+  return method.toLowerCase() + parts.join('');
+}
+
+/**
+ * Resolve duplicate generated ids: among the operations that share an id, each one whose path has template segments
+ * gets `By` + PascalCase of its template names (`putApiV1ProfilesRouting` for `/profiles/routing` and
+ * `putApiV1ProfilesRoutingById` for `/profiles/routing/{id}`). Remaining duplicates are left for OA-002.
+ */
+export function resolveResourceCollisions(items: { method: string; path: string; id: string }[]): Map<number, string> {
+  const byId = new Map<string, number[]>();
+  items.forEach((it, i) => byId.set(it.id, [...(byId.get(it.id) ?? []), i]));
+  const out = new Map<number, string>();
+  for (const [, idx] of byId) {
+    if (idx.length < 2) continue;
+    for (const i of idx) {
+      const params = items[i]!.path.split('/').filter(isTemplate).map((s) => pascalLoose(s.slice(1, -1)));
+      if (params.length) out.set(i, `${items[i]!.id}By${params.join('And')}`);
+    }
+  }
+  return out;
+}

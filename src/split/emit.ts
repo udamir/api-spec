@@ -3,7 +3,10 @@
  * example placement and relative reference rewriting (HLD §3.2 steps 6–9, DD §6.13.4 steps 4 and 6, §6.13.6; M-27,
  * M-29, M-31, M-32). Track A3.
  */
-import { clone, codePointCompare, escapePointer, isPlainObject } from '../util/canon.ts';
+import { canonicalJson, clone, codePointCompare, escapePointer, isPlainObject, sha256 } from '../util/canon.ts';
+import { folderPascal, routeFolder } from '../layout/paths.ts';
+import { SHARED_EXAMPLE_KEY } from './errorResponses.ts';
+import type { Manifest } from '../layout/manifest.ts';
 import { childContext, elementContext } from '../oas/context.ts';
 import { makeFinding, type Finding } from '../report/types.ts';
 import { checkBudget, encodeName, foldKey } from '../layout/encode.ts';
@@ -42,6 +45,8 @@ export interface EmitInput {
   manifest: Obj;
   clonePrefixLength: number;
   maxPathLength?: number;
+  /** layout (paths style: holders are resource folders, HLD 1.10); default folders */
+  layout?: Manifest['layout'];
 }
 
 export interface EmitResult {
@@ -86,9 +91,30 @@ export function emitTree(inp: EmitInput): EmitResult {
   const planned: PlannedChange[] = [];
   const out = new Map<string, { value: unknown; ctx: string; links: { kind: LinkKind; target: string }[] }>();
   const R = (rel: string) => (inp.root ? `${inp.root}/${rel}` : rel);
-  const opFolder = (opId: string) => R(`operations/${encodeName(opId, 'operationId')}`);
+  // A holder owns copies, local schemas and examples: the operationId (folders layout) or the resource folder (paths layout).
+  const paths = inp.layout?.style === 'paths';
+  const holderByOp = new Map<string, string>();
+  for (const op of inp.ops) holderByOp.set(op.operationId, paths ? routeFolder(inp.layout!, op.route) : op.operationId);
+  const holderOf = (opId: string) => holderByOp.get(opId) ?? opId;
+  const opFolder = (holder: string) => (paths ? R(holder) : R(`operations/${encodeName(holder, 'operationId')}`));
+  const schemaDir = paths ? '_schemas' : 'schemas'; // paths layout: underscore so the folder does not read like a path segment
+  const holderPascal = (holder: string) => (paths ? folderPascal(holder) : inp.opPascal(holder));
+  const opFile = (op: PlannedOperation) => (paths ? `${R(holderOf(op.operationId))}/${encodeName(op.operationId, 'operationId')}.yaml` : `${opFolder(op.operationId)}/operation.yaml`);
   const sharedDir: Partial<Record<PlacementKind, string>> = { enum: 'shared/enums', type: 'shared/types', error: 'shared/errors', exception: 'shared/schemas', export: 'exports' };
-  const sharedPath = (c: string) => R(`${sharedDir[kind.get(c)!]}/${encodeName(c, 'component')}.yaml`);
+  // Shared (enum/type/error/exception) names: a split.names entry `shared/<component>` overrides; otherwise characters
+  // outside the component-name pattern (^[a-zA-Z0-9._-]+$) are removed. A changed name is a planned rename (cBridge finding).
+  const sharedNames = new Map<string, string>();
+  const sharedName = (c: string): string => {
+    let n = sharedNames.get(c);
+    if (n === undefined) {
+      n = inp.names[`shared/${c}`] ?? c.replace(/[^a-zA-Z0-9._-]/g, '');
+      if (!n) n = 'Schema' + sha256(c).slice(0, 6);
+      sharedNames.set(c, n);
+      if (n !== c) planned.push({ type: 'rename', kind: 'schema', from: c, to: n });
+    }
+    return n;
+  };
+  const sharedPath = (c: string) => R(`${sharedDir[kind.get(c)!]}/${encodeName(sharedName(c), 'component')}.yaml`);
   const addLink = (file: string, k: LinkKind, target: string, final = false) => {
     const f = out.get(file);
     if (f && !f.links.some((l) => l.kind === k && l.target === target)) f.links.push({ kind: k, target });
@@ -109,7 +135,7 @@ export function emitTree(inp: EmitInput): EmitResult {
     names.set(k, owner);
     return true;
   };
-  for (const c of [...kind.keys()].sort(codePointCompare)) if (kind.get(c) !== 'copies') claim(c, `shared ${c}`);
+  for (const c of [...kind.keys()].sort(codePointCompare)) if (kind.get(c) !== 'copies') claim(sharedName(c), `shared ${c}`);
 
   // ---- targets
   interface Target { file: string; shared: boolean; local?: { mode: Mode } }
@@ -137,8 +163,8 @@ export function emitTree(inp: EmitInput): EmitResult {
   };
   for (const op of inp.ops) {
     for (const u of plan.uses.get(op.operationId) ?? []) {
-      const d = decide(op.operationId, 'opfile', u.component, { cls: u.cls, root: u.root });
-      if (!d.shared) register(op.operationId, u.component, d.mode);
+      const d = decide(holderOf(op.operationId), 'opfile', u.component, { cls: u.cls, root: u.root });
+      if (!d.shared) register(holderOf(op.operationId), u.component, d.mode);
     }
   }
   for (const c of [...kind.keys()].sort(codePointCompare)) {
@@ -162,12 +188,12 @@ export function emitTree(inp: EmitInput): EmitResult {
     let name: string;
     if (override) name = override;
     else if (e.holder === EXPORTS) name = e.component.startsWith('Export') ? `Export${e.component}` : shorten(['Export', e.component]).name;
-    else if (e.mode !== 'copy') name = shorten([inp.opPascal(e.holder), e.component]).name;
+    else if (e.mode !== 'copy') name = shorten([holderPascal(e.holder), e.component]).name;
     else if (real.length === 1 && !inp.synthetic.get(e.component)?.ownerOp) name = e.component;
-    else name = schemaName(inp.opPascal(e.holder), { role: 'copy', original: e.component }).name;
+    else name = schemaName(holderPascal(e.holder), { role: 'copy', original: e.component }).name;
     name = name.replace(/[^a-zA-Z0-9._-]/g, '');
     e.name = name;
-    e.path = e.holder === EXPORTS ? R(`exports/${encodeName(name, 'component')}.yaml`) : `${opFolder(e.holder)}/schemas/${encodeName(name, 'component')}.yaml`;
+    e.path = e.holder === EXPORTS ? R(`exports/${encodeName(name, 'component')}.yaml`) : `${opFolder(e.holder)}/${schemaDir}/${encodeName(name, 'component')}.yaml`;
     claim(name, `${e.holder}/${e.component}${e.mode === 'copy' ? '' : ' (' + e.mode + ')'}`);
   }
   const copyOf = (holder: string, c: string, mode: Mode) => copies.get(ckey(holder, c, mode))!;
@@ -192,13 +218,17 @@ export function emitTree(inp: EmitInput): EmitResult {
 
   // ---- emission of values
   const taken = new Map<string, Set<string>>(); // example file names per holder
+  const exampleByContent = new Map<string, string>();
+  const opExamples = new Map<string, Obj>(); // paths layout: operationId → examples file value
+  const sharedExamples = new Map<string, Obj>(); // standard error-response examples: model → examples file value (decision 54)
+  const exDir = paths ? '_examples' : 'examples';
   const extractionGroups = new Map<string, { path: string; origin: boolean }[]>();
   const newSchemaFile = (env: Env, name: string, owner: string): { path: string; ok: boolean } => {
     const ok = claim(name, owner);
     let path: string;
     if (env.holder === EXPORTS) path = R(`exports/${encodeName(name, 'component')}.yaml`);
     else if (env.mode === 'shared' || env.mode === 'exception') path = `${env.file.slice(0, env.file.lastIndexOf('/'))}/${encodeName(name, 'component')}.yaml`;
-    else path = `${opFolder(env.holder)}/schemas/${encodeName(name, 'component')}.yaml`;
+    else path = `${opFolder(env.holder)}/${schemaDir}/${encodeName(name, 'component')}.yaml`;
     return { path, ok };
   };
   const positionWords = (env: Env, path: Seg[]): string[] => {
@@ -236,12 +266,42 @@ export function emitTree(inp: EmitInput): EmitResult {
     const op = env.op!;
     const slot = exampleSlot(op.value, path, (prefix) => inp.callbackIds.get(`${op.pointer}/${prefix.map((p) => escapePointer(p)).join('/')}`));
     const res: Obj = {};
-    const t = taken.get(op.operationId) ?? taken.set(op.operationId, new Set()).get(op.operationId)!;
+    const h = env.holder;
+    const t = taken.get(h) ?? taken.set(h, new Set()).get(h)!;
     for (const [name, ex] of Object.entries(m)) {
       if (!slot || !isPlainObject(ex) || typeof ex.$ref === 'string') { res[name] = clone(ex); continue; }
-      const file = exampleFile(slot.slot, slot.media, name, t);
-      const p = `${opFolder(op.operationId)}/examples/${file}`;
-      put(p, clone(ex), 'Example');
+      const std = ex[SHARED_EXAMPLE_KEY];
+      if (typeof std === 'string') {
+        // a standard example of a shared error response: written once to shared/examples/<Model>.yaml
+        const cut = std.indexOf('/');
+        const model = std.slice(0, cut);
+        const exName = std.slice(cut + 1);
+        const bag = sharedExamples.get(model) ?? sharedExamples.set(model, {}).get(model)!;
+        const { [SHARED_EXAMPLE_KEY]: _m, ...plain } = ex;
+        bag[exName] ??= clone(plain);
+        const file = R(`shared/examples/${encodeName(model, 'component')}.yaml`);
+        res[name] = { $ref: `${rel(env.file, file)}#/${fragmentSegment(exName)}` };
+        continue;
+      }
+      if (paths) {
+        // paths layout (HLD 1.10): all examples of an operation in one file, referenced by pointer
+        const group = slot.media !== undefined ? `${slot.slot}:${slot.media}` : slot.slot;
+        const doc = opExamples.get(op.operationId) ?? opExamples.set(op.operationId, {}).get(op.operationId)!;
+        const g = (doc[group] ??= {}) as Obj;
+        g[name] = clone(ex);
+        const file = `${opFolder(h)}/${exDir}/${encodeName(op.operationId, 'operationId')}.yaml`;
+        res[name] = { $ref: `${rel(env.file, file)}#/${[group, name].map(fragmentSegment).join('/')}` };
+        continue;
+      }
+      // examples/ is shared by the operations of a holder: an identical example is written once (HLD 1.10)
+      const key = `${h}\0${slot.slot}\0${slot.media}\0${name}\0${canonicalJson(ex)}`;
+      let p = exampleByContent.get(key);
+      if (!p) {
+        const file = exampleFile(slot.slot, slot.media, name, t);
+        p = `${opFolder(h)}/examples/${file}`;
+        put(p, clone(ex), 'Example');
+        exampleByContent.set(key, p);
+      }
       res[name] = { $ref: rel(env.file, p) };
     }
     return res;
@@ -287,7 +347,7 @@ export function emitTree(inp: EmitInput): EmitResult {
     }
     const o: Obj = {};
     for (const [k, x] of Object.entries(s)) {
-      if (k === 'examples' && env.local && (env.mode !== 'opfile' || env.name !== undefined) && Array.isArray(x) && env.holder !== EXPORTS) {
+      if (k === 'examples' && !paths && env.local && (env.mode !== 'opfile' || env.name !== undefined) && Array.isArray(x) && env.holder !== EXPORTS) {
         o['x-apispectree-examples'] = bindExamples(x, env, path);
         continue;
       }
@@ -361,16 +421,22 @@ export function emitTree(inp: EmitInput): EmitResult {
 
   // ---- operations
   for (const op of inp.ops) {
-    const file = `${opFolder(op.operationId)}/operation.yaml`;
-    const env: Env = { holder: op.operationId, mode: 'opfile', file, source: op.pointer, op, local: true };
+    const file = opFile(op);
+    const env: Env = { holder: holderOf(op.operationId), mode: 'opfile', file, source: op.pointer, op, local: true };
     put(file, null, 'Operation');
     out.get(file)!.value = emit(op.value, 'Operation', env, [], 1);
   }
+  for (const op of inp.ops) {
+    const ex = opExamples.get(op.operationId);
+    if (ex) put(`${opFolder(holderOf(op.operationId))}/${exDir}/${encodeName(op.operationId, 'operationId')}.yaml`, ex, 'map<map<Example>>');
+  }
+  for (const [model, ex] of [...sharedExamples].sort((a, b) => codePointCompare(a[0], b[0]))) put(R(`shared/examples/${encodeName(model, 'component')}.yaml`), ex, 'map<Example>');
   // ---- copies
   const groupOrigin = new Map<string, string>(); // component → origin holder (regular copies)
   for (const [c, hs] of holdersOf) {
     const real = hs.filter((h) => h !== EXPORTS).sort(codePointCompare);
-    const own = inp.synthetic.get(c)?.ownerOp;
+    const ownOp = inp.synthetic.get(c)?.ownerOp;
+    const own = ownOp ? holderOf(ownOp) : undefined;
     groupOrigin.set(c, own && real.includes(own) ? own : real[0] ?? hs[0]!);
   }
   for (const e of sortedCopies) {
@@ -480,6 +546,11 @@ export function emitTree(inp: EmitInput): EmitResult {
 
 function isObjectSchema(v: unknown): boolean {
   return isPlainObject(v) && typeof v.$ref !== 'string' && (v.type === 'object' || isPlainObject(v.properties));
+}
+
+/** JSON Pointer segment for a URI fragment: RFC 6901 escaping, then percent-encoding of characters a fragment may not carry. */
+function fragmentSegment(seg: string): string {
+  return escapePointer(seg).replace(/[^A-Za-z0-9\-._~!$&'()*+,;=:@]/g, (c) => encodeURIComponent(c));
 }
 
 function pointerJoin(base: string, path: Seg[]): string {

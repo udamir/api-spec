@@ -1,3 +1,5 @@
+import { liftErrorResponses } from './errorResponses.ts';
+import { isTreePath } from '../layout/paths.ts';
 /**
  * `apicli split` planner (HLD §3.2, DD §6.13.1). Pure: reads the input through a `FileStore`, returns the canonical tree
  * files in memory with planned changes, findings and copy groups. Sync and review reuse it to build trees in memory.
@@ -9,7 +11,7 @@ import { makeFinding, type Finding } from '../report/types.ts';
 import { withDefaults, type Manifest } from '../layout/manifest.ts';
 import { pascal } from '../layout/naming.ts';
 import { MemoryStore } from '../store/store.ts';
-import { classify, loadTree, parseRoute, Tree, type TreeFile } from '../layout/tree.ts';
+import { attachFolderFiles, classifyFor, loadTree, parseRoute, Tree, type TreeFile } from '../layout/tree.ts';
 import { loadManifest } from '../layout/manifest.ts';
 import { decodeName } from '../layout/encode.ts';
 import type { FileStore } from '../store/store.ts';
@@ -55,8 +57,10 @@ export async function splitPlanner(input: SplitInput, opts: SplitOptions = {}): 
   const stopWith = (rule: string, reason: string) => { res.stopped = { rule, reason }; res.stats.ms.total = performance.now() - t0; return res; };
   const base: Partial<Manifest> = opts.manifest ?? {};
   const split = withDefaults({ name: base.name ?? 'api', ...base }).split;
+  const layoutFull = withDefaults({ name: base.name ?? 'api', ...base }).layout;
+  const idRule = split.operationIdRule ?? (layoutFull.style === 'paths' ? 'resource' : 'path');
   const extractInline = opts.extractInline ?? base.split?.extractInline ?? 'objects';
-  const root = (opts.root ?? base.layout?.root ?? 'api').replace(/\/$/, '');
+  const root = (opts.root ?? base.layout?.root ?? 'api').replace(/^\.\/?$/, '').replace(/\/$/, '');
 
   // 1–2 load, snapshot, bundle, loss check
   const inp = await loadInput(input.store, input.entry, {
@@ -99,7 +103,7 @@ export async function splitPlanner(input: SplitInput, opts: SplitOptions = {}): 
   const t1 = performance.now();
 
   // 5 operation ids
-  const ids = assignOperationIds(doc, split.operationIds);
+  const ids = assignOperationIds(doc, split.operationIds, idRule);
   res.findings.push(...ids.findings);
   res.planned.push(...ids.planned);
   if (ids.stopped) return stopWith(ids.stopped.rule, ids.stopped.reason);
@@ -123,6 +127,10 @@ export async function splitPlanner(input: SplitInput, opts: SplitOptions = {}): 
   const prom = promotePointers(doc, ids, { extractOff: extractInline === 'off', names: split.names, opPascal });
   res.findings.push(...prom.findings);
   if (prom.stopped) return stopWith(prom.stopped.rule, prom.stopped.reason);
+
+  // standard error responses: inline schemas become shared error models, examples shared (decisions 43, 54)
+  const lift = liftErrorResponses(doc);
+  for (const s of lift.synthetic) prom.synthetic.set(s.name, s);
 
   // 5 (second part) operation folders
   const opsPlan = planOperations(doc, ids);
@@ -178,7 +186,7 @@ export async function splitPlanner(input: SplitInput, opts: SplitOptions = {}): 
     format: 1,
     name: base.name ?? slug(isPlainObject(doc.info) ? (doc.info as Obj).title : undefined) ?? 'api',
     dialect: '3.1',
-    layout: { root, ...(base.layout?.templates ? { templates: base.layout.templates } : {}), ...(base.layout?.maxPathLength ? { maxPathLength: base.layout.maxPathLength } : {}), ...(base.layout?.clonePrefixLength ? { clonePrefixLength: base.layout.clonePrefixLength } : {}) },
+    layout: { root, ...(base.layout?.templates ? { templates: base.layout.templates } : {}), ...(base.layout?.maxPathLength ? { maxPathLength: base.layout.maxPathLength } : {}), ...(base.layout?.clonePrefixLength ? { clonePrefixLength: base.layout.clonePrefixLength } : {}), ...(layoutFull.style === 'paths' ? { style: 'paths', ...(layoutFull.pathsDir ? { pathsDir: layoutFull.pathsDir } : {}), ...(layoutFull.stripPathPrefix ? { stripPathPrefix: layoutFull.stripPathPrefix } : {}) } : {}) },
   };
   if (exceptions.length) manifestValue.sharing = { exceptions: exceptions.map((n) => ({ name: n, reason: 'migration', expires: addDays(asOf, split.exceptionExpiryDays) })) };
   if (base.split) manifestValue.split = clone(base.split);
@@ -192,7 +200,7 @@ export async function splitPlanner(input: SplitInput, opts: SplitOptions = {}): 
     callbackIds: new Map(ids.callbacks.map((c) => [c.pointer, c.operationId])),
     pathsExtra: opsPlan.pathsExtra, plan, synthetic: prom.synthetic, pointerTargets: prom.pointerTargets,
     extract: { mode: extractInline, gr003: base.lint?.thresholds?.['GR-003'] ?? 5, gr004: base.lint?.thresholds?.['GR-004'] ?? 3 },
-    names: split.names, opPascal, manifest: manifestValue,
+    names: split.names, opPascal, manifest: manifestValue, layout: layoutFull,
     clonePrefixLength: base.layout?.clonePrefixLength ?? 60, ...(base.layout?.maxPathLength ? { maxPathLength: base.layout.maxPathLength } : {}),
   });
   res.stats.ms.emit = performance.now() - t2;
@@ -236,14 +244,15 @@ export function treeFromValues(result: SplitResult): Tree {
   const tree = new Tree(store, root, manifest, 'apispectree.yaml');
   const empty = new Uint8Array(0);
   for (const [p, text] of files) {
-    if (p === 'apispectree.yaml') continue;
+    if (p === 'apispectree.yaml' || !isTreePath(tree.relOf(p), manifest.layout)) continue;
     const rel = tree.relOf(p);
-    const cls = classify(rel, manifest.layout.templates);
+    const cls = classifyFor(rel, manifest.layout);
     const f: TreeFile = { path: p, rel, kind: cls.kind, text, bytes: empty, sha256: '', value: values.get(p) };
     tree.files.set(p, f);
+    if (cls.holder !== undefined) f.holder = cls.holder;
     if (cls.op !== undefined) {
       f.operationId = decodeName(cls.op);
-      if (!tree.operations.has(f.operationId)) tree.operations.set(f.operationId, { operationId: f.operationId, folder: tree.repo(`operations/${cls.op}`), schemas: new Map(), examples: new Map() });
+      if (!tree.operations.has(f.operationId)) tree.operations.set(f.operationId, { operationId: f.operationId, folder: manifest.layout.style === 'paths' ? tree.repo(cls.folder!) : tree.repo(`operations/${cls.op}`), schemas: new Map(), examples: new Map() });
     }
     if (cls.name !== undefined) f.name = decodeName(cls.name);
     if (cls.kind === 'root') tree.rootFile = f;
@@ -263,6 +272,7 @@ export function treeFromValues(result: SplitResult): Tree {
       if (route) op.route = route;
     }
   }
+  if (manifest.layout.style === 'paths') attachFolderFiles(tree);
   return tree;
 }
 

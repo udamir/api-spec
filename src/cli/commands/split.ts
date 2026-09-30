@@ -31,6 +31,8 @@ const SYNC_CONDITION: Record<number, ExitCondition> = { 0: 'success', 1: 'findin
 
 /** True when `dir/<root>` holds at least one file (a tree would be overwritten). */
 function hasTree(outAbs: string, root: string): boolean {
+  // root at the manifest folder: a tree exists when its API files do (the manifest alone is not a tree)
+  if (root === '') return ['openapi.yaml', 'shared', 'exports'].some((n) => existsSync(join(outAbs, n)));
   const r = join(outAbs, root);
   if (!existsSync(r)) return false;
   const walk = (d: string): boolean => readdirSync(d, { withFileTypes: true }).some((e) => (e.isDirectory() ? walk(join(d, e.name)) : true));
@@ -80,7 +82,7 @@ export async function splitCommand(input: string, o: SplitCliOpts, args: string[
   }
   const source = full.split.source;
   const origin = relative(outAbs, inputAbs).split('\\').join('/');
-  const recordPath = `${root}/upstream/${source}.sync.json`;
+  const recordPath = `${root ? root + '/' : ''}upstream/${source}.sync.json`;
   const writes = new Map<string, string | null>();
   for (const [p, t] of r.files) writes.set(p, t);
   writes.set(recordPath, serializeSyncRecord(plainSplitRecord(source, inputRaw, origin)));

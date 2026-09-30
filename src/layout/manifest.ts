@@ -6,7 +6,8 @@ export interface Manifest {
   format: 1;
   name: string;
   dialect: '3.1';
-  layout: { root: string; templates: string; clonePrefixLength: number; maxPathLength?: number };
+  /** `style: 'paths'` (HLD 1.10): operations as `<operationId>.yaml` files in folders named by the literal path segments; `folders`: one folder per operation (HLD 1.9). */
+  layout: { root: string; templates: string; clonePrefixLength: number; maxPathLength?: number; style: 'folders' | 'paths'; pathsDir: string; stripPathPrefix: string };
   sharing: { allow: ('enums' | 'types' | 'errors' | 'securitySchemes')[]; exceptions: { name: string; reason: string; expires: string }[] };
   lint: { strict: boolean; severity: Record<string, string>; thresholds: Record<string, number>; exceptions: { rule: string; file: string; pointer?: string; reason: string; expires?: string }[]; credentialHeaderPatterns: string[] };
   bundle: {
@@ -20,6 +21,8 @@ export interface Manifest {
     baseStore?: { url: string; tokenEnv: string; type?: 'http' | 'gitlab-generic' | 'nexus-raw'; auth?: string };
     dialectCheck: 'strict' | 'warn'; extractInline: 'off' | 'objects' | 'all';
     operationIds: Record<string, string>; names: Record<string, string>; localTypes: string[]; exceptionExpiryDays: number;
+    /** generated operationIds: `path` = `<method><PathPascal>` (HLD 1.9); `resource` = resource rule (HLD 1.10). Default: `resource` with layout style `paths`, else `path`. */
+    operationIdRule?: 'path' | 'resource';
   };
   review?: { mdMaxChars?: number };
 }
@@ -34,7 +37,8 @@ export const MANIFEST_SCHEMA = {
     name: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]*$' },
     dialect: { const: '3.1' },
     layout: { type: 'object', additionalProperties: false, properties: {
-      root: { type: 'string' }, templates: { type: 'string' }, clonePrefixLength: { type: 'integer', minimum: 1 }, maxPathLength: { type: 'integer', minimum: 1 } } },
+      root: { type: 'string' }, templates: { type: 'string' }, clonePrefixLength: { type: 'integer', minimum: 1 }, maxPathLength: { type: 'integer', minimum: 1 },
+      style: { enum: ['folders', 'paths'] }, pathsDir: { type: 'string' }, stripPathPrefix: { type: 'string', pattern: '^(/[^/{}]+)*$' } } },
     sharing: { type: 'object', additionalProperties: false, properties: {
       allow: { type: 'array', items: { enum: ['enums', 'types', 'errors', 'securitySchemes'] }, uniqueItems: true },
       exceptions: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'reason', 'expires'], properties: {
@@ -57,7 +61,7 @@ export const MANIFEST_SCHEMA = {
       baseStore: { type: 'object', additionalProperties: false, required: ['url'], properties: {
         url: { type: 'string', pattern: '^https?://' }, tokenEnv: { type: 'string' }, type: { enum: ['http', 'gitlab-generic', 'nexus-raw'] }, auth: { type: 'string' } } },
       dialectCheck: { enum: ['strict', 'warn'] }, extractInline: { enum: ['off', 'objects', 'all'] },
-      operationIds: { type: 'object', additionalProperties: { type: 'string' } }, names: { type: 'object', additionalProperties: { type: 'string' } },
+      operationIds: { type: 'object', additionalProperties: { type: 'string' } }, operationIdRule: { enum: ['path', 'resource'] }, names: { type: 'object', additionalProperties: { type: 'string' } },
       localTypes: { type: 'array', items: { type: 'string' } }, exceptionExpiryDays: { type: 'integer', minimum: 1 } } },
     review: { type: 'object', additionalProperties: false, properties: { mdMaxChars: { type: 'integer', minimum: 1000 } } },
   },
@@ -72,6 +76,10 @@ export function loadManifest(text: string): ManifestResult {
   try { raw = parseYamlText(text); } catch (e) { return { errors: [{ path: '', message: String(e) }] }; }
   validator ??= compileSchema(MANIFEST_SCHEMA);
   if (!validator(raw)) return { errors: (validator.errors ?? []).map((e) => ({ path: e.instancePath, message: e.message ?? 'invalid' })) };
+  const lay = (raw as { layout?: { root?: string; style?: string; pathsDir?: string } }).layout;
+  if (lay && /^\.?\/?$/.test(lay.root ?? 'api') && !(lay.style === 'paths' && (lay.pathsDir ?? '').replace(/\/$/, '') !== '')) {
+    return { errors: [{ path: '/layout/root', message: 'a tree root at the manifest folder needs layout.style: paths and a non-empty layout.pathsDir' }] };
+  }
   return { manifest: withDefaults(raw as Partial<Manifest>), errors: [] };
 }
 
@@ -79,7 +87,7 @@ export function withDefaults(m: Partial<Manifest>): Manifest {
   const name = m.name ?? 'api';
   return {
     format: 1, name, dialect: '3.1',
-    layout: { root: 'api', templates: 'templates', clonePrefixLength: 60, ...m.layout },
+    layout: normalizeLayout({ root: 'api', templates: 'templates', clonePrefixLength: 60, style: 'folders', pathsDir: '', stripPathPrefix: '', ...m.layout }),
     sharing: { allow: ['enums', 'types', 'errors', 'securitySchemes'], exceptions: [], ...m.sharing },
     lint: { strict: false, severity: {}, thresholds: { 'GR-003': 5, 'GR-004': 3, 'GR-005': 20, 'GR-006': 200 }, exceptions: [], credentialHeaderPatterns: ['X-Api-Key', 'X-Auth-*'], ...m.lint },
     bundle: {
@@ -94,4 +102,9 @@ export function withDefaults(m: Partial<Manifest>): Manifest {
     split: { source: 'default', dialectCheck: 'warn', extractInline: 'objects', operationIds: {}, names: {}, localTypes: [], exceptionExpiryDays: 180, ...m.split },
     ...(m.review ? { review: m.review } : {}),
   };
+}
+
+/** `layout.root` of `.` (or empty) means the manifest's own folder; stored as ''. */
+function normalizeLayout(l: Manifest['layout']): Manifest['layout'] {
+  return { ...l, root: l.root.replace(/^\.\/?$/, '').replace(/\/$/, ''), pathsDir: l.pathsDir.replace(/\/$/, '') };
 }

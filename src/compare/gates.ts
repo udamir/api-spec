@@ -132,11 +132,40 @@ function pluralKind(k: string): string {
   return m[k] ?? k;
 }
 
+/**
+ * Inline `components/pathItems` references into each path as separate copies, and drop the inlined components.
+ * The model resolves Path Item `$ref`s into their uses anyway (and the tree has no `components/pathItems`, HLD §2.6);
+ * inlining lets a route-scoped change (generated-operation-id) apply to one route only (cBridge / TC-E05-22).
+ */
+function inlinePathItemRefs(d: Record<string, unknown>): void {
+  const comps = isPlainObject(d.components) ? d.components : undefined;
+  const items = comps && isPlainObject(comps.pathItems) ? comps.pathItems : undefined;
+  if (!items) return;
+  const inlined = new Set<string>();
+  for (const kind of ['paths', 'webhooks'] as const) {
+    const c = d[kind];
+    if (!isPlainObject(c)) continue;
+    for (const [p, pi] of Object.entries(c)) {
+      if (!isPlainObject(pi) || typeof pi.$ref !== 'string' || !pi.$ref.startsWith('#/components/pathItems/')) continue;
+      const name = decodeURIComponent(pi.$ref.slice('#/components/pathItems/'.length)).replace(/~1/g, '/').replace(/~0/g, '~');
+      const target = items[name];
+      if (!isPlainObject(target)) continue;
+      const { $ref: _r, ...siblings } = pi;
+      c[p] = { ...structuredClone(target), ...siblings };
+      inlined.add(name);
+    }
+  }
+  const rest = JSON.stringify({ ...d, components: { ...comps, pathItems: undefined } });
+  for (const name of inlined) if (!rest.includes(`"#/components/pathItems/${name}"`)) delete items[name];
+  if (Object.keys(items).length === 0) delete comps!.pathItems;
+}
+
 /** Document-level application for changes that are visible in the model (operationIds, scheme names). */
 function applyToDoc(doc: Record<string, unknown>, planned: PlannedChange[]): Record<string, unknown> {
   const needs = planned.some((p) => p.type === 'generated-operation-id' || (p.type === 'rename' && (p.kind === 'operation' || p.kind === 'scheme')));
   if (!needs) return doc;
   const d = structuredClone(doc);
+  if (planned.some((p) => p.type === 'generated-operation-id')) inlinePathItemRefs(d);
   const ops = (): { key: string; op: Record<string, unknown> }[] => {
     const out: { key: string; op: Record<string, unknown> }[] = [];
     for (const kind of ['paths', 'webhooks'] as const) {

@@ -11,6 +11,8 @@ export function rootContextForKind(kind: string): string {
     case 'operation': return 'Operation';
     case 'security-scheme': return 'SecurityScheme';
     case 'local-example': return 'Example';
+    case 'operation-examples': return 'map<map<Example>>';
+    case 'shared-examples': return 'map<Example>';
     case 'local-schema': case 'shared-enum': case 'shared-type': case 'shared-error': case 'shared-exception': case 'export': return 'Schema';
     default: return 'Opaque';
   }

@@ -265,7 +265,11 @@ describe('E-05 placement fixpoint and operation planning', () => {
     const fixed = await split(fx('tc22-path-item-ref.yaml'), { manifest: { split: { operationIds: { 'GET /v2/ping': 'pingV2' } } as never } });
     expect(fixed.stopped).toBeUndefined();
     expect(treeFiles(fixed, 'operations/').sort()).toEqual(['operations/ping/operation.yaml', 'operations/pingV2/operation.yaml']);
-    expect(plannedOf(fixed, 'rename')).toEqual([{ type: 'rename', kind: 'operation', from: 'ping', to: 'pingV2' }]);
+    // The input operationId `ping` is duplicated, so the override is scoped to its route (a global rename would also
+    // rename the other `ping`; found on the cBridge contract).
+    expect(plannedOf(fixed, 'rename')).toEqual([]);
+    expect(plannedOf(fixed, 'generated-operation-id')).toContainEqual({ type: 'generated-operation-id', route: 'GET /v2/ping', operationId: 'pingV2' });
+    if (await gateAvailable()) expect((await runSplitGate(fixed))?.differences).toEqual([]);
   });
 
   it('TC-E05-23 Link operationRef is converted to the target operationId', async () => {

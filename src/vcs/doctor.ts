@@ -32,7 +32,7 @@ function runSh(args: string[], cwd: string): Promise<number> {
   });
 }
 
-export async function gitDoctor(cwd: string, opts: { root?: string } = {}): Promise<DoctorResult> {
+export async function gitDoctor(cwd: string, opts: { root?: string; style?: 'folders' | 'paths'; pathsDir?: string } = {}): Promise<DoctorResult> {
   const checks: DoctorCheck[] = [];
   const cfg = async (k: string) => { const r = await git(cwd, ['config', '--get', k], { allowFail: true }); return r.code === 0 ? r.stdout.trim() : undefined; };
   const drv = await cfg(`merge.${DRIVER_NAME}.driver`);
@@ -59,7 +59,7 @@ export async function gitDoctor(cwd: string, opts: { root?: string } = {}): Prom
   // .gitattributes
   const top = (await git(cwd, ['rev-parse', '--show-toplevel'])).stdout.trim();
   const ga = existsSync(join(top, '.gitattributes')) ? readFileSync(join(top, '.gitattributes'), 'utf8').split('\n').map((l) => l.trim()) : [];
-  const missing = gitattributesLines(opts.root).filter((l) => !ga.includes(l));
+  const missing = gitattributesLines(opts.root, opts.style, undefined, opts.pathsDir).filter((l) => !ga.includes(l));
   checks.push({ name: 'gitattributes', ok: missing.length === 0, detail: missing.length ? `missing lines: ${missing.join(' | ')}` : 'ok' });
   // run the driver once on a built-in fixture, outside any repository
   if (hasWrapper && pathsOk) {

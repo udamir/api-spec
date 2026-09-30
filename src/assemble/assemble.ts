@@ -88,7 +88,7 @@ export function assemble(tree: Tree, opts: AssembleOptions = {}): Assembled {
         if (r.to && !r.error) {
           const comp = fileComponent.get(r.to);
           if (comp) node.$ref = `#/components/schemas/${comp}`;
-          else if (opts.keepExampleRefs !== false) node.$ref = './' + posix.relative(posix.dirname(rootPath), r.to);
+          else if (opts.keepExampleRefs !== false) node.$ref = './' + posix.relative(posix.dirname(rootPath), r.to) + (r.fragment !== undefined ? '#' + r.fragment : '');
         }
       }
       if (ctx === 'Discriminator' && isPlainObject(node.mapping)) {

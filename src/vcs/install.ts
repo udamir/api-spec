@@ -111,11 +111,15 @@ async function installHook(cwd: string, gd: string, command: string): Promise<No
 
 // ---- init: committed files ----
 
-export interface InitOptions { root?: string; owner?: string; ciConfig?: string; manifest?: string; codeownersPath?: string }
+export interface InitOptions { root?: string; style?: 'folders' | 'paths'; pathsDir?: string; owner?: string; ciConfig?: string; manifest?: string; codeownersPath?: string }
 
-export function gitattributesLines(root = 'api'): string[] {
-  const r = root.replace(/\/$/, '');
+export function gitattributesLines(root = 'api', style: 'folders' | 'paths' = 'folders', templates = 'templates', pathsDir = ''): string[] {
+  const r = root.replace(/^\.\/?$/, '').replace(/\/$/, '');
   const p = r ? `${r}/` : '';
+  // paths layout (HLD 1.10): every YAML file of the tree except upstream/ and templates/ goes through the driver
+  // root at the manifest folder: route only the tree's files, never other repository YAML
+  if (style === 'paths' && r === '' && pathsDir) return [`openapi.yaml merge=apispectree text eol=lf`, `shared/** merge=apispectree text eol=lf`, `exports/** merge=apispectree text eol=lf`, `${pathsDir.replace(/\/$/, '')}/**/*.yaml merge=apispectree text eol=lf`];
+  if (style === 'paths') return [`${p}**/*.yaml merge=apispectree text eol=lf`, `${p}upstream/** merge=text`, `${p}${templates}/** merge=text`];
   return [`${p}operations/** merge=apispectree text eol=lf`, `${p}shared/** merge=apispectree text eol=lf`, `${p}exports/** merge=apispectree text eol=lf`, `${p}openapi.yaml merge=apispectree text eol=lf`];
 }
 
@@ -143,7 +147,7 @@ function mergeLines(path: string, lines: string[]): string[] {
 /** Write (idempotently) `.gitattributes` and `CODEOWNERS` (HLD §6.6, §9.1). */
 export function initRepoFiles(repoRoot: string, o: InitOptions = {}): { gitattributes: string[]; codeowners: string[] } {
   return {
-    gitattributes: mergeLines(join(repoRoot, '.gitattributes'), gitattributesLines(o.root)),
+    gitattributes: mergeLines(join(repoRoot, '.gitattributes'), gitattributesLines(o.root, o.style, undefined, o.pathsDir)),
     codeowners: mergeLines(join(repoRoot, o.codeownersPath ?? 'CODEOWNERS'), codeownersLines(o)),
   };
 }

@@ -6,7 +6,7 @@ import { childContext, elementContext } from '../oas/context.ts';
 import { HTTP_METHODS } from '../oas/tables.ts';
 import { makeFinding, type Finding } from '../report/types.ts';
 import { encodeName, foldKey } from '../layout/encode.ts';
-import { pathOperationId } from '../layout/naming.ts';
+import { pathOperationId, resolveResourceCollisions, resourceOperationId } from '../layout/naming.ts';
 import type { PlannedChange } from '../compare/types.ts';
 import { getPtr, internalPointer, pascalPart, physicalPointer } from './walk.ts';
 import type { Obj } from './types.ts';
@@ -82,9 +82,34 @@ function pathItems(doc: Obj): { kind: 'path' | 'webhook'; key: string; pointer: 
   return out;
 }
 
+/** Number of top-level operations in the input that declare this operationId. */
+function inputIdCount(doc: Obj, id: string): number {
+  let n = 0;
+  for (const pi of pathItems(doc)) for (const m of METHODS) { const op = pi.item[m]; if (isPlainObject(op) && op.operationId === id) n++; }
+  return n;
+}
+
 /** Assign operationIds (input, `split.operationIds`, or generated `<method><PathPascal>`) and check them (OA-002, TR-004). */
-export function assignOperationIds(doc: Obj, mapping: Record<string, string> = {}): OperationIds {
+export function assignOperationIds(doc: Obj, mapping: Record<string, string> = {}, rule: 'path' | 'resource' = 'path'): OperationIds {
   const res: OperationIds = { ops: [], callbacks: [], byPointer: new Map(), findings: [], planned: [] };
+  // resource rule (HLD 1.10): generate all missing ids first, then resolve collisions among them
+  const preGen = new Map<string, string>();
+  if (rule === 'resource') {
+    const items: { method: string; path: string; id: string; key: string }[] = [];
+    const taken = new Set<string>();
+    for (const pi of pathItems(doc)) for (const m of METHODS) {
+      const op = pi.item[m];
+      if (!isPlainObject(op)) continue;
+      const key = routeKeyOf(pi.kind === 'path' ? { kind: 'path', method: m.toUpperCase(), path: pi.key } : { kind: 'webhook', method: m.toUpperCase(), name: pi.key });
+      const given = mapping[key] ?? (typeof op.operationId === 'string' && op.operationId !== '' ? op.operationId : undefined);
+      if (given !== undefined) { taken.add(given); continue; }
+      items.push({ method: m, path: pi.kind === 'path' ? pi.key : `/${pi.key}`, id: pi.kind === 'path' ? resourceOperationId(m, pi.key) : m.toLowerCase() + pascalPart(pi.key), key });
+    }
+    // a generated id that equals a given id counts as a collision too
+    const all = [...items, ...[...taken].map((id) => ({ method: '', path: '', id, key: '' }))];
+    const fixes = resolveResourceCollisions(all);
+    items.forEach((it, i) => preGen.set(it.key, fixes.get(i) ?? it.id));
+  }
   for (const pi of pathItems(doc)) {
     for (const m of METHODS) {
       const op = pi.item[m];
@@ -96,11 +121,14 @@ export function assignOperationIds(doc: Obj, mapping: Record<string, string> = {
       let operationId = mapping[routeKey] ?? (typeof op.operationId === 'string' && op.operationId !== '' ? op.operationId : undefined);
       let generated = false;
       if (operationId === undefined) {
-        operationId = pi.kind === 'path' ? pathOperationId(m, pi.key) : m.toLowerCase() + pascalPart(pi.key);
+        operationId = preGen.get(routeKey) ?? (pi.kind === 'path' ? pathOperationId(m, pi.key) : m.toLowerCase() + pascalPart(pi.key));
         generated = true;
         res.planned.push({ type: 'generated-operation-id', route: routeKey, operationId });
       } else if (mapping[routeKey] !== undefined && mapping[routeKey] !== op.operationId && typeof op.operationId === 'string') {
-        res.planned.push({ type: 'rename', kind: 'operation', from: op.operationId, to: mapping[routeKey]! });
+        // A duplicated input operationId (OA-002) cannot be renamed globally: scope the change to this route.
+        res.planned.push(inputIdCount(doc, op.operationId) > 1
+          ? { type: 'generated-operation-id', route: routeKey, operationId: mapping[routeKey]! }
+          : { type: 'rename', kind: 'operation', from: op.operationId, to: mapping[routeKey]! });
       }
       res.ops.push({ operationId, generated, route, routeKey, pointer, physical });
       res.byPointer.set(pointer, operationId);

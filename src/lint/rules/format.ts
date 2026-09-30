@@ -143,7 +143,7 @@ export const GR_003: RuleDefinition = {
 };
 
 export const EX_001: RuleDefinition = {
-  id: 'EX-001', version: 1, family: 'EX', title: 'external-source', stage: 'layout', level: 'N', configurable: false, disableable: false,
+  id: 'EX-001', version: 2, family: 'EX', title: 'external-source', stage: 'layout', level: 'N', configurable: false, disableable: false,
   dependsOn: PARSE, cacheScope: 'file',
   appliesTo: (f) => f.value !== undefined && (f.kind === 'operation' || f.kind === 'local-schema'),
   evaluateFile(ctx, f) {
@@ -153,7 +153,8 @@ export const EX_001: RuleDefinition = {
         if (c !== 'Example' || !isPlainObject(node) || path[path.length - 2] !== 'examples') return;
         out.push(mk(ctx.tree, { rule: 'EX-001', level: 'N', file: f.path, pointer: pointerOf(path), template: 'inline-example', fixability: 'conditional', action: 'Move the Example Object to the operation’s examples/ folder and reference it.', command: 'apicli fix --write --only EX-001' }));
       });
-    } else {
+    } else if (ctx.tree.manifest.layout.style !== 'paths') {
+      // paths layout (HLD 1.10): schema examples stay inline in the schema file
       eachSchema(f.value, 'Schema', (node, path) => {
         if (Array.isArray(node.examples)) out.push(mk(ctx.tree, { rule: 'EX-001', level: 'N', file: f.path, pointer: pointerOf([...path, 'examples']), template: 'schema-examples', fixability: 'conditional', action: 'Move each value to an example file and bind it with x-apispectree-examples.' }));
       });

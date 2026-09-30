@@ -160,9 +160,10 @@ Summary of the last full run (details in [poc/POC-REPORT.md](poc/POC-REPORT.md))
 
 ## Documentation
 
-- [Technical design v1.8](docs/APICLI-ApiSpecTree-Technical-Design.md) — what the tool does and why
+- [Technical design v1.9](docs/APICLI-ApiSpecTree-Technical-Design.md) — what the tool does and why
 - [Detailed design and POC plan](docs/APICLI-ApiSpecTree-Detailed-Design-v1.8.md) — how it is built
 - [POC task specifications](docs/APICLI-ApiSpecTree-POC-Tasks-v1.8.md) — requirements and test cases per experiment
 - [POC report](poc/POC-REPORT.md) — results, measurements, decisions and design changes
 - [Detailed POC results](docs/APICLI-ApiSpecTree-POC-Results-v1.8.md) — every experiment with every test case, measurement and finding (regenerate with `npx tsx scripts/poc-results-report.ts`)
+- [Rendering design](docs/APICLI-ApiSpecTree-Rendering-Design.md) — next phase: per-operation, load-on-demand viewer forked from qubership-apihub-apispec-view
 - [Reference linting design](docs/APICLI-MVP-Linting-Technical-Design.md) — rule catalogue and diagnostic contract reused by this design

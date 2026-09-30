@@ -1,3 +1,4 @@
+import { isExamplesFileKind } from '../layout/kinds.ts';
 /**
  * Gate input from a tree: the assembled standard document with example-file references inlined (DD §6.8.1 step 2) and
  * `x-apispectree-examples` bindings materialized into schema `examples` (bundle step 5), its origin index, and a line
@@ -7,7 +8,7 @@
  * Stripe's exceeds V8's maximum string length when cloned through JSON).
  */
 import { posix } from 'node:path';
-import { isPlainObject, pointerOf } from '../util/canon.ts';
+import { getAt, isPlainObject, parsePointer, pointerOf } from '../util/canon.ts';
 import { assemble, rangeOfPointer, type OriginIndex } from '../assemble/assemble.ts';
 import type { Tree } from '../layout/tree.ts';
 
@@ -39,12 +40,17 @@ export function compareInputFromTree(tree: Tree): CompareInput {
     }
     for (const [k, c] of Object.entries(v)) {
       if (isPlainObject(c) && typeof c.$ref === 'string' && !c.$ref.startsWith('#')) {
-        const file = posix.normalize(posix.join(posix.dirname(rootPath), c.$ref));
+        // `file#/pointer` into an operation examples file (paths layout, HLD 1.10)
+        const hash = c.$ref.indexOf('#');
+        const file = posix.normalize(posix.join(posix.dirname(rootPath), hash < 0 ? c.$ref : c.$ref.slice(0, hash)));
+        const frag = hash < 0 ? undefined : c.$ref.slice(hash + 1);
         const f = tree.file(file);
-        if (f?.value !== undefined && isPlainObject(f.value)) {
+        let target: unknown = f?.value;
+        if (frag !== undefined) { try { target = f && isExamplesFileKind(f.kind) ? getAt(f.value, parsePointer(frag)) : undefined; } catch { target = undefined; } }
+        if (target !== undefined && isPlainObject(target)) {
           const sib = Object.fromEntries(Object.entries(c).filter(([sk]) => sk !== '$ref'));
-          v[k] = { ...structuredClone(f.value), ...sib };
-          a.origins.set(pointerOf([...path, k]), { file, pointer: '', role: 'definition' });
+          v[k] = { ...structuredClone(target), ...sib };
+          a.origins.set(pointerOf([...path, k]), { file, pointer: frag ?? '', role: 'definition' });
           continue;
         }
       }

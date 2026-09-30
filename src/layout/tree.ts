@@ -11,13 +11,19 @@ import type { ParseCacheLike } from './parseCache.ts';
 import type { ParseOutcome } from './parsePool.ts';
 import { HTTP_METHODS } from '../oas/tables.ts';
 import { checkBudget, decodeName, foldKey, isCanonical } from './encode.ts';
+import { classifyPaths, isTreePath } from './paths.ts';
+export { isExamplesFileKind } from './kinds.ts';
 import { loadManifest, withDefaults, type Manifest } from './manifest.ts';
 import type { FileStore, RepoPath } from '../store/store.ts';
 
 export type TreeFileKind =
   | 'manifest' | 'root' | 'operation' | 'local-schema' | 'local-example'
   | 'shared-enum' | 'shared-type' | 'shared-error' | 'shared-exception' | 'security-scheme'
-  | 'export' | 'sync-record' | 'template-file' | 'unknown';
+  | 'export' | 'sync-record' | 'template-file' | 'unknown'
+  /** paths layout: all examples of one operation, `<folder>/examples/<operationId>.yaml` (HLD 1.10) */
+  | 'operation-examples'
+  /** standard examples of a shared error response, `shared/examples/<Model>.yaml` (decision 54) */
+  | 'shared-examples';
 
 export const SCHEMA_KINDS = new Set<TreeFileKind>(['local-schema', 'shared-enum', 'shared-type', 'shared-error', 'shared-exception', 'export']);
 
@@ -40,6 +46,11 @@ export interface TreeFile {
   operationId?: string;
   /** decoded component name for schema and scheme files */
   name?: string;
+  /**
+   * Isolation unit that owns an operation file or a local schema/example file: the operationId in the `folders` layout,
+   * the tree-relative resource folder in the `paths` layout (HLD 1.10). References across holders are IS-001.
+   */
+  holder?: string;
 }
 
 export type Route = { kind: 'path'; method: string; path: string } | { kind: 'webhook'; method: string; name: string };
@@ -80,6 +91,7 @@ export class LoadedTreeFile implements TreeFile {
   value?: unknown;
   operationId?: string;
   name?: string;
+  holder?: string;
   #ast: ParsedYaml | undefined;
   /** whether the file is YAML the tree parses (templates, sync records and unknown files are not) */
   #parseable = false;
@@ -106,10 +118,26 @@ export function classify(rel: string, templatesDir: string): { kind: TreeFileKin
   if ((m = /^shared\/errors\/([^/]+)\.yaml$/.exec(rel))) return { kind: 'shared-error', name: m[1] };
   if ((m = /^shared\/schemas\/([^/]+)\.yaml$/.exec(rel))) return { kind: 'shared-exception', name: m[1] };
   if ((m = /^shared\/securitySchemes\/([^/]+)\.yaml$/.exec(rel))) return { kind: 'security-scheme', name: m[1] };
+  if ((m = /^shared\/examples\/([^/]+)\.yaml$/.exec(rel))) return { kind: 'shared-examples', name: m[1] };
   if ((m = /^exports\/([^/]+)\.yaml$/.exec(rel))) return { kind: 'export', name: m[1] };
   if ((m = /^upstream\/([^/]+)\.sync\.json$/.exec(rel))) return { kind: 'sync-record', name: m[1] };
   const om = /^operations\/([^/]+)\//.exec(rel);
   return { kind: 'unknown', ...(om ? { op: om[1] } : {}) };
+}
+
+export interface FileClass { kind: TreeFileKind; op?: string; name?: string; holder?: string; folder?: string }
+
+/** Classify a tree-relative path for the manifest's layout style (HLD §2.1; paths style HLD 1.10). */
+export function classifyFor(rel: string, layout: Manifest['layout']): FileClass {
+  const c = classify(rel, layout.templates);
+  if (layout.style !== 'paths') return c.op !== undefined ? { ...c, holder: decodeName(c.op) } : c;
+  // shared/, exports/, upstream/, templates and openapi.yaml keep their meaning; everything else is a path folder
+  if (c.kind !== 'unknown' && c.kind !== 'operation' && c.kind !== 'local-schema' && c.kind !== 'local-example') return c;
+  const pc = classifyPaths(rel, layout.pathsDir);
+  if (!pc || pc.kind === 'unknown' || !pc.name) return { kind: 'unknown' };
+  if (pc.kind === 'operation') return { kind: 'operation', op: pc.name, holder: pc.folder, folder: pc.folder };
+  if (pc.kind === 'local-example') return { kind: 'operation-examples', name: pc.name, holder: pc.folder, folder: pc.folder };
+  return { kind: pc.kind, name: pc.name, holder: pc.folder, folder: pc.folder };
 }
 
 const CATEGORY: Partial<Record<TreeFileKind, SchemaEntity['category']>> = {
@@ -183,7 +211,8 @@ export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promis
   const root = manifest.layout.root.replace(/\/$/, '');
   const tree = new Tree(store, root, manifest, manifestPath);
   tree.findings.push(...findings);
-  const paths = await store.list(root);
+  // with the root at the manifest folder, only API files and the paths folder are tree files (isTreePath)
+  const paths = (await store.list(root)).filter((p) => p !== manifestPath && isTreePath(tree.relOf(p), manifest.layout));
   const budget = { clonePrefixLength: manifest.layout.clonePrefixLength, ...(manifest.layout.maxPathLength ? { maxPathLength: manifest.layout.maxPathLength } : {}) };
   const fold = new Map<string, RepoPath[]>();
   const addFold = (cls: string, key: string, p: RepoPath) => { const k = `${cls}\0${foldKey(key)}`; fold.set(k, [...(fold.get(k) ?? []), p]); };
@@ -195,7 +224,8 @@ export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promis
   // decode, hash and classify; with a worker pool, parse the files the cache does not have in bulk first
   const texts = contents.map((b) => Buffer.from(b ?? new Uint8Array(0)).toString('utf8'));
   const shas = contents.map((b) => sha256(b ?? new Uint8Array(0)));
-  const classes = paths.map((p) => classify(tree.relOf(p), manifest.layout.templates));
+  const classes = paths.map((p) => classifyFor(tree.relOf(p), manifest.layout));
+  const pathsStyle = manifest.layout.style === 'paths';
   const parseable = (k: TreeFileKind) => k !== 'unknown' && k !== 'template-file' && k !== 'sync-record' && opts.parse !== false;
   let pooled: (ParseOutcome | undefined)[] | undefined;
   if (opts.workers && opts.workers > 0) {
@@ -231,10 +261,11 @@ export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promis
     if (cls.op !== undefined) {
       if (!isCanonical(cls.op, 'operationId')) tree.findings.push(makeFinding({ rule: 'TR-003', level: 'N', file: p, template: 'name-encoding', text: msg('TR-003', 'name-encoding'), actual: cls.op, fixability: 'safe' }));
       f.operationId = decodeName(cls.op);
-      const folder = tree.repo(`operations/${cls.op}`);
+      const folder = pathsStyle ? tree.repo(cls.folder!) : tree.repo(`operations/${cls.op}`);
       if (!opFolders.has(cls.op)) { opFolders.set(cls.op, folder); addFold('op', cls.op, folder); }
       if (!tree.operations.has(f.operationId)) tree.operations.set(f.operationId, { operationId: f.operationId, folder, schemas: new Map(), examples: new Map() });
     }
+    if (cls.holder !== undefined) f.holder = cls.holder;
     if (cls.name !== undefined && cls.kind !== 'sync-record') {
       const kindName = cls.kind === 'local-example' ? 'examplePart' : 'component';
       if (kindName === 'component' && !isCanonical(cls.name, 'component')) tree.findings.push(makeFinding({ rule: 'TR-003', level: 'N', file: p, template: 'name-encoding', text: msg('TR-003', 'name-encoding'), actual: cls.name, fixability: 'safe' }));
@@ -278,6 +309,7 @@ export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promis
     }
     if (cls.kind === 'security-scheme' && f.name) { addFold('scheme', f.name, p); tree.securitySchemes.set(f.name, p); }
     if (cls.kind === 'local-example' && f.operationId) { addFold(`example:${f.operationId}`, cls.name!, p); tree.operations.get(f.operationId)!.examples.set(f.name!, p); }
+    if (pathsStyle && cls.kind === 'operation-examples' && f.holder !== undefined) addFold(`example:${f.holder}`, cls.name!, p);
     if (cls.kind === 'operation' && f.operationId) {
       const op = tree.operations.get(f.operationId)!;
       op.file = p;
@@ -288,6 +320,7 @@ export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promis
     const [cls] = k.split('\0');
     for (const p of ps.slice(1)) tree.findings.push(makeFinding({ rule: 'TR-004', level: 'E', file: p, template: 'case-collision', text: msg('TR-004', 'case-collision'), actual: cls!, related: [{ file: ps[0]!, role: 'collides-with' }] }));
   }
+  if (pathsStyle) attachFolderFiles(tree);
   for (const op of tree.operations.values()) {
     if (!op.file) tree.findings.push(makeFinding({ rule: 'TR-008', level: 'W', file: op.folder, template: 'empty-operation', text: msg('TR-008', 'empty-operation'), fixability: 'manual' }));
   }
@@ -302,6 +335,20 @@ export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promis
   }
   cache?.flush();
   return tree;
+}
+
+/** Paths layout: every operation of a folder sees the folder's shared `schemas/` and `examples/` files. */
+export function attachFolderFiles(tree: Tree): void {
+  const byHolder = new Map<string, OperationEntity[]>();
+  for (const op of tree.operations.values()) {
+    const h = op.file ? tree.file(op.file)?.holder : undefined;
+    if (h !== undefined) byHolder.set(h, [...(byHolder.get(h) ?? []), op]);
+  }
+  for (const f of tree.files.values()) {
+    if ((f.kind !== 'local-schema' && f.kind !== 'operation-examples') || f.holder === undefined || !f.name) continue;
+    if (f.kind === 'operation-examples') { tree.operations.get(f.name)?.examples.set(f.name, f.path); continue; }
+    for (const op of byHolder.get(f.holder) ?? []) op.schemas.set(f.name, f.path);
+  }
 }
 
 function checkOperationFile(tree: Tree, f: TreeFile, op: OperationEntity): void {

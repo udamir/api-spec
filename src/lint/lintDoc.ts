@@ -1,3 +1,4 @@
+import { isExamplesFileKind } from '../layout/kinds.ts';
 /**
  * The document the lint engines see (HLD §5.2 step 6/8, DD §6.10.3): the assembled tree with example files and
  * `x-apispectree-examples` bindings materialized, serialized canonically, plus the origin index to map findings back.
@@ -44,6 +45,15 @@ export function buildLintDocument(tree: Tree): LintDocument {
           const raw = getAt(src?.value, parsePointer(origin.pointer + '/$ref'));
           const r = typeof raw === 'string' ? resolveTreeRef(tree, origin.file, raw) : undefined;
           const target = r?.to && !r.error ? tree.file(r.to) : undefined;
+          if (target && isExamplesFileKind(target.kind) && r?.fragment !== undefined && target.value !== undefined) {
+            // paths layout (HLD 1.10): a pointer into the operation's examples file
+            const ex = getAt(target.value, parsePointer(r.fragment));
+            if (ex !== undefined) {
+              node[k] = clone(ex);
+              a.origins.set(pointerOf(p), { file: target.path, pointer: r.fragment, role: 'materialized' });
+              continue;
+            }
+          }
           if (target?.kind === 'local-example' && target.value !== undefined) {
             node[k] = clone(target.value);
             a.origins.set(pointerOf(p), { file: target.path, pointer: '', role: 'materialized' });

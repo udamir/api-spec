@@ -1,3 +1,6 @@
+import { loadManifest } from '../../layout/manifest.ts';
+import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
 /** `apicli git install [--hook] [--rerere]` and `apicli git doctor` (HLD §6.6, §6.7; DD §6.14.8). */
 import { resolve } from 'node:path';
 import type { Command } from 'commander';
@@ -26,7 +29,10 @@ export function register(program: Command, cli: Cli): void {
     .option('--report <spec>', 'report formats')
     .action(async (o: { dir?: string; report?: string }) => {
       await cli.run('git doctor', o.report, async () => {
-        const r = await gitDoctor(resolve(o.dir ?? '.'));
+        const dir = resolve(o.dir ?? '.');
+        const mp = join(dir, 'apispectree.yaml');
+        const m = existsSync(mp) ? loadManifest(readFileSync(mp, 'utf8')).manifest : undefined;
+        const r = await gitDoctor(dir, m ? { root: m.layout.root, style: m.layout.style, pathsDir: m.layout.pathsDir } : {});
         for (const c of r.checks) process.stderr.write(`apicli: ${c.ok ? 'ok  ' : 'FAIL'} ${c.name}: ${c.detail}\n`);
         return report({ command: 'git doctor', arguments: cli.args, findings: [], conditions: r.ok ? [] : ['config'], extra: { data: r } });
       });

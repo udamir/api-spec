@@ -104,8 +104,9 @@ export const IS_001: RuleDefinition = {
     const out: Finding[] = [];
     for (const e of ctx.graph.edges) {
       if (!e.to || !REF_KINDS.has(e.kind)) continue;
-      const a = ctx.tree.file(e.from)?.operationId;
-      const b = ctx.tree.file(e.to)?.operationId;
+      // holder = operationId (folders layout) or resource folder (paths layout, HLD 1.10)
+      const a = ctx.tree.file(e.from)?.holder;
+      const b = ctx.tree.file(e.to)?.holder;
       if (!a || !b || a === b) continue;
       out.push(mk(ctx.tree, {
         rule: 'IS-001', level: 'E', file: e.from, pointer: e.pointer, template: 'cross-operation', actual: e.raw, context: ctxOf(e),

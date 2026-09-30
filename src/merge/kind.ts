@@ -6,7 +6,15 @@ export function fileKindFromPath(p: string): TreeFileKind {
   const base = segs[segs.length - 1] ?? '';
   let k = -1;
   for (let i = segs.length - 2; i >= 0; i--) if (segs[i] === 'operations' || segs[i] === 'shared' || segs[i] === 'exports') { k = i; break; }
-  if (k < 0) return base === 'openapi.yaml' ? 'root' : 'unknown';
+  if (k < 0) {
+    if (base === 'openapi.yaml') return 'root';
+    // paths layout (HLD 1.10): <folder>/<operationId>.yaml, <folder>/schemas/<Name>.yaml, <folder>/examples/<file>.yaml
+    if (!base.endsWith('.yaml') || segs.length < 2 || base === 'apispectree.yaml' || segs.includes('upstream') || segs.includes('templates')) return 'unknown';
+    const parent = segs[segs.length - 2];
+    if (parent === '_schemas') return 'local-schema';
+    if (parent === '_examples') return 'operation-examples';
+    return 'operation';
+  }
   const rest = segs.slice(k + 1);
   const top = segs[k];
   if (top === 'operations') {
@@ -23,6 +31,7 @@ export function fileKindFromPath(p: string): TreeFileKind {
     case 'errors': return 'shared-error';
     case 'schemas': return 'shared-exception';
     case 'securitySchemes': return 'security-scheme';
+    case 'examples': return 'shared-examples';
     default: return 'unknown';
   }
 }

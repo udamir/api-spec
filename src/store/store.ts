@@ -1,3 +1,4 @@
+import { parse as parseYamlText } from 'yaml';
 import { open, readdir } from 'node:fs/promises';
 import { constants as fsConstants } from 'node:fs';
 import { join, posix } from 'node:path';
@@ -201,10 +202,19 @@ export class Snapshot {
 
 /** Source digest (HLD §4.2, DD §6.1): lines `<path>\t<sha256>\n` sorted by path. */
 export async function sourceDigest(store: FileStore, root: RepoPath, manifestPath?: RepoPath): Promise<Sha256> {
-  const r = root.replace(/\/$/, '');
+  const r = root.replace(/^\.\/?$/, '').replace(/\/$/, '');
+  // root at the manifest folder (paths layout): only API-wide files and the paths folder are tree files (layout/paths.ts isTreePath)
+  let inTree = (_rel: string) => true;
+  if (r === '' && manifestPath) {
+    const mb = await store.read(manifestPath);
+    const m = mb ? (parseYamlText(Buffer.from(mb).toString('utf8')) as { layout?: { pathsDir?: string; templates?: string } } | null) : null;
+    const pd = (m?.layout?.pathsDir ?? '').replace(/\/$/, '');
+    const tpl = m?.layout?.templates ?? 'templates';
+    inTree = (rel) => rel === 'openapi.yaml' || rel.startsWith('shared/') || rel.startsWith('exports/') || rel.startsWith(`${tpl}/`) || rel.startsWith('upstream/') || (pd !== '' && rel.startsWith(`${pd}/`));
+  }
   const paths = (await store.list(r)).filter((p) => {
     const rel = p.slice(r ? r.length + 1 : 0);
-    return !rel.startsWith('templates/') && !rel.startsWith('upstream/');
+    return p !== manifestPath && inTree(rel) && !rel.startsWith('templates/') && !rel.startsWith('upstream/');
   });
   if (manifestPath) paths.push(manifestPath);
   const lines: string[] = [];

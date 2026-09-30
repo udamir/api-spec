@@ -1,5 +1,6 @@
+import { isExamplesFileKind } from '../layout/kinds.ts';
 import { bundle as refBundle } from 'api-ref-bundler';
-import { clone, isPlainObject, pointerOf } from '../util/canon.ts';
+import { clone, getAt, isPlainObject, parsePointer, pointerOf } from '../util/canon.ts';
 import { makeFinding, type Finding } from '../report/types.ts';
 import type { OriginIndex } from '../assemble/assemble.ts';
 import type { Tree } from '../layout/tree.ts';
@@ -63,7 +64,7 @@ export async function inlineExampleRefs(tree: Tree, doc: Record<string, unknown>
  * api-ref-bundler exactly as before. Returns whether the bundler is still needed.
  */
 function preInline(tree: Tree, doc: Record<string, unknown>, origins: OriginIndex, rootPath: string, inlined: { pointer: string; file: string }[]): boolean {
-  const sites: { node: Record<string, unknown>; key: string; path: (string | number)[]; file: string }[] = [];
+  const sites: { node: Record<string, unknown>; key: string; path: (string | number)[]; file: string; pointer?: string; value?: unknown }[] = [];
   const hasExternal = (v: unknown): boolean => {
     const st = [v];
     while (st.length) {
@@ -83,25 +84,32 @@ function preInline(tree: Tree, doc: Record<string, unknown>, origins: OriginInde
       if (k === '$ref' && typeof v === 'string' && !v.startsWith('#')) return true;
       if (!isPlainObject(v)) { if (Array.isArray(v)) stack.push({ node: v, path: [...path, k] }); continue; }
       const ref = v.$ref;
-      if (typeof ref === 'string' && !ref.startsWith('#') && !ref.includes('#') && Object.keys(v).length === 1) {
+      if (typeof ref === 'string' && !ref.startsWith('#') && Object.keys(v).length === 1) {
+        // `file#/pointer` is allowed only into an operation examples file (paths layout, HLD 1.10)
+        const hash = ref.indexOf('#');
+        const filePart = hash < 0 ? ref : ref.slice(0, hash);
+        const frag = hash < 0 ? undefined : ref.slice(hash + 1);
         let target: string | undefined;
-        try { target = resolveRelative(rootPath, ref, tree.root); } catch { return true; }
+        try { target = resolveRelative(rootPath, filePart, tree.root); } catch { return true; }
         const f = tree.file(target);
         if (!f || f.value === undefined) return true;
+        if (frag !== undefined && (!isExamplesFileKind(f.kind) || !frag.startsWith('/'))) return true;
         let ext = checked.get(f.path);
         if (ext === undefined) checked.set(f.path, (ext = hasExternal(f.value)));
         if (ext) return true;
-        sites.push({ node, key: k, path: [...path, k], file: f.path });
+        let val: unknown = f.value;
+        if (frag !== undefined) { try { val = getAt(f.value, parsePointer(frag)); } catch { val = undefined; } if (val === undefined) return true; }
+        sites.push({ node, key: k, path: [...path, k], file: f.path, ...(frag !== undefined ? { pointer: frag, value: val } : {}) });
         continue;
       }
       stack.push({ node: v, path: [...path, k] });
     }
   }
   for (const x of sites) {
-    x.node[x.key] = clone(tree.file(x.file)!.value);
+    x.node[x.key] = clone(x.pointer !== undefined ? x.value : tree.file(x.file)!.value);
     const pointer = pointerOf(x.path);
     inlined.push({ pointer, file: x.file });
-    origins.set(pointer, { file: x.file, pointer: '', role: 'definition' });
+    origins.set(pointer, { file: x.file, pointer: x.pointer ?? '', role: 'definition' });
   }
   return false;
 }
