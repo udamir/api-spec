@@ -1,0 +1,34 @@
+[
+  {
+    "after": {
+      "properties": {
+        "priceDigits": {
+          "maximum": 5
+        },
+        "scheduleId": false
+      },
+      "required": [
+        "baseAsset",
+        "name",
+        "priceDigits",
+        "quoteAsset",
+        "volumeDigits"
+      ]
+    },
+    "before": {
+      "properties": {
+        "scheduleId": false
+      },
+      "required": [
+        "baseAsset",
+        "name",
+        "priceDigits",
+        "quoteAsset",
+        "volumeDigits"
+      ]
+    },
+    "file": "model/CoreSymbol/views/create.yaml",
+    "op": "replace",
+    "path": "allOf[h:8d5c946f]"
+  }
+]

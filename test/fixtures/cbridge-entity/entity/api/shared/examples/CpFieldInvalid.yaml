@@ -1,0 +1,8 @@
+Exception:
+  summary: Exception
+  value:
+    error:
+      errorCode: "10004"
+      description: Field {key} is invalid
+      params:
+        key: priceMultiplier

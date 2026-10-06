@@ -1,0 +1,11 @@
+allOf:
+  - $ref: ../ExternalReportingServer.yaml
+  - required:
+      - id
+    properties:
+      id:
+        type: integer
+      name: false
+      type: false
+      throttlingInterval: false
+      clientSymbolsCount: false

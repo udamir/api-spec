@@ -1,0 +1,6 @@
+allOf:
+  - $ref: ../NodeSymbolMarkup.yaml
+  - required:
+      - askMarkup
+      - bidMarkup
+      - type

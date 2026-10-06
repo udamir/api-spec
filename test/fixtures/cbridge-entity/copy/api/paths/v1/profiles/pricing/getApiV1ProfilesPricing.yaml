@@ -1,0 +1,152 @@
+x-aspec-route: GET /api/v1/profiles/pricing
+summary: Get Pricing profiles
+description: Required permissions admin, manager, viewer.
+tags:
+  - Profiles/Pricing profile
+  - CP
+  - LB-253
+  - LB-3345
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - pricingProfiles
+          properties:
+            pricingProfiles:
+              type: array
+              items:
+                type: object
+                required:
+                  - id
+                  - lps
+                  - mode
+                  - name
+                properties:
+                  id:
+                    type: integer
+                    minimum: 1
+                    examples:
+                      - 7
+                      - 56
+                      - 2
+                  name:
+                    description: Must be unique per tenant
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                    examples:
+                      - All failover
+                      - Forex exchange
+                  mode:
+                    type: string
+                    enum:
+                      - EXCHANGE
+                      - FAILOVER
+                      - BASIC_AGGREGATION
+                  aggregationMethod:
+                    description: required if mode=BASIC_AGGREGATION
+                    type: string
+                    enum:
+                      - SUM_VOLUMES
+                      - SEPARATE_LP
+                  lps:
+                    description: List of LP Ids. Order reflects LP priority
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - name
+                      properties:
+                        id:
+                          description: Id of LP
+                          type: integer
+                          minimum: 1
+                          examples:
+                            - 4
+                            - 19
+                            - 6
+                        name:
+                          description: name of T{
+                          type: string
+                          examples:
+                            - Test LP
+                            - Mock LP
+                            - All forex
+        example:
+          pricingProfiles:
+            - id: 7
+              name: Forex exchange
+              mode: EXCHANGE
+              lps:
+                - id: 6
+                  name: Mock LP
+                - id: 6
+                  name: All forex
+                - id: 4
+                  name: Mock LP
+            - id: 7
+              name: Forex exchange
+              mode: EXCHANGE
+              lps:
+                - id: 4
+                  name: All forex
+                - id: 19
+                  name: Test LP
+            - id: 7
+              name: All failover
+              mode: EXCHANGE
+              lps:
+                - id: 4
+                  name: Test LP
+                - id: 6
+                  name: All forex
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

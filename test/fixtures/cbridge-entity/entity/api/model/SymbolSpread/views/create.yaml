@@ -1,0 +1,24 @@
+allOf:
+  - $ref: ../SymbolSpread.yaml
+  - required:
+      - marketDepthLayer
+    properties:
+      marketDepthLayer:
+        description: Must be defined sequentially starting from 1 (1, 2, 3, ...), without gaps or duplicates. Must be filled if min or max params filled
+      min:
+        description: "min <= max.\ 
+
+          Must be ≥ min spread of the previous marketDepthLayer (for marketDepthLayer> 1).
+
+          Must NOT be null, if min of previous marketDepthLayer is NOT null.
+
+          Must be null, if min of previous marketDepthLayer is null."
+      max:
+        description: "min <= max.\ 
+
+          Must be ≥ max spread of the previous marketDepthLayer (for marketDepthLayer> 1)
+
+          Must be null, if max of previous marketDepthLayer is null.
+
+
+          No limits  if max of previous marketDepthLayer is NOT null.\n"

@@ -1,0 +1,21 @@
+allOf:
+  - $ref: ../Routing.yaml
+  - required:
+      - executionType
+      - name
+    properties:
+      minBBookDelay:
+        description: delay, in MS. If unspecified set to 0. Specified only for book=B.
+        default: 0
+        examples:
+          - 1000
+          - 2000
+      maxBBookDelay:
+        description: ">minBBookDelay, in MS. If unspecified set to 0"
+        default: 0
+        examples:
+          - 1000
+          - 2000
+          - 3000
+      default: false
+      id: false

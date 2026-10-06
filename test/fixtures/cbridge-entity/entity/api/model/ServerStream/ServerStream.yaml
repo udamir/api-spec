@@ -1,0 +1,33 @@
+type: object
+properties:
+  id:
+    description: Stream ID to link to the server
+    type: integer
+    minimum: 1
+    examples:
+      - 17
+      - 65
+      - 3
+  name:
+    description: name of the stream for logging and internal identification in plugin
+    type: string
+  clientSymbolsCount:
+    type: integer
+    minimum: 0
+  tradingEnabled:
+    description: Enable trading for the stream in the server
+    type: boolean
+  pricingEnabled:
+    description: Enable pricing for the stream in the server
+    type: boolean
+  streamId:
+    description: Stream ID to link to the server
+    type: integer
+    minimum: 1
+    examples:
+      - 17
+      - 65
+      - 3
+    x-aspec-relation: Stream
+x-aspec-entity:
+  name: ServerStream

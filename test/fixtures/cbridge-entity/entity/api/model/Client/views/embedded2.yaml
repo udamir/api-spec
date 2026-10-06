@@ -1,0 +1,20 @@
+allOf:
+  - $ref: ../Client.yaml
+  - required:
+      - enabled
+      - id
+      - name
+      - type
+    properties:
+      id:
+        type: string
+        format: uuid
+      name:
+        description: from stream.name
+        minLength: 1
+        maxLength: 64
+      enabled:
+        default: false
+      serverId: false
+      streamId: false
+      status: false

@@ -1,0 +1,24 @@
+[
+  {
+    "after": {
+      "properties": {
+        "id": {
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "before": {
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "file": "model/Lp/views/update.yaml",
+    "op": "replace",
+    "path": "allOf[h:9e5e36b5]"
+  }
+]

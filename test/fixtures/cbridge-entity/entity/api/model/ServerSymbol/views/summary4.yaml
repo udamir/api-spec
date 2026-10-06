@@ -1,0 +1,34 @@
+allOf:
+  - $ref: ../ServerSymbol.yaml
+  - description: Only for mapped AND if include=pricing
+    required:
+      - priceFilteringProfile
+    properties:
+      name: false
+      routingRules: false
+      isTradable: false
+      executionType: false
+      pricingMode: false
+      lpVolumeValidation: false
+      lpMultipliers: false
+      markup:
+        $ref: ../../NodeSymbolMarkup/views/embedded2.yaml
+      spread:
+        type: object
+        properties:
+          tobMinSpread:
+            title: "  1-st MD layer min spread in points"
+            type:
+              - integer
+              - "null"
+            minimum: 0
+            maximum: 1000000
+          tobMaxSpread:
+            title: "  1-st MD layer max spread in points"
+            type:
+              - integer
+              - "null"
+            minimum: 0
+            maximum: 1000000
+      priceFilteringProfile:
+        $ref: ../../SymbolPriceFilteringProfile/views/embedded.yaml

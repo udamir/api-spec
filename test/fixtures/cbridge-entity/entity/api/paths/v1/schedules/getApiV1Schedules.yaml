@@ -1,0 +1,75 @@
+x-aspec-route: GET /api/v1/schedules
+summary: Get all Schedules
+description: Required permissions "manage-realm", "viewer" or "super-admin"
+tags:
+  - Profiles/Schedule
+  - CP
+  - LB-221
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: search
+    in: query
+    description: by name(subsctring), register independent
+    required: false
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: For tenant-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/GetApiV1SchedulesResponse200.yaml
+        example:
+          schedules:
+            - id: 34
+              name: US EET
+              timezone: 4
+              city: London
+            - id: 4
+              name: US EET
+              timezone: 6
+              city: London
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

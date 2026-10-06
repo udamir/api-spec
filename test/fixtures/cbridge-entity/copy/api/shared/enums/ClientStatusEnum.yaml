@@ -1,0 +1,7 @@
+type: string
+default: DISCONNECTED
+enum:
+  - CONNECTED
+  - DISCONNECTED
+  - ERROR
+  - NA

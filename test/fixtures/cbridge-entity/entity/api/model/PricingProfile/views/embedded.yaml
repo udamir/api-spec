@@ -1,0 +1,6 @@
+allOf:
+  - $ref: ../PricingProfile.yaml
+  - required:
+      - id
+      - mode
+      - name

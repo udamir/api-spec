@@ -1,0 +1,194 @@
+diff --git api/paths/v1/core/symbols/_examples/getApiV1CoreSymbol.yaml
+index d1b7114..6a103f5 100644
+--- api/paths/v1/core/symbols/_examples/getApiV1CoreSymbol.yaml
++++ api/paths/v1/core/symbols/_examples/getApiV1CoreSymbol.yaml
+@@ -1,11 +1,10 @@
+ response-200:application/json:
+   btcusd:
+     value:
+       id: 2
+       name: BTCUSD
+-      symbolGroup: crypto
+       baseAsset: BTC
+       quoteAsset: USD
+       volumeDigits: 8
+       priceDigits: 2
+       scheduleId: 7
+@@ -15,11 +14,10 @@ response-200:application/json:
+         name: FX week
+   eurusd:
+     value:
+       id: 1
+       name: EURUSD
+-      symbolGroup: fx
+       baseAsset: EUR
+       quoteAsset: USD
+       volumeDigits: 2
+       priceDigits: 5
+       scheduleId: 7
+diff --git api/paths/v1/core/symbols/_examples/postApiV1CoreSymbols.yaml
+index b10a72d..271fbc9 100644
+--- api/paths/v1/core/symbols/_examples/postApiV1CoreSymbols.yaml
++++ api/paths/v1/core/symbols/_examples/postApiV1CoreSymbols.yaml
+@@ -1,28 +1,25 @@
+ request:application/json:
+   btcusd:
+     value:
+       name: BTCUSD
+-      symbolGroup: crypto
+       baseAsset: BTC
+       quoteAsset: USD
+       volumeDigits: 8
+       priceDigits: 2
+   eurusd:
+     value:
+       name: EURUSD
+-      symbolGroup: fx
+       baseAsset: EUR
+       quoteAsset: USD
+       volumeDigits: 2
+       priceDigits: 5
+ response-201:application/json:
+   btcusd:
+     value:
+       id: 2
+       name: BTCUSD
+-      symbolGroup: crypto
+       baseAsset: BTC
+       quoteAsset: USD
+       volumeDigits: 8
+       priceDigits: 2
+       scheduleId: 7
+@@ -32,11 +29,10 @@ response-201:application/json:
+         name: FX week
+   eurusd:
+     value:
+       id: 1
+       name: EURUSD
+-      symbolGroup: fx
+       baseAsset: EUR
+       quoteAsset: USD
+       volumeDigits: 2
+       priceDigits: 5
+       scheduleId: 7
+diff --git api/paths/v1/core/symbols/_examples/putApiV1CoreSymbol.yaml
+index c120213..5ed997b 100644
+--- api/paths/v1/core/symbols/_examples/putApiV1CoreSymbol.yaml
++++ api/paths/v1/core/symbols/_examples/putApiV1CoreSymbol.yaml
+@@ -1,30 +1,27 @@
+ request:application/json:
+   btcusd:
+     value:
+       name: BTCUSD
+-      symbolGroup: crypto
+       baseAsset: BTC
+       quoteAsset: USD
+       volumeDigits: 8
+       priceDigits: 2
+       scheduleId: 7
+   eurusd:
+     value:
+       name: EURUSD
+-      symbolGroup: fx
+       baseAsset: EUR
+       quoteAsset: USD
+       volumeDigits: 2
+       priceDigits: 5
+       scheduleId: 7
+ response-200:application/json:
+   btcusd:
+     value:
+       id: 2
+       name: BTCUSD
+-      symbolGroup: crypto
+       baseAsset: BTC
+       quoteAsset: USD
+       volumeDigits: 8
+       priceDigits: 2
+       scheduleId: 7
+@@ -34,11 +31,10 @@ response-200:application/json:
+         name: FX week
+   eurusd:
+     value:
+       id: 1
+       name: EURUSD
+-      symbolGroup: fx
+       baseAsset: EUR
+       quoteAsset: USD
+       volumeDigits: 2
+       priceDigits: 5
+       scheduleId: 7
+diff --git api/paths/v1/core/symbols/_schemas/CoreSymbolCreate.yaml
+index 2e4ec4e..e7df7ea 100644
+--- api/paths/v1/core/symbols/_schemas/CoreSymbolCreate.yaml
++++ api/paths/v1/core/symbols/_schemas/CoreSymbolCreate.yaml
+@@ -10,12 +10,10 @@ properties:
+   name:
+     description: Unique per tenant, case-insensitive
+     type: string
+     minLength: 1
+     maxLength: 64
+-  symbolGroup:
+-    $ref: ../../../../../shared/enums/SymbolGroupKind.yaml
+   baseAsset:
+     type: string
+     minLength: 1
+     maxLength: 64
+   quoteAsset:
+diff --git api/paths/v1/core/symbols/_schemas/CoreSymbolRead.yaml
+index d44e6d8..34fa8e2 100644
+--- api/paths/v1/core/symbols/_schemas/CoreSymbolRead.yaml
++++ api/paths/v1/core/symbols/_schemas/CoreSymbolRead.yaml
+@@ -4,11 +4,10 @@ required:
+   - baseAsset
+   - id
+   - name
+   - priceDigits
+   - quoteAsset
+-  - symbolGroup
+   - volumeDigits
+ properties:
+   id:
+     type: integer
+     readOnly: true
+@@ -16,12 +15,10 @@ properties:
+   name:
+     description: Unique per tenant, case-insensitive
+     type: string
+     minLength: 1
+     maxLength: 64
+-  symbolGroup:
+-    $ref: ../../../../../shared/enums/SymbolGroupKind.yaml
+   baseAsset:
+     type: string
+     minLength: 1
+     maxLength: 64
+   quoteAsset:
+diff --git api/paths/v1/core/symbols/_schemas/CoreSymbolUpdate.yaml
+index 3d28f3f..494314f 100644
+--- api/paths/v1/core/symbols/_schemas/CoreSymbolUpdate.yaml
++++ api/paths/v1/core/symbols/_schemas/CoreSymbolUpdate.yaml
+@@ -4,12 +4,10 @@ properties:
+   name:
+     description: Unique per tenant, case-insensitive
+     type: string
+     minLength: 1
+     maxLength: 64
+-  symbolGroup:
+-    $ref: ../../../../../shared/enums/SymbolGroupKind.yaml
+   baseAsset:
+     type: string
+     minLength: 1
+     maxLength: 64
+   quoteAsset:
+diff --git a/api/shared/enums/SymbolGroupKind.yaml a/api/shared/enums/SymbolGroupKind.yaml
+deleted file mode 100644
+index 4acc5ce..0000000
+--- api/shared/enums/SymbolGroupKind.yaml
++++ /dev/null
+@@ -1,5 +0,0 @@
+-type: string
+-enum:
+-  - fx
+-  - metals
+-  - crypto

@@ -1,0 +1,162 @@
+x-aspec-route: POST /api/v1/rules/adjustment/validate-file
+summary: Validate adjustment rules file
+description: Required permissions "manage-realm" or "super-admin"
+tags:
+  - Rules/Adjustment rules
+  - CP
+  - LB-682
+  - LB-1145
+  - LB-1485
+  - LB-2065
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    multipart/form-data:
+      schema:
+        type: object
+        required:
+          - file
+        properties:
+          file:
+            description: "CSV file. Max 10 MB. Delimiter is \",\" (see example in ticket LB-682.)
+
+              First line is headers: server,stream,symbol_group,core_symbols,profile.\ 
+
+              validate input by the API dog restrictions and role permissions - return corresponding error
+
+              if file is more then 10MB - return 10008
+
+              if file format is NOT csv/txt - return 10020
+
+              If the file does NOT contain any optional columns - process the file without them
+
+              if file has column without header - return 10021
+
+              if the file is empty - return 10022
+
+              if the column headers are duplicates - return 10023
+
+              if other error in file parsing - return 10024
+
+              If there are more than 500(hardcoded) rules in the request - return error 10026
+
+              if any of the records contain invalid data (validations are below) reject the file entirely - and return error 10004 with object rejectedRecords which contains the only records with validation errors (see example in API dog)
+
+              if fields: id, server, stream, symbol_group, profile contain ; - return error 10004 with description: Field \"{symbolGroup}\" must contain a single value, not an array — remove the semicolon \";\""
+            type: string
+            format: binary
+            example: ""
+      example:
+        file: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/PostApiV1RulesAdjustmentValidateFileResponse200.yaml
+        example:
+          rules:
+            - id: 3
+              server:
+                id: 6a8de400-46b2-180a-dcdb-1178aaa5a912
+                name: cTrader5.uat
+              stream:
+                id: 1
+                name: retail_UK
+              symbolGroup: Forex
+              coreSymbols:
+                - id: 564
+                  name: EURUSD
+                - id: -1
+                  name: EURUSD
+              clientSymbols:
+                - BTCUSD
+              profile:
+                id: 2
+                name: order prof if not work
+              warning: unused
+              warnings:
+                useless:
+                  - key: streamId
+                    noMapping: coreSymbol
+                  - key: coreSymbol
+                    noMapping: serverId
+            - id: 7
+              server:
+                id: 00000000-0000-0000-0000-000000000000
+                name: cTrader5.uat
+              stream:
+                id: 9
+                name: EU_FX
+              symbolGroup: Forex
+              coreSymbols:
+                - id: 564
+                  name: EURUSD
+              clientSymbols:
+                - AUDCAD
+                - BTCUSD
+                - EURUSD
+              profile:
+                id: 3
+                name: order prof if not work
+              errors:
+                - key: streamId
+                  ref: 76739998
+                  code: notFound
+                - key: clientSymbol
+                  ref: pariatur dolor sed
+                  code: notFound
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpBodySizeExceeded.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpBodySizeExceeded.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../../shared/examples/CpInternalError.yaml#/Example%202

@@ -1,0 +1,15 @@
+allOf:
+  - $ref: ../ServerReport.yaml
+  - required:
+      - name
+    properties:
+      id: false
+      name:
+        description: Must be unique per tenant
+        minLength: 1
+        maxLength: 64
+        examples:
+          - Book A
+          - Book B
+          - Default
+      accountsCount: false

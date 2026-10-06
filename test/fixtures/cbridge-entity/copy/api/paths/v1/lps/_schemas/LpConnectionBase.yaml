@@ -1,0 +1,56 @@
+description: Pricing connection settings
+type: object
+required:
+  - adapter
+  - host
+  - login
+  - password
+  - port
+properties:
+  host:
+    description: Host of LP
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - oz.test.com
+      - lp2.test.com
+      - lpnext.test.com
+  port:
+    description: Port of LP
+    type: integer
+    minimum: 1
+    maximum: 65535
+    examples:
+      - 7000
+      - 1230
+  login:
+    type: string
+  password:
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - lkjmlkjlkhkjhkjhlihlk
+      - secret123
+  adapter:
+    $ref: ./LpAdapterBase.yaml
+    description: LP Adapter parameters
+    required:
+      - name
+      - settings
+    properties:
+      name:
+        type: string
+      settings:
+        type: array
+        items:
+          type: object
+          required:
+            - key
+            - value
+          properties:
+            key:
+              type: string
+            value:
+              type: string

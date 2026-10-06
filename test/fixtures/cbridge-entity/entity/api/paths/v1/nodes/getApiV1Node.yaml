@@ -1,0 +1,120 @@
+x-aspec-route: GET /api/v1/nodes/{node_id}
+summary: Get node by Id
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Nodes
+  - CP
+  - LB-185
+  - LB-2196
+  - LB-2457
+deprecated: false
+security:
+  - bearer:
+      []
+parameters:
+  - name: node_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: number
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ../../../model/Node/views/read.yaml
+        example:
+          name: Erika Rolfson
+          servers:
+            - id: "50"
+              name: cTrader5.uat
+              type: MT4
+              clientSymbolsCount: 654
+            - id: "48"
+              name: MT4.1.prod
+              type: MT4
+              clientSymbolsCount: 345
+          streams:
+            - id: 1
+              name: retail_UK
+              markupProfile:
+                id: 81
+                name: No_markup
+              clientSymbolsCount: 288
+            - id: 1
+              name: EU_FX
+              markupProfile:
+                id: 55
+                name: Low_markups
+              clientSymbolsCount: 654
+          clients:
+            - id: 12
+              name: Curtis Kuphal
+              serverId: 3
+              type: TRADING
+              streamId: 9
+              status: ERROR
+              enabled: true
+            - id: 89
+              name: Anne Farrell
+              serverId: 67
+              type: TRADING
+              streamId: 57
+              status: DISCONNECTED
+              enabled: false
+            - id: 12
+              name: Kristina Hilll Jr.
+              serverId: 3
+              type: TRADING
+              streamId: 11
+              status: CONNECTED
+              enabled: false
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

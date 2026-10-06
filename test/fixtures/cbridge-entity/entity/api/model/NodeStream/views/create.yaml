@@ -1,0 +1,12 @@
+allOf:
+  - $ref: ../NodeStream.yaml
+  - required:
+      - name
+    properties:
+      id: false
+      name:
+        description: Name of stream. Unique per tenant. Forbidden ; "
+        examples:
+          - EU FX
+      clientSymbolsCount: false
+      streamId: false

@@ -1,0 +1,11 @@
+format: 1
+name: cbridge-client
+dialect: "3.1"
+layout:
+  root: api
+  style: paths
+  pathsDir: paths
+  stripPathPrefix: /api
+split:
+  operationIds:
+    GET /api/v1/clients/{client_id}/settings/default: getClientDefaultSettings

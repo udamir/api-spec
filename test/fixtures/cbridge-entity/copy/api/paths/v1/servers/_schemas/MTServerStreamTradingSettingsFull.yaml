@@ -1,0 +1,7 @@
+type: object
+properties:
+  streams:
+    description: Optional, because it may be unspecified
+    type: array
+    items:
+      $ref: ./MTServerStreamSettings.yaml

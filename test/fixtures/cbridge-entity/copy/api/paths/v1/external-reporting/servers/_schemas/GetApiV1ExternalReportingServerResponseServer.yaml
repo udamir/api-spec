@@ -1,0 +1,104 @@
+type: object
+required:
+  - accounts
+  - id
+  - name
+  - parameters
+  - reports
+  - type
+properties:
+  id:
+    type: integer
+    minimum: 1
+  name:
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - Test
+      - Default
+  type:
+    description: For Now only cTrader is allowed
+    type: string
+    enum:
+      - cTrader
+      - MT5
+  parameters:
+    description: For now only cTrader
+    oneOf:
+      - description: Setting for cTrader
+        type: object
+        required:
+          - environment
+          - managerLogin
+          - managerPassword
+          - plant
+        properties:
+          plant:
+            type: string
+            minLength: 1
+            maxLength: 32
+            examples:
+              - bestbroker
+              - newbroker
+          environment:
+            type: string
+            minLength: 1
+            maxLength: 32
+            examples:
+              - live1
+              - demo2
+              - prod
+          managerLogin:
+            type: string
+          managerPassword:
+            type: string
+      - description: Settings for MT5
+        type: object
+        required:
+          - host
+          - managerId
+          - port
+          - secret
+        properties:
+          secret:
+            description: manager secret
+            type: string
+          managerId:
+            description: manager id
+            type: string
+          host:
+            type: string
+            format: hostname
+          port:
+            type: integer
+            minimum: 1
+            maximum: 65535
+  reports:
+    type: array
+    items:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+  accounts:
+    description: related accounts
+    type: array
+    items:
+      allOf:
+        - type: object
+          required:
+            - id
+            - reportId
+          properties:
+            id:
+              type: integer
+              minimum: 1
+            reportId:
+              type: integer
+        - $ref: ./CoverageAccountParams.yaml

@@ -1,0 +1,21 @@
+type: object
+properties:
+  id:
+    description: optional - not returning for default profile
+    type: integer
+    format: uint64
+  name:
+    description: optional - not returning for default profile
+    type: string
+    minLength: 1
+    maxLength: 64
+  maxClientMarketDepth:
+    description: configurable maximum number of price layers displayed to client — N bids and N asks
+    type: integer
+    minimum: 0
+  maxBookbMarketDepth:
+    description: configurable maximum number of price layers streamed  to Book B for subsequent executions — N bids and N asks
+    type: integer
+    minimum: 0
+x-aspec-entity:
+  name: SymbolPriceFilteringProfile

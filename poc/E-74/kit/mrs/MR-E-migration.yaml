@@ -1,0 +1,20 @@
+# H6 bench T06 (remove a field from the API). Breaking for three existing endpoints: under the migrations design MI-006
+# requires `versionEndpoint` for them (or a deprecation period); the bench records the plain removal the task asks for
+# (`force: true`, because a view used by endpoints exposes the field) and the breaking classification separately.
+migration: BENCH-6-remove-symbol-group
+ticket: BENCH-6
+title: Remove symbolGroup from the API
+base: "000001"
+changes:
+  - id: c1
+    removeField: { entity: CoreSymbol, field: symbolGroup, force: true }
+  - id: c2
+    setExample: { entity: CoreSymbol, record: eurusd, path: /symbolGroup, value: null }
+  - id: c3
+    setExample: { entity: CoreSymbol, record: btcusd, path: /symbolGroup, value: null }
+  - id: c4                            # the catalogue has no operation that deletes a shared enum
+    jsonPatch:
+      file: shared/enums/SymbolGroupKind.yaml
+      ops:
+        - { op: test, path: /enum, value: [fx, metals, crypto] }
+        - { op: remove, path: "" }

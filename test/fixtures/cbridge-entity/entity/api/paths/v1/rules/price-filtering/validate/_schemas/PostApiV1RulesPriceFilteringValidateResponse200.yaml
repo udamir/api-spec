@@ -1,0 +1,11 @@
+type: object
+required:
+  - rules
+properties:
+  rules:
+    type: array
+    items:
+      oneOf:
+        - $ref: ../../../../../../model/PriceFilteringRule/views/summary3.yaml
+        - $ref: ../../../../../../model/PriceFilteringRule/views/summary2.yaml
+    minItems: 0

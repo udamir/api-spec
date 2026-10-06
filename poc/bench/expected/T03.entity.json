@@ -1,0 +1,175 @@
+[
+  {
+    "after": {
+      "maxLength": 512,
+      "type": "string"
+    },
+    "file": "model/CoreSymbol/CoreSymbol.yaml",
+    "op": "add",
+    "path": "properties/description"
+  },
+  {
+    "after": {
+      "btcusd": {
+        "baseAsset": "BTC",
+        "description": "Bitcoin vs US dollar",
+        "id": 2,
+        "name": "BTCUSD",
+        "priceDigits": 2,
+        "quoteAsset": "USD",
+        "scheduleId": 7,
+        "symbolGroup": "crypto",
+        "updatedAt": 1759276800,
+        "volumeDigits": 8
+      },
+      "eurusd": {
+        "baseAsset": "EUR",
+        "description": "Euro vs US dollar",
+        "id": 1,
+        "name": "EURUSD",
+        "priceDigits": 5,
+        "quoteAsset": "USD",
+        "scheduleId": 7,
+        "symbolGroup": "fx",
+        "updatedAt": 1759276800,
+        "volumeDigits": 2
+      }
+    },
+    "before": {
+      "btcusd": {
+        "baseAsset": "BTC",
+        "id": 2,
+        "name": "BTCUSD",
+        "priceDigits": 2,
+        "quoteAsset": "USD",
+        "scheduleId": 7,
+        "symbolGroup": "crypto",
+        "updatedAt": 1759276800,
+        "volumeDigits": 8
+      },
+      "eurusd": {
+        "baseAsset": "EUR",
+        "id": 1,
+        "name": "EURUSD",
+        "priceDigits": 5,
+        "quoteAsset": "USD",
+        "scheduleId": 7,
+        "symbolGroup": "fx",
+        "updatedAt": 1759276800,
+        "volumeDigits": 2
+      }
+    },
+    "file": "model/CoreSymbol/examples.yaml",
+    "op": "replace",
+    "path": ""
+  },
+  {
+    "after": {
+      "allOf": [
+        {
+          "$ref": "../CoreSymbol.yaml"
+        },
+        {
+          "properties": {
+            "schedule": {
+              "$ref": "../../Schedule/views/summary.yaml"
+            }
+          },
+          "required": [
+            "baseAsset",
+            "id",
+            "name",
+            "priceDigits",
+            "quoteAsset",
+            "symbolGroup",
+            "volumeDigits"
+          ]
+        }
+      ]
+    },
+    "file": "model/CoreSymbol/views/detail.yaml",
+    "op": "add",
+    "path": ""
+  },
+  {
+    "after": {
+      "properties": {
+        "description": false,
+        "schedule": {
+          "$ref": "../../Schedule/views/summary.yaml"
+        }
+      },
+      "required": [
+        "baseAsset",
+        "id",
+        "name",
+        "priceDigits",
+        "quoteAsset",
+        "symbolGroup",
+        "volumeDigits"
+      ]
+    },
+    "before": {
+      "properties": {
+        "schedule": {
+          "$ref": "../../Schedule/views/summary.yaml"
+        }
+      },
+      "required": [
+        "baseAsset",
+        "id",
+        "name",
+        "priceDigits",
+        "quoteAsset",
+        "symbolGroup",
+        "volumeDigits"
+      ]
+    },
+    "file": "model/CoreSymbol/views/read.yaml",
+    "op": "replace",
+    "path": "allOf[h:5e8270b2]"
+  },
+  {
+    "after": {
+      "properties": {
+        "baseAsset": false,
+        "description": false,
+        "priceDigits": false,
+        "quoteAsset": false,
+        "scheduleId": false,
+        "symbolGroup": false,
+        "updatedAt": false,
+        "volumeDigits": false
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "before": {
+      "properties": {
+        "baseAsset": false,
+        "priceDigits": false,
+        "quoteAsset": false,
+        "scheduleId": false,
+        "symbolGroup": false,
+        "updatedAt": false,
+        "volumeDigits": false
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "file": "model/CoreSymbol/views/summary.yaml",
+    "op": "replace",
+    "path": "allOf[h:f2775ee6]"
+  },
+  {
+    "after": "../../../../model/CoreSymbol/views/detail.yaml",
+    "before": "../../../../model/CoreSymbol/views/read.yaml",
+    "file": "paths/v1/core/symbols/getApiV1CoreSymbol.yaml",
+    "op": "replace",
+    "path": "responses/200/content/application~1json/schema/$ref"
+  }
+]

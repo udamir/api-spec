@@ -1,0 +1,48 @@
+type: object
+required:
+  - profileId
+properties:
+  serverId:
+    description: empty string "" is missing entity
+    type: string
+    format: uuid
+  streamId:
+    description: -1 = missing entity
+    type: integer
+    format: int64
+    examples:
+      - 9
+      - 4
+      - 1
+      - -1
+  symbolGroup:
+    description: "Core Symbol group. Forbidden: ; \""
+    type: string
+    default: empty string
+    minLength: 0
+    maxLength: 64
+    examples:
+      - Forex
+  coreSymbols:
+    description: unspecified=no filtering
+    type: array
+    items:
+      description: Ids of symbol. -1 = missing entity
+      type: integer
+      format: int64
+      examples:
+        - 12
+        - 564
+        - 390
+        - 45
+        - -1
+    minItems: 1
+    uniqueItems: true
+  profileId:
+    description: Id of the profile. -1 = missing entity
+    type: integer
+    format: int64
+    examples:
+      - 23
+      - 6
+      - -1

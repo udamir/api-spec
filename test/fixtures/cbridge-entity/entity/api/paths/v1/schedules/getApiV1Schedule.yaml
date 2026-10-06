@@ -1,0 +1,112 @@
+x-aspec-route: GET /api/v1/schedules/{scheduleId}
+summary: Get a Schedule by Id
+description: Required permissions "manage-realm", "viewer" or "super-admin"
+tags:
+  - Profiles/Schedule
+  - CP
+  - LB-221
+  - LB-1431
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: scheduleId
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: For tenant-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ../../../model/Schedule/views/read.yaml
+        example:
+          id: 46038713
+          name: US Stocks
+          timezone: 3
+          city: Tokyo
+          pricingIntervals:
+            - start: 3456
+              end: 23532
+              dayOfWeek: 2
+            - start: 3456
+              end: 23532
+              dayOfWeek: 5
+            - start: 3456
+              end: 23532
+              dayOfWeek: 6
+          tradingIntervals:
+            - start: 3456
+              end: 3684
+              dayOfWeek: 5
+            - start: 3456
+              end: 23532
+              dayOfWeek: 6
+            - start: 3456
+              end: 23532
+              dayOfWeek: 4
+          lps:
+            - id: 88
+              enabled: true
+              name: Blake Jacobi
+              region: US
+              adapter: in ut officia irure ea
+            - id: 5
+              enabled: false
+              name: Leona Schaden-Hills
+              region: US
+              adapter: labore eu
+          coreSymbolCount: 5223686954
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

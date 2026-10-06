@@ -1,0 +1,6 @@
+type: object
+required:
+  - server
+properties:
+  server:
+    $ref: ../../../../../model/ExternalReportingServer/views/read.yaml

@@ -1,0 +1,47 @@
+response-200:application/json:
+  "1":
+    summary: Success. excludeDetails=true
+    value:
+      streams:
+        - id: 4
+          name: retail_UK
+        - id: 9
+          name: retwwwail_UK
+        - id: 12
+          name: BBBBretwwwail_UK
+  "2":
+    summary: Success. excludeDetails=false
+    value:
+      streams:
+        - id: 4
+          name: EU_FX
+          shared: false
+          markupProfile:
+            id: 90
+            name: No_markup
+          clients:
+            - id: "35"
+              name: Marta Koss
+              enabled: false
+              type: PRICING
+            - id: "17"
+              name: Brenda Dach
+              enabled: false
+              type: TRADING
+          clientSymbolsCount: 654
+        - id: 11
+          name: EU_FX
+          shared: false
+          markupProfile:
+            id: 40
+            name: No_markup
+          clients:
+            - id: "35"
+              name: Marta Koss
+              enabled: false
+              type: PRICING
+            - id: "17"
+              name: Brenda Dach
+              enabled: false
+              type: TRADING
+          clientSymbolsCount: 43521

@@ -619,6 +619,27 @@ export function validTakesFor(rule: string, values: Partial<Record<Side, unknown
 
 const now = () => performance.now();
 
+/** Derived revision stamp of the entity-model change workflow (EMD §3.5, §13.6); never a conflict to resolve. */
+export const DERIVED_STAMP_KEY = 'x-aspec-rev';
+
+/**
+ * EMD §13.6 / E-41: `x-aspec-rev` blocks are derived. When both sides changed a file's block differently, the merge keeps
+ * the current side's block (no conflict) and reports an MG-011 event telling the user to run `aspec prepare`, which
+ * recomputes the stamp from the target (the CC rules flag it as stale until then).
+ */
+function deriveStampClash(sb: SideDoc | undefined, sc: SideDoc, si: SideDoc): RawEvent | undefined {
+  const k = DERIVED_STAMP_KEY;
+  if (!isPlainObject(sc.value) || !isPlainObject(si.value)) return undefined;
+  const b = isPlainObject(sb?.value) ? (sb!.value as Record<string, unknown>)[k] : undefined;
+  const c = sc.value[k], i = si.value[k];
+  const cj = canonicalJson(c ?? null), ij = canonicalJson(i ?? null), bj = canonicalJson(b ?? null);
+  if (cj === ij || cj === bj || ij === bj) return undefined;
+  const v = { ...si.value };
+  if (c === undefined) delete v[k]; else v[k] = c;
+  si.value = v;
+  return { kind: 'auto', rule: 'MG-011', identityPath: k, values: { base: b, current: c, incoming: i }, detail: 'derived-stamp: x-aspec-rev changed on both sides; current kept; run aspec prepare' };
+}
+
 /** Per-file three-way merge (driver entry point, DD §6.14.1 steps 3–4). */
 export function mergeFile(base: string | undefined, current: string, incoming: string, fileKind: TreeFileKind | string, opts: MergeFileOptions = {}): MergeFileResult {
   const file = opts.file ?? '';
@@ -645,8 +666,10 @@ export function mergeFile(base: string | undefined, current: string, incoming: s
     return { text: txt.text, clean: txt.clean, events: [], conflicts: txt.clean ? [] : [conf], resolved: [], fallback: true };
   }
   t0 = now();
+  const stampEvent = deriveStampClash(sb, sc, si);
   const policy: Policy = opts.inner ? 'inner' : 'current';
   const cur = mergeSides(sb, sc, si, rootCtx, { policy, ...(opts.resolutions ? { resolutions: opts.resolutions } : {}) });
+  if (stampEvent) cur.events.unshift(stampEvent);
   if (tm) tm.merge = now() - t0;
   t0 = now();
   const textCur = renderCanonical(cur.value, rootCtx, cur.comments, cur.header, { ordered: true });

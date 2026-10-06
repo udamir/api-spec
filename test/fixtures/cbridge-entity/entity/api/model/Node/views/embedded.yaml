@@ -1,0 +1,25 @@
+allOf:
+  - $ref: ../Node.yaml
+  - required:
+      - id
+      - name
+    properties:
+      id:
+        description: ID
+        format: uint64
+        examples:
+          - 8
+          - 2
+          - 5
+      name:
+        description: Must be unique per tenant
+        minLength: 1
+        maxLength: 64
+        examples:
+          - cTrader.prod
+          - MT4.test
+          - MT5.uat
+      clientSymbolsCount: false
+      serversCount: false
+      streamsCount: false
+      nodeId: false

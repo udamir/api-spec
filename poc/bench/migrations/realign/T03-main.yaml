@@ -1,0 +1,8 @@
+# H6 realignment (E-73): main added the same field with another schema; conflicts with T03 c1 (K1).
+migration: MAIN-3-symbol-description-256
+ticket: MAIN-3
+title: Add a short description to core symbols
+base: "000001"
+changes:
+  - id: c1
+    addField: { entity: CoreSymbol, field: description, schema: { type: string, maxLength: 256 } }

@@ -1,0 +1,99 @@
+x-aspec-route: GET /api/v1/markups
+summary: "Get Markup profiles "
+description: Required permissions "manage-realm" or "super-admin"or "viewer"
+tags:
+  - Profiles/Markup Profile
+  - CP
+  - LB-209
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: limit
+    in: query
+    description: How many record to return. limit=-1 is all the records
+    required: false
+    schema:
+      type: integer
+      default: 100
+      minimum: 1
+      maximum: 10000
+  - name: skip
+    in: query
+    description: How many records to skip
+    required: false
+    schema:
+      type: integer
+      default: 100
+      minimum: 0
+      maximum: 10000
+  - name: tenant-id
+    in: header
+    description: For tenant-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: "null"
+      examples:
+        {}
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/GetApiV1MarkupsResponse200.yaml
+        example:
+          markupProfiles:
+            - id: 8
+              name: Retail
+            - id: 90
+              name: Zero markups
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

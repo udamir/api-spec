@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`aspec` is a proof-of-concept CLI (TypeScript, ESM, Node ≥ 22, pnpm) that manages an OpenAPI 3.1 contract as an **ASpec**: a git-friendly source tree with one folder (or file, in the `paths` layout) per operation. The tree is the source of truth; the single-file OpenAPI document is a build product. The repository holds both the design documents (`docs/`) and the POC implementation (`src/`, `poc/`). The design docs are the spec — code comments cite them as `HLD §x`, `DD §6.x`, `decision NN`, and rule IDs like `TR-001`, `IS-013`, `SP-001`.
+`aspec` is a proof-of-concept CLI (TypeScript, ESM, Node ≥ 22, pnpm) that manages an OpenAPI 3.1 contract as an **ASpec**: a git-friendly source tree with one folder (or file, in the `paths` layout) per operation. The tree is the source of truth; the single-file OpenAPI document is a build product. The repository holds the design (`docs/ASPEC-Design.md`, the single current spec: layered, version-keyed tree with migrations, one-time `aspec init`, use cases, architecture and POC results) and the POC implementation (`src/`, `poc/`). All earlier design documents are in `docs/old/` for history; code comments still cite them as `HLD §x` (`docs/old/ASPEC-Technical-Design.md`), `DMD §x` (`docs/old/ASPEC-Datamodel-Migrations-Design.md`), `DD §6.x` (`docs/old/ASPEC-Detailed-Design-v1.8.md`), `decision NN`, and rule IDs like `TR-001`, `IS-013`, `SP-001`. Where the POC code (which still writes the earlier `operations/`/`shared/` layout and has `split --sync`) differs from `docs/ASPEC-Design.md`, the design is the target; its §18 lists the gaps.
 
 ## Commands
 
@@ -19,7 +19,7 @@ pnpm poc E-05                      # run an experiment and write poc/results/E-0
 pnpm poc all
 pnpm build                         # esbuild bundle of the merge driver only -> dist/aspec-merge-file.mjs
 npx tsx test/corpus/fetch.ts       # download public OpenAPI corpus into test/corpus/cache/ (git-ignored)
-npx tsx scripts/poc-results-report.ts   # regenerate docs/ASPEC-POC-Results-v1.8.md
+npx tsx scripts/poc-results-report.ts   # regenerate docs/old/ASPEC-POC-Results-v1.8.md
 ```
 
 Vitest runs with `pool: 'forks'` and a 120 s test timeout. Slow/env-dependent knobs: `E27_OPS` / `E27_SCHEMAS` shrink the 5,000-operation scale run (E-27, 15–20 min at full size); `E31_SKIP_AGENT=1` skips E-31's `claude` CLI runs; `ASPEC_CRASH_ITERATIONS=100` runs E-16 crash-safety at full depth (default 20).
@@ -44,10 +44,10 @@ The YAML layer is central: `yaml/parse.ts` (strict parse, IN-00x diagnostics), `
 
 - **Determinism is a hard requirement**: tree files, bundles and reports must be byte-stable across runs and platforms. Sort with `codePointCompare` / `sortCodePoint` from `src/util/canon.ts`, never `localeCompare`; no `Date.now()` or other ambient values in outputs; hash with `sha256`/`canonicalJson` from the same file.
 - Finding messages are fixed templates (`src/report/messages.ts`, `src/lint/messages.ts`); variable values go in `actual`/`expected`.
-- **POC experiments** are `poc/E-nn/E-nn.test.ts`, registered in `poc/experiments.ts`, specified in `docs/ASPEC-POC-Tasks-v1.8.md`. Test titles must start with the test case ID (`it('TC-E05-03 …')`) — `poc/run.ts` parses it. A case that needs an unavailable environment (Windows, GitLab, IDE, browser, model access) is written as `it.skip('TC-Enn-mm … (pending: <reason>)')` or `it.todo`, never omitted. Record measurements and design findings with `measure()` / `note()` from `poc/lib.ts`; use `tempDir()` for scratch and `test/harness/` (`sampleTreeFiles()`, `gitSandbox`, `treeGen`, `storeStub`) for fixtures. `poc/E-04/E-04.test.ts` is the reference style.
+- **POC experiments** are `poc/E-nn/E-nn.test.ts`, registered in `poc/experiments.ts`, specified in `docs/old/ASPEC-POC-Tasks-v1.8.md`. Test titles must start with the test case ID (`it('TC-E05-03 …')`) — `poc/run.ts` parses it. A case that needs an unavailable environment (Windows, GitLab, IDE, browser, model access) is written as `it.skip('TC-Enn-mm … (pending: <reason>)')` or `it.todo`, never omitted. Record measurements and design findings with `measure()` / `note()` from `poc/lib.ts`; use `tempDir()` for scratch and `test/harness/` (`sampleTreeFiles()`, `gitSandbox`, `treeGen`, `storeStub`) for fixtures. `poc/E-04/E-04.test.ts` is the reference style.
 - Relative imports use explicit `.ts` extensions (`allowImportingTsExtensions`, NodeNext).
 - Dependency versions for `yaml`, `allof-merge`, `api-ref-bundler`, `@redocly/openapi-core`, `openapi-format`, `node-diff3` are pinned exactly on purpose (serializer and adapter behaviour are qualified against those versions); don't bump them casually.
 - Markdown in this repo is never hard-wrapped: one paragraph per line.
 - `poc/AGENTS.md` is the brief for parallel POC track agents and lists the foundation API in detail; its "not a git repository" note is outdated.
 - Known gap: `src/scaffold` (`aspec new`, `aspec move`) only supports the `folders` layout; in the `paths` layout `new` writes `operations/<id>/operation.yaml` and the additive gate aborts, and `move` rejects operation files with TR-002.
-- `data/cBridge-client.openapi.yaml` is a real contract used for end-to-end validation (`poc/validation/cbridge/`, report in `docs/ASPEC-cBridge-Validation.md`).
+- `data/cBridge-client.openapi.yaml` is a real contract used for end-to-end validation (`poc/validation/cbridge/`, report in `docs/old/ASPEC-cBridge-Validation.md`).

@@ -1,0 +1,13 @@
+allOf:
+  - $ref: ../Schedule.yaml
+  - required:
+      - id
+      - name
+    properties:
+      id:
+        type: number
+      name:
+        description: scheduleProfile name
+      timezone: false
+      city: false
+      coreSymbolCount: false

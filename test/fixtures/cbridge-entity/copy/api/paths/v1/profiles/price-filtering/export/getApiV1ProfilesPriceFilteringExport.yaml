@@ -1,0 +1,77 @@
+x-aspec-route: GET /api/v1/profiles/price-filtering/export
+summary: Export Price filtering profiles
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Profiles/Price filtering profile
+  - CP
+  - LB-1431
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      Content-Disposition:
+        description: ""
+        required: false
+        schema:
+          type: string
+        example: " attachment; filename=\"price_filtering_profiles_05102023.csv\""
+      Content-Type:
+        description: ""
+        required: false
+        schema:
+          type: string
+        example: text/csv
+    content:
+      text/csv:
+        schema:
+          type: object
+          properties:
+            {}
+        example: "price_filtering_profile,max_client_market_depth ,max_bookb_market_depth \r
+
+          main,4,7\r
+
+          gamers,8,15\r\n"
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../../shared/examples/CpInternalError.yaml#/Example%202

@@ -1,0 +1,126 @@
+x-aspec-route: GET /api/v1/profiles/price-filtering
+summary: "Get Price filtering profiles "
+description: |-
+  Get list of Price filtering profiles per tenant.
+  Required permissions admin, manager, viewer.
+tags:
+  - Profiles/Price filtering profile
+  - CP
+  - LB-364
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - default
+            - profiles
+          properties:
+            profiles:
+              type: array
+              items:
+                type: object
+                required:
+                  - id
+                  - maxBookbMarketDepth
+                  - maxClientMarketDepth
+                  - name
+                properties:
+                  id:
+                    type: integer
+                    format: uint64
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                  maxClientMarketDepth:
+                    description: configurable maximum number of price layers displayed to client — N bids and N asks
+                    type: integer
+                    minimum: 0
+                    exclusiveMinimum: 0
+                    maximum: 100
+                  maxBookbMarketDepth:
+                    description: configurable maximum number of price layers streamed  to Book B for subsequent executions — N bids and N asks
+                    type: integer
+                    minimum: 0
+                    exclusiveMinimum: 0
+                    maximum: 100
+            default:
+              type: object
+              required:
+                - id
+                - maxBookbMarketDepth
+                - maxClientMarketDepth
+              properties:
+                id:
+                  type: integer
+                  format: uint64
+                maxClientMarketDepth:
+                  description: configurable maximum number of price layers displayed to client — N bids and N asks
+                  type: integer
+                  minimum: 0
+                  exclusiveMinimum: 0
+                  maximum: 100
+                maxBookbMarketDepth:
+                  description: configurable maximum number of price layers streamed  to Book B for subsequent executions — N bids and N asks
+                  type: integer
+                  minimum: 0
+                  exclusiveMinimum: 0
+                  maximum: 100
+        example:
+          profiles:
+            - id: 2
+              name: Whitney Schultz
+              maxClientMarketDepth: 4
+              maxBookbMarketDepth: 5
+          default:
+            id: 1
+            maxClientMarketDepth: 3
+            maxBookbMarketDepth: 3
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

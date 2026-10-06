@@ -123,7 +123,7 @@ The scale experiment E-27 generates a 5,000-operation tree and takes 15–20 min
 
 | Path | Content |
 | --- | --- |
-| `docs/` | Design documents: the technical design (HLD v1.8), the detailed design and POC plan, the POC task specifications, the design reviews and the reference linting design |
+| `docs/` | The design, [`ASPEC-Design.md`](docs/ASPEC-Design.md): use cases, repository format, migrations, commands, architecture and POC results; `docs/old/` holds every earlier design, POC plan, result and review (legacy) |
 | `src/` | The CLI, one folder per module (see below) |
 | `poc/` | POC experiments `E-01` … `E-31`, the runner, results and [POC-REPORT.md](poc/POC-REPORT.md) |
 | `test/harness/` | Sample tree, synthetic tree generator, git sandbox builder, base store stub |
@@ -162,13 +162,14 @@ Summary of the last full run (details in [poc/POC-REPORT.md](poc/POC-REPORT.md))
 
 ## Documentation
 
-- [Technical design v1.9](docs/ASPEC-Technical-Design.md) — what the tool does and why
-- [Detailed design and POC plan](docs/ASPEC-Detailed-Design-v1.8.md) — how it is built
-- [POC task specifications](docs/ASPEC-POC-Tasks-v1.8.md) — requirements and test cases per experiment
+- [ASpec Design](docs/ASPEC-Design.md) — the current design: use cases, versioned layered tree, migrations, `init`, check, merge, review, bundle, consumers, architecture and POC results
+- Legacy (in `docs/old/`): [technical design v1.10](docs/old/ASPEC-Technical-Design.md), [data-model design with migrations](docs/old/ASPEC-Datamodel-Migrations-Design.md), [init design](docs/old/ASPEC-Init-Design.md), [use-case summary](docs/old/ASPEC-Use-Cases-Summary.md)
+- [Detailed design and POC plan](docs/old/ASPEC-Detailed-Design-v1.8.md) — how it is built
+- [POC task specifications](docs/old/ASPEC-POC-Tasks-v1.8.md) — requirements and test cases per experiment
 - [POC report](poc/POC-REPORT.md) — results, measurements, decisions and design changes
-- [Detailed POC results](docs/ASPEC-POC-Results-v1.8.md) — every experiment with every test case, measurement and finding (regenerate with `npx tsx scripts/poc-results-report.ts`)
-- [Rendering design](docs/ASPEC-Rendering-Design.md) — next phase: per-operation, load-on-demand viewer forked from qubership-apihub-apispec-view
-- [TypeScript client generation design](docs/ASPEC-TS-Client-Generation-Design.md) — next phase: an npm package per API with axios operations and Zod or Yup schemas
-- [Java model generation design](docs/ASPEC-Java-Model-Generation-Design.md) — next phase: a Maven artifact per API (like the gRPC protocol artifacts) whose records and JAX-RS interfaces replace hand-written REST DTOs
-- [Entity model design](docs/ASPEC-Entity-Model-Design.md) — proposal: versioned entity schemas with endpoint projections, compared with operation isolation on transparency, schema size, rendering, code generation and mock servers
-- [Reference linting design](docs/ASPEC-MVP-Linting-Technical-Design.md) — rule catalogue and diagnostic contract reused by this design
+- [Detailed POC results](docs/old/ASPEC-POC-Results-v1.8.md) — every experiment with every test case, measurement and finding (regenerate with `npx tsx scripts/poc-results-report.ts`)
+- [Rendering design](docs/old/ASPEC-Rendering-Design.md) — next phase: per-operation, load-on-demand viewer forked from qubership-apihub-apispec-view
+- [TypeScript client generation design](docs/old/ASPEC-TS-Client-Generation-Design.md) — next phase: an npm package per API with axios operations and Zod or Yup schemas
+- [Java model generation design](docs/old/ASPEC-Java-Model-Generation-Design.md) — next phase: a Maven artifact per API (like the gRPC protocol artifacts) whose records and JAX-RS interfaces replace hand-written REST DTOs
+- [Entity model design](docs/old/ASPEC-Entity-Model-Design.md) — proposal: versioned entity schemas with endpoint projections, compared with operation isolation on transparency, schema size, rendering, code generation and mock servers
+- [Reference linting design](docs/old/ASPEC-MVP-Linting-Technical-Design.md) — rule catalogue and diagnostic contract reused by this design

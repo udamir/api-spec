@@ -1,0 +1,6 @@
+Exception:
+  summary: Exception
+  value:
+    error:
+      errorCode: "10004"
+      description: Invalid request

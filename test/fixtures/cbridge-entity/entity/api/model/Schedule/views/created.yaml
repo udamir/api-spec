@@ -1,0 +1,11 @@
+allOf:
+  - $ref: ../Schedule.yaml
+  - required:
+      - id
+    properties:
+      id:
+        type: integer
+      name: false
+      timezone: false
+      city: false
+      coreSymbolCount: false

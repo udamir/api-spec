@@ -1,0 +1,13 @@
+allOf:
+  - $ref: ../PricingProfile.yaml
+  - required:
+      - id
+      - lps
+      - mode
+      - name
+    properties:
+      lps:
+        description: List of LP Ids. Order reflects LP priority
+        type: array
+        items:
+          $ref: ../../Lp/views/embedded2.yaml

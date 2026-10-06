@@ -1,0 +1,29 @@
+allOf:
+  - $ref: ../PriceFilteringRule.yaml
+  - required:
+      - profile
+    properties:
+      id: false
+      symbolGroup:
+        description: Symbol group
+      serverId: false
+      streamId: false
+      profileId: false
+      index: false
+      server:
+        $ref: ../../ExternalReportingServer/views/embedded8.yaml
+      stream:
+        $ref: ../../Stream/views/embedded4.yaml
+      coreSymbols:
+        type: array
+        items:
+          $ref: ../../RuleCoreSymbol/views/embedded.yaml
+      profile:
+        $ref: ../../SymbolProfile/views/embedded4.yaml
+      errors:
+        description: "oneOf: errors, warnings, only rule"
+        type: array
+        items:
+          $ref: ../../Error/views/embedded2.yaml
+      warnings:
+        $ref: ../../Warning/views/embedded3.yaml

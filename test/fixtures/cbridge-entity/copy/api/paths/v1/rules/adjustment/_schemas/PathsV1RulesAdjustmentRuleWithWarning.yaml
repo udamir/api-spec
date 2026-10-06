@@ -1,0 +1,31 @@
+# aspec:copy ../../order-lifetime/_schemas/PathsV1RulesOrderLifetimeRuleWithWarning.yaml
+# aspec:copy ../../order-lifetime/validate/_schemas/PathsV1RulesOrderLifetimeValidateRuleWithWarning.yaml
+# aspec:copy ../../price-filtering/_schemas/PathsV1RulesPriceFilteringRuleWithWarning.yaml
+# aspec:copy ../../price-filtering/validate/_schemas/PathsV1RulesPriceFilteringValidateRuleWithWarning.yaml
+# aspec:copy ../../pricing/_schemas/PathsV1RulesPricingRuleWithWarning.yaml
+# aspec:copy ../../pricing/validate/_schemas/PathsV1RulesPricingValidateRuleWithWarning.yaml
+# aspec:copy ../../routing/_schemas/PathsV1RulesRoutingRuleWithWarning.yaml
+# aspec:copy ../../routing/validate/_schemas/PathsV1RulesRoutingValidateRuleWithWarning.yaml
+# aspec:copy ../validate/_schemas/PathsV1RulesAdjustmentValidateRuleWithWarning.yaml
+type: object
+required:
+  - index
+  - warnings
+properties:
+  index:
+    description: "index of the estimated rule in ruleset array "
+    type: integer
+    minimum: 0
+    examples:
+      - 1
+      - 5
+      - 8
+      - 3
+      - 13
+      - 14
+  warning:
+    $ref: ../../../../../shared/enums/RuleWarningCodeEnum.yaml
+    deprecated: true
+  warnings:
+    $ref: ./PathsV1RulesAdjustmentRuleValidationWarning.yaml
+additionalProperties: false

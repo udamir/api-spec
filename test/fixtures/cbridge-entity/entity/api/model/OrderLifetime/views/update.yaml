@@ -1,0 +1,11 @@
+allOf:
+  - $ref: ../OrderLifetime.yaml
+  - required:
+      - limitFokTimeout
+      - limitIocTimeout
+      - marketFokTimeout
+      - marketIocTimeout
+    properties:
+      name: false
+      default: false
+      id: false

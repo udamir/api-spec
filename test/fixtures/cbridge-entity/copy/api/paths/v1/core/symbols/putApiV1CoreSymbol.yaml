@@ -1,0 +1,123 @@
+x-aspec-route: PUT /api/v1/core/symbols/{symbol_id}
+summary: Update Core Symbol
+description: Required permissions "manage-realm" or "super-admin"
+tags:
+  - Core Symbols
+  - CP
+  - LB-78
+  - LB-221
+  - LB-253
+  - LB-606
+  - LB-980
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: symbol_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: For tenant-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - symbolGroup
+        properties:
+          symbolGroup:
+            description: Symbol group. Forbidden ; "
+            type: string
+            minLength: 0
+            maxLength: 64
+            examples:
+              - Stocks/US
+          scheduleId:
+            description: Id of schedule
+            type: integer
+            minimum: 1
+            examples:
+              - 7
+              - 9
+              - 21
+          pricingTimeout:
+            description: Pricing timeout, in millisec
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+            examples:
+              - 1000
+          throttlingInterval:
+            description: Throttling interval, in milliseconds
+            type: integer
+            default: 100
+            minimum: 100
+            maximum: 10000
+      example:
+        symbolGroup: Stocks/US
+        scheduleId: 9
+        pricingTimeout: 1000
+responses:
+  "204":
+    description: ""
+    headers:
+      {}
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldLengthInvalid.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldLengthInvalid.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

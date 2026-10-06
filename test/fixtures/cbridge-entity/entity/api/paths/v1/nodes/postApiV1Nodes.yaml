@@ -1,0 +1,76 @@
+x-aspec-route: POST /api/v1/nodes
+summary: Create node
+description: Required permissions "manage-realm" or "super-admin"
+tags:
+  - Nodes
+  - CP
+  - LB-185
+  - LB-980
+deprecated: false
+security:
+  - bearer:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        $ref: ../../../model/Node/views/create.yaml
+      example:
+        name: Test Name
+responses:
+  "201":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ../../../model/Node/views/created.yaml
+        example:
+          nodeId: 123
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpFieldUnique.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpFieldUnique.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

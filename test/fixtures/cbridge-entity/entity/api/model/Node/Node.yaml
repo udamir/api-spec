@@ -1,0 +1,25 @@
+type: object
+properties:
+  id:
+    type: integer
+    minimum: 1
+  name:
+    type: string
+  clientSymbolsCount:
+    $ref: ../../shared/types/SymbolsCount.yaml
+  serversCount:
+    type: number
+    examples:
+      - 6
+      - 3
+      - 8
+  streamsCount:
+    type: number
+    examples:
+      - 2
+      - 3
+      - 4
+  nodeId:
+    type: integer
+x-aspec-entity:
+  name: Node

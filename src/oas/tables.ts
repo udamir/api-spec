@@ -58,7 +58,7 @@ export const PRIORITY: Record<string, string[]> = {
   OpenAPI: ['openapi', 'info', 'jsonSchemaDialect', 'servers', 'tags', 'externalDocs', 'paths', 'webhooks', 'components', 'security'],
   Info: ['title', 'summary', 'description', 'termsOfService', 'contact', 'license', 'version'],
   PathItem: ['$ref', 'summary', 'description', 'servers', 'parameters', 'get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'],
-  Operation: ['x-aspec-route', 'x-aspec-webhook', 'x-aspec-template', 'operationId', 'summary', 'description', 'tags', 'externalDocs', 'deprecated', 'security', 'servers', 'parameters', 'requestBody', 'responses', 'callbacks'],
+  Operation: ['x-aspec-route', 'x-aspec-webhook', 'x-aspec-version', 'x-aspec-template', 'operationId', 'summary', 'description', 'tags', 'externalDocs', 'deprecated', 'security', 'servers', 'parameters', 'requestBody', 'responses', 'callbacks'],
   Schema: ['x-aspec-template', '$ref', 'title', 'description', 'type', 'format', 'readOnly', 'writeOnly', 'deprecated', 'default', 'enum', 'const', 'discriminator', 'required', 'properties', 'prefixItems', 'items', 'additionalProperties', 'allOf', 'oneOf', 'anyOf', 'not', 'minimum', 'exclusiveMinimum', 'maximum', 'exclusiveMaximum', 'multipleOf', 'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems', 'uniqueItems', 'minProperties', 'maxProperties', 'xml', 'externalDocs', 'examples'],
   Parameter: ['x-aspec-template', '$ref', 'name', 'in', 'description', 'required', 'deprecated', 'allowEmptyValue', 'style', 'explode', 'allowReserved', 'schema', 'content', 'example', 'examples'],
   Header: ['x-aspec-template', '$ref', 'description', 'required', 'deprecated', 'style', 'explode', 'schema', 'content', 'example', 'examples'],
@@ -95,6 +95,8 @@ export const SCALAR_TYPES = new Set(['string', 'number', 'integer', 'boolean']);
 
 export const TREE_ONLY_EXTENSIONS = new Set([
   'x-aspec-route', 'x-aspec-webhook', 'x-aspec-paths', 'x-aspec-examples', 'x-aspec-template',
+  // endpoint version (Datamodel-migrations design): tree only, never in the bundle
+  'x-aspec-version',
 ]);
 export const IDENTITY_KEYS = new Set(['x-aspec-route', 'x-aspec-webhook', 'x-aspec-template']);
 

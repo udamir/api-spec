@@ -1,0 +1,19 @@
+allOf:
+  - $ref: ../ExternalReportingServer.yaml
+  - properties:
+      id:
+        description: empty string "" or any id without name = missing entity
+        type: string
+        format: uuid
+        examples:
+          - 6a8de400-46b2-180a-dcdb-1178aaa5a912
+          - 6e977a3e-3947-3b17-a295-02ab51f82891
+          - 9e977a3e-3947-3b17-a295-02ab51f82892
+          - 5f977a3e-3947-3b17-a295-02ab51f82867
+      name:
+        examples:
+          - MT4.1.prod
+          - cTrader5.uat
+      type: false
+      throttlingInterval: false
+      clientSymbolsCount: false

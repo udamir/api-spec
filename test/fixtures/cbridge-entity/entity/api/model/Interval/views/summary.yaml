@@ -1,0 +1,22 @@
+allOf:
+  - $ref: ../Interval.yaml
+  - required:
+      - endDayOfWeek
+      - endTime
+      - startDayOfWeek
+      - startTime
+      - type
+    properties:
+      startTime:
+        description: Number of seconds from start of day (startDayOfWeek)
+        examples:
+          - 3456
+      startDayOfWeek:
+        description: Day of week, Sunday=0
+      endTime:
+        description: Number of seconds from start of day(endDayOfWeek)
+        examples:
+          - 23532
+          - 3684
+      endDayOfWeek:
+        description: Day of week, Sunday=0

@@ -1,0 +1,158 @@
+x-aspec-route: GET /api/v1/profiles/routing
+summary: Get Routing profiles
+description: Required permissions admin, manager. Does not work for default profile.
+tags:
+  - Profiles/Routing profile
+  - CP
+  - LB-503
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - default
+            - profiles
+          properties:
+            profiles:
+              type: array
+              items:
+                type: object
+                required:
+                  - executionType
+                  - id
+                  - name
+                properties:
+                  id:
+                    description: ID
+                    type: integer
+                    minimum: 1
+                    examples:
+                      - 1
+                      - 5
+                      - 23
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                    examples:
+                      - Book B
+                      - Book A
+                  executionType:
+                    $ref: ../../../../shared/enums/RoutingBookEnum.yaml
+                  minBBookDelay:
+                    description: delay, in MS
+                    type: integer
+                    default: 0
+                    minimum: 0
+                    examples:
+                      - 1000
+                      - 0
+                  maxBBookDelay:
+                    description: delay, in MS
+                    type: integer
+                    default: 0
+                    minimum: 0
+                    examples:
+                      - 1000
+                      - 3000
+            default:
+              type: object
+              required:
+                - executionType
+              properties:
+                executionType:
+                  $ref: ../../../../shared/enums/RoutingBookEnum.yaml
+                minBBookDelay:
+                  description: delay, in MS
+                  type: integer
+                  default: 0
+                  minimum: 0
+                  examples:
+                    - 1000
+                    - 0
+                maxBBookDelay:
+                  description: delay, in MS
+                  type: integer
+                  default: 0
+                  minimum: 0
+                  examples:
+                    - 1000
+                    - 3000
+        example:
+          profiles:
+            - id: 1
+              name: Book B
+              executionType: BOOK_B
+              minBBookDelay: 1000
+              maxBBookDelay: 1000
+            - id: 1
+              name: Book B
+              executionType: BOOK_B
+              minBBookDelay: 0
+              maxBBookDelay: 3000
+            - id: 1
+              name: Book B
+              executionType: REJECT
+              minBBookDelay: 1000
+              maxBBookDelay: 3000
+          default:
+            executionType: REJECT
+            minBBookDelay: 0
+            maxBBookDelay: 3000
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

@@ -1,0 +1,13 @@
+allOf:
+  - $ref: ../NodeSymbol.yaml
+  - description: Only returned for mapped symbols (client and core symbol are linked)
+    required:
+      - name
+      - stream
+    properties:
+      name:
+        description: Client Symbol name. Unique per node
+      coreSymbolId: false
+      streamId: false
+      stream:
+        $ref: ../../Stream/views/embedded3.yaml

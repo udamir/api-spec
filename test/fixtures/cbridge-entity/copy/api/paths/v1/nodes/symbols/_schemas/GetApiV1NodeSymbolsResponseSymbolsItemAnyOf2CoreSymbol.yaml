@@ -1,0 +1,53 @@
+type: object
+required:
+  - id
+  - name
+  - quoteAsset
+  - symbolGroup
+properties:
+  id:
+    description: Id of symbol
+    type: integer
+    minimum: 1
+    examples:
+      - 12
+      - 564
+      - 390
+      - 45
+  name:
+    description: Field must be unique per tenant, case insensitive
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EURUSD
+      - UADCAD
+  symbolGroup:
+    description: Symbol group, default empty string
+    type: string
+    default: empty string
+    minLength: 0
+    maxLength: 64
+    examples:
+      - Forex
+      - Stocks/US
+      - Commodities/EU
+  baseAsset:
+    description: Optional for forex
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EUR
+  quoteAsset:
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - USD
+  throttlingInterval:
+    description: Throttling interval, in milliseconds
+    type: integer
+    default: 100
+    minimum: 100
+    maximum: 10000

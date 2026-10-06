@@ -1,0 +1,11 @@
+# H6 realignment (E-73): main changed the list items to the read view; conflicts with T04's JSON Patch (its `test`).
+migration: MAIN-4-list-read-items
+ticket: MAIN-4
+title: The symbol list returns full symbols
+base: "000001"
+changes:
+  - id: c1
+    jsonPatch:
+      file: paths/v1/core/symbols/_schemas/CoreSymbolList.yaml
+      ops:
+        - { op: replace, path: /properties/symbols/items, value: { $ref: ../../../../../model/CoreSymbol/views/read.yaml } }

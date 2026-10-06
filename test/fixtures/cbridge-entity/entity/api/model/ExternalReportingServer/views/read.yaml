@@ -1,0 +1,39 @@
+allOf:
+  - $ref: ../ExternalReportingServer.yaml
+  - required:
+      - accounts
+      - id
+      - name
+      - parameters
+      - reports
+      - type
+    properties:
+      id:
+        type: integer
+        minimum: 1
+      name:
+        examples:
+          - Test
+          - Default
+      type:
+        description: For Now only cTrader is allowed
+        type: string
+        enum:
+          - cTrader
+          - MT5
+      throttlingInterval: false
+      clientSymbolsCount: false
+      parameters:
+        description: For now only cTrader
+        oneOf:
+          - $ref: ../../ServerParameter/views/embedded.yaml
+          - $ref: ../../ExternalReportingServerParameter/views/embedded.yaml
+      reports:
+        type: array
+        items:
+          $ref: ../../ServerReport/views/embedded2.yaml
+      accounts:
+        description: related accounts
+        type: array
+        items:
+          $ref: ../../Account/views/embedded2.yaml

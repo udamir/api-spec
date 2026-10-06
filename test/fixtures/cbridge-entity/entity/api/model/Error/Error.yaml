@@ -1,0 +1,11 @@
+type: object
+properties:
+  key:
+    type: string
+  ref:
+    {}
+  code:
+    $ref: ../../shared/enums/RuleErrorCodeEnum.yaml
+    description: code of the issue
+x-aspec-entity:
+  name: Error

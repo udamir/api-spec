@@ -1,0 +1,17 @@
+diff --git api/paths/v1/lps/_schemas/LpUpdate.yaml
+index 2680e54..8c3c500 100644
+--- api/paths/v1/lps/_schemas/LpUpdate.yaml
++++ api/paths/v1/lps/_schemas/LpUpdate.yaml
+@@ -5,11 +5,11 @@ required:
+   - name
+ properties:
+   id:
+     description: LP id; update requests carry it in the body
+     type: integer
+-    minimum: 0
++    minimum: 1
+   name:
+     type: string
+     minLength: 1
+     maxLength: 64
+   enabled:

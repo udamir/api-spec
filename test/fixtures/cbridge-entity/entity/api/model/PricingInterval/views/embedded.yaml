@@ -1,0 +1,6 @@
+allOf:
+  - $ref: ../PricingInterval.yaml
+  - required:
+      - dayOfWeek
+      - end
+      - start

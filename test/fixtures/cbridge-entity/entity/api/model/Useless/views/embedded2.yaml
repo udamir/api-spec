@@ -1,0 +1,12 @@
+allOf:
+  - $ref: ../Useless.yaml
+  - required:
+      - key
+      - noMapping
+    properties:
+      key:
+        enum:
+          - streamId
+          - symbolGroup
+          - coreSymbol
+          - clientSymbol

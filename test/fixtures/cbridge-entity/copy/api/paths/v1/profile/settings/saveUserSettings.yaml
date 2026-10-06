@@ -1,0 +1,70 @@
+x-aspec-route: PATCH /api/v1/profile/settings
+summary: Save User UI Settings
+description: Upsert UI settings for the calling user. The user id is taken from the `sub` claim of the Keycloak JWT in the Authorization header; the tenant id is resolved from the same token and stored on the row. The request body is an opaque JSON object stored as-is.
+tags:
+  - Profile
+  - CP
+  - LB-3784
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  []
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - settings
+        properties:
+          settings:
+            description: Opaque JSON object with frontend UI settings. The body is stored as-is, no field-level validation. The structure is owned by the frontend.
+            type: object
+            properties:
+              {}
+            additionalProperties: true
+      example:
+        settings:
+          dof3: 43422697
+          ametb94: 54139500.30398911
+          ex4d: false
+          occaecat087: voluptate tempor esse magna in
+          in0: true
+responses:
+  "204":
+    description: UI settings saved.
+    headers:
+      {}
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

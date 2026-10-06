@@ -1,0 +1,82 @@
+# aspec:copy-of ../../clients/_schemas/PathsV1ClientsMTServerStreamSettingsBase.yaml
+allOf:
+  - type: object
+    required:
+      - rejectClientRequestIfOffline
+      - tradingGroups
+      - useSymbolsConjunction
+    properties:
+      tradingGroups:
+        description: "Mask to validate account groups. Wildcard characters “!“ and “*“ are supported. "
+        type: string
+        minLength: 1
+        maxLength: 16386
+        examples:
+          - "*TEST*"
+          - "*"
+          - "!CAD"
+      useSymbolsConjunction:
+        type: boolean
+        default: false
+      rejectClientRequestIfOffline:
+        type: boolean
+        default: false
+  - oneOf:
+      - description: schema if useSymbolsConjunction=true
+        type: object
+        required:
+          - securities
+          - symbols
+        properties:
+          securities:
+            type: string
+            minLength: 1
+            maxLength: 16386
+            examples:
+              - "!US_Stocks,Cryptos,*"
+              - "*"
+          symbols:
+            type: string
+            minLength: 1
+            maxLength: 16386
+            examples:
+              - "*"
+              - "!*CAD*,*"
+      - description: schema if useSymbolsConjunction=false
+        oneOf:
+          - type: object
+            required:
+              - securities
+            properties:
+              securities:
+                type: string
+                minLength: 1
+                maxLength: 16386
+                examples:
+                  - "!US_Stocks,Cryptos,*"
+                  - "*"
+              symbols:
+                type: string
+                minLength: 1
+                maxLength: 16386
+                examples:
+                  - "*"
+                  - "!*CAD*,*"
+          - type: object
+            required:
+              - symbols
+            properties:
+              securities:
+                type: string
+                minLength: 1
+                maxLength: 16386
+                examples:
+                  - "!US_Stocks,Cryptos,*"
+                  - "*"
+              symbols:
+                type: string
+                minLength: 1
+                maxLength: 16386
+                examples:
+                  - "*"
+                  - "!*CAD*,*"

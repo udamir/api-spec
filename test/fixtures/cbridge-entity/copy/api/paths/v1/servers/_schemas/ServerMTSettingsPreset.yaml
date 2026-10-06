@@ -1,0 +1,39 @@
+type: object
+required:
+  - execOptions
+  - pricingClientId
+  - serverUrl
+  - streams
+  - tradingClientIds
+properties:
+  serverUrl:
+    type: string
+    examples:
+      - https://gprc.broker1.demo.cbridge.com
+  tradingClientIds:
+    type: array
+    items:
+      type: string
+      format: uuid
+  pricingClientId:
+    type: string
+    format: uuid
+  streams:
+    description: Optional, because it may be unspecified
+    type: array
+    items:
+      $ref: ./MTServerStreamSettings.yaml
+  execOptions:
+    $ref: ./ServerMTSettingsPresetExecOptions.yaml
+  riskReporting:
+    type: object
+    required:
+      - reportingClientIds
+    properties:
+      reportingClientIds:
+        type: array
+        items:
+          type: string
+          examples:
+            - abcf5ef30-6670-df60-85cc-00aeb29e1fc1
+            - 09d5ef3d-c9a0-4f60-95cf-74aeb06e1fc1

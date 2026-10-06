@@ -1,0 +1,103 @@
+x-aspec-route: PUT /api/v1/servers/{server_id}
+summary: "Update server "
+description: Required permissions "manage-realm" or "super-admin".
+tags:
+  - Servers
+  - CP
+  - LB-4463
+  - LB-4701
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: server_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+      format: uuid
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          throttlingInterval:
+            description: ThrottlingInterval
+            type: integer
+            default: 100
+            minimum: 100
+            maximum: 10000
+            examples:
+              - 1000
+              - 2000
+              - 500
+          riskReportingEnabled:
+            type: boolean
+            default: false
+      example:
+        throttlingInterval: 1000
+        riskReportingEnabled: true
+responses:
+  "204":
+    description: ""
+    headers:
+      {}
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidRequest.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidRequest.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

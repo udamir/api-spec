@@ -1,0 +1,20 @@
+# H6 bench T04 (embedded view in one endpoint's payload). `embedView` on CoreSymbol/summary would also change the LP
+# symbol endpoints, which embed that view; the list envelope is a non-entity payload, and the catalogue has no
+# operation for "embed in one projection", so this is JSON Patch with an identity path and a `test` precondition.
+migration: BENCH-4-list-schedule-name
+ticket: BENCH-4
+title: Return the schedule name in the symbol list
+base: "000001"
+changes:
+  - id: c1
+    jsonPatch:
+      file: paths/v1/core/symbols/_schemas/CoreSymbolList.yaml
+      ops:
+        - { op: test, path: /properties/symbols/items, value: { $ref: ../../../../../model/CoreSymbol/views/summary.yaml } }
+        - op: replace
+          path: /properties/symbols/items
+          value:
+            allOf:
+              - $ref: ../../../../../model/CoreSymbol/views/summary.yaml
+              - properties:
+                  schedule: { $ref: ../../../../../model/Schedule/views/summary.yaml }

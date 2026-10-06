@@ -1,0 +1,174 @@
+x-aspec-route: GET /api/v1/nodes/{node_id}/export
+summary: "Export Node Client Symbols "
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Client symbols
+  - CP
+  - LB-1410
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: node_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: includeUnmapped
+    in: query
+    description: Include unmapped symbols to the response
+    required: false
+    schema:
+      type: boolean
+      default: false
+  - name: onlyUnmapped
+    in: query
+    description: if true - return only unmapped symbols
+    required: false
+    schema:
+      type: boolean
+      default: false
+  - name: search
+    in: query
+    description: if specified result must be filtered by Client symbol name and Core symbol name (substring, case independent)
+    required: false
+    schema:
+      type: string
+    example: ""
+  - name: sort
+    in: query
+    description: |-
+      String contains array of values separated by comma. Minus "-" means DESC (otherwise ASC). Columns sorting order follows the index in the list.
+      i.e. sort=symbolGroup,-baseAsset
+      Default sorting(when sort param is empty) - symbolGroup(ASC), then coreSymbolName (ASC) if filter="unmapped" otherwise clientSymbolName(ASC)
+    required: false
+    schema:
+      type: array
+      items:
+        type: string
+        enum:
+          - clientSymbolName
+          - -clientSymbolName
+          - coreSymbolName
+          - -coreSymbolName
+          - streamName
+          - -streamName
+          - symbolGroup
+          - -symbolGroup
+          - baseAsset
+          - -baseAsset
+          - quoteAsset
+          - -quoteAsset
+          - scheduleName
+          - -scheduleName
+          - priceDigits
+          - -priceDigits
+          - volumeDigits
+          - -volumeDigits
+      uniqueItems: true
+    example: ""
+  - name: streamId
+    in: query
+    description: if specified result must be filtered by stream
+    required: false
+    schema:
+      type: integer
+    example: ""
+  - name: symbolGroup
+    in: query
+    description: if specified result must be filtered by symbol group mask (start with, case independent)
+    required: false
+    schema:
+      type: string
+    example: ""
+  - name: tenant-id
+    in: header
+    description: Required for super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      Content-Disposition:
+        description: ""
+        required: false
+        schema:
+          type: string
+        example: " attachment; filename=\"symbols_of_symbol_pool_nodeName_04092025.csv\""
+      Content-Type:
+        description: ""
+        required: false
+        schema:
+          type: string
+        example: text/csv
+    content:
+      application/octet-stream:
+        schema:
+          type: object
+          properties:
+            {}
+        example: "name,stream,core_symbol,symbol_group,base_asset ,quote_asset ,volume_digits,price_digits ,pricing_timeout,schedule \r
+
+          ,,EUR/USD,Forex ,EUR ,USD,3,5,,\r
+
+          EURUSD ,retail_UK ,EUR/GBP,Stocks/US ,,GBP,5,3,10000,\r
+
+          AUDCAD ,EU_FX ,AUD/USD,Stocks/US ,AUD,USD,2,3,,US EET \r
+
+          BTCUSD ,retail_UK ,BTC-ETH,Commodities/EU ,,ETH,4,4,8000,24/7 \r
+
+          ,,\"Euro,dollar\",Forex ,,USD,4,5,,\r\n"
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldInvalid.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldInvalid.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

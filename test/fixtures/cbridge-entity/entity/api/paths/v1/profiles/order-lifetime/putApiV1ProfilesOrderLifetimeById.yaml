@@ -1,0 +1,93 @@
+x-aspec-route: PUT /api/v1/profiles/order-lifetime/{id}
+summary: Update order lifetime profile
+description: |
+  Required permissions admin, manager.
+tags:
+  - Profiles/Order lifetime profile
+  - LB-412
+  - CP
+  - LB-980
+  - LB-2614
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        $ref: ../../../../model/OrderLifetime/views/input.yaml
+      example:
+        name: or prof 123
+        marketFokTimeout: 5000
+        marketIocTimeout: 3000
+        limitFokTimeout: 5000
+        limitIocTimeout: 9000
+responses:
+  "204":
+    description: ""
+    headers:
+      {}
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldUnique.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldUnique.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

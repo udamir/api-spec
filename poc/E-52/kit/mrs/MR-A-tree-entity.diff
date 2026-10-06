@@ -1,0 +1,12 @@
+diff --git api/model/CoreSymbol/views/create.yaml
+index 7932f06..0099a0f 100644
+--- api/model/CoreSymbol/views/create.yaml
++++ api/model/CoreSymbol/views/create.yaml
+@@ -6,5 +6,7 @@ allOf:
+       - priceDigits
+       - quoteAsset
+       - volumeDigits
+     properties:
+       scheduleId: false
++      priceDigits:
++        maximum: 5

@@ -1,0 +1,229 @@
+x-aspec-route: GET /api/v1/rules/routing
+summary: GET routing rules
+description: "Required roles: admin, manager,viewer"
+tags:
+  - Rules/Routing Rules
+  - LB-192
+  - CP
+  - LB-1145
+  - LB-3715
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - rules
+          properties:
+            rules:
+              type: array
+              items:
+                $ref: ./_schemas/GetApiV1RulesRoutingResponseRulesItem.yaml
+              minItems: 0
+        example:
+          rules:
+            - server:
+                id: 6a8de400-46b2-180a-dcdb-1178aaa5a912
+                name: cTrader5.uat
+              stream:
+                id: -1
+                name: retail_UK
+              symbolGroup: Forex
+              coreSymbols:
+                - id: 390
+                  name: EURUSD
+                - id: 12
+                  name: EURUSD
+              clientSymbols:
+                - EURUSD
+                - BTCUSD
+              accounts:
+                - "134623564"
+                - "234"
+                - "3"
+              accountRegexp: qwe.*rty
+              accountGroups:
+                - id
+              accountGroupRegexp: ^hello$
+              country: Aruba
+              color: 0x00BBGGRR
+              side: SELL
+              minVolume: 0
+              maxVolume: 100000
+              profile:
+                id: 3
+                name: or prof 123
+              comment: cupidatat
+              errors:
+                - key: streamId
+                  ref: id aliqua in sint qui
+                  code: notFound
+                - key: coreSymbol
+                  ref:
+                    - 61749668
+                  code: notFound
+                - key: streamId
+                  ref: ut id laboris in nisi
+                  code: notFound
+              warning: unused
+              warnings:
+                unused: false
+                useless:
+                  - key: coreSymbol
+                    noMapping: serverId
+            - server:
+                id: 5f977a3e-3947-3b17-a295-02ab51f82867
+                name: MT4.1.prod
+              stream:
+                id: -1
+                name: retail_UK
+              symbolGroup: Forex
+              coreSymbols:
+                - id: 390
+                  name: EURUSD
+                - id: -1
+                  name: EURUSD
+                - id: 12
+                  name: EURUSD
+              clientSymbols:
+                - BTCUSD
+                - AUDCAD
+              accounts:
+                - "3"
+                - "3"
+              accountRegexp: ^hello$
+              accountGroups:
+                - consectetur occaecat adipisi
+                - sunt dolor cillum exercitat
+              accountGroupRegexp: \d\d-\d\d
+              country: Aruba
+              color: 0x00BBGGRR
+              side: BUY
+              minVolume: 100
+              maxVolume: 100000
+              profile:
+                id: 3
+                name: or prof 123
+              comment: magna veniam
+              errors:
+                - key: profileId
+                  ref:
+                    - 48968143
+                  code: notFound
+                - key: clientSymbol
+                  ref: 84058098
+                  code: notFound
+              warning: unused
+              warnings:
+                unused: false
+                useless:
+                  - key: streamId
+                    noMapping: coreSymbol
+                  - key: streamId
+                    noMapping: coreSymbol
+                  - key: streamId
+                    noMapping: coreSymbol
+            - server:
+                id: 6e977a3e-3947-3b17-a295-02ab51f82891
+                name: MT4.1.prod
+              stream:
+                id: 9
+                name: EU_FX
+              symbolGroup: Forex
+              coreSymbols:
+                - id: 564
+                  name: EURUSD
+                - id: 12
+                  name: EURUSD
+              clientSymbols:
+                - BTCUSD
+                - AUDCAD
+              accounts:
+                - "234"
+                - "3"
+                - "3"
+              accountRegexp: ^hello$
+              accountGroups:
+                - minim ex re
+                - sit ad ut pariatur aliqua
+                - est sunt reprehenderit eiusmod
+              accountGroupRegexp: ^start$
+              country: Benin
+              color: 0x00BBGGRR
+              side: SELL
+              minVolume: 100
+              maxVolume: 2000000
+              profile:
+                id: -1
+                name: or prof 123
+              comment: nisi aliqua reprehenderit
+              errors:
+                - key: coreSymbol
+                  ref:
+                    - 1757557
+                    - reprehenderit est fugiat
+                  code: notFound
+                - key: coreSymbol
+                  ref: ex eiusmod quis id
+                  code: notFound
+                - key: serverId
+                  ref:
+                    - ea officia Duis
+                    - in dolor amet in ad
+                    - voluptate occaecat adipisicing cupidatat ipsum
+                  code: notFound
+              warning: useless
+              warnings:
+                unused: false
+                useless:
+                  - key: streamId
+                    noMapping: streamId
+                  - key: clientSymbol
+                    noMapping: clientSymbol
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

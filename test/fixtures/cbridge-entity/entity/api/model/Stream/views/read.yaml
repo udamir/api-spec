@@ -1,0 +1,29 @@
+allOf:
+  - $ref: ../Stream.yaml
+  - required:
+      - id
+      - name
+    properties:
+      id:
+        format: uint64
+        minimum: 1
+        examples:
+          - 9
+          - 4
+          - 1
+      name:
+        description: Name of stream. Unique per tenant
+        maxLength: 64
+        examples:
+          - retail_UK
+          - EU_FX
+      clientSymbol: false
+      markupProfileId: false
+      markupProfile:
+        $ref: ../../MarkupProfile/views/embedded.yaml
+      servers:
+        description: optional, because servers can be unspecified
+        type: array
+        items:
+          $ref: ../../ExternalReportingServer/views/embedded9.yaml
+        minItems: 0

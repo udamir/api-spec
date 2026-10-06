@@ -1,0 +1,9 @@
+allOf:
+  - $ref: ../NodeSymbol.yaml
+  - required:
+      - coreSymbolId
+      - name
+      - streamId
+    properties:
+      name:
+        description: Client Symbol name. Unique per node, case sensitive. Forbidden ; "

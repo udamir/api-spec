@@ -1,0 +1,16 @@
+type: object
+required:
+  - key
+  - value
+properties:
+  key:
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - senderCompId
+      - clientCompId
+  value:
+    type: string
+    minLength: 0
+    maxLength: 64

@@ -1,0 +1,23 @@
+type: object
+properties:
+  plant:
+    type: string
+    minLength: 1
+    maxLength: 32
+    examples:
+      - bestbroker
+      - newbroker
+  environment:
+    type: string
+    minLength: 1
+    maxLength: 32
+    examples:
+      - live1
+      - demo2
+      - prod
+  managerLogin:
+    type: string
+  managerPassword:
+    type: string
+x-aspec-entity:
+  name: ServerParameter

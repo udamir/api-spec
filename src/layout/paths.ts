@@ -64,7 +64,7 @@ export function isTreePath(rel: string, layout: Pick<Manifest['layout'], 'root' 
   const root = layout.root.replace(/^\.\/?$/, '').replace(/\/$/, '');
   if (root !== '') return true;
   if (rel === 'openapi.yaml') return true;
-  for (const d of ['shared', 'exports', 'upstream', layout.templates]) if (rel.startsWith(`${d}/`)) return true;
+  for (const d of ['shared', 'exports', 'upstream', 'model', layout.templates]) if (rel.startsWith(`${d}/`)) return true;
   const pd = layout.pathsDir.replace(/\/$/, '');
   return layout.style === 'paths' && pd !== '' && rel.startsWith(`${pd}/`);
 }

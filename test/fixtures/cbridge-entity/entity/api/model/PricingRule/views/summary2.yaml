@@ -1,0 +1,21 @@
+allOf:
+  - $ref: ../PricingRule.yaml
+  - required:
+      - errors
+      - index
+    properties:
+      id: false
+      symbolGroup: false
+      clientSymbols: false
+      warning: false
+      serverId: false
+      streamId: false
+      profileId: false
+      index:
+        {}
+      errors:
+        type: array
+        items:
+          $ref: ../../Error/views/embedded2.yaml
+        minItems: 1
+    additionalProperties: false

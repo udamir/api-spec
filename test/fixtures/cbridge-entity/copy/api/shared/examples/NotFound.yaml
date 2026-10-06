@@ -1,0 +1,6 @@
+Not Found:
+  summary: Not Found
+  value:
+    error:
+      errorCode: "10006"
+      description: Server with id {} not found

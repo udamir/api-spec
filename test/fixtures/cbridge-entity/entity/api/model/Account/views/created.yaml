@@ -1,0 +1,12 @@
+allOf:
+  - $ref: ../Account.yaml
+  - required:
+      - id
+    properties:
+      id:
+        type: integer
+      name: false
+      invertSide: false
+      externalId: false
+      serverId: false
+      reportId: false

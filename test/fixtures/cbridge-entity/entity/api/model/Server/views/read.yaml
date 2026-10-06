@@ -1,0 +1,27 @@
+allOf:
+  - $ref: ../Server.yaml
+  - required:
+      - connectionStatus
+      - name
+      - node
+      - pricingClient
+      - streams
+      - tradingClients
+      - type
+    properties:
+      id: false
+      name:
+        examples:
+          - Server name
+      clientSymbolsCount: false
+      streamsCount: false
+      autosync: false
+      clientsConnectionStatus: false
+      pricingConnectionStatus: false
+      tradingConnections: false
+      node:
+        $ref: ../../Node/views/embedded2.yaml
+      streams:
+        type: array
+        items:
+          $ref: ../../ServerStream/views/embedded.yaml

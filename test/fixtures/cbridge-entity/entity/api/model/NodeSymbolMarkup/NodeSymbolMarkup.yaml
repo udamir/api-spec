@@ -1,0 +1,25 @@
+description: optional because it can be unspecified
+type: object
+properties:
+  bidMarkup:
+    description: Bid markup
+    type: integer
+    examples:
+      - -90
+      - 0
+      - 10
+  askMarkup:
+    description: Ask markup
+    type: integer
+    examples:
+      - 45
+      - 3
+      - 20
+      - -3
+  type:
+    description: Type of markup
+    type: string
+    enum:
+      - POINTS
+x-aspec-entity:
+  name: NodeSymbolMarkup

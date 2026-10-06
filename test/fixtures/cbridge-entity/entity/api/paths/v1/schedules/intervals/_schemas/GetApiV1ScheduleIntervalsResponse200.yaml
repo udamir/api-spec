@@ -1,0 +1,8 @@
+type: object
+required:
+  - intervals
+properties:
+  intervals:
+    type: array
+    items:
+      $ref: ../../../../../model/Interval/views/summary.yaml

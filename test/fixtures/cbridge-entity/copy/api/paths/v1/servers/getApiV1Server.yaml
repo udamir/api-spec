@@ -1,0 +1,184 @@
+x-aspec-route: GET /api/v1/servers/{id}
+summary: Get Server by id
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Servers
+  - CP
+  - LB-673
+  - LB-576
+  - LB-687
+  - LB-982
+  - LB-1898
+  - LB-2196
+  - LB-2992
+  - LB-2457
+  - LB-3359
+deprecated: false
+security:
+  - bearer:
+      []
+parameters:
+  - name: id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+      format: uuid
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/GetApiV1ServerResponse.yaml
+        example:
+          name: Server name
+          type: MT5
+          throttlingInterval: 43388857
+          connectionStatus: ONLINE
+          autoSyncDisabled: false
+          settings:
+            serverUrl: https://gprc.broker1.demo.cbridge.com
+          defaultSettings:
+            tradingSession:
+              streams:
+                - rejectClientRequestIfOffline: false
+                  useSymbolsConjunction: false
+                  name: Ray Gislason
+                  tradingGroups: "!CAD"
+                  tradingEnabled: false
+                  pricingEnabled: true
+                  securities: "*"
+                  symbols: "*"
+                - rejectClientRequestIfOffline: false
+                  useSymbolsConjunction: false
+                  name: Rafael Breitenberg-Weimann
+                  tradingGroups: "*TEST*"
+                  tradingEnabled: false
+                  pricingEnabled: false
+                  securities: "!US_Stocks,Cryptos,*"
+                  symbols: "*"
+                - rejectClientRequestIfOffline: false
+                  useSymbolsConjunction: false
+                  name: Jake Sawayn
+                  tradingGroups: "!CAD"
+                  tradingEnabled: false
+                  pricingEnabled: false
+                  securities: "!US_Stocks,Cryptos,*"
+                  symbols: "*"
+            pricingSession:
+              streams:
+                - rejectClientRequestIfOffline: false
+                  useSymbolsConjunction: false
+                  name: Emma Yost
+                  tradingGroups: "*TEST*"
+                  tradingEnabled: false
+                  pricingEnabled: true
+                  securities: "!US_Stocks,Cryptos,*"
+          node:
+            id: 86501335
+            name: Node name prod
+          tradingClients:
+            - clientId: "43"
+              enabled: false
+              clientSymbolsCount: 23380981
+              status: OFFLINE
+            - clientId: "9"
+              enabled: false
+              clientSymbolsCount: 59170350
+              status: OFFLINE
+            - clientId: "91"
+              enabled: true
+              clientSymbolsCount: 21623409
+              status: OFFLINE
+          pricingClient:
+            clientId: "80"
+            enabled: false
+            clientSymbolsCount: 13976817
+            status: OFFLINE
+          streams:
+            - rejectClientRequestIfOffline: false
+              useSymbolsConjunction: false
+              name: Roxanne Schumm
+              tradingGroups: "*TEST*"
+              tradingEnabled: false
+              pricingEnabled: false
+              id: 9
+              clientSymbolsCount: 66197762
+              symbols: "*"
+            - rejectClientRequestIfOffline: false
+              useSymbolsConjunction: false
+              name: Toni Feil-Willms
+              tradingGroups: "*TEST*"
+              tradingEnabled: false
+              pricingEnabled: true
+              id: 1
+              clientSymbolsCount: 88778954
+              securities: "*"
+            - rejectClientRequestIfOffline: false
+              useSymbolsConjunction: false
+              name: Dr. Sadie Schinner
+              tradingGroups: "*"
+              tradingEnabled: true
+              pricingEnabled: false
+              id: 4
+              clientSymbolsCount: 52378772
+              securities: "!US_Stocks,Cryptos,*"
+          riskReportingEnabled: false
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidRequest.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidRequest.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

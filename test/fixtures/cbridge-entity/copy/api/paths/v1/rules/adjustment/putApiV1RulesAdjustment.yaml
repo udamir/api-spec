@@ -1,0 +1,154 @@
+x-aspec-route: PUT /api/v1/rules/adjustment
+summary: Update adjustment rules
+description: "Required roles: admin, manager"
+tags:
+  - Rules/Adjustment rules
+  - CP
+  - LB-682
+  - LB-1145
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - rules
+        properties:
+          rules:
+            type: array
+            items:
+              $ref: ./_schemas/PathsV1RulesAdjustmentAdjustmentRuleBase.yaml
+            minItems: 0
+      example:
+        rules:
+          - serverId: 98b700fb-e9e6-be40-c720-47e6447f2473
+            streamId: 9
+            symbolGroup: Forex
+            coreSymbols:
+              - 564
+            clientSymbols:
+              - EURUSD
+            profileId: 23
+          - serverId: 6a2d4dab-ed16-be5c-f953-fcfffe355e11
+            streamId: 1
+            symbolGroup: Forex
+            coreSymbols:
+              - -1
+              - 390
+              - 564
+            clientSymbols:
+              - AUDCAD
+              - EURUSD
+              - BTCUSD
+            profileId: 23
+          - serverId: a76bc968-3718-a519-6fca-0d4c4f387024
+            streamId: 4
+            symbolGroup: Forex
+            coreSymbols:
+              - 12
+            clientSymbols:
+              - EURUSD
+              - AUDCAD
+              - BTCUSD
+            profileId: -1
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - rules
+          properties:
+            rules:
+              type: array
+              items:
+                oneOf:
+                  - $ref: ./_schemas/PathsV1RulesAdjustmentRuleWithError.yaml
+                  - $ref: ./_schemas/PathsV1RulesAdjustmentRuleWithWarning.yaml
+        example:
+          rules:
+            - index: 8
+              warning: unused
+              warnings:
+                unused: false
+            - index: 3
+              warning: unused
+              warnings:
+                useless:
+                  - key: streamId
+                    noMapping: serverId
+                  - key: coreSymbol
+                    noMapping: coreSymbol
+            - index: 5
+              errors:
+                - key: serverId
+                  ref:
+                    - 5820627
+                    - 47986608
+                    - elit culpa mollit
+                  code: notFound
+                - key: symbolGroup
+                  ref: do dolor irure nulla
+                  code: notFound
+                - key: streamId
+                  ref:
+                    - in ex deserunt nostrud
+                    - est ipsum
+                    - 95060772
+                  code: notFound
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidRequest.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidRequest.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

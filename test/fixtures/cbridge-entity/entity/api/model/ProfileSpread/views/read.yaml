@@ -1,0 +1,18 @@
+allOf:
+  - $ref: ../ProfileSpread.yaml
+  - required:
+      - applyMaxToLower
+      - id
+      - name
+      - spreads
+    properties:
+      id:
+        minimum: 1
+      applyMaxToLower:
+        description: Described if max spread applied to lower market depth layer
+        default: false
+      spreads:
+        description: can be empty
+        type: array
+        items:
+          $ref: ../../SymbolSpread/views/embedded3.yaml

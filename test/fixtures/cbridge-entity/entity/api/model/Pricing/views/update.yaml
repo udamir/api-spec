@@ -1,0 +1,12 @@
+allOf:
+  - $ref: ../Pricing.yaml
+  - required:
+      - lps
+      - mode
+      - name
+    properties:
+      name:
+        examples:
+          - Exchange all lps
+          - Failover L1 L2
+      id: false

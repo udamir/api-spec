@@ -1,0 +1,10 @@
+Example 1:
+  summary: Example 1
+  value:
+    error:
+      errorCode: "10006"
+      description: "{entity} with {key}:{value} not found"
+      params:
+        entity: spreadProfile
+        key: name
+        value: spread profile 1

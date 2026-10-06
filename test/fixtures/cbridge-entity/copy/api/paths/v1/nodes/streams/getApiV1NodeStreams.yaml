@@ -1,0 +1,157 @@
+x-aspec-route: GET /api/v1/nodes/{node_id}/streams
+summary: Get node streams
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Streams
+  - CP
+  - LB-185
+  - LB-1390
+  - LB-2196
+  - LB-2457
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: node_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: excludeDetails
+    in: query
+    description: if true - in response is only "id" and "name". And search is only by name
+    required: false
+    schema:
+      type: boolean
+      default: false
+  - name: serverId
+    in: query
+    description: filter, to return only streams linked  to the server by client AND shared streams of the node.
+    required: false
+    schema:
+      type: string
+      format: uuid
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - streams
+          properties:
+            streams:
+              type: array
+              items:
+                anyOf:
+                  - description: required always
+                    type: object
+                    required:
+                      - id
+                      - name
+                    properties:
+                      id:
+                        type: integer
+                        format: uint64
+                        minimum: 1
+                        examples:
+                          - 9
+                          - 4
+                          - 1
+                      name:
+                        description: Name of stream. Unique per tenant
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                        examples:
+                          - retail_UK
+                          - EU_FX
+                  - description: required if excludeDetails = false (or unspecified)
+                    allOf:
+                      - type: object
+                        properties:
+                          markupProfile:
+                            type: object
+                            required:
+                              - id
+                              - name
+                            properties:
+                              id:
+                                type: integer
+                                format: uint64
+                              name:
+                                type: string
+                                minLength: 1
+                                maxLength: 64
+                                examples:
+                                  - High_markups
+                                  - Low_markups
+                                  - No_markup
+                      - type: object
+                        required:
+                          - clientSymbolsCount
+                          - clients
+                        properties:
+                          clients:
+                            type: array
+                            items:
+                              $ref: ./_schemas/PathsV1NodesStreamsClientBase.yaml
+                          clientSymbolsCount:
+                            $ref: ../../../../shared/types/SymbolsCount.yaml
+        examples:
+          "1":
+            $ref: ./_examples/getApiV1NodeStreams.yaml#/response-200:application~1json/1
+          "2":
+            $ref: ./_examples/getApiV1NodeStreams.yaml#/response-200:application~1json/2
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

@@ -1,0 +1,20 @@
+allOf:
+  - $ref: ../MarkupProfile.yaml
+  - required:
+      - id
+      - name
+    properties:
+      id:
+        description: Id of profile
+        minimum: 1
+        examples:
+          - 8
+          - 90
+          - 13
+          - 7
+      name:
+        description: Name of profile
+        examples:
+          - Zero markups
+          - US VIP
+          - Retail

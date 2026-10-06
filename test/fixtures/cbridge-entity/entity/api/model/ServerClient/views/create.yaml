@@ -1,0 +1,36 @@
+allOf:
+  - $ref: ../ServerClient.yaml
+  - required:
+      - enabled
+      - streamId
+    properties:
+      clientId: false
+      settings:
+        description: Required only for MT4/MT5 servers. Unspecified for ctrader.
+        type: object
+        required:
+          - rejectClientRequestIfOffline
+          - tradingGroups
+          - useSymbolsConjunction
+        properties:
+          tradingGroups:
+            description: "Mask to validate account groups. Wildcard characters “!“ and “*“ are supported. "
+            type: string
+            minLength: 1
+            maxLength: 16386
+            examples:
+              - "*TEST*"
+              - "*"
+              - "!CAD"
+          useSymbolsConjunction:
+            type: boolean
+            default: false
+          rejectClientRequestIfOffline:
+            type: boolean
+            default: false
+        oneOf:
+          - $ref: ../../ClientSetting/views/embedded.yaml
+          - description: schema if useSymbolsConjunction=false
+            oneOf:
+              - $ref: ../../ClientSetting/views/embedded2.yaml
+              - $ref: ../../ClientSetting/views/embedded3.yaml

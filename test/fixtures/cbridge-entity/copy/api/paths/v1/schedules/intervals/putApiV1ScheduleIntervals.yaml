@@ -1,0 +1,131 @@
+x-aspec-route: PUT /api/v1/schedules/{scheduleId}/intervals
+summary: Update Schedule Intervals
+description: Required permissions "manage-realm" or "super-admin"
+tags:
+  - Profiles/Schedule
+  - CP
+  - LB-221
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: scheduleId
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: For tenant-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - intervals
+        properties:
+          intervals:
+            type: array
+            items:
+              type: object
+              required:
+                - endDayOfWeek
+                - endTime
+                - startDayOfWeek
+                - startTime
+                - type
+              properties:
+                type:
+                  $ref: ../../../../shared/enums/Intervaltype.yaml
+                  description: Type of interval
+                startDayOfWeek:
+                  description: Sunday=0
+                  type: integer
+                  minimum: 0
+                  maximum: 6
+                startTime:
+                  description: Start time
+                  type: integer
+                  minimum: 0
+                endDayOfWeek:
+                  description: Sunday=0
+                  type: integer
+                  minimum: 0
+                  maximum: 6
+                endTime:
+                  description: End time
+                  type: integer
+                  minimum: 1
+      example:
+        intervals:
+          - type: PRICING_AND_TRADING
+            startDayOfWeek: 6
+            startTime: 83474217
+            endDayOfWeek: 5
+            endTime: 32602708
+          - type: PRICING
+            startDayOfWeek: 6
+            startTime: 30689938
+            endDayOfWeek: 0
+            endTime: 51128349
+responses:
+  "204":
+    description: ""
+    headers:
+      {}
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldInvalid.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldInvalid.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

@@ -1,0 +1,11 @@
+allOf:
+  - $ref: ../User.yaml
+  - required:
+      - userId
+    properties:
+      username: false
+      roles: false
+      email: false
+      firstName: false
+      lastName: false
+      password: false

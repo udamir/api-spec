@@ -1,0 +1,15 @@
+title: ""
+type: object
+required:
+  - error
+properties:
+  error:
+    type: object
+    required:
+      - description
+      - errorCode
+    properties:
+      errorCode:
+        type: string
+      description:
+        type: string

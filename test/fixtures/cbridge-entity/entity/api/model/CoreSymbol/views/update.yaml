@@ -1,0 +1,25 @@
+allOf:
+  - $ref: ../CoreSymbol.yaml
+  - required:
+      - symbolGroup
+    properties:
+      id: false
+      name: false
+      symbolGroup:
+        description: Symbol group. Forbidden ; "
+        examples:
+          - Stocks/US
+      baseAsset: false
+      quoteAsset: false
+      volumeDigits: false
+      priceDigits: false
+      pricingTimeout:
+        description: Pricing timeout, in millisec
+        examples:
+          - 1000
+      scheduleId:
+        examples:
+          - 7
+          - 9
+          - 21
+      updatedAt: false

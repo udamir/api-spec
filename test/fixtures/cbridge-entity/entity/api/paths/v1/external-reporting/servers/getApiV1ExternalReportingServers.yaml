@@ -1,0 +1,78 @@
+x-aspec-route: GET /api/v1/external-reporting/servers
+summary: GET Coverage Servers
+description: "Required permissions viewer, admin, manager. "
+tags:
+  - External Reporting/Reporting Servers
+  - CP
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/GetApiV1ExternalReportingServersResponse200.yaml
+        example:
+          servers:
+            - id: 82623654
+              name: Default
+              type: cTrader
+              parameters:
+                plant: bestbroker
+                environment: live1
+                managerLogin: eu aute amet do est
+                managerPassword: OLUPj7JQg4WHqOt
+              reports:
+                - id: 43
+                  name: Frances Kshlerin
+                  accountsCount: 37354475.737938076
+                - id: 72
+                  name: Courtney Doyle
+                  accountsCount: 19779521.482861355
+                - id: 41
+                  name: Dr. Nicole Leannon
+                  accountsCount: -58827096.70569541
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

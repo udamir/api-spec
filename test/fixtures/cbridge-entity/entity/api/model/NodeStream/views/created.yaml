@@ -1,0 +1,9 @@
+allOf:
+  - $ref: ../NodeStream.yaml
+  - required:
+      - streamId
+    properties:
+      id: false
+      name: false
+      clientSymbolsCount: false
+      markupProfileId: false

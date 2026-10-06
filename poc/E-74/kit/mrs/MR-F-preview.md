@@ -1,0 +1,67 @@
+## BENCH-7: LP update requests reject id 0
+
+Migration `BENCH-7-lp-update-id-minimum` on base `000000` (applies as `000001`). 1 changes, 1 endpoints changed, 0 added, 0 removed, 1 breaking, 1 entities changed.
+
+### Breaking changes and new versions
+
+- **breaking** `PUT /api/v1/lps/{lp_id}` (changes `c1`)
+
+### Endpoints
+
+| Endpoint | Status | Class | Changes | Caused by |
+| --- | --- | --- | --- | --- |
+| `PUT /api/v1/lps/{lp_id}` | changed | breaking | replace `id/minimum` (breaking) | `c1` |
+
+### Model
+
+#### Lp (changed)
+
+- view `Lp/update` changed
+- reaches 1 endpoint(s); caused by `c1`
+
+### Changes
+
+| ID | Operation | Files | Reach |
+| --- | --- | --- | --- |
+| `c1` | tightenInView | 1 | 1 endpoint(s) |
+
+<details><summary>ER diagram after</summary>
+
+```mermaid
+erDiagram
+  CoreSymbol {
+    integer id
+    string name
+    ref symbolGroup
+    string baseAsset
+    string quoteAsset
+    integer volumeDigits
+    integer priceDigits
+    integer scheduleId FK
+    integer updatedAt
+  }
+  Lp {
+    integer id
+    string name
+    boolean enabled
+  }
+  LpSymbol {
+    integer id
+    integer lpId FK
+    integer symbolId FK
+    string lpSymbolName
+    number markup
+  }
+  Schedule {
+    integer id
+    string name
+    string timezone
+  }
+  CoreSymbol }o--|| Schedule : scheduleId
+  LpSymbol }o--|| Lp : lpId
+  LpSymbol }o--|| CoreSymbol : symbolId
+```
+
+</details>
+
+Derived: 2 revision stamps, 1 endpoints with a changed resolved body.

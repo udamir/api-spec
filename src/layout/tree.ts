@@ -23,9 +23,20 @@ export type TreeFileKind =
   /** paths layout: all examples of one operation, `<folder>/examples/<operationId>.yaml` (HLD 1.10) */
   | 'operation-examples'
   /** standard examples of a shared error response, `shared/examples/<Model>.yaml` (decision 54) */
-  | 'shared-examples';
+  | 'shared-examples'
+  /** entity model (EMD §3.1): `model/[v<n>/]<Entity>/<Entity>.yaml` */
+  | 'entity'
+  /** a view of an entity: `model/[v<n>/]<Entity>/views/[v<n>/]<view>.yaml` */
+  | 'entity-view'
+  /** a field group of an entity: `model/[v<n>/]<Entity>/fields/<group>.yaml` (EMD §3.3) */
+  | 'entity-fragment'
+  /** named example records of an entity: `model/[v<n>/]<Entity>/examples.yaml` (EMD §13.8) */
+  | 'entity-examples';
 
-export const SCHEMA_KINDS = new Set<TreeFileKind>(['local-schema', 'shared-enum', 'shared-type', 'shared-error', 'shared-exception', 'export']);
+export const SCHEMA_KINDS = new Set<TreeFileKind>(['local-schema', 'shared-enum', 'shared-type', 'shared-error', 'shared-exception', 'export', 'entity', 'entity-view', 'entity-fragment']);
+
+/** Entity-model file kinds (EMD §3.1). */
+export const MODEL_KINDS = new Set<TreeFileKind>(['entity', 'entity-view', 'entity-fragment', 'entity-examples']);
 
 export interface TreeFile {
   path: RepoPath;
@@ -64,7 +75,7 @@ export interface OperationEntity {
   examples: Map<string, RepoPath>;
 }
 
-export interface SchemaEntity { name: string; file: RepoPath; category: 'local' | 'enum' | 'type' | 'error' | 'exception' | 'export'; owner?: string }
+export interface SchemaEntity { name: string; file: RepoPath; category: 'local' | 'enum' | 'type' | 'error' | 'exception' | 'export' | 'entity' | 'view' | 'fragment'; owner?: string }
 
 export class Tree {
   files = new Map<RepoPath, TreeFile>();
@@ -121,8 +132,31 @@ export function classify(rel: string, templatesDir: string): { kind: TreeFileKin
   if ((m = /^shared\/examples\/([^/]+)\.yaml$/.exec(rel))) return { kind: 'shared-examples', name: m[1] };
   if ((m = /^exports\/([^/]+)\.yaml$/.exec(rel))) return { kind: 'export', name: m[1] };
   if ((m = /^upstream\/([^/]+)\.sync\.json$/.exec(rel))) return { kind: 'sync-record', name: m[1] };
+  if (rel.startsWith('model/')) return classifyModel(rel);
   const om = /^operations\/([^/]+)\//.exec(rel);
   return { kind: 'unknown', ...(om ? { op: om[1] } : {}) };
+}
+
+/**
+ * Entity-model paths (EMD §3.1, §3.5): `model/[v<n>/]<Entity>/<Entity>.yaml` (entity, component `<Entity>[V<n>]`),
+ * `…/views/[v<n>/]<view>.yaml` (view, component `<Entity>[V<n>][V<m>]<View>`), `…/fields/<group>.yaml`
+ * (fragment, `<Entity>[V<n>]Fields<Group>`), `…/examples.yaml` (entity-examples, name `<Entity>[V<n>]`).
+ */
+export function classifyModel(rel: string): { kind: TreeFileKind; name?: string; entity?: string } {
+  const m = /^model\/(?:(v\d+)\/)?([^/]+)\/(.+)$/.exec(rel);
+  if (!m) return { kind: 'unknown' };
+  const entity = m[2]! + (m[1] ? m[1].toUpperCase() : '');
+  const rest = m[3]!;
+  let r: RegExpExecArray | null;
+  if (rest === `${m[2]}.yaml`) return { kind: 'entity', name: entity, entity };
+  if (rest === 'examples.yaml') return { kind: 'entity-examples', name: entity, entity };
+  if ((r = /^views\/(?:(v\d+)\/)?([^/]+)\.yaml$/.exec(rest))) return { kind: 'entity-view', name: entity + (r[1] ? r[1].toUpperCase() : '') + upperFirst(r[2]!), entity };
+  if ((r = /^fields\/([^/]+)\.yaml$/.exec(rest))) return { kind: 'entity-fragment', name: `${entity}Fields${upperFirst(r[1]!)}`, entity };
+  return { kind: 'unknown' };
+}
+
+function upperFirst(s: string): string {
+  return s.split(/[-_ ]+/).filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1)).join('');
 }
 
 export interface FileClass { kind: TreeFileKind; op?: string; name?: string; holder?: string; folder?: string }
@@ -142,6 +176,7 @@ export function classifyFor(rel: string, layout: Manifest['layout']): FileClass 
 
 const CATEGORY: Partial<Record<TreeFileKind, SchemaEntity['category']>> = {
   'local-schema': 'local', 'shared-enum': 'enum', 'shared-type': 'type', 'shared-error': 'error', 'shared-exception': 'exception', export: 'export',
+  entity: 'entity', 'entity-view': 'view', 'entity-fragment': 'fragment',
 };
 
 export function parseRoute(v: unknown): Route | undefined {

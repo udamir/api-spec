@@ -1,0 +1,8 @@
+type: object
+required:
+  - clients
+properties:
+  clients:
+    type: array
+    items:
+      $ref: ../../../../model/Client/views/summary.yaml

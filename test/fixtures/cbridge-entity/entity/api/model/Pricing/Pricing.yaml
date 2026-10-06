@@ -1,0 +1,40 @@
+type: object
+properties:
+  name:
+    description: Must be unique per tenant. Forbidden ; "
+    type: string
+    minLength: 1
+    maxLength: 64
+  mode:
+    type: string
+    enum:
+      - EXCHANGE
+      - FAILOVER
+      - BASIC_AGGREGATION
+  aggregationMethod:
+    description: required if mode=BASIC_AGGREGATION
+    type: string
+    enum:
+      - SUM_VOLUMES
+      - SEPARATE_LP
+  lps:
+    description: List of LP Ids. Order reflects LP priority
+    type: array
+    items:
+      type: integer
+      minimum: 1
+      examples:
+        - 7
+        - 3
+        - 18
+        - 9
+    minItems: 1
+    uniqueItems: true
+  id:
+    type: integer
+    minimum: 1
+    examples:
+      - 8
+      - 9
+x-aspec-entity:
+  name: Pricing

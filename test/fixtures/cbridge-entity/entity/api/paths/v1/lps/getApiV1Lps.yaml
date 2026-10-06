@@ -1,0 +1,127 @@
+x-aspec-route: GET /api/v1/lps
+summary: Get LPs
+description: "Required permissions: view-realm\" or \"manage-realm\" or \"super-admin\""
+tags:
+  - LPs
+  - LB-77
+  - CP
+  - LB-221
+  - LB-1006
+  - LB-247
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/GetApiV1LpsResponse200.yaml
+        example:
+          lps:
+            - id: 7386337
+              name: New LP
+              region: UK
+              adapter: New FIX 4.1
+              schedule:
+                id: 47035109.11848611
+                name: Benny Langworth
+              enabled: false
+              pricing:
+                status: ONLINE
+                error: account blocked
+                host: test.price.com
+                port: 41594
+              trading:
+                status: ONLINE
+                error: not enough money
+                host: test.trade.com
+                port: 63880
+              errorResolution:
+                policy: MANUAL
+                resetSeqNumFlagSupported: false
+            - id: 85800283
+              name: New LP
+              region: EU
+              adapter: Best FIX 5.0
+              schedule:
+                id: 45093227.44119933
+                name: Mr. Marvin Kris
+              enabled: false
+              pricing:
+                status: ERROR
+                error: account blocked
+                host: test2.price.com
+                port: 39574
+              trading:
+                status: ONLINE
+                error: not enough money
+                host: test2.trade.com
+                port: 1564
+              errorResolution:
+                policy: MANUAL
+                resetSeqNumFlagSupported: false
+            - id: 13180325
+              name: Test LP
+              region: UK
+              adapter: New FIX 4.1
+              schedule:
+                id: -33599004.721969575
+                name: Marcia Aufderhar
+              enabled: false
+              pricing:
+                status: ERROR
+                error: account blocked
+                host: test.price.com
+                port: 51604
+              trading:
+                status: ERROR
+                error: not enough money
+                host: test.trade.com
+                port: 6434
+              errorResolution:
+                policy: AUTO
+                resetSeqNumFlagSupported: true
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

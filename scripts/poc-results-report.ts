@@ -1,5 +1,5 @@
 /**
- * Generates docs/ASPEC-POC-Results-v1.8.md from poc/results/E-*.json,
+ * Generates docs/old/ASPEC-POC-Results-v1.8.md from poc/results/E-*.json,
  * poc/experiments.ts and the analysis sections of poc/POC-REPORT.md.
  *   npx tsx scripts/poc-results-report.ts
  */

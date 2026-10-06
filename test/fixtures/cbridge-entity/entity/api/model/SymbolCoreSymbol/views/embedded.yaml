@@ -1,0 +1,11 @@
+allOf:
+  - $ref: ../SymbolCoreSymbol.yaml
+  - required:
+      - id
+      - name
+      - quoteAsset
+      - symbolGroup
+    properties:
+      volumeDigits: false
+      priceDigits: false
+      pricingTimeout: false

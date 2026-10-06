@@ -1,0 +1,27 @@
+allOf:
+  - $ref: ../Node.yaml
+  - required:
+      - clients
+      - name
+      - servers
+      - streams
+    properties:
+      id: false
+      name:
+        description: Must be unique per tenant
+      clientSymbolsCount: false
+      serversCount: false
+      streamsCount: false
+      nodeId: false
+      servers:
+        type: array
+        items:
+          $ref: ../../ExternalReportingServer/views/embedded5.yaml
+      streams:
+        type: array
+        items:
+          $ref: ../../NodeStream/views/embedded.yaml
+      clients:
+        type: array
+        items:
+          $ref: ../../Client/views/embedded.yaml

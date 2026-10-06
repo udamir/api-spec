@@ -1,0 +1,25 @@
+allOf:
+  - $ref: ../OrderLifetimeRule.yaml
+  - required:
+      - profileId
+    properties:
+      id: false
+      symbolGroup:
+        description: "Core Symbol group. Forbidden: ; \""
+      warning: false
+      index: false
+      coreSymbols:
+        description: unspecified=no filtering
+        type: array
+        items:
+          description: Ids of symbol. -1 = missing entity
+          type: integer
+          format: int64
+          examples:
+            - 12
+            - 564
+            - 390
+            - 45
+            - -1
+        minItems: 1
+        uniqueItems: true

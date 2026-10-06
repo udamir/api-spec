@@ -1,0 +1,175 @@
+x-aspec-route: GET /api/v1/external-reporting/servers
+summary: GET Coverage Servers
+description: "Required permissions viewer, admin, manager. "
+tags:
+  - External Reporting/Reporting Servers
+  - CP
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - servers
+          properties:
+            servers:
+              type: array
+              items:
+                type: object
+                required:
+                  - id
+                  - name
+                  - parameters
+                  - reports
+                  - type
+                properties:
+                  id:
+                    type: integer
+                    minimum: 1
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                    examples:
+                      - Test
+                      - Default
+                  type:
+                    description: For Now only cTrader is allowed
+                    type: string
+                    enum:
+                      - cTrader
+                      - MT5
+                  parameters:
+                    description: For now only cTrader
+                    oneOf:
+                      - description: Setting for cTrader
+                        type: object
+                        required:
+                          - environment
+                          - managerLogin
+                          - managerPassword
+                          - plant
+                        properties:
+                          plant:
+                            type: string
+                            minLength: 1
+                            maxLength: 32
+                            examples:
+                              - bestbroker
+                              - newbroker
+                          environment:
+                            type: string
+                            minLength: 1
+                            maxLength: 32
+                            examples:
+                              - live1
+                              - demo2
+                              - prod
+                          managerLogin:
+                            type: string
+                          managerPassword:
+                            type: string
+                      - description: Settings for MT5
+                        type: object
+                        required:
+                          - host
+                          - managerId
+                          - port
+                          - secret
+                        properties:
+                          secret:
+                            description: manager secret
+                            type: string
+                          managerId:
+                            description: manager id
+                            type: string
+                          host:
+                            type: string
+                            format: hostname
+                          port:
+                            type: integer
+                            minimum: 1
+                            maximum: 65535
+                  reports:
+                    description: related accounts
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - accountsCount
+                        - id
+                        - name
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        accountsCount:
+                          type: number
+        example:
+          servers:
+            - id: 82623654
+              name: Default
+              type: cTrader
+              parameters:
+                plant: bestbroker
+                environment: live1
+                managerLogin: eu aute amet do est
+                managerPassword: OLUPj7JQg4WHqOt
+              reports:
+                - id: 43
+                  name: Frances Kshlerin
+                  accountsCount: 37354475.737938076
+                - id: 72
+                  name: Courtney Doyle
+                  accountsCount: 19779521.482861355
+                - id: 41
+                  name: Dr. Nicole Leannon
+                  accountsCount: -58827096.70569541
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

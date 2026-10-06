@@ -1,0 +1,22 @@
+allOf:
+  - $ref: ../MarkupSymbol.yaml
+  - required:
+      - askMarkup
+      - bidMarkup
+    properties:
+      name: false
+      bidMarkup:
+        examples:
+          - 0
+          - -70
+          - 35
+          - 10
+      askMarkup:
+        description: Ask Markup
+        examples:
+          - 90
+          - -23
+          - 7
+          - 11
+      type:
+        default: POINTS

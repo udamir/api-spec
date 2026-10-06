@@ -1,0 +1,24 @@
+allOf:
+  - $ref: ../Stream.yaml
+  - description: Optional for pricing client
+    required:
+      - id
+      - name
+    properties:
+      id:
+        format: uint64
+        minimum: 1
+        examples:
+          - 9
+          - 4
+          - 1
+      name:
+        description: Name of stream. Unique per tenant
+        maxLength: 64
+        examples:
+          - retail_UK
+          - EU_FX
+      clientSymbol: false
+      markupProfileId: false
+      markupProfile:
+        $ref: ../../MarkupProfile/views/embedded.yaml

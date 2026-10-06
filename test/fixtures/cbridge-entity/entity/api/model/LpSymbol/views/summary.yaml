@@ -1,0 +1,16 @@
+allOf:
+  - $ref: ../LpSymbol.yaml
+  - description: required always (mapped and unmapped symbols)
+    required:
+      - coreSymbolId
+      - coreSymbolName
+    properties:
+      name: false
+      priceMultiplier: false
+      volumeMultiplier: false
+      bidMarkup: false
+      askMarkup: false
+      markupType: false
+      minVolume: false
+      maxVolume: false
+      stepVolume: false

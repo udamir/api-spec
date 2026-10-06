@@ -1,0 +1,15 @@
+allOf:
+  - $ref: ../SymbolProfile.yaml
+  - required:
+      - id
+      - name
+    properties:
+      id:
+        format: uint64
+      name:
+        examples:
+          - High_markups
+          - Low_markups
+          - No_markup
+      priceMultiplier: false
+      volumeMultiplier: false

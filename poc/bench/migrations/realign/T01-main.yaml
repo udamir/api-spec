@@ -1,0 +1,8 @@
+# H6 realignment (E-73): applied on main as 000002 while the T01 branch was open; conflicts with T01 c1 (K1).
+migration: MAIN-1-create-price-digits-8
+ticket: MAIN-1
+title: Creating a core symbol accepts at most 8 price digits
+base: "000001"
+changes:
+  - id: c1
+    tightenInView: { view: CoreSymbol/create, field: priceDigits, set: { maximum: 8 } }

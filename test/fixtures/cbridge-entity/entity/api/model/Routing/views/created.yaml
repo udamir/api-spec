@@ -1,0 +1,10 @@
+allOf:
+  - $ref: ../Routing.yaml
+  - required:
+      - id
+    properties:
+      name: false
+      executionType: false
+      minBBookDelay: false
+      maxBBookDelay: false
+      default: false

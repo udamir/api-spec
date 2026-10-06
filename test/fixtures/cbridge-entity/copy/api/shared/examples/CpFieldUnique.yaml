@@ -1,0 +1,8 @@
+Exception:
+  summary: Exception
+  value:
+    error:
+      errorCode: "10005"
+      description: Field {key} must be unique
+      params:
+        key: name

@@ -1,0 +1,67 @@
+# aspec:copy-of ../../../_schemas/PathsV1ClientsMTServerStreamPricingSettingsBase.yaml
+allOf:
+  - type: object
+    required:
+      - useSymbolsConjunction
+    properties:
+      useSymbolsConjunction:
+        type: boolean
+  - oneOf:
+      - description: schema if useSymbolsConjunction=true
+        type: object
+        required:
+          - securities
+          - symbols
+        properties:
+          securities:
+            type: string
+            minLength: 1
+            maxLength: 16386
+            examples:
+              - "!US_Stocks,Cryptos,*"
+              - "*"
+          symbols:
+            type: string
+            minLength: 1
+            maxLength: 16386
+            examples:
+              - "*"
+              - "!*CAD*,*"
+      - description: schema if useSymbolsConjunction=false
+        oneOf:
+          - type: object
+            required:
+              - securities
+            properties:
+              securities:
+                type: string
+                minLength: 1
+                maxLength: 16386
+                examples:
+                  - "!US_Stocks,Cryptos,*"
+                  - "*"
+              symbols:
+                type: string
+                minLength: 1
+                maxLength: 16386
+                examples:
+                  - "*"
+                  - "!*CAD*,*"
+          - type: object
+            required:
+              - symbols
+            properties:
+              securities:
+                type: string
+                minLength: 1
+                maxLength: 16386
+                examples:
+                  - "!US_Stocks,Cryptos,*"
+                  - "*"
+              symbols:
+                type: string
+                minLength: 1
+                maxLength: 16386
+                examples:
+                  - "*"
+                  - "!*CAD*,*"

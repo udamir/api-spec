@@ -1,0 +1,8 @@
+allOf:
+  - $ref: ../PriceFiltering.yaml
+  - required:
+      - id
+    properties:
+      maxClientMarketDepth: false
+      maxBookbMarketDepth: false
+      name: false

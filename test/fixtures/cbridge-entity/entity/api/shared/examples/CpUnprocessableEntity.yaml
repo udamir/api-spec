@@ -1,0 +1,6 @@
+Example 1:
+  summary: Example 1
+  value:
+    error:
+      errorCode: "10025"
+      description: The file with rules cannot be exported because some conditions or profiles are missing

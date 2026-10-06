@@ -1,0 +1,10 @@
+allOf:
+  - $ref: ../NodeServer.yaml
+  - required:
+      - secret
+      - serverId
+    properties:
+      name: false
+      type: false
+      riskReportingEnabled: false
+      throttlingInterval: false

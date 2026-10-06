@@ -1,0 +1,75 @@
+diff --git api/paths/v1/core/symbols/_schemas/CoreSymbolCreate.yaml
+index 2e4ec4e..3c534c5 100644
+--- api/paths/v1/core/symbols/_schemas/CoreSymbolCreate.yaml
++++ api/paths/v1/core/symbols/_schemas/CoreSymbolCreate.yaml
+@@ -9,11 +9,11 @@ required:
+ properties:
+   name:
+     description: Unique per tenant, case-insensitive
+     type: string
+     minLength: 1
+-    maxLength: 64
++    maxLength: 128
+   symbolGroup:
+     $ref: ../../../../../shared/enums/SymbolGroupKind.yaml
+   baseAsset:
+     type: string
+     minLength: 1
+diff --git api/paths/v1/core/symbols/_schemas/CoreSymbolRead.yaml
+index d44e6d8..df20dd1 100644
+--- api/paths/v1/core/symbols/_schemas/CoreSymbolRead.yaml
++++ api/paths/v1/core/symbols/_schemas/CoreSymbolRead.yaml
+@@ -15,11 +15,11 @@ properties:
+     minimum: 1
+   name:
+     description: Unique per tenant, case-insensitive
+     type: string
+     minLength: 1
+-    maxLength: 64
++    maxLength: 128
+   symbolGroup:
+     $ref: ../../../../../shared/enums/SymbolGroupKind.yaml
+   baseAsset:
+     type: string
+     minLength: 1
+diff --git api/paths/v1/core/symbols/_schemas/CoreSymbolUpdate.yaml
+index 3d28f3f..f93f31a 100644
+--- api/paths/v1/core/symbols/_schemas/CoreSymbolUpdate.yaml
++++ api/paths/v1/core/symbols/_schemas/CoreSymbolUpdate.yaml
+@@ -3,11 +3,11 @@ type: object
+ properties:
+   name:
+     description: Unique per tenant, case-insensitive
+     type: string
+     minLength: 1
+-    maxLength: 64
++    maxLength: 128
+   symbolGroup:
+     $ref: ../../../../../shared/enums/SymbolGroupKind.yaml
+   baseAsset:
+     type: string
+     minLength: 1
+diff --git api/paths/v1/core/symbols/_schemas/PathsV1CoreSymbolsCoreSymbolSummary.yaml
+index 2d8e031..981f1ae 100644
+--- api/paths/v1/core/symbols/_schemas/PathsV1CoreSymbolsCoreSymbolSummary.yaml
++++ api/paths/v1/core/symbols/_schemas/PathsV1CoreSymbolsCoreSymbolSummary.yaml
+@@ -11,6 +11,6 @@ properties:
+     minimum: 1
+   name:
+     description: Unique per tenant, case-insensitive
+     type: string
+     minLength: 1
+-    maxLength: 64
++    maxLength: 128
+diff --git api/paths/v1/lps/symbols/_schemas/PathsV1LpsSymbolsCoreSymbolSummary.yaml
+index 88e69ed..9989182 100644
+--- api/paths/v1/lps/symbols/_schemas/PathsV1LpsSymbolsCoreSymbolSummary.yaml
++++ api/paths/v1/lps/symbols/_schemas/PathsV1LpsSymbolsCoreSymbolSummary.yaml
+@@ -11,6 +11,6 @@ properties:
+     minimum: 1
+   name:
+     description: Unique per tenant, case-insensitive
+     type: string
+     minLength: 1
+-    maxLength: 64
++    maxLength: 128
