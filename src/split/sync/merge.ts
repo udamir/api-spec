@@ -60,7 +60,7 @@ export function sameFile(root: string, a: string | undefined, b: string | undefi
   return sa.ok && sb.ok && deepEqual(sa.value, sb.value) && deepEqual(sa.header.links.map((l) => [l.kind, l.target]).sort(), sb.header.links.map((l) => [l.kind, l.target]).sort());
 }
 
-const DOC_PATH = /(^|\/)(examples?|x-apispectree-examples)(\[|\/|$)/;
+const DOC_PATH = /(^|\/)(examples?|x-aspec-examples)(\[|\/|$)/;
 
 /** Documentation-only clash (tree side): text node, comment/header, examples, example file. */
 export function isDocumentationClash(c: Conflict, fileKind: string): boolean {

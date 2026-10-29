@@ -1,0 +1,23 @@
+# aspec:copy-of ../../../adjustment/_schemas/PathsV1RulesAdjustmentRuleWithWarning.yaml
+type: object
+required:
+  - index
+  - warnings
+properties:
+  index:
+    description: "index of the estimated rule in ruleset array "
+    type: integer
+    minimum: 0
+    examples:
+      - 1
+      - 5
+      - 8
+      - 3
+      - 13
+      - 14
+  warning:
+    $ref: ../../../../../../shared/enums/RuleWarningCodeEnum.yaml
+    deprecated: true
+  warnings:
+    $ref: ./PathsV1RulesPriceFilteringValidateRuleValidationWarning.yaml
+additionalProperties: false

@@ -1,7 +1,7 @@
 /**
  * Sync state (HLD §3.3 "Sync conflicts and their state", DD §6.13.12, Appendix B.2; M-62, M-66). Track D3.
  *
- * `<git-dir>/apispectree/sync-state.json` (schema `apispectree-sync-state/1`, key `sync:<source>:<newBaseSha256>`)
+ * `<git-dir>/aspec/sync-state.json` (schema `aspec-sync-state/1`, key `sync:<source>:<newBaseSha256>`)
  * holds the conflicts and the pending record. The three inputs of every conflicted file and the pre-sync texts of every
  * written file are kept next to it in `sync-sides.json`, so `merge resolve` can re-merge a file and a re-run of sync
  * restarts from the same inputs.
@@ -22,7 +22,7 @@ export interface SyncSides {
   treeBefore: Record<string, string | null>;
 }
 
-export const syncStateDir = (gitDir: string) => join(gitDir, 'apispectree');
+export const syncStateDir = (gitDir: string) => join(gitDir, 'aspec');
 export const syncStatePath = (gitDir: string) => join(syncStateDir(gitDir), 'sync-state.json');
 export const syncSidesPath = (gitDir: string) => join(syncStateDir(gitDir), 'sync-sides.json');
 
@@ -59,5 +59,5 @@ export function removeSyncState(gitDir: string): boolean {
 }
 
 export function newState(key: string, inputs: SyncState['inputs'], conflicts: SyncConflict[], groups: { id: string; members: string[] }[], pendingRecord: SyncRecord): SyncStateFile {
-  return { schema: 'apispectree-sync-state/1', key, inputs, conflicts, groups, pendingRecord };
+  return { schema: 'aspec-sync-state/1', key, inputs, conflicts, groups, pendingRecord };
 }

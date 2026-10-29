@@ -1,0 +1,31 @@
+allOf:
+  - $ref: ../Schedule.yaml
+  - required:
+      - city
+      - name
+      - timezone
+    properties:
+      id: false
+      name:
+        description: name, unique per tenant. Forbidden ; "
+        minLength: 1
+        maxLength: 64
+        examples:
+          - EU stocks
+          - US EET
+      timezone:
+        description: Timezone of schedule
+        examples:
+          - -9
+          - 4
+          - 0
+      city:
+        description: Later will be used to determine timezone
+        minLength: 1
+        maxLength: 64
+        examples:
+          - London
+          - Limassol
+          - Hong Kong
+          - Berlin
+      coreSymbolCount: false

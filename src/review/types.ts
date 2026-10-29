@@ -1,13 +1,13 @@
 /**
  * Review report model (HLD §5.5, DD §6.17). Track D2.
  *
- * `ReviewReport` is the JSON content of `apicli review`; the report envelope (§5.6) wraps it (see `reviewEnvelope`).
+ * `ReviewReport` is the JSON content of `aspec review`; the report envelope (§5.6) wraps it (see `reviewEnvelope`).
  * Every field that carries API content (paths, identity paths, values, names, commit messages) is untrusted and is
  * rendered in Markdown only inside code spans or fenced blocks.
  */
 import type { ChangeClass } from '../compare/types.ts';
 
-export const REVIEW_SCHEMA = 'apispectree-review/1';
+export const REVIEW_SCHEMA = 'aspec-review/1';
 
 /** Section a ledger entry is assigned to (sections 2–8 of HLD §5.5, the verdict's "no API change" count, or 10). */
 export type SectionId = 'verdict' | 'policy' | 'upstream' | 'shared' | 'copyGroups' | 'operations' | 'renames' | 'decisions' | 'unclassified';

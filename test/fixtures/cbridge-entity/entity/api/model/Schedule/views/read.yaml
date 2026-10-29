@@ -1,0 +1,40 @@
+allOf:
+  - $ref: ../Schedule.yaml
+  - required:
+      - city
+      - coreSymbolCount
+      - id
+      - name
+      - pricingIntervals
+      - timezone
+      - tradingIntervals
+    properties:
+      id:
+        type: integer
+        minimum: 1
+      name:
+        description: Name of schedule
+        minLength: 1
+        maxLength: 64
+        examples:
+          - US Stocks
+      timezone:
+        description: Timezone
+      city:
+        examples:
+          - London
+          - Tokyo
+          - Limassol
+      pricingIntervals:
+        type: array
+        items:
+          $ref: ../../PricingInterval/views/embedded.yaml
+      tradingIntervals:
+        type: array
+        items:
+          $ref: ../../TradingInterval/views/embedded.yaml
+      lps:
+        description: Optional because LPs may be absent
+        type: array
+        items:
+          $ref: ../../Lp/views/embedded3.yaml

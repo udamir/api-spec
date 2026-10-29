@@ -1,0 +1,89 @@
+x-aspec-route: POST /api/v1/nodes/{node_id}/symbols
+summary: Create Node Client Symbol
+description: Required permissions "manage-realm" or "super-admin"
+tags:
+  - Client symbols
+  - CP
+  - LB-1064
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: node_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: integer
+      format: uint64
+  - name: tenant-id
+    in: header
+    description: Required for tenant-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        $ref: ../../../../model/NodeSymbol/views/create.yaml
+      example:
+        coreSymbolId: 564
+        streamId: 9
+        name: AUDCAD
+responses:
+  "204":
+    description: ""
+    headers:
+      {}
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldLengthInvalid.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldLengthInvalid.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

@@ -22,7 +22,7 @@ afterAll(async () => { for (const r of repos) await r.close(); await closeStubs(
 async function repo(doc: Doc = upstreamDoc(), o: Parameters<typeof makeRepo>[1] = {}): Promise<Repo> { const r = await makeRepo(doc, o); repos.push(r); return r; }
 const gitDir = (rp: Repo) => rp.sb.gitDir();
 const withNote = (n: number) => { const d = upstreamDoc(); d.components.schemas.Order.properties.note.maxLength = n; return d; };
-const treeDigest = async (rp: Repo) => `sha256:${await sourceDigest(new FsStore(rp.sb.dir), 'api', 'apispectree.yaml')}`;
+const treeDigest = async (rp: Repo) => `sha256:${await sourceDigest(new FsStore(rp.sb.dir), 'api', 'aspec.yaml')}`;
 
 /** TC-02 setup: the tree changed maxLength in one copy, upstream changed it differently. */
 async function clashRepo(): Promise<Repo> {
@@ -77,7 +77,7 @@ describe('E-25 sync merge, state and recovery', () => {
     expect(st.state.pendingRecord?.base?.sha256).toBe(r.newBase!.sha256);
     expect(await rp.store.get({ path: r.newBase!.path, sha256: r.newBase!.sha256 })).toBeInstanceOf(Uint8Array); // uploaded at start
     tc02 = { rp, ids: r.conflicts.map((c) => c.id), baseBefore };
-    note(E, 'Sync state: the schema of Appendix B.2 has no place for the three inputs of each conflicted file or the pre-sync texts (root additionalProperties: false), which `merge resolve` and a restart need; the POC keeps them in a sidecar `<git-dir>/apispectree/sync-sides.json`. Proposal: add `files` to the sync state schema. Its `validTakes` enum also lacks `both` (MG-007), so `both` is not offered for sync conflicts.');
+    note(E, 'Sync state: the schema of Appendix B.2 has no place for the three inputs of each conflicted file or the pre-sync texts (root additionalProperties: false), which `merge resolve` and a restart need; the POC keeps them in a sidecar `<git-dir>/aspec/sync-sides.json`. Proposal: add `files` to the sync state schema. Its `validTakes` enum also lacks `both` (MG-007), so `both` is not offered for sync conflicts.');
     note(E, 'Conflict IDs are the merge engine\'s: first 12 hex of sha256(MG rule, path, identity path); the state keeps rule SP-002 and the MG rule in `mg`.');
   }, T);
 
@@ -293,7 +293,7 @@ describe('E-25 sync merge, state and recovery', () => {
     expect(c.rule).toBe('MG-012');
     expect(c.current).toMatchObject({ origin: INPUT, infoVersion: '2.0.0' });
     expect(c.incoming).toMatchObject({ origin: 'contracts/next.yaml', infoVersion: '3.0.0' });
-    expect(c.choices.map((x) => x.then)).toEqual(['apicli split --sync contracts/next.yaml', `apicli split --sync ${INPUT}`]);
+    expect(c.choices.map((x) => x.then)).toEqual(['aspec split --sync contracts/next.yaml', `aspec split --sync ${INPUT}`]);
     expect(d.findings[0]!.rule).toBe('MG-012');
     expect(d.findings[0]!.message.text).toContain('2.0.0');
     note(E, 'TC-E25-13 (P-15): MG-012 is detected by detectSyncRecordDivergence(cwd) from both parents\' records and root openapi.yaml (info.version); Track B\'s runMerge does not call it yet.');

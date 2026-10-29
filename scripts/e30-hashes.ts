@@ -35,7 +35,7 @@ const h = (s: string | Uint8Array) => sha256(s);
   const files = sampleTreeFiles();
   const parts: string[] = [];
   for (const p of Object.keys(files).sort(codePointCompare)) {
-    if (p === 'apispectree.yaml') continue;
+    if (p === 'aspec.yaml') continue;
     const parsed = parseYaml(files[p]!);
     const text = serializeValue(toValue(parsed), rootContextForKind(classify(p.slice(4), 'templates').kind), parsed.header);
     parts.push(`${p}\n${text}`);
@@ -81,7 +81,7 @@ const h = (s: string | Uint8Array) => sha256(s);
   out['bundle.json'] = h(json.text);
   out['bundle.sourcemap'] = h(JSON.stringify(render.sourceMap('orders-api.yaml')));
   out['sourceDigest.memory'] = render.sourceDigest;
-  const tmp = mkdtempSync(join(tmpdir(), 'apicli-e30-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'aspec-e30-'));
   try {
     const dist = join(tmp, 'dist');
     await writeOutputSet(tree, dist, [
@@ -100,7 +100,7 @@ const h = (s: string | Uint8Array) => sha256(s);
     git(repo, ['commit', '-q', '-m', 'tree']);
     git(tmp, ['-c', 'core.autocrlf=false', 'clone', '-q', repo, join(tmp, 'lf')]);
     git(tmp, ['-c', 'core.autocrlf=true', 'clone', '-q', repo, join(tmp, 'crlf')]);
-    out['sourceDigest.checkoutLf'] = await sourceDigest(new FsStore(join(tmp, 'lf')), 'api', 'apispectree.yaml');
+    out['sourceDigest.checkoutLf'] = await sourceDigest(new FsStore(join(tmp, 'lf')), 'api', 'aspec.yaml');
     const crlfTree = await loadTree(new FsStore(join(tmp, 'crlf')));
     const crlfFindings = preBundleCheck(crlfTree).filter((f) => f.rule === 'IN-001' && f.message.template === 'line-endings').length;
     out['autocrlf.detected'] = crlfFindings === [...crlfTree.files.values()].filter((f) => f.path.endsWith('.yaml')).length && crlfFindings > 0;

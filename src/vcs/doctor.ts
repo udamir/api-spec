@@ -1,4 +1,4 @@
-/** `apicli git doctor` (HLD §6.6): checks config, wrapper paths, .gitattributes, and runs the driver once. */
+/** `aspec git doctor` (HLD §6.6): checks config, wrapper paths, .gitattributes, and runs the driver once. */
 import { accessSync, constants, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -36,14 +36,14 @@ export async function gitDoctor(cwd: string, opts: { root?: string; style?: 'fol
   const checks: DoctorCheck[] = [];
   const cfg = async (k: string) => { const r = await git(cwd, ['config', '--get', k], { allowFail: true }); return r.code === 0 ? r.stdout.trim() : undefined; };
   const drv = await cfg(`merge.${DRIVER_NAME}.driver`);
-  checks.push({ name: 'config.driver', ok: !!drv, detail: drv ?? `merge.${DRIVER_NAME}.driver is not set (run apicli git install)` });
+  checks.push({ name: 'config.driver', ok: !!drv, detail: drv ?? `merge.${DRIVER_NAME}.driver is not set (run aspec git install)` });
   const rec = await cfg(`merge.${DRIVER_NAME}.recursive`);
   checks.push({ name: 'config.recursive', ok: rec === INNER_DRIVER_NAME, detail: rec ?? 'not set' });
   const inner = await cfg(`merge.${INNER_DRIVER_NAME}.driver`);
   checks.push({ name: 'config.inner', ok: !!inner && inner.includes('--inner'), detail: inner ?? 'not set' });
   const dr = await cfg('merge.directoryRenames');
   checks.push({ name: 'config.directoryRenames', ok: dr === 'true', detail: dr ?? 'not set' });
-  const wrapper = join(await gitPath(cwd, 'apispectree'), 'driver.sh');
+  const wrapper = join(await gitPath(cwd, 'aspec'), 'driver.sh');
   const hasWrapper = existsSync(wrapper);
   checks.push({ name: 'wrapper', ok: hasWrapper, detail: hasWrapper ? wrapper : `missing ${wrapper}` });
   let pathsOk = false;
@@ -51,9 +51,9 @@ export async function gitDoctor(cwd: string, opts: { root?: string; style?: 'fol
     const p = wrapperPaths(readFileSync(wrapper, 'utf8'));
     let nodeOk = false;
     try { accessSync(p.node ?? '', constants.X_OK); nodeOk = true; } catch { /* stale */ }
-    checks.push({ name: 'wrapper.node', ok: nodeOk, detail: nodeOk ? p.node! : `stale node path: ${p.node} (re-run apicli git install)` });
+    checks.push({ name: 'wrapper.node', ok: nodeOk, detail: nodeOk ? p.node! : `stale node path: ${p.node} (re-run aspec git install)` });
     const driverOk = !!p.driver && existsSync(p.driver);
-    checks.push({ name: 'wrapper.driver', ok: driverOk, detail: driverOk ? p.driver! : `stale driver path: ${p.driver} (re-run apicli git install)` });
+    checks.push({ name: 'wrapper.driver', ok: driverOk, detail: driverOk ? p.driver! : `stale driver path: ${p.driver} (re-run aspec git install)` });
     pathsOk = nodeOk && driverOk;
   }
   // .gitattributes
@@ -63,7 +63,7 @@ export async function gitDoctor(cwd: string, opts: { root?: string; style?: 'fol
   checks.push({ name: 'gitattributes', ok: missing.length === 0, detail: missing.length ? `missing lines: ${missing.join(' | ')}` : 'ok' });
   // run the driver once on a built-in fixture, outside any repository
   if (hasWrapper && pathsOk) {
-    const d = mkdtempSync(join(tmpdir(), 'apicli-doctor-'));
+    const d = mkdtempSync(join(tmpdir(), 'aspec-doctor-'));
     try {
       writeFileSync(join(d, 'O'), FIXTURE.base);
       writeFileSync(join(d, 'A'), FIXTURE.current);

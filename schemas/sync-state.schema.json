@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://apispectree.dev/schemas/sync-state.schema.json",
-  "title": "ApiSpecTree sync state (<git-dir>/apispectree/sync-state.json)",
+  "$id": "https://aspec.dev/schemas/sync-state.schema.json",
+  "title": "ASpec sync state (<git-dir>/aspec/sync-state.json)",
   "description": "DD Appendix B.2. Written by split --sync while sync conflicts are open; pendingRecord is written to upstream/<source>.sync.json when the last conflict is resolved.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "key", "inputs", "conflicts", "groups"],
   "properties": {
-    "schema": { "const": "apispectree-sync-state/1" },
+    "schema": { "const": "aspec-sync-state/1" },
     "key": { "type": "string", "pattern": "^sync:[a-z0-9][a-z0-9-]*:[0-9a-f]{64}$" },
     "inputs": {
       "type": "object",
@@ -48,6 +48,6 @@
         }
       }
     },
-    "pendingRecord": { "$ref": "https://apispectree.dev/schemas/sync-record.schema.json" }
+    "pendingRecord": { "$ref": "https://aspec.dev/schemas/sync-record.schema.json" }
   }
 }

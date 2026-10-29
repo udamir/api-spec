@@ -5,6 +5,10 @@ const ALLOWED = new Set([
   'rev-parse', 'ls-files', 'show', 'ls-tree', 'diff', 'log', 'cat-file', 'rev-list', 'merge-base', 'hash-object', 'update-index', 'add', 'config', 'merge-file',
   // harness-only (test sandbox builder):
   'init', 'commit', 'checkout', 'merge', 'rebase', 'cherry-pick', 'revert', 'branch', 'switch', 'reset', 'status', 'mv', 'rm', 'tag', 'stash',
+  // entity-model change workflow (EMD §13.2: masked mergeability, prepare commits; track W)
+  'merge-tree', 'write-tree', 'commit-tree', 'mktree', 'update-ref', 'symbolic-ref', 'read-tree', 'for-each-ref',
+  // entity-model rebase (EMD §13.6 step 2: the replay runs in a temporary worktree; track R)
+  'worktree',
 ]);
 
 export interface GitResult { stdout: string; stderr: string; code: number }

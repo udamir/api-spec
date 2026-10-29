@@ -14,6 +14,8 @@ export function rootContextForKind(kind: string): string {
     case 'operation-examples': return 'map<map<Example>>';
     case 'shared-examples': return 'map<Example>';
     case 'local-schema': case 'shared-enum': case 'shared-type': case 'shared-error': case 'shared-exception': case 'export': return 'Schema';
+    case 'entity': case 'entity-view': case 'entity-fragment': return 'Schema';
+    case 'entity-examples': return 'Opaque';
     default: return 'Opaque';
   }
 }
@@ -28,8 +30,8 @@ export function childContext(ctx: string, key: string | number, value?: unknown)
   let c: string;
   if (ctx === 'Opaque') return 'Opaque';
   if (typeof key === 'string' && key.startsWith('x-') && !ctx.startsWith('list<')) {
-    if (key === 'x-apispectree-paths') c = 'map<PathItem>';
-    else if (key === 'x-apispectree-examples') c = 'XExamples';
+    if (key === 'x-aspec-paths') c = 'map<PathItem>';
+    else if (key === 'x-aspec-examples') c = 'XExamples';
     else return 'Opaque';
   } else if (ctx.startsWith('map<') || ctx.startsWith('list<')) {
     c = inner(ctx)!;

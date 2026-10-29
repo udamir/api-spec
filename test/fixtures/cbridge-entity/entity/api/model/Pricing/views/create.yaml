@@ -1,0 +1,11 @@
+allOf:
+  - $ref: ../Pricing.yaml
+  - required:
+      - lps
+      - mode
+      - name
+    properties:
+      name:
+        examples:
+          - All forex failover
+      id: false

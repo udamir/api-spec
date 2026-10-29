@@ -1,4 +1,4 @@
-/** `apicli rules [<rule-id>] [--manifest-schema | --report-schema]`: distributed documentation and schemas. */
+/** `aspec rules [<rule-id>] [--manifest-schema | --report-schema]`: distributed documentation and schemas. */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Command } from 'commander';

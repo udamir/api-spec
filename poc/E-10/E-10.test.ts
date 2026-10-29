@@ -104,7 +104,7 @@ describe('E-10 effective model and equality gates', () => {
     // canonical JSON keeps protected order as pairs and has no references or tree-only extensions
     const cj = canonicalModelJson(m.operations.get('POST /api/v1/orders')!.node as MNode);
     expect(cj).not.toContain('$ref');
-    expect(cj).not.toContain('x-apispectree');
+    expect(cj).not.toContain('x-aspec');
     expect(cj).toContain('"$ordered":[["customer"');
     expect(preserve(s, s).ok).toBe(true);
     measure('E-10', 'sample model build ms', Math.round(ms * 100) / 100);
@@ -174,7 +174,7 @@ describe('E-10 effective model and equality gates', () => {
     const c1 = clone(base); c1.components.schemas.Uuid.$comment = 'any version';
     const c2 = clone(base); c2.paths['/api/v1/orders'].get['x-rate-limit'] = { perMinute: 61 };
     const c3 = clone(base); c3['x-owner'] = { team: 'billing' };
-    const c4 = clone(base); c4['x-apispectree-template'] = 'ignored'; c4.paths['/api/v1/orders'].get['x-apispectree-route'] = 'GET /api/v1/orders';
+    const c4 = clone(base); c4['x-aspec-template'] = 'ignored'; c4.paths['/api/v1/orders'].get['x-aspec-route'] = 'GET /api/v1/orders';
     const r1 = preserve({ doc: base }, { doc: c1 });
     expect(r1.ok).toBe(false);
     expect(r1.differences.map((d) => d.after!.pointer)).toContain(`${CO}/Uuid/$comment`);
@@ -183,7 +183,7 @@ describe('E-10 effective model and equality gates', () => {
     expect(r2.differences[0]!.after!.pointer).toBe('/paths/~1api~1v1~1orders/get/x-rate-limit');
     const r3 = preserve({ doc: base }, { doc: c3 });
     expect(r3.differences[0]).toMatchObject({ kind: 'root', after: { pointer: '/x-owner' } });
-    expect(preserve({ doc: base }, { doc: c4 }).ok).toBe(true); // tree-only x-apispectree-* is removed
+    expect(preserve({ doc: base }, { doc: c4 }).ok).toBe(true); // tree-only x-aspec-* is removed
   });
 
   it('TC-E10-09 negative: changed example value fails the independent example check', async () => {

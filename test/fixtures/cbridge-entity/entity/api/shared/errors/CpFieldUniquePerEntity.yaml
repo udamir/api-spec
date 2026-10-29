@@ -1,0 +1,25 @@
+type: object
+required:
+  - error
+properties:
+  error:
+    type: object
+    required:
+      - description
+      - errorCode
+      - params
+    properties:
+      errorCode:
+        type: string
+      description:
+        type: string
+      params:
+        type: object
+        required:
+          - entity
+          - key
+        properties:
+          key:
+            type: string
+          entity:
+            type: string

@@ -1,0 +1,9 @@
+allOf:
+  - $ref: ../Warning.yaml
+  - description: "oneOf: errors, warnings"
+    properties:
+      useless:
+        description: required if rule is useless
+        type: array
+        items:
+          $ref: ../../Useless/views/embedded2.yaml

@@ -32,7 +32,7 @@ self time
      39 ms   1.0%  resolveRelative src/store/store.ts:1
      35 ms   0.9%  structuredClone node:internal/worker/js_transferable:112
 
-inclusive time (apicli functions)
+inclusive time (aspec functions)
    2339 ms  58.3%  runRules src/lint/runner.ts
    1627 ms  40.6%  evaluateRule src/lint/runner.ts
     790 ms  19.7%  (anon) src/lint/runner.ts

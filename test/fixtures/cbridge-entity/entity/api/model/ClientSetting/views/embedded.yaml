@@ -1,0 +1,6 @@
+allOf:
+  - $ref: ../ClientSetting.yaml
+  - description: schema if useSymbolsConjunction=true
+    required:
+      - securities
+      - symbols

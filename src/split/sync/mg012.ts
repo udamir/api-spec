@@ -6,7 +6,7 @@
  * lists both inputs' origins and `info.version` values (read from each parent's root `openapi.yaml`), and the fix names
  * the input explicitly (P-15): keep one record, then run `split --sync <the other input>`. Records with the same base
  * that differ in other fields keep either side; review then marks the upstream section `unverified`.
- * `apicli merge` (Track B's `runMerge`) is expected to call this; it is exposed as a function in the POC.
+ * `aspec merge` (Track B's `runMerge`) is expected to call this; it is exposed as a function in the POC.
  */
 import { parse as parseYamlText } from 'yaml';
 import { codePointCompare, isPlainObject, sha256 } from '../../util/canon.ts';
@@ -59,8 +59,8 @@ export async function detectSyncRecordDivergence(cwd: string, o: { root?: string
       const c: Mg012Conflict = {
         id: sha256(`MG-012\0${f}\0/base`).slice(0, 12), rule: 'MG-012', file: f, identityPath: '/base', validTakes: ['current', 'incoming'], current, incoming,
         choices: [
-          { take: 'current', command: `git checkout --ours -- ${f}`, then: `apicli split --sync ${incoming.origin ?? '<incoming input>'}` },
-          { take: 'incoming', command: `git checkout --theirs -- ${f}`, then: `apicli split --sync ${current.origin ?? '<current input>'}` },
+          { take: 'current', command: `git checkout --ours -- ${f}`, then: `aspec split --sync ${incoming.origin ?? '<incoming input>'}` },
+          { take: 'incoming', command: `git checkout --theirs -- ${f}`, then: `aspec split --sync ${current.origin ?? '<current input>'}` },
         ],
       };
       out.conflicts.push(c);
@@ -71,7 +71,7 @@ export async function detectSyncRecordDivergence(cwd: string, o: { root?: string
         choices: c.choices.map((x) => ({ label: `keep ${x.take} record, then ${x.then}`, command: `${x.command} && ${x.then}` })),
       }));
     } else {
-      const differs = (['input', 'splitProfile', 'apicliVersion', 'postSyncTreeDigest', 'lastUpstreamChange'] as const).filter((k) => JSON.stringify(ra[k]) !== JSON.stringify(rb[k]));
+      const differs = (['input', 'splitProfile', 'aspecVersion', 'postSyncTreeDigest', 'lastUpstreamChange'] as const).filter((k) => JSON.stringify(ra[k]) !== JSON.stringify(rb[k]));
       out.sameBase.push({ file: f, differs });
     }
   }

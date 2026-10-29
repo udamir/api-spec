@@ -1,0 +1,119 @@
+x-aspec-route: GET /api/v1/streams/{stream_id}
+summary: Get stream by id
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Streams
+  - CP
+  - LB-1390
+  - LB-2196
+  - LB-2457
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: stream_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          allOf:
+            - $ref: ./_schemas/PathsV1StreamsStreamBase.yaml
+            - type: object
+              properties:
+                servers:
+                  description: optional, because servers can be unspecified
+                  type: array
+                  items:
+                    allOf:
+                      - $ref: ./_schemas/PathsV1StreamsServerBase.yaml
+                      - type: object
+                        properties:
+                          tradingClient:
+                            type: object
+                            required:
+                              - enabled
+                              - id
+                            properties:
+                              id:
+                                type: string
+                                format: uuid
+                              enabled:
+                                type: boolean
+                                default: false
+                  minItems: 0
+        example:
+          id: 9
+          name: EU_FX
+          markupProfile:
+            id: 38
+            name: No_markup
+          servers:
+            - id: "2"
+              name: MT4.1.prod
+              type: MT4
+              tradingClient:
+                id: "34"
+                enabled: false
+            - id: "47"
+              name: MT4.1.prod
+              type: MT4
+              tradingClient:
+                id: "76"
+                enabled: true
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

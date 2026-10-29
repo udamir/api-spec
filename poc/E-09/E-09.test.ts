@@ -112,7 +112,7 @@ describe('E-09 allof-merge qualification and source maps', () => {
     }
     // a manifest exception accepts a known BD-003 (HLD: "Manual, or a manifest exception with a reason")
     const files = treeFiles({ A: { allOf: [{ properties: { a: { type: 'string' } } }, { unevaluatedProperties: false }] } }, 'A');
-    files['apispectree.yaml'] = serializeValue({ format: 1, name: 'test-api', dialect: '3.1', lint: { exceptions: [{ rule: 'BD-003', file: schemaFile('A'), reason: 'reviewed' }] } }, 'Opaque');
+    files['aspec.yaml'] = serializeValue({ format: 1, name: 'test-api', dialect: '3.1', lint: { exceptions: [{ rule: 'BD-003', file: schemaFile('A'), reason: 'reviewed' }] } }, 'Opaque');
     const ok = await bundleTree(await loadTree(new MemoryStore(files)), { allof: 'merge' });
     expect(ok.findings.filter((f) => f.rule === 'BD-003')).toEqual([]);
   });

@@ -1,0 +1,110 @@
+type: object
+properties:
+  book:
+    type: string
+    enum:
+      - BOOK_A
+      - BOOK_B
+  side:
+    type: string
+    enum:
+      - BUY
+      - SELL
+  symbolGroup:
+    type: string
+    default: empty string
+    minLength: 0
+    maxLength: 64
+    examples:
+      - Forex
+  clientSymbols:
+    type: array
+    items:
+      type: string
+      minLength: 1
+      maxLength: 64
+      examples:
+        - EURUSD
+        - AUDCAD
+        - BTCUSD
+  accounts:
+    type: array
+  accountRegexp:
+    description: Forbidden , ; " ' ( ) [ ] { }
+    type: string
+    minLength: 1
+    maxLength: 100
+  accountGroups:
+    type: array
+    uniqueItems: true
+  accountGroupRegexp:
+    description: Forbidden , ; " ' ( ) [ ] { }
+    type: string
+    minLength: 1
+    maxLength: 100
+  result:
+    type: object
+    required:
+      - account
+      - invertSide
+      - serverId
+      - serverName
+    properties:
+      invertSide:
+        type: boolean
+      serverId:
+        type: integer
+        minimum: 1
+      serverName:
+        type: string
+        minLength: 1
+        maxLength: 64
+        examples:
+          - or prof 123
+          - order prof if not work
+      account:
+        type: string
+  comment:
+    type: string
+    maxLength: 255
+  lpId:
+    description: -1 = missing entity
+    type: array
+    items:
+      type: integer
+      minimum: -1
+      examples:
+        - 11
+        - 75
+        - 16
+        - 3
+        - -1
+    x-aspec-relation: Lp
+  serverId:
+    description: empty string "" is missing entity
+    type: string
+    format: uuid
+    examples:
+      - d77bd581-bd92-41de-8089-d2331279db94
+      - fd8eb92b-820d-4fa2-a26a-97663b523f1d
+    x-aspec-relation: Server
+  accountId:
+    description: Id of the account. -1 = missing entity
+    type: integer
+    x-aspec-relation: Account
+  index:
+    description: "index of the estimated rule in ruleset array "
+    type: integer
+    minimum: 0
+    examples:
+      - 1
+      - 5
+      - 8
+      - 3
+      - 13
+      - 14
+  warning:
+    $ref: ../../shared/enums/RuleWarningCodeEnum.yaml
+    deprecated: true
+x-aspec-entity:
+  name: ReportRule

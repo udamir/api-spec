@@ -1,0 +1,6 @@
+allOf:
+  - $ref: ../Default.yaml
+  - required:
+      - id
+      - maxBookbMarketDepth
+      - maxClientMarketDepth

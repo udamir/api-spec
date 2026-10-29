@@ -116,11 +116,11 @@ export async function findDigestCommit(ctx: DigestContext, base: string, head: s
   return { walked, hits: ctx.cache.hits - h0, misses: ctx.cache.misses - m0 };
 }
 
-/** `Apispectree-Decision: <conflict-id> <take> by <name>` trailers of a commit message (P-13). */
+/** `Aspec-Decision: <conflict-id> <take> by <name>` trailers of a commit message (P-13). */
 export function parseDecisionTrailers(message: string): { conflictId: string; take: string; by: string }[] {
   const out: { conflictId: string; take: string; by: string }[] = [];
   for (const line of message.split('\n')) {
-    const m = /^Apispectree-Decision:\s+(\S+)\s+(\S+)\s+by\s+(.+?)\s*$/.exec(line);
+    const m = /^Aspec-Decision:\s+(\S+)\s+(\S+)\s+by\s+(.+?)\s*$/.exec(line);
     if (m) out.push({ conflictId: m[1]!, take: m[2]!, by: m[3]! });
   }
   return out;

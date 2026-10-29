@@ -8,7 +8,7 @@ Which engine runs the reference §6 rule map on the assembled tree document, and
 
 ## Method
 
-Both adapters (`src/lint/engines/spectral.ts`, `src/lint/engines/redocly.ts`) receive the canonical text of the assembled document (`src/lint/lintDoc.ts`: assembled tree with example files and `x-apispectree-examples` bindings materialized) as one in-memory document, with a resolver that refuses every external reference. Both run the same rule map (`src/lint/engines/ruleMap.ts`, 14 public rules). Measurements come from `poc/E-13/E-13.test.ts` and are recorded in `poc/results/E-13.json`:
+Both adapters (`src/lint/engines/spectral.ts`, `src/lint/engines/redocly.ts`) receive the canonical text of the assembled document (`src/lint/lintDoc.ts`: assembled tree with example files and `x-aspec-examples` bindings materialized) as one in-memory document, with a resolver that refuses every external reference. Both run the same rule map (`src/lint/engines/ruleMap.ts`, 14 public rules). Measurements come from `poc/E-13/E-13.test.ts` and are recorded in `poc/results/E-13.json`:
 
 - coverage: one positive fixture per public rule of the map (`poc/E-13/fixtures.ts`, reference §16 style) on a clean base document that both engines pass with zero findings (TC-E13-05);
 - false positives: 15 valid OpenAPI 3.1 documents using 2020-12 keywords (type arrays with `null`, `const`, `prefixItems` with `items: false`, `dependentRequired`, `if/then/else`, `unevaluatedProperties`, `patternProperties`, `propertyNames`, numeric exclusive bounds, `$ref` with siblings, schema `examples`, `content*`, `$comment`, a webhooks-only document, a nullable enum), plus the sample tree's untagged callback and webhook operations (TC-E13-06);

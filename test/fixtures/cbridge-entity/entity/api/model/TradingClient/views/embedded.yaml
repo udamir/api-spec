@@ -1,0 +1,5 @@
+allOf:
+  - $ref: ../TradingClient.yaml
+  - required:
+      - enabled
+      - id

@@ -110,7 +110,7 @@ export function makeFinding(i: FindingInput): Finding {
     location: i.file ? { file: i.file, pointer: i.pointer ?? '', ...(i.range ? { range: i.range } : {}) } : { state: 'unknown' },
     message: { template: i.template, text: i.text },
     remediation: { fixability: i.fixability ?? 'manual', action: i.action ?? 'See rule documentation.' },
-    docs: `apicli rules ${i.rule}`,
+    docs: `aspec rules ${i.rule}`,
     identityPath: idPath,
   };
   if (i.related) f.related = i.related;

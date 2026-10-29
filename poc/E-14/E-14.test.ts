@@ -38,7 +38,7 @@ describe('E-14 custom evaluators and fingerprints', () => {
     const is1 = r.findings.find((x) => x.rule === 'IS-001')!;
     expect(is1.location.file).toBe(item);
     expect(is1.remediation.fixability).toBe('conditional');
-    expect(is1.remediation.command).toBe('apicli fix --write --only IS-001');
+    expect(is1.remediation.command).toBe('aspec fix --write --only IS-001');
     expect(is1.related?.[0]?.file).toBe(A('operations/v1CreateOrder/schemas/V1CreateOrderPayment.yaml'));
     // opt-in: not planned without --only
     expect((await planFixes(t, {}, NONE)).plans.some((p) => p.resolves.includes(is1.id))).toBe(false);
@@ -47,9 +47,9 @@ describe('E-14 custom evaluators and fingerprints', () => {
     expect(plan.planned.every((p) => p.type === 'copy')).toBe(true);
     const out = await applyPlans(t, f, ['IS-001']);
     const copy = out[A('operations/v1ListOrders/schemas/V1ListOrdersPayment.yaml')]!;
-    expect(copy).toMatch(/^# apispectree:copy-of \.\.\/\.\.\/v1CreateOrder\/schemas\/V1CreateOrderPayment\.yaml\n/);
+    expect(copy).toMatch(/^# aspec:copy-of \.\.\/\.\.\/v1CreateOrder\/schemas\/V1CreateOrderPayment\.yaml\n/);
     expect(copy).toContain('$ref: ./V1ListOrdersPaymentCard.yaml');
-    expect(out[A('operations/v1CreateOrder/schemas/V1CreateOrderPayment.yaml')]).toContain('# apispectree:copy ../../v1ListOrders/schemas/V1ListOrdersPayment.yaml');
+    expect(out[A('operations/v1CreateOrder/schemas/V1CreateOrderPayment.yaml')]).toContain('# aspec:copy ../../v1ListOrders/schemas/V1ListOrdersPayment.yaml');
     const after = await check(out);
     expect(after.findings.filter((x) => x.rule === 'IS-001' || x.rule === 'IS-013' || x.rule === 'RF-002')).toEqual([]);
   });
@@ -108,8 +108,8 @@ describe('E-14 custom evaluators and fingerprints', () => {
 
   it('TC-E14-06 two members, tie, no base: the origin is the reference member', async () => {
     const f = files();
-    f[CUST.create] = f[CUST.create]!.replace('\n# apispectree:copy ../../v1ListOrders/schemas/V1ListOrdersCustomer.yaml', '');
-    f[CUST.list] = f[CUST.list]!.replace('# apispectree:copy-of ../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml\n', '');
+    f[CUST.create] = f[CUST.create]!.replace('\n# aspec:copy ../../v1ListOrders/schemas/V1ListOrdersCustomer.yaml', '');
+    f[CUST.list] = f[CUST.list]!.replace('# aspec:copy-of ../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml\n', '');
     f[CUST.get] = drifted(f[CUST.get]!);
     const r = await check(f);
     const is12 = r.findings.filter((x) => x.rule === 'IS-012');
@@ -145,8 +145,8 @@ describe('E-14 custom evaluators and fingerprints', () => {
       [CUST.get, 'dangling-origin', 'conditional'], [CUST.list, 'dangling-origin', 'conditional'],
     ]);
     const out = await applyPlans(t, f, ['IS-013']);
-    expect(out[CUST.get]!.startsWith('# apispectree:copy ../../v1ListOrders/schemas/V1ListOrdersCustomer.yaml\n')).toBe(true);
-    expect(out[CUST.list]!.startsWith('# apispectree:copy-of ../../v1GetOrder/schemas/V1GetOrderCustomer.yaml\n')).toBe(true);
+    expect(out[CUST.get]!.startsWith('# aspec:copy ../../v1ListOrders/schemas/V1ListOrdersCustomer.yaml\n')).toBe(true);
+    expect(out[CUST.list]!.startsWith('# aspec:copy-of ../../v1GetOrder/schemas/V1GetOrderCustomer.yaml\n')).toBe(true);
     const lg = buildLinkGraph(await tree(out));
     expect(lg.problems).toEqual([]);
     expect(lg.groups.get(CUST.get)?.members).toEqual([CUST.list]);
@@ -187,14 +187,14 @@ describe('E-14 custom evaluators and fingerprints', () => {
       expect(x.message.template).toBe('duplicate-of-group');
       expect(x.related?.[0]).toEqual({ file: CUST.create, role: 'group-origin' });
       expect(x.remediation.fixability).toBe('manual');
-      expect(x.remediation.choices?.[0]?.command).toBe(`apicli patch ${x.location.file} --from-report <report.json> --finding ${x.id} --choice 0 --write`);
+      expect(x.remediation.choices?.[0]?.command).toBe(`aspec patch ${x.location.file} --from-report <report.json> --finding ${x.id} --choice 0 --write`);
       expect(x.remediation.choices?.[0]?.patch?.[0]).toEqual({ op: 'add', path: '/@links/-', value: { kind: 'copy-of', target: '../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml' } });
     }
     // nothing linked automatically: no fix plan touches them
     expect((await planFixes(t, {}, NONE)).plans.flatMap((p) => p.edits).filter((e) => e.file === a || e.file === b)).toEqual([]);
     // the choice patch, applied, links the file
     const linked = applyPatchToText(f[a]!, 'Schema', is6.find((x) => x.location.file === a)!.remediation.choices![0]!.patch!);
-    expect(linked.startsWith('# apispectree:copy-of ../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml\n')).toBe(true);
+    expect(linked.startsWith('# aspec:copy-of ../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml\n')).toBe(true);
   });
 
   it('TC-E14-12 hand-chosen names that differ, same structure: fingerprints equal', async () => {
@@ -266,7 +266,7 @@ describe('E-14 custom evaluators and fingerprints', () => {
     f[bank] = f[bank]!.replace('  iban:\n    type: string\n', '  iban:\n    type: string\n    enum: [x]\n    default: y\n');
     const r1 = await check(f);
     const g = { ...f };
-    for (const p of [CUST.list, bank, CUST.create]) g[p] = g[p]!.replace(/^((?:# apispectree:.*\n)*)/, '$1# note one\n# note two\n# note three\n');
+    for (const p of [CUST.list, bank, CUST.create]) g[p] = g[p]!.replace(/^((?:# aspec:.*\n)*)/, '$1# note one\n# note two\n# note three\n');
     g[bank] = g[bank]!.replace('type: object\n', 'type: object\ntitle: Bank transfer\n');
     const r2 = await check(g);
     const ids = (r: typeof r1) => r.findings.filter((x) => ['IS-012', 'SC-013'].includes(x.rule)).map((x) => x.id).sort();

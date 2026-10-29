@@ -1,0 +1,32 @@
+allOf:
+  - $ref: ../Schedule.yaml
+  - required:
+      - city
+      - id
+      - name
+      - timezone
+    properties:
+      id:
+        description: Id of schedule
+        type: integer
+        minimum: 1
+        examples:
+          - 34
+          - 12
+          - 4
+          - 7
+      name:
+        description: Name of schedule
+        minLength: 1
+        maxLength: 64
+        examples:
+          - US EET
+          - EU FI
+      timezone:
+        description: Timezone of schedule
+      city:
+        examples:
+          - London
+          - Paris
+          - Limassol
+      coreSymbolCount: false

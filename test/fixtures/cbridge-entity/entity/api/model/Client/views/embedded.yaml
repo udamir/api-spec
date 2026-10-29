@@ -1,0 +1,18 @@
+allOf:
+  - $ref: ../Client.yaml
+  - required:
+      - enabled
+      - id
+      - name
+      - serverId
+      - status
+      - type
+    properties:
+      id:
+        type: integer
+        minimum: 1
+        examples:
+          - 6
+          - 89
+          - 12
+          - 7

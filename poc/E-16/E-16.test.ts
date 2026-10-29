@@ -18,7 +18,7 @@ import { measure, note, rmDir, tempDir, copyDir } from '../lib.ts';
 import { A, digest, files, fsTree, readAll, runCli, writeFiles } from '../E-13/helpers.ts';
 
 const dirs: string[] = [];
-const tmp = () => { const d = tempDir('apicli-e16-'); dirs.push(d); return d; };
+const tmp = () => { const d = tempDir('aspec-e16-'); dirs.push(d); return d; };
 afterAll(() => { for (const d of dirs) rmDir(d); });
 const gateAvailable = !!(await loadGate());
 const NONE = { engine: 'none' as const };
@@ -42,7 +42,7 @@ function unorder(text: string): string {
 const out = (r: ExecuteOutput | { report: Report }) => r as ExecuteOutput;
 const byRule = (r: Report, rule: string) => r.findings.filter((f) => f.rule === rule);
 
-describe('E-16 fix transaction, crash safety and apicli patch', () => {
+describe('E-16 fix transaction, crash safety and aspec patch', () => {
   it('TC-E16-01 NM-002 fix on 20 files: applied and idempotent', async () => {
     const canonical = files();
     const targets = Object.keys(canonical).filter((p) => p.startsWith('api/') && (p.includes('/schemas/') || p.endsWith('operation.yaml') || p.includes('/shared/'))).sort().slice(0, 20);
@@ -65,14 +65,14 @@ describe('E-16 fix transaction, crash safety and apicli patch', () => {
     const old = A('shared/types/TenantId.yaml');
     const enc = A('shared/types/Tenant%49d.yaml');
     delete f[old];
-    f[enc] = '# apispectree:copy ../../operations/v1GetOrder/schemas/V1GetOrderTenant.yaml\n# apispectree:copy ../../operations/v1ListOrders/schemas/V1ListOrdersTenant.yaml\ntype: string\npattern: ^[a-z0-9-]{3,40}$\n';
+    f[enc] = '# aspec:copy ../../operations/v1GetOrder/schemas/V1GetOrderTenant.yaml\n# aspec:copy ../../operations/v1ListOrders/schemas/V1ListOrdersTenant.yaml\ntype: string\npattern: ^[a-z0-9-]{3,40}$\n';
     for (const p of Object.keys(f)) f[p] = f[p]!.replaceAll('shared/types/TenantId.yaml', 'shared/types/Tenant%49d.yaml');
     const on = A('operations/onOrderCreated/operation.yaml');
     f[on] = f[on]!.replace('summary: Order created\n', 'summary: Order created\nparameters:\n  - name: X-Tenant-Id\n    in: header\n    required: true\n    schema:\n      $ref: ../../shared/types/Tenant%49d.yaml\n');
     const ev = A('operations/onOrderCreated/schemas/OnOrderCreatedEvent.yaml');
     f[ev] = f[ev]!.replace('  status:\n', '  tenant:\n    $ref: ../../../shared/types/Tenant%49d.yaml\n  status:\n');
-    f[A('operations/v1GetOrder/schemas/V1GetOrderTenant.yaml')] = '# apispectree:copy-of ../../../shared/types/Tenant%49d.yaml\ntype: string\npattern: ^[a-z0-9-]{3,40}$\n';
-    f[A('operations/v1ListOrders/schemas/V1ListOrdersTenant.yaml')] = '# apispectree:copy-of ../../../shared/types/Tenant%49d.yaml\ntype: string\npattern: ^[a-z0-9-]{3,40}$\n';
+    f[A('operations/v1GetOrder/schemas/V1GetOrderTenant.yaml')] = '# aspec:copy-of ../../../shared/types/Tenant%49d.yaml\ntype: string\npattern: ^[a-z0-9-]{3,40}$\n';
+    f[A('operations/v1ListOrders/schemas/V1ListOrdersTenant.yaml')] = '# aspec:copy-of ../../../shared/types/Tenant%49d.yaml\ntype: string\npattern: ^[a-z0-9-]{3,40}$\n';
   });
 
   it('TC-E16-02 TR-003 rename with 5 inbound references and 2 link comments: all rewritten; gate planned passes', async () => {
@@ -80,15 +80,15 @@ describe('E-16 fix transaction, crash safety and apicli patch', () => {
     const t = await fsTree(d);
     const inbound = [...t.files.values()].filter((f) => f.text.includes('Tenant%49d.yaml') && !f.path.endsWith('Tenant%49d.yaml'));
     expect(inbound.map((f) => (f.text.match(/\$ref: [^\n]*Tenant%49d\.yaml/g) ?? []).length).reduce((a, b) => a + b, 0)).toBe(5);
-    expect(inbound.map((f) => (f.text.match(/# apispectree:copy-of [^\n]*Tenant%49d\.yaml/g) ?? []).length).reduce((a, b) => a + b, 0)).toBe(2);
+    expect(inbound.map((f) => (f.text.match(/# aspec:copy-of [^\n]*Tenant%49d\.yaml/g) ?? []).length).reduce((a, b) => a + b, 0)).toBe(2);
     const r = out(await fixCommand(d, { write: true, only: 'TR-003', ...NONE }, ['fix']));
     expect(r.txn.status).toBe('applied');
     expect(r.report.planned?.map((p) => p.type)).toEqual(['relocation']);
     const all = readAll(d);
     expect(Object.keys(all).some((p) => p.includes('%49d'))).toBe(false);
     expect(Object.values(all).some((t2) => t2.includes('%49d'))).toBe(false);
-    expect(all['api/shared/types/TenantId.yaml']).toContain('# apispectree:copy ../../operations/v1GetOrder/schemas/V1GetOrderTenant.yaml');
-    expect(all['api/operations/v1GetOrder/schemas/V1GetOrderTenant.yaml']).toMatch(/^# apispectree:copy-of \.\.\/\.\.\/\.\.\/shared\/types\/TenantId\.yaml/);
+    expect(all['api/shared/types/TenantId.yaml']).toContain('# aspec:copy ../../operations/v1GetOrder/schemas/V1GetOrderTenant.yaml');
+    expect(all['api/operations/v1GetOrder/schemas/V1GetOrderTenant.yaml']).toMatch(/^# aspec:copy-of \.\.\/\.\.\/\.\.\/shared\/types\/TenantId\.yaml/);
     expect(r.report.findings.filter((x) => ['TR-003', 'RF-002', 'IS-013'].includes(x.rule))).toEqual([]);
     expect(r.report.data).toMatchObject({ transaction: { status: 'applied' } });
     if (gateAvailable) { expect(r.txn.gate?.mode).toBe('planned'); expect(r.txn.gate?.ok).toBe(true); }
@@ -101,7 +101,7 @@ describe('E-16 fix transaction, crash safety and apicli patch', () => {
       const pay = A('operations/v1CreateOrder/schemas/V1CreateOrderPayment.yaml');
       f[pay] = f[pay]!.replace('    card: ./V1CreateOrderPaymentCard.yaml\n', '');
       const origin = A('operations/v1CreateOrder/schemas/V1CreateOrderCustomer.yaml');
-      f[origin] = f[origin]!.replace('# apispectree:copy ../../v1ListOrders/schemas/V1ListOrdersCustomer.yaml\n', '');
+      f[origin] = f[origin]!.replace('# aspec:copy ../../v1ListOrders/schemas/V1ListOrdersCustomer.yaml\n', '');
     });
     const before = await checkCommand(d, NONE, ['check']);
     expect(before.findings.map((x) => x.rule).filter((x) => x !== 'IS-006').sort()).toEqual(['IS-013', 'SC-011', 'TR-006']);
@@ -200,7 +200,7 @@ describe('E-16 fix transaction, crash safety and apicli patch', () => {
   });
 
   const BOUNDARIES = ['txn-prepared', 'txn-backup', 'txn-applying', 'txn-op-0-written', 'txn-op-0', 'txn-op-1-written', 'txn-op-1', 'txn-op-2', 'txn-committed', 'txn-cleaned'];
-  const ITER = Number(process.env.APICLI_CRASH_ITERATIONS ?? 20);
+  const ITER = Number(process.env.ASPEC_CRASH_ITERATIONS ?? 20);
 
   it('TC-E16-09 SIGKILL at each step boundary: the next command recovers to the before or after digest', async () => {
     const canonical = files();
@@ -248,7 +248,7 @@ describe('E-16 fix transaction, crash safety and apicli patch', () => {
     for (const b of ['txn-applying', 'txn-op-0-written', 'txn-op-0', 'txn-op-1', 'txn-op-2']) expect(stats[b]!.before).toBe(ITER);
     for (const b of ['txn-committed', 'txn-cleaned']) expect(stats[b]!.after).toBe(ITER);
     for (const b of ['txn-prepared', 'txn-backup']) { expect(stats[b]!.before).toBe(ITER); expect(stats[b]!.recoveredReports).toBe(0); }
-    note('E-16', `Crash safety: ${ITER} SIGKILL runs per boundary at ${BOUNDARIES.length} boundaries (${ITER * BOUNDARIES.length} runs, DD asks 100 per boundary; raise APICLI_CRASH_ITERATIONS in CI); zero mixed-state trees. Kills in state applying are rolled back and reported as recovered-transaction (exit 4); prepared is discarded; committed finishes.`);
+    note('E-16', `Crash safety: ${ITER} SIGKILL runs per boundary at ${BOUNDARIES.length} boundaries (${ITER * BOUNDARIES.length} runs, DD asks 100 per boundary; raise ASPEC_CRASH_ITERATIONS in CI); zero mixed-state trees. Kills in state applying are rolled back and reported as recovered-transaction (exit 4); prepared is discarded; committed finishes.`);
   }, 900_000);
 
   it.skip('TC-E16-09b taskkill /F at each step boundary on Windows (pending: Windows runner)', () => {});
@@ -258,7 +258,7 @@ describe('E-16 fix transaction, crash safety and apicli patch', () => {
     const dig = await digest(d);
     const jd = join(d, TXN_DIR, 'abc');
     mkdirSync(join(jd, 'backup'), { recursive: true });
-    writeFileSync(join(jd, 'journal.json'), JSON.stringify({ schema: 'apispectree-txn/1', txnId: 'abc', command: 'fix', gate: 'preserve', state: 'prepared', ops: [{ i: 0, action: 'update', path: A('shared/types/Uuid.yaml'), before: 'x', after: 'y', backup: 'backup/0' }], done: [] }));
+    writeFileSync(join(jd, 'journal.json'), JSON.stringify({ schema: 'aspec-txn/1', txnId: 'abc', command: 'fix', gate: 'preserve', state: 'prepared', ops: [{ i: 0, action: 'update', path: A('shared/types/Uuid.yaml'), before: 'x', after: 'y', backup: 'backup/0' }], done: [] }));
     const rec = recoverTransactions(d);
     expect(rec).toEqual([{ txnId: 'abc', command: 'fix', state: 'prepared', action: 'discarded', files: [] }]);
     expect(existsSync(join(d, TXN_DIR))).toBe(false);
@@ -268,7 +268,7 @@ describe('E-16 fix transaction, crash safety and apicli patch', () => {
   it('TC-E16-11 locked file during rename (simulated EBUSY/EPERM): retries, then rollback if still locked', async () => {
     const op = A('operations/v1GetOrder/operation.yaml');
     const locking = (failures: number, code: 'EBUSY' | 'EPERM'): FsOps & { calls: number } => {
-      const o = { calls: 0, writeFileSync: realFs.writeFileSync, rename(a: string, b: string) { if (a.endsWith('.apispectree-tmp') && o.calls++ < failures) throw Object.assign(new Error(code), { code }); realFs.rename(a, b); } };
+      const o = { calls: 0, writeFileSync: realFs.writeFileSync, rename(a: string, b: string) { if (a.endsWith('.aspec-tmp') && o.calls++ < failures) throw Object.assign(new Error(code), { code }); realFs.rename(a, b); } };
       return o;
     };
     const d1 = fixture((f) => { f[op] = unorder(f[op]!); });
@@ -294,10 +294,10 @@ describe('E-16 fix transaction, crash safety and apicli patch', () => {
     'TR-006': (f) => { const p = A('operations/v1CreateOrder/schemas/V1CreateOrderRequest.yaml'); f[p] = f[p]!.replace('$ref: ./V1CreateOrderPayment.yaml', "$ref: '#/components/schemas/V1CreateOrderPayment'"); },
     'TR-012': (f) => { const p = A('operations/v1GetOrder/operation.yaml'); f[p] = f[p]!.replace('summary: Get an order\n', 'operationId: v1GetOrder\nsummary: Get an order\n'); },
     'SC-011': (f) => { const p = A('operations/v1CreateOrder/schemas/V1CreateOrderPayment.yaml'); f[p] = f[p]!.replace('    bank: ./V1CreateOrderPaymentBank.yaml\n', ''); },
-    'IS-013': (f) => { const p = A('operations/v1CreateOrder/schemas/V1CreateOrderCustomer.yaml'); f[p] = f[p]!.replace('# apispectree:copy ../../v1GetOrder/schemas/V1GetOrderCustomer.yaml\n', ''); },
+    'IS-013': (f) => { const p = A('operations/v1CreateOrder/schemas/V1CreateOrderCustomer.yaml'); f[p] = f[p]!.replace('# aspec:copy ../../v1GetOrder/schemas/V1GetOrderCustomer.yaml\n', ''); },
   };
 
-  it('TC-E16-12 for each fix: exported patch via apicli patch and fix --write give byte-identical results', async () => {
+  it('TC-E16-12 for each fix: exported patch via aspec patch and fix --write give byte-identical results', async () => {
     const results: Record<string, boolean> = {};
     for (const [rule, mut] of Object.entries(PATCH_CASES)) {
       const a = fixture(mut);
@@ -330,7 +330,7 @@ describe('E-16 fix transaction, crash safety and apicli patch', () => {
     expect(r.report.data).toMatchObject({ refused: 'file-changed' });
     const cli = await runCli(['patch', '--from-report', join(d, 'check.json'), '--finding', f.id, '--write', '--dir', d, '--engine', 'none']);
     expect(cli.code).toBe(2);
-    expect(cli.stderr).toMatch(/changed since the report was produced; re-run apicli check/);
+    expect(cli.stderr).toMatch(/changed since the report was produced; re-run aspec check/);
   });
 
   it('TC-E16-14 a patch with a failing test operation is aborted', async () => {

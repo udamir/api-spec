@@ -1,0 +1,4 @@
+allOf:
+  - $ref: ../ErrorResolution.yaml
+  - required:
+      - policy

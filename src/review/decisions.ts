@@ -4,7 +4,7 @@
  * For every merge commit in `<base>..<head>`, the semantic merge of its two parents is re-run in memory on the
  * parents' blobs (no checkout, no merge state): it reproduces the automatic decisions and the conflict list. Each
  * conflict's committed value is compared with the base, current and incoming values to infer the chosen side; the
- * person comes from `Apispectree-Decision` trailers, else the commit author.
+ * person comes from `Aspec-Decision` trailers, else the commit author.
  */
 import { canonicalJson, codePointCompare, isPlainObject, sha256 } from '../util/canon.ts';
 import { rootContextForKind } from '../oas/context.ts';

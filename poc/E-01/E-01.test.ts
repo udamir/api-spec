@@ -66,7 +66,7 @@ describe('E-01 canonical serialization and ordering', () => {
     const files = sampleTreeFiles();
     let n = 0;
     for (const [path, text] of Object.entries(files)) {
-      if (path === 'apispectree.yaml') continue;
+      if (path === 'aspec.yaml') continue;
       const kind = classify(path.slice('api/'.length), 'templates').kind;
       expect(roundTrip(text, rootContextForKind(kind))).toBe(text);
       n++;
@@ -81,7 +81,7 @@ describe('E-01 canonical serialization and ordering', () => {
   });
 
   it('TC-E01-02 property test: 10,000 random JSON values under random contexts', () => {
-    const tricky = fc.constantFrom('on', 'yes', 'null', '~', '2026-09-27', '1e3', '0x10', ' x', 'x ', 'a\nb', 'a\nb\n', 'a\nb\n\n', 'x: y', '#', '', '$ref', 'type', 'properties', 'enum', 'required', 'x-apispectree-route', 'parameters', '__proto__', 'constructor', '200', 'default', `a${String.fromCodePoint(0x2028)}b`, 'é');
+    const tricky = fc.constantFrom('on', 'yes', 'null', '~', '2026-09-27', '1e3', '0x10', ' x', 'x ', 'a\nb', 'a\nb\n', 'a\nb\n\n', 'x: y', '#', '', '$ref', 'type', 'properties', 'enum', 'required', 'x-aspec-route', 'parameters', '__proto__', 'constructor', '200', 'default', `a${String.fromCodePoint(0x2028)}b`, 'é');
     const str = fc.oneof(fc.string(), fc.fullUnicodeString({ maxLength: 8 }), tricky);
     const { value } = fc.letrec((tie) => ({
       value: fc.oneof({ depthSize: 'small', withCrossShrink: true },
@@ -220,11 +220,11 @@ describe('E-01 canonical serialization and ordering', () => {
     expect(o.tags).toEqual(['z', 'a']);
   });
 
-  it('TC-E01-09 x-apispectree-route is the first key of an operation file', () => {
-    const out = serializeValue({ summary: 's', responses: { '200': { description: 'ok' } }, operationId: 'x', 'x-apispectree-route': 'GET /a' }, 'Operation');
-    expect(out.split('\n')[0]).toBe('x-apispectree-route: GET /a');
-    const w = serializeValue({ responses: {}, 'x-apispectree-webhook': 'POST evt' }, 'Operation');
-    expect(w.split('\n')[0]).toBe('x-apispectree-webhook: POST evt');
+  it('TC-E01-09 x-aspec-route is the first key of an operation file', () => {
+    const out = serializeValue({ summary: 's', responses: { '200': { description: 'ok' } }, operationId: 'x', 'x-aspec-route': 'GET /a' }, 'Operation');
+    expect(out.split('\n')[0]).toBe('x-aspec-route: GET /a');
+    const w = serializeValue({ responses: {}, 'x-aspec-webhook': 'POST evt' }, 'Operation');
+    expect(w.split('\n')[0]).toBe('x-aspec-webhook: POST evt');
   });
 
   it('TC-E01-10 parameters sort by in (path, query, header, cookie) then name', () => {

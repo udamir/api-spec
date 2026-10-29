@@ -1,0 +1,193 @@
+x-aspec-route: GET /api/v1/servers/{server_id}/symbols/{client_symbol_name}
+summary: Get Server Client Symbol by name
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Client symbols
+  - CP
+  - LB-747
+  - LB-1064
+  - LB-2436
+  - LB-2196
+  - LB-2457
+  - LB-3345
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: client_symbol_name
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: server_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: Required for super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../model/ServerSymbol/views/read.yaml
+        example:
+          name: BTCUSD
+          coreSymbol:
+            id: 390
+            name: EURUSD
+            symbolGroup: Commodities/EU
+            baseAsset: EUR
+            quoteAsset: USD
+            volumeDigits: 0
+            priceDigits: 4
+            pricingTimeout: 60
+          stream:
+            id: 9
+            name: EU_FX
+          node:
+            id: 5
+            name: MT5.uat
+          schedule:
+            id: 6
+            name: 24/7
+            timezone: 13
+            city: Sydney
+            pricingIntervals:
+              - start: 3456
+                end: 23532
+                dayOfWeek: 5
+              - start: 3456
+                end: 3684
+                dayOfWeek: 2
+            tradingIntervals:
+              - start: 3456
+                end: 3684
+                dayOfWeek: 1
+          markup:
+            profile:
+              id: 16
+              name: No_markup
+            bidMarkup: 0
+            askMarkup: 3
+            type: POINTS
+          servers:
+            []
+          lps:
+            - id: 56
+              name: Sheryl Murazik
+              pricingPriority: 66716627
+              lpSymbol:
+                name: EURUSD
+                priceMultiplier: 9099114494.892126
+                volumeMultiplier: 907658362.9666181
+                bidMarkup: -44377179
+                askMarkup: 2123
+                markupType: POINTS
+                minVolume: 1000
+                maxVolume: 100000
+                stepVolume: 1
+            - id: 34
+              name: Darin MacGyver-DuBuque
+              pricingPriority: 23707492
+              lpSymbol:
+                name: EURUSD
+                priceMultiplier: 4931193936.654996
+                volumeMultiplier: 829455928.206483
+                bidMarkup: -7637279
+                askMarkup: 5130
+                markupType: POINTS
+                minVolume: 1000
+                maxVolume: 100000
+                stepVolume: 10
+          orderLifetimeProfile:
+            id: 97758397
+            name: or prof 123
+            marketFokTimeout: 3000
+            marketIocTimeout: 9000
+            limitFokTimeout: 9000
+            limitIocTimeout: 300000
+          adjustmentProfile:
+            id: 59997803
+            name: Default
+            priceMultiplier: 1
+            volumeMultiplier: 100
+          priceFilteringProfile:
+            id: 47
+            name: Henrietta Kulas
+            maxClientMarketDepth: 43024394
+            maxBookbMarketDepth: 58378095
+          routingRules:
+            - accounts:
+                - "234"
+              accountRegexp: \d\d-\d\d
+              accountGroups:
+                - ut sint
+                - ipsum irure consectetur cupidatat dolor
+              accountGroupRegexp: qwe.*rty
+              executionType: BOOK_A
+          pricingProfile:
+            id: 2
+            name: Forex exchange
+            mode: FAILOVER
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidRequest.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidRequest.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

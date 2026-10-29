@@ -145,7 +145,7 @@ export function refSites(value: unknown, rootCtx: string): RefSite[] {
     if (v === undefined || v === null) return;
     const { ctx } = kindOf(d, v);
     if (Array.isArray(v)) {
-      if (key === 'x-apispectree-examples') { v.forEach((x) => { if (typeof x === 'string') out.push({ kind: 'examples', path, raw: x }); }); return; }
+      if (key === 'x-aspec-examples') { v.forEach((x) => { if (typeof x === 'string') out.push({ kind: 'examples', path, raw: x }); }); return; }
       const ids = elementIds(ctx, d.key, v);
       v.forEach((x, i) => walk(x, elemDesc(ctx), je(path, ids[i]!), i));
       return;
@@ -185,7 +185,7 @@ export function relLink(fromFile: string, toFile: string): string {
 export function rewriteRefs(value: unknown, fromFile: string, toFile: string, map: (target: string, site: '$ref' | 'mapping' | 'examples') => string | { inline: unknown } | undefined): unknown {
   const walk = (v: unknown, key: string | number): unknown => {
     if (Array.isArray(v)) {
-      if (key === 'x-apispectree-examples') return v.map((x) => typeof x === 'string' ? rel(x, 'examples') : x);
+      if (key === 'x-aspec-examples') return v.map((x) => typeof x === 'string' ? rel(x, 'examples') : x);
       return v.map((x, i) => walk(x, i));
     }
     if (!isPlainObject(v)) return v;

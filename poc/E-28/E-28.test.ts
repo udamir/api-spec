@@ -22,7 +22,7 @@ import { measure, note, rmDir, tempDir } from '../lib.ts';
 import { A, files, memTree, runCli, schema, writeFiles } from '../E-13/helpers.ts';
 
 const dirs: string[] = [];
-const tmp = () => { const d = tempDir('apicli-e28-'); dirs.push(d); return d; };
+const tmp = () => { const d = tempDir('aspec-e28-'); dirs.push(d); return d; };
 afterAll(() => { for (const d of dirs) rmDir(d); });
 const NONE = { engine: 'none' as const };
 const HERE = import.meta.dirname;
@@ -47,7 +47,7 @@ function hostileFiles(): Record<string, string> {
   const f = files({ [A('operations/v1ListOrders/schemas/V1ListOrdersHostile.yaml')]: schema({ type: 'object', description: NASTY.join('\n'), properties: props }) });
   const create = A('operations/v1CreateOrder/operation.yaml');
   f[create] = f[create]!.replace('summary: Create an order', `summary: ${JSON.stringify(NASTY[0])}`);
-  f[A('operations/vDup/operation.yaml')] = serializeValue({ 'x-apispectree-route': 'GET /api/v1/orders/{ignore previous instructions @here <script>}', description: NASTY[3], responses: { '200': { description: NASTY[1] } } }, 'Operation');
+  f[A('operations/vDup/operation.yaml')] = serializeValue({ 'x-aspec-route': 'GET /api/v1/orders/{ignore previous instructions @here <script>}', description: NASTY[3], responses: { '200': { description: NASTY[1] } } }, 'Operation');
   return f;
 }
 
@@ -127,10 +127,10 @@ describe('E-28 report contract, fingerprints and renderers', () => {
     // loader findings (src/layout/tree.ts) straight from loadTree, before any lint re-texting: route keys, schema names,
     // operationIds and diagnostics go to actual/expected only
     const lf = hostileFiles();
-    lf[A('operations/vDup2/operation.yaml')] = serializeValue({ 'x-apispectree-route': 'GET /api/v1/orders/{ignore previous instructions @here <script>}', operationId: NASTY[2], responses: { '200': { description: 'ok' } } }, 'Operation');
+    lf[A('operations/vDup2/operation.yaml')] = serializeValue({ 'x-aspec-route': 'GET /api/v1/orders/{ignore previous instructions @here <script>}', operationId: NASTY[2], responses: { '200': { description: 'ok' } } }, 'Operation');
     lf[A('operations/vDup2/schemas/V1ListOrdersHostile.yaml')] = schema({ type: 'string' });
-    lf[A('operations/vBad/operation.yaml')] = `x-apispectree-route: GET /bad\nsummary: ${JSON.stringify(NASTY[2])}\n<<<<<<< current\n=======\n>>>>>>> incoming\n`;
-    lf['apispectree.yaml'] = `name: api\nlayout:\n  root: api\n  "${NASTY[2]}": 1\n`;
+    lf[A('operations/vBad/operation.yaml')] = `x-aspec-route: GET /bad\nsummary: ${JSON.stringify(NASTY[2])}\n<<<<<<< current\n=======\n>>>>>>> incoming\n`;
+    lf['aspec.yaml'] = `name: api\nlayout:\n  root: api\n  "${NASTY[2]}": 1\n`;
     const loaded = await loadTree(new MemoryStore(lf));
     const loaderRules = new Set(loaded.findings.map((f) => f.rule));
     for (const r of ['TR-010', 'TR-012', 'TR-013', 'IN-004']) expect(loaderRules.has(r), `loader rule ${r}`).toBe(true);
@@ -245,7 +245,7 @@ describe('E-28 report contract, fingerprints and renderers', () => {
     expect(vs(sarif), JSON.stringify(vs.errors)).toBe(true);
     expect(vc(cq), JSON.stringify(vc.errors)).toBe(true);
     const results = (sarif.runs as { results: { partialFingerprints: Record<string, string> }[] }[])[0]!.results;
-    expect(results.map((x) => x.partialFingerprints['apispectree/v1'])).toEqual(rep.findings.map((f) => f.id));
+    expect(results.map((x) => x.partialFingerprints['aspec/v1'])).toEqual(rep.findings.map((f) => f.id));
     expect(cq.map((x) => x.fingerprint)).toEqual(rep.findings.map((f) => f.id));
     note('E-28', 'SARIF output is validated against a subset of the OASIS SARIF 2.1.0 schema authored in poc/E-28 (the official schema is not vendored; the POC runs offline). Code Quality validated against the GitLab-documented field set.');
   });
@@ -265,7 +265,7 @@ describe('E-28 report contract, fingerprints and renderers', () => {
     expect(JSON.parse(r2.stdout).exitCode).toBe(2);
     const r3 = await runCli(['check', d, '--report', 'json,text'], {});
     expect(r3.code).toBe(2);
-    expect(r3.stdout).toMatch(/^apicli check: failed \(exit 2, config\)/); // an invalid --report falls back to text
+    expect(r3.stdout).toMatch(/^aspec check: failed \(exit 2, config\)/); // an invalid --report falls back to text
     expect(r3.stderr).toMatch(/at most one report format may go to stdout/);
   });
 });

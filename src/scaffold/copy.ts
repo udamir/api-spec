@@ -34,7 +34,7 @@ export function operationFolder(tree: Tree, operationId: string): RepoPath {
   return tree.operations.get(operationId)?.folder ?? tree.repo(`operations/${encodeName(operationId, 'operationId')}`);
 }
 
-/** Header patch path for adding a link line (apicli extension of RFC 6902 paths, see txn/astPatch.ts). */
+/** Header patch path for adding a link line (aspec extension of RFC 6902 paths, see txn/astPatch.ts). */
 export const LINKS_PATH = '/@links';
 export function linkAddOp(kind: string, target: string) { return { op: 'add' as const, path: `${LINKS_PATH}/-`, value: { kind, target } }; }
 export function linkRemoveOp(kind: string, target: string) { return { op: 'remove' as const, path: `${LINKS_PATH}/${escapePointer(`${kind} ${target}`)}` }; }

@@ -1,0 +1,184 @@
+[
+  {
+    "mr": "MR-A",
+    "task": "T01",
+    "title": "Override: priceDigits max 5 when creating symbols",
+    "ticket": "BENCH-1",
+    "endpoints": [
+      {
+        "endpoint": "POST /api/v1/core/symbols",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "replace maximum (breaking)"
+        ]
+      }
+    ]
+  },
+  {
+    "mr": "MR-B",
+    "task": "T02",
+    "title": "Entity change: symbol names up to 128 characters",
+    "ticket": "BENCH-2",
+    "endpoints": [
+      {
+        "endpoint": "GET /api/v1/core/symbols",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "replace maxLength (breaking)"
+        ]
+      },
+      {
+        "endpoint": "GET /api/v1/core/symbols/{symbol_id}",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "replace maxLength (breaking)"
+        ]
+      },
+      {
+        "endpoint": "GET /api/v1/lps/{lp_id}/symbols",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "replace maxLength (breaking)"
+        ]
+      },
+      {
+        "endpoint": "POST /api/v1/core/symbols",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "replace maxLength (breaking)",
+          "replace maxLength (non-breaking)"
+        ]
+      },
+      {
+        "endpoint": "POST /api/v1/lps/{lp_id}/symbols",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "replace maxLength (breaking)"
+        ]
+      },
+      {
+        "endpoint": "PUT /api/v1/core/symbols/{symbol_id}",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "replace maxLength (breaking)",
+          "replace maxLength (non-breaking)"
+        ]
+      }
+    ]
+  },
+  {
+    "mr": "MR-C",
+    "task": "T03",
+    "title": "Entity field plus one view: description on the detail page only",
+    "ticket": "BENCH-3",
+    "endpoints": [
+      {
+        "endpoint": "GET /api/v1/core/symbols/{symbol_id}",
+        "status": "changed",
+        "class": "non-breaking",
+        "what": [
+          "add description (non-breaking)",
+          "replace examples (annotation)"
+        ]
+      },
+      {
+        "endpoint": "POST /api/v1/core/symbols",
+        "status": "changed",
+        "class": "non-breaking",
+        "what": [
+          "add description (non-breaking)",
+          "replace examples (annotation)"
+        ]
+      },
+      {
+        "endpoint": "PUT /api/v1/core/symbols/{symbol_id}",
+        "status": "changed",
+        "class": "non-breaking",
+        "what": [
+          "add description (non-breaking)",
+          "replace examples (annotation)"
+        ]
+      }
+    ]
+  },
+  {
+    "mr": "MR-D",
+    "task": "T04",
+    "title": "Embedded view: schedule name in the symbol list",
+    "ticket": "BENCH-4",
+    "endpoints": [
+      {
+        "endpoint": "GET /api/v1/core/symbols",
+        "status": "changed",
+        "class": "non-breaking",
+        "what": [
+          "add schedule (non-breaking)",
+          "remove examples (annotation)"
+        ]
+      }
+    ]
+  },
+  {
+    "mr": "MR-E",
+    "task": "T06",
+    "title": "Remove symbolGroup from the API",
+    "ticket": "BENCH-6",
+    "endpoints": [
+      {
+        "endpoint": "GET /api/v1/core/symbols/{symbol_id}",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "remove required[v:\"symbolGroup\"] (breaking)",
+          "remove symbolGroup (breaking)",
+          "replace examples (annotation)"
+        ]
+      },
+      {
+        "endpoint": "POST /api/v1/core/symbols",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "remove required[v:\"symbolGroup\"] (breaking)",
+          "remove symbolGroup (breaking)",
+          "remove symbolGroup (non-breaking)",
+          "replace examples (annotation)"
+        ]
+      },
+      {
+        "endpoint": "PUT /api/v1/core/symbols/{symbol_id}",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "remove required[v:\"symbolGroup\"] (breaking)",
+          "remove symbolGroup (breaking)",
+          "remove symbolGroup (non-breaking)",
+          "replace examples (annotation)"
+        ]
+      }
+    ]
+  },
+  {
+    "mr": "MR-F",
+    "task": "T07",
+    "title": "Fix the id minimum in the LP update request (an inferred difference)",
+    "ticket": "BENCH-7",
+    "endpoints": [
+      {
+        "endpoint": "PUT /api/v1/lps/{lp_id}",
+        "status": "changed",
+        "class": "breaking",
+        "what": [
+          "replace minimum (breaking)"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,116 @@
+type: object
+required:
+  - askMarkup
+  - bidMarkup
+  - name
+  - type
+properties:
+  name:
+    description: Name of core symbol
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EURUSD
+      - AUDCAD
+  bidMarkup:
+    description: Bid markup
+    type: integer
+    examples:
+      - -90
+      - 0
+      - 10
+  askMarkup:
+    description: Ask markup
+    type: integer
+    examples:
+      - 45
+      - 3
+      - 20
+      - -3
+  type:
+    description: Type of markup
+    type: string
+    enum:
+      - POINTS
+  spreadProfile:
+    description: Applied spread profile (only configured layers are returned)
+    type: object
+    required:
+      - applyMaxToLower
+      - spreads
+    properties:
+      id:
+        type: integer
+        minimum: 1
+        examples:
+          - 123
+      name:
+        type: string
+        minLength: 1
+        maxLength: 64
+        examples:
+          - Basic MinMax Spread
+      spreads:
+        description: "Spread settings per market depth layer "
+        type: array
+        items:
+          type: object
+          required:
+            - marketDepthLayer
+          properties:
+            marketDepthLayer:
+              description: "Market depth layer index "
+              type: integer
+              minimum: 1
+            min:
+              description: Minimum spread in points (null means not applied)
+              type:
+                - integer
+                - "null"
+              minimum: 0
+              maximum: 1000000
+            max:
+              description: Maximum spread in points (null means not applied)
+              type:
+                - integer
+                - "null"
+              minimum: 0
+              maximum: 1000000
+      applyMaxToLower:
+        type: boolean
+  streams:
+    description: optional - may be not found. Streams mapped to the core symbol and linked to the markup profile
+    type: array
+    items:
+      allOf:
+        - type: object
+          required:
+            - id
+            - name
+          properties:
+            id:
+              type: integer
+              format: uint64
+              minimum: 1
+              examples:
+                - 9
+                - 4
+                - 1
+            name:
+              description: Name of stream. Unique per tenant
+              type: string
+              minLength: 1
+              maxLength: 64
+              examples:
+                - retail_UK
+                - EU_FX
+        - type: object
+          required:
+            - nodeId
+          properties:
+            nodeId:
+              description: ID
+              type: integer
+              format: uint64
+              minimum: 1

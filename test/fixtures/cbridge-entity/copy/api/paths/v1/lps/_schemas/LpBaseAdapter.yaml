@@ -1,0 +1,56 @@
+type: object
+required:
+  - adapter
+  - enabled
+  - errorResolution
+  - id
+  - name
+  - pricing
+  - region
+  - trading
+properties:
+  id:
+    description: ID
+    type: integer
+    format: uint64
+    minimum: 0
+    examples:
+      - 3
+      - 5
+      - 56
+      - 34
+      - 88
+  enabled:
+    description: If true LP is enabled. Disabled LP is not assigned to gateways
+    type: boolean
+  name:
+    description: Unique per tenant, case insensitive
+    type: string
+    minLength: 1
+    maxLength: 64
+  region:
+    $ref: ../../../../shared/types/Region.yaml
+  adapter:
+    description: LP Adapter name (post MVP will be changed to enum)
+    type: string
+  pricing:
+    $ref: ./LpConnectionBase.yaml
+    description: True if can be used for pricing
+  trading:
+    $ref: ./LpConnectionBase.yaml
+    description: True if can be used for trading
+  errorResolution:
+    type: object
+    required:
+      - policy
+    properties:
+      policy:
+        type: string
+        default: MANUAL
+        enum:
+          - SAFE
+          - AUTO
+          - MANUAL
+      resetSeqNumFlagSupported:
+        type: boolean
+        default: false

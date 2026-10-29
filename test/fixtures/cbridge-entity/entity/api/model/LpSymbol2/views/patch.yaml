@@ -1,0 +1,8 @@
+allOf:
+  - $ref: ../LpSymbol2.yaml
+  - properties:
+      name:
+        description: Field must be unique per LP, case insensitive. Forbidden ; "
+      coreSymbolId: false
+      coreSymbolName: false
+      id: false

@@ -1,0 +1,5 @@
+allOf:
+  - $ref: ../PricingClient.yaml
+  - required:
+      - enabled
+      - id

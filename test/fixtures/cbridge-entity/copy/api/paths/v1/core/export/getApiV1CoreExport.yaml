@@ -1,0 +1,133 @@
+x-aspec-route: GET /api/v1/core/export
+summary: Export Symbols
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Core Symbols
+  - CP
+  - LB-1403
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: search
+    in: query
+    description: Search by all the string values in response (substring), case-insensitive
+    required: false
+    schema:
+      type: string
+  - name: sort
+    in: query
+    description: |-
+      Default sort=symbolGroup,name. String contains array of values separated by comma. Minus "-" means DESC (otherwise ASC).
+      Columns sorting order follows the index in the list.
+      i.e. sort=-name,symbolGroup
+    required: false
+    schema:
+      type: array
+      items:
+        type: string
+        enum:
+          - name
+          - -name
+          - symbolGroup
+          - -symbolGroup
+          - baseAsset
+          - -baseAsset
+          - quoteAsset
+          - -quoteAsset
+          - volumeDigits
+          - -volumeDigits
+          - priceDigits
+          - -priceDigits
+          - pricingTimeout
+          - -pricingTimeout
+          - scheduleName
+          - -scheduleName
+          - throttlingInterval
+          - -throttlingInterval
+      uniqueItems: true
+  - name: symbolGroup
+    in: query
+    description: Filter symbols by group mask, start with, case independent
+    required: false
+    schema:
+      type: string
+      minLength: 1
+      maxLength: 64
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      Content-Disposition:
+        description: ""
+        required: false
+        schema:
+          type: string
+        example: " attachment; filename=\"core_symbols_04092025.csv\""
+      Content-Type:
+        description: ""
+        required: false
+        schema:
+          type: string
+        example: text/csv
+    content:
+      text/csv:
+        schema:
+          type: object
+          properties:
+            {}
+        example: "core_symbol,symbol_group,quote_asset,base_asset,price_digits,volume_digits,pricing_timeout,schedule, throttling_interval\r
+
+          EUR/USD,EUR/1,USD,EUR,5,2,,US exchange, 200\r
+
+          EUR/GBP,derivatives,GBR,,4,2,3,\r
+
+          AUD/USD,aud/1,USD,AUD5,5,1,12,\r\n"
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldInvalid.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldInvalid.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

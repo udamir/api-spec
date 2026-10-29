@@ -1,0 +1,105 @@
+type: object
+properties:
+  name:
+    description: Must be unique per tenant. Forbidden ; "
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - or prof 123
+      - order prof if not work
+  marketFokTimeout:
+    description: Milliseconds
+    type: integer
+    minimum: 1000
+    maximum: 180000
+    examples:
+      - 3000
+      - 5000
+      - 9000
+      - 180000
+  marketIocTimeout:
+    description: Milliseconds
+    type: integer
+    minimum: 1000
+    maximum: 180000
+    examples:
+      - 3000
+      - 5000
+      - 9000
+      - 180000
+  limitFokTimeout:
+    description: Milliseconds
+    type: integer
+    minimum: 1000
+    maximum: 180000
+    examples:
+      - 3000
+      - 5000
+      - 9000
+      - 180000
+  limitIocTimeout:
+    description: Milliseconds
+    type: integer
+    minimum: 1000
+    maximum: 180000
+    examples:
+      - 3000
+      - 5000
+      - 9000
+      - 180000
+  default:
+    type: object
+    required:
+      - limitFokTimeout
+      - limitIocTimeout
+      - marketFokTimeout
+      - marketIocTimeout
+    properties:
+      marketFokTimeout:
+        description: Milliseconds
+        type: integer
+        minimum: 1000
+        maximum: 180000
+        examples:
+          - 3000
+          - 5000
+          - 9000
+          - 180000
+      marketIocTimeout:
+        description: Milliseconds
+        type: integer
+        minimum: 1000
+        maximum: 180000
+        examples:
+          - 3000
+          - 5000
+          - 9000
+          - 180000
+      limitFokTimeout:
+        description: Milliseconds
+        type: integer
+        minimum: 1000
+        maximum: 180000
+        examples:
+          - 3000
+          - 5000
+          - 9000
+          - 180000
+      limitIocTimeout:
+        description: Milliseconds
+        type: integer
+        minimum: 1000
+        maximum: 180000
+        examples:
+          - 3000
+          - 5000
+          - 9000
+          - 180000
+  id:
+    description: ID of the profile
+    type: integer
+    format: uint64
+    minimum: 0
+x-aspec-entity:
+  name: OrderLifetime

@@ -1,0 +1,12 @@
+# H6 bench T02 (entity change): loosening the entity is non-breaking for responses only if clients accept longer names;
+# the classifier reports it per endpoint in the preview.
+migration: BENCH-2-symbol-name-128
+ticket: BENCH-2
+title: Symbol names may be up to 128 characters
+base: "000001"
+changes:
+  - id: c1
+    loosenField:
+      entity: CoreSymbol
+      field: name
+      set: { maxLength: 128 }

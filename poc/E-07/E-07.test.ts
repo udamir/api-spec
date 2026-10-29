@@ -92,11 +92,11 @@ describe('E-07 assembly, bundle pipeline and output set', () => {
     expect(pay.discriminator).toEqual({ propertyName: 'kind', mapping: { bank: '#/components/schemas/V1CreateOrderPaymentBank', card: '#/components/schemas/V1CreateOrderPaymentCard' } });
   });
 
-  it('TC-E07-05 x-apispectree-examples with 2 bindings become schema examples in binding order', async () => {
+  it('TC-E07-05 x-aspec-examples with 2 bindings become schema examples in binding order', async () => {
     const r = await bundleTree(await load(), { allof: 'keep' });
     const cust = sch(r.doc, 'V1CreateOrderCustomer');
     expect(cust.examples).toEqual([{ name: 'Alan Turing', email: 'alan@example.com' }, { name: 'Grace Hopper' }]);
-    expect(cust['x-apispectree-examples']).toBeUndefined();
+    expect(cust['x-aspec-examples']).toBeUndefined();
     const sm = r.sourceMap('orders-api.yaml');
     expect(sm.mappings['/components/schemas/V1CreateOrderCustomer/examples/0']![0]).toMatchObject({ file: 'api/operations/v1CreateOrder/examples/schema.V1CreateOrderCustomer.second.yaml', pointer: '/value', role: 'materialized' });
     expect(sm.mappings['/components/schemas/V1CreateOrderCustomer/examples/1']![0]).toMatchObject({ file: 'api/operations/v1CreateOrder/examples/schema.V1CreateOrderCustomer.first.yaml', role: 'materialized' });
@@ -106,18 +106,18 @@ describe('E-07 assembly, bundle pipeline and output set', () => {
     expect(lookupSourceMap(sm, '/paths/~1api~1v1~1orders/post/responses/201/content/application~1json/examples/default/value/id')).toMatchObject({ file: 'api/operations/v1CreateOrder/examples/response-201.application-json.default.yaml', pointer: '/value/id' });
   });
 
-  it('TC-E07-06 no x-apispectree-* extension and no link comment reaches the output', async () => {
+  it('TC-E07-06 no x-aspec-* extension and no link comment reaches the output', async () => {
     const t = await load();
     for (const allof of ['keep', 'merge'] as const) {
       for (const format of ['yaml', 'json'] as const) {
         const r = await bundleTree(t, { allof, format });
-        expect(r.text).not.toMatch(/x-apispectree-/);
-        expect(r.text).not.toMatch(/apispectree:/);
+        expect(r.text).not.toMatch(/x-aspec-/);
+        expect(r.text).not.toMatch(/aspec:/);
         expect(r.text).not.toMatch(/^#/m);
       }
     }
     // the tree does carry them
-    expect(Object.values(e07TreeFiles()).join('\n')).toMatch(/# apispectree:copy/);
+    expect(Object.values(e07TreeFiles()).join('\n')).toMatch(/# aspec:copy/);
   });
 
   it('TC-E07-07 the assembled document equals api-ref-bundler output (before the allOf merge) after canonical ordering', async () => {
@@ -128,7 +128,7 @@ describe('E-07 assembly, bundle pipeline and output set', () => {
     const b = orderValue(raw, 'OpenAPI');
     expect(b).toEqual(a);
     expect(JSON.stringify(b)).toBe(JSON.stringify(a));
-    note(E, 'TC-E07-07: api-ref-bundler 0.5.1 bundles the tree to the same document as apicli assembly only with custom OpenAPI 3.1 rules: its built-in OpenApi3 rules hoist Example Objects into components/examples (the tree never shares examples) and cover only not/allOf/oneOf/anyOf/items/properties/additionalProperties for schemas, so external refs under prefixItems, $defs, if/then/else, dependentSchemas, contains, propertyNames or unevaluated* would be inlined instead of hoisted. It never rewrites discriminator.mapping values (they are not $ref); assembly does.');
+    note(E, 'TC-E07-07: api-ref-bundler 0.5.1 bundles the tree to the same document as aspec assembly only with custom OpenAPI 3.1 rules: its built-in OpenApi3 rules hoist Example Objects into components/examples (the tree never shares examples) and cover only not/allOf/oneOf/anyOf/items/properties/additionalProperties for schemas, so external refs under prefixItems, $defs, if/then/else, dependentSchemas, contains, propertyNames or unevaluated* would be inlined instead of hoisted. It never rewrites discriminator.mapping values (they are not $ref); assembly does.');
   });
 
   it('TC-E07-08 OriginIndex lookup for 1,000 random output pointers gives the right file, pointer and range', async () => {
@@ -148,7 +148,7 @@ describe('E-07 assembly, bundle pipeline and output set', () => {
         expect(ok, ptr).toBe(true);
         continue;
       }
-      if (o.role === 'materialized' && o.pointer.endsWith('/x-apispectree-examples')) { checked++; continue; }
+      if (o.role === 'materialized' && o.pointer.endsWith('/x-aspec-examples')) { checked++; continue; }
       const f = t.file(o.file)!;
       expect(f, `${ptr} -> ${o.file}`).toBeDefined();
       const src = getAt(f.value, parsePointer(o.pointer));
@@ -213,7 +213,7 @@ describe('E-07 assembly, bundle pipeline and output set', () => {
       expect(detected).toBe(partial);
       expect(partial).toBeGreaterThan(50);
       // leftover temporary directories stay next to dist, never inside it
-      expect(readdirSync(join(d, 'run0', 'dist')).some((n) => n.startsWith('.apispectree-tmp'))).toBe(false);
+      expect(readdirSync(join(d, 'run0', 'dist')).some((n) => n.startsWith('.aspec-tmp'))).toBe(false);
       // real process kills between renames
       const killed = await realKills(d, 8);
       measure(E, 'outputSet.simulatedRuns', 100);
@@ -226,13 +226,13 @@ describe('E-07 assembly, bundle pipeline and output set', () => {
 
   it('TC-E07-11 source digest over raw bytes is identical for a memory store and a checkout with core.autocrlf=false', async () => {
     const files = e07TreeFiles();
-    const mem = await sourceDigest(new MemoryStore(files), 'api', 'apispectree.yaml');
+    const mem = await sourceDigest(new MemoryStore(files), 'api', 'aspec.yaml');
     const d = tempDir();
     try {
       const repo = gitRepo(d, files);
       const clone = join(d, 'clone');
       git(d, ['-c', 'core.autocrlf=false', 'clone', '-q', repo, clone]);
-      const fsDigest = await sourceDigest(new FsStore(clone), 'api', 'apispectree.yaml');
+      const fsDigest = await sourceDigest(new FsStore(clone), 'api', 'aspec.yaml');
       expect(fsDigest).toBe(mem);
       const golden = join(POC_ROOT, 'E-07', 'golden', 'e07-tree.sourceDigest');
       if (!existsSync(golden)) { mkdirSync(dirname(golden), { recursive: true }); writeFileSync(golden, mem + '\n'); note(E, 'Golden source digest bootstrapped at poc/E-07/golden/e07-tree.sourceDigest.'); }
@@ -257,8 +257,8 @@ describe('E-07 assembly, bundle pipeline and output set', () => {
       const crlf = r.findings.filter((f) => f.rule === 'IN-001' && f.message.template === 'line-endings');
       expect(crlf.length).toBe([...tree.files.values()].filter((f) => f.path.endsWith('.yaml')).length);
       expect(r.text).toBe('');
-      const mem = await sourceDigest(new MemoryStore(files), 'api', 'apispectree.yaml');
-      expect(await sourceDigest(new FsStore(clone), 'api', 'apispectree.yaml')).not.toBe(mem);
+      const mem = await sourceDigest(new MemoryStore(files), 'api', 'aspec.yaml');
+      expect(await sourceDigest(new FsStore(clone), 'api', 'aspec.yaml')).not.toBe(mem);
       note(E, 'TC-E07-12: there is no dedicated IN rule for line endings in the HLD; the bundle check reports CR/CRLF (and a BOM) as IN-001 (input encoding) so the changed raw-byte digest never passes silently. Proposal: name the rule in the reference IN table and add `* text=auto eol=lf` to the tree template .gitattributes.');
     } finally { rmDir(d); }
   });
@@ -272,13 +272,13 @@ describe('E-07 assembly, bundle pipeline and output set', () => {
     expect(blocked.blocked).toBe(true);
     const r = await bundleTree(t, { allof: 'merge', skipCheck: true, stampSource: true, stripExtensions: ['x-*'] });
     const info = r.doc!.info as Record<string, unknown>;
-    expect(info['x-apispectree-unchecked']).toBe(true);
-    expect(info['x-apispectree-source']).toBe(`sha256:${r.sourceDigest}`);
+    expect(info['x-aspec-unchecked']).toBe(true);
+    expect(info['x-aspec-source']).toBe(`sha256:${r.sourceDigest}`);
     expect(r.text).not.toContain('x-internal-note');
-    expect(r.text).toContain('x-apispectree-unchecked: true');
+    expect(r.text).toContain('x-aspec-unchecked: true');
     const plain = await bundleTree(await load(), { allof: 'keep' });
     expect(plain.text).toContain('x-internal-note');
-    expect(plain.text).not.toContain('x-apispectree-unchecked');
+    expect(plain.text).not.toContain('x-aspec-unchecked');
   });
 });
 
@@ -313,7 +313,7 @@ async function realKills(d: string, runs: number): Promise<string> {
       child.on('exit', () => resolve());
     });
     const v = verifyOutputSet(dist);
-    const leftover = readdirSync(dirname(dist)).filter((n) => n.startsWith('.apispectree-tmp'));
+    const leftover = readdirSync(dirname(dist)).filter((n) => n.startsWith('.aspec-tmp'));
     if (leftover.length) { partial++; if (!v.ok) detected++; }
     rmSync(join(d, `kill${run}`), { recursive: true, force: true });
   }

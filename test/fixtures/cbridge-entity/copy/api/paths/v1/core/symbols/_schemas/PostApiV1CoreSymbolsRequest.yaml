@@ -1,0 +1,70 @@
+type: object
+required:
+  - name
+  - priceDigits
+  - quoteAsset
+  - symbolGroup
+  - volumeDigits
+properties:
+  name:
+    description: Field must be unique per tenant, case insensitive. Forbidden ; "
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EURUSD
+      - UADCAD
+  symbolGroup:
+    description: Symbol group, default empty string. Forbidden ; " ,
+    type: string
+    default: empty string
+    minLength: 0
+    maxLength: 64
+    examples:
+      - Forex
+  quoteAsset:
+    description: Forbidden ; "
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - USD
+  baseAsset:
+    description: Forbidden ; "
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EUR
+  priceDigits:
+    description: Price precision
+    type: integer
+    minimum: 0
+    maximum: 5
+  volumeDigits:
+    description: Volume pricision
+    type: integer
+    minimum: 0
+    maximum: 20
+  scheduleId:
+    description: Id of schedule
+    type: integer
+    minimum: 1
+    examples:
+      - 56
+      - 2
+      - 1
+      - 9
+  pricingTimeout:
+    description: Pricing timeout, in millisec
+    type: integer
+    minimum: 0
+    maximum: 1000000000
+    examples:
+      - 1000
+  throttlingInterval:
+    description: Throttling interval, in milliseconds
+    type: integer
+    default: 100
+    minimum: 100
+    maximum: 10000

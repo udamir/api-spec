@@ -1,0 +1,140 @@
+x-aspec-route: POST /api/v1/servers/{server_id}/clients
+summary: Create Server Trading client
+description: |-
+  Required permissions  "manage-realm" or "super-admin"
+  Combination stream-server must be unique.
+tags:
+  - Clients
+  - CP
+  - LB-76
+  - LB-246
+  - LB-576
+  - LB-582
+  - LB-601
+  - LB-673
+  - LB-801
+  - LB-1386
+  - LB-1601
+  - LB-1717
+deprecated: true
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: server_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: integer
+  - name: tenant-id
+    in: header
+    description: For tenant-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - enabled
+          - streamId
+        properties:
+          enabled:
+            type: boolean
+            default: false
+          streamId:
+            description: Only not Shared stream! LB-245
+            type: integer
+            minimum: 1
+            examples:
+              - 17
+              - 65
+              - 3
+          settings:
+            $ref: ./_schemas/PathsV1ServersClientsMTServerStreamSettingsBase.yaml
+            description: Required only for MT4/MT5 servers. Unspecified for ctrader.
+      example:
+        streamId: 3
+        settings:
+          groups: "*"
+          securities: "!US_Stocks,Cryptos,*"
+          symbols: "!*CAD*,*"
+          useSymbolsConjunction: false
+          rejectClientRequestIfOffline: true
+responses:
+  "201":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - clientId
+          properties:
+            clientId:
+              type: string
+              format: uuid
+        examples:
+          "1":
+            $ref: ./_examples/postApiV1ServerClients.yaml#/response-201:application~1json/1
+          "2":
+            $ref: ./_examples/postApiV1ServerClients.yaml#/response-201:application~1json/2
+          "3":
+            $ref: ./_examples/postApiV1ServerClients.yaml#/response-201:application~1json/3
+          "4":
+            $ref: ./_examples/postApiV1ServerClients.yaml#/response-201:application~1json/4
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidRequest.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidRequest.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

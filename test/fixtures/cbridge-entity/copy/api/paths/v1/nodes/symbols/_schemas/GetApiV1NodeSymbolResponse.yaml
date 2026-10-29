@@ -1,0 +1,209 @@
+type: object
+required:
+  - coreSymbol
+  - lps
+  - name
+  - node
+  - servers
+  - stream
+properties:
+  name:
+    description: Unique per node
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EURUSD
+      - AUDCAD
+      - BTCUSD
+  coreSymbol:
+    $ref: ./PathsV1NodesSymbolsCoreSymbolBase.yaml
+  stream:
+    type: object
+    required:
+      - id
+      - name
+    properties:
+      id:
+        type: integer
+        format: uint64
+        minimum: 1
+        examples:
+          - 9
+          - 4
+          - 1
+      name:
+        description: Name of stream. Unique per tenant
+        type: string
+        minLength: 1
+        maxLength: 64
+        examples:
+          - retail_UK
+          - EU_FX
+  node:
+    $ref: ./PathsV1NodesSymbolsNodeBase.yaml
+  schedule:
+    $ref: ./PathsV1NodesSymbolsScheduleFullView.yaml
+    description: optional because user can not specify it client_symbol.core_symbol.schedule_id
+  markup:
+    description: optional because it can be unspecified
+    allOf:
+      - type: object
+        required:
+          - profile
+        properties:
+          profile:
+            type: object
+            required:
+              - id
+              - name
+            properties:
+              id:
+                type: integer
+                format: uint64
+              name:
+                type: string
+                minLength: 1
+                maxLength: 64
+                examples:
+                  - High_markups
+                  - Low_markups
+                  - No_markup
+      - type: object
+        required:
+          - askMarkup
+          - bidMarkup
+          - type
+        properties:
+          bidMarkup:
+            description: Bid markup
+            type: integer
+            examples:
+              - -90
+              - 0
+              - 10
+          askMarkup:
+            description: Ask markup
+            type: integer
+            examples:
+              - 45
+              - 3
+              - 20
+              - -3
+          type:
+            description: Type of markup
+            type: string
+            enum:
+              - POINTS
+  spread:
+    type: object
+    required:
+      - applyMaxToLower
+      - profile
+      - spreads
+    properties:
+      profile:
+        type: object
+        required:
+          - id
+          - name
+        properties:
+          id:
+            type: integer
+            minimum: 1
+          name:
+            type: string
+            minLength: 1
+            maxLength: 64
+            examples:
+              - Basic MinMax Spread
+      spreads:
+        type: array
+        items:
+          type: object
+          required:
+            - marketDepthLayer
+          properties:
+            marketDepthLayer:
+              type: integer
+              minimum: 1
+              examples:
+                - 1
+            min:
+              type:
+                - integer
+                - "null"
+              minimum: 0
+              maximum: 1000000
+            max:
+              type:
+                - integer
+                - "null"
+              minimum: 0
+              maximum: 1000000
+              examples:
+                - 10
+      applyMaxToLower:
+        type: boolean
+        default: false
+  servers:
+    description: optional, because servers can be unspecified
+    type: array
+    items:
+      allOf:
+        - $ref: ./PathsV1NodesSymbolsServerBase.yaml
+        - type: object
+          properties:
+            pricingClient:
+              type: object
+              required:
+                - enabled
+                - id
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                enabled:
+                  type: boolean
+                  default: false
+            tradingClient:
+              type: object
+              required:
+                - enabled
+                - id
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                enabled:
+                  type: boolean
+                  default: false
+    minItems: 0
+  lps:
+    description: optional, because lps can be unspecified
+    type: array
+    items:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          description: ID of liquidity provider
+          type: integer
+          format: uint64
+          minimum: 0
+          examples:
+            - 3
+            - 5
+            - 56
+            - 34
+            - 88
+        name:
+          description: Name of liquidity provider
+          type: string
+          minLength: 1
+          maxLength: 64
+        lpSymbol:
+          $ref: ./GetApiV1NodeSymbolResponseLpsItemLpSymbol.yaml
+    minItems: 0

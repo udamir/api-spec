@@ -37,7 +37,7 @@ export interface TreeFileView { value: Record<string, unknown>; links: { kind: s
 
 /** Parsed view of a planned tree file (tree-relative path). */
 export function tf(r: SplitResult, rel: string): TreeFileView {
-  const text = r.files.get(rel === 'apispectree.yaml' ? rel : `${ROOT}/${rel}`);
+  const text = r.files.get(rel === 'aspec.yaml' ? rel : `${ROOT}/${rel}`);
   if (text === undefined) throw new Error(`no planned file ${rel}; have:\n${[...r.files.keys()].join('\n')}`);
   const p = parseYaml(text);
   return { value: toValue(p) as Record<string, unknown>, links: p.header.links.map((l) => ({ kind: l.kind, target: l.target })), text };

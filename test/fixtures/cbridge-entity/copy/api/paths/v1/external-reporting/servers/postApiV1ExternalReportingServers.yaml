@@ -1,0 +1,157 @@
+x-aspec-route: POST /api/v1/external-reporting/servers
+summary: "Create Reporting Server "
+description: "Required permissions admin, manager. "
+tags:
+  - External Reporting/Reporting Servers
+  - CP
+  - LB-2529
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - name
+          - parameters
+          - type
+        properties:
+          name:
+            description: Must be unique per tenant
+            type: string
+            minLength: 1
+            maxLength: 64
+            examples:
+              - Book A
+              - Book B
+              - Default
+          type:
+            description: For Now only cTrader is allowed
+            type: string
+            enum:
+              - cTrader
+              - MT5
+          parameters:
+            description: For now only cTrader
+            oneOf:
+              - description: Setting for cTrader
+                type: object
+                required:
+                  - environment
+                  - managerLogin
+                  - managerPassword
+                  - plant
+                properties:
+                  plant:
+                    type: string
+                    minLength: 1
+                    maxLength: 32
+                    examples:
+                      - bestbroker
+                      - newbroker
+                  environment:
+                    type: string
+                    minLength: 1
+                    maxLength: 32
+                    examples:
+                      - live1
+                      - demo2
+                      - prod
+                  managerLogin:
+                    type: string
+                  managerPassword:
+                    type: string
+              - description: Settings for MT5
+                type: object
+                required:
+                  - host
+                  - managerId
+                  - port
+                  - secret
+                properties:
+                  secret:
+                    description: manager secret
+                    type: string
+                  managerId:
+                    description: manager id
+                    type: string
+                  host:
+                    type: string
+                    format: hostname
+                  port:
+                    type: integer
+                    minimum: 1
+                    maximum: 65535
+      example:
+        name: Default
+        serverType: MT5
+        host: test.com
+        port: 24587
+        parameters:
+          secret: cupidatat eu deserunt
+          managerId: "54"
+responses:
+  "201":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldUnique.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldUnique.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

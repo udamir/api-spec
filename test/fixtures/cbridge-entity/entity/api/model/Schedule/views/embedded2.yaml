@@ -1,0 +1,42 @@
+allOf:
+  - $ref: ../Schedule.yaml
+  - description: Schedule
+    required:
+      - id
+      - name
+      - pricingIntervals
+      - timezone
+      - tradingIntervals
+    properties:
+      id:
+        description: ID
+        type: integer
+        minimum: 1
+        examples:
+          - 6
+          - 5
+      name:
+        description: namw
+        minLength: 1
+        maxLength: 64
+        examples:
+          - US EET
+          - 24/7
+      timezone:
+        description: timezone schift
+      city:
+        examples:
+          - Limassol
+          - Sydney
+          - London
+      coreSymbolCount: false
+      pricingIntervals:
+        description: Pricing intervals
+        type: array
+        items:
+          $ref: ../../PricingInterval/views/embedded.yaml
+      tradingIntervals:
+        description: Trading intervals
+        type: array
+        items:
+          $ref: ../../TradingInterval/views/embedded.yaml

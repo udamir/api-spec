@@ -12,9 +12,9 @@ export const schemaFile = (name: string) => `api/operations/${OP}/schemas/${name
 
 export function treeFiles(schemas: Record<string, object>, root: string, shared: Record<string, object> = {}): Record<string, string> {
   const f: Record<string, string> = {
-    'apispectree.yaml': serializeValue({ format: 1, name: 'test-api', dialect: '3.1' }, 'Opaque'),
+    'aspec.yaml': serializeValue({ format: 1, name: 'test-api', dialect: '3.1' }, 'Opaque'),
     'api/openapi.yaml': serializeValue({ openapi: '3.1.0', info: { title: 'T', version: '1' } }, 'OpenAPI'),
-    [`api/operations/${OP}/operation.yaml`]: serializeValue({ 'x-apispectree-route': 'GET /test', responses: { '200': { description: 'ok', content: { 'application/json': { schema: { $ref: `./schemas/${root}.yaml` } } } } } }, 'Operation'),
+    [`api/operations/${OP}/operation.yaml`]: serializeValue({ 'x-aspec-route': 'GET /test', responses: { '200': { description: 'ok', content: { 'application/json': { schema: { $ref: `./schemas/${root}.yaml` } } } } } }, 'Operation'),
   };
   for (const [n, v] of Object.entries(schemas)) f[schemaFile(n)] = serializeValue(v, 'Schema');
   for (const [n, v] of Object.entries(shared)) f[`api/shared/types/${n}.yaml`] = serializeValue(v, 'Schema');

@@ -1,0 +1,436 @@
+type: object
+required:
+  - adjustmentProfile
+  - coreSymbol
+  - lps
+  - name
+  - node
+  - orderLifetimeProfile
+  - priceFilteringProfile
+  - routingRules
+  - servers
+  - stream
+properties:
+  name:
+    description: Unique per node
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EURUSD
+      - AUDCAD
+      - BTCUSD
+  coreSymbol:
+    $ref: ./PathsV1ServersSymbolsCoreSymbolBase.yaml
+  stream:
+    type: object
+    required:
+      - id
+      - name
+    properties:
+      id:
+        type: integer
+        format: uint64
+        minimum: 1
+        examples:
+          - 9
+          - 4
+          - 1
+      name:
+        description: Name of stream. Unique per tenant
+        type: string
+        minLength: 1
+        maxLength: 64
+        examples:
+          - retail_UK
+          - EU_FX
+  node:
+    $ref: ./PathsV1ServersSymbolsNodeBase.yaml
+  schedule:
+    $ref: ./PathsV1ServersSymbolsScheduleFullView.yaml
+    description: optional because user can not specify it client_symbol.core_symbol.schedule_id
+  markup:
+    description: optional because it can be unspecified
+    allOf:
+      - type: object
+        required:
+          - profile
+        properties:
+          profile:
+            type: object
+            required:
+              - id
+              - name
+            properties:
+              id:
+                type: integer
+                format: uint64
+              name:
+                type: string
+                minLength: 1
+                maxLength: 64
+                examples:
+                  - High_markups
+                  - Low_markups
+                  - No_markup
+      - type: object
+        required:
+          - askMarkup
+          - bidMarkup
+          - type
+        properties:
+          bidMarkup:
+            description: Bid markup
+            type: integer
+            examples:
+              - -90
+              - 0
+              - 10
+          askMarkup:
+            description: Ask markup
+            type: integer
+            examples:
+              - 45
+              - 3
+              - 20
+              - -3
+          type:
+            description: Type of markup
+            type: string
+            enum:
+              - POINTS
+  spread:
+    type: object
+    required:
+      - applyMaxToLower
+      - profile
+      - spreads
+    properties:
+      profile:
+        type: object
+        required:
+          - id
+          - name
+        properties:
+          id:
+            type: integer
+            minimum: 1
+          name:
+            type: string
+            minLength: 1
+            maxLength: 64
+            examples:
+              - Basic MinMax Spread
+      spreads:
+        type: array
+        items:
+          type: object
+          required:
+            - marketDepthLayer
+          properties:
+            marketDepthLayer:
+              type: integer
+              minimum: 1
+              examples:
+                - 1
+            min:
+              type:
+                - integer
+                - "null"
+              minimum: 0
+              maximum: 1000000
+            max:
+              type:
+                - integer
+                - "null"
+              minimum: 0
+              maximum: 1000000
+              examples:
+                - 10
+      applyMaxToLower:
+        type: boolean
+  servers:
+    description: optional, because servers can be unspecified
+    type: array
+    items:
+      allOf:
+        - $ref: ./PathsV1ServersSymbolsServerBase.yaml
+        - type: object
+          properties:
+            pricingClient:
+              type: object
+              required:
+                - enabled
+                - id
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                enabled:
+                  type: boolean
+                  default: false
+            tradingClient:
+              type: object
+              required:
+                - enabled
+                - id
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                enabled:
+                  type: boolean
+                  default: false
+    minItems: 0
+  lps:
+    type: array
+    items:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          description: ID of liquidity provider
+          type: integer
+          format: uint64
+          minimum: 0
+          examples:
+            - 3
+            - 5
+            - 56
+            - 34
+            - 88
+        name:
+          description: Name of liquidity provider
+          type: string
+          minLength: 1
+          maxLength: 64
+        pricingPriority:
+          description: Null if lp is not in pricing profile.
+          type: integer
+          minimum: 1
+        lpSymbol:
+          $ref: ./GetApiV1ServerSymbolResponseLpsItemLpSymbol.yaml
+    minItems: 0
+  orderLifetimeProfile:
+    allOf:
+      - type: object
+        properties:
+          id:
+            description: optional - not returning for default profile.
+            type: integer
+            format: uint64
+            minimum: 0
+          name:
+            description: optional - not returning for default profile. Must be unique per tenant
+            type: string
+            minLength: 1
+            maxLength: 64
+            examples:
+              - or prof 123
+              - order prof if not work
+      - type: object
+        required:
+          - limitFokTimeout
+          - limitIocTimeout
+          - marketFokTimeout
+          - marketIocTimeout
+        properties:
+          marketFokTimeout:
+            description: Milliseconds
+            type: integer
+            minimum: 1000
+            maximum: 180000
+            examples:
+              - 3000
+              - 5000
+              - 9000
+              - 180000
+          marketIocTimeout:
+            description: Milliseconds
+            type: integer
+            minimum: 1000
+            maximum: 180000
+            examples:
+              - 3000
+              - 5000
+              - 9000
+              - 180000
+          limitFokTimeout:
+            description: Milliseconds
+            type: integer
+            minimum: 1000
+            maximum: 180000
+            examples:
+              - 3000
+              - 5000
+              - 9000
+              - 180000
+          limitIocTimeout:
+            description: Milliseconds
+            type: integer
+            minimum: 1000
+            maximum: 180000
+            examples:
+              - 3000
+              - 5000
+              - 9000
+              - 180000
+  adjustmentProfile:
+    allOf:
+      - type: object
+        properties:
+          id:
+            description: optional - not returning for default profile
+            type: integer
+            format: uint64
+            minimum: 0
+          name:
+            description: optional - not returning for default profile. Must be unique per tenant
+            type: string
+            minLength: 1
+            maxLength: 64
+            examples:
+              - Default
+              - Cents
+      - type: object
+        required:
+          - priceMultiplier
+          - volumeMultiplier
+        properties:
+          priceMultiplier:
+            type: number
+            default: 1
+            minimum: 0.000001
+            maximum: 10000000000
+            examples:
+              - 100
+              - 1
+              - 0.01
+          volumeMultiplier:
+            type: number
+            default: 1
+            minimum: 0.000001
+            exclusiveMinimum: 0.000001
+            maximum: 1000000000
+            examples:
+              - 100
+              - 1
+              - 0.001
+  priceFilteringProfile:
+    allOf:
+      - type: object
+        properties:
+          id:
+            description: optional - not returning for default profile
+            type: integer
+            format: uint64
+          name:
+            description: optional - not returning for default profile
+            type: string
+            minLength: 1
+            maxLength: 64
+      - type: object
+        required:
+          - maxBookbMarketDepth
+          - maxClientMarketDepth
+        properties:
+          maxClientMarketDepth:
+            description: configurable maximum number of price layers displayed to client — N bids and N asks
+            type: integer
+            minimum: 0
+          maxBookbMarketDepth:
+            description: configurable maximum number of price layers streamed  to Book B for subsequent executions — N bids and N asks
+            type: integer
+            minimum: 0
+  routingRules:
+    description: Valid optimaized routng rules for specific combination server - client symbol.
+    type: array
+    items:
+      description: Valid optimaized routng rules for specific combination server - client symbol.
+      type: object
+      required:
+        - executionType
+      properties:
+        accounts:
+          description: Forbidden ; "
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
+            examples:
+              - "234"
+              - "62457"
+              - "3"
+              - "76"
+              - "134623564"
+        accountRegexp:
+          description: Forbidden ; " ( ) [ ] { }
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[^,;"'()\[\]{}]+$
+          examples:
+            - qwe.*rty
+            - foo.?bar
+            - \d\d-\d\d
+            - ^hello$
+            - ^start$
+        accountGroups:
+          description: Forbidden ; "
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
+          uniqueItems: true
+        accountGroupRegexp:
+          description: Forbidden ; " ( ) [ ] { }
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[^,;"'()\[\]{}]+$
+          examples:
+            - qwe.*rty
+            - foo.?bar
+            - \d\d-\d\d
+            - ^hello$
+            - ^start$
+        executionType:
+          $ref: ../../../../../shared/enums/ExecutionTypeEnum.yaml
+  pricingProfile:
+    type: object
+    required:
+      - id
+      - mode
+      - name
+    properties:
+      id:
+        type: integer
+        minimum: 1
+        examples:
+          - 7
+          - 56
+          - 2
+      name:
+        description: Must be unique per tenant
+        type: string
+        minLength: 1
+        maxLength: 64
+        examples:
+          - All failover
+          - Forex exchange
+      mode:
+        type: string
+        enum:
+          - EXCHANGE
+          - FAILOVER
+          - BASIC_AGGREGATION
+      aggregationMethod:
+        description: required if mode=BASIC_AGGREGATION
+        type: string
+        enum:
+          - SUM_VOLUMES
+          - SEPARATE_LP

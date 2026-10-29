@@ -1,7 +1,7 @@
 /**
  * Journal, apply, rollback and recovery (DD §6.12.2, Appendix B.4, M-40).
  *
- * Apply: journal `prepared` → backups → `applying` → per operation write `<target>.apispectree-tmp`, fsync, rename
+ * Apply: journal `prepared` → backups → `applying` → per operation write `<target>.aspec-tmp`, fsync, rename
  * (retrying EPERM/EBUSY with backoff for up to 2 s) and record it in `done` → `committed` → delete the directory.
  * Recovery (every writing command runs it first): `prepared` → discard; `applying` → restore every operation from
  * `backup/` in reverse order and verify hashes; `committed` → finish the cleanup.
@@ -12,10 +12,10 @@ import { codePointCompare, sha256 } from '../util/canon.ts';
 import type { RepoPath } from '../store/store.ts';
 import { boundary as crashBoundary } from '../util/crashpoint.ts';
 
-export const TXN_DIR = '.apispectree/txn';
+export const TXN_DIR = '.aspec/txn';
 
 export interface JournalOp { i: number; action: 'create' | 'update' | 'delete'; path: RepoPath; before: string | null; after: string | null; backup?: string }
-export interface Journal { schema: 'apispectree-txn/1'; txnId: string; command: string; gate: string; state: 'prepared' | 'applying' | 'committed'; ops: JournalOp[]; done: number[] }
+export interface Journal { schema: 'aspec-txn/1'; txnId: string; command: string; gate: string; state: 'prepared' | 'applying' | 'committed'; ops: JournalOp[]; done: number[] }
 
 /** File operations, injectable so tests can simulate locked files (Windows EPERM/EBUSY) on any platform. */
 export interface FsOps {
@@ -80,7 +80,7 @@ export function applyJournaled(root: string, txnId: string, command: string, gat
     const content = writes.get(path)!;
     return { i, action: content === null ? 'delete' : exists ? 'update' : 'create', path, before, after: content === null ? null : sha256(content), ...(exists ? { backup: `backup/${i}` } : {}) };
   });
-  const j: Journal = { schema: 'apispectree-txn/1', txnId, command, gate, state: 'prepared', ops, done: [] };
+  const j: Journal = { schema: 'aspec-txn/1', txnId, command, gate, state: 'prepared', ops, done: [] };
   writeJournal(dir, j, fops);
   b('txn-prepared');
   for (const op of ops) if (op.backup) fops.writeFileSync(join(dir, op.backup), fs.readFileSync(join(root, op.path)));
@@ -98,7 +98,7 @@ export function applyJournaled(root: string, txnId: string, command: string, gat
         removeEmptyParents(root, dirname(op.path));
       } else {
         fs.mkdirSync(dirname(abs), { recursive: true });
-        const tmp = `${abs}.apispectree-tmp`;
+        const tmp = `${abs}.aspec-tmp`;
         fops.writeFileSync(tmp, content);
         b(`txn-op-${op.i}-written`);
         retries += renameWithRetry(fops, tmp, abs, hooks.retryMs).retries;
@@ -133,12 +133,12 @@ function rollback(root: string, dir: string, j: Journal): string[] {
   const touched: string[] = [];
   for (const op of [...j.ops].reverse()) {
     const abs = join(root, op.path);
-    fs.rmSync(`${abs}.apispectree-tmp`, { force: true });
+    fs.rmSync(`${abs}.aspec-tmp`, { force: true });
     if (op.before !== null) {
       const cur = fs.existsSync(abs) ? sha256(fs.readFileSync(abs)) : null;
       if (cur !== op.before) {
         fs.mkdirSync(dirname(abs), { recursive: true });
-        const tmp = `${abs}.apispectree-rollback`;
+        const tmp = `${abs}.aspec-rollback`;
         fs.copyFileSync(join(dir, op.backup!), tmp);
         fs.renameSync(tmp, abs);
       }

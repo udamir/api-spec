@@ -26,7 +26,7 @@ export const NM_002: RuleDefinition = {
       const keys = Object.keys(node);
       const sorted = [...keys].sort((a, b) => compareKeys(c, a, b));
       if (keys.some((k, i) => k !== sorted[i])) {
-        out.push(mk(ctx.tree, { rule: 'NM-002', level: 'N', file: f.path, pointer: pointerOf(path), template: 'field-order', actual: keys, expected: sorted, fixability: 'safe', action: 'Reorder the fields with the canonical ordering planner.', patch: [], fileSha256: f.sha256, command: 'apicli fix --write --only NM-002' }));
+        out.push(mk(ctx.tree, { rule: 'NM-002', level: 'N', file: f.path, pointer: pointerOf(path), template: 'field-order', actual: keys, expected: sorted, fixability: 'safe', action: 'Reorder the fields with the canonical ordering planner.', patch: [], fileSha256: f.sha256, command: 'aspec fix --write --only NM-002' }));
       }
     });
     return out;
@@ -108,7 +108,7 @@ export const GR_003: RuleDefinition = {
       out.push(mk(ctx.tree, {
         rule: 'GR-003', level: 'W', file: f.path, pointer: pointerOf(path), template: 'inline-object-size', vars: { count: n, threshold },
         actual: { metric: n }, expected: { threshold },
-        ...(extractable ? { fixability: 'conditional' as const, action: 'Extract the inline object into a local schema file (creates a new public model name).', command: 'apicli fix --write --only GR-003', preconditions: ['the generated name is not used yet'] } : { action: 'Extract the inline object into its own schema by hand.' }),
+        ...(extractable ? { fixability: 'conditional' as const, action: 'Extract the inline object into a local schema file (creates a new public model name).', command: 'aspec fix --write --only GR-003', preconditions: ['the generated name is not used yet'] } : { action: 'Extract the inline object into its own schema by hand.' }),
       }));
     });
     return out;
@@ -151,12 +151,12 @@ export const EX_001: RuleDefinition = {
     if (f.kind === 'operation') {
       walkWithContext(f.value, 'Operation', (node, c, path) => {
         if (c !== 'Example' || !isPlainObject(node) || path[path.length - 2] !== 'examples') return;
-        out.push(mk(ctx.tree, { rule: 'EX-001', level: 'N', file: f.path, pointer: pointerOf(path), template: 'inline-example', fixability: 'conditional', action: 'Move the Example Object to the operation’s examples/ folder and reference it.', command: 'apicli fix --write --only EX-001' }));
+        out.push(mk(ctx.tree, { rule: 'EX-001', level: 'N', file: f.path, pointer: pointerOf(path), template: 'inline-example', fixability: 'conditional', action: 'Move the Example Object to the operation’s examples/ folder and reference it.', command: 'aspec fix --write --only EX-001' }));
       });
     } else if (ctx.tree.manifest.layout.style !== 'paths') {
       // paths layout (HLD 1.10): schema examples stay inline in the schema file
       eachSchema(f.value, 'Schema', (node, path) => {
-        if (Array.isArray(node.examples)) out.push(mk(ctx.tree, { rule: 'EX-001', level: 'N', file: f.path, pointer: pointerOf([...path, 'examples']), template: 'schema-examples', fixability: 'conditional', action: 'Move each value to an example file and bind it with x-apispectree-examples.' }));
+        if (Array.isArray(node.examples)) out.push(mk(ctx.tree, { rule: 'EX-001', level: 'N', file: f.path, pointer: pointerOf([...path, 'examples']), template: 'schema-examples', fixability: 'conditional', action: 'Move each value to an example file and bind it with x-aspec-examples.' }));
       });
     }
     return out;

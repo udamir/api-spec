@@ -1,0 +1,46 @@
+description: markup of symbol stream, optional because it can be unspecified
+type: object
+required:
+  - askMarkup
+  - bidMarkup
+  - id
+  - name
+  - type
+properties:
+  id:
+    description: Id of core symbol
+    type: integer
+    minimum: 1
+    examples:
+      - 5
+      - 17
+      - 11
+      - 4
+  name:
+    description: Name of core symbol
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EURUSD
+      - AUDCAD
+  bidMarkup:
+    description: Bid markup
+    type: integer
+    examples:
+      - -90
+      - 0
+      - 10
+  askMarkup:
+    description: Ask markup
+    type: integer
+    examples:
+      - 45
+      - 3
+      - 20
+      - -3
+  type:
+    description: Type of markup
+    type: string
+    enum:
+      - POINTS

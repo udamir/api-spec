@@ -1,0 +1,111 @@
+x-aspec-route: POST /api/v1/profiles/routing
+summary: Create Routing profile
+description: "Required permissions admin, manager. "
+tags:
+  - Profiles/Routing profile
+  - CP
+  - LB-2258
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - executionType
+          - name
+        properties:
+          name:
+            description: Must be unique per tenant
+            type: string
+            minLength: 1
+            maxLength: 64
+            examples:
+              - Book A
+              - Book B
+              - Default
+          executionType:
+            $ref: ../../../../shared/enums/RoutingBookEnum.yaml
+          minBBookDelay:
+            description: delay, in MS. Specified only for book=B
+            type: integer
+            default: 0
+            minimum: 0
+            maximum: 10000
+            examples:
+              - 1000
+              - 2000
+          maxBBookDelay:
+            description: ">minBBookDelay, in MS"
+            type: integer
+            default: 0
+            minimum: 0
+            maximum: 10000
+            examples:
+              - 1000
+              - 2000
+              - 3000
+      example:
+        name: Default
+        executionType: BOOK_B
+        minBBookDelay: 2000
+        maxBBookDelay: 3000
+responses:
+  "201":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+              minimum: 1
+              examples:
+                - 12
+                - 56
+                - 11
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldUnique.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldUnique.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception

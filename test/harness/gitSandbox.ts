@@ -3,7 +3,7 @@
  *
  * Declarative scenarios: a base file map, branches as sequences of commits (file maps, `null` deletes, renames),
  * then git operations (merge, rebase with the merge or apply backend, cherry-pick, revert, criss-cross
- * construction, merge --abort, …) in a fresh temporary repository. Helpers install the apicli driver and inspect the
+ * construction, merge --abort, …) in a fresh temporary repository. Helpers install the aspec driver and inspect the
  * working tree, the index (`git ls-files -s`) and the merge state.
  *
  * Git runs with an isolated configuration (no system or global config, fixed identities and dates) so that
@@ -67,7 +67,7 @@ export class GitSandbox {
 
   /** Create an empty repository with branch `main` and an initial commit of `files`. */
   static create(files: FileMap = {}, extraEnv: NodeJS.ProcessEnv = {}): GitSandbox {
-    const s = new GitSandbox(mkdtempSync(join(tmpdir(), 'apicli-sandbox-')), extraEnv);
+    const s = new GitSandbox(mkdtempSync(join(tmpdir(), 'aspec-sandbox-')), extraEnv);
     s.git(['init', '-q', '-b', 'main', '.']);
     s.git(['config', 'core.autocrlf', 'false']);
     s.git(['config', 'merge.conflictStyle', 'merge']);

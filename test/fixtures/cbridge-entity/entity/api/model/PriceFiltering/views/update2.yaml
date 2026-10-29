@@ -1,0 +1,12 @@
+allOf:
+  - $ref: ../PriceFiltering.yaml
+  - required:
+      - maxBookbMarketDepth
+      - maxClientMarketDepth
+      - name
+    properties:
+      name:
+        description: Must be unique per tenant. Forbidden ; "
+        examples:
+          - Default
+      id: false

@@ -1,0 +1,9 @@
+[
+  {
+    "after": 128,
+    "before": 64,
+    "file": "model/CoreSymbol/CoreSymbol.yaml",
+    "op": "replace",
+    "path": "properties/name/maxLength"
+  }
+]

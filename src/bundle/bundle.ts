@@ -12,6 +12,8 @@ import type { Tree } from '../layout/tree.ts';
 import { inlineExampleRefs } from './examples.ts';
 import { materializeAndStrip, stripUserExtensions } from './materialize.ts';
 import { buildSourceMap, pruneOrigins, type SourceMap } from './sourcemap.ts';
+import { isEntityTree, normalizeViews, stripViewAnnotations, type NormalizedComponent } from '../entity/normalize.ts';
+import { projectExamples } from '../entity/examples.ts';
 
 export { writeOutputSet, verifyOutputSet, type OutputFile, type BundleManifest } from './output.ts';
 export { buildSourceMap, lookupSourceMap, type SourceMap } from './sourcemap.ts';
@@ -20,13 +22,27 @@ export interface BundleOptions {
   allof: 'merge' | 'keep';
   refs?: 'internal';
   format?: 'yaml' | 'json';
-  /** `--skip-check`: bundle despite blocking findings and mark the output `x-apispectree-unchecked: true` */
+  /** `--skip-check`: bundle despite blocking findings and mark the output `x-aspec-unchecked: true` */
   skipCheck?: boolean;
-  /** `bundle.stampSource`: add `x-apispectree-source` (the source digest) to `info` */
+  /** `bundle.stampSource`: add `x-aspec-source` (the source digest) to `info` */
   stampSource?: boolean;
   /** `bundle.stripExtensions`: globs of user extensions to remove */
   stripExtensions?: string[];
   removeUnusedAfterMerge?: boolean;
+  /**
+   * Entity model (EMD §3.7, E-36): `normalize` runs view normalization before composition; `off` keeps the views as
+   * authored. Default: `normalize` for trees with `model/` entities, `off` otherwise (v1.8 trees are unchanged).
+   */
+  views?: 'normalize' | 'off';
+  /** `x-aspec-view` annotations on normalized components; default true for `allof: keep` (the generator output) */
+  annotateViews?: boolean;
+  /** how normalization treats `false` exclusions (default `drop`) */
+  exclusions?: 'drop' | 'forbid';
+  /**
+   * Examples in the model (EMD §13.8, E-61): `project` fills media-type examples from `model/<E>/examples.yaml`
+   * through the normalized views. Default: `project` when views are normalized.
+   */
+  modelExamples?: 'project' | 'off';
 }
 
 export interface BundleResult {
@@ -40,6 +56,8 @@ export interface BundleResult {
   sourceDigest: string;
   /** BD-002 input for callers */
   flattenedHierarchies: { parent: string; children: string[] }[];
+  /** normalized entity-model components (final name → what it is), when views were normalized */
+  views?: Map<string, NormalizedComponent>;
 }
 
 const BLOCKING = (f: Finding) => f.level === 'E' || f.level === 'N';
@@ -156,6 +174,23 @@ export async function bundleOutputs(tree: Tree, list: BundleOptions[]): Promise<
     const findings = [...stage.findings, ...materializeAndStrip(tree, doc, stage.origins)];
     shared = { doc, origins: stage.origins, findings };
   }
+  // entity model: view normalization and example projection (shared by the outputs that ask for it)
+  const entityTree = isEntityTree(tree);
+  const wantViews = (o: BundleOptions) => (o.views ?? (entityTree ? 'normalize' : 'off')) === 'normalize';
+  const normCache = new Map<string, { doc: Record<string, unknown>; origins: OriginIndex; findings: Finding[]; views: Map<string, NormalizedComponent> }>();
+  const normalized = (o: BundleOptions) => {
+    const key = `${o.exclusions ?? 'drop'}|${(o.modelExamples ?? 'project')}`;
+    let n = normCache.get(key);
+    if (!n) {
+      const r = normalizeViews(tree, shared!.doc, shared!.origins, { annotate: true, exclusions: o.exclusions ?? 'drop' });
+      const findings = [...r.findings];
+      if ((o.modelExamples ?? 'project') === 'project') // invalid projected examples are left out of the output; check (CC-010) reports them as errors
+        findings.push(...projectExamples(tree, r.doc, r.origins, r.components, { level: 'W' }).findings);
+      n = { doc: r.doc, origins: r.origins, findings, views: r.components };
+      normCache.set(key, n);
+    }
+    return n;
+  };
   const lastRunnable = runnable.lastIndexOf(true);
   return list.map((opts, i) => {
     if (!runnable[i]) return empty(checked);
@@ -164,8 +199,20 @@ export async function bundleOutputs(tree: Tree, list: BundleOptions[]): Promise<
     else findings.push(...checked);
     findings.push(...shared!.findings);
     // the last output takes the shared document itself; earlier ones work on copies
-    let doc = i === lastRunnable ? shared!.doc : clone(shared!.doc);
-    let origins = i === lastRunnable ? shared!.origins : shared!.origins.copy();
+    let doc: Record<string, unknown>;
+    let origins: OriginIndex;
+    let views: Map<string, NormalizedComponent> | undefined;
+    if (wantViews(opts)) {
+      const n = normalized(opts);
+      doc = clone(n.doc);
+      origins = n.origins.copy();
+      views = n.views;
+      findings.push(...n.findings);
+      if (!(opts.annotateViews ?? opts.allof === 'keep')) stripViewAnnotations(doc);
+    } else {
+      doc = i === lastRunnable ? shared!.doc : clone(shared!.doc);
+      origins = i === lastRunnable ? shared!.origins : shared!.origins.copy();
+    }
     // 6. compose
     let flattenedHierarchies: BundleResult['flattenedHierarchies'] = [];
     if (opts.allof === 'merge') {
@@ -199,8 +246,8 @@ export async function bundleOutputs(tree: Tree, list: BundleOptions[]): Promise<
     stripUserExtensions(doc, opts.stripExtensions ?? []);
     if (opts.skipCheck || opts.stampSource) {
       const info = (isPlainObject(doc.info) ? doc.info : (doc.info = {})) as Record<string, unknown>;
-      if (opts.stampSource) info['x-apispectree-source'] = `sha256:${digest}`;
-      if (opts.skipCheck) info['x-apispectree-unchecked'] = true;
+      if (opts.stampSource) info['x-aspec-source'] = `sha256:${digest}`;
+      if (opts.skipCheck) info['x-aspec-unchecked'] = true;
       doc.info = orderValue(info, 'Info');
     }
     // 8. validate the output
@@ -210,7 +257,7 @@ export async function bundleOutputs(tree: Tree, list: BundleOptions[]): Promise<
     const finalDoc = doc;
     let text: string | undefined;
     return {
-      doc: finalDoc, origins: finalOrigins, findings: sortFindings(findings), blocked, sourceDigest: digest, flattenedHierarchies,
+      doc: finalDoc, origins: finalOrigins, findings: sortFindings(findings), blocked, sourceDigest: digest, flattenedHierarchies, ...(views ? { views } : {}),
       get text() { return (text ??= outputText(finalDoc, opts.format)); },
       sourceMap: (output: string) => buildSourceMap(tree, output, digest, finalOrigins, finalDoc),
     };

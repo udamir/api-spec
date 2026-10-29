@@ -1,0 +1,115 @@
+x-aspec-route: POST /api/v1/nodes/{node_id}/streams
+summary: Create node stream
+description: Required permissions "manage-realm" or "super-admin"
+tags:
+  - Streams
+  - CP
+  - LB-185
+  - LB-980
+  - LB-2196
+  - LB-2457
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: node_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: integer
+      minimum: 1
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - name
+        properties:
+          name:
+            description: Name of stream. Unique per tenant. Forbidden ; "
+            type: string
+            minLength: 1
+            maxLength: 128
+            examples:
+              - EU FX
+          markupProfileId:
+            description: Id of markup profile. Empty for now
+            type: integer
+      example:
+        name: Test Name
+responses:
+  "201":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - streamId
+          properties:
+            streamId:
+              type: integer
+              format: uint64
+        example:
+          streamId: 123
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldUniquePerEntity.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldUniquePerEntity.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

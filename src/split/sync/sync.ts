@@ -1,5 +1,5 @@
 /**
- * `apicli split --sync` (HLD §3.3, DD §6.13.8–§6.13.12; M-60–M-66). Track D3.
+ * `aspec split --sync` (HLD §3.3, DD §6.13.8–§6.13.12; M-60–M-66). Track D3.
  *
  * ```text
  * record = upstream/<source>.sync.json ; base = store.get(record.base) (hash verified)
@@ -19,7 +19,7 @@ import { loadTree } from '../../layout/tree.ts';
 import { SPLIT_PROFILE } from '../../layout/naming.ts';
 import { serializeValue } from '../../yaml/serialize.ts';
 import { makeFinding, type Finding } from '../../report/types.ts';
-import { APICLI_VERSION } from '../../report/envelope.ts';
+import { ASPEC_VERSION } from '../../report/envelope.ts';
 import { takeSide } from '../../merge/render.ts';
 import { computeGroups } from '../../merge/tree.ts';
 import { checkStore } from '../../merge/check.ts';
@@ -99,7 +99,7 @@ export interface SyncResult {
 // ---------------------------------------------------------------------------------------------------------------------
 // helpers
 
-const MANIFEST = 'apispectree.yaml';
+const MANIFEST = 'aspec.yaml';
 const emptyFiles = () => ({ created: [], updated: [], removed: [], renamed: [], unchanged: 0 });
 
 function baseResult(): SyncResult {
@@ -119,7 +119,7 @@ export const inputDigestOf = (raw: Uint8Array | string) => `sha256:${sha256(raw)
 
 /** The record plain split writes (HLD §3.3: input digest and origin, profile, no base). */
 export function plainSplitRecord(source: string, inputRaw: Uint8Array | string, origin?: string): SyncRecord {
-  return { schema: 'apispectree-sync-record/1', source, input: { ...(origin ? { origin } : {}), digest: inputDigestOf(inputRaw) }, splitProfile: SPLIT_PROFILE, apicliVersion: APICLI_VERSION };
+  return { schema: 'aspec-sync-record/1', source, input: { ...(origin ? { origin } : {}), digest: inputDigestOf(inputRaw) }, splitProfile: SPLIT_PROFILE, aspecVersion: ASPEC_VERSION };
 }
 
 function splitOptsFor(m: Manifest, root: string, asOf?: string) {
@@ -394,7 +394,7 @@ export async function runSync(opts: RunSyncOptions): Promise<SyncResult> {
     if (T0r.stopped) return stop(1, `input: ${T0r.stopped.reason}`, T0r.stopped.rule);
     const bytes = canonicalBase(T0r);
     const baseSha = sha256(bytes);
-    const newRecord: SyncRecord = { schema: 'apispectree-sync-record/1', source, input: { origin, digest: inputDigest }, base: { path: store.pathFor(baseSha), sha256: baseSha }, splitProfile: SPLIT_PROFILE, apicliVersion: APICLI_VERSION };
+    const newRecord: SyncRecord = { schema: 'aspec-sync-record/1', source, input: { origin, digest: inputDigest }, base: { path: store.pathFor(baseSha), sha256: baseSha }, splitProfile: SPLIT_PROFILE, aspecVersion: ASPEC_VERSION };
     if (firstSame) {
       res.newBase = { path: store.pathFor(baseSha), sha256: baseSha };
       if (opts.dryRun) return Object.assign(res, { status: 'dry-run' as const, message: 'first sync: same input digest; would upload the base and write the record', record: { ...newRecord, postSyncTreeDigest: treeBefore } });
@@ -407,7 +407,7 @@ export async function runSync(opts: RunSyncOptions): Promise<SyncResult> {
     const fs1 = await firstSyncConflicts(root, manifest, O, input, opts.asOf);
     if (fs1.stopped) return stop(1, fs1.stopped);
     res.conflicts = fs1.conflicts;
-    for (const c of fs1.conflicts) res.findings.push(makeFinding({ rule: 'SP-005', level: 'E', file: c.file, identityPath: c.identityPath, template: 'first-sync-difference', text: `First sync: ${c.file}${c.identityPath ? ` at ${c.identityPath}` : ''} differs between the tree and the input; it may be a tree edit or an upstream change.`, fixability: 'manual', action: 'Keep the tree version (--take current) or apply the upstream version (--take incoming).', choices: [{ label: 'keep tree edit', command: `apicli merge resolve ${c.id} --take current` }, { label: 'apply upstream', command: `apicli merge resolve ${c.id} --take incoming` }] }));
+    for (const c of fs1.conflicts) res.findings.push(makeFinding({ rule: 'SP-005', level: 'E', file: c.file, identityPath: c.identityPath, template: 'first-sync-difference', text: `First sync: ${c.file}${c.identityPath ? ` at ${c.identityPath}` : ''} differs between the tree and the input; it may be a tree edit or an upstream change.`, fixability: 'manual', action: 'Keep the tree version (--take current) or apply the upstream version (--take incoming).', choices: [{ label: 'keep tree edit', command: `aspec merge resolve ${c.id} --take current` }, { label: 'apply upstream', command: `aspec merge resolve ${c.id} --take incoming` }] }));
     const key = syncKey(source, baseSha);
     res.stateKey = key;
     res.newBase = { path: store.pathFor(baseSha), sha256: baseSha };
@@ -447,7 +447,7 @@ export async function runSync(opts: RunSyncOptions): Promise<SyncResult> {
 
   // ---- split profile (P-10)
   if (record.splitProfile !== SPLIT_PROFILE) {
-    if (!opts.rebaseline) return stop(2, `the recorded split profile ${record.splitProfile} differs from the running profile ${SPLIT_PROFILE}; run apicli split --sync --rebaseline first`, 'split-profile');
+    if (!opts.rebaseline) return stop(2, `the recorded split profile ${record.splitProfile} differs from the running profile ${SPLIT_PROFILE}; run aspec split --sync --rebaseline first`, 'split-profile');
     const Bn = await splitPlanner({ store: new MemoryStore({ 'base/openapi.yaml': baseBytes }), entry: 'base/openapi.yaml' }, splitOptsFor(manifest, root, opts.asOf));
     if (Bn.stopped) return stop(1, `base: ${Bn.stopped.reason}`);
     const rb = await rebaselineFiles(root, O, Bn);
@@ -460,7 +460,7 @@ export async function runSync(opts: RunSyncOptions): Promise<SyncResult> {
     for (const e of rb.edited) res.findings.push(makeFinding({ rule: 'SP-003', level: 'I', file: e, template: 'rebaseline-edited', identityPath: 'rebaseline', text: `${e} was edited in the tree; it keeps its current placement and name under the new split profile.` }));
     res.files.renamed = rb.moved;
     if (!gate.ok) return Object.assign(stop(1, 'rebaseline changes the effective API (preserve gate failed)'), { rebaseline: res.rebaseline });
-    const rec: SyncRecord = { ...record, splitProfile: SPLIT_PROFILE, apicliVersion: APICLI_VERSION, postSyncTreeDigest: await digestOfFiles(rb.files, root) };
+    const rec: SyncRecord = { ...record, splitProfile: SPLIT_PROFILE, aspecVersion: ASPEC_VERSION, postSyncTreeDigest: await digestOfFiles(rb.files, root) };
     if (opts.dryRun) return Object.assign(res, { status: 'dry-run' as const, message: 'rebaseline (dry run)', record: rec });
     if (writes.size) applyJournaled(top, `rebaseline-${sha256(treeBefore).slice(0, 12)}`, 'split --sync --rebaseline', 'preserve', writes);
     writeRecordFile(top, recordPath, rec);
@@ -489,7 +489,7 @@ export async function runSync(opts: RunSyncOptions): Promise<SyncResult> {
   res.stateKey = key;
   for (const e of core.merged.events) if (e.detail === 'discarded-documentation') res.findings.push(makeFinding({ rule: 'MG-011', level: 'I', file: e.file, identityPath: e.identityPath, template: 'upstream-overrode-documentation', text: `Upstream changed ${e.identityPath || 'the file'} in ${e.file}; the tree's documentation edit was discarded.`, actual: e.values?.current, expected: e.values?.incoming }));
   for (const r of core.pinned.opRenames) res.findings.push(makeFinding({ rule: 'SP-003', level: 'W', file: `${root}/operations/${r.to}/operation.yaml`, identityPath: `operation-rename/${r.from}`, template: 'upstream-operation-rename', text: `Upstream renamed operationId ${r.from} to ${r.to}${r.route ? ` (${r.route})` : ''}; the folder is renamed as by move --name. Breaking for generated clients.`, actual: r }));
-  for (const c of core.merged.conflicts) res.findings.push(makeFinding({ rule: 'SP-002', level: 'E', file: c.file, identityPath: c.identityPath, template: 'sync-conflict', text: `Sync conflict (${c.mg}) in ${c.file}${c.identityPath ? ` at ${c.identityPath}` : ''}.`, actual: c, fixability: 'manual', action: 'Resolve with apicli merge resolve.', command: `apicli merge resolve ${c.groupId ?? c.id} --take <${c.validTakes.join('|')}>` }));
+  for (const c of core.merged.conflicts) res.findings.push(makeFinding({ rule: 'SP-002', level: 'E', file: c.file, identityPath: c.identityPath, template: 'sync-conflict', text: `Sync conflict (${c.mg}) in ${c.file}${c.identityPath ? ` at ${c.identityPath}` : ''}.`, actual: c, fixability: 'manual', action: 'Resolve with aspec merge resolve.', command: `aspec merge resolve ${c.groupId ?? c.id} --take <${c.validTakes.join('|')}>` }));
   if (!core.gate!.ok) {
     return Object.assign(stop(1, `sync gate failed: ${core.gate!.differences.slice(0, 3).map((d) => `${d.kind} ${d.identityPath}`).join('; ')}`, 'gate'), { gate: core.gate });
   }
@@ -507,11 +507,11 @@ export async function runSync(opts: RunSyncOptions): Promise<SyncResult> {
       return !!text && [...files].some((p) => text.includes(relLink(file, p)));
     };
     const blocks = regress.filter((f) => refsInto(f.location.file));
-    for (const b of blocks) { b.remediation.command = 'apicli fix --only SP-003 --write'; b.related = [...(b.related ?? []), { role: 'fix', file: `SP-003:${m.id}` }]; }
+    for (const b of blocks) { b.remediation.command = 'aspec fix --only SP-003 --write'; b.related = [...(b.related ?? []), { role: 'fix', file: `SP-003:${m.id}` }]; }
     res.findings.push(sp003Finding(m, blocks));
   }
   res.findings.push(...regress);
-  const rec: SyncRecord = { schema: 'apispectree-sync-record/1', source, input: { origin, digest: inputDigest }, base: { path: store.pathFor(newSha), sha256: newSha }, splitProfile: SPLIT_PROFILE, apicliVersion: APICLI_VERSION, ...(core.lastUpstreamChange ? { lastUpstreamChange: core.lastUpstreamChange } : {}) };
+  const rec: SyncRecord = { schema: 'aspec-sync-record/1', source, input: { origin, digest: inputDigest }, base: { path: store.pathFor(newSha), sha256: newSha }, splitProfile: SPLIT_PROFILE, aspecVersion: ASPEC_VERSION, ...(core.lastUpstreamChange ? { lastUpstreamChange: core.lastUpstreamChange } : {}) };
   if (opts.dryRun) {
     return Object.assign(res, { status: 'dry-run' as const, exitCode: core.merged.conflicts.length ? 7 : 0, message: `dry run: ${core.merged.writes.size} write(s), ${core.merged.conflicts.length} conflict(s)`, record: { ...rec, postSyncTreeDigest: await digestOfFiles(core.result, root) } });
   }
@@ -531,7 +531,7 @@ export async function runSync(opts: RunSyncOptions): Promise<SyncResult> {
     const conflicts = core.merged.conflicts.map((c) => ({ ...c, validTakes: c.validTakes.filter((t) => allowed.has(t)) }));
     const state = newState(key, { base: record.base.sha256, input: inputDigest.slice(7), treeBefore }, conflicts, core.groups, rec);
     writeSyncState(gitDir, state, { key, root, recordPath, files, treeBefore: pending ? { ...pending.sides.treeBefore, ...tb } : tb });
-    return Object.assign(res, { exitCode: 7, status: 'conflicts' as const, message: `${core.merged.conflicts.length} sync conflict(s); resolve with apicli merge resolve (record unchanged until the last one)`, record: rec });
+    return Object.assign(res, { exitCode: 7, status: 'conflicts' as const, message: `${core.merged.conflicts.length} sync conflict(s); resolve with aspec merge resolve (record unchanged until the last one)`, record: rec });
   }
   if (gitDir && pending) removeSyncState(gitDir);
   const final = { ...rec, postSyncTreeDigest: `sha256:${await sourceDigest(new FsStore(top), root, MANIFEST)}` };

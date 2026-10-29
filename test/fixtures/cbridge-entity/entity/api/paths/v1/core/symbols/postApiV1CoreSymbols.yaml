@@ -1,0 +1,98 @@
+x-aspec-route: POST /api/v1/core/symbols
+summary: Create Core Symbol
+description: Required permissions "manage-realm" or "super-admin"
+tags:
+  - Core Symbols
+  - CP
+  - LB-78
+  - LB-221
+  - LB-253
+  - LB-606
+  - LB-609
+  - LB-980
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: For tenant-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        $ref: ../../../../model/CoreSymbol/views/create.yaml
+      example:
+        name: UADCAD
+        symbolGroup: Forex
+        quoteAsset: USD
+        baseAsset: EUR
+        priceDigits: 12
+        volumeDigits: 9
+        scheduleId: 2
+        pricingTimeout: 1000
+responses:
+  "201":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../model/CoreSymbol/views/created.yaml
+        example:
+          id: 1234
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldUnique.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldUnique.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

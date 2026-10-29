@@ -103,11 +103,11 @@ export async function loadInput(store: FileStore, entry: string, o: InputOptions
   r.version = d.version;
   r.dialect = d.dialect;
   if (d.dialect === '2.0') {
-    findings.push(makeFinding({ rule: 'IN-005', level: 'E', file: entry, pointer: '/swagger', template: 'swagger-2', text: 'Swagger 2.0 input is not supported. Convert it to OpenAPI 3.x first with a dedicated tool (for example swagger2openapi), then run split --upgrade.', actual: d.version, action: 'Convert the input with swagger2openapi (or an equivalent tool) and re-run apicli split --upgrade.' }));
+    findings.push(makeFinding({ rule: 'IN-005', level: 'E', file: entry, pointer: '/swagger', template: 'swagger-2', text: 'Swagger 2.0 input is not supported. Convert it to OpenAPI 3.x first with a dedicated tool (for example swagger2openapi), then run split --upgrade.', actual: d.version, action: 'Convert the input with swagger2openapi (or an equivalent tool) and re-run aspec split --upgrade.' }));
     return stop(r, 'IN-005', 'Swagger 2.0 input; convert to OpenAPI 3.x first');
   }
   if (d.dialect === '3.0' && !o.upgrade) {
-    findings.push(makeFinding({ rule: 'IN-005', level: 'E', file: entry, pointer: '/openapi', template: 'dialect-3.0', text: `OpenAPI ${d.version} input needs --upgrade (the tree supports 3.1 only).`, actual: d.version, expected: '3.1.x', action: 'Re-run with --upgrade.', command: 'apicli split <input> --out <dir> --upgrade' }));
+    findings.push(makeFinding({ rule: 'IN-005', level: 'E', file: entry, pointer: '/openapi', template: 'dialect-3.0', text: `OpenAPI ${d.version} input needs --upgrade (the tree supports 3.1 only).`, actual: d.version, expected: '3.1.x', action: 'Re-run with --upgrade.', command: 'aspec split <input> --out <dir> --upgrade' }));
     return stop(r, 'IN-005', `OpenAPI ${d.version} without --upgrade`);
   }
   if (d.dialect === 'other') {
@@ -252,7 +252,7 @@ export async function loadInput(store: FileStore, entry: string, o: InputOptions
         rule: 'GR-009', level: 'E', file: src.file, pointer: src.pointer, template: 'hoisted-name-collision',
         text: `The hoisted component name ${expected} (from ${origin}) collides with another component; the bundler would have named it ${name}.`,
         actual: name, expected, action: `Add a split.names entry for ${origin}.`,
-        choices: [{ label: `name ${origin}`, command: `set split.names["${origin}"] in apispectree.yaml` }],
+        choices: [{ label: `name ${origin}`, command: `set split.names["${origin}"] in aspec.yaml` }],
       }));
     }
   }

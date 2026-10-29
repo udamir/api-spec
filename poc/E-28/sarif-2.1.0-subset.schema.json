@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "Subset of the OASIS SARIF 2.1.0 schema (sarif-schema-2.1.0.json) covering the properties apicli emits; the official schema is not vendored because the POC runs offline.",
+  "$comment": "Subset of the OASIS SARIF 2.1.0 schema (sarif-schema-2.1.0.json) covering the properties aspec emits; the official schema is not vendored because the POC runs offline.",
   "type": "object",
   "required": ["version", "runs"],
   "properties": {

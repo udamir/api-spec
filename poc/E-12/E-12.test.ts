@@ -23,7 +23,7 @@ describe('E-12 upgrade conversions (3.0 → 3.1)', () => {
     expect(at(u, '/components/schemas/Person/properties/nickname')).toEqual({ type: ['string', 'null'] });
     expect(at(u, '/components/schemas/Person/properties/age')).toEqual({ type: 'integer' });
     expect(u.conversions.find((c) => c.conversion === 'nullable-type')).toMatchObject({ before: '/components/schemas/Person/properties/nickname/nullable', after: '/components/schemas/Person/properties/nickname/type', engine: 'openapi-format' });
-    // openapi-format also rewrites `nullable: false` into a one-element type array; apicli keeps the plain type
+    // openapi-format also rewrites `nullable: false` into a one-element type array; aspec keeps the plain type
     expect(u.crossCheck.defects['type-array-without-null']?.count).toBe(1);
     await expectRoundTrip(await split(fx('tc01-nullable-type.yaml'), { upgrade: true }), E);
   });
@@ -32,7 +32,7 @@ describe('E-12 upgrade conversions (3.0 → 3.1)', () => {
     const u = await up('tc02-nullable-enum.yaml');
     record(u);
     expect(at(u, '/components/schemas/Color')).toEqual({ type: ['string', 'null'], enum: ['red', 'green', null] });
-    expect(u.conversions.find((c) => c.conversion === 'nullable-enum')).toMatchObject({ engine: 'apicli', defect: 'null not added to enum' });
+    expect(u.conversions.find((c) => c.conversion === 'nullable-enum')).toMatchObject({ engine: 'aspec', defect: 'null not added to enum' });
     const r = await split(fx('tc02-nullable-enum.yaml'), { upgrade: true });
     expect(tf(r, 'shared/enums/Color.yaml').value).toEqual({ type: ['string', 'null'], enum: ['red', 'green', null] });
     await expectRoundTrip(r, E);
@@ -71,7 +71,7 @@ describe('E-12 upgrade conversions (3.0 → 3.1)', () => {
     expect(u.mapPointer('/components/schemas/Pet/examples/0')).toBe('/components/schemas/Pet/example');
     const r = await split(fx('tc05-schema-example.yaml'), { upgrade: true });
     // the local schema's examples become bindings (EX-001 scope)
-    expect(tf(r, 'operations/getA/schemas/Pet.yaml').value['x-apispectree-examples']).toEqual(['../examples/schema-Pet.1.yaml']);
+    expect(tf(r, 'operations/getA/schemas/Pet.yaml').value['x-aspec-examples']).toEqual(['../examples/schema-Pet.1.yaml']);
     await expectRoundTrip(r, E);
   });
 
@@ -106,7 +106,7 @@ describe('E-12 upgrade conversions (3.0 → 3.1)', () => {
     expect(Object.keys(u.doc.webhooks as object)).toEqual(['newPet']);
     expect(u.mapPointer('/webhooks/newPet/post/responses')).toBe('/x-webhooks/newPet/post/responses');
     const r = await split(fx('tc08-x-webhooks.yaml'), { upgrade: true });
-    expect(tf(r, 'operations/onNewPet/operation.yaml').value['x-apispectree-webhook']).toBe('POST newPet');
+    expect(tf(r, 'operations/onNewPet/operation.yaml').value['x-aspec-webhook']).toBe('POST newPet');
     expect(tf(r, 'openapi.yaml').value.openapi).toBe('3.1.0');
     await expectRoundTrip(r, E);
   });
@@ -150,11 +150,11 @@ describe('E-12 upgrade conversions (3.0 → 3.1)', () => {
     const u = await up('tc12-openapi-format-defects.yaml');
     record(u);
     expect(Object.keys(u.crossCheck.defects).sort()).toEqual(['enum-to-const', 'opaque-value-rewritten', 'schema-map-keys-rewritten']);
-    // apicli's own result keeps data values and property names
+    // aspec's own result keeps data values and property names
     expect(at(u, '/paths/~1a/get/responses/200/content/application~1json/example')).toEqual({ type: 'string', example: 'not-a-schema' });
     expect(Object.keys(at(u, '/components/schemas/Probe/properties') as object)).toEqual(['type', 'example', 'mode']);
     expect(at(u, '/components/schemas/Probe/default')).toEqual({ type: 'string', nullable: true });
-    note(E, 'openapi-format 1.33.7 `openapiConvertVersion` evaluated as the base of `--upgrade`: correct for nullable+type, exclusive bounds, schema example, x-webhooks; wrong or lossy for nullable next to $ref/allOf (nullable silently dropped), nullable+enum (null not added), nullable+oneOf (appends {type: null}, which breaks oneOf when a member also accepts null), format binary/byte outside multipart (kept), application/octet-stream request bodies (schema removed), one-value enums (rewritten to const, which also changes the enum shape used by IS-003), `nullable: false` (one-element type array); and its traversal is not context-aware, so it rewrites example values, `default` values and `properties` maps whose property names are `type` and `example`. Fallback applied (task fallback "own implementation of any conversion openapi-format gets wrong"): apicli converts with the context tables and runs openapi-format on a deep copy only as a cross-check; agreement is recorded per conversion (engine attribution), differences as defects.');
+    note(E, 'openapi-format 1.33.7 `openapiConvertVersion` evaluated as the base of `--upgrade`: correct for nullable+type, exclusive bounds, schema example, x-webhooks; wrong or lossy for nullable next to $ref/allOf (nullable silently dropped), nullable+enum (null not added), nullable+oneOf (appends {type: null}, which breaks oneOf when a member also accepts null), format binary/byte outside multipart (kept), application/octet-stream request bodies (schema removed), one-value enums (rewritten to const, which also changes the enum shape used by IS-003), `nullable: false` (one-element type array); and its traversal is not context-aware, so it rewrites example values, `default` values and `properties` maps whose property names are `type` and `example`. Fallback applied (task fallback "own implementation of any conversion openapi-format gets wrong"): aspec converts with the context tables and runs openapi-format on a deep copy only as a cross-check; agreement is recorded per conversion (engine attribution), differences as defects.');
   });
 
   it('TC-E12-12 upgrade of Stripe and Kubernetes corpus inputs followed by the round-trip gate', async () => {

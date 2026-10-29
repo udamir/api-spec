@@ -1,0 +1,17 @@
+allOf:
+  - $ref: ../SymbolProfile.yaml
+  - required:
+      - id
+      - name
+      - priceMultiplier
+      - volumeMultiplier
+    properties:
+      id:
+        description: ID of the profile
+        format: uint64
+        minimum: 0
+      name:
+        description: Must be unique per tenant. Forbidden ; "
+        examples:
+          - Default
+          - Cents

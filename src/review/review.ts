@@ -1,5 +1,5 @@
 /**
- * `apicli review` and `apicli impact` (HLD §5.5, §5.1; DD §6.17; mechanics M-66 to M-72). Track D2.
+ * `aspec review` and `aspec impact` (HLD §5.5, §5.1; DD §6.17; mechanics M-66 to M-72). Track D2.
  *
  * Pipeline: resolve both revisions and load them without checkout (git-tree stores, `cat-file --batch`), migrate an
  * older base format in memory, bundle both with `--allof keep` and build the effective models; build the change
@@ -47,7 +47,7 @@ export interface ReviewOptions {
   mdMaxChars?: number;
   /** compute the check status section (default true) */
   check?: boolean;
-  /** blob digest cache file (default `<tree>/.apispectree/cache/blobs`) */
+  /** blob digest cache file (default `<tree>/.aspec/cache/blobs`) */
   blobCache?: string | false;
 }
 
@@ -268,7 +268,7 @@ async function competingSync(c: Ctx, headRev: string, recordPath: RepoPath, sync
 async function assignUpstream(c: Ctx, stats: { hits: number; misses: number }): Promise<UpstreamSection | null> {
   const recordChanges = c.changes.filter((x) => x.kind === 'sync-record');
   if (!recordChanges.length) return null;
-  const cacheFile = c.o.blobCache === false ? undefined : c.o.blobCache ?? join(c.rc.cwd, '.apispectree', 'cache', 'blobs');
+  const cacheFile = c.o.blobCache === false ? undefined : c.o.blobCache ?? join(c.rc.cwd, '.aspec', 'cache', 'blobs');
   const cache = new BlobDigestCache(cacheFile);
   const dctx: DigestContext = { cwd: c.rc.top, cache, prefix: c.rc.prefix };
   const records: UpstreamRecordItem[] = [];
@@ -530,7 +530,7 @@ async function openSides(o: { cwd: string; base: string; head?: string; root?: s
   return { rc, base, head, baseCommit, ...(headCommit ? { headCommit } : {}) };
 }
 
-/** `apicli review`: the review report between two revisions (HLD §5.5). */
+/** `aspec review`: the review report between two revisions (HLD §5.5). */
 export async function runReview(o: ReviewOptions): Promise<ReviewReport> {
   const t0 = performance.now();
   const phases: Record<string, number> = {};
@@ -618,7 +618,7 @@ export interface ImpactReport {
   local: { file: string; operationId: string }[];
 }
 
-/** `apicli impact`: operations reached by changed shared files, their classification and linked copies. */
+/** `aspec impact`: operations reached by changed shared files, their classification and linked copies. */
 export async function runImpact(o: ImpactOptions): Promise<ImpactReport> {
   const s = await openSides({ cwd: o.cwd, base: o.since ?? 'HEAD', ...(o.head ? { head: o.head } : {}), ...(o.root ? { root: o.root } : {}) });
   let base = s.base;

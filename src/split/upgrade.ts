@@ -5,7 +5,7 @@
  * object that has a `type` key, including example values, `default`/`enum` values and `properties` maps whose property
  * names are `type` and `example`), it drops `nullable` next to `$ref`/`allOf`, does not add `null` to `enum`, turns
  * one-value enums into `const`, and empties `application/octet-stream` request bodies. The task's fallback applies:
- * apicli performs the conversions itself with the OpenAPI context tables, and uses openapi-format's output as a
+ * aspec performs the conversions itself with the OpenAPI context tables, and uses openapi-format's output as a
  * cross-check. A conversion whose result openapi-format produced identically at that node is attributed to
  * openapi-format (no double conversion); every place where openapi-format's output differs is reported as a defect.
  */
@@ -25,7 +25,7 @@ export interface Conversion {
   before: string;
   /** pointer in the 3.1 document */
   after: string;
-  engine: 'openapi-format' | 'apicli';
+  engine: 'openapi-format' | 'aspec';
   /** openapi-format's behaviour when it differs */
   defect?: string;
 }
@@ -53,7 +53,7 @@ export async function upgradeDoc(input: Obj): Promise<UpgradeResult> {
   const rules: [string, string][] = [];
   const refSiblings: string[] = [];
   const rule = (after: string, before: string) => { if (after !== before) rules.push([after, before]); };
-  const conv = (conversion: UpgradeConversion, before: string, after: string) => conversions.push({ conversion, before, after, engine: 'apicli' });
+  const conv = (conversion: UpgradeConversion, before: string, after: string) => conversions.push({ conversion, before, after, engine: 'aspec' });
 
   const mediaFor = (env: Env): string => {
     const enc = env.propName && env.encoding && isPlainObject(env.encoding[env.propName]) ? (env.encoding[env.propName] as Obj).contentType : undefined;

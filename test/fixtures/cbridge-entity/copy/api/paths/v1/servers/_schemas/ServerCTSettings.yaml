@@ -1,0 +1,8 @@
+type: object
+required:
+  - serverUrl
+properties:
+  serverUrl:
+    type: string
+    examples:
+      - https://gprc.broker1.demo.cbridge.com

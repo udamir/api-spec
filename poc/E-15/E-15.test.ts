@@ -15,7 +15,7 @@ import { measure, note, rmDir, tempDir, REPO_ROOT } from '../lib.ts';
 import { A, files, runCli, writeFiles } from '../E-13/helpers.ts';
 
 const dirs: string[] = [];
-const tmp = () => { const d = tempDir('apicli-e15-'); dirs.push(d); return d; };
+const tmp = () => { const d = tempDir('aspec-e15-'); dirs.push(d); return d; };
 afterAll(() => { for (const d of dirs) rmDir(d); });
 
 function g(dir: string, args: string[], date?: string): string {
@@ -59,7 +59,7 @@ describe('E-15 reference date, changed-file scope and cache', () => {
 
   it('TC-E15-04 backdated commit with --target: target date used, expired exception fails', async () => {
     const f = files();
-    f['apispectree.yaml'] = serializeValue({ format: 1, name: 'orders-api', dialect: '3.1', layout: { root: 'api' }, sharing: { exceptions: [{ name: 'LegacyAddress', reason: 'migration', expires: '2025-12-31' }] } }, 'Opaque');
+    f['aspec.yaml'] = serializeValue({ format: 1, name: 'orders-api', dialect: '3.1', layout: { root: 'api' }, sharing: { exceptions: [{ name: 'LegacyAddress', reason: 'migration', expires: '2025-12-31' }] } }, 'Opaque');
     f[A('shared/schemas/LegacyAddress.yaml')] = serializeValue({ type: 'object', properties: { line: { type: 'string' } } }, 'Schema');
     const d = repo(f, '2026-05-01T00:00:00Z');
     g(d, ['branch', 'target']);
@@ -114,7 +114,7 @@ describe('E-15 reference date, changed-file scope and cache', () => {
     expect((await run(d)).exitCode).toBe(0);
   });
 
-  it('TC-E15-08 unmerged index: --staged exits 2 pointing to apicli merge', async () => {
+  it('TC-E15-08 unmerged index: --staged exits 2 pointing to aspec merge', async () => {
     const d = repo();
     const p = 'api/shared/types/Uuid.yaml';
     g(d, ['checkout', '-q', '-b', 'other']);
@@ -124,10 +124,10 @@ describe('E-15 reference date, changed-file scope and cache', () => {
     writeFileSync(join(d, p), 'type: string\nformat: uuid\nmaxLength: 2\n');
     g(d, ['commit', '-q', '-am', 'main'], '2026-03-03T00:00:00Z');
     try { g(d, ['merge', '-q', 'other'], '2026-03-04T00:00:00Z'); } catch { /* conflict expected */ }
-    await expect(run(d, { staged: true })).rejects.toThrow(/unmerged entries.*apicli merge/);
+    await expect(run(d, { staged: true })).rejects.toThrow(/unmerged entries.*aspec merge/);
     const cli = await runCli(['check', d, '--staged', '--engine', 'none', '--report', 'json']);
     expect(cli.code).toBe(2);
-    expect(cli.stderr).toMatch(/apicli merge/);
+    expect(cli.stderr).toMatch(/aspec merge/);
   });
 
   it('TC-E15-09 --changed-since with a deleted shared file reports RF-002 in the referring files', async () => {
@@ -161,7 +161,7 @@ describe('E-15 reference date, changed-file scope and cache', () => {
     const t0 = performance.now(); const cold = await checkCommand(d, o, ['check']); const coldMs = performance.now() - t0;
     const t1 = performance.now(); const warm = await checkCommand(d, o, ['check']); const warmMs = performance.now() - t1;
     expect(renderJson(warm)).toBe(renderJson(cold));
-    const segs = readdirSync(join(d, '.apispectree/cache/v1', readdirSync(join(d, '.apispectree/cache/v1'))[0]!));
+    const segs = readdirSync(join(d, '.aspec/cache/v1', readdirSync(join(d, '.aspec/cache/v1'))[0]!));
     expect(segs.length).toBe(1); // the warm run added nothing
     const p = 'api/operations/v1CreateOrder/schemas/V1CreateOrderPaymentBank.yaml';
     writeFileSync(join(d, p), readFileSync(join(d, p), 'utf8').replace('  iban:\n    type: string\n', '  iban:\n    type: string\n    enum: [x]\n    default: y\n'));
@@ -177,7 +177,7 @@ describe('E-15 reference date, changed-file scope and cache', () => {
     const k = await runCli(['check', d, '--as-of', '2026-06-01', '--engine', 'none', '--report', 'json'], { killAt: 'cache-write' });
     expect(k.paused).toBe('cache-write');
     expect(k.signal).toBe('SIGKILL');
-    const base = join(d, '.apispectree/cache/v1');
+    const base = join(d, '.aspec/cache/v1');
     const segDir = join(base, readdirSync(base)[0]!);
     const left = readdirSync(segDir);
     expect(left.some((x) => x.endsWith('.tmp'))).toBe(true);

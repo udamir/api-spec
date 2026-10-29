@@ -1,0 +1,23 @@
+# aspec:copy-of ../../adjustment/_schemas/PathsV1RulesAdjustmentRuleWithError.yaml
+type: object
+required:
+  - errors
+  - index
+properties:
+  index:
+    description: "index of the estimated rule in ruleset array "
+    type: integer
+    minimum: 0
+    examples:
+      - 1
+      - 5
+      - 8
+      - 3
+      - 13
+      - 14
+  errors:
+    type: array
+    items:
+      $ref: ./PathsV1RulesOrderLifetimeRuleValidationError.yaml
+    minItems: 1
+additionalProperties: false

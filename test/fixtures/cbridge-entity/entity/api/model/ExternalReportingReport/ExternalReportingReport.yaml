@@ -1,0 +1,13 @@
+type: object
+properties:
+  id:
+    type: integer
+  name:
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - Accounting
+      - Risk
+x-aspec-entity:
+  name: ExternalReportingReport

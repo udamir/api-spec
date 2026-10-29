@@ -1,0 +1,12 @@
+Example 1:
+  summary: Example 1
+  value:
+    error:
+      errorCode: "10001"
+      description: Internal error
+Example 2:
+  summary: Example 2
+  value:
+    error:
+      errorCode: "10001"
+      description: KeyCloak is not available

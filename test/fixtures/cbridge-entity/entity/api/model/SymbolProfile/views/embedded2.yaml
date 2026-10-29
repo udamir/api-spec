@@ -1,0 +1,13 @@
+allOf:
+  - $ref: ../SymbolProfile.yaml
+  - required:
+      - id
+      - name
+    properties:
+      id:
+        minimum: 1
+      name:
+        examples:
+          - Basic MinMax Spread
+      priceMultiplier: false
+      volumeMultiplier: false

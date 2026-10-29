@@ -1,4 +1,5 @@
-x-apispectree-template: v-x-apispectree-template
+x-aspec-response: v-x-aspec-response
+x-aspec-template: v-x-aspec-template
 $ref: v-$ref
 description: v-description
 headers: v-headers

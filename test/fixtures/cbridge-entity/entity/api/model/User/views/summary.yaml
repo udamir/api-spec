@@ -1,0 +1,18 @@
+allOf:
+  - $ref: ../User.yaml
+  - required:
+      - email
+      - firstName
+      - lastName
+      - roles
+      - username
+    properties:
+      roles:
+        items:
+          $ref: ../../../shared/enums/UserRoles.yaml
+        uniqueItems: true
+      firstName:
+        $ref: ../../../shared/types/FirstLastName.yaml
+      lastName:
+        $ref: ../../../shared/types/FirstLastName.yaml
+      password: false

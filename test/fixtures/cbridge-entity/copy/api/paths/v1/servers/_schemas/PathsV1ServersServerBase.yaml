@@ -1,0 +1,21 @@
+# aspec:copy-of ../../clients/_schemas/PathsV1ClientsServerBase.yaml
+type: object
+required:
+  - id
+  - name
+  - type
+properties:
+  id:
+    type: string
+    format: uuid
+  name:
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - MT4.1.prod
+      - cTrader5.uat
+  type:
+    $ref: ../../../../shared/enums/ServerTypeEnum.yaml
+  throttlingInterval:
+    type: integer

@@ -1,0 +1,9 @@
+allOf:
+  - $ref: ../SymbolCoreSymbol.yaml
+  - required:
+      - id
+      - name
+      - priceDigits
+      - quoteAsset
+      - symbolGroup
+      - volumeDigits

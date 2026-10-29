@@ -59,7 +59,7 @@ export const TR_006: RuleDefinition = {
           rule: 'TR-006', level: 'N', file: e.from, pointer: e.pointer, template: 'ref-spelling', actual: e.raw, expected: nr, context: ctxOf(e),
           fixability: 'safe', action: 'Rewrite the reference as a relative whole-file reference.',
           patch: [{ op: 'test', path: e.pointer, value: e.raw }, { op: 'replace', path: e.pointer, value: nr }], fileSha256: src.sha256,
-          command: 'apicli fix --write --only TR-006',
+          command: 'aspec fix --write --only TR-006',
         }));
       } else {
         out.push(mk(t, {
@@ -112,7 +112,7 @@ export const IS_001: RuleDefinition = {
         rule: 'IS-001', level: 'E', file: e.from, pointer: e.pointer, template: 'cross-operation', actual: e.raw, context: ctxOf(e),
         related: [{ file: e.to, role: 'target' }], fixability: 'conditional',
         action: 'Copy the target closure into this operation, linked to the target as origin.',
-        command: 'apicli fix --write --only IS-001',
+        command: 'aspec fix --write --only IS-001',
         preconditions: ['the target closure has no name collision after renaming with this operation prefix'],
       }));
     }

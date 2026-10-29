@@ -1,0 +1,8 @@
+# H6 realignment (E-73): main documented the field the branch removes (K2: changed on one side, deleted on the other).
+migration: MAIN-6-symbol-group-doc
+ticket: MAIN-6
+title: Document symbolGroup
+base: "000001"
+changes:
+  - id: c1
+    setFieldDoc: { entity: CoreSymbol, field: symbolGroup, description: Group of the symbol }

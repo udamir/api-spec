@@ -15,12 +15,12 @@ export const SYNC_RECORD_SCHEMA = recordSchema;
 export const SYNC_STATE_SCHEMA = stateSchema;
 
 export interface SyncRecord {
-  schema: 'apispectree-sync-record/1';
+  schema: 'aspec-sync-record/1';
   source: string;
   input: { origin?: string; digest: string };
   base?: { path: string; sha256: string };
   splitProfile: number;
-  apicliVersion: string;
+  aspecVersion: string;
   postSyncTreeDigest?: string;
   lastUpstreamChange?: { summary: { breaking: number; nonBreaking: number; annotation: number; unclassified?: number }; changes: unknown[] };
 }
@@ -31,7 +31,7 @@ export interface SyncConflictEntry {
 }
 
 export interface SyncState {
-  schema: 'apispectree-sync-state/1';
+  schema: 'aspec-sync-state/1';
   key: string;
   inputs: { base: string | null; input: string; treeBefore: string };
   conflicts: SyncConflictEntry[];
@@ -63,7 +63,7 @@ export function validateSyncState(v: unknown): SchemaError[] {
   return f(v) ? [] : (f.errors ?? []).map((e) => ({ path: e.instancePath, message: e.message ?? 'invalid' }));
 }
 
-const RECORD_KEYS = ['schema', 'source', 'input', 'base', 'splitProfile', 'apicliVersion', 'postSyncTreeDigest', 'lastUpstreamChange'] as const;
+const RECORD_KEYS = ['schema', 'source', 'input', 'base', 'splitProfile', 'aspecVersion', 'postSyncTreeDigest', 'lastUpstreamChange'] as const;
 
 /** Record bytes: keys in Appendix B.1 order, two-space JSON, trailing newline. */
 export function serializeSyncRecord(r: SyncRecord): string {
@@ -79,7 +79,7 @@ export function parseSyncRecord(text: string): { record?: SyncRecord; error?: st
   try { return { record: JSON.parse(text) as SyncRecord }; } catch (e) { return { error: (e as Error).message }; }
 }
 
-const docs = 'Manual: revert the edit, or run apicli split --sync again.';
+const docs = 'Manual: revert the edit, or run aspec split --sync again.';
 
 /** TR-016 (offline). One finding per problem: malformed JSON, schema violation, wrong prefix, wrong suffix, extra file. */
 export function validateSyncRecord(tree: Tree): Finding[] {
@@ -91,7 +91,7 @@ export function validateSyncRecord(tree: Tree): Finding[] {
     const rel = f.path.slice(upstreamDir.length);
     const m = /^([a-z0-9][a-z0-9-]*)\.sync\.json$/.exec(rel);
     if (!m) {
-      out.push(makeFinding({ rule: 'TR-016', level: 'E', file: f.path, identityPath: 'extra-file', template: 'upstream-extra-file', text: 'upstream/ may contain only <source>.sync.json files written by apicli split.', action: 'Remove the file from upstream/.' }));
+      out.push(makeFinding({ rule: 'TR-016', level: 'E', file: f.path, identityPath: 'extra-file', template: 'upstream-extra-file', text: 'upstream/ may contain only <source>.sync.json files written by aspec split.', action: 'Remove the file from upstream/.' }));
       continue;
     }
     const source = m[1]!;

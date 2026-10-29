@@ -1,0 +1,15 @@
+type: object
+required:
+  - error
+properties:
+  error:
+    description: Unprocessable Entity
+    type: object
+    required:
+      - description
+      - errorCode
+    properties:
+      errorCode:
+        type: string
+      description:
+        type: string

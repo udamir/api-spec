@@ -25,7 +25,7 @@ export function note(experiment: string, text: string): void {
   writeFileSync(f, JSON.stringify(cur, null, 2));
 }
 
-export function tempDir(prefix = 'apicli-poc-'): string {
+export function tempDir(prefix = 'aspec-poc-'): string {
   return mkdtempSync(join(tmpdir(), prefix));
 }
 export function rmDir(d: string): void { rmSync(d, { recursive: true, force: true }); }

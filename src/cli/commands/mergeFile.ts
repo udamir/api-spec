@@ -1,6 +1,6 @@
 /**
- * `apicli merge-file [--inner] <base> <ours> <theirs> [<marker-size>] [<path>] [<S> <X> <Y>]` (HLD §6.7): the git
- * merge driver through the full CLI. Not for direct use; `apicli git install` points git at the small driver bundle.
+ * `aspec merge-file [--inner] <base> <ours> <theirs> [<marker-size>] [<path>] [<S> <X> <Y>]` (HLD §6.7): the git
+ * merge driver through the full CLI. Not for direct use; `aspec git install` points git at the small driver bundle.
  * Keeps git's contract: exit 0 (clean) or 1 (conflicts). An internal error falls back to `git merge-file` and exits 1,
  * as the installed wrapper does.
  */

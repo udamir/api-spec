@@ -1,0 +1,46 @@
+# aspec:copy-of ../../../core/symbols/_schemas/PathsV1CoreSymbolsScheduleFullView.yaml
+description: No schedule entity =pricing and trading are allowed all time
+type: object
+required:
+  - id
+  - name
+  - pricingIntervals
+  - timezone
+  - tradingIntervals
+properties:
+  id:
+    description: ID, No schedule entity =pricing and trading are allowed all time
+    type: integer
+    minimum: 1
+    examples:
+      - 6
+      - 5
+  name:
+    description: name of schedule
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - US EET
+      - 24/7
+  timezone:
+    description: timezone shift
+    type: integer
+    minimum: -14
+    maximum: 14
+  city:
+    type: string
+    examples:
+      - Limassol
+      - Sydney
+      - London
+  pricingIntervals:
+    description: Pricing intervals, if empty - not enabled
+    type: array
+    items:
+      $ref: ./PathsV1NodesSymbolsScheduledayinterval.yaml
+  tradingIntervals:
+    description: Trading intervals, if empty - not enabled
+    type: array
+    items:
+      $ref: ./PathsV1NodesSymbolsScheduledayinterval.yaml

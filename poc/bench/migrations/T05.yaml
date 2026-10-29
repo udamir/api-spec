@@ -1,0 +1,26 @@
+# H6 bench T05 (new endpoint)
+migration: BENCH-5-clone-symbol
+ticket: BENCH-5
+title: Add an endpoint to clone a core symbol
+base: "000001"
+changes:
+  - id: c1
+    createEndpoint:
+      route: "POST /api/v1/core/symbols/{symbol_id}/clone"
+      operationId: postApiV1CoreSymbolClone   # the paths layout's resource rule (decision 50); the default would be postApiV1CoreSymbolsBySymbolIdClone
+      operation:
+        summary: Clone a core symbol
+        tags: [symbols]
+        parameters:
+          - { name: symbol_id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        responses:
+          "201":
+            description: Created
+            content:
+              application/json:
+                schema: { $view: CoreSymbol/read }
+          "404":
+            description: Not found
+            content:
+              application/json:
+                schema: { $shared: errors/CpError }

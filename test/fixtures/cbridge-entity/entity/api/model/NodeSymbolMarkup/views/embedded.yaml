@@ -1,0 +1,10 @@
+allOf:
+  - $ref: ../NodeSymbolMarkup.yaml
+  - required:
+      - askMarkup
+      - bidMarkup
+      - profile
+      - type
+    properties:
+      profile:
+        $ref: ../../SymbolProfile/views/embedded.yaml

@@ -1,0 +1,8 @@
+type: object
+required:
+  - lps
+properties:
+  lps:
+    type: array
+    items:
+      $ref: ../../../../model/Lp/views/summary.yaml

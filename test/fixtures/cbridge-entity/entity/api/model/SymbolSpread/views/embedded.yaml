@@ -1,0 +1,11 @@
+allOf:
+  - $ref: ../SymbolSpread.yaml
+  - required:
+      - marketDepthLayer
+    properties:
+      marketDepthLayer:
+        description: "Market depth layer index "
+      min:
+        description: Minimum spread in points (null means not applied)
+      max:
+        description: Maximum spread in points (null means not applied)

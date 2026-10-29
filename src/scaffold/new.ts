@@ -1,5 +1,5 @@
 /**
- * `apicli new` (HLD §2.3, §5.1; DD §6.16, M-43, M-44): scaffold an operation folder from a template, optionally with
+ * `aspec new` (HLD §2.3, §5.1; DD §6.16, M-43, M-44): scaffold an operation folder from a template, optionally with
  * schemas copied from other operations. Gate `additive`.
  */
 import { codePointCompare, isPlainObject } from '../util/canon.ts';
@@ -28,7 +28,7 @@ export interface NewOptions {
 
 export interface NewPlan { findings: Finding[]; plan?: FixPlan }
 
-export const MARKER = 'x-apispectree-template';
+export const MARKER = 'x-aspec-template';
 
 /** Template files (tree-relative inside the template) of `templates/<name>/`, or the built-in default. */
 export function templateFiles(tree: Tree, name: string): Map<string, string> | undefined {
@@ -106,15 +106,15 @@ export function planNew(tree: Tree, graph: RefGraph, links: LinkGraph, o: NewOpt
   const tplName = o.template;
   const files = tplName ? templateFiles(tree, tplName) : undefined;
   if (tplName && !files) { bad('IN-006', 'template-missing', { actual: tplName }); return { findings }; }
-  const routeExt = route!.kind === 'path' ? { 'x-apispectree-route': `${route!.method} ${route!.path}` } : { 'x-apispectree-webhook': `${route!.method} ${route!.name}` };
+  const routeExt = route!.kind === 'path' ? { 'x-aspec-route': `${route!.method} ${route!.path}` } : { 'x-aspec-webhook': `${route!.method} ${route!.name}` };
   let opValue: Record<string, unknown> = { ...routeExt, responses: { '200': { description: 'OK' } } };
   for (const [rel, text] of [...(files ?? new Map<string, string>())].sort((a, b) => codePointCompare(a[0], b[0]))) {
     const p = parseYaml(text);
     const value = substitute(p.ok ? toValue(p) : undefined, o.operationId);
     if (rel === 'operation.yaml') {
       const v = { ...(value as Record<string, unknown>) };
-      delete v['x-apispectree-route'];
-      delete v['x-apispectree-webhook'];
+      delete v['x-aspec-route'];
+      delete v['x-aspec-webhook'];
       markOperation(v, tplName!);
       opValue = { ...routeExt, ...v };
       continue;

@@ -1,0 +1,18 @@
+type: object
+properties:
+  securities:
+    type: string
+    minLength: 1
+    maxLength: 16386
+    examples:
+      - "!US_Stocks,Cryptos,*"
+      - "*"
+  symbols:
+    type: string
+    minLength: 1
+    maxLength: 16386
+    examples:
+      - "*"
+      - "!*CAD*,*"
+x-aspec-entity:
+  name: ClientSetting

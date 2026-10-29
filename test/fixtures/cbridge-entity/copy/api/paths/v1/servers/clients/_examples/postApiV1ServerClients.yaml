@@ -1,0 +1,23 @@
+response-201:application/json:
+  "1":
+    summary: Success
+    value:
+      clientId: ddf049eb-41ad-73df-68ce-5a114dd9d666
+  "2":
+    summary: Success
+    value:
+      error:
+        errorCode: "13"
+        description: Authentication failure
+  "3":
+    summary: Exception
+    value:
+      error:
+        errorCode: "11"
+        description: KeyCloak not available
+  "4":
+    summary: Exception
+    value:
+      error:
+        errorCode: "12"
+        description: Forbidden

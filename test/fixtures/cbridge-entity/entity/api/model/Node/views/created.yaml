@@ -1,0 +1,10 @@
+allOf:
+  - $ref: ../Node.yaml
+  - required:
+      - nodeId
+    properties:
+      id: false
+      name: false
+      clientSymbolsCount: false
+      serversCount: false
+      streamsCount: false

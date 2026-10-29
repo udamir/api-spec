@@ -26,7 +26,7 @@ function git(cwd: string, args: string[]): string {
 }
 
 export function fsRoundTrip(encoded: string[]): FsRoundTrip {
-  const root = mkdtempSync(join(tmpdir(), 'apicli-e03-'));
+  const root = mkdtempSync(join(tmpdir(), 'aspec-e03-'));
   try {
     const dir = join(root, 'repo', 'names');
     mkdirSync(dir, { recursive: true });

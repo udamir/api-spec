@@ -10,7 +10,7 @@ import { REPO_ROOT } from '../lib.ts';
 import type { LinkKind } from '../../src/yaml/header.ts';
 
 export const A = (rel: string) => `api/${rel}`;
-export const op = (route: string, extra: Record<string, unknown> = {}) => serializeValue({ 'x-apispectree-route': route, responses: { '200': { description: 'ok' } }, ...extra }, 'Operation');
+export const op = (route: string, extra: Record<string, unknown> = {}) => serializeValue({ 'x-aspec-route': route, responses: { '200': { description: 'ok' } }, ...extra }, 'Operation');
 export const schema = (v: unknown, links: { kind: LinkKind; target: string }[] = []) => serializeValue(v, 'Schema', { links });
 
 export function files(extra: Record<string, string | null> = {}): Record<string, string> {
@@ -31,7 +31,7 @@ export function readAll(dir: string, sub = ''): Record<string, string> {
   const out: Record<string, string> = {};
   const walk = (rel: string) => {
     for (const e of readdirSync(join(dir, rel))) {
-      if (e === '.apispectree' || e === '.git') continue;
+      if (e === '.aspec' || e === '.git') continue;
       const r = rel ? `${rel}/${e}` : e;
       if (statSync(join(dir, r)).isDirectory()) walk(r); else out[r] = readFileSync(join(dir, r), 'utf8');
     }
@@ -41,7 +41,7 @@ export function readAll(dir: string, sub = ''): Record<string, string> {
 }
 
 export async function fsTree(dir: string): Promise<Tree> { return loadTree(new FsStore(dir)); }
-export async function digest(dir: string): Promise<string> { return sourceDigest(new FsStore(dir), 'api', 'apispectree.yaml'); }
+export async function digest(dir: string): Promise<string> { return sourceDigest(new FsStore(dir), 'api', 'aspec.yaml'); }
 
 /** Line (1-based) of the first line containing `needle`, searching after `after` if given. */
 export function lineOf(text: string, needle: string, after?: string): number {
@@ -58,7 +58,7 @@ export interface ChildResult { code: number | null; signal: NodeJS.Signals | nul
 export function runCli(args: string[], o: { cwd?: string; env?: Record<string, string>; killAt?: string; timeoutMs?: number } = {}): Promise<ChildResult> {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, ['--import', 'tsx', join(REPO_ROOT, 'src/cli/main.ts'), ...args], {
-      cwd: o.cwd ?? REPO_ROOT, env: { ...process.env, ...(o.killAt ? { APICLI_PAUSE_AT: o.killAt } : {}), ...o.env }, stdio: ['ignore', 'pipe', 'pipe'],
+      cwd: o.cwd ?? REPO_ROOT, env: { ...process.env, ...(o.killAt ? { ASPEC_PAUSE_AT: o.killAt } : {}), ...o.env }, stdio: ['ignore', 'pipe', 'pipe'],
     });
     let stdout = '';
     let stderr = '';
@@ -67,7 +67,7 @@ export function runCli(args: string[], o: { cwd?: string; env?: Record<string, s
     child.stdout.on('data', (d) => { stdout += d; });
     child.stderr.on('data', (d) => {
       stderr += d;
-      const m = /APICLI_PAUSED (\S+)/.exec(stderr);
+      const m = /ASPEC_PAUSED (\S+)/.exec(stderr);
       if (m && !paused) { paused = m[1]; child.kill('SIGKILL'); }
     });
     child.on('close', (code, signal) => { clearTimeout(timer); resolve({ code, signal, stdout, stderr, ...(paused ? { paused } : {}) }); });

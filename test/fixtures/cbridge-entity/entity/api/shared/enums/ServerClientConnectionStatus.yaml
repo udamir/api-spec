@@ -1,0 +1,5 @@
+description: Server clients connection status.
+type: string
+enum:
+  - ONLINE
+  - OFFLINE

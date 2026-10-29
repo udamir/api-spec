@@ -1,0 +1,52 @@
+type: object
+required:
+  - priceDigits
+  - quoteAsset
+  - volumeDigits
+properties:
+  baseAsset:
+    description: Optional for forex
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EUR
+  quoteAsset:
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - USD
+  volumeDigits:
+    description: Volume precision
+    type: integer
+    minimum: 0
+    maximum: 20
+    examples:
+      - 0
+      - 4
+      - 2
+      - 8
+  priceDigits:
+    description: Price Precision
+    type: integer
+    minimum: 0
+    maximum: 20
+    examples:
+      - 2
+      - 5
+      - 4
+      - 3
+  pricingTimeout:
+    description: Price timeout, in ms
+    type: integer
+    minimum: 0
+    maximum: 1000000000
+    examples:
+      - 60
+  throttlingInterval:
+    description: Throttling interval, in milliseconds
+    type: integer
+    default: 100
+    minimum: 100
+    maximum: 10000

@@ -1,0 +1,7 @@
+type: string
+default: MT4
+enum:
+  - MT4
+  - MT5
+  - cTrader
+  - FIX_TAKER

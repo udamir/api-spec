@@ -1,0 +1,18 @@
+allOf:
+  - $ref: ../OrderLifetimeRule.yaml
+  - required:
+      - index
+      - warnings
+    properties:
+      id: false
+      symbolGroup: false
+      warning:
+        {}
+      serverId: false
+      streamId: false
+      profileId: false
+      index:
+        {}
+      warnings:
+        $ref: ../../Warning/views/embedded4.yaml
+    additionalProperties: false

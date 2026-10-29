@@ -27,7 +27,7 @@ export class SpectralEngine implements LintEngine {
   readonly version = `spectral-core@${SPECTRAL_VERSION}+rulesets@${RULESETS_VERSION}`;
   async run(doc: { text: string; value: unknown; uri: string }, selection: EngineRuleSelection): Promise<EngineRun> {
     const refused: string[] = [];
-    const refuse = { resolve: (ref: { toString(): string }) => { refused.push(String(ref)); return Promise.reject(new Error(`apicli: external reference refused: ${String(ref)}`)); } };
+    const refuse = { resolve: (ref: { toString(): string }) => { refused.push(String(ref)); return Promise.reject(new Error(`aspec: external reference refused: ${String(ref)}`)); } };
     const resolver = new refResolver.Resolver({ resolvers: { file: refuse, http: refuse, https: refuse } });
     const spectral = new core.Spectral({ resolver });
     const rules: Record<string, boolean> = {};

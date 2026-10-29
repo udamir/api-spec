@@ -1,5 +1,5 @@
 /**
- * `apicli merge resolve`, `merge status [--trailers]`, `merge --abort-state` (DD §6.14.9 M-55, §6.12.5, P-9, P-13).
+ * `aspec merge resolve`, `merge status [--trailers]`, `merge --abort-state` (DD §6.14.9 M-55, §6.12.5, P-9, P-13).
  */
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -116,7 +116,7 @@ export async function mergeResolve(cwd: string, target: string, opts: ResolveOpt
   const by = opts.by ?? (await userName(cwd));
   return withLock(oc.gitDir, async () => {
     const { state, stale } = loadState(oc.gitDir, oc.op.key);
-    if (stale) return { exitCode: 2, message: 'the merge state belongs to another operation; run apicli merge first', resolved: [], open: 0 };
+    if (stale) return { exitCode: 2, message: 'the merge state belongs to another operation; run aspec merge first', resolved: [], open: 0 };
     const group = state.groups[target];
     const ids = group ? group.members.filter((m) => state.conflicts[m]?.state === 'open') : [target];
     if (!ids.length || ids.some((id) => !state.conflicts[id])) return { exitCode: 2, message: `unknown conflict or group ${target}`, resolved: [], open: countOpen(state) };
@@ -166,8 +166,8 @@ export async function mergeResolve(cwd: string, target: string, opts: ResolveOpt
     // apply
     for (const p of plans) {
       const abs = join(top, p.file);
-      writeFileSync(abs + '.apicli-tmp', p.text);
-      renameSync(abs + '.apicli-tmp', abs);
+      writeFileSync(abs + '.aspec-tmp', p.text);
+      renameSync(abs + '.aspec-tmp', abs);
       const c = state.conflicts[p.conflict.id]!;
       c.state = 'resolved';
       c.resolution = { take: 'take' in p.decision ? p.decision.take : 'value', ...(opts.valueFile ? { valueFile: opts.valueFile } : {}), by };
@@ -218,7 +218,7 @@ const countOpen = (s: MergeState) => Object.values(s.conflicts).filter((c) => c.
 
 export interface StatusResult { exitCode: number; open: Conflict[]; resolved: Conflict[]; groups: MergeState['groups']; trailers: string[]; message?: string }
 
-/** `apicli merge status [--trailers]` (P-13: `Apispectree-Decision: <conflict-id> <take> by <name>`). */
+/** `aspec merge status [--trailers]` (P-13: `Aspec-Decision: <conflict-id> <take> by <name>`). */
 export async function mergeStatus(cwd: string): Promise<StatusResult> {
   const oc = await operationContext(cwd);
   if ('error' in oc) { const s = await syncModule(cwd); if (s) { const r = await s.syncStatus(cwd); return { exitCode: r.exitCode, open: r.open as unknown as Conflict[], resolved: r.resolved as unknown as Conflict[], groups: Object.fromEntries(r.groups.map((g) => [g.id, { id: g.id, origin: '', identityPath: '', rule: 'SP-002', members: g.members }])), trailers: r.trailers, message: `sync state ${r.key}` }; } }
@@ -229,11 +229,11 @@ export async function mergeStatus(cwd: string): Promise<StatusResult> {
   const cs = Object.values(state.conflicts);
   const open = cs.filter((c) => c.state === 'open');
   const resolved = cs.filter((c) => c.state === 'resolved');
-  const trailers = resolved.map((c) => `Apispectree-Decision: ${c.id} ${c.resolution?.take ?? 'custom'} by ${c.resolution?.by ?? 'unknown'}`);
+  const trailers = resolved.map((c) => `Aspec-Decision: ${c.id} ${c.resolution?.take ?? 'custom'} by ${c.resolution?.by ?? 'unknown'}`);
   return { exitCode: open.length ? 7 : 0, open, resolved, groups: state.groups, trailers };
 }
 
-/** `apicli merge --abort-state`: remove apicli's state without touching git. */
+/** `aspec merge --abort-state`: remove aspec's state without touching git. */
 export async function abortState(cwd: string): Promise<boolean> {
   const oc = await operationContext(cwd);
   const gd = 'error' in oc ? (await git(cwd, ['rev-parse', '--absolute-git-dir'])).stdout.trim() : oc.gitDir;

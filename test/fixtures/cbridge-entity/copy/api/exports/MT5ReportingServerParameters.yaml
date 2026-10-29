@@ -1,0 +1,21 @@
+description: Settings for MT5
+type: object
+required:
+  - host
+  - managerId
+  - port
+  - secret
+properties:
+  secret:
+    description: manager secret
+    type: string
+  managerId:
+    description: manager id
+    type: string
+  host:
+    type: string
+    format: hostname
+  port:
+    type: integer
+    minimum: 1
+    maximum: 65535

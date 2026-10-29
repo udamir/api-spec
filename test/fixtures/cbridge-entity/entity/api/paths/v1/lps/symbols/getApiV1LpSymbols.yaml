@@ -1,0 +1,184 @@
+x-aspec-route: GET /api/v1/lps/{lp_id}/symbols
+summary: Get LP Symbols
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - LPs/Symbols
+  - CP
+  - LB-77
+  - LB-502
+  - LB-1408
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: lp_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      description: LP ID
+      type: integer
+      minimum: 0
+  - name: includeUnmapped
+    in: query
+    description: Include unmapped symbols to the response
+    required: false
+    schema:
+      type: boolean
+      default: false
+  - name: limit
+    in: query
+    description: How many records t o return
+    required: false
+    schema:
+      type: integer
+      default: 100
+      minimum: 1
+      maximum: 1000
+  - name: onlyUnmapped
+    in: query
+    description: if true - return only unmapped symbols
+    required: false
+    schema:
+      type: boolean
+      default: false
+  - name: search
+    in: query
+    description: Search by name and coreSymbolName (substring), case-insensitive
+    required: false
+    schema:
+      type: string
+  - name: skip
+    in: query
+    description: How many records to skip
+    required: false
+    schema:
+      type: integer
+      default: 0
+      minimum: 0
+      maximum: 100000
+  - name: sort
+    in: query
+    description: |-
+      Default sort=symbolGroup,name,coreSymbolName. String contains array of values separated by comma. Minus "-" means DESC (otherwise ASC).
+      Columns sorting order follows the index in the list.
+      i.e. sort=-name,symbolGroup
+    required: false
+    schema:
+      type: array
+      items:
+        type: string
+        enum:
+          - name
+          - -name
+          - coreSymbolName
+          - -coreSymbolName
+          - priceMultiplier
+          - -priceMultiplier
+          - volumeMultiplier
+          - -volumeMultiplier
+          - bidMarkup
+          - -bidMarkup
+          - askMarkup
+          - -askMarkup
+          - minVolume
+          - -minVolume
+          - maxVolume
+          - -maxVolume
+          - stepVolume
+          - -stepVolume
+      uniqueItems: true
+  - name: symbolGroup
+    in: query
+    description: Filter symbols by group mask, start with, case independent
+    required: false
+    schema:
+      type: string
+      minLength: 1
+      maxLength: 64
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/GetApiV1LpSymbolsResponse200.yaml
+        example:
+          lpSymbols:
+            - coreSymbolId: 7
+              coreSymbolName: EURUSD
+              name: GBPUSD
+              priceMultiplier: 1
+              volumeMultiplier: 1
+              bidMarkup: 1
+              askMarkup: 0
+              markupType: POINTS
+              minVolume: 1000
+              maxVolume: 100000
+              stepVolume: 10
+            - coreSymbolId: 12
+              coreSymbolName: UADCAD
+              name: GBPUSD
+              priceMultiplier: 1
+              volumeMultiplier: 1
+              bidMarkup: 1
+              askMarkup: 0
+              markupType: POINTS
+              minVolume: 1000
+              maxVolume: 100000
+              stepVolume: 10
+            - coreSymbolId: 7
+              coreSymbolName: EURUSD
+          totalCount: 334
+          filteredCount: 44
+          unmappedCount: 40
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpFieldInvalid.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpFieldInvalid.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

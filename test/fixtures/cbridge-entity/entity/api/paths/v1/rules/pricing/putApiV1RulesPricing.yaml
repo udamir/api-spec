@@ -1,0 +1,112 @@
+x-aspec-route: PUT /api/v1/rules/pricing
+summary: Update pricing rules
+description: "Required roles: admin, manager"
+tags:
+  - Rules/Pricing rules
+  - CP
+  - LB-683
+  - LB-1145
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        $ref: ./_schemas/PutApiV1RulesPricingRequest.yaml
+      example:
+        rules:
+          - serverId: 6af7d940-0980-1c55-5e6e-e2ba40003b36
+            streamId: -1
+            symbolGroup: Forex
+            coreSymbols:
+              - 12
+            clientSymbols:
+              - AUDCAD
+              - EURUSD
+              - BTCUSD
+            profileId: 6
+          - serverId: 9ef56e58-476e-fa48-e138-e174d8535d45
+            streamId: 1
+            symbolGroup: Forex
+            coreSymbols:
+              - 12
+            clientSymbols:
+              - BTCUSD
+              - EURUSD
+              - AUDCAD
+            profileId: -1
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/PutApiV1RulesPricingResponse200.yaml
+        example:
+          rules:
+            - index: 8
+              warning: useless
+              warnings:
+                unused: false
+            - index: 1
+              warning: useless
+              warnings:
+                useless:
+                  - key: clientSymbol
+                    noMapping: serverId
+                  - key: symbolGroup
+                    noMapping: serverId
+                  - key: clientSymbol
+                    noMapping: clientSymbol
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidRequest.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidRequest.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

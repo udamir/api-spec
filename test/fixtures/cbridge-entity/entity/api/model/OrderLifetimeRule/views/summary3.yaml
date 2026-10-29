@@ -1,0 +1,19 @@
+allOf:
+  - $ref: ../OrderLifetimeRule.yaml
+  - description: required only if rule warning is found
+    required:
+      - index
+      - warnings
+    properties:
+      id: false
+      symbolGroup: false
+      warning:
+        {}
+      serverId: false
+      streamId: false
+      profileId: false
+      index:
+        {}
+      warnings:
+        $ref: ../../Warning/views/embedded4.yaml
+    additionalProperties: false

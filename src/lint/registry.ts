@@ -38,7 +38,7 @@ export interface RuleContext {
   unsupported(reason: string): void;
 }
 
-/** A file edit produced by a fix planner. `patch` edits are applied through the AST (same path as `apicli patch`). */
+/** A file edit produced by a fix planner. `patch` edits are applied through the AST (same path as `aspec patch`). */
 export type FileEdit =
   | { kind: 'patch'; file: RepoPath; ops: JsonPatchOp[] }
   | { kind: 'write'; file: RepoPath; content: string }

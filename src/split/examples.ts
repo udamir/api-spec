@@ -3,7 +3,7 @@
  *
  * - Example Object map entries in `operation.yaml` (media type, parameter, header) move to `examples/<slot>.<media>.<name>.yaml`.
  * - The singular media-type / parameter `example` stays inline (decision 2).
- * - Schema `examples` in operation-local schema files become `x-apispectree-examples` bindings, one file per value.
+ * - Schema `examples` in operation-local schema files become `x-aspec-examples` bindings, one file per value.
  * - Shared and export schemas keep `examples` inline.
  */
 import { encodeName } from '../layout/encode.ts';

@@ -1,0 +1,138 @@
+x-aspec-route: POST /api/v1/rules/price-filtering/validate
+summary: Validation of price filtering rules
+description: "Required roles: admin, manager, viewer"
+tags:
+  - Rules/Price filtering rules
+  - CP
+  - LB-684
+  - LB-1145
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        $ref: ./_schemas/PostApiV1RulesPriceFilteringValidateRequest.yaml
+      example:
+        rules:
+          - serverId: 4df5893a-e739-7360-4d1c-fecad9197e63
+            streamId: -1
+            symbolGroup: Forex
+            coreSymbols:
+              - 45
+              - 390
+            clientSymbols:
+              - EURUSD
+              - AUDCAD
+            profileId: 6
+          - serverId: 45d3fef1-47aa-50fa-185f-3ac91d4e657a
+            streamId: 4
+            symbolGroup: Forex
+            coreSymbols:
+              - 45
+              - 390
+              - 12
+            clientSymbols:
+              - AUDCAD
+            profileId: 6
+          - serverId: 87ef87d5-a2af-fc30-0b12-df76ad785ca6
+            streamId: 1
+            symbolGroup: Forex
+            coreSymbols:
+              - 45
+              - 12
+              - 564
+            clientSymbols:
+              - AUDCAD
+              - BTCUSD
+            profileId: 23
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/PostApiV1RulesPriceFilteringValidateResponse200.yaml
+        example:
+          rules:
+            - index: 8
+              errors:
+                - key: profileId
+                  ref:
+                    - commodo in fugiat
+                    - sit consequat irure eiusmod velit
+                  code: notFound
+                - key: serverId
+                  ref: Excepteur elit laborum
+                  code: notFound
+                - key: clientSymbol
+                  ref:
+                    - 35798203
+                    - 61741456
+                  code: notFound
+            - index: 3
+              warning: useless
+              warnings:
+                useless:
+                  - key: clientSymbol
+                    noMapping: clientSymbol
+                  - key: symbolGroup
+                    noMapping: streamId
+                  - key: symbolGroup
+                    noMapping: clientSymbol
+            - index: 14
+              errors:
+                - key: streamId
+                  code: notFound
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInvalidRequest.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpInvalidRequest.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../../shared/examples/CpInternalError.yaml#/Example%202

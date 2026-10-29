@@ -1,0 +1,102 @@
+x-aspec-route: GET /api/v1/external-reporting/servers/{server_id}
+summary: GET Reporting Server by Id
+description: "Required permissions viewer, admin, manager. "
+tags:
+  - External Reporting/Reporting Servers
+  - CP
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: server_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/GetApiV1ExternalReportingServerResponse200.yaml
+        example:
+          server:
+            id: 88258757
+            name: Test
+            type: cTrader
+            parameters:
+              secret: veniam dolor consectetur
+              managerId: "81"
+              host: EafTvFxiZuamvC.qhi
+              port: 12735
+            reports:
+              - id: 14
+                name: Iris Bergnaum
+            accounts:
+              - id: 95133869
+                reportId: 65
+                name: Accounting A2
+                invertSide: true
+                externalId: "40"
+              - id: 27791649
+                reportId: 36
+                name: Risk
+                invertSide: true
+                externalId: "71"
+              - id: 34893499
+                reportId: 14
+                name: Accounting A2
+                invertSide: true
+                externalId: "92"
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpValidationErrorNotFound.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpValidationErrorNotFound.yaml#/Example%201
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

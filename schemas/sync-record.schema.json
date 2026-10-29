@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://apispectree.dev/schemas/sync-record.schema.json",
-  "title": "ApiSpecTree sync record (upstream/<source>.sync.json)",
+  "$id": "https://aspec.dev/schemas/sync-record.schema.json",
+  "title": "ASpec sync record (upstream/<source>.sync.json)",
   "description": "DD Appendix B.1. Written only by split and split --sync; validated offline by TR-016.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "source", "input", "splitProfile", "apicliVersion"],
+  "required": ["schema", "source", "input", "splitProfile", "aspecVersion"],
   "properties": {
-    "schema": { "const": "apispectree-sync-record/1" },
+    "schema": { "const": "aspec-sync-record/1" },
     "source": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
     "input": {
       "type": "object",
@@ -28,7 +28,7 @@
       }
     },
     "splitProfile": { "type": "integer", "minimum": 1 },
-    "apicliVersion": { "type": "string", "minLength": 1 },
+    "aspecVersion": { "type": "string", "minLength": 1 },
     "postSyncTreeDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "lastUpstreamChange": {
       "type": "object",

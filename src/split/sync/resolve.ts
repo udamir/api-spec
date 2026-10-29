@@ -35,8 +35,8 @@ export async function hasSyncState(cwd: string): Promise<boolean> {
 function writeFile(abs: string, text: string | null): void {
   if (text === null) { rmSync(abs, { force: true }); return; }
   mkdirSync(dirname(abs), { recursive: true });
-  writeFileSync(abs + '.apicli-tmp', text);
-  renameSync(abs + '.apicli-tmp', abs);
+  writeFileSync(abs + '.aspec-tmp', text);
+  renameSync(abs + '.aspec-tmp', abs);
 }
 
 const countOpen = (s: SyncStateFile) => s.conflicts.filter((c) => c.state === 'open').length;
@@ -82,7 +82,7 @@ export function fileAfterDecisions(state: SyncStateFile, sides: SyncSides, file:
 export async function completeSync(top: string, gitDir: string, state: SyncStateFile, sides: SyncSides): Promise<string | undefined> {
   const rec = state.pendingRecord;
   if (!rec) { removeSyncState(gitDir); return undefined; }
-  const digest = await sourceDigest(new FsStore(top), sides.root, 'apispectree.yaml');
+  const digest = await sourceDigest(new FsStore(top), sides.root, 'aspec.yaml');
   const out = { ...rec, postSyncTreeDigest: `sha256:${digest}` };
   writeFile(join(top, sides.recordPath), serializeSyncRecord(out));
   removeSyncState(gitDir);
@@ -160,7 +160,7 @@ export async function syncStatus(cwd: string): Promise<{ exitCode: number; open:
   if (!loaded) return { exitCode: 0, open: [], resolved: [], groups: [], trailers: [], source: 'sync' };
   const open = loaded.state.conflicts.filter((c) => c.state === 'open');
   const resolved = loaded.state.conflicts.filter((c) => c.state === 'resolved');
-  const trailers = resolved.map((c) => `Apispectree-Decision: ${c.id} ${(c.resolution as { take?: string })?.take ?? 'custom'} by ${(c.resolution as { by?: string })?.by ?? 'unknown'}`);
+  const trailers = resolved.map((c) => `Aspec-Decision: ${c.id} ${(c.resolution as { take?: string })?.take ?? 'custom'} by ${(c.resolution as { by?: string })?.by ?? 'unknown'}`);
   return { exitCode: open.length ? 7 : 0, open, resolved, groups: loaded.state.groups, trailers, key: loaded.state.key, source: 'sync' };
 }
 

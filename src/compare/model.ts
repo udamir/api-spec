@@ -84,12 +84,22 @@ const COMPONENT_CTX: Record<string, string> = {
   parameters: 'Parameter', requestBodies: 'RequestBody', responses: 'Response', headers: 'Header', examples: 'Example', links: 'Link', callbacks: 'Callback', pathItems: 'PathItem',
 };
 const METHOD_SET = new Set<string>(HTTP_METHODS);
-const TREE_ONLY = (k: string) => k.startsWith('x-apispectree-');
+const TREE_ONLY = (k: string) => k.startsWith('x-aspec-');
 /** Keywords whose intersection is the smaller / larger bound. */
 const FOLD_MIN = new Set(['maxLength', 'maxItems', 'maxProperties', 'maximum', 'exclusiveMaximum', 'maxContains']);
 const FOLD_MAX = new Set(['minLength', 'minItems', 'minProperties', 'minimum', 'exclusiveMinimum', 'minContains']);
 /** Sibling keywords whose meaning depends on adjacent keywords; a `$ref` with one of them is not merged. */
 const REF_SIBLING_BLOCK = new Set(['properties', 'patternProperties', 'additionalProperties', 'unevaluatedProperties', 'items', 'prefixItems', 'unevaluatedItems', 'contains', 'minContains', 'maxContains', 'if', 'then', 'else', 'discriminator']);
+
+/** `false`, `{not: {}}` or `{not: true}` (tree-only keywords ignored): the schema no instance satisfies. */
+export function isFalseSchema(v: unknown): boolean {
+  if (v === false) return true;
+  if (!isPlainObject(v)) return false;
+  const keys = Object.keys(v).filter((k) => !TREE_ONLY(k));
+  if (keys.length !== 1 || keys[0] !== 'not') return false;
+  const n = v.not;
+  return n === true || (isPlainObject(n) && Object.keys(n).filter((k) => !TREE_ONLY(k)).length === 0);
+}
 
 /** Route key with every path template parameter name erased (TR-010 equivalence). */
 export function routeKey(method: string, path: string): string {
@@ -392,6 +402,10 @@ class Builder {
 
   // ---- schemas -------------------------------------------------------------------------------------------------------
   schema(v: unknown, src: string): MNode {
+    // Boolean schemas (additive, track M / E-33): `true` is `{}` and `{not: {}}` (or `{not: true}`) is `false`, so
+    // equivalent spellings hash identically and a `false` never compares equal to anything but `false`.
+    if (v === true) return this.map([], src);
+    if (isFalseSchema(v)) return this.leaf(false, src);
     if (!isPlainObject(v)) return this.leaf(v, src);
     const keys = Object.keys(v).filter((k) => !TREE_ONLY(k));
     if (typeof v.$ref === 'string' && keys.length === 1) {
@@ -421,7 +435,12 @@ class Builder {
       }
       const cctx = childContext('Schema', k, undefined);
       if (k === 'properties' && isPlainObject(c)) {
-        e.push([k, this.map(Object.entries(c).filter(([pk]) => !TREE_ONLY(pk)).map(([pk, pv]) => [pk, this.schema(pv, appendPointer(s, pk))] as [string, MNode]), s, true)]);
+        // in a closed object (`additionalProperties: false`, no `patternProperties`) a `false` property that is not
+        // required means the same as no property at all (track M / E-33: entity views with exclusions)
+        const closed = v.additionalProperties === false && v.patternProperties === undefined;
+        const req = new Set(Array.isArray(v.required) ? v.required.map(String) : []);
+        const entries = Object.entries(c).filter(([pk, pv]) => !TREE_ONLY(pk) && !(closed && isFalseSchema(pv) && !req.has(pk)));
+        e.push([k, this.map(entries.map(([pk, pv]) => [pk, this.schema(pv, appendPointer(s, pk))] as [string, MNode]), s, true)]);
       } else if (cctx === 'map<Schema>' && isPlainObject(c)) {
         e.push([k, this.map(Object.entries(c).sort((x, y) => codePointCompare(x[0], y[0])).map(([pk, pv]) => [pk, this.schema(pv, appendPointer(s, pk))] as [string, MNode]), s)]);
       } else if (cctx === 'Schema') {

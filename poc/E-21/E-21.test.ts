@@ -62,7 +62,7 @@ async function repo(): Promise<GitSandbox> {
   await s.install({ driverPath: driver });
   return s;
 }
-/** Merge `other` into `feat`; a clean merge is left uncommitted (apicli merge runs before the commit, HLD §6.4). */
+/** Merge `other` into `feat`; a clean merge is left uncommitted (aspec merge runs before the commit, HLD §6.4). */
 async function mergeCase(cur: ScenarioCommit[], inc: ScenarioCommit[]): Promise<{ s: GitSandbox; code: number }> {
   const s = await repo();
   s.branch('feat', 'main', cur);
@@ -205,7 +205,7 @@ describe('E-21 tree-level merge, conflict groups and resolution', () => {
   it('TC-E21-08 two new folders with the same route; the same model name in two folders: MG-005', async () => {
     const opA = 'api/operations/vReportA/operation.yaml';
     const opB = 'api/operations/vReportB/operation.yaml';
-    const route = (p: string) => ser(p, { 'x-apispectree-route': 'GET /api/v1/report', responses: { '200': { description: 'ok' } } });
+    const route = (p: string) => ser(p, { 'x-aspec-route': 'GET /api/v1/report', responses: { '200': { description: 'ok' } } });
     const { s } = await mergeCase([{ files: { [opA]: route(opA) } }], [{ files: { [opB]: route(opB) } }]);
     const r = await merge(s);
     expect(r.conflicts.filter((c) => c.rule === 'MG-005').map((c) => c.underlying)).toContain('TR-010');
@@ -258,7 +258,7 @@ describe('E-21 tree-level merge, conflict groups and resolution', () => {
     const st = await withEnv(s.env, () => mergeStatus(s.dir));
     expect(st.open).toEqual([]);
     expect(st.trailers.length).toBe(3);
-    expect(st.trailers[0]).toMatch(/^Apispectree-Decision: [0-9a-f]{12} incoming by Ada$/);
+    expect(st.trailers[0]).toMatch(/^Aspec-Decision: [0-9a-f]{12} incoming by Ada$/);
   });
 
   it('TC-E21-12 resolve one member alone: removed from the group; others remain grouped', async () => {
@@ -346,8 +346,8 @@ describe('E-21 tree-level merge, conflict groups and resolution', () => {
     const r = await merge(s);
     const md = mergeReportMarkdown(r, { onlyOpen: true });
     const c = r.conflicts.find((x) => x.state === 'open')!;
-    expect(md).toContain(`\`/apispectree resolve ${c.id} current\``);
-    expect(md).toContain(`\`/apispectree resolve ${c.id} incoming\``);
+    expect(md).toContain(`\`/aspec resolve ${c.id} current\``);
+    expect(md).toContain(`\`/aspec resolve ${c.id} incoming\``);
     // outside code spans and fenced blocks no API content survives
     const outside = md.replace(/^(~{3,})[^\n]*\n[\s\S]*?\n\1$/gm, '').replace(/(`+)[\s\S]*?\1/g, '');
     expect(outside).not.toContain('@alice');

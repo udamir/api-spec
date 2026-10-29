@@ -1,0 +1,20 @@
+allOf:
+  - $ref: ../ProfileSpread.yaml
+  - required:
+      - applyMaxToLower
+      - name
+      - spreads
+    properties:
+      id: false
+      name:
+        description: Must be unique per tenant. Forbidden ; "
+        examples:
+          - Basic MinMax Spread
+      applyMaxToLower:
+        description: Described if max spread applied to lower market depth layer
+        default: false
+      spreads:
+        description: default is empty array
+        type: array
+        items:
+          $ref: ../../SymbolSpread/views/create.yaml

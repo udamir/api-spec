@@ -1,0 +1,92 @@
+# aspec CI template for entity-model trees (EMD §13.9; POC E-60). Extends templates/ci/gitlab-ci.yml.
+#
+# Setup notes (one-time, per repository), in addition to the v1.8 template:
+#   1. Merged results pipelines and merge trains are required (HLD §9.1): the change-control job then runs on the merged
+#      result, and CC-003/CC-011 fail a train whose earlier MR changed an element this MR also changed.
+#   2. CODEOWNERS: add the entity model, e.g. `/api/model/ @model-owners` (aspec: modelCodeownersLines), and enable
+#      code-owner approval; decision-gate waits for it when review.json has policyApprovalRequired (breaking entity
+#      change, entity fork).
+#   3. Branch names carry the ticket (change.branchPattern, default `[A-Z][A-Z0-9]+-\d+` anywhere in the name).
+#   4. The server-side merge does not run the semantic driver: branches must be prepared (`aspec prepare`), which the
+#      change-control job enforces (CC-002 to CC-005).
+#
+# Include from the project's .gitlab-ci.yml:
+#   include:
+#     - local: templates/ci/entity/gitlab-ci.yml
+
+variables:
+  ASPEC: "npx --no-install aspec"
+  ASPEC_TARGET_SHA: "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+  ASPEC_TICKET_BRANCH: "${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"
+
+default:
+  image: node:22
+  before_script:
+    - npm ci --no-audit --no-fund
+
+stages: [check, report, gate]
+
+.mr_rules: &mr_rules
+  rules:
+    # merged-results and merge-train pipelines run on the merged result (HLD §9.3)
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+change-control:
+  stage: check
+  <<: *mr_rules
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    # CC rules against the real target tip; CC-011 means "rebase needed" and the finding carries the command
+    - $ASPEC check --strict --target "$ASPEC_TARGET_SHA" --branch "$ASPEC_TICKET_BRANCH" --report gitlab-codequality=gl-code-quality.json,json=check.json
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality.json
+    paths: [check.json]
+    expire_in: 30 days
+
+delta:
+  stage: report
+  <<: *mr_rules
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - $ASPEC delta --base "$(git merge-base HEAD "$ASPEC_TARGET_SHA")" --out delta.json
+  artifacts:
+    when: always
+    paths: [delta.json]
+    expire_in: 90 days
+
+bundle:
+  stage: check
+  <<: *mr_rules
+  script:
+    - $ASPEC bundle --out-dir dist --verify
+  artifacts:
+    paths: [dist/]
+    expire_in: 30 days
+
+review:
+  stage: report
+  <<: *mr_rules
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - BASE=$(git merge-base HEAD "$ASPEC_TARGET_SHA")
+    # grouped by ticket, per-endpoint classification of every entity change, v<n+1> endpoints created
+    - $ASPEC review --base "$BASE" --entity --report md=review.md,json=review.json || test $? -eq 1
+    - node templates/ci/post-note.mjs --marker aspec:review --file review.md
+  artifacts:
+    when: always
+    paths: [review.md, review.json]
+    expire_in: 30 days
+
+decision-gate:
+  stage: gate
+  <<: *mr_rules
+  needs: [review]
+  script:
+    # fails while needs-decision is set, and on policyApprovalRequired (breaking entity change, entity fork) until a
+    # model/ code owner approved the current head
+    - node templates/ci/decision-gate.mjs --review review.json

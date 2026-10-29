@@ -1,0 +1,11 @@
+allOf:
+  - $ref: ../ServerSymbol.yaml
+  - description: Only for mapped AND if include=routing
+    required:
+      - executionType
+    properties:
+      name: false
+      routingRules: false
+      lpMarkups: false
+      isTradable: false
+      lpMultipliers: false

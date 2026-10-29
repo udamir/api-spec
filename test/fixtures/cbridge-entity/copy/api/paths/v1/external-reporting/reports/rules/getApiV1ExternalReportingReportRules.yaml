@@ -1,0 +1,128 @@
+x-aspec-route: GET /api/v1/external-reporting/reports/{report_id}/rules
+summary: GET coverage rules
+description: "Required roles: admin, manager,viewer"
+tags:
+  - External Reporting/Report rules
+  - CP
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: report_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - rules
+          properties:
+            rules:
+              type: array
+              items:
+                $ref: ./_schemas/GetApiV1ExternalReportingReportRulesResponseRulesItem.yaml
+              minItems: 0
+        example:
+          rules:
+            - book: BOOK_B
+              side: BUY
+              lp:
+                - id: 38070353
+                  name: Stephen Johnston
+              server:
+                id: 5f977a3e-3947-3b17-a295-02ab51f82867
+                name: cTrader5.uat
+              symbolGroup: Forex
+              coreSymbols:
+                - id: -1
+                  name: EURUSD
+              clientSymbols:
+                - EURUSD
+                - BTCUSD
+              accounts:
+                - "62457"
+                - "134623564"
+              accountRegexp: foo.?bar
+              accountGroups:
+                - consequat pariatur reprehenderit
+                - consectetur aliqua
+              accountGroupRegexp: \d\d-\d\d
+              result:
+                invertSide: true
+                serverId: 22456467
+                serverName: or prof 123
+                account: aliqua velit dolor
+              comment: tempor reprehenderit occaecat et officia
+              errors:
+                - key: profileId
+                  ref:
+                    - 26350693
+                    - 85043633
+                    - 4694252
+                  code: notFound
+              warnings:
+                unused: false
+                useless:
+                  - key: symbolGroup
+                    noMapping: clientSymbol
+                  - key: clientSymbol
+                    noMapping: serverId
+                  - key: symbolGroup
+                    noMapping: serverId
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpValidationErrorNotFound.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../../shared/examples/CpValidationErrorNotFound.yaml#/Example%201
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../../shared/examples/CpInternalError.yaml#/Example%202

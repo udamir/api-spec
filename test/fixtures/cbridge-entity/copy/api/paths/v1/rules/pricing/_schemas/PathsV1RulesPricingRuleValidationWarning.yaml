@@ -1,0 +1,29 @@
+# aspec:copy-of ../../adjustment/_schemas/PathsV1RulesAdjustmentRuleValidationWarning.yaml
+type: object
+properties:
+  unused:
+    description: true if rule is unused
+    type: boolean
+  useless:
+    description: required if rule is useless
+    type: array
+    items:
+      type: object
+      required:
+        - key
+        - noMapping
+      properties:
+        key:
+          type: string
+          enum:
+            - streamId
+            - symbolGroup
+            - coreSymbol
+            - clientSymbol
+        noMapping:
+          type: string
+          enum:
+            - serverId
+            - streamId
+            - coreSymbol
+            - clientSymbol

@@ -123,11 +123,11 @@ describe('E-06 pointer promotion, extraction and reference rewriting', () => {
     expect(op.parameters[0]!.example).toBe(10);
   });
 
-  it('TC-E06-11 local schema examples [a, b]: two example files and x-apispectree-examples in order', async () => {
+  it('TC-E06-11 local schema examples [a, b]: two example files and x-aspec-examples in order', async () => {
     const r = await split(fx('tc11-schema-examples.yaml'));
     const pet = tf(r, 'operations/listPets/schemas/Pet.yaml').value;
     expect(pet.examples).toBeUndefined();
-    expect(pet['x-apispectree-examples']).toEqual(['../examples/schema-Pet.1.yaml', '../examples/schema-Pet.2.yaml']);
+    expect(pet['x-aspec-examples']).toEqual(['../examples/schema-Pet.1.yaml', '../examples/schema-Pet.2.yaml']);
     expect(tf(r, 'operations/listPets/examples/schema-Pet.1.yaml').value).toEqual({ value: { name: 'Rex', kind: 'dog' } });
     expect(tf(r, 'operations/listPets/examples/schema-Pet.2.yaml').value).toEqual({ value: { name: 'Tom', kind: 'cat' } });
     await expectRoundTrip(r, E);

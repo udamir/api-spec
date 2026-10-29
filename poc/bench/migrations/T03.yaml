@@ -1,0 +1,38 @@
+# H6 bench T03 (entity field plus one view). With opt-out views (`false` exclusions, EMD §3.3) a new entity field
+# reaches every view that does not exclude it, so "show it only on the detail page" needs exclusions in summary and
+# read and a new detail view; `exposeField` of the design's example presumes opt-in views.
+migration: BENCH-3-symbol-description
+ticket: BENCH-3
+title: Add a description to core symbols, shown on the detail endpoint only
+base: "000001"
+changes:
+  - id: c1
+    addField:
+      entity: CoreSymbol
+      field: description
+      schema: { type: string, maxLength: 512 }
+  - id: c2
+    excludeField: { view: CoreSymbol/summary, field: description }
+  - id: c3
+    excludeField: { view: CoreSymbol/read, field: description }
+  - id: c4
+    createView:
+      view: CoreSymbol/detail
+      required: [baseAsset, id, name, priceDigits, quoteAsset, symbolGroup, volumeDigits]
+      properties:
+        schedule: { $view: Schedule/summary }
+  - id: c5
+    changeEndpoint:
+      endpoint: "GET /api/v1/core/symbols/{symbol_id}"
+      ops:
+        - changeResponse:
+            status: "200"
+            response:
+              description: Symbol
+              content:
+                application/json:
+                  schema: { $view: CoreSymbol/detail }
+  - id: c6
+    setExample: { entity: CoreSymbol, record: eurusd, path: /description, value: Euro vs US dollar }
+  - id: c7
+    setExample: { entity: CoreSymbol, record: btcusd, path: /description, value: Bitcoin vs US dollar }

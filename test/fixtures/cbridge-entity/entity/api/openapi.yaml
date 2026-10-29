@@ -1,0 +1,570 @@
+openapi: 3.1.0
+info:
+  title: CP/Client
+  summary: ""
+  description: ""
+  version: 1.0.0
+servers:
+  []
+tags:
+  - name: Auth
+  - name: Profile
+  - name: Core Symbols
+  - name: LPs
+  - name: LPs/Symbols
+  - name: Clients
+  - name: Nodes
+  - name: Streams
+  - name: Servers
+  - name: Servers/Server stream
+  - name: Client symbols
+  - name: Rules
+  - name: Rules/Order lifetime rules
+  - name: Rules/Adjustment rules
+  - name: Rules/Pricing rules
+  - name: Rules/Price filtering rules
+  - name: Rules/Routing Rules
+  - name: Profiles
+  - name: Profiles/Schedule
+  - name: Profiles/Routing profile
+  - name: Profiles/Markup Profile
+  - name: Profiles/Markup Profile/Symbol Markup
+  - name: Profiles/Adjustment
+  - name: Profiles/Pricing profile
+  - name: Profiles/Spread Profile
+  - name: Profiles/Order lifetime profile
+  - name: Profiles/Price filtering profile
+  - name: External Reporting
+  - name: External Reporting/Coverage Reports
+  - name: External Reporting/Reporting Servers
+  - name: External Reporting/Coverage Accounts
+  - name: External Reporting/Report rules
+  - name: LB-1109
+  - name: LB-3784
+  - name: CP
+  - name: LB-1657
+  - name: LB-62
+  - name: LB-78
+  - name: LB-221
+  - name: LB-253
+  - name: LB-606
+  - name: LB-609
+  - name: LB-980
+  - name: LB-1271
+  - name: LB-1403
+  - name: LB-1672
+  - name: LB-2196
+  - name: LB-2457
+  - name: LB-A-498
+  - name: LB-2065
+  - name: LB-1408
+  - name: LB-77
+  - name: LB-213
+  - name: LB-502
+  - name: LB-247
+  - name: LB-2061
+  - name: LB-1737
+  - name: LB-1990
+  - name: LB-3057
+  - name: LB-1006
+  - name: LB-185
+  - name: LB-1057
+  - name: LB-601
+  - name: LB-246
+  - name: LB-673
+  - name: LB-576
+  - name: LB-687
+  - name: LB-982
+  - name: LB-1898
+  - name: LB-2992
+  - name: LB-3359
+  - name: LB-664
+  - name: LB-1645
+  - name: LB-4463
+  - name: LB-4701
+  - name: LB-202
+  - name: LB-747
+  - name: LB-1064
+  - name: LB-1410
+  - name: LB-2436
+  - name: LB-2392
+  - name: LB-509
+  - name: LB-2910
+  - name: LB-3345
+  - name: LB-76
+  - name: LB-582
+  - name: LB-801
+  - name: LB-1386
+  - name: LB-1601
+  - name: LB-1717
+  - name: LB-1480
+  - name: LB-433
+  - name: LB-1145
+  - name: LB-900
+  - name: LB-1485
+  - name: LB-682
+  - name: LB-683
+  - name: LB-684
+  - name: LB-192
+  - name: LB-3715
+  - name: LB-1431
+  - name: LB-2094
+  - name: LB-2258
+  - name: LB-190
+  - name: CP-192
+  - name: LB-503
+  - name: LB-1396
+  - name: LB-2259
+  - name: LB-209
+  - name: LB-1922
+  - name: LB-350
+  - name: LB-217
+  - name: LB-412
+  - name: LB-2614
+  - name: LB-364
+  - name: LB-1390
+  - name: LB-2529
+paths:
+  /api/v1/adapters/{adapter-name}:
+    get:
+      $ref: ./paths/v1/adapters/getApiV1Adapter.yaml
+  /api/v1/auth/token:
+    post:
+      $ref: ./paths/v1/auth/token/postApiV1AuthToken.yaml
+  /api/v1/clients:
+    get:
+      $ref: ./paths/v1/clients/getApiV1Clients.yaml
+  /api/v1/clients/{client_id}:
+    put:
+      $ref: ./paths/v1/clients/updateClient.yaml
+    delete:
+      $ref: ./paths/v1/clients/deleteClient.yaml
+  /api/v1/clients/{client_id}/settings/default:
+    get:
+      $ref: ./paths/v1/clients/settings/default/getClientDefaultSettings.yaml
+  /api/v1/core/assets:
+    get:
+      $ref: ./paths/v1/core/assets/getApiV1CoreAssets.yaml
+  /api/v1/core/export:
+    get:
+      $ref: ./paths/v1/core/export/getApiV1CoreExport.yaml
+  /api/v1/core/groups:
+    get:
+      $ref: ./paths/v1/core/groups/getApiV1CoreGroups.yaml
+  /api/v1/core/import:
+    post:
+      $ref: ./paths/v1/core/import/postApiV1CoreImport.yaml
+  /api/v1/core/symbols:
+    get:
+      $ref: ./paths/v1/core/symbols/getApiV1CoreSymbols.yaml
+    post:
+      $ref: ./paths/v1/core/symbols/postApiV1CoreSymbols.yaml
+  /api/v1/core/symbols/{core_symbol_id}:
+    get:
+      $ref: ./paths/v1/core/symbols/getApiV1CoreSymbol.yaml
+  /api/v1/core/symbols/{symbol_id}:
+    put:
+      $ref: ./paths/v1/core/symbols/putApiV1CoreSymbol.yaml
+    delete:
+      $ref: ./paths/v1/core/symbols/deleteApiV1CoreSymbol.yaml
+  /api/v1/dict/symbols:
+    get:
+      $ref: ./paths/v1/dict/symbols/getApiV1DictSymbols.yaml
+  /api/v1/external-reporting/reports:
+    get:
+      $ref: ./paths/v1/external-reporting/reports/getApiV1ExternalReportingReports.yaml
+  /api/v1/external-reporting/reports/{id}:
+    put:
+      $ref: ./paths/v1/external-reporting/reports/putApiV1ExternalReportingReport.yaml
+    delete:
+      $ref: ./paths/v1/external-reporting/reports/deleteApiV1ExternalReportingReport.yaml
+  /api/v1/external-reporting/reports/{report_id}/rules:
+    get:
+      $ref: ./paths/v1/external-reporting/reports/rules/getApiV1ExternalReportingReportRules.yaml
+    put:
+      $ref: ./paths/v1/external-reporting/reports/rules/putApiV1ExternalReportingReportRules.yaml
+  /api/v1/external-reporting/reports/{report_id}/rules/validate:
+    post:
+      $ref: ./paths/v1/external-reporting/reports/rules/validate/postApiV1ExternalReportingReportRulesValidate.yaml
+  /api/v1/external-reporting/servers:
+    get:
+      $ref: ./paths/v1/external-reporting/servers/getApiV1ExternalReportingServers.yaml
+    post:
+      $ref: ./paths/v1/external-reporting/servers/postApiV1ExternalReportingServers.yaml
+  /api/v1/external-reporting/servers/{id}:
+    delete:
+      $ref: ./paths/v1/external-reporting/servers/deleteApiV1ExternalReportingServer.yaml
+  /api/v1/external-reporting/servers/{server_id}:
+    get:
+      $ref: ./paths/v1/external-reporting/servers/getApiV1ExternalReportingServer.yaml
+    put:
+      $ref: ./paths/v1/external-reporting/servers/putApiV1ExternalReportingServer.yaml
+  /api/v1/external-reporting/servers/{server_id}/reports:
+    post:
+      $ref: ./paths/v1/external-reporting/servers/reports/postApiV1ExternalReportingServerReports.yaml
+  /api/v1/external-reporting/servers/{server_id}/reports/{report_id}/accounts:
+    post:
+      $ref: ./paths/v1/external-reporting/servers/reports/accounts/postApiV1ExternalReportingServerReportAccounts.yaml
+  /api/v1/external-reporting/servers/{server_id}/reports/{report_id}/accounts/{id}:
+    put:
+      $ref: ./paths/v1/external-reporting/servers/reports/accounts/putApiV1ExternalReportingServerReportAccount.yaml
+    delete:
+      $ref: ./paths/v1/external-reporting/servers/reports/accounts/deleteApiV1ExternalReportingServerReportAccount.yaml
+  /api/v1/lps:
+    get:
+      $ref: ./paths/v1/lps/getApiV1Lps.yaml
+  /api/v1/lps/{id}:
+    get:
+      $ref: ./paths/v1/lps/getApiV1Lp.yaml
+  /api/v1/lps/{id}/settings:
+    put:
+      $ref: ./paths/v1/lps/settings/putApiV1LpSettings.yaml
+  /api/v1/lps/{lp_id}/export:
+    get:
+      $ref: ./paths/v1/lps/export/getApiV1LpExport.yaml
+  /api/v1/lps/{lp_id}/import:
+    post:
+      $ref: ./paths/v1/lps/import/postApiV1LpImport.yaml
+  /api/v1/lps/{lp_id}/symbols:
+    get:
+      $ref: ./paths/v1/lps/symbols/getApiV1LpSymbols.yaml
+    post:
+      $ref: ./paths/v1/lps/symbols/postApiV1LpSymbols.yaml
+  /api/v1/lps/{lp_id}/symbols/{core_symbol_id}:
+    delete:
+      $ref: ./paths/v1/lps/symbols/deleteApiV1LpSymbol.yaml
+    patch:
+      $ref: ./paths/v1/lps/symbols/patchApiV1LpSymbol.yaml
+  /api/v1/lps/{lp_id}/symbols/{lp_symbol_name}:
+    get:
+      $ref: ./paths/v1/lps/symbols/getApiV1LpSymbol.yaml
+  /api/v1/markups:
+    get:
+      $ref: ./paths/v1/markups/getApiV1Markups.yaml
+    post:
+      $ref: ./paths/v1/markups/postApiV1Markups.yaml
+  /api/v1/markups/{id}:
+    put:
+      $ref: ./paths/v1/markups/putApiV1Markup.yaml
+    delete:
+      $ref: ./paths/v1/markups/deleteApiV1Markup.yaml
+  /api/v1/markups/{profile_id}:
+    get:
+      $ref: ./paths/v1/markups/getApiV1Markup.yaml
+  /api/v1/markups/{profile_id}/export:
+    get:
+      $ref: ./paths/v1/markups/export/getApiV1MarkupExport.yaml
+  /api/v1/markups/{profile_id}/import:
+    post:
+      $ref: ./paths/v1/markups/import/postApiV1MarkupImport.yaml
+  /api/v1/markups/{profile_id}/symbols:
+    get:
+      $ref: ./paths/v1/markups/symbols/getApiV1MarkupSymbols.yaml
+  /api/v1/markups/{profile_id}/symbols/{core_symbol_id}:
+    get:
+      $ref: ./paths/v1/markups/symbols/getApiV1MarkupSymbol.yaml
+    put:
+      $ref: ./paths/v1/markups/symbols/putApiV1MarkupSymbol.yaml
+    delete:
+      $ref: ./paths/v1/markups/symbols/deleteApiV1MarkupSymbol.yaml
+  /api/v1/nodes:
+    get:
+      $ref: ./paths/v1/nodes/getApiV1Nodes.yaml
+    post:
+      $ref: ./paths/v1/nodes/postApiV1Nodes.yaml
+  /api/v1/nodes/{node_id}:
+    get:
+      $ref: ./paths/v1/nodes/getApiV1Node.yaml
+    put:
+      $ref: ./paths/v1/nodes/putApiV1Node.yaml
+    delete:
+      $ref: ./paths/v1/nodes/deleteApiV1Node.yaml
+  /api/v1/nodes/{node_id}/export:
+    get:
+      $ref: ./paths/v1/nodes/export/getApiV1NodeExport.yaml
+  /api/v1/nodes/{node_id}/import:
+    post:
+      $ref: ./paths/v1/nodes/import/postApiV1NodeImport.yaml
+  /api/v1/nodes/{node_id}/servers:
+    post:
+      $ref: ./paths/v1/nodes/servers/postApiV1NodeServers.yaml
+  /api/v1/nodes/{node_id}/streams:
+    get:
+      $ref: ./paths/v1/nodes/streams/getApiV1NodeStreams.yaml
+    post:
+      $ref: ./paths/v1/nodes/streams/postApiV1NodeStreams.yaml
+  /api/v1/nodes/{node_id}/symbols:
+    get:
+      $ref: ./paths/v1/nodes/symbols/getApiV1NodeSymbols.yaml
+    post:
+      $ref: ./paths/v1/nodes/symbols/postApiV1NodeSymbols.yaml
+  /api/v1/nodes/{node_id}/symbols/{client_symbol_name}:
+    get:
+      $ref: ./paths/v1/nodes/symbols/getApiV1NodeSymbol.yaml
+    put:
+      $ref: ./paths/v1/nodes/symbols/putApiV1NodeSymbol.yaml
+    delete:
+      $ref: ./paths/v1/nodes/symbols/deleteApiV1NodeSymbol.yaml
+  /api/v1/profile/settings:
+    get:
+      $ref: ./paths/v1/profile/settings/getUserUISettings.yaml
+    patch:
+      $ref: ./paths/v1/profile/settings/saveUserSettings.yaml
+  /api/v1/profiles/adjustment:
+    get:
+      $ref: ./paths/v1/profiles/adjustment/getApiV1ProfilesAdjustment.yaml
+    put:
+      $ref: ./paths/v1/profiles/adjustment/putApiV1ProfilesAdjustment.yaml
+    post:
+      $ref: ./paths/v1/profiles/adjustment/postApiV1ProfilesAdjustment.yaml
+  /api/v1/profiles/adjustment/export:
+    get:
+      $ref: ./paths/v1/profiles/adjustment/export/getApiV1ProfilesAdjustmentExport.yaml
+  /api/v1/profiles/adjustment/import:
+    post:
+      $ref: ./paths/v1/profiles/adjustment/import/postApiV1ProfilesAdjustmentImport.yaml
+  /api/v1/profiles/adjustment/{id}:
+    put:
+      $ref: ./paths/v1/profiles/adjustment/putApiV1ProfilesAdjustmentById.yaml
+    delete:
+      $ref: ./paths/v1/profiles/adjustment/deleteApiV1ProfilesAdjustment.yaml
+  /api/v1/profiles/order-lifetime:
+    get:
+      $ref: ./paths/v1/profiles/order-lifetime/getApiV1ProfilesOrderLifetime.yaml
+    put:
+      $ref: ./paths/v1/profiles/order-lifetime/putApiV1ProfilesOrderLifetime.yaml
+    post:
+      $ref: ./paths/v1/profiles/order-lifetime/postApiV1ProfilesOrderLifetime.yaml
+  /api/v1/profiles/order-lifetime/export:
+    get:
+      $ref: ./paths/v1/profiles/order-lifetime/export/getApiV1ProfilesOrderLifetimeExport.yaml
+  /api/v1/profiles/order-lifetime/import:
+    post:
+      $ref: ./paths/v1/profiles/order-lifetime/import/postApiV1ProfilesOrderLifetimeImport.yaml
+  /api/v1/profiles/order-lifetime/{id}:
+    put:
+      $ref: ./paths/v1/profiles/order-lifetime/putApiV1ProfilesOrderLifetimeById.yaml
+    delete:
+      $ref: ./paths/v1/profiles/order-lifetime/deleteApiV1ProfilesOrderLifetime.yaml
+  /api/v1/profiles/price-filtering:
+    get:
+      $ref: ./paths/v1/profiles/price-filtering/getApiV1ProfilesPriceFiltering.yaml
+    put:
+      $ref: ./paths/v1/profiles/price-filtering/putApiV1ProfilesPriceFiltering.yaml
+    post:
+      $ref: ./paths/v1/profiles/price-filtering/postApiV1ProfilesPriceFiltering.yaml
+  /api/v1/profiles/price-filtering/export:
+    get:
+      $ref: ./paths/v1/profiles/price-filtering/export/getApiV1ProfilesPriceFilteringExport.yaml
+  /api/v1/profiles/price-filtering/import:
+    post:
+      $ref: ./paths/v1/profiles/price-filtering/import/postApiV1ProfilesPriceFilteringImport.yaml
+  /api/v1/profiles/price-filtering/{id}:
+    put:
+      $ref: ./paths/v1/profiles/price-filtering/putApiV1ProfilesPriceFilteringById.yaml
+    delete:
+      $ref: ./paths/v1/profiles/price-filtering/deleteApiV1ProfilesPriceFiltering.yaml
+  /api/v1/profiles/pricing:
+    get:
+      $ref: ./paths/v1/profiles/pricing/getApiV1ProfilesPricing.yaml
+    post:
+      $ref: ./paths/v1/profiles/pricing/postApiV1ProfilesPricing.yaml
+  /api/v1/profiles/pricing/export:
+    get:
+      $ref: ./paths/v1/profiles/pricing/export/getApiV1ProfilesPricingExport.yaml
+  /api/v1/profiles/pricing/import:
+    post:
+      $ref: ./paths/v1/profiles/pricing/import/postApiV1ProfilesPricingImport.yaml
+  /api/v1/profiles/pricing/{id}:
+    put:
+      $ref: ./paths/v1/profiles/pricing/putApiV1ProfilesPricing.yaml
+    delete:
+      $ref: ./paths/v1/profiles/pricing/deleteApiV1ProfilesPricing.yaml
+  /api/v1/profiles/routing:
+    get:
+      $ref: ./paths/v1/profiles/routing/getApiV1ProfilesRouting.yaml
+    put:
+      $ref: ./paths/v1/profiles/routing/putApiV1ProfilesRouting.yaml
+    post:
+      $ref: ./paths/v1/profiles/routing/postApiV1ProfilesRouting.yaml
+  /api/v1/profiles/routing/export:
+    get:
+      $ref: ./paths/v1/profiles/routing/export/getApiV1ProfilesRoutingExport.yaml
+  /api/v1/profiles/routing/import:
+    post:
+      $ref: ./paths/v1/profiles/routing/import/postApiV1ProfilesRoutingImport.yaml
+  /api/v1/profiles/routing/{id}:
+    put:
+      $ref: ./paths/v1/profiles/routing/putApiV1ProfilesRoutingById.yaml
+    delete:
+      $ref: ./paths/v1/profiles/routing/deleteApiV1ProfilesRouting.yaml
+  /api/v1/profiles/spreads:
+    get:
+      $ref: ./paths/v1/profiles/spreads/getApiV1ProfilesSpreads.yaml
+    post:
+      $ref: ./paths/v1/profiles/spreads/postApiV1ProfilesSpreads.yaml
+  /api/v1/profiles/spreads/{id}:
+    get:
+      $ref: ./paths/v1/profiles/spreads/getApiV1ProfilesSpread.yaml
+    put:
+      $ref: ./paths/v1/profiles/spreads/putApiV1ProfilesSpread.yaml
+    delete:
+      $ref: ./paths/v1/profiles/spreads/deleteApiV1ProfilesSpread.yaml
+  /api/v1/rules/adjustment:
+    get:
+      $ref: ./paths/v1/rules/adjustment/getApiV1RulesAdjustment.yaml
+    put:
+      $ref: ./paths/v1/rules/adjustment/putApiV1RulesAdjustment.yaml
+  /api/v1/rules/adjustment/export:
+    get:
+      $ref: ./paths/v1/rules/adjustment/export/getApiV1RulesAdjustmentExport.yaml
+  /api/v1/rules/adjustment/validate:
+    post:
+      $ref: ./paths/v1/rules/adjustment/validate/postApiV1RulesAdjustmentValidate.yaml
+  /api/v1/rules/adjustment/validate-file:
+    post:
+      $ref: ./paths/v1/rules/adjustment/validate-file/postApiV1RulesAdjustmentValidateFile.yaml
+  /api/v1/rules/order-lifetime:
+    get:
+      $ref: ./paths/v1/rules/order-lifetime/getApiV1RulesOrderLifetime.yaml
+    put:
+      $ref: ./paths/v1/rules/order-lifetime/putApiV1RulesOrderLifetime.yaml
+  /api/v1/rules/order-lifetime/export:
+    get:
+      $ref: ./paths/v1/rules/order-lifetime/export/getApiV1RulesOrderLifetimeExport.yaml
+  /api/v1/rules/order-lifetime/validate:
+    post:
+      $ref: ./paths/v1/rules/order-lifetime/validate/postApiV1RulesOrderLifetimeValidate.yaml
+  /api/v1/rules/order-lifetime/validate-file:
+    post:
+      $ref: ./paths/v1/rules/order-lifetime/validate-file/postApiV1RulesOrderLifetimeValidateFile.yaml
+  /api/v1/rules/price-filtering:
+    get:
+      $ref: ./paths/v1/rules/price-filtering/getApiV1RulesPriceFiltering.yaml
+    put:
+      $ref: ./paths/v1/rules/price-filtering/putApiV1RulesPriceFiltering.yaml
+  /api/v1/rules/price-filtering/export:
+    get:
+      $ref: ./paths/v1/rules/price-filtering/export/getApiV1RulesPriceFilteringExport.yaml
+  /api/v1/rules/price-filtering/validate:
+    post:
+      $ref: ./paths/v1/rules/price-filtering/validate/postApiV1RulesPriceFilteringValidate.yaml
+  /api/v1/rules/price-filtering/validate-file:
+    post:
+      $ref: ./paths/v1/rules/price-filtering/validate-file/postApiV1RulesPriceFilteringValidateFile.yaml
+  /api/v1/rules/pricing:
+    get:
+      $ref: ./paths/v1/rules/pricing/getApiV1RulesPricing.yaml
+    put:
+      $ref: ./paths/v1/rules/pricing/putApiV1RulesPricing.yaml
+  /api/v1/rules/pricing/export:
+    get:
+      $ref: ./paths/v1/rules/pricing/export/getApiV1RulesPricingExport.yaml
+  /api/v1/rules/pricing/validate:
+    post:
+      $ref: ./paths/v1/rules/pricing/validate/postApiV1RulesPricingValidate.yaml
+  /api/v1/rules/pricing/validate-file:
+    post:
+      $ref: ./paths/v1/rules/pricing/validate-file/postApiV1RulesPricingValidateFile.yaml
+  /api/v1/rules/routing:
+    get:
+      $ref: ./paths/v1/rules/routing/getApiV1RulesRouting.yaml
+    put:
+      $ref: ./paths/v1/rules/routing/putApiV1RulesRouting.yaml
+  /api/v1/rules/routing/export:
+    get:
+      $ref: ./paths/v1/rules/routing/export/getApiV1RulesRoutingExport.yaml
+  /api/v1/rules/routing/validate:
+    post:
+      $ref: ./paths/v1/rules/routing/validate/postApiV1RulesRoutingValidate.yaml
+  /api/v1/rules/routing/validate-file:
+    post:
+      $ref: ./paths/v1/rules/routing/validate-file/postApiV1RulesRoutingValidateFile.yaml
+  /api/v1/schedules:
+    get:
+      $ref: ./paths/v1/schedules/getApiV1Schedules.yaml
+    post:
+      $ref: ./paths/v1/schedules/postApiV1Schedules.yaml
+  /api/v1/schedules/export:
+    get:
+      $ref: ./paths/v1/schedules/export/getApiV1SchedulesExport.yaml
+  /api/v1/schedules/import:
+    post:
+      $ref: ./paths/v1/schedules/import/postApiV1SchedulesImport.yaml
+  /api/v1/schedules/{scheduleId}:
+    get:
+      $ref: ./paths/v1/schedules/getApiV1Schedule.yaml
+    put:
+      $ref: ./paths/v1/schedules/putApiV1Schedule.yaml
+    delete:
+      $ref: ./paths/v1/schedules/deleteApiV1Schedule.yaml
+  /api/v1/schedules/{scheduleId}/intervals:
+    get:
+      $ref: ./paths/v1/schedules/intervals/getApiV1ScheduleIntervals.yaml
+    put:
+      $ref: ./paths/v1/schedules/intervals/putApiV1ScheduleIntervals.yaml
+  /api/v1/servers:
+    get:
+      $ref: ./paths/v1/servers/getApiV1Servers.yaml
+  /api/v1/servers/{id}:
+    get:
+      $ref: ./paths/v1/servers/getApiV1Server.yaml
+  /api/v1/servers/{server_id}:
+    put:
+      $ref: ./paths/v1/servers/putApiV1Server.yaml
+    delete:
+      $ref: ./paths/v1/servers/deleteClientGroup.yaml
+  /api/v1/servers/{server_id}/clients:
+    post:
+      $ref: ./paths/v1/servers/clients/postApiV1ServerClients.yaml
+  /api/v1/servers/{server_id}/export:
+    get:
+      $ref: ./paths/v1/servers/export/getApiV1ServerExport.yaml
+  /api/v1/servers/{server_id}/secret:
+    put:
+      $ref: ./paths/v1/servers/secret/putApiV1ServerSecret.yaml
+  /api/v1/servers/{server_id}/streams:
+    post:
+      $ref: ./paths/v1/servers/streams/linkStreamToServer.yaml
+  /api/v1/servers/{server_id}/streams/{stream_id}:
+    put:
+      $ref: ./paths/v1/servers/streams/updateServerStream.yaml
+    delete:
+      $ref: ./paths/v1/servers/streams/unlinkStreamFromServer.yaml
+  /api/v1/servers/{server_id}/symbols:
+    get:
+      $ref: ./paths/v1/servers/symbols/getApiV1ServerSymbols.yaml
+  /api/v1/servers/{server_id}/symbols/{client_symbol_name}:
+    get:
+      $ref: ./paths/v1/servers/symbols/getApiV1ServerSymbol.yaml
+  /api/v1/streams/{stream_id}:
+    get:
+      $ref: ./paths/v1/streams/getApiV1Stream.yaml
+    put:
+      $ref: ./paths/v1/streams/putApiV1Stream.yaml
+    delete:
+      $ref: ./paths/v1/streams/deleteApiV1Stream.yaml
+  /api/v1/streams/{stream_id}/import:
+    post:
+      $ref: ./paths/v1/streams/import/postApiV1StreamImport.yaml
+  /api/v1/streams/{stream_id}/symbols/{core_symbol_id}:
+    put:
+      $ref: ./paths/v1/streams/symbols/putApiV1StreamSymbol.yaml
+    delete:
+      $ref: ./paths/v1/streams/symbols/deleteApiV1StreamSymbol.yaml
+  /api/v1/users:
+    get:
+      $ref: ./paths/v1/users/getApiV1Users.yaml
+    post:
+      $ref: ./paths/v1/users/postApiV1Users.yaml
+  /api/v1/users/{user-id}/reset-password:
+    post:
+      $ref: ./paths/v1/users/reset-password/postApiV1UserResetPassword.yaml
+  /api/v1/users/{userId}:
+    delete:
+      $ref: ./paths/v1/users/deleteApiV1User.yaml
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []

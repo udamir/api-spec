@@ -13,7 +13,7 @@ import { foldKey } from '../layout/encode.ts';
 import type { SyntheticInfo } from './promote.ts';
 import type { Obj } from './types.ts';
 
-export const SHARED_EXAMPLE_KEY = 'x-apispectree-shared-example';
+export const SHARED_EXAMPLE_KEY = 'x-aspec-shared-example';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
 

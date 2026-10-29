@@ -1,0 +1,138 @@
+x-aspec-route: POST /api/v1/rules/pricing/validate
+summary: Validation of pricing rules
+description: "Required roles: admin, manager, viewer"
+tags:
+  - Rules/Pricing rules
+  - CP
+  - LB-683
+  - LB-1145
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - rules
+        properties:
+          rules:
+            type: array
+            items:
+              $ref: ./_schemas/PathsV1RulesPricingValidatePricingRuleBase.yaml
+            minItems: 0
+      example:
+        rules:
+          - serverId: 0ba3542b-71ca-6613-dd82-d3e6a2da1caf
+            streamId: 1
+            symbolGroup: Forex
+            coreSymbols:
+              - -1
+              - 564
+            clientSymbols:
+              - AUDCAD
+              - BTCUSD
+            profileId: 6
+          - serverId: a60bd791-9c8c-40e3-426e-4bca74a5b61d
+            streamId: 4
+            symbolGroup: Forex
+            coreSymbols:
+              - 390
+              - 564
+            clientSymbols:
+              - AUDCAD
+              - EURUSD
+            profileId: 6
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - rules
+          properties:
+            rules:
+              type: array
+              items:
+                oneOf:
+                  - $ref: ./_schemas/PathsV1RulesPricingValidateRuleWithError.yaml
+                  - $ref: ./_schemas/PathsV1RulesPricingValidateRuleWithWarning.yaml
+              minItems: 0
+        example:
+          rules:
+            - index: 13
+              warning: unused
+              warnings:
+                unused: true
+            - index: 1
+              warning: useless
+              warnings:
+                useless:
+                  - key: symbolGroup
+                    noMapping: streamId
+                  - key: coreSymbol
+                    noMapping: coreSymbol
+                  - key: streamId
+                    noMapping: coreSymbol
+            - index: 14
+              errors:
+                - key: coreSymbol
+                  ref: 8366926
+                  code: notFound
+                - key: clientSymbol
+                  ref: 86168898
+                  code: notFound
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInvalidRequest.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpInvalidRequest.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../../shared/examples/CpInternalError.yaml#/Example%202

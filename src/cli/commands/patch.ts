@@ -1,4 +1,4 @@
-/** `apicli patch` (HLD §5.1, DD §6.12.6, M-41): apply a report patch to the comment-preserving AST, no gate. */
+/** `aspec patch` (HLD §5.1, DD §6.12.6, M-41): apply a report patch to the comment-preserving AST, no gate. */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Command } from 'commander';
@@ -32,7 +32,7 @@ export function loadPatchSpec(file: string | undefined, patchFile: string | unde
     const target = f.remediation.file ?? f.location.file;
     if (!target) throw new UsageError('the finding has no file');
     if (file && file !== target) throw new UsageError(`the patch applies to ${target}, not ${file}`);
-    return { file: target, ops, ...(f.remediation.fileSha256 ? { fileSha256: f.remediation.fileSha256 } : {}), producedBy: rep.arguments[0] === rep.command.split(' ')[0] ? `apicli ${rep.arguments.join(' ')}` : `apicli ${rep.command} ${rep.arguments.join(' ')}`.trim() };
+    return { file: target, ops, ...(f.remediation.fileSha256 ? { fileSha256: f.remediation.fileSha256 } : {}), producedBy: rep.arguments[0] === rep.command.split(' ')[0] ? `aspec ${rep.arguments.join(' ')}` : `aspec ${rep.command} ${rep.arguments.join(' ')}`.trim() };
   }
   if (!file || !patchFile) throw new UsageError('give <file> <patch.json>, or --from-report with --finding');
   const raw = JSON.parse(readFileSync(patchFile, 'utf8')) as JsonPatchOp[] | { patch: JsonPatchOp[]; fileSha256?: string };

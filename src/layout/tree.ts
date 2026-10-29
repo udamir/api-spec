@@ -23,9 +23,20 @@ export type TreeFileKind =
   /** paths layout: all examples of one operation, `<folder>/examples/<operationId>.yaml` (HLD 1.10) */
   | 'operation-examples'
   /** standard examples of a shared error response, `shared/examples/<Model>.yaml` (decision 54) */
-  | 'shared-examples';
+  | 'shared-examples'
+  /** entity model (EMD §3.1): `model/[v<n>/]<Entity>/<Entity>.yaml` */
+  | 'entity'
+  /** a view of an entity: `model/[v<n>/]<Entity>/views/[v<n>/]<view>.yaml` */
+  | 'entity-view'
+  /** a field group of an entity: `model/[v<n>/]<Entity>/fields/<group>.yaml` (EMD §3.3) */
+  | 'entity-fragment'
+  /** named example records of an entity: `model/[v<n>/]<Entity>/examples.yaml` (EMD §13.8) */
+  | 'entity-examples';
 
-export const SCHEMA_KINDS = new Set<TreeFileKind>(['local-schema', 'shared-enum', 'shared-type', 'shared-error', 'shared-exception', 'export']);
+export const SCHEMA_KINDS = new Set<TreeFileKind>(['local-schema', 'shared-enum', 'shared-type', 'shared-error', 'shared-exception', 'export', 'entity', 'entity-view', 'entity-fragment']);
+
+/** Entity-model file kinds (EMD §3.1). */
+export const MODEL_KINDS = new Set<TreeFileKind>(['entity', 'entity-view', 'entity-fragment', 'entity-examples']);
 
 export interface TreeFile {
   path: RepoPath;
@@ -64,7 +75,7 @@ export interface OperationEntity {
   examples: Map<string, RepoPath>;
 }
 
-export interface SchemaEntity { name: string; file: RepoPath; category: 'local' | 'enum' | 'type' | 'error' | 'exception' | 'export'; owner?: string }
+export interface SchemaEntity { name: string; file: RepoPath; category: 'local' | 'enum' | 'type' | 'error' | 'exception' | 'export' | 'entity' | 'view' | 'fragment'; owner?: string }
 
 export class Tree {
   files = new Map<RepoPath, TreeFile>();
@@ -121,8 +132,31 @@ export function classify(rel: string, templatesDir: string): { kind: TreeFileKin
   if ((m = /^shared\/examples\/([^/]+)\.yaml$/.exec(rel))) return { kind: 'shared-examples', name: m[1] };
   if ((m = /^exports\/([^/]+)\.yaml$/.exec(rel))) return { kind: 'export', name: m[1] };
   if ((m = /^upstream\/([^/]+)\.sync\.json$/.exec(rel))) return { kind: 'sync-record', name: m[1] };
+  if (rel.startsWith('model/')) return classifyModel(rel);
   const om = /^operations\/([^/]+)\//.exec(rel);
   return { kind: 'unknown', ...(om ? { op: om[1] } : {}) };
+}
+
+/**
+ * Entity-model paths (EMD §3.1, §3.5): `model/[v<n>/]<Entity>/<Entity>.yaml` (entity, component `<Entity>[V<n>]`),
+ * `…/views/[v<n>/]<view>.yaml` (view, component `<Entity>[V<n>][V<m>]<View>`), `…/fields/<group>.yaml`
+ * (fragment, `<Entity>[V<n>]Fields<Group>`), `…/examples.yaml` (entity-examples, name `<Entity>[V<n>]`).
+ */
+export function classifyModel(rel: string): { kind: TreeFileKind; name?: string; entity?: string } {
+  const m = /^model\/(?:(v\d+)\/)?([^/]+)\/(.+)$/.exec(rel);
+  if (!m) return { kind: 'unknown' };
+  const entity = m[2]! + (m[1] ? m[1].toUpperCase() : '');
+  const rest = m[3]!;
+  let r: RegExpExecArray | null;
+  if (rest === `${m[2]}.yaml`) return { kind: 'entity', name: entity, entity };
+  if (rest === 'examples.yaml') return { kind: 'entity-examples', name: entity, entity };
+  if ((r = /^views\/(?:(v\d+)\/)?([^/]+)\.yaml$/.exec(rest))) return { kind: 'entity-view', name: entity + (r[1] ? r[1].toUpperCase() : '') + upperFirst(r[2]!), entity };
+  if ((r = /^fields\/([^/]+)\.yaml$/.exec(rest))) return { kind: 'entity-fragment', name: `${entity}Fields${upperFirst(r[1]!)}`, entity };
+  return { kind: 'unknown' };
+}
+
+function upperFirst(s: string): string {
+  return s.split(/[-_ ]+/).filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1)).join('');
 }
 
 export interface FileClass { kind: TreeFileKind; op?: string; name?: string; holder?: string; folder?: string }
@@ -142,12 +176,13 @@ export function classifyFor(rel: string, layout: Manifest['layout']): FileClass 
 
 const CATEGORY: Partial<Record<TreeFileKind, SchemaEntity['category']>> = {
   'local-schema': 'local', 'shared-enum': 'enum', 'shared-type': 'type', 'shared-error': 'error', 'shared-exception': 'exception', export: 'export',
+  entity: 'entity', 'entity-view': 'view', 'entity-fragment': 'fragment',
 };
 
 export function parseRoute(v: unknown): Route | undefined {
   if (!isPlainObject(v)) return undefined;
-  const r = v['x-apispectree-route'];
-  const w = v['x-apispectree-webhook'];
+  const r = v['x-aspec-route'];
+  const w = v['x-aspec-webhook'];
   if (typeof r === 'string' && w === undefined) {
     const i = r.indexOf(' ');
     if (i < 0) return undefined;
@@ -195,7 +230,7 @@ function jsonSafe(v: unknown, depth = 0): boolean {
 
 /** Load a tree: inventory walk, name rules, parse, entity model, TR rules (DD §6.4.4). */
 export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promise<Tree> {
-  const manifestPath = opts.manifestPath ?? 'apispectree.yaml';
+  const manifestPath = opts.manifestPath ?? 'aspec.yaml';
   let manifest = opts.manifest;
   const findings: Finding[] = [];
   if (!manifest) {
@@ -302,7 +337,7 @@ export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promis
       const ent: SchemaEntity = { name: f.name, file: p, category: cat, ...(f.operationId ? { owner: f.operationId } : {}) };
       const prev = tree.schemas.get(f.name);
       if (prev) {
-        tree.findings.push(makeFinding({ rule: 'TR-013', level: 'E', file: p, template: 'model-name-unique', text: msg('TR-013', 'model-name-unique'), actual: f.name, related: [{ file: prev.file, role: 'first-definition' }], command: `apicli move ${p} --name <NewName> --write` }));
+        tree.findings.push(makeFinding({ rule: 'TR-013', level: 'E', file: p, template: 'model-name-unique', text: msg('TR-013', 'model-name-unique'), actual: f.name, related: [{ file: prev.file, role: 'first-definition' }], command: `aspec move ${p} --name <NewName> --write` }));
       } else tree.schemas.set(f.name, ent);
       tree.schemaByFile.set(p, ent);
       if (f.operationId) tree.operations.get(f.operationId)!.schemas.set(f.name, p);
@@ -330,7 +365,7 @@ export async function loadTree(store: FileStore, opts: LoadOptions = {}): Promis
     if (!op.route) continue;
     const k = routeKey(op.route);
     const prev = routes.get(k);
-    if (prev) tree.findings.push(makeFinding({ rule: 'TR-010', level: 'E', file: op.file!, pointer: '/x-apispectree-route', template: 'route-collision', text: msg('TR-010', 'route-collision'), actual: k, expected: { operationId: prev.operationId }, related: [{ file: prev.file!, role: 'first-definition' }] }));
+    if (prev) tree.findings.push(makeFinding({ rule: 'TR-010', level: 'E', file: op.file!, pointer: '/x-aspec-route', template: 'route-collision', text: msg('TR-010', 'route-collision'), actual: k, expected: { operationId: prev.operationId }, related: [{ file: prev.file!, role: 'first-definition' }] }));
     else routes.set(k, op);
   }
   cache?.flush();
@@ -358,16 +393,16 @@ function checkOperationFile(tree: Tree, f: TreeFile, op: OperationEntity): void 
     return;
   }
   const route = parseRoute(v);
-  const hasR = 'x-apispectree-route' in v;
-  const hasW = 'x-apispectree-webhook' in v;
+  const hasR = 'x-aspec-route' in v;
+  const hasW = 'x-aspec-webhook' in v;
   const methodOk = route && (HTTP_METHODS as readonly string[]).includes(route.method.toLowerCase()) && route.method === route.method.toUpperCase();
   const pathOk = route && (route.kind === 'webhook' || route.path.startsWith('/'));
   if (!route || hasR === hasW || !methodOk || !pathOk) {
-    tree.findings.push(makeFinding({ rule: 'TR-005', level: 'E', file: f.path, pointer: hasR ? '/x-apispectree-route' : '/x-apispectree-webhook', template: 'route-form', text: msg('TR-005', 'route-form'), actual: v['x-apispectree-route'] ?? v['x-apispectree-webhook'] ?? null }));
+    tree.findings.push(makeFinding({ rule: 'TR-005', level: 'E', file: f.path, pointer: hasR ? '/x-aspec-route' : '/x-aspec-webhook', template: 'route-form', text: msg('TR-005', 'route-form'), actual: v['x-aspec-route'] ?? v['x-aspec-webhook'] ?? null }));
   } else op.route = route;
   if (typeof v.operationId === 'string') {
     if (v.operationId === op.operationId) {
-      tree.findings.push(makeFinding({ rule: 'TR-012', level: 'N', file: f.path, pointer: '/operationId', template: 'operation-id-field-redundant', text: msg('TR-012', 'operation-id-field-redundant'), fixability: 'safe', action: 'Remove operationId; the folder name is the operationId.', patch: [{ op: 'remove', path: '/operationId' }], fileSha256: f.sha256, command: 'apicli fix --write --only TR-012' }));
+      tree.findings.push(makeFinding({ rule: 'TR-012', level: 'N', file: f.path, pointer: '/operationId', template: 'operation-id-field-redundant', text: msg('TR-012', 'operation-id-field-redundant'), fixability: 'safe', action: 'Remove operationId; the folder name is the operationId.', patch: [{ op: 'remove', path: '/operationId' }], fileSha256: f.sha256, command: 'aspec fix --write --only TR-012' }));
     } else {
       tree.findings.push(makeFinding({ rule: 'TR-012', level: 'E', file: f.path, pointer: '/operationId', template: 'operation-id-field-mismatch', text: msg('TR-012', 'operation-id-field-mismatch'), actual: v.operationId, expected: op.operationId }));
     }

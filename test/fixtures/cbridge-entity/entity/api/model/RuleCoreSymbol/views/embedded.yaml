@@ -1,0 +1,7 @@
+allOf:
+  - $ref: ../RuleCoreSymbol.yaml
+  - required:
+      - id
+    properties:
+      id:
+        description: Id of symbol. -1 or any id without name = missing entity

@@ -1,0 +1,23 @@
+allOf:
+  - $ref: ../Account.yaml
+  - required:
+      - externalId
+      - id
+      - invertSide
+      - name
+      - reportId
+    properties:
+      id:
+        type: integer
+        minimum: 1
+      name:
+        description: Must be unique per tenant
+        minLength: 1
+        maxLength: 64
+        examples:
+          - Risk
+          - Accounting A1
+          - Accounting A2
+      externalId:
+        description: traderId for cTrader
+      serverId: false

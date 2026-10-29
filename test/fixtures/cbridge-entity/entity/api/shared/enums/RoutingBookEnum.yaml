@@ -1,0 +1,5 @@
+type: string
+enum:
+  - BOOK_A
+  - BOOK_B
+  - REJECT

@@ -171,7 +171,7 @@ export function assignOperationIds(doc: Obj, mapping: Record<string, string> = {
         rule: 'OA-002', level: 'E', file: '<input>', pointer: x.pointer, template: 'duplicate-operation-id',
         text: `operationId ${x.id} is used by ${prev} and ${x.where}.`, actual: x.id,
         action: `Name the second operation with a split.operationIds entry, for example split.operationIds["${x.where}"]: ${x.id}2.`,
-        choices: [{ label: `rename ${x.where}`, command: `set split.operationIds["${x.where}"] in apispectree.yaml` }],
+        choices: [{ label: `rename ${x.where}`, command: `set split.operationIds["${x.where}"] in aspec.yaml` }],
       }));
     } else seen.set(x.id, x.where);
   }
@@ -198,7 +198,7 @@ export interface PlannedOperation extends OpIdentity {
 
 export interface OperationPlan {
   operations: PlannedOperation[];
-  /** `x-apispectree-paths` entries (path-level summary/description/extensions, Path Items without operations) */
+  /** `x-aspec-paths` entries (path-level summary/description/extensions, Path Items without operations) */
   pathsExtra: Obj;
   /** non-schema components used (`/components/<kind>/<name>`) */
   used: Set<string>;
@@ -306,7 +306,7 @@ export function planOperations(doc: Obj, ids: OperationIds): OperationPlan {
         }
       }
       v = convertOperationRefs(doc, v, ids, findings, id.pointer) as Obj;
-      const routeExt = route.kind === 'path' ? { 'x-apispectree-route': `${route.method} ${route.path}` } : { 'x-apispectree-webhook': `${route.method} ${route.name}` };
+      const routeExt = route.kind === 'path' ? { 'x-aspec-route': `${route.method} ${route.path}` } : { 'x-aspec-webhook': `${route.method} ${route.name}` };
       operations.push({ ...id, value: { ...routeExt, ...v } });
     }
   }

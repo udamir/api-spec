@@ -11,8 +11,10 @@ import { LINK_RULES } from './rules/links.ts';
 import { SCHEMA_RULES } from './rules/schema.ts';
 import { FORMAT_RULES } from './rules/format.ts';
 import { ASSEMBLED_RULES } from './rules/assembled.ts';
+import { MODEL_RULES } from './rules/model.ts';
+import { CHANGE_RULES } from './rules/change.ts';
 
-export const BUILTIN_RULES: RuleDefinition[] = [...TREE_RULES, ...GRAPH_RULES, ...LINK_RULES, ...SCHEMA_RULES, ...FORMAT_RULES, ...ASSEMBLED_RULES];
+export const BUILTIN_RULES: RuleDefinition[] = [...TREE_RULES, ...GRAPH_RULES, ...LINK_RULES, ...SCHEMA_RULES, ...FORMAT_RULES, ...ASSEMBLED_RULES, ...MODEL_RULES, ...CHANGE_RULES];
 
 let builtin: Registry | undefined;
 

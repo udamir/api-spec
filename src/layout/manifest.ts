@@ -7,7 +7,9 @@ export interface Manifest {
   name: string;
   dialect: '3.1';
   /** `style: 'paths'` (HLD 1.10): operations as `<operationId>.yaml` files in folders named by the literal path segments; `folders`: one folder per operation (HLD 1.9). */
-  layout: { root: string; templates: string; clonePrefixLength: number; maxPathLength?: number; style: 'folders' | 'paths'; pathsDir: string; stripPathPrefix: string };
+  layout: { root: string; templates: string; clonePrefixLength: number; maxPathLength?: number; style: 'folders' | 'paths'; pathsDir: string; stripPathPrefix: string;
+    /** `openapi.yaml` lists every operation as a per-method $ref (decision 55); default: on with `style: paths`. */
+    rootIndex?: boolean };
   sharing: { allow: ('enums' | 'types' | 'errors' | 'securitySchemes')[]; exceptions: { name: string; reason: string; expires: string }[] };
   lint: { strict: boolean; severity: Record<string, string>; thresholds: Record<string, number>; exceptions: { rule: string; file: string; pointer?: string; reason: string; expires?: string }[]; credentialHeaderPatterns: string[] };
   bundle: {
@@ -38,7 +40,7 @@ export const MANIFEST_SCHEMA = {
     dialect: { const: '3.1' },
     layout: { type: 'object', additionalProperties: false, properties: {
       root: { type: 'string' }, templates: { type: 'string' }, clonePrefixLength: { type: 'integer', minimum: 1 }, maxPathLength: { type: 'integer', minimum: 1 },
-      style: { enum: ['folders', 'paths'] }, pathsDir: { type: 'string' }, stripPathPrefix: { type: 'string', pattern: '^(/[^/{}]+)*$' } } },
+      style: { enum: ['folders', 'paths'] }, pathsDir: { type: 'string' }, stripPathPrefix: { type: 'string', pattern: '^(/[^/{}]+)*$' }, rootIndex: { type: 'boolean' } } },
     sharing: { type: 'object', additionalProperties: false, properties: {
       allow: { type: 'array', items: { enum: ['enums', 'types', 'errors', 'securitySchemes'] }, uniqueItems: true },
       exceptions: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'reason', 'expires'], properties: {

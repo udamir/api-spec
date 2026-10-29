@@ -1,0 +1,7 @@
+allOf:
+  - $ref: ../PriceFilteringProfile.yaml
+  - required:
+      - id
+      - maxBookbMarketDepth
+      - maxClientMarketDepth
+      - name

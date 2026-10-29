@@ -1,0 +1,10 @@
+Exception:
+  summary: Exception
+  value:
+    error:
+      errorCode: "10006"
+      description: "{entity} with {key}:{value} not found"
+      params:
+        entity: Client
+        key: id
+        value: 550e8400-e29b-41d4-a716-446655440000

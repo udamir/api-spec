@@ -1,7 +1,7 @@
 /**
- * TC-E07-07 reference: bundle the tree with api-ref-bundler alone (no apicli assembly of components), from a raw
+ * TC-E07-07 reference: bundle the tree with api-ref-bundler alone (no aspec assembly of components), from a raw
  * virtual root whose references are rebased to the root and whose `components` list every schema and scheme file by
- * `$ref`. The result must equal apicli's assembled document (after example inlining) after canonical ordering.
+ * `$ref`. The result must equal aspec's assembled document (after example inlining) after canonical ordering.
  */
 import { posix } from 'node:path';
 import { bundle } from 'api-ref-bundler';
@@ -45,16 +45,16 @@ export async function rawBundle(tree: Tree): Promise<Record<string, unknown>> {
     return out;
   };
   const root = clone(tree.rootFile!.value) as Record<string, unknown>;
-  const pathInfo = (root['x-apispectree-paths'] ?? {}) as Record<string, Record<string, unknown>>;
-  delete root['x-apispectree-paths'];
+  const pathInfo = (root['x-aspec-paths'] ?? {}) as Record<string, Record<string, unknown>>;
+  delete root['x-aspec-paths'];
   const paths: Record<string, Record<string, unknown>> = {};
   const webhooks: Record<string, Record<string, unknown>> = {};
   for (const op of tree.operations.values()) {
     const f = tree.file(op.file!)!;
     const route = parseRoute(f.value)!;
     const v = rebase(f, f.value) as Record<string, unknown>;
-    delete v['x-apispectree-route'];
-    delete v['x-apispectree-webhook'];
+    delete v['x-aspec-route'];
+    delete v['x-aspec-webhook'];
     const target = route.kind === 'path' ? (paths[route.path] ??= {}) : (webhooks[route.name] ??= {});
     target[route.method.toLowerCase()] = { operationId: op.operationId, ...v };
   }

@@ -1,0 +1,428 @@
+x-aspec-route: GET /api/v1/adapters/{adapter-name}
+summary: Get LP Adapter by name
+description: "Required permissions \"manage-realm\" or \"super-admin\" or \"viewer\". "
+tags:
+  - LPs
+  - CP
+  - LB-1737
+  - LB-1990
+  - LB-3057
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: adapter-name
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - name
+            - pricing
+            - trading
+          properties:
+            name:
+              type: string
+              examples:
+                - ONEZERO
+                - CSERVER
+                - PRIMEXM
+                - FXOPEN
+                - FINALTO
+                - LMAX
+            pricing:
+              description: JSON  schema
+              type: object
+              properties:
+                {}
+            trading:
+              description: JSON  schema
+              type: object
+              properties:
+                {}
+        example:
+          name: PRIMEXM
+          pricing:
+            $schema: https://json-schema.org/draft/2020-12/schema
+            type: object
+            properties:
+              SessionQualifier:
+                type: string
+                default: PRICE-ONEZERO-DEFAULT
+              SenderCompID:
+                type: string
+              TargetCompID:
+                type: string
+              SocketUseSSL:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              EncryptMethod:
+                type: string
+                pattern: ^[0-9]+$
+                default: "0"
+              TimeZone:
+                type: string
+                default: UTC
+              StartTime:
+                type: string
+                pattern: ^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$
+              EndTime:
+                type: string
+                pattern: ^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$
+              StartDay:
+                type: string
+                pattern: ^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$
+              EndDay:
+                type: string
+                pattern: ^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$
+              Weekdays:
+                type: string
+                pattern: ^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)(,(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday))*$
+              NonStopSession:
+                type: string
+                const: "Y"
+              HeartBtInt:
+                type: string
+                pattern: ^[0-9]+$
+                default: "30"
+              ReconnectInterval:
+                type: string
+                pattern: ^[0-9]+$
+                default: "30"
+              ResetOnLogon:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              ResetOnLogout:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              ResetOnError:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              ResetOnDisconnect:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              ResetSeqNumFlag:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              RefreshOnLogon:
+                type: string
+                pattern: ^(Y|N)$
+                default: "N"
+              ValidateSequenceNumbers:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              SendRedundantResendRequests:
+                type: string
+                pattern: ^(Y|N)$
+                default: "N"
+              ResubscribeInterval:
+                type: string
+                pattern: ^[0-9]+$
+                default: "30000"
+              EnableNextExpectedMsgSeqNum:
+                type: string
+                pattern: ^(Y|N)$
+                default: "N"
+            required:
+              - SenderCompID
+              - TargetCompID
+            additionalProperties: false
+            anyOf:
+              - not:
+                  anyOf:
+                    - required:
+                        - StartTime
+                    - required:
+                        - EndTime
+                    - required:
+                        - StartDay
+                    - required:
+                        - EndDay
+                    - required:
+                        - Weekdays
+                    - required:
+                        - NonStopSession
+              - oneOf:
+                  - required:
+                      - StartTime
+                      - EndTime
+                    not:
+                      anyOf:
+                        - required:
+                            - StartDay
+                        - required:
+                            - EndDay
+                        - required:
+                            - Weekdays
+                        - required:
+                            - NonStopSession
+                  - required:
+                      - StartTime
+                      - EndTime
+                      - StartDay
+                      - EndDay
+                    not:
+                      anyOf:
+                        - required:
+                            - Weekdays
+                        - required:
+                            - NonStopSession
+                  - required:
+                      - Weekdays
+                      - StartTime
+                      - EndTime
+                    not:
+                      anyOf:
+                        - required:
+                            - StartDay
+                        - required:
+                            - EndDay
+                        - required:
+                            - NonStopSession
+                  - required:
+                      - NonStopSession
+                    not:
+                      anyOf:
+                        - required:
+                            - StartTime
+                        - required:
+                            - EndTime
+                        - required:
+                            - StartDay
+                        - required:
+                            - EndDay
+                        - required:
+                            - Weekdays
+          trading:
+            $schema: https://json-schema.org/draft/2020-12/schema
+            type: object
+            properties:
+              SessionQualifier:
+                type: string
+                default: TRADE-ONEZERO-DEFAULT
+              SenderCompID:
+                type: string
+              TargetCompID:
+                type: string
+              Account:
+                type: string
+                description: Optional — if left empty, the trader''s account from the order is used automatically.
+              SocketUseSSL:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              EncryptMethod:
+                type: string
+                pattern: ^[0-9]+$
+                default: "0"
+              TimeZone:
+                type: string
+                default: UTC
+              StartTime:
+                type: string
+                pattern: ^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$
+              EndTime:
+                type: string
+                pattern: ^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$
+              StartDay:
+                type: string
+                pattern: ^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$
+              EndDay:
+                type: string
+                pattern: ^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$
+              Weekdays:
+                type: string
+                pattern: ^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)(,(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday))*$
+              NonStopSession:
+                type: string
+                const: "Y"
+              HeartBtInt:
+                type: string
+                pattern: ^[0-9]+$
+                default: "30"
+              ReconnectInterval:
+                type: string
+                pattern: ^[0-9]+$
+                default: "30"
+              ResetOnLogon:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              ResetOnLogout:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              ResetOnError:
+                type: string
+                pattern: ^(Y|N)$
+                default: "N"
+              ResetOnDisconnect:
+                type: string
+                pattern: ^(Y|N)$
+                default: "N"
+              ResetSeqNumFlag:
+                type: string
+                pattern: ^(Y|N)$
+                default: "N"
+              RefreshOnLogon:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              ValidateSequenceNumbers:
+                type: string
+                pattern: ^(Y|N)$
+                default: "Y"
+              ValidateUserDefinedFields:
+                type: string
+                pattern: ^(Y|N)$
+                default: "N"
+              EnableNextExpectedMsgSeqNum:
+                type: string
+                pattern: ^(Y|N)$
+                default: "N"
+              141Supported:
+                type: string
+                pattern: ^(Y|N)$
+                default: "N"
+              policy:
+                type: string
+                enum:
+                  - AUTO_POLICY
+                  - MANUAL_POLICY
+                  - SAFE_POLICY
+                default: MANUAL_POLICY
+            required:
+              - SenderCompID
+              - TargetCompID
+            additionalProperties: false
+            anyOf:
+              - not:
+                  anyOf:
+                    - required:
+                        - StartTime
+                    - required:
+                        - EndTime
+                    - required:
+                        - StartDay
+                    - required:
+                        - EndDay
+                    - required:
+                        - Weekdays
+                    - required:
+                        - NonStopSession
+              - oneOf:
+                  - required:
+                      - StartTime
+                      - EndTime
+                    not:
+                      anyOf:
+                        - required:
+                            - StartDay
+                        - required:
+                            - EndDay
+                        - required:
+                            - Weekdays
+                        - required:
+                            - NonStopSession
+                  - required:
+                      - StartTime
+                      - EndTime
+                      - StartDay
+                      - EndDay
+                    not:
+                      anyOf:
+                        - required:
+                            - Weekdays
+                        - required:
+                            - NonStopSession
+                  - required:
+                      - Weekdays
+                      - StartTime
+                      - EndTime
+                    not:
+                      anyOf:
+                        - required:
+                            - StartDay
+                        - required:
+                            - EndDay
+                        - required:
+                            - NonStopSession
+                  - required:
+                      - NonStopSession
+                    not:
+                      anyOf:
+                        - required:
+                            - StartTime
+                        - required:
+                            - EndTime
+                        - required:
+                            - StartDay
+                        - required:
+                            - EndDay
+                        - required:
+                            - Weekdays
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

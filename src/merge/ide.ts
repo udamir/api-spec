@@ -1,5 +1,5 @@
 /**
- * `apicli merge --prepare-ide` and `--restore-stages` (DD §6.14.11, M-57).
+ * `aspec merge --prepare-ide` and `--restore-stages` (DD §6.14.11, M-57).
  * Rewrites index stages 1/2/3 of conflicted files so IDE merge dialogs show only the real conflicts: stage 1 = auto
  * result with every conflict at base, stages 2/3 = auto result with conflicts at the side that position holds (in a
  * rebase stage 2 holds %A = incoming). The working file keeps the driver's markers. Original entries are saved in the

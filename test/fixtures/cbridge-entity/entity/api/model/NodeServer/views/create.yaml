@@ -1,0 +1,9 @@
+allOf:
+  - $ref: ../NodeServer.yaml
+  - required:
+      - name
+      - throttlingInterval
+      - type
+    properties:
+      serverId: false
+      secret: false

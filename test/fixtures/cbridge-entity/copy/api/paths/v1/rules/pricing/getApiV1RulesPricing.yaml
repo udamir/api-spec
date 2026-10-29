@@ -1,0 +1,151 @@
+x-aspec-route: GET /api/v1/rules/pricing
+summary: Get list of pricing rules
+description: "Required roles: admin, manager,viewer"
+tags:
+  - Rules/Pricing rules
+  - CP
+  - LB-683
+  - LB-1145
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - rules
+          properties:
+            rules:
+              type: array
+              items:
+                $ref: ./_schemas/GetApiV1RulesPricingResponseRulesItem.yaml
+              minItems: 0
+        example:
+          rules:
+            - server:
+                id: 9e977a3e-3947-3b17-a295-02ab51f82892
+                name: MT4.1.prod
+              stream:
+                id: 1
+                name: EU_FX
+              symbolGroup: Forex
+              coreSymbols:
+                - id: -1
+                  name: EURUSD
+              clientSymbols:
+                - BTCUSD
+                - AUDCAD
+              profile:
+                id: -1
+                name: or prof 123
+              errors:
+                - key: profileId
+                  ref: 1338971
+                  code: notFound
+              warning: useless
+              warnings:
+                unused: true
+            - server:
+                id: 6e977a3e-3947-3b17-a295-02ab51f82891
+                name: cTrader5.uat
+              stream:
+                id: 4
+                name: retail_UK
+              symbolGroup: Forex
+              coreSymbols:
+                - id: 564
+                  name: EURUSD
+              clientSymbols:
+                - EURUSD
+                - AUDCAD
+                - BTCUSD
+              profile:
+                id: -1
+                name: order prof if not work
+              errors:
+                - key: serverId
+                  ref:
+                    - 42549734
+                  code: notFound
+                - key: symbolGroup
+                  ref:
+                    - ad
+                  code: notFound
+                - key: streamId
+                  ref:
+                    - 93748094
+                    - ut culpa velit
+                  code: notFound
+            - server:
+                id: 5f977a3e-3947-3b17-a295-02ab51f82867
+                name: cTrader5.uat
+              stream:
+                id: 4
+                name: EU_FX
+              symbolGroup: Forex
+              coreSymbols:
+                - id: 12
+                  name: EURUSD
+                - id: -1
+                  name: EURUSD
+              clientSymbols:
+                - BTCUSD
+                - AUDCAD
+              profile:
+                id: 67
+                name: order prof if not work
+              warning: useless
+              warnings:
+                useless:
+                  - key: symbolGroup
+                    noMapping: serverId
+                  - key: symbolGroup
+                    noMapping: coreSymbol
+                  - key: symbolGroup
+                    noMapping: streamId
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

@@ -11,7 +11,7 @@ export type Files = Record<string, string>;
 export const ORIGIN = 'api/operations/v1CreateOrder/schemas/V1CreateOrderCustomer.yaml';
 export const customer = () => ({ type: 'object', required: ['name'], properties: { name: { type: 'string', description: 'Full name' }, email: { $ref: '../../../shared/types/Email.yaml' } } });
 
-const ctxOf = (p: string) => (p.endsWith('apispectree.yaml') ? 'Opaque' : rootContextForKind(fileKindFromPath(p)));
+const ctxOf = (p: string) => (p.endsWith('aspec.yaml') ? 'Opaque' : rootContextForKind(fileKindFromPath(p)));
 
 /** Parse a file of the map into value and header. */
 export function read(files: Files, p: string): { value: any; comments: string[]; links: { kind: LinkKind; target: string }[] } {
@@ -39,8 +39,8 @@ export function addCopyOperation(files: Files, k: number, opts: { template?: boo
   const Op = `V1Op${k}`;
   const copy = `api/operations/${op}/schemas/${Op}Customer.yaml`;
   const responses: Record<string, unknown> = { '200': { description: 'The customer', content: { 'application/json': { schema: { $ref: `./schemas/${Op}Customer.yaml` } } } } };
-  if (opts.template) responses.default = { 'x-apispectree-template': 'default/responses/default', description: 'Error', content: { 'application/json': { schema: { $ref: '../../shared/errors/Error.yaml' } } } };
-  put(files, `api/operations/${op}/operation.yaml`, { 'x-apispectree-route': `GET /api/v1/op${k}`, summary: `Operation ${k}`, responses });
+  if (opts.template) responses.default = { 'x-aspec-template': 'default/responses/default', description: 'Error', content: { 'application/json': { schema: { $ref: '../../shared/errors/Error.yaml' } } } };
+  put(files, `api/operations/${op}/operation.yaml`, { 'x-aspec-route': `GET /api/v1/op${k}`, summary: `Operation ${k}`, responses });
   put(files, copy, customer(), [{ kind: 'copy-of', target: '../../v1CreateOrder/schemas/V1CreateOrderCustomer.yaml' }]);
   edit(files, ORIGIN, () => undefined, (l) => [...l, { kind: 'copy', target: `../../${op}/schemas/${Op}Customer.yaml` }]);
   return copy;

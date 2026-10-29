@@ -1,0 +1,116 @@
+x-aspec-route: GET /api/v1/markups/{profile_id}/symbols/{core_symbol_id}
+summary: Get Profile Symbol markup by id
+description: Required permissions "view-realm" or "manage-realm" or "super-admin".
+tags:
+  - Profiles/Markup Profile/Symbol Markup
+  - CP
+  - LB-246
+  - LB-1922
+  - LB-2259
+  - LB-2196
+  - LB-2457
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: core_symbol_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: profile_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/GetApiV1MarkupSymbolResponse.yaml
+        example:
+          name: EURUSD
+          bidMarkup: 10
+          askMarkup: 20
+          type: POINTS
+          spreadProfile:
+            id: 123
+            name: Basic MinMax Spread
+            spreads:
+              - marketDepthLayer: 67003579
+                min: null
+                max: null
+              - marketDepthLayer: 7051536
+                min: 812075
+                max: null
+              - marketDepthLayer: 69845619
+                min: null
+                max: null
+            applyMaxToLower: true
+          streams:
+            - id: 1
+              name: EU_FX
+              nodeId: 47771873
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidRequest.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidRequest.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpValidationErrorNotFound.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpValidationErrorNotFound.yaml#/Example%201
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

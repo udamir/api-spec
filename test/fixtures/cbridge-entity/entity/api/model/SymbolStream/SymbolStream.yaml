@@ -1,0 +1,26 @@
+type: object
+properties:
+  id:
+    type: integer
+    format: uint64
+    minimum: 1
+    examples:
+      - 9
+      - 4
+      - 1
+  name:
+    description: Name of stream. Unique per tenant
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - retail_UK
+      - EU_FX
+  nodeId:
+    description: ID
+    type: integer
+    format: uint64
+    minimum: 1
+    x-aspec-relation: Node
+x-aspec-entity:
+  name: SymbolStream

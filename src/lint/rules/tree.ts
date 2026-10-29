@@ -9,6 +9,8 @@ import { relocate } from '../../graph/relocate.ts';
 import type { FixPlan, RuleDefinition, Stage } from '../registry.ts';
 import { messageText } from '../messages.ts';
 import type { PlannedChange } from '../../compare/types.ts';
+import { actualRootIndex, expectedRootIndex, rootIndexEnabled, sameRootIndex, writeRootIndex, type RootIndex } from '../../layout/rootIndex.ts';
+import { mk } from './util.ts';
 
 const PARSE_DEPS: string[] = [];
 
@@ -79,6 +81,36 @@ const tr012Fix: RuleDefinition['fix'] = {
   },
 };
 
+const indexSize = (i: RootIndex) => [i.paths, i.webhooks].reduce((n, m) => n + Object.values(m ?? {}).reduce((k, item) => k + Object.keys(item).length, 0), 0);
+
+/** TR-016: the root index (decision 55) does not match the operation files' routes. */
+const TR_016: RuleDefinition = {
+  id: 'TR-016', version: 1, family: 'TR', title: 'root-index', stage: 'layout', level: 'N', configurable: false, disableable: false,
+  dependsOn: ['IN-001', 'IN-002', 'IN-003', 'IN-004'], cacheScope: 'document',
+  evaluate(ctx) {
+    const t = ctx.tree;
+    const root = t.rootFile;
+    if (!root || root.value === undefined || !rootIndexEnabled(t.manifest.layout)) return [];
+    const expected = expectedRootIndex(t);
+    const actual = actualRootIndex(root.value);
+    if (sameRootIndex(actual, expected)) return [];
+    return [mk(t, {
+      rule: 'TR-016', level: 'N', file: root.path, pointer: '', template: 'root-index', actual: indexSize(actual), expected: indexSize(expected),
+      fixability: 'safe', action: 'Regenerate the paths and webhooks index of openapi.yaml from the operation files.', fileSha256: root.sha256,
+      command: 'aspec fix --write --only TR-016',
+    })];
+  },
+  fix: {
+    fixability: 'safe',
+    gate: 'preserve',
+    plan(ctx, findings) {
+      const root = ctx.tree.rootFile;
+      if (!root || !findings.length) return [];
+      return [{ resolves: findings.map((f) => f.id), action: 'update', planned: [], edits: [{ kind: 'write', file: root.path, content: writeRootIndex(root.text, expectedRootIndex(ctx.tree)) }] }];
+    },
+  },
+};
+
 export const TREE_RULES: RuleDefinition[] = [
   wrap('IN-001', 'syntax', 'parse', 'E'),
   wrap('IN-002', 'duplicate-key', 'parse', 'E'),
@@ -95,5 +127,6 @@ export const TREE_RULES: RuleDefinition[] = [
   wrap('TR-012', 'operation-id-field', 'layout', 'N', { fix: tr012Fix }),
   wrap('TR-013', 'model-name-unique', 'layout', 'E'),
   wrap('TR-015', 'name-length', 'layout', 'E'),
+  TR_016,
 ];
 

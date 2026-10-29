@@ -1,0 +1,10 @@
+type: object
+properties:
+  id:
+    type: string
+    format: uuid
+  enabled:
+    type: boolean
+    default: false
+x-aspec-entity:
+  name: PricingClient

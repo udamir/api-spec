@@ -1,0 +1,13 @@
+allOf:
+  - $ref: ../Lp.yaml
+  - required:
+      - id
+      - name
+    properties:
+      id:
+        minimum: 1
+      region: false
+      adapter: false
+      enabled: false
+      pricing: false
+      trading: false

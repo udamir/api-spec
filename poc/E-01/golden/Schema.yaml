@@ -1,4 +1,6 @@
-x-apispectree-template: v-x-apispectree-template
+x-aspec-schema: v-x-aspec-schema
+x-aspec-derived-from: v-x-aspec-derived-from
+x-aspec-template: v-x-aspec-template
 $ref: v-$ref
 title: v-title
 description: v-description

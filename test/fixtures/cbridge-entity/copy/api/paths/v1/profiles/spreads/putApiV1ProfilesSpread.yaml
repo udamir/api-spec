@@ -1,0 +1,150 @@
+x-aspec-route: PUT /api/v1/profiles/spreads/{id}
+summary: Update Spread profile
+description: |+
+  Required permissions "manage-realm" or "super-admin"
+
+tags:
+  - Profiles/Spread Profile
+  - CP
+  - LB-2259
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - applyMaxToLower
+          - name
+          - spreads
+        properties:
+          name:
+            description: Must be unique per tenant. Forbidden ; "
+            type: string
+            minLength: 1
+            maxLength: 64
+            examples:
+              - Basic MinMax Spread
+          spreads:
+            type: array
+            items:
+              type: object
+              required:
+                - marketDepthLayer
+              properties:
+                marketDepthLayer:
+                  description: Must be defined sequentially starting from 1 (1, 2, 3, ...), without gaps or duplicates. Must be filled if min or max params filled
+                  type: integer
+                  minimum: 1
+                min:
+                  description: "min <= max.\ 
+
+                    Must be ≥ min spread of the previous marketDepthLayer (for marketDepthLayer> 1)
+
+                    Must NOT be null, if min of previous marketDepthLayer is NOT null.
+
+                    Must be null, if min of previous marketDepthLayer is null."
+                  type:
+                    - integer
+                    - "null"
+                  minimum: 0
+                  maximum: 1000000
+                max:
+                  description: "min <= max.\ 
+
+                    Must be ≥ max spread of the previous marketDepthLayer (for marketDepthLayer> 1)
+
+                    Must be null, if max of previous marketDepthLayer is null.
+
+                    No limits if max of previous marketDepthLayer is NOT null."
+                  type:
+                    - integer
+                    - "null"
+                  minimum: 0
+                  maximum: 1000000
+          applyMaxToLower:
+            description: Described if max spread applied to lower market depth layer
+            type: boolean
+            default: false
+      example:
+        name: Basic MinMax Spread
+        spreads:
+          - marketDepthLayer: 1
+            min: 2
+            max: 8
+          - marketDepthLayer: 2
+            min: 4
+            max: 10
+        applyMaxToLower: false
+responses:
+  "204":
+    description: ""
+    headers:
+      {}
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpValidationErrorFieldRequired.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpValidationErrorFieldRequired.yaml#/Example%201
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpValidationErrorNotFound.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpValidationErrorNotFound.yaml#/Example%201
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

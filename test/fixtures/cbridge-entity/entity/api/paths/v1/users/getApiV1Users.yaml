@@ -1,0 +1,81 @@
+x-aspec-route: GET /api/v1/users
+summary: Get users by broker
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Profile
+  - CP
+  - LB-62
+  - LB-1657
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: max
+    in: query
+    description: number of records returned, default 100
+    required: false
+    schema:
+      type: integer
+      default: 100
+      minimum: 0
+  - name: "search "
+    in: query
+    description: A String contained in username, first or last name, or email.
+    required: false
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/GetApiV1UsersResponse200.yaml
+        examples:
+          "1":
+            $ref: ./_examples/getApiV1Users.yaml#/response-200:application~1json/1
+          "2":
+            $ref: ./_examples/getApiV1Users.yaml#/response-200:application~1json/2
+          "3":
+            $ref: ./_examples/getApiV1Users.yaml#/response-200:application~1json/3
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

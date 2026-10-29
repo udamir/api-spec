@@ -1,0 +1,11 @@
+type: object
+required:
+  - rules
+properties:
+  rules:
+    type: array
+    items:
+      oneOf:
+        - $ref: ../../../../../../model/OrderLifetimeRule/views/summary4.yaml
+        - $ref: ../../../../../../model/OrderLifetimeRule/views/summary5.yaml
+    minItems: 0

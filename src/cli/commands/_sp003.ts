@@ -21,13 +21,13 @@ import { report, UsageError } from '../context.ts';
 export async function sp003Fix(dir: string, o: { plan?: boolean; write?: boolean }, args: string[]): Promise<Report> {
   const cwd = resolve(dir);
   const top = (await git(cwd, ['rev-parse', '--show-toplevel'], { allowFail: true })).stdout.trim() || cwd;
-  const mp = join(top, 'apispectree.yaml');
+  const mp = join(top, 'aspec.yaml');
   const manifest = (existsSync(mp) ? loadManifest(readFileSync(mp, 'utf8')).manifest : undefined) ?? withDefaults({ name: 'api' });
   const root = manifest.layout.root.replace(/\/$/, '');
   const recPath = join(top, root, 'upstream', `${manifest.split.source}.sync.json`);
   const record = existsSync(recPath) ? (JSON.parse(readFileSync(recPath, 'utf8')) as SyncRecord) : undefined;
   const input = manifest.split.input ?? record?.input.origin;
-  if (!record?.base) throw new UsageError('SP-003 needs a synced tree (a sync record with a base); run apicli split --sync first');
+  if (!record?.base) throw new UsageError('SP-003 needs a synced tree (a sync record with a base); run aspec split --sync first');
   if (!input) throw new UsageError('SP-003: no upstream input (set split.input in the manifest)');
   // the migrations of the last sync: re-run the sync core from the previous base to the recorded input on the current
   // tree (a dry-run sync against the recorded base finds none, because base and input are then the same contract)
@@ -42,7 +42,7 @@ export async function sp003Fix(dir: string, o: { plan?: boolean; write?: boolean
   }
   const files = new Map<string, string>();
   const fs = new FsStore(top);
-  for (const p of [...await fs.list(root), 'apispectree.yaml']) if (!p.startsWith(`${root}/upstream/`)) { const b = await fs.read(p); if (b) files.set(p, Buffer.from(b).toString('utf8')); }
+  for (const p of [...await fs.list(root), 'aspec.yaml']) if (!p.startsWith(`${root}/upstream/`)) { const b = await fs.read(p); if (b) files.set(p, Buffer.from(b).toString('utf8')); }
   if (!prev) return report({ command: 'fix', arguments: args, findings: [], extra: { data: { sp003: 'no earlier sync with a different base in the history of the record; nothing to migrate' } } });
   const store = baseStoreFromManifest(manifest);
   if (!store) throw new UsageError('split.baseStore is not configured');

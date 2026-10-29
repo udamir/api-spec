@@ -1,0 +1,143 @@
+x-aspec-route: GET /api/v1/clients
+summary: Get clients
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Clients
+  - CP
+  - LB-76
+  - LB-185
+  - LB-601
+deprecated: true
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: limit
+    in: query
+    description: How many records to return
+    required: false
+    schema:
+      type: integer
+      default: 100
+      minimum: 1
+      maximum: 10000
+  - name: nodeId
+    in: query
+    description: Filter by node
+    required: false
+    schema:
+      type: integer
+      minimum: 1
+      examples:
+        - 45
+        - 6
+        - 23
+        - 33
+        - 1
+  - name: serverId
+    in: query
+    description: Filter by server
+    required: false
+    schema:
+      type: integer
+      minimum: 1
+      examples:
+        - 4
+        - 78
+        - 52
+        - 3
+  - name: skip
+    in: query
+    description: How many record to skip
+    required: false
+    schema:
+      type: integer
+      default: 0
+      minimum: 0
+      maximum: 10000
+  - name: streamId
+    in: query
+    description: Filter by stream
+    required: false
+    schema:
+      type: integer
+      minimum: 1
+      examples:
+        - 45
+        - 6
+        - 2
+        - 11
+  - name: tenant-id
+    in: header
+    description: For tenant-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - clients
+          properties:
+            clients:
+              type: array
+              items:
+                allOf:
+                  - $ref: ./_schemas/PathsV1ClientsClientBase.yaml
+                  - type: object
+                    required:
+                      - node
+                      - server
+                    properties:
+                      stream:
+                        $ref: ./_schemas/PathsV1ClientsStreamBase.yaml
+                        description: Optional for pricing client
+                      server:
+                        $ref: ./_schemas/PathsV1ClientsServerBase.yaml
+                      node:
+                        $ref: ./_schemas/PathsV1ClientsNodeBase.yaml
+        examples:
+          "1":
+            $ref: ./_examples/getApiV1Clients.yaml#/response-200:application~1json/1
+          "2":
+            $ref: ./_examples/getApiV1Clients.yaml#/response-200:application~1json/2
+          "3":
+            $ref: ./_examples/getApiV1Clients.yaml#/response-200:application~1json/3
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

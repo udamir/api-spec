@@ -1,0 +1,279 @@
+x-aspec-route: GET /api/v1/servers/{server_id}/symbols
+summary: Get Server Client Symbols
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - Client symbols
+  - CP
+  - LB-202
+  - LB-1064
+  - LB-1410
+  - LB-2436
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: server_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: filters
+    in: query
+    description: "String contains array of values separated by comma.\ 
+
+      i.e. filters=mapped,nonTradable"
+    required: false
+    schema:
+      type: array
+      items:
+        type: string
+        enum:
+          - mapped
+          - unmapped
+          - tradable
+          - nonTradable
+      uniqueItems: true
+    example: ""
+  - name: include
+    in: query
+    description: "String contains array of values separated by comma.\ 
+
+      i.e include=pricing,routing"
+    required: false
+    schema:
+      type: array
+      items:
+        type: string
+        enum:
+          - routing
+          - pricing
+      uniqueItems: true
+    example: ""
+  - name: includeUnmapped
+    in: query
+    description: Include unmapped symbols to the response
+    required: false
+    schema:
+      type: boolean
+      default: false
+  - name: limit
+    in: query
+    description: How many records t o return
+    required: false
+    schema:
+      type: integer
+      default: 100
+      minimum: 1
+      maximum: 1000
+    example: ""
+  - name: onlyUnmapped
+    in: query
+    description: if true - return only unmapped symbols
+    required: false
+    schema:
+      type: boolean
+      default: false
+  - name: search
+    in: query
+    description: if specified result must be filtered by name, stream.name, schedule.name, all the string fields in coreSymbol (substring, case independent)
+    required: false
+    schema:
+      type: string
+    example: ""
+  - name: skip
+    in: query
+    description: How many records to skip
+    required: false
+    schema:
+      type: integer
+    example: ""
+  - name: sort
+    in: query
+    description: |-
+      String contains array of values separated by comma. Minus "-" means DESC (otherwise ASC). Columns sorting order follows the index in the list.
+      i.e. sort=symbolGroup,-baseAsset
+      Default sorting - symbolGroup(ASC), then coreSymbolName (ASC) if filter="unmapped" otherwise clientSymbolName(ASC)
+    required: false
+    schema:
+      type: array
+      items:
+        type: string
+        enum:
+          - clientSymbolName
+          - -clientSymbolName
+          - coreSymbolName
+          - -coreSymbolName
+          - streamName
+          - -streamName
+          - symbolGroup
+          - -symbolGroup
+          - baseAsset
+          - -baseAsset
+          - quoteAsset
+          - -quoteAsset
+          - scheduleName
+          - -scheduleName
+          - priceDigits
+          - -priceDigits
+          - volumeDigits
+          - -volumeDigits
+          - clientBidMarkup
+          - -clientBidMarkup
+          - clientAskMarkup
+          - -clientAskMarkup
+          - lpBidMarkup
+          - -lpBidMarkup
+          - lpAskMarkup
+          - -lpAskMarkup
+          - clientPriceMultiplier
+          - -clientPriceMultiplier
+          - clientVolumeMultiplier
+          - -clientVolumeMultiplier
+          - lpPriceMultiplier
+          - -lpPriceMultiplier
+          - lpVolumeMultiplier
+          - -lpVolumeMultiplier
+          - maxClientMarketDepth
+          - -maxClientMarketDepth
+          - maxBookbMarketDepth
+          - -maxBookbMarketDepth
+          - pricingMode
+          - -pricingMode
+          - pricingTimeout
+          - -pricingTimeout
+          - lpMinVolume
+          - -lpMinVolume
+          - lpMaxVolume
+          - -lpMaxVolume
+          - lpStepVolume
+          - -lpStepVolume
+          - executionType
+          - -executionType
+          - tobMaxSpread
+          - -tobMaxSpread
+          - tobMinSpread
+          - -tobMinSpread
+      uniqueItems: true
+  - name: streamId
+    in: query
+    description: if specified result must be filtered by stream
+    required: false
+    schema:
+      type: integer
+    example: ""
+  - name: symbolGroup
+    in: query
+    description: if specified result must be filtered by symbol group mask (start with, case independent)
+    required: false
+    schema:
+      type: string
+    example: ""
+  - name: tenant-id
+    in: header
+    description: ""
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ./_schemas/GetApiV1ServerSymbolsResponse200.yaml
+        example:
+          symbols:
+            - name: BTCUSD
+              stream:
+                id: 4
+                name: retail_UK
+              isTradable: false
+              coreSymbol:
+                id: 390
+                name: UADCAD
+                symbolGroup: Commodities/EU
+                baseAsset: EUR
+                quoteAsset: USD
+                volumeDigits: 2
+                priceDigits: 3
+                pricingTimeout: 60
+              schedule:
+                id: 6
+                name: US EET
+              adjustmentProfile:
+                priceMultiplier: 1
+                volumeMultiplier: 100
+              lpMultipliers:
+                price: 9946416976.59055
+                volume: 7032215120.228406
+              markup:
+                bidMarkup: 0
+                askMarkup: 20
+                type: POINTS
+              spread:
+                tobMinSpread: null
+                tobMaxSpread: 100
+              priceFilteringProfile:
+                maxClientMarketDepth: 89990250
+                maxBookbMarketDepth: 68432931
+              lpMarkups:
+                bid: 1
+                ask: 1
+                type: POINTS
+          totalCount: 3451
+          filteredCount: 20
+          unmappedCount: 14
+  "400":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidRequest.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidRequest.yaml#/Exception
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

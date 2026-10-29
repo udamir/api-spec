@@ -58,8 +58,8 @@ export async function makeRepo(doc: Doc, o: RepoOptions = {}): Promise<Repo> {
   const r = await splitPlanner({ store: new MemoryStore({ [INPUT]: inputText }), entry: INPUT }, { root: 'api', asOf: '2000-01-01', dropUnused: true, manifest: manifest as never });
   if (r.stopped) throw new Error(`fixture split stopped: ${r.stopped.rule} ${r.stopped.reason}`);
   const files: Record<string, string> = {};
-  for (const [p, t] of r.files) if (p !== 'apispectree.yaml') files[p] = t;
-  files['apispectree.yaml'] = serializeValue(manifest, 'Opaque');
+  for (const [p, t] of r.files) if (p !== 'aspec.yaml') files[p] = t;
+  files['aspec.yaml'] = serializeValue(manifest, 'Opaque');
   o.tree?.(files);
   files[INPUT] = inputText;
   let rec = plainSplitRecord('default', o.recordInput ?? inputText, INPUT);

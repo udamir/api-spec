@@ -1,0 +1,64 @@
+allOf:
+  - $ref: ../RoutingRule.yaml
+  - required:
+      - profileId
+    properties:
+      symbolGroup:
+        description: Core Symbol group. Forbidden ; "
+      clientSymbols:
+        description: names of client symbol. Forbidden ; "
+      accounts:
+        description: Forbidden ; "
+      accountRegexp:
+        description: Forbidden ; " ( ) [ ] { }
+      accountGroups:
+        description: Forbidden ; "
+        items:
+          type: string
+          minLength: 1
+          maxLength: 256
+          examples:
+            - VIP
+            - EU Retail
+      accountGroupRegexp:
+        description: Forbidden ; " ( ) [ ] { }
+      country:
+        minLength: 1
+        maxLength: 64
+        examples:
+          - Austria
+          - Aruba
+          - Benin
+      color:
+        minLength: 1
+        maxLength: 32
+      minVolume:
+        description: must be <=volume max
+        examples:
+          - 0
+          - 100
+          - 500
+      maxVolume:
+        minimum: 0
+        exclusiveMinimum: 0
+        examples:
+          - 10000
+          - 2000000
+      comment:
+        description: just comment from user. Forbidden ; "
+        minLength: 1
+      warning: false
+      index: false
+      coreSymbols:
+        description: Ids of symbol. -1 = missing entity
+        type: array
+        items:
+          type: integer
+          format: int64
+          examples:
+            - 12
+            - 564
+            - 390
+            - 45
+            - -1
+        uniqueItems: true

@@ -1,0 +1,23 @@
+response-201:application/json:
+  "1":
+    summary: Success
+    value:
+      userId: 2cf1854d-901f-4f3d-bf22-96a4aa352aed
+  "2":
+    summary: Exception
+    value:
+      error:
+        errorCode: "13"
+        description: Authentication failure
+  "3":
+    summary: Exception
+    value:
+      error:
+        errorCode: "12"
+        description: Forbidden
+  "4":
+    summary: Exception
+    value:
+      error:
+        errorCode: "1"
+        description: KeyCloak not available

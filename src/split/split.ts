@@ -1,7 +1,7 @@
 import { liftErrorResponses } from './errorResponses.ts';
 import { isTreePath } from '../layout/paths.ts';
 /**
- * `apicli split` planner (HLD §3.2, DD §6.13.1). Pure: reads the input through a `FileStore`, returns the canonical tree
+ * `aspec split` planner (HLD §3.2, DD §6.13.1). Pure: reads the input through a `FileStore`, returns the canonical tree
  * files in memory with planned changes, findings and copy groups. Sync and review reuse it to build trees in memory.
  * Track A3.
  */
@@ -157,7 +157,7 @@ export async function splitPlanner(input: SplitInput, opts: SplitOptions = {}): 
     if (opts.dropUnused) {
       for (const u of unused) res.planned.push({ type: 'removal', component: u.name, componentKind: u.kind });
     } else {
-      for (const u of unused) res.findings.push(makeFinding({ rule: 'SP-001', level: 'E', file: input.entry, pointer: `/components/${u.kind}/${escapePointer(u.name)}`, template: 'unplaceable-component', text: `Component ${u.kind}/${u.name} is not used by any operation and has no place in the tree.`, fixability: 'manual', action: 'Re-run with --drop-unused, or make an operation use it.', command: 'apicli split <input> --out <dir> --drop-unused' }));
+      for (const u of unused) res.findings.push(makeFinding({ rule: 'SP-001', level: 'E', file: input.entry, pointer: `/components/${u.kind}/${escapePointer(u.name)}`, template: 'unplaceable-component', text: `Component ${u.kind}/${u.name} is not used by any operation and has no place in the tree.`, fixability: 'manual', action: 'Re-run with --drop-unused, or make an operation use it.', command: 'aspec split <input> --out <dir> --drop-unused' }));
       return stopWith('SP-001', `${unused.length} unused non-schema component(s)`);
     }
   }
@@ -186,7 +186,7 @@ export async function splitPlanner(input: SplitInput, opts: SplitOptions = {}): 
     format: 1,
     name: base.name ?? slug(isPlainObject(doc.info) ? (doc.info as Obj).title : undefined) ?? 'api',
     dialect: '3.1',
-    layout: { root, ...(base.layout?.templates ? { templates: base.layout.templates } : {}), ...(base.layout?.maxPathLength ? { maxPathLength: base.layout.maxPathLength } : {}), ...(base.layout?.clonePrefixLength ? { clonePrefixLength: base.layout.clonePrefixLength } : {}), ...(layoutFull.style === 'paths' ? { style: 'paths', ...(layoutFull.pathsDir ? { pathsDir: layoutFull.pathsDir } : {}), ...(layoutFull.stripPathPrefix ? { stripPathPrefix: layoutFull.stripPathPrefix } : {}) } : {}) },
+    layout: { root, ...(base.layout?.templates ? { templates: base.layout.templates } : {}), ...(base.layout?.maxPathLength ? { maxPathLength: base.layout.maxPathLength } : {}), ...(base.layout?.clonePrefixLength ? { clonePrefixLength: base.layout.clonePrefixLength } : {}), ...(base.layout?.rootIndex !== undefined ? { rootIndex: base.layout.rootIndex } : {}), ...(layoutFull.style === 'paths' ? { style: 'paths', ...(layoutFull.pathsDir ? { pathsDir: layoutFull.pathsDir } : {}), ...(layoutFull.stripPathPrefix ? { stripPathPrefix: layoutFull.stripPathPrefix } : {}) } : {}) },
   };
   if (exceptions.length) manifestValue.sharing = { exceptions: exceptions.map((n) => ({ name: n, reason: 'migration', expires: addDays(asOf, split.exceptionExpiryDays) })) };
   if (base.split) manifestValue.split = clone(base.split);
@@ -238,13 +238,13 @@ export function treeFromValues(result: SplitResult): Tree {
     async list(prefix: string) { const p = prefix === '' ? '' : prefix.replace(/\/$/, '') + '/'; return [...files.keys()].filter((k) => k.startsWith(p)).sort(codePointCompare); },
     async read(path: string) { const t = files.get(path); return t === undefined ? undefined : Buffer.from(t, 'utf8'); },
   };
-  const mText = files.get('apispectree.yaml');
+  const mText = files.get('aspec.yaml');
   const manifest = (mText ? loadManifest(mText).manifest : undefined) ?? withDefaults({ name: 'api' });
   const root = manifest.layout.root.replace(/\/$/, '');
-  const tree = new Tree(store, root, manifest, 'apispectree.yaml');
+  const tree = new Tree(store, root, manifest, 'aspec.yaml');
   const empty = new Uint8Array(0);
   for (const [p, text] of files) {
-    if (p === 'apispectree.yaml' || !isTreePath(tree.relOf(p), manifest.layout)) continue;
+    if (p === 'aspec.yaml' || !isTreePath(tree.relOf(p), manifest.layout)) continue;
     const rel = tree.relOf(p);
     const cls = classifyFor(rel, manifest.layout);
     const f: TreeFile = { path: p, rel, kind: cls.kind, text, bytes: empty, sha256: '', value: values.get(p) };
@@ -301,7 +301,7 @@ export async function runSplitGate(result: SplitResult, o: { fast?: boolean } = 
 }
 
 /**
- * Materialize `x-apispectree-examples` bindings of component schemas into `examples` (bundle step 5), because the
+ * Materialize `x-aspec-examples` bindings of component schemas into `examples` (bundle step 5), because the
  * gate's tree input keeps them as written.
  */
 export function materializeBindings(tree: Awaited<ReturnType<typeof loadTree>>, doc: Obj): void {
@@ -311,13 +311,13 @@ export function materializeBindings(tree: Awaited<ReturnType<typeof loadTree>>, 
   const walk = (v: unknown, file: string): void => {
     if (Array.isArray(v)) { v.forEach((x) => walk(x, file)); return; }
     if (!isPlainObject(v)) return;
-    const b = v['x-apispectree-examples'];
+    const b = v['x-aspec-examples'];
     if (Array.isArray(b)) {
       v.examples = b.map((r) => {
         const ex = tree.file(posix.normalize(posix.join(posix.dirname(file), String(r))))?.value;
         return isPlainObject(ex) ? ex.value : undefined;
       });
-      delete v['x-apispectree-examples'];
+      delete v['x-aspec-examples'];
     }
     for (const x of Object.values(v)) walk(x, file);
   };

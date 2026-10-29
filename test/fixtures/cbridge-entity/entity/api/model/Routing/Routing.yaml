@@ -1,0 +1,53 @@
+type: object
+properties:
+  name:
+    description: Must be unique per tenant
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - Book A
+      - Book B
+      - Default
+  executionType:
+    $ref: ../../shared/enums/RoutingBookEnum.yaml
+  minBBookDelay:
+    type: integer
+    minimum: 0
+    maximum: 10000
+  maxBBookDelay:
+    type: integer
+    minimum: 0
+    maximum: 10000
+  default:
+    type: object
+    required:
+      - executionType
+    properties:
+      executionType:
+        $ref: ../../shared/enums/RoutingBookEnum.yaml
+      minBBookDelay:
+        description: delay, in MS
+        type: integer
+        default: 0
+        minimum: 0
+        examples:
+          - 1000
+          - 0
+      maxBBookDelay:
+        description: delay, in MS
+        type: integer
+        default: 0
+        minimum: 0
+        examples:
+          - 1000
+          - 3000
+  id:
+    type: integer
+    minimum: 1
+    examples:
+      - 12
+      - 56
+      - 11
+x-aspec-entity:
+  name: Routing

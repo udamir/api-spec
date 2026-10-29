@@ -1,0 +1,8 @@
+description: Region name for mapping to GWs
+type: string
+minLength: 2
+maxLength: 64
+pattern: ^[A-Za-z][A-Za-z0-9]{1,63}$
+examples:
+  - US
+  - UK

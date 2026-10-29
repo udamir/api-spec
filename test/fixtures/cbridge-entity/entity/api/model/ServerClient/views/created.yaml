@@ -1,0 +1,7 @@
+allOf:
+  - $ref: ../ServerClient.yaml
+  - required:
+      - clientId
+    properties:
+      enabled: false
+      streamId: false

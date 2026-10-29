@@ -1,0 +1,16 @@
+allOf:
+  - $ref: ../NodeStream.yaml
+  - description: required always
+    required:
+      - id
+      - name
+    properties:
+      name:
+        description: Name of stream. Unique per tenant
+        maxLength: 64
+        examples:
+          - retail_UK
+          - EU_FX
+      clientSymbolsCount: false
+      markupProfileId: false
+      streamId: false

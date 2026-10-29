@@ -1,5 +1,5 @@
 /**
- * POC-H3 synthetic tree generator: a valid canonical ApiSpecTree (HLD §2.1) with N operations and M schema files,
+ * POC-H3 synthetic tree generator: a valid canonical ASpec (HLD §2.1) with N operations and M schema files,
  * seeded and deterministic. Content: CRUD operations over generated resources, webhooks, callbacks, nested local
  * models with realistic depth (up to 6 levels, objects and arrays), copy groups linked with `copy-of`/`copy` header
  * lines, shared enums, simple types and error models, one security scheme and some example files.
@@ -228,7 +228,7 @@ export function generateTreeWithStats(o: GenerateOptions): { files: Map<RepoPath
     }
     let opVal: Record<string, unknown>;
     if (op.slot === 'webhook') {
-      opVal = { 'x-apispectree-webhook': `POST ${op.res.toLowerCase()}.changed`, summary: `${op.res} changed`, tags: [op.tag], requestBody: { content: { 'application/json': { schema: { $ref: `./schemas/${resp.name}.yaml` } } } }, responses: { '200': { description: 'Received' } } };
+      opVal = { 'x-aspec-webhook': `POST ${op.res.toLowerCase()}.changed`, summary: `${op.res} changed`, tags: [op.tag], requestBody: { content: { 'application/json': { schema: { $ref: `./schemas/${resp.name}.yaml` } } } }, responses: { '200': { description: 'Received' } } };
       stats.webhooks++;
     } else {
       const item = op.slot === 'get' || op.slot === 'update' || op.slot === 'delete';
@@ -237,7 +237,7 @@ export function generateTreeWithStats(o: GenerateOptions): { files: Map<RepoPath
       if (op.slot === 'list') params.push({ name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 } }, { name: 'cursor', in: 'query', schema: { type: 'string' } });
       if (rnd() < 0.3) params.push({ name: 'X-Request-Id', in: 'header', schema: { $ref: `../../shared/types/${pick(types)}.yaml` } });
       opVal = {
-        'x-apispectree-route': `${{ list: 'GET', create: 'POST', get: 'GET', update: 'PATCH', delete: 'DELETE' }[op.slot]} ${op.resPath}${item ? '/{id}' : ''}`,
+        'x-aspec-route': `${{ list: 'GET', create: 'POST', get: 'GET', update: 'PATCH', delete: 'DELETE' }[op.slot]} ${op.resPath}${item ? '/{id}' : ''}`,
         summary: `${{ list: 'List', create: 'Create', get: 'Get', update: 'Update', delete: 'Delete' }[op.slot]} ${op.res}`,
         tags: [op.tag],
         ...(params.length ? { parameters: params } : {}),
@@ -270,7 +270,7 @@ export function generateTreeWithStats(o: GenerateOptions): { files: Map<RepoPath
     tags: [...tags].sort(codePointCompare).map((name) => ({ name })),
     security: [{ OAuth2: ['read'] }],
   }, 'OpenAPI');
-  out.set('apispectree.yaml', serializeValue({ format: 1, name: o.name ?? 'synthetic-api', dialect: '3.1', layout: { root } }, 'Opaque'));
+  out.set('aspec.yaml', serializeValue({ format: 1, name: o.name ?? 'synthetic-api', dialect: '3.1', layout: { root } }, 'Opaque'));
 
   const sorted = new Map([...out.entries()].sort((a, b) => codePointCompare(a[0], b[0])));
   stats.files = sorted.size;

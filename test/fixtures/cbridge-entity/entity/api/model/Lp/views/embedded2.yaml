@@ -1,0 +1,24 @@
+allOf:
+  - $ref: ../Lp.yaml
+  - required:
+      - id
+      - name
+    properties:
+      id:
+        description: Id of LP
+        minimum: 1
+        examples:
+          - 4
+          - 19
+          - 6
+      name:
+        description: name of T{
+        examples:
+          - Test LP
+          - Mock LP
+          - All forex
+      region: false
+      adapter: false
+      enabled: false
+      pricing: false
+      trading: false

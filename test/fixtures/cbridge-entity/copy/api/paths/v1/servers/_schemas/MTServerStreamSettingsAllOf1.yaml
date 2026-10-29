@@ -1,0 +1,31 @@
+type: object
+required:
+  - name
+  - pricingEnabled
+  - rejectClientRequestIfOffline
+  - tradingEnabled
+  - tradingGroups
+  - useSymbolsConjunction
+properties:
+  name:
+    description: name of the stream for logging and internal identification in plugin
+    type: string
+  tradingGroups:
+    description: "Mask to validate account groups. Wildcard characters “!“ and “*“ are supported. "
+    type: string
+    minLength: 1
+    maxLength: 16386
+    examples:
+      - "*TEST*"
+      - "*"
+      - "!CAD"
+  tradingEnabled:
+    type: boolean
+  pricingEnabled:
+    type: boolean
+  useSymbolsConjunction:
+    type: boolean
+    default: false
+  rejectClientRequestIfOffline:
+    type: boolean
+    default: false

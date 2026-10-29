@@ -1,0 +1,110 @@
+x-aspec-route: GET /api/v1/lps/{lp_id}/symbols/{lp_symbol_name}
+summary: Get LP Symbol by name
+description: Required permissions "view-realm" or "manage-realm" or "super-admin"
+tags:
+  - LPs/Symbols
+  - CP
+  - LB-1408
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: lp_id
+    in: path
+    description: ""
+    required: true
+    schema:
+      description: LP ID
+      type: integer
+      minimum: 0
+  - name: lp_symbol_name
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../model/LpSymbol2/views/read.yaml
+        example:
+          name: GBPUSD
+          coreSymbolId: 12
+          priceMultiplier: 7393460723.245692
+          volumeMultiplier: 957670914.0578408
+          bidMarkup: -33472254
+          askMarkup: 2072
+          markupType: POINTS
+          minVolume: 1000
+          maxVolume: 100000
+          stepVolume: 1
+          coreSymbolName: EURUSD
+          schedule:
+            id: 6
+            name: US EET
+            timezone: -6
+            city: London
+            pricingIntervals:
+              - start: 3456
+                end: 23532
+                dayOfWeek: 5
+              - start: 3456
+                end: 3684
+                dayOfWeek: 2
+            tradingIntervals:
+              - start: 3456
+                end: 23532
+                dayOfWeek: 3
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../../shared/examples/CpInternalError.yaml#/Example%202

@@ -29,11 +29,11 @@ export function parseReportOption(spec: string | undefined, allowed: ReportForma
   return out;
 }
 
-export function log(msg: string): void { process.stderr.write(`apicli: ${msg}\n`); }
+export function log(msg: string): void { process.stderr.write(`aspec: ${msg}\n`); }
 
 export function writeAtomic(path: string, content: string): void {
   mkdirSync(dirname(path), { recursive: true });
-  const tmp = `${path}.apicli-tmp`;
+  const tmp = `${path}.aspec-tmp`;
   writeFileSync(tmp, content);
   renameSync(tmp, path);
 }

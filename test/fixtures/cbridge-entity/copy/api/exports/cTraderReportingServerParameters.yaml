@@ -1,0 +1,29 @@
+description: Specifiied only for type=cTrader
+type: object
+required:
+  - environment
+  - login
+  - password
+  - plant
+properties:
+  plant:
+    type: string
+    minLength: 1
+    maxLength: 32
+    examples:
+      - bestbroker
+      - newbroker
+  environment:
+    type: string
+    minLength: 1
+    maxLength: 32
+    examples:
+      - live1
+      - demo2
+      - prod
+  login:
+    description: Manager login
+    type: string
+  password:
+    description: Manager password
+    type: string

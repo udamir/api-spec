@@ -1,0 +1,8 @@
+# H6 realignment (E-73): conflicts with T02 c1 (K1, same field, different values).
+migration: MAIN-2-symbol-name-100
+ticket: MAIN-2
+title: Symbol names up to 100 characters
+base: "000001"
+changes:
+  - id: c1
+    loosenField: { entity: CoreSymbol, field: name, set: { maxLength: 100 } }

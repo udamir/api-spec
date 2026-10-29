@@ -2,9 +2,9 @@
 
 Read this first. Then read the parts of the design you need:
 
-- `APICLI-ApiSpecTree-Technical-Design.md` (the HLD, v1.8) — what the tool must do.
-- `APICLI-ApiSpecTree-Detailed-Design-v1.8.md` (the DD) — how: module designs in §6, POC in §8.
-- `APICLI-ApiSpecTree-POC-Tasks-v1.8.md` — your tasks: requirements, test cases (TC-Enn-mm), acceptance criteria.
+- `ASPEC-Technical-Design.md` (the HLD, v1.8) — what the tool must do.
+- `ASPEC-Detailed-Design-v1.8.md` (the DD) — how: module designs in §6, POC in §8.
+- `ASPEC-POC-Tasks-v1.8.md` — your tasks: requirements, test cases (TC-Enn-mm), acceptance criteria.
 
 ## Rules
 

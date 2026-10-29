@@ -1,4 +1,4 @@
-x-apispectree-template: v-x-apispectree-template
+x-aspec-template: v-x-aspec-template
 $ref: v-$ref
 description: v-description
 required: v-required

@@ -3,8 +3,8 @@ name: semantic-only conflict
 install: true
 files:
   .gitattributes: |
-    api/operations/** merge=apispectree text eol=lf
-    api/shared/** merge=apispectree text eol=lf
+    api/operations/** merge=aspec text eol=lf
+    api/shared/** merge=aspec text eol=lf
   api/shared/types/Money.yaml: |
     type: object
     properties:

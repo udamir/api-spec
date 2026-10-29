@@ -1,0 +1,130 @@
+x-aspec-route: GET /api/v1/lps/{id}
+summary: Get LP by Id
+description: "Required permissions: view-realm\" or \"manage-realm\" or \"super-admin\""
+tags:
+  - LPs
+  - LB-77
+  - CP
+  - LB-1006
+deprecated: false
+security:
+  - BearerToken:
+      []
+  - CookieToken:
+      []
+parameters:
+  - name: id
+    in: path
+    description: ""
+    required: true
+    schema:
+      type: string
+  - name: tenant-id
+    in: header
+    description: For super-admin token
+    required: false
+    schema:
+      type: string
+    example: ""
+responses:
+  "200":
+    description: ""
+    headers:
+      {}
+    content:
+      application/json:
+        schema:
+          $ref: ../../../model/Lp/views/read.yaml
+        example:
+          id: 3
+          name: Miss Kendra Strosin
+          region: UK
+          pricing:
+            host: lpnext.test.com
+            port: 1230
+            login: ut
+            password: lkjmlkjlkhkjhkjhlihlk
+            adapter:
+              name: OZ
+              settings:
+                - key: clientCompId
+                  value: anim do irure exercitation
+                - key: senderCompId
+                  value: elit moll
+                - key: senderCompId
+                  value: enim nulla consequat
+          trading:
+            host: oz.test.com
+            port: 1230
+            login: eu ipsum
+            password: secret123
+            adapter:
+              name: YB
+              settings:
+                - key: clientCompId
+                  value: culpa ad
+          adapter: in sed aute labore reprehenderit
+          enabled: true
+          errorResolution:
+            policy: SAFE
+            resetSeqNumFlagSupported: true
+          schedule:
+            id: 5
+            name: 24/7
+            timezone: -7
+            pricingIntervals:
+              - start: 3456
+                end: 23532
+                dayOfWeek: 0
+              - start: 3456
+                end: 3684
+                dayOfWeek: 1
+            tradingIntervals:
+              - start: 3456
+                end: 3684
+                dayOfWeek: 1
+              - start: 3456
+                end: 3684
+                dayOfWeek: 1
+              - start: 3456
+                end: 3684
+                dayOfWeek: 1
+            city: Sydney
+  "401":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInvalidToken.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpInvalidToken.yaml#/Exception
+  "403":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpForbidden.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpForbidden.yaml#/Exception
+  "404":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpEntityNotFound.yaml
+        examples:
+          Exception:
+            $ref: ../../../shared/examples/CpEntityNotFound.yaml#/Exception
+  "500":
+    description: ""
+    content:
+      application/json:
+        schema:
+          $ref: ../../../shared/errors/CpInternalError.yaml
+        examples:
+          Example 1:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%201
+          Example 2:
+            $ref: ../../../shared/examples/CpInternalError.yaml#/Example%202

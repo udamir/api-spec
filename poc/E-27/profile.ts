@@ -3,7 +3,7 @@
  *   node --expose-gc --cpu-prof --cpu-prof-dir=<dir> --import tsx poc/E-27/profile.ts <stage> [ops] [schemas]
  * then: node --import tsx poc/E-27/profile.ts summarize <dir> <label>
  * stage: bundle (bundleOutputs, both outputs with text) | check (runCheck, no cache) | check-cold / check-warm / check-staged
- * (parse + lint caches in <tree>/.apispectree-prof-cache: cold clears it, warm reuses it, staged changes one operation
+ * (parse + lint caches in <tree>/.aspec-prof-cache: cold clears it, warm reuses it, staged changes one operation
  * file first) | review (runReview of a 30-operation working-tree change against HEAD; needs E27_DIR to be a git
  * repository) | load (loadTree from disk) | serialize (canonical serialization of the assembled document) | read (file
  * reads only) | memory (heap after load, after releasing ASTs, without text; writes memory.json next to the profiles)
@@ -22,7 +22,7 @@ import { parseYaml, toValue } from '../../src/yaml/parse.ts';
 const [stage = 'load', ops = '5000', schemas = '50000'] = process.argv.slice(2);
 if (stage === 'summarize') { console.log(summarize(ops, schemas)); process.exit(0); }
 const dir = process.env.E27_DIR ?? join(process.cwd(), 'poc', 'scratch', `e27-tree-${ops}-${schemas}`);
-if (!existsSync(join(dir, 'apispectree.yaml'))) writeTree(dir, generateTree({ operations: Number(ops), schemaFiles: Number(schemas), seed: 27 }));
+if (!existsSync(join(dir, 'aspec.yaml'))) writeTree(dir, generateTree({ operations: Number(ops), schemaFiles: Number(schemas), seed: 27 }));
 const gc = (globalThis as { gc?: () => void }).gc;
 const heap = () => { gc?.(); gc?.(); return Math.round(process.memoryUsage().heapUsed / 2 ** 20); };
 const t = (label: string, t0: number) => console.log(`${label}: ${Math.round(performance.now() - t0)} ms`);
@@ -66,7 +66,7 @@ if (stage === 'read') {
 } else if (stage === 'check-cold' || stage === 'check-warm' || stage === 'check-staged') {
   const { ParseCache } = await import('../../src/layout/parseCache.ts');
   const { rmSync } = await import('node:fs');
-  const cacheDir = join(dir, '.apispectree-prof-cache');
+  const cacheDir = join(dir, '.aspec-prof-cache');
   if (stage === 'check-cold') rmSync(cacheDir, { recursive: true, force: true });
   let changed: string[] | undefined;
   if (stage === 'check-staged') {
@@ -116,12 +116,12 @@ export function summarize(profDir: string, label: string): string {
   const self = new Map<string, number>();
   prof.samples.forEach((id, i) => {
     const n = byId.get(id)!;
-    const k = `${n.callFrame.functionName || '(anon)'} ${n.callFrame.url.replace(/^.*node_modules\/\.pnpm\/[^/]+\/node_modules\//, '').replace(/^file:\/\/.*apicli\//, '')}:${n.callFrame.lineNumber + 1}`;
+    const k = `${n.callFrame.functionName || '(anon)'} ${n.callFrame.url.replace(/^.*node_modules\/\.pnpm\/[^/]+\/node_modules\//, '').replace(/^file:\/\/.*aspec\//, '')}:${n.callFrame.lineNumber + 1}`;
     self.set(k, (self.get(k) ?? 0) + (prof.timeDeltas[i] ?? 0));
   });
   const total = [...self.values()].reduce((a, b) => a + b, 0);
   const top = [...self].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k, us]) => `${(us / 1000).toFixed(0).padStart(7)} ms ${((us / total) * 100).toFixed(1).padStart(5)}%  ${k}`);
-  // inclusive time of apicli functions (a stage's cost including its callees)
+  // inclusive time of aspec functions (a stage's cost including its callees)
   const parent = new Map<number, number>();
   for (const n of prof.nodes as { id: number; children?: number[] }[]) for (const c of n.children ?? []) parent.set(c, n.id);
   const incl = new Map<string, number>();
@@ -130,14 +130,14 @@ export function summarize(profDir: string, label: string): string {
     for (let x: number | undefined = id; x !== undefined; x = parent.get(x)) {
       const n = byId.get(x)!;
       if (!n.callFrame.url.includes('/src/')) continue;
-      const k = `${n.callFrame.functionName || '(anon)'} ${n.callFrame.url.replace(/^file:\/\/.*apicli\//, '')}`;
+      const k = `${n.callFrame.functionName || '(anon)'} ${n.callFrame.url.replace(/^file:\/\/.*aspec\//, '')}`;
       if (seen.has(k)) continue;
       seen.add(k);
       incl.set(k, (incl.get(k) ?? 0) + (prof.timeDeltas[i] ?? 0));
     }
   });
   const inclTop = [...incl].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k, us]) => `${(us / 1000).toFixed(0).padStart(7)} ms ${((us / total) * 100).toFixed(1).padStart(5)}%  ${k}`);
-  const text = `total sampled ${(total / 1000).toFixed(0)} ms\n\nself time\n` + top.join('\n') + '\n\ninclusive time (apicli functions)\n' + inclTop.join('\n') + '\n';
+  const text = `total sampled ${(total / 1000).toFixed(0)} ms\n\nself time\n` + top.join('\n') + '\n\ninclusive time (aspec functions)\n' + inclTop.join('\n') + '\n';
   writeFileSync(join(profDir, `summary-${label}.txt`), text);
   return text;
 }

@@ -1,0 +1,4 @@
+allOf:
+  - $ref: ../ClientSetting.yaml
+  - required:
+      - securities

@@ -1,4 +1,4 @@
-# apicli CI template for GitLab (HLD §9.1, §9.3; DD §4 templates/ci; POC-E29).
+# aspec CI template for GitLab (HLD §9.1, §9.3; DD §4 templates/ci; POC-E29).
 #
 # Setup notes (one-time, per repository):
 #   1. Settings → Merge requests: enable "Merged results pipelines" and "Merge trains" (required, decision 34), and
@@ -6,21 +6,21 @@
 #   2. Settings → Merge requests → Approvals: enable "Remove all approvals when commits are added to the source branch"
 #      (reset_approvals_on_push). decision-gate refuses to pass a policy change otherwise, because GitLab approvals do not
 #      record the head they approved.
-#   3. `apicli init` commits CODEOWNERS entries for apispectree.yaml, <root>/templates/, <root>/shared/, CODEOWNERS and
+#   3. `aspec init` commits CODEOWNERS entries for aspec.yaml, <root>/templates/, <root>/shared/, CODEOWNERS and
 #      this file; enable "Code owner approval" on the protected target branch.
 #   4. CI/CD variables (protected, masked):
-#        APICLI_API_TOKEN   read_api token of a bot user (decision-gate reads MR labels and approval state only)
-#        APICLI_NOTE_TOKEN  api token allowed to create MR notes (review and merge-check comments)
+#        ASPEC_API_TOKEN   read_api token of a bot user (decision-gate reads MR labels and approval state only)
+#        ASPEC_NOTE_TOKEN  api token allowed to create MR notes (review and merge-check comments)
 #        <split.baseStore.tokenEnv>  only for sync-verify on synced APIs
-#   5. Pin the apicli version in package.json (policy parity between local and CI runs, HLD §9.1).
+#   5. Pin the aspec version in package.json (policy parity between local and CI runs, HLD §9.1).
 #
 # Include from the project's .gitlab-ci.yml:
 #   include:
 #     - local: templates/ci/gitlab-ci.yml
 
 variables:
-  APICLI: "npx --no-install apicli"
-  APICLI_TARGET_SHA: "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+  ASPEC: "npx --no-install aspec"
+  ASPEC_TARGET_SHA: "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
 
 default:
   image: node:22
@@ -38,7 +38,7 @@ lint:
   stage: check
   <<: *mr_rules
   script:
-    - $APICLI check --strict --target "$APICLI_TARGET_SHA" --report gitlab-codequality=gl-code-quality.json,json=check.json
+    - $ASPEC check --strict --target "$ASPEC_TARGET_SHA" --report gitlab-codequality=gl-code-quality.json,json=check.json
   artifacts:
     when: always
     reports:
@@ -50,7 +50,7 @@ bundle:
   stage: check
   <<: *mr_rules
   script:
-    - $APICLI bundle --out-dir dist --verify
+    - $ASPEC bundle --out-dir dist --verify
   artifacts:
     paths: [dist/]
     expire_in: 30 days
@@ -59,10 +59,10 @@ review:
   stage: report
   <<: *mr_rules
   script:
-    - BASE=$(git merge-base HEAD "$APICLI_TARGET_SHA")
-    - $APICLI review --base "$BASE" --report md=review.md,json=review.json || test $? -eq 1
+    - BASE=$(git merge-base HEAD "$ASPEC_TARGET_SHA")
+    - $ASPEC review --base "$BASE" --report md=review.md,json=review.json || test $? -eq 1
     # one comment per MR, updated on every push (marker line inside the note)
-    - node templates/ci/post-note.mjs --marker apispectree:review --file review.md
+    - node templates/ci/post-note.mjs --marker aspec:review --file review.md
   artifacts:
     when: always
     paths: [review.md, review.json]
@@ -85,7 +85,7 @@ sync-verify:
       changes: [upstream/*.sync.json]
   allow_failure: true   # report by default; set to false to make it blocking (team choice)
   script:
-    - $APICLI split --sync --dry-run --verify-record --report json=sync-verify.json
+    - $ASPEC split --sync --dry-run --verify-record --report json=sync-verify.json
   artifacts:
     when: always
     paths: [sync-verify.json]
@@ -101,11 +101,11 @@ merge-check:
     GIT_DEPTH: "0"
   script:
     - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    - git checkout -B apicli-merge-check "$CI_MERGE_REQUEST_SOURCE_BRANCH_SHA"
-    - $APICLI git install
-    - git -c user.name=apicli -c user.email=apicli@invalid merge --no-commit --no-ff "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
-    - $APICLI merge --report md=conflicts.md,json=conflicts.json || test $? -eq 7 -o $? -eq 1
-    - node templates/ci/post-note.mjs --marker apispectree:merge-check --file conflicts.md
+    - git checkout -B aspec-merge-check "$CI_MERGE_REQUEST_SOURCE_BRANCH_SHA"
+    - $ASPEC git install
+    - git -c user.name=aspec -c user.email=aspec@invalid merge --no-commit --no-ff "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+    - $ASPEC merge --report md=conflicts.md,json=conflicts.json || test $? -eq 7 -o $? -eq 1
+    - node templates/ci/post-note.mjs --marker aspec:merge-check --file conflicts.md
     - git merge --abort || true
   artifacts:
     when: always

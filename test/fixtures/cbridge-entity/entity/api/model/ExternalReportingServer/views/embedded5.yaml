@@ -1,0 +1,17 @@
+allOf:
+  - $ref: ../ExternalReportingServer.yaml
+  - required:
+      - clientSymbolsCount
+      - id
+      - name
+      - type
+    properties:
+      id:
+        type: string
+        format: uuid
+      name:
+        examples:
+          - MT4.1.prod
+          - cTrader5.uat
+      type:
+        $ref: ../../../shared/enums/ServerTypeEnum.yaml

@@ -24,6 +24,7 @@ const T: Record<string, string> = {
   'TR-012:operation-id-field-mismatch': 'operationId differs from the folder name.',
   'TR-013:model-name-unique': 'The schema name is already used by another schema file.',
   'TR-015:name-length': 'The path exceeds the length budget.',
+  'TR-016:root-index': 'The paths and webhooks index of openapi.yaml does not match the operation files.',
   // graph
   'RF-001:boundary': 'The reference leaves the tree boundary.',
   'RF-002:target-missing': 'The referenced file does not exist.',
@@ -69,7 +70,7 @@ const T: Record<string, string> = {
   'NM-002:field-order': 'The object fields are not in the fixed-field priority order.',
   'GR-003:inline-object-size': 'The inline object declares {count} properties (threshold {threshold}).',
   'EX-001:inline-example': 'The Example Object is embedded; examples live in the operation’s examples/ files.',
-  'EX-001:schema-examples': 'The local schema has inline examples; use x-apispectree-examples bindings to example files.',
+  'EX-001:schema-examples': 'The local schema has inline examples; use x-aspec-examples bindings to example files.',
   // assembled and engine
   'GR-008:route-integrity': 'Two operations bind the same method to equivalent path templates.',
   'OA-001:engine': 'The assembled document fails OpenAPI structure validation (engine rule {code}).',

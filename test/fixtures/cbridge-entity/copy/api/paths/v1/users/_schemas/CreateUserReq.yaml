@@ -1,0 +1,33 @@
+type: object
+required:
+  - email
+  - firstName
+  - lastName
+  - password
+  - roles
+  - username
+properties:
+  email:
+    type: string
+    format: email
+  username:
+    description: Field must be unique per tenant, case insensitive
+    type: string
+    pattern: "[a-zA-Z0-9_]{3,64}"
+  password:
+    type: string
+    minLength: 6
+    maxLength: 64
+  roles:
+    type: array
+    items:
+      type: string
+      enum:
+        - VIEWER
+        - MANAGER
+  firstName:
+    $ref: ../../../../shared/types/FirstLastName.yaml
+    description: First Name
+  lastName:
+    $ref: ../../../../shared/types/FirstLastName.yaml
+    description: Last Name

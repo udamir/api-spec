@@ -217,7 +217,7 @@ export async function startStoreStub(opts: StubOptions = {}): Promise<StoreStub>
   const port = (server.address() as AddressInfo).port;
   const origin = `${opts.tls ? 'https' : 'http'}://127.0.0.1:${port}`;
   const layout = opts.layout ?? 'plain';
-  const url = layout === 'gitlab' ? `${origin}/api/v4/projects/42/packages/generic` : layout === 'nexus' ? `${origin}/repository/apispectree-bases` : `${origin}/bases`;
+  const url = layout === 'gitlab' ? `${origin}/api/v4/projects/42/packages/generic` : layout === 'nexus' ? `${origin}/repository/aspec-bases` : `${origin}/bases`;
 
   return {
     url, origin, port, log, files,

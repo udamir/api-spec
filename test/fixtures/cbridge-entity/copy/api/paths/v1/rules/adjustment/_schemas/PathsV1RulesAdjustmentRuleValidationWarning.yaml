@@ -1,0 +1,42 @@
+# aspec:copy ../../order-lifetime/_schemas/PathsV1RulesOrderLifetimeRuleValidationWarning.yaml
+# aspec:copy ../../order-lifetime/validate-file/_schemas/PathsV1RulesOrderLifetimeValidateFileRuleValidationWarning.yaml
+# aspec:copy ../../order-lifetime/validate/_schemas/PathsV1RulesOrderLifetimeValidateRuleValidationWarning.yaml
+# aspec:copy ../../price-filtering/_schemas/PathsV1RulesPriceFilteringRuleValidationWarning.yaml
+# aspec:copy ../../price-filtering/validate-file/_schemas/PathsV1RulesPriceFilteringValidateFileRuleValidationWarning.yaml
+# aspec:copy ../../price-filtering/validate/_schemas/PathsV1RulesPriceFilteringValidateRuleValidationWarning.yaml
+# aspec:copy ../../pricing/_schemas/PathsV1RulesPricingRuleValidationWarning.yaml
+# aspec:copy ../../pricing/validate-file/_schemas/PathsV1RulesPricingValidateFileRuleValidationWarning.yaml
+# aspec:copy ../../pricing/validate/_schemas/PathsV1RulesPricingValidateRuleValidationWarning.yaml
+# aspec:copy ../../routing/_schemas/PathsV1RulesRoutingRuleValidationWarning.yaml
+# aspec:copy ../../routing/validate-file/_schemas/PathsV1RulesRoutingValidateFileRuleValidationWarning.yaml
+# aspec:copy ../../routing/validate/_schemas/PathsV1RulesRoutingValidateRuleValidationWarning.yaml
+# aspec:copy ../validate-file/_schemas/PathsV1RulesAdjustmentValidateFileRuleValidationWarning.yaml
+# aspec:copy ../validate/_schemas/PathsV1RulesAdjustmentValidateRuleValidationWarning.yaml
+type: object
+properties:
+  unused:
+    description: true if rule is unused
+    type: boolean
+  useless:
+    description: required if rule is useless
+    type: array
+    items:
+      type: object
+      required:
+        - key
+        - noMapping
+      properties:
+        key:
+          type: string
+          enum:
+            - streamId
+            - symbolGroup
+            - coreSymbol
+            - clientSymbol
+        noMapping:
+          type: string
+          enum:
+            - serverId
+            - streamId
+            - coreSymbol
+            - clientSymbol

@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
 const rules = (t: Awaited<ReturnType<typeof loadTree>>) => t.findings.map((f) => f.rule).sort();
-const op = (route: string, extra: object = {}) => serializeValue({ 'x-apispectree-route': route, responses: { '200': { description: 'ok' } }, ...extra }, 'Operation');
+const op = (route: string, extra: object = {}) => serializeValue({ 'x-aspec-route': route, responses: { '200': { description: 'ok' } }, ...extra }, 'Operation');
 const schema = (v: object) => serializeValue(v, 'Schema');
 function withFiles(extra: Record<string, string>, remove: string[] = []) {
   const files = { ...sampleTreeFiles(), ...extra };

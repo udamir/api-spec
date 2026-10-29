@@ -1,0 +1,7 @@
+type: object
+properties:
+  unused:
+    description: true if rule is unused
+    type: boolean
+x-aspec-entity:
+  name: Warning

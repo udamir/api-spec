@@ -1,0 +1,15 @@
+allOf:
+  - $ref: ../Routing.yaml
+  - required:
+      - default
+      - profiles
+    properties:
+      name: false
+      executionType: false
+      minBBookDelay: false
+      maxBBookDelay: false
+      id: false
+      profiles:
+        type: array
+        items:
+          $ref: ../../RoutingProfile/views/embedded.yaml

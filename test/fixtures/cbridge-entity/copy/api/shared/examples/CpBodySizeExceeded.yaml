@@ -1,0 +1,10 @@
+Exception:
+  summary: Exception
+  value:
+    error:
+      errorCode: "10008"
+      description: "{content} size must be less than {limit}{unit}"
+      params:
+        content: File
+        limit: 10
+        unit: MB

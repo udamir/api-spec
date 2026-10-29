@@ -1,5 +1,5 @@
 /**
- * `apicli template diff` (DD §6.16): for every node marked `x-apispectree-template`, substitute the placeholders in
+ * `aspec template diff` (DD §6.16): for every node marked `x-aspec-template`, substitute the placeholders in
  * the current template part and compare canonical JSON; print a unified diff of canonical YAML per differing node.
  */
 import { canonicalJson, codePointCompare, getAt, isPlainObject, parsePointer, pointerOf } from '../util/canon.ts';

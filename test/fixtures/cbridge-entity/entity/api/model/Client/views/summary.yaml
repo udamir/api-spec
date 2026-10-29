@@ -1,0 +1,28 @@
+allOf:
+  - $ref: ../Client.yaml
+  - required:
+      - enabled
+      - id
+      - name
+      - node
+      - server
+      - type
+    properties:
+      id:
+        type: string
+        format: uuid
+      name:
+        description: from stream.name
+        minLength: 1
+        maxLength: 64
+      enabled:
+        default: false
+      serverId: false
+      streamId: false
+      status: false
+      stream:
+        $ref: ../../Stream/views/embedded.yaml
+      server:
+        $ref: ../../ExternalReportingServer/views/embedded.yaml
+      node:
+        $ref: ../../Node/views/embedded.yaml

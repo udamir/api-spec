@@ -65,7 +65,7 @@ export const IS_010: RuleDefinition = {
       out.push(mk(ctx.tree, {
         rule: 'IS-010', level: 'E', file: f.path, pointer: pointerOf([k]), template: isEnum ? 'enum-in-type' : 'keyword-not-allowed', actual: k,
         ...(isEnum && movable ? {
-          fixability: 'conditional' as const, action: 'Move the file to shared/enums/ and rewrite every reference.', command: 'apicli fix --write --only IS-010',
+          fixability: 'conditional' as const, action: 'Move the file to shared/enums/ and rewrite every reference.', command: 'aspec fix --write --only IS-010',
           preconditions: ['every keyword of the file is allowed in a shared enum', `shared/enums/ has no file with the same name`],
         } : { action: isEnum ? 'Move the enum to shared/enums/ (conditional fix) or remove it.' : 'Remove the keyword; a simple type wraps one scalar type.' }),
       }));
@@ -130,7 +130,7 @@ export const SC_011: RuleDefinition = {
       out.push(mk(ctx.tree, {
         rule: 'SC-011', level: 'N', file: f.path, pointer: dp, template: 'implicit-mapping', vars: { count: missing.length },
         actual: missing.map((m) => m.name), fixability: 'safe', action: 'Add the implicit values to mapping with the current schema names as values.',
-        patch: ops, fileSha256: f.sha256, command: 'apicli fix --write --only SC-011',
+        patch: ops, fileSha256: f.sha256, command: 'aspec fix --write --only SC-011',
       }));
     });
     return out;

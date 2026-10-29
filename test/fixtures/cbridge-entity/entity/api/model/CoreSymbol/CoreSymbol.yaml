@@ -1,0 +1,55 @@
+type: object
+properties:
+  id:
+    type: integer
+  name:
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EURUSD
+      - UADCAD
+  symbolGroup:
+    type: string
+    minLength: 0
+    maxLength: 64
+  baseAsset:
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - EUR
+  quoteAsset:
+    type: string
+    minLength: 1
+    maxLength: 64
+    examples:
+      - USD
+  volumeDigits:
+    type: integer
+    minimum: 0
+    maximum: 20
+  priceDigits:
+    type: integer
+    minimum: 0
+    maximum: 20
+  pricingTimeout:
+    type: integer
+    minimum: 0
+    maximum: 1000000000
+  throttlingInterval:
+    description: Throttling interval, in milliseconds
+    type: integer
+    default: 100
+    minimum: 100
+    maximum: 10000
+  scheduleId:
+    description: Id of schedule
+    type: integer
+    minimum: 1
+    x-aspec-relation: Schedule
+  updatedAt:
+    type: integer
+    minimum: 1
+x-aspec-entity:
+  name: CoreSymbol

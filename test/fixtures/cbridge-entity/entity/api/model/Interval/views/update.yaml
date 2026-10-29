@@ -1,0 +1,17 @@
+allOf:
+  - $ref: ../Interval.yaml
+  - required:
+      - endDayOfWeek
+      - endTime
+      - startDayOfWeek
+      - startTime
+      - type
+    properties:
+      startTime:
+        description: Start time
+      startDayOfWeek:
+        description: Sunday=0
+      endTime:
+        description: End time
+      endDayOfWeek:
+        description: Sunday=0

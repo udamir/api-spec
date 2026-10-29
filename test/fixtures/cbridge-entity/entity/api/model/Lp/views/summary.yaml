@@ -1,0 +1,82 @@
+allOf:
+  - $ref: ../Lp.yaml
+  - required:
+      - adapter
+      - enabled
+      - errorResolution
+      - id
+      - name
+      - pricing
+      - region
+      - trading
+    properties:
+      id:
+        minimum: 1
+      name:
+        examples:
+          - Test LP
+          - New LP
+      region:
+        type: string
+        minLength: 1
+        maxLength: 64
+        examples:
+          - US
+          - UK
+          - EU
+      adapter:
+        minLength: 1
+        maxLength: 64
+        examples:
+          - New FIX 4.1
+          - Best FIX 5.0
+      pricing:
+        required:
+          - host
+          - port
+          - status
+        properties:
+          status:
+            $ref: ../../../shared/enums/LpConnectionStatusEnum.yaml
+            description: status
+          error:
+            type: string
+            examples:
+              - account blocked
+          host:
+            type: string
+            format: hostname
+            examples:
+              - test.price.com
+              - test2.price.com
+          port:
+            type: integer
+            minimum: 0
+            maximum: 65535
+      trading:
+        required:
+          - host
+          - port
+          - status
+        properties:
+          status:
+            $ref: ../../../shared/enums/LpConnectionStatusEnum.yaml
+            description: status
+          error:
+            type: string
+            examples:
+              - not enough money
+          host:
+            type: string
+            format: hostname
+            examples:
+              - test.trade.com
+              - test2.trade.com
+          port:
+            type: integer
+            minimum: 0
+            maximum: 65535
+      schedule:
+        $ref: ../../Schedule/views/embedded3.yaml
+      errorResolution:
+        $ref: ../../ErrorResolution/views/embedded.yaml
