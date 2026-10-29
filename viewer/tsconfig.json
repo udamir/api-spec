@@ -1,0 +1,83 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "types": [
+      "vite/client"
+    ],
+    "paths": {
+      "@apihub/components/*": [
+        "./vendor/api-doc-viewer/src/components/*"
+      ],
+      "@apihub/contexts/*": [
+        "./vendor/api-doc-viewer/src/contexts/*"
+      ],
+      "@apihub/types/*": [
+        "./vendor/api-doc-viewer/src/types/*"
+      ],
+      "@apihub/utils/*": [
+        "./vendor/api-doc-viewer/src/utils/*"
+      ],
+      "@apihub/constants/*": [
+        "./vendor/api-doc-viewer/src/consts/*"
+      ],
+      "@apihub/hooks/*": [
+        "./vendor/api-doc-viewer/src/hooks/*"
+      ],
+      "@apihub/builders/*": [
+        "./vendor/api-doc-viewer/src/builders/*"
+      ],
+      "@apihub/next-data-model": [
+        "./vendor/next-data-model/src"
+      ],
+      "@apihub/next-data-model/*": [
+        "./vendor/next-data-model/src/*"
+      ],
+      "@netcracker/qubership-apihub-next-data-model": [
+        "./vendor/next-data-model/src"
+      ],
+      "@netcracker/qubership-apihub-next-data-model/*": [
+        "./vendor/next-data-model/src/*"
+      ],
+      "@netcracker/qubership-apihub-api-data-model": [
+        "./vendor/api-data-model/src"
+      ],
+      "@apihub/api-data-model": [
+        "./vendor/api-data-model/src"
+      ],
+      "@netcracker/qubership-apihub-api-state-model": [
+        "./vendor/api-state-model/src"
+      ],
+      "@netcracker/qubership-apihub-api-diff": [
+        "./vendor/api-diff/src"
+      ],
+      "@netcracker/qubership-apihub-api-unifier": [
+        "./vendor/api-unifier/src"
+      ],
+      "@netcracker/qubership-apihub-json-crawl": [
+        "./vendor/json-crawl/src"
+      ],
+      "@netcracker/qubership-apihub-graphapi": [
+        "./vendor/graphapi/src"
+      ],
+      "@netcracker/qubership-apihub-ddlapi": [
+        "./vendor/ddlapi/src"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

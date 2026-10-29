@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "aspec-viewer",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "viewer", "dev", "--port", "5199", "--strictPort"],
+      "port": 5199
+    }
+  ]
+}

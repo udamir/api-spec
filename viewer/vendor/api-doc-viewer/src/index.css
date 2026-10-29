@@ -1,0 +1,18 @@
+/*
+ * aspec-viewer fork: the upstream file pulled in the Tailwind layers, bundled Inter/Fira fonts and global element
+ * styles (a, button, h1, prefers-color-scheme). The host app owns those now (viewer/src/index.css); only the font
+ * helper classes the components use remain. Every component that imports this file still works.
+ */
+.font-Inter {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.font-Inter-Medium {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight: 500;
+}
+
+.font-Inter-Bolder {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight: 600;
+}

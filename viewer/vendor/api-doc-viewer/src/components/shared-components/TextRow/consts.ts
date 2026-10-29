@@ -1,0 +1,1 @@
+export const DEFAULT_LONG_TEXT_COLOR = 'var(--adv-text, #353C4E)';
