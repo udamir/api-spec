@@ -36,7 +36,7 @@ const SCHEMA_CASES: [string, unknown, unknown, Expected, Expected, boolean?][] =
   ['exclusiveMaximum-loosened', { type: 'number', exclusiveMaximum: 10 }, { type: 'number', exclusiveMaximum: 20 }, 'non-breaking', 'breaking', true],
   ['multipleOf-2-to-4', { type: 'integer', multipleOf: 2 }, { type: 'integer', multipleOf: 4 }, 'breaking', 'non-breaking'],
   ['format-added', { type: 'string' }, { type: 'string', format: 'uuid' }, 'breaking', 'non-breaking'],
-  ['format-changed', { type: 'string', format: 'uuid' }, { type: 'string', format: 'email' }, 'breaking', 'non-breaking'],
+  ['format-changed', { type: 'string', format: 'uuid' }, { type: 'string', format: 'email' }, 'breaking', 'breaking'],
   ['default-added', { type: 'string' }, { type: 'string', default: 'x' }, 'non-breaking', 'breaking'],
   ['const-added', { type: 'string' }, { type: 'string', const: 'x' }, 'breaking', 'non-breaking', true],
   ['const-changed', { type: 'string', const: 'x' }, { type: 'string', const: 'y' }, 'breaking', 'breaking', true],

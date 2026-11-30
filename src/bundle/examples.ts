@@ -9,7 +9,7 @@ import { resolveRelative } from '../store/store.ts';
 
 /**
  * HLD §4.2 step 4: the assembled document still carries the Example Object references to the operations' example
- * files (relative to the virtual root `<root>/openapi.yaml`). api-ref-bundler 0.5.1 inlines them, reading through a
+ * files (relative to the virtual root `<root>/openapi.yaml`). api-ref-bundler 1.x inlines them, reading through a
  * resolver over the tree's snapshot store. The rules are empty, so nothing is hoisted into `components/examples`
  * (examples are never shared in the tree); every external target is inlined in place.
  */

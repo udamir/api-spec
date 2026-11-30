@@ -70,16 +70,13 @@ describe('E-08 api-ref-bundler qualification and multi-file input', () => {
     measure(E, 'largestMultiFileInput', { contract: 'github-rest-3.1 (one file per component schema)', files: Object.keys(files).length, bundleMs: Math.round(inp.bundleMs), lossCheckMs: Math.round(inp.lossCheck!.ms), totalInputMs: Math.round(total) });
   }, 600_000);
 
-  it('TC-E08-02 external schema file with $defs at depth 1, without pre-promotion: the loss check fails and names the $defs pointer', async () => {
+  it('TC-E08-02 external schema file with $defs at depth 1, without pre-promotion: the bundler keeps the $defs block and the loss check passes', async () => {
     const inp = await load('tc02-defs', { prePromoteDefs: false });
-    expect(inp.stopped?.rule).toBe('NM-008');
-    expect(inp.lossCheck?.ok).toBe(false);
-    const d = inp.lossCheck!.difference!;
-    expect(d.reason).toContain('#/components/schemas/pet/$defs/Tag');
-    expect(d.a).toEqual({ file: 'in/pet.yaml', pointer: '/properties/tag' });
-    const f = inp.findings.find((x) => x.rule === 'NM-008')!;
-    expect(f.location).toMatchObject({ file: 'in/pet.yaml', pointer: '/properties/tag' });
-    note(E, 'api-ref-bundler 0.5.1 defect reproduced: hoisting an external schema file drops its `$defs` block while rebasing `#/$defs/X` to `#/components/schemas/<file>/$defs/X`, which then dangles. The loss check catches it (TC-E08-02).');
+    expect(inp.stopped).toBeUndefined();
+    expect(inp.lossCheck?.ok).toBe(true);
+    const pet = (inp.doc.components as { schemas: Record<string, Record<string, unknown>> }).schemas.pet!;
+    expect(Object.keys((pet.$defs ?? {}) as object)).toEqual(['Tag']);
+    note(E, 'api-ref-bundler 1.0.0 fixes the 0.5.1 defect: a hoisted external schema file keeps its `$defs` block and `#/$defs/X` is rebased through its slot (`#/components/schemas/<file>/$defs/X`), so it resolves. The loss check passes without pre-promotion (TC-E08-02). Pre-promotion stays, because the tree rejects `$defs` (TR-006) and every entry must become a schema file anyway.');
   });
 
   it('TC-E08-03 the same with pre-promotion passes; promotions listed as planned', async () => {

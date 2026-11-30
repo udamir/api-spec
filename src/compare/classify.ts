@@ -71,7 +71,7 @@ export const CLASSIFICATION_TABLE: { area: string; add: string; remove: string; 
   { area: 'exclusiveMinimum/Maximum (boolean, 3.0)', add: 'B if true', remove: N, replace: 'B if becomes true', response: 'inverted', source: 'asd tr' },
   { area: 'multipleOf', add: B, remove: N, replace: 'N if old multiple of new else B', response: 'inverted', source: 'asd nr' },
   { area: 'uniqueItems, readOnly, writeOnly', add: 'B if true', remove: N, replace: 'B if becomes true', response: 'inverted', source: 'asd rr' },
-  { area: 'pattern, format', add: B, remove: N, replace: B, response: 'inverted', source: 'asd [I,S,I]' },
+  { area: 'pattern, format', add: B, remove: N, replace: 'B both directions (a different value set, like a type replace)', response: 'add N, remove B, replace B', source: 'asd [I,S,I]; replace not inverted (api-smart-diff 2.x agrees)' },
   { area: 'default', add: N, remove: B, replace: B, response: 'inverted', source: 'asd [S,I,I]' },
   { area: 'oneOf/anyOf member', add: N, remove: B, replace: 'recurse', response: 'inverted', source: 'asd [S,I,I]' },
   { area: 'allOf member', add: B, remove: B, replace: 'recurse', response: 'inverted (N)', source: 'asd T' },
@@ -184,7 +184,7 @@ function schemaPairUncached(b: MNode, a: MNode, d: Dir): Rel[] {
       push(byDir(d, widened ? N : narrowed ? B : N), 'nullable');
       continue;
     }
-    if (k === 'pattern' || k === 'format') { push(byDir(d, action === 'remove' ? N : B), k); continue; }
+    if (k === 'pattern' || k === 'format') { push(byDir(d, action === 'remove' ? N : B, action === 'replace' ? B : undefined), k); continue; }
     if (k === 'default') { push(byDir(d, action === 'add' ? N : B), 'default'); continue; }
     if (k === 'const') { push(isResp(d) ? (action === 'add' ? N : B) : (action === 'remove' ? N : B), 'const'); continue; }
     if (k === 'contentEncoding' || k === 'contentMediaType') { push(B, k); continue; }
@@ -623,7 +623,7 @@ export function classifyKeywordChange(keyword: string, before: unknown, after: u
   }
   if (BOOL_TRUE_TIGHTENS.has(keyword)) return byDir(d, action === 'remove' ? N : after === true ? B : N);
   if (keyword === 'nullable') return byDir(d, action !== 'remove' && after === true ? N : before === true ? B : N);
-  if (keyword === 'pattern' || keyword === 'format') return byDir(d, action === 'remove' ? N : B);
+  if (keyword === 'pattern' || keyword === 'format') return byDir(d, action === 'remove' ? N : B, action === 'replace' ? B : undefined);
   if (keyword === 'default') return byDir(d, action === 'add' ? N : B);
   if (keyword === 'const') return isResp(d) ? (action === 'add' ? N : B) : (action === 'remove' ? N : B);
   if (keyword === 'contentEncoding' || keyword === 'contentMediaType') return B;

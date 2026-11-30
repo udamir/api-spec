@@ -1,4 +1,10 @@
 /**
+ * allof-merge 1.1.0 keeps the 0.x callbacks (`onMergeError`, `onRefResolveError`) with the same messages, so this table,
+ * written for 0.6.8, still maps every message the adapter receives. 1.x fixes most of the silent cases listed below
+ * (bounds, number/integer, allOf inside not, oneOf contradictions; if/then/else, unevaluated* and tuples are kept in
+ * allOf and reported) and reports them as typed issues (`onIssue`, `MERGE_ISSUES`); the adapter's pre-merge analysis
+ * still detects them itself and is therefore conservative. Moving the adapter to `onIssue` is a follow-up.
+ *
  * allof-merge 0.6.8 error table (DD §6.7), built from the library's dist/index.mjs (the published source maps do not
  * carry the TypeScript sources; the minified code was pretty-printed and read). Every error path of the pinned version:
  *

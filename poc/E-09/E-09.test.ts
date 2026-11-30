@@ -92,9 +92,12 @@ describe('E-09 allof-merge qualification and source maps', () => {
     expect(keep.findings.filter((f) => f.rule === 'BD-002')).toEqual([]);
   });
 
-  it('TC-E09-07 allOf inside not, if/then/else in members and unevaluatedProperties are BD-003, never silent', async () => {
+  it('TC-E09-07 if/then/else in members and unevaluatedProperties are BD-003, never silent; allOf inside not is merged', async () => {
+    // allof-merge 1.x merges an allOf inside `not` exactly (0.6.8 left it unmerged, which was BD-003)
+    const notCase = await composeTree(await treeOf({ A: { not: { allOf: [{ type: 'string' }, { minLength: 3 }] } } }, 'A'));
+    expect(notCase.errors).toEqual([]);
+    expect(comp(notCase.value, 'A')).toEqual({ not: { type: 'string', minLength: 3 } });
     const cases: [string, Record<string, object>, string][] = [
-      ['allOf inside not', { A: { not: { allOf: [{ type: 'string' }, { minLength: 3 }] } } }, 'allOf'],
       ['if/then/else in members', { A: { allOf: [{ if: { properties: { k: { const: 1 } } }, then: { required: ['a'] }, else: { required: ['c'] } }, { if: { properties: { k: { const: 2 } } }, then: { required: ['b'] } }] } }, 'if'],
       ['unevaluatedProperties', { A: { allOf: [{ properties: { a: { type: 'string' } } }, { unevaluatedProperties: false }] } }, 'unevaluatedProperties'],
       ['prefixItems with items', { A: { allOf: [{ prefixItems: [{ type: 'string' }] }, { items: { type: 'integer' } }] } }, 'prefixItems'],
@@ -128,10 +131,11 @@ describe('E-09 allof-merge qualification and source maps', () => {
     const f = b.findings.find((x) => x.rule === 'BD-001')!;
     expect(f.location.file).toBe(schemaFile('S'));
     expect(f.related!.map((x) => x.file)).toEqual([schemaFile('I')]);
-    // number with integer is satisfiable: the library still fails, which is a coverage gap (BD-003), not a contradiction
+    // number with integer is satisfiable: allof-merge 1.x merges it to integer (0.6.8 failed, which the adapter mapped to BD-003)
     const ni = await composeTree(await treeOf({ A: { allOf: [{ type: 'number' }, { type: 'integer' }] } }, 'A'));
-    expect(ni.errors.map((x) => x.kind)).toEqual(['unsupported']);
-    note(E, 'allof-merge 0.6.8 intersects `type` by name, so `number` with `integer` (satisfiable, result integer) is reported as "Could not merge values" and the component disappears from the output; the adapter maps it to BD-003 (library limitation) instead of BD-001.');
+    expect(ni.errors).toEqual([]);
+    expect(comp(ni.value, 'A')).toEqual({ type: 'integer' });
+    note(E, 'allof-merge 1.1.0 treats `integer` as a subset of `number`, so `number` with `integer` merges to `integer` without an error; 0.6.8 intersected type names, reported "Could not merge values" and dropped the component (mapped to BD-003).');
   });
 
   it('TC-E09-09 disjoint enum and minimum 10 vs maximum 5 are BD-001', async () => {

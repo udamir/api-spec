@@ -24,11 +24,11 @@ importers:
         specifier: ^8.20.0
         version: 8.20.0
       allof-merge:
-        specifier: 0.6.8
-        version: 0.6.8
+        specifier: 1.1.0
+        version: 1.1.0
       api-ref-bundler:
-        specifier: 0.5.1
-        version: 0.5.1
+        specifier: 1.0.0
+        version: 1.0.0
       commander:
         specifier: ^12.1.0
         version: 12.1.0
@@ -52,8 +52,8 @@ importers:
         specifier: 4.0.3
         version: 4.0.3
       api-smart-diff:
-        specifier: 1.0.6
-        version: 1.0.6
+        specifier: 2.0.2
+        version: 2.0.2
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
@@ -572,15 +572,20 @@ packages:
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
 
-  allof-merge@0.6.8:
-    resolution: {integrity: sha512-RJrHVDqITsU1kjE2L7s1hy4AYZSTlO1m9jTleYhVCEOfOpbbygRGfcEgrp+bW3oX/PcMUwVkt6MSJyXoyI6lRA==}
+  allof-merge@1.1.0:
+    resolution: {integrity: sha512-us5c3/fqcdqRunLsxGOKlSAoHzn64TaHNPSXwfev0+rkqdyHpFev30IYdZM9u3YfJ33dmsxxLpX7f2Mi4OZi3g==}
+    engines: {node: '>=22'}
 
   api-ref-bundler@0.5.1:
     resolution: {integrity: sha512-g5YOyKvQVDaTpRpDEmRtnAWZbi1Ur/i9qPJRVf6l9wafg+LJuJn6Aze+wI9h+1qpUSgvLE1CGCiOFlrrBwYEyg==}
     engines: {node: '>=18.0.0'}
 
-  api-smart-diff@1.0.6:
-    resolution: {integrity: sha512-kDkGblcJG9eqy6duqYC/Cr0jN5AC9RrELRSLb3rOKgeni+7wBkCxBVIcNQVtKbYwUQ3K9JOxfPTZaEZDWtyOhg==}
+  api-ref-bundler@1.0.0:
+    resolution: {integrity: sha512-vCzAU7oWu0PBtl/6qazDmx4l56YpOvlHP3iKS4HYsur2LNQ5EnWB3g7Q4dHNggt2dnbLV0pE8T56K4Rv0iYWiQ==}
+    engines: {node: '>=20.19.0'}
+
+  api-smart-diff@2.0.2:
+    resolution: {integrity: sha512-WHW3AHklu7pGM4YREXxafZhlXptviw8xKo8UrRU///UqWARzZxggaSvPdPbsbuBUVYp/ma3eiFTGRrJg09UUJg==}
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
@@ -954,9 +959,9 @@ packages:
     resolution: {integrity: sha512-MOKk9cjtpMrP4H1DmG+PtS7aFWg9OuSqxc/wpFcOE++yVnD5Bi5iKoXD6oqs+kltRwJRgZBYMozRNpQpxD/TJw==}
     engines: {node: '>=14.0.0'}
 
-  json-crawl@0.5.3:
-    resolution: {integrity: sha512-BEjjCw8c7SxzNK4orhlWD5cXQh8vCk2LqDr4WgQq4CV+5dvopeYwt1Tskg67SuSLKvoFH5g0yuYtg7rcfKV6YA==}
-    engines: {node: '>=14.0.0'}
+  json-crawl@1.2.0:
+    resolution: {integrity: sha512-fNVoylzzpQx++/XEqChuX4Hyf3M1U1mM8zpWn6kAfQHbuHsSxuW1AgnjqL62kPl2PHuMdCMKgWs6iU1Go1gj9Q==}
+    engines: {node: '>=18.0.0'}
 
   json-schema-to-ts@2.7.2:
     resolution: {integrity: sha512-R1JfqKqbBR4qE8UyBR56Ms30LL62/nlhoz+1UkfI/VE7p54Awu919FZ6ZUPG8zIa3XB65usPJgr1ONVncUGSaQ==}
@@ -1820,18 +1825,22 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  allof-merge@0.6.8:
+  allof-merge@1.1.0:
     dependencies:
-      json-crawl: 0.5.3
+      json-crawl: 1.2.0
 
   api-ref-bundler@0.5.1:
     dependencies:
       json-crawl: 0.4.2
 
-  api-smart-diff@1.0.6:
+  api-ref-bundler@1.0.0:
     dependencies:
-      allof-merge: 0.6.8
-      json-crawl: 0.5.3
+      json-crawl: 1.2.0
+
+  api-smart-diff@2.0.2:
+    dependencies:
+      allof-merge: 1.1.0
+      json-crawl: 1.2.0
 
   argparse@2.0.1: {}
 
@@ -2300,7 +2309,7 @@ snapshots:
 
   json-crawl@0.4.2: {}
 
-  json-crawl@0.5.3: {}
+  json-crawl@1.2.0: {}
 
   json-schema-to-ts@2.7.2:
     dependencies:

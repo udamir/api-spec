@@ -15,7 +15,8 @@ type Rule = string | Record<string, unknown> | (() => Record<string, unknown>);
 /** OpenAPI 3.1 rules: schemas (with 2020-12 keywords) hoist into components/schemas; examples are inlined, never hoisted. */
 export function openApi31Rules(): Record<string, unknown> {
   const schema = (): Record<string, unknown> => {
-    const s: Record<string, Rule> = { '#': '/components/schemas' };
+    // api-ref-bundler 1.x rewrites a string-valued reference only where a rule marks it (`refs: "string"`)
+    const s: Record<string, Rule> = { '#': '/components/schemas', '/discriminator': { '/mapping': { '/*': { refs: 'string' } } } };
     for (const k of ['not', 'items', 'additionalProperties', 'if', 'then', 'else', 'contains', 'propertyNames', 'unevaluatedItems', 'unevaluatedProperties', 'contentSchema']) s[`/${k}`] = () => schema();
     for (const k of ['allOf', 'oneOf', 'anyOf', 'prefixItems', 'properties', 'patternProperties', 'dependentSchemas', '$defs']) s[`/${k}`] = { '/*': () => schema() };
     return s;

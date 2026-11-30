@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { apiDiff } from 'api-smart-diff';
+import { apiCompare } from 'api-smart-diff';
 import { buildModel } from '../../src/compare/model.ts';
 import { CLASSIFICATION_TABLE, classifyChanges, classifyStats, diffModels, resetClassifyMemo, worstClass } from '../../src/compare/classify.ts';
 import type { Change, ChangeClass } from '../../src/compare/types.ts';
@@ -32,19 +32,15 @@ function bothDirs(before: unknown, after: unknown): { request: Change[]; respons
 }
 const classes = (cs: Change[]) => cs.map((c) => c.class);
 
-/** Explained differences between api-smart-diff 1.0.6 and the port (TC-E11-11). */
+/** Explained differences between api-smart-diff 2.0.2 and the port (TC-E11-11). 1.0.6 differed on 15 pairs; 2.0.2 agrees on 10 of them. */
 const EXPLAINED: Record<string, string> = {
-  'enum-keyword-added': 'asd normalizes a missing enum to [] and classifies each added value as non-breaking in requests (breaking in responses); adding an enum restricts the value set, so the port classifies the keyword addition as breaking in requests and non-breaking in responses.',
-  'required-added-with-default': 'asd inverts its whole add rule for responses, so its default-value exception (non-breaking) becomes breaking in responses; a response property that becomes required never breaks a client, so the port keeps non-breaking.',
-  'nullable-added': 'asd uses its uniqueItems/readOnly rule for nullable (adding true is breaking in requests); nullable widens the value set like adding "null" to a type array (DD §6.8.4), so the port reverses it: non-breaking in requests, breaking in responses.',
   'op-operationId-changed': 'asd treats operationId as an annotation; HLD §5.1 reports an operation rename as breaking for generated clients.',
-  'op-security-scope-removed': 'asd applies [S,I,I] to the scope list of a requirement (scope removed: breaking); a token must hold every listed scope, so removing a scope is non-breaking for clients in the port.',
-  'op-security-scope-added': 'asd applies [S,I,I] to the scope list of a requirement (scope added: non-breaking); a client token lacking the new scope is refused, so the port classifies an added scope as breaking.',
-  'type-replaced': 'asd classifies a scalar type replace with [I,S,I] and inverts it for responses, so string → integer in a response is non-breaking; the port treats a type change as member added + member removed, which is breaking in both directions.',
-  'type-added': 'asd infers a missing type from type-specific keywords (maxLength → string) before comparing, so adding `type: string` is no change; in JSON Schema a keyword does not imply a type (`{maxLength: 3}` also accepts numbers), so adding type narrows the value set: breaking in requests, non-breaking in responses.',
   'property-reordered': 'asd ignores property order; the port keeps properties as a protected order (needed by the equality gate) and reports a reorder as an annotation.',
-  'allOf-member-added': 'asd merges allOf (allof-merge) before comparing and reports the merged required addition as unclassified; the port compares allOf members positionally/by hash (member added: breaking in requests, non-breaking in responses).',
-  'op-param-required-added': 'asd classifies the addition of a whole parameters array with the list rule [S,I,I] (non-breaking) without looking at `required`; the port evaluates each added parameter (required without default: breaking). asd defect.',
+  'property-removed-required': 'api-smart-diff 2.x classifies removing a request property as risky (the server stops reading a value clients still send) and counts here as breaking; the port classifies by validation: without additionalProperties: false the request value set widens, so non-breaking. The port has no risky class.',
+  'default-added': 'api-smart-diff 2.x treats `default` as an annotation in every direction; the port keeps the 1.0.6 rule [S,I,I] inverted for responses: a client that reads a missing response field as "no value" must now apply the default, so adding one is breaking in responses.',
+  'op-response-removed': 'api-smart-diff 2.x classifies removing a documented response as non-breaking (clients only stop receiving it); the port classifies it as breaking because generated clients lose the typed response (the ApiError union of the TS package changes).',
+  'op-response-header-removed': 'api-smart-diff 2.x classifies removing a response header as non-breaking; the port classifies it as breaking, because a client that reads the header gets nothing.',
+  'op-link-changed': 'api-smart-diff 2.x classifies a changed link target (`operationId`) as breaking; the port has no rules for Link Objects yet and reports the change as unclassified (port gap; links are not used by the generators).',
 };
 
 describe('E-11 change classifier port', () => {
@@ -133,15 +129,16 @@ describe('E-11 change classifier port', () => {
   });
 
   it('TC-E11-11 3.0-equivalent pairs compared with api-smart-diff: differences listed and explained', () => {
-    const asdClass = (t: string): ChangeClass => (t === 'deprecated' ? 'annotation' : (t as ChangeClass));
+    // api-smart-diff 2.x adds `risky` (may break some clients) and `deprecated`; the port has no risky class, so risky counts as breaking
+    const asdClass = (t: string): ChangeClass => (t === 'deprecated' ? 'annotation' : t === 'risky' ? 'breaking' : (t as ChangeClass));
     const rows: { id: string; asd: Expected; port: Expected; explanation?: string }[] = [];
     let compared = 0;
     for (const p of PAIRS) {
       if (p.v31) continue;
       compared++;
       const [b, a] = pairDocs(p, '3.0.3');
-      // api-smart-diff 1.0.6 mutates its inputs (e.g. adds `enum: []`), so it gets deep copies
-      const diffs = apiDiff(structuredClone(b), structuredClone(a)) as { type: string }[];
+      // deep copies: api-smart-diff 1.0.6 mutated its inputs; 2.x does not, but the copies keep the comparison independent
+      const { diffs } = apiCompare(structuredClone(b), structuredClone(a));
       const asd = worstClass(diffs.map((d) => asdClass(d.type))) ?? 'none';
       const port = overall(classifyChanges(buildModel(b), buildModel(a)));
       if (asd !== port) {
