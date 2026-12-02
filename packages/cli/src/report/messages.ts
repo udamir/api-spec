@@ -72,6 +72,7 @@ export const CORE_RULES: readonly RuleDef[] = [
     templates: {
       'invalid-option': 'The command-line options are invalid.',
       'unknown-command': 'The command is not known.',
+      'missing-command': 'No command was given.',
       'unknown-format': 'The report format is not one of json, text, md, sarif, gitlab-codequality.',
       'report-targets': 'At most one report format may be written to standard output.',
       'unknown-rule': 'No rule has this id.',
