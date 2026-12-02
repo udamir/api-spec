@@ -1,0 +1,46 @@
+{
+  "name": "@aspec/cli",
+  "version": "1.0.0-rc.0",
+  "description": "aspec: an OpenAPI contract as a versioned source tree changed only through migrations",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "aspec": "./dist/aspec.mjs"
+  },
+  "files": [
+    "dist",
+    "schemas"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "aspec": "vpx src/cli/main.ts",
+    "build": "vp pack",
+    "check": "vp check",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vp test --project unit",
+    "test:e2e": "vp test --project e2e",
+    "test:load": "vp test --project load",
+    "coverage": "vp test --project unit --project e2e --coverage",
+    "verify": "pnpm typecheck && vp check && pnpm coverage"
+  },
+  "dependencies": {
+    "@redocly/openapi-core": "2.54.3",
+    "ajv": "8.20.0",
+    "allof-merge": "1.1.0",
+    "api-ref-bundler": "1.0.0",
+    "commander": "15.1.0",
+    "node-diff3": "3.2.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.0",
+    "@vitest/coverage-v8": "5.1.1",
+    "fast-check": "4.11.0",
+    "typescript": "7.0.2",
+    "vite-plus": "1.8.0",
+    "vitest": "5.1.1"
+  }
+}

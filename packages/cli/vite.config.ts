@@ -1,0 +1,81 @@
+import { defineConfig } from 'vite-plus';
+
+/**
+ * One config for the whole toolchain: oxfmt, oxlint (type-aware, with type check), vitest and tsdown.
+ * Quality gates: cyclomatic complexity <= 8 per function, nesting <= 3, functions <= 60 lines,
+ * no `any`, no non-null assertions, no floating promises, 100 % coverage of `src/`.
+ */
+export default defineConfig({
+  fmt: {
+    singleQuote: true,
+    printWidth: 120,
+    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**'],
+  },
+  lint: {
+    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**'],
+    options: { typeAware: true, typeCheck: true },
+    categories: { correctness: 'error', suspicious: 'error' },
+    rules: {
+      complexity: ['error', { max: 8 }],
+      'max-depth': ['error', { max: 3 }],
+      'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
+      'max-params': ['error', { max: 4 }],
+      'max-nested-callbacks': ['error', { max: 3 }],
+      'no-console': 'error',
+      eqeqeq: 'error',
+      'typescript/no-explicit-any': 'error',
+      'typescript/no-non-null-assertion': 'error',
+      'typescript/no-floating-promises': 'error',
+      'typescript/no-misused-promises': 'error',
+      'typescript/await-thenable': 'error',
+      'typescript/no-unsafe-argument': 'error',
+      'typescript/no-unsafe-assignment': 'error',
+      'typescript/no-unsafe-call': 'error',
+      'typescript/no-unsafe-member-access': 'error',
+      'typescript/no-unsafe-return': 'error',
+      'typescript/switch-exhaustiveness-check': 'error',
+      'typescript/consistent-type-imports': 'error',
+      'unicorn/no-array-sort': 'off',
+    },
+    overrides: [
+      {
+        files: ['**/*.test.ts', 'test/**'],
+        rules: {
+          'max-lines-per-function': 'off',
+          'max-nested-callbacks': 'off',
+          'typescript/no-non-null-assertion': 'off',
+        },
+      },
+      {
+        files: ['src/cli/main.ts', 'src/cli/io.ts'],
+        rules: { 'no-console': 'off' },
+      },
+    ],
+  },
+  test: {
+    pool: 'forks',
+    testTimeout: 120_000,
+    projects: [
+      { extends: true, test: { name: 'unit', include: ['src/**/*.test.ts'] } },
+      { extends: true, test: { name: 'e2e', include: ['test/e2e/**/*.test.ts'], testTimeout: 600_000 } },
+      { extends: true, test: { name: 'load', include: ['test/load/**/*.test.ts'], testTimeout: 3_600_000 } },
+    ],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.test.ts', 'src/**/types.ts', 'src/cli/main.ts'],
+      reporter: ['text-summary', 'json-summary', 'html'],
+      thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },
+    },
+  },
+  pack: {
+    entry: { aspec: 'src/cli/main.ts', 'aspec-merge-file': 'src/merge/driverMain.ts' },
+    format: ['esm'],
+    platform: 'node',
+    target: 'node22',
+    outExtensions: () => ({ js: '.mjs' }),
+    dts: false,
+    sourcemap: true,
+    clean: true,
+  },
+});

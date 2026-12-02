@@ -24,3 +24,8 @@ test/corpus/cache/
 poc/results
 poc/scratch/
 poc/E-31/transcripts/
+packages/cli/dist/
+packages/cli/coverage/
+packages/cli/.aspec/
+packages/cli/test/load/results/
+node_modules/
