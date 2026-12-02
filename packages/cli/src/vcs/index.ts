@@ -1,0 +1,40 @@
+export { openCatFile, parseBatchAnswer, type CatFileReader } from './catFile.ts';
+export { commitTree, formatMessage, writeTree, type CommitTreeOptions, type Identity, type Trailer } from './commit.ts';
+export { configGet, configSet } from './config.ts';
+export { committerDate, parseAsOf, resolveReferenceDate, type ReferenceDateInput } from './date.ts';
+export {
+  checkRevision,
+  firstLine,
+  gitEnv,
+  gitFailure,
+  runGit,
+  splitNul,
+  text,
+  type GitContext,
+  type GitOutput,
+  type GitRunOptions,
+} from './exec.ts';
+export {
+  currentBranch,
+  isAncestor,
+  mergeBase,
+  resolveRef,
+  revParse,
+  updateRef,
+  type ObjectType,
+  type UpdateRefOptions,
+} from './refs.ts';
+export {
+  diffNameStatus,
+  lsIndex,
+  lsTree,
+  parseIndexRecord,
+  parseNameStatus,
+  parseTreeRecord,
+  readFileAt,
+  type ChangeStatus,
+  type IndexEntry,
+  type NameStatus,
+  type TreeEntry,
+} from './tree.ts';
+export { add, initRepo, isWorkTree, parseStatus, repoRoot, statusPorcelain, type StatusEntry } from './worktree.ts';

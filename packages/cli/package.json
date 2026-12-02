@@ -1,10 +1,9 @@
 {
   "name": "@aspec/cli",
   "version": "1.0.0-rc.0",
+  "private": true,
   "description": "aspec: an OpenAPI contract as a versioned source tree changed only through migrations",
   "license": "UNLICENSED",
-  "private": true,
-  "type": "module",
   "bin": {
     "aspec": "./dist/aspec.mjs"
   },
@@ -12,9 +11,7 @@
     "dist",
     "schemas"
   ],
-  "engines": {
-    "node": ">=22"
-  },
+  "type": "module",
   "scripts": {
     "aspec": "vpx src/cli/main.ts",
     "build": "vp pack",
@@ -42,5 +39,8 @@
     "typescript": "7.0.2",
     "vite-plus": "1.8.0",
     "vitest": "5.1.1"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
