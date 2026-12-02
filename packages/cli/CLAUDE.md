@@ -26,7 +26,7 @@ pnpm verify                        # typecheck + check + coverage: the gate for 
 - **Types:** strict TS 7 with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `verbatimModuleSyntax`, `erasableSyntaxOnly` (no enums, no namespaces, no parameter properties). No `any`, no non-null `!`, no unsafe member access; parse untyped data (`unknown`) through type guards in `src/util/guards.ts`.
 - **Complexity:** cyclomatic complexity ≤ 8, nesting depth ≤ 3, ≤ 60 lines and ≤ 4 parameters per function (pass an options object), callbacks nested ≤ 3. Prefer small pure functions and lookup tables over branching.
 - **Coverage:** 100 % lines, functions, statements and branches of `src/` (excluding `src/cli/main.ts` and `types.ts` files). `/* v8 ignore next */` is allowed only for a defensive branch that cannot be reached, with a comment saying why. Tests are colocated: `src/<module>/<file>.test.ts`.
-- **Tests import** from `vite-plus/test`, never from `vitest`. Property tests use `fast-check`. Use `src/testing/` helpers (temp dirs, git sandbox, tree builders) instead of ad-hoc setup.
+- **Tests import** from `vite-plus/test`, never from `vitest`. Property tests use `fast-check`. Use the helpers in `test/support/` (temp dirs, git sandbox, tree builders, fixtures) instead of ad-hoc setup; they are test code and outside the coverage scope.
 - **Imports:** relative imports end in `.ts`; type-only imports use `import type`. Each module exposes its public API from `src/<module>/index.ts`; other modules import only from that index.
 - **No console** outside `src/cli/io.ts`; commands return a `Report`, the CLI renders it.
 
