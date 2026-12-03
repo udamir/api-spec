@@ -20,7 +20,7 @@ import {
   type StageOutcome,
 } from '../lint/index.ts';
 import { createFinding, type ChangeRef, type Finding } from '../report/index.ts';
-import { GitTreeStore, type FileStore } from '../store/index.ts';
+import { GitTreeStore, READ_CONCURRENCY, gitBlobId, mapLimit, type FileStore } from '../store/index.ts';
 import {
   childPointer,
   deepEqualOrdered,
@@ -36,6 +36,7 @@ import {
   applyToBase,
   baseProblem,
   cachedExpected,
+  committedLayout,
   layoutOf,
   readBase,
   type BaseTree,
@@ -47,7 +48,7 @@ import { mergedModified } from './merged.ts';
 import { openMigration, resolveTarget, type OpenMigration } from './open.ts';
 import { replayLists, sameContent } from './replay.ts';
 import { MIGRATE_REGISTRY } from './rules.ts';
-import { contentContext, type StateFile } from './state.ts';
+import { contentContext, isExpectedPath, type StateFile } from './state.ts';
 import { locatedChanges, replay, treeDifferences } from './verify.ts';
 import { parseMigration } from './format.ts';
 import type { Migration } from './types.ts';
@@ -91,6 +92,8 @@ interface TargetBranch {
   readonly kind: 'target';
   /** The expected files of the parent plus the migrations added, or the failure */
   readonly expected?: Expected | { readonly ok: true; readonly files: ReadonlyMap<string, Uint8Array> };
+  /** Only these paths can differ from `expected`, which then holds their expected bytes alone */
+  readonly paths?: readonly string[];
 }
 
 /**
@@ -146,14 +149,66 @@ async function isShallow(git: GitContext): Promise<boolean> {
   return text(await runGit(git, ['rev-parse', '--is-shallow-repository'])).trim() === 'true';
 }
 
-/** A commit with a tree plus the migrations the checked store adds to its inventory. */
+/** The migrations the checked store adds to a commit's inventory. */
+async function addedTo(ctx: StageContext, commit: GitTreeStore): Promise<{ file: string; migration: Migration }[]> {
+  const inventory = await commit.read(INVENTORY_FILE);
+  return addedMigrations(ctx.store, inventory === undefined ? [] : parseInventory(inventory).tags);
+}
+
+/** A checked file's git blob id: the loaded tree's bytes hashed, else the store's; `undefined` when it is missing. */
+async function checkedBlobId(ctx: StageContext, path: string): Promise<string | undefined> {
+  const bytes = ctx.tree.files.get(path)?.bytes ?? (await ctx.store.read(path));
+  return bytes === undefined ? undefined : gitBlobId(bytes);
+}
+
+/**
+ * The checked store against a commit it adds no migration to, whose tree is then the expected tree as it is
+ * (check-speed): the paths a full comparison visits (the commit's expected paths in its own layout, the store's in the
+ * checked one) are compared by git blob id, and only those that differ are read and verified. An unchanged tree reads
+ * and parses no committed file; every edit, deletion and new file still differs.
+ */
+async function unchangedSince(
+  ctx: StageContext,
+  input: { commit: GitTreeStore; layout: Layout },
+): Promise<TargetBranch> {
+  const committed = await committedLayout(input.commit, input.layout);
+  const ids = new Map(
+    (await input.commit.list())
+      .filter((path) => isExpectedPath(path, committed))
+      .map((path) => [path, input.commit.blobId(path)]),
+  );
+  const listed = (await ctx.store.list()).filter((path) => isExpectedPath(path, input.layout));
+  const paths = sortCodePoint(new Set([...ids.keys(), ...listed]));
+  const checked = await mapLimit(paths, READ_CONCURRENCY, (path) => checkedBlobId(ctx, path));
+  const differing = paths.filter((path, index) => checked[index] === undefined || checked[index] !== ids.get(path));
+  const committedFiles = differing.filter((path) => ids.has(path));
+  const bytes = await mapLimit(committedFiles, READ_CONCURRENCY, (path) => input.commit.read(path));
+  const files = new Map(committedFiles.flatMap((path, index) => entryOf(path, bytes[index])));
+  return { kind: 'target', expected: { ok: true, files }, paths: differing };
+}
+
+function entryOf(path: string, bytes: Uint8Array | undefined): [string, Uint8Array][] {
+  /* v8 ignore next -- a path the commit lists always reads */
+  return bytes === undefined ? [] : [[path, bytes]];
+}
+
+/**
+ * A commit with a tree plus the migrations the checked store adds to its inventory. Without added migrations the
+ * commit's tree is the expected tree, and only the files that differ from it are verified.
+ */
 async function replayOn(
   ctx: StageContext,
   input: { git: GitContext; commit: string; layout: Layout },
 ): Promise<TargetBranch> {
-  const base = await readBase(input.git, input.commit, input.layout);
-  const migrations = await addedMigrations(ctx.store, base.inventory);
-  return { kind: 'target', expected: await replay({ base, migrations, layout: input.layout }) };
+  const commit = await GitTreeStore.open(input.git, input.commit);
+  try {
+    const migrations = await addedTo(ctx, commit);
+    if (migrations.length === 0) return await unchangedSince(ctx, { commit, layout: input.layout });
+    const base = await readBase(input.git, commit.commit, input.layout);
+    return { kind: 'target', expected: await replay({ base, migrations, layout: input.layout }) };
+  } finally {
+    await commit.close();
+  }
 }
 
 const STOP_REASONS: Readonly<Record<string, string>> = {
@@ -175,8 +230,8 @@ function stoppedBy(seed: { rule: string; template: string; command?: string; act
 /**
  * Target-branch mode: the parent commit's tree plus the migrations this commit adds (AD §11.2 step 2). In a shallow
  * clone without the parent the check stops (MN-009). The init commit (no parent, or a parent without a tree) imported
- * the tree: the working tree is verified against the init commit itself (its uncommitted edits), the index against
- * nothing.
+ * the tree: the working tree is verified against the init commit itself (its uncommitted edits). The index is verified
+ * against `HEAD`, the parent of the commit it stages.
  */
 async function targetSituation(ctx: StageContext, git: GitContext, layout: Layout): Promise<Situation> {
   if (ctx.store.kind !== 'git-index') return workingTargetSituation(ctx, git, layout);
@@ -254,7 +309,8 @@ async function targetChanges(ctx: StageContext, situation: TargetBranch): Promis
   if (!expected.ok)
     return { findings: expected.findings, state: 'failed', reason: 'the added migrations do not apply' };
   const layout = layoutOf(ctx.manifest);
-  return { findings: await treeDifferences({ files: expected.files, store: ctx.store, layout }) };
+  const paths = optional('paths', situation.paths);
+  return { findings: await treeDifferences({ files: expected.files, store: ctx.store, layout, ...paths }) };
 }
 
 /** Ticket-branch mode: the expected tree (from the cache when present); differences name the change that wrote them. */

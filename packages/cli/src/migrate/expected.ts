@@ -123,7 +123,7 @@ function baseWithoutTree(commit: string): AspecError {
  * an endpoint folder changed on the branch without moving the endpoint files (AD §5: that is a migration of root
  * renames) shows as removed endpoints (RV-006) instead of a base without endpoints.
  */
-async function committedLayout(store: FileStore, layout: Layout): Promise<Layout> {
+export async function committedLayout(store: FileStore, layout: Layout): Promise<Layout> {
   const bytes = await store.read(MANIFEST_FILE);
   const manifest = bytes === undefined ? undefined : parseManifest(bytes).manifest;
   return manifest === undefined ? layout : layoutOf(manifest);
