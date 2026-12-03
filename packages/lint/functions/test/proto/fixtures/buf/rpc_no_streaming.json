@@ -1,0 +1,409 @@
+{
+ "id": "buf/lint/rpc_no_streaming",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunRPCNoStreaming",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/rpc_no_streaming"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "RPC_NO_CLIENT_STREAMING",
+    "RPC_NO_SERVER_STREAMING"
+   ],
+   "allowCommentIgnores": false
+  },
+  "rules": [
+   "RPC_NO_CLIENT_STREAMING",
+   "RPC_NO_SERVER_STREAMING"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a.proto": "syntax = \"proto3\";\n\npackage a;\n\nimport \"google/protobuf/empty.proto\";\n\nservice Foo {\n  rpc NoStreaming(google.protobuf.Empty) returns (google.protobuf.Empty) {}\n  rpc RequestStreaming(stream google.protobuf.Empty) returns (google.protobuf.Empty) {}\n  rpc ResponseStreaming(google.protobuf.Empty) returns (stream google.protobuf.Empty) {}\n  rpc BothStreaming(stream google.protobuf.Empty) returns (stream google.protobuf.Empty) {}\n}\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "google/protobuf/empty.proto": {
+     "syntax": "proto3",
+     "package": "google.protobuf",
+     "options": {
+      "java_package": "com.google.protobuf",
+      "java_outer_classname": "EmptyProto",
+      "java_multiple_files": true,
+      "go_package": "google.golang.org/protobuf/types/known/emptypb",
+      "objc_class_prefix": "GPB",
+      "csharp_namespace": "Google.Protobuf.WellKnownTypes"
+     },
+     "bundled": true
+    },
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a",
+     "imports": [
+      "google/protobuf/empty.proto"
+     ]
+    }
+   },
+   "services": {
+    "a.Foo": {
+     "title": "Foo",
+     "file": "a.proto",
+     "methods": {
+      "NoStreaming": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        }
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        }
+       }
+      },
+      "RequestStreaming": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        },
+        "stream": true
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        }
+       }
+      },
+      "ResponseStreaming": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        }
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        },
+        "stream": true
+       }
+      },
+      "BothStreaming": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        },
+        "stream": true
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        },
+        "stream": true
+       }
+      }
+     }
+    }
+   },
+   "components": {
+    "messages": {
+     "google.protobuf.Empty": {
+      "title": "Empty",
+      "file": "google/protobuf/empty.proto",
+      "description": "A generic empty message that you can re-use to avoid defining duplicated\nempty messages in your APIs. A typical example is to use it as the request\nor the response type of an API method. For instance:\n\n service Foo {\n rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty);\n }",
+      "type": "object",
+      "properties": {}
+     }
+    }
+   }
+  },
+  "sourceMap": {
+   "#/services/a.Foo/methods/NoStreaming": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 2
+    },
+    "end": {
+     "line": 7,
+     "column": 75
+    }
+   },
+   "#/services/a.Foo/methods/NoStreaming/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 18
+    },
+    "end": {
+     "line": 7,
+     "column": 39
+    }
+   },
+   "#/services/a.Foo/methods/NoStreaming/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 50
+    },
+    "end": {
+     "line": 7,
+     "column": 71
+    }
+   },
+   "#/services/a.Foo/methods/RequestStreaming": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 2
+    },
+    "end": {
+     "line": 8,
+     "column": 87
+    }
+   },
+   "#/services/a.Foo/methods/RequestStreaming/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 30
+    },
+    "end": {
+     "line": 8,
+     "column": 51
+    }
+   },
+   "#/services/a.Foo/methods/RequestStreaming/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 62
+    },
+    "end": {
+     "line": 8,
+     "column": 83
+    }
+   },
+   "#/services/a.Foo/methods/RequestStreaming/request/stream": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 23
+    },
+    "end": {
+     "line": 8,
+     "column": 29
+    }
+   },
+   "#/services/a.Foo/methods/ResponseStreaming": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 2
+    },
+    "end": {
+     "line": 9,
+     "column": 88
+    }
+   },
+   "#/services/a.Foo/methods/ResponseStreaming/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 24
+    },
+    "end": {
+     "line": 9,
+     "column": 45
+    }
+   },
+   "#/services/a.Foo/methods/ResponseStreaming/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 63
+    },
+    "end": {
+     "line": 9,
+     "column": 84
+    }
+   },
+   "#/services/a.Foo/methods/ResponseStreaming/response/stream": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 56
+    },
+    "end": {
+     "line": 9,
+     "column": 62
+    }
+   },
+   "#/services/a.Foo/methods/BothStreaming": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 2
+    },
+    "end": {
+     "line": 10,
+     "column": 91
+    }
+   },
+   "#/services/a.Foo/methods/BothStreaming/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 27
+    },
+    "end": {
+     "line": 10,
+     "column": 48
+    }
+   },
+   "#/services/a.Foo/methods/BothStreaming/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 66
+    },
+    "end": {
+     "line": 10,
+     "column": 87
+    }
+   },
+   "#/services/a.Foo/methods/BothStreaming/request/stream": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 20
+    },
+    "end": {
+     "line": 10,
+     "column": 26
+    }
+   },
+   "#/services/a.Foo/methods/BothStreaming/response/stream": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 59
+    },
+    "end": {
+     "line": 10,
+     "column": 65
+    }
+   },
+   "#/services/a.Foo": {
+    "file": "a.proto",
+    "start": {
+     "line": 6,
+     "column": 0
+    },
+    "end": {
+     "line": 11,
+     "column": 1
+    }
+   },
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 11,
+     "column": 1
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   },
+   "#/files/a.proto/imports/0": {
+    "file": "a.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 37
+    }
+   }
+  },
+  "ownFiles": [
+   "a.proto"
+  ],
+  "lintedFiles": [
+   "a.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "RPC_NO_CLIENT_STREAMING",
+    "file": "a.proto",
+    "startLine": 9,
+    "startColumn": 3,
+    "endLine": 9,
+    "endColumn": 88
+   },
+   {
+    "code": "RPC_NO_SERVER_STREAMING",
+    "file": "a.proto",
+    "startLine": 10,
+    "startColumn": 3,
+    "endLine": 10,
+    "endColumn": 89
+   },
+   {
+    "code": "RPC_NO_CLIENT_STREAMING",
+    "file": "a.proto",
+    "startLine": 11,
+    "startColumn": 3,
+    "endLine": 11,
+    "endColumn": 92
+   },
+   {
+    "code": "RPC_NO_SERVER_STREAMING",
+    "file": "a.proto",
+    "startLine": 11,
+    "startColumn": 3,
+    "endLine": 11,
+    "endColumn": 92
+   }
+  ]
+ }
+}

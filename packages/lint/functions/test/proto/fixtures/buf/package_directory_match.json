@@ -1,0 +1,214 @@
+{
+ "id": "buf/lint/package_directory_match",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunPackageDirectoryMatch",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/package_directory_match"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "PACKAGE_DIRECTORY_MATCH"
+   ],
+   "allowCommentIgnores": false
+  },
+  "rules": [
+   "PACKAGE_DIRECTORY_MATCH"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a/b/a_b.proto": "syntax = \"proto3\";\n\npackage a.b;\n",
+  "a/b/a_c.proto": "syntax = \"proto3\";\n\npackage a.c;\n",
+  "no_package.proto": "syntax = \"proto3\";\n",
+  "sub/a/b/a_b.proto": "syntax = \"proto3\";\n\npackage a.b;\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "a/b/a_b.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    },
+    "a/b/a_c.proto": {
+     "syntax": "proto3",
+     "package": "a.c"
+    },
+    "no_package.proto": {
+     "syntax": "proto3"
+    },
+    "sub/a/b/a_b.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    }
+   }
+  },
+  "sourceMap": {
+   "#/files/a~1b~1a_b.proto": {
+    "file": "a/b/a_b.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/a~1b~1a_b.proto/syntax": {
+    "file": "a/b/a_b.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a~1b~1a_b.proto/package": {
+    "file": "a/b/a_b.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/a~1b~1a_c.proto": {
+    "file": "a/b/a_c.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/a~1b~1a_c.proto/syntax": {
+    "file": "a/b/a_c.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a~1b~1a_c.proto/package": {
+    "file": "a/b/a_c.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/no_package.proto": {
+    "file": "no_package.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/no_package.proto/syntax": {
+    "file": "no_package.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/sub~1a~1b~1a_b.proto": {
+    "file": "sub/a/b/a_b.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/sub~1a~1b~1a_b.proto/syntax": {
+    "file": "sub/a/b/a_b.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/sub~1a~1b~1a_b.proto/package": {
+    "file": "sub/a/b/a_b.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   }
+  },
+  "ownFiles": [
+   "a/b/a_b.proto",
+   "a/b/a_c.proto",
+   "no_package.proto",
+   "sub/a/b/a_b.proto"
+  ],
+  "lintedFiles": [
+   "a/b/a_b.proto",
+   "a/b/a_c.proto",
+   "no_package.proto",
+   "sub/a/b/a_b.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "PACKAGE_DIRECTORY_MATCH",
+    "file": "a/b/a_c.proto",
+    "startLine": 3,
+    "startColumn": 1,
+    "endLine": 3,
+    "endColumn": 13
+   },
+   {
+    "code": "PACKAGE_DIRECTORY_MATCH",
+    "file": "sub/a/b/a_b.proto",
+    "startLine": 3,
+    "startColumn": 1,
+    "endLine": 3,
+    "endColumn": 13
+   }
+  ]
+ }
+}

@@ -1,0 +1,847 @@
+{
+ "id": "buf/lint/enum_value_prefix",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunEnumValuePrefix",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/enum_value_prefix"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "ENUM_VALUE_PREFIX"
+   ],
+   "allowCommentIgnores": false
+  },
+  "rules": [
+   "ENUM_VALUE_PREFIX"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a.proto": "syntax = \"proto3\";\n\npackage a;\n\nenum Test {\n  TEST_UNSPECIFIED = 0;\n  TEST_SUCCESS = 1;\n  TEST_SUCCESS_TWO = 2;\n  TEST_SUCCESS_THREE_3 = 3;\n  TESt_FAIL = 4;\n  test_FAIL_5 = 5;\n  test__FAIL_6 = 6;\n}\n\nmessage Foo {\n  message Bar {\n    enum Test1 {\n      TEST1_UNSPECIFIED = 0;\n      TEST1_SUCCESS = 1;\n      TEST1_SUCCESS_TWO = 2;\n      TEST1_SUCCESS_THREE_3 = 3;\n      TESt1_FAIL = 4;\n      test1_FAIL_5 = 5;\n      test1__FAIL_6 = 6;\n      TEST_1_FAIL_7 = 7;\n    }\n  }\n  enum Test1 {\n    TEST1_UNSPECIFIED = 0;\n    TEST1_SUCCESS = 1;\n    TEST1_SUCCESS_TWO = 2;\n    TEST1_SUCCESS_THREE_3 = 3;\n    TESt1_FAIL = 4;\n    test1_FAIL_5 = 5;\n    test1__FAIL_6 = 6;\n    TEST_1_FAIL_7 = 7;\n  }\n}\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a"
+    }
+   },
+   "components": {
+    "messages": {
+     "a.Foo": {
+      "title": "Foo",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.Foo.Bar": {
+      "title": "Bar",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     }
+    },
+    "enums": {
+     "a.Test": {
+      "title": "Test",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "TEST_UNSPECIFIED": {
+        "number": 0
+       },
+       "TEST_SUCCESS": {
+        "number": 1
+       },
+       "TEST_SUCCESS_TWO": {
+        "number": 2
+       },
+       "TEST_SUCCESS_THREE_3": {
+        "number": 3
+       },
+       "TESt_FAIL": {
+        "number": 4
+       },
+       "test_FAIL_5": {
+        "number": 5
+       },
+       "test__FAIL_6": {
+        "number": 6
+       }
+      }
+     },
+     "a.Foo.Test1": {
+      "title": "Test1",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "TEST1_UNSPECIFIED": {
+        "number": 0
+       },
+       "TEST1_SUCCESS": {
+        "number": 1
+       },
+       "TEST1_SUCCESS_TWO": {
+        "number": 2
+       },
+       "TEST1_SUCCESS_THREE_3": {
+        "number": 3
+       },
+       "TESt1_FAIL": {
+        "number": 4
+       },
+       "test1_FAIL_5": {
+        "number": 5
+       },
+       "test1__FAIL_6": {
+        "number": 6
+       },
+       "TEST_1_FAIL_7": {
+        "number": 7
+       }
+      }
+     },
+     "a.Foo.Bar.Test1": {
+      "title": "Test1",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "TEST1_UNSPECIFIED": {
+        "number": 0
+       },
+       "TEST1_SUCCESS": {
+        "number": 1
+       },
+       "TEST1_SUCCESS_TWO": {
+        "number": 2
+       },
+       "TEST1_SUCCESS_THREE_3": {
+        "number": 3
+       },
+       "TESt1_FAIL": {
+        "number": 4
+       },
+       "test1_FAIL_5": {
+        "number": 5
+       },
+       "test1__FAIL_6": {
+        "number": 6
+       },
+       "TEST_1_FAIL_7": {
+        "number": 7
+       }
+      }
+     }
+    }
+   }
+  },
+  "sourceMap": {
+   "#/components/messages/a.Foo": {
+    "file": "a.proto",
+    "start": {
+     "line": 14,
+     "column": 0
+    },
+    "end": {
+     "line": 37,
+     "column": 1
+    }
+   },
+   "#/components/messages/a.Foo.Bar": {
+    "file": "a.proto",
+    "start": {
+     "line": 15,
+     "column": 2
+    },
+    "end": {
+     "line": 26,
+     "column": 3
+    }
+   },
+   "#/components/enums/a.Test/values/TEST_UNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 5,
+     "column": 2
+    },
+    "end": {
+     "line": 5,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.Test/values/TEST_UNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 5,
+     "column": 21
+    },
+    "end": {
+     "line": 5,
+     "column": 22
+    }
+   },
+   "#/components/enums/a.Test/values/TEST_SUCCESS": {
+    "file": "a.proto",
+    "start": {
+     "line": 6,
+     "column": 2
+    },
+    "end": {
+     "line": 6,
+     "column": 19
+    }
+   },
+   "#/components/enums/a.Test/values/TEST_SUCCESS/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 6,
+     "column": 17
+    },
+    "end": {
+     "line": 6,
+     "column": 18
+    }
+   },
+   "#/components/enums/a.Test/values/TEST_SUCCESS_TWO": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 2
+    },
+    "end": {
+     "line": 7,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.Test/values/TEST_SUCCESS_TWO/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 21
+    },
+    "end": {
+     "line": 7,
+     "column": 22
+    }
+   },
+   "#/components/enums/a.Test/values/TEST_SUCCESS_THREE_3": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 2
+    },
+    "end": {
+     "line": 8,
+     "column": 27
+    }
+   },
+   "#/components/enums/a.Test/values/TEST_SUCCESS_THREE_3/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 25
+    },
+    "end": {
+     "line": 8,
+     "column": 26
+    }
+   },
+   "#/components/enums/a.Test/values/TESt_FAIL": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 2
+    },
+    "end": {
+     "line": 9,
+     "column": 16
+    }
+   },
+   "#/components/enums/a.Test/values/TESt_FAIL/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 14
+    },
+    "end": {
+     "line": 9,
+     "column": 15
+    }
+   },
+   "#/components/enums/a.Test/values/test_FAIL_5": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 2
+    },
+    "end": {
+     "line": 10,
+     "column": 18
+    }
+   },
+   "#/components/enums/a.Test/values/test_FAIL_5/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 16
+    },
+    "end": {
+     "line": 10,
+     "column": 17
+    }
+   },
+   "#/components/enums/a.Test/values/test__FAIL_6": {
+    "file": "a.proto",
+    "start": {
+     "line": 11,
+     "column": 2
+    },
+    "end": {
+     "line": 11,
+     "column": 19
+    }
+   },
+   "#/components/enums/a.Test/values/test__FAIL_6/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 11,
+     "column": 17
+    },
+    "end": {
+     "line": 11,
+     "column": 18
+    }
+   },
+   "#/components/enums/a.Test": {
+    "file": "a.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 12,
+     "column": 1
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TEST1_UNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 28,
+     "column": 4
+    },
+    "end": {
+     "line": 28,
+     "column": 26
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TEST1_UNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 28,
+     "column": 24
+    },
+    "end": {
+     "line": 28,
+     "column": 25
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TEST1_SUCCESS": {
+    "file": "a.proto",
+    "start": {
+     "line": 29,
+     "column": 4
+    },
+    "end": {
+     "line": 29,
+     "column": 22
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TEST1_SUCCESS/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 29,
+     "column": 20
+    },
+    "end": {
+     "line": 29,
+     "column": 21
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TEST1_SUCCESS_TWO": {
+    "file": "a.proto",
+    "start": {
+     "line": 30,
+     "column": 4
+    },
+    "end": {
+     "line": 30,
+     "column": 26
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TEST1_SUCCESS_TWO/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 30,
+     "column": 24
+    },
+    "end": {
+     "line": 30,
+     "column": 25
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TEST1_SUCCESS_THREE_3": {
+    "file": "a.proto",
+    "start": {
+     "line": 31,
+     "column": 4
+    },
+    "end": {
+     "line": 31,
+     "column": 30
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TEST1_SUCCESS_THREE_3/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 31,
+     "column": 28
+    },
+    "end": {
+     "line": 31,
+     "column": 29
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TESt1_FAIL": {
+    "file": "a.proto",
+    "start": {
+     "line": 32,
+     "column": 4
+    },
+    "end": {
+     "line": 32,
+     "column": 19
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TESt1_FAIL/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 32,
+     "column": 17
+    },
+    "end": {
+     "line": 32,
+     "column": 18
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/test1_FAIL_5": {
+    "file": "a.proto",
+    "start": {
+     "line": 33,
+     "column": 4
+    },
+    "end": {
+     "line": 33,
+     "column": 21
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/test1_FAIL_5/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 33,
+     "column": 19
+    },
+    "end": {
+     "line": 33,
+     "column": 20
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/test1__FAIL_6": {
+    "file": "a.proto",
+    "start": {
+     "line": 34,
+     "column": 4
+    },
+    "end": {
+     "line": 34,
+     "column": 22
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/test1__FAIL_6/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 34,
+     "column": 20
+    },
+    "end": {
+     "line": 34,
+     "column": 21
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TEST_1_FAIL_7": {
+    "file": "a.proto",
+    "start": {
+     "line": 35,
+     "column": 4
+    },
+    "end": {
+     "line": 35,
+     "column": 22
+    }
+   },
+   "#/components/enums/a.Foo.Test1/values/TEST_1_FAIL_7/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 35,
+     "column": 20
+    },
+    "end": {
+     "line": 35,
+     "column": 21
+    }
+   },
+   "#/components/enums/a.Foo.Test1": {
+    "file": "a.proto",
+    "start": {
+     "line": 27,
+     "column": 2
+    },
+    "end": {
+     "line": 36,
+     "column": 3
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TEST1_UNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 17,
+     "column": 6
+    },
+    "end": {
+     "line": 17,
+     "column": 28
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TEST1_UNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 17,
+     "column": 26
+    },
+    "end": {
+     "line": 17,
+     "column": 27
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TEST1_SUCCESS": {
+    "file": "a.proto",
+    "start": {
+     "line": 18,
+     "column": 6
+    },
+    "end": {
+     "line": 18,
+     "column": 24
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TEST1_SUCCESS/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 18,
+     "column": 22
+    },
+    "end": {
+     "line": 18,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TEST1_SUCCESS_TWO": {
+    "file": "a.proto",
+    "start": {
+     "line": 19,
+     "column": 6
+    },
+    "end": {
+     "line": 19,
+     "column": 28
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TEST1_SUCCESS_TWO/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 19,
+     "column": 26
+    },
+    "end": {
+     "line": 19,
+     "column": 27
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TEST1_SUCCESS_THREE_3": {
+    "file": "a.proto",
+    "start": {
+     "line": 20,
+     "column": 6
+    },
+    "end": {
+     "line": 20,
+     "column": 32
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TEST1_SUCCESS_THREE_3/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 20,
+     "column": 30
+    },
+    "end": {
+     "line": 20,
+     "column": 31
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TESt1_FAIL": {
+    "file": "a.proto",
+    "start": {
+     "line": 21,
+     "column": 6
+    },
+    "end": {
+     "line": 21,
+     "column": 21
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TESt1_FAIL/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 21,
+     "column": 19
+    },
+    "end": {
+     "line": 21,
+     "column": 20
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/test1_FAIL_5": {
+    "file": "a.proto",
+    "start": {
+     "line": 22,
+     "column": 6
+    },
+    "end": {
+     "line": 22,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/test1_FAIL_5/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 22,
+     "column": 21
+    },
+    "end": {
+     "line": 22,
+     "column": 22
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/test1__FAIL_6": {
+    "file": "a.proto",
+    "start": {
+     "line": 23,
+     "column": 6
+    },
+    "end": {
+     "line": 23,
+     "column": 24
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/test1__FAIL_6/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 23,
+     "column": 22
+    },
+    "end": {
+     "line": 23,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TEST_1_FAIL_7": {
+    "file": "a.proto",
+    "start": {
+     "line": 24,
+     "column": 6
+    },
+    "end": {
+     "line": 24,
+     "column": 24
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1/values/TEST_1_FAIL_7/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 24,
+     "column": 22
+    },
+    "end": {
+     "line": 24,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Test1": {
+    "file": "a.proto",
+    "start": {
+     "line": 16,
+     "column": 4
+    },
+    "end": {
+     "line": 25,
+     "column": 5
+    }
+   },
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 37,
+     "column": 1
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   }
+  },
+  "ownFiles": [
+   "a.proto"
+  ],
+  "lintedFiles": [
+   "a.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 10,
+    "startColumn": 3,
+    "endLine": 10,
+    "endColumn": 12
+   },
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 11,
+    "startColumn": 3,
+    "endLine": 11,
+    "endColumn": 14
+   },
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 12,
+    "startColumn": 3,
+    "endLine": 12,
+    "endColumn": 15
+   },
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 22,
+    "startColumn": 7,
+    "endLine": 22,
+    "endColumn": 17
+   },
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 23,
+    "startColumn": 7,
+    "endLine": 23,
+    "endColumn": 19
+   },
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 24,
+    "startColumn": 7,
+    "endLine": 24,
+    "endColumn": 20
+   },
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 25,
+    "startColumn": 7,
+    "endLine": 25,
+    "endColumn": 20
+   },
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 33,
+    "startColumn": 5,
+    "endLine": 33,
+    "endColumn": 15
+   },
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 34,
+    "startColumn": 5,
+    "endLine": 34,
+    "endColumn": 17
+   },
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 35,
+    "startColumn": 5,
+    "endLine": 35,
+    "endColumn": 18
+   },
+   {
+    "code": "ENUM_VALUE_PREFIX",
+    "file": "a.proto",
+    "startLine": 36,
+    "startColumn": 5,
+    "endLine": 36,
+    "endColumn": 18
+   }
+  ]
+ }
+}

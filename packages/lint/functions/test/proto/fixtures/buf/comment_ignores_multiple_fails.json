@@ -1,0 +1,141 @@
+{
+ "id": "buf/lint/comment_ignores_multiple_fails",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestCommentIgnoresOnlyRule",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/comment_ignores_multiple_fails"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v2",
+   "allowCommentIgnores": true
+  },
+  "rules": [
+   "DIRECTORY_SAME_PACKAGE",
+   "ENUM_FIRST_VALUE_ZERO",
+   "ENUM_NO_ALLOW_ALIAS",
+   "ENUM_PASCAL_CASE",
+   "ENUM_VALUE_PREFIX",
+   "ENUM_VALUE_UPPER_SNAKE_CASE",
+   "ENUM_ZERO_VALUE_SUFFIX",
+   "FIELD_LOWER_SNAKE_CASE",
+   "FIELD_NOT_REQUIRED",
+   "FILE_LOWER_SNAKE_CASE",
+   "IMPORT_NO_PUBLIC",
+   "IMPORT_USED",
+   "MESSAGE_PASCAL_CASE",
+   "ONEOF_LOWER_SNAKE_CASE",
+   "PACKAGE_DEFINED",
+   "PACKAGE_DIRECTORY_MATCH",
+   "PACKAGE_LOWER_SNAKE_CASE",
+   "PACKAGE_NO_IMPORT_CYCLE",
+   "PACKAGE_SAME_CSHARP_NAMESPACE",
+   "PACKAGE_SAME_DIRECTORY",
+   "PACKAGE_SAME_GO_PACKAGE",
+   "PACKAGE_SAME_JAVA_MULTIPLE_FILES",
+   "PACKAGE_SAME_JAVA_PACKAGE",
+   "PACKAGE_SAME_PHP_NAMESPACE",
+   "PACKAGE_SAME_RUBY_PACKAGE",
+   "PACKAGE_SAME_SWIFT_PREFIX",
+   "PACKAGE_VERSION_SUFFIX",
+   "PROTOVALIDATE",
+   "RPC_PASCAL_CASE",
+   "RPC_REQUEST_RESPONSE_UNIQUE",
+   "RPC_REQUEST_STANDARD_NAME",
+   "RPC_RESPONSE_STANDARD_NAME",
+   "SERVICE_PASCAL_CASE",
+   "SERVICE_SUFFIX",
+   "SYNTAX_SPECIFIED"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a.proto": "syntax = \"proto3\";\n\n// buf:lint:ignore PACKAGE_DIRECTORY_MATCH\npackage a;\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a"
+    }
+   }
+  },
+  "sourceMap": {
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 3,
+     "column": 10
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 3,
+     "column": 0
+    },
+    "end": {
+     "line": 3,
+     "column": 10
+    }
+   }
+  },
+  "ownFiles": [
+   "a.proto"
+  ],
+  "lintedFiles": [
+   "a.proto"
+  ],
+  "directives": [
+   {
+    "path": [
+     "files",
+     "a.proto",
+     "package"
+    ],
+    "rules": [
+     "PACKAGE_DIRECTORY_MATCH"
+    ],
+    "cascade": true
+   }
+  ],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "PACKAGE_VERSION_SUFFIX",
+    "file": "a.proto",
+    "startLine": 4,
+    "startColumn": 1,
+    "endLine": 4,
+    "endColumn": 11
+   }
+  ]
+ }
+}

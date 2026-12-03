@@ -1,0 +1,239 @@
+{
+ "id": "buf/lint/service_suffix_custom",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunServiceSuffixCustom",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/service_suffix_custom"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "SERVICE_SUFFIX"
+   ],
+   "allowCommentIgnores": false,
+   "serviceSuffix": "API"
+  },
+  "rules": [
+   "SERVICE_SUFFIX"
+  ],
+  "options": {
+   "serviceSuffix": "API"
+  },
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a.proto": "syntax = \"proto3\";\n\npackage a;\n\nservice SuccessAPI {}\nservice SuccessTwoAPI {}\nservice SuccessThree_API {}\nservice Fail {}\nservice FailService {}\nservice FailAPI_ {}\nservice FailApi_ {}\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a"
+    }
+   },
+   "services": {
+    "a.SuccessAPI": {
+     "title": "SuccessAPI",
+     "file": "a.proto",
+     "methods": {}
+    },
+    "a.SuccessTwoAPI": {
+     "title": "SuccessTwoAPI",
+     "file": "a.proto",
+     "methods": {}
+    },
+    "a.SuccessThree_API": {
+     "title": "SuccessThree_API",
+     "file": "a.proto",
+     "methods": {}
+    },
+    "a.Fail": {
+     "title": "Fail",
+     "file": "a.proto",
+     "methods": {}
+    },
+    "a.FailService": {
+     "title": "FailService",
+     "file": "a.proto",
+     "methods": {}
+    },
+    "a.FailAPI_": {
+     "title": "FailAPI_",
+     "file": "a.proto",
+     "methods": {}
+    },
+    "a.FailApi_": {
+     "title": "FailApi_",
+     "file": "a.proto",
+     "methods": {}
+    }
+   }
+  },
+  "sourceMap": {
+   "#/services/a.SuccessAPI": {
+    "file": "a.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 21
+    }
+   },
+   "#/services/a.SuccessTwoAPI": {
+    "file": "a.proto",
+    "start": {
+     "line": 5,
+     "column": 0
+    },
+    "end": {
+     "line": 5,
+     "column": 24
+    }
+   },
+   "#/services/a.SuccessThree_API": {
+    "file": "a.proto",
+    "start": {
+     "line": 6,
+     "column": 0
+    },
+    "end": {
+     "line": 6,
+     "column": 27
+    }
+   },
+   "#/services/a.Fail": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 0
+    },
+    "end": {
+     "line": 7,
+     "column": 15
+    }
+   },
+   "#/services/a.FailService": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 0
+    },
+    "end": {
+     "line": 8,
+     "column": 22
+    }
+   },
+   "#/services/a.FailAPI_": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 0
+    },
+    "end": {
+     "line": 9,
+     "column": 19
+    }
+   },
+   "#/services/a.FailApi_": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 0
+    },
+    "end": {
+     "line": 10,
+     "column": 19
+    }
+   },
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 10,
+     "column": 19
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   }
+  },
+  "ownFiles": [
+   "a.proto"
+  ],
+  "lintedFiles": [
+   "a.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "SERVICE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 8,
+    "startColumn": 9,
+    "endLine": 8,
+    "endColumn": 13
+   },
+   {
+    "code": "SERVICE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 9,
+    "startColumn": 9,
+    "endLine": 9,
+    "endColumn": 20
+   },
+   {
+    "code": "SERVICE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 10,
+    "startColumn": 9,
+    "endLine": 10,
+    "endColumn": 17
+   },
+   {
+    "code": "SERVICE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 11,
+    "startColumn": 9,
+    "endLine": 11,
+    "endColumn": 17
+   }
+  ]
+ }
+}

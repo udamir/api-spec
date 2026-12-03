@@ -1,0 +1,140 @@
+// buf lint import rules (bufbuild/buf v1.75.0, Apache-2.0): IMPORT_USED, IMPORT_NO_PUBLIC, IMPORT_NO_WEAK and
+// STABLE_PACKAGE_NO_IMPORT_UNSTABLE. Results point at the import statement (`files/<path>/imports/<i>`).
+
+import type { ProtoFile, ProtoIndex } from "./model.ts"
+import { ANNOTATIONS, referencesByFile } from "./references.ts"
+import { bufFunction, ownFileList, quote, report } from "./rule.ts"
+import { packageVersion } from "./version.ts"
+
+/** Extensions of protoapi's bundled files that ProtoAPI lifts or keeps without their definition. */
+const KNOWN_EXTENSIONS: Readonly<Record<string, string>> = {
+  "google.api.http": "google/api/annotations.proto",
+  "google.api.field_behavior": "google/api/field_behavior.proto",
+  "google.api.field_info": "google/api/field_info.proto",
+  "google.api.resource": "google/api/resource.proto",
+  "google.api.resource_reference": "google/api/resource.proto",
+  "google.api.resource_definition": "google/api/resource.proto",
+  "google.api.method_signature": "google/api/client.proto",
+  "google.api.default_host": "google/api/client.proto",
+  "google.api.oauth_scopes": "google/api/client.proto",
+  "google.api.api_version": "google/api/client.proto",
+  "google.api.routing": "google/api/routing.proto",
+  "google.longrunning.operation_info": "google/longrunning/operations.proto",
+  "buf.validate.field": "buf/validate/validate.proto",
+  "buf.validate.message": "buf/validate/validate.proto",
+  "buf.validate.oneof": "buf/validate/validate.proto",
+  "buf.validate.predefined": "buf/validate/validate.proto",
+  "validate.rules": "validate/validate.proto",
+  "validate.required": "validate/validate.proto",
+  "validate.disabled": "validate/validate.proto",
+  "validate.ignored": "validate/validate.proto",
+  "pb.go": "google/protobuf/go_features.proto",
+  "pb.java": "google/protobuf/java_features.proto",
+  "pb.cpp": "google/protobuf/cpp_features.proto",
+}
+
+/** Files whose options are lifted into annotation keywords. */
+const CONVENTION_FILES: ReadonlySet<string> = new Set([
+  "google/api/field_behavior.proto",
+  "buf/validate/validate.proto",
+  "validate/validate.proto",
+  "protoc-gen-openapiv2/options/annotations.proto",
+])
+
+/** Packages of bundled files whose package is not their directory. */
+const PATH_PACKAGES: Readonly<Record<string, string>> = {
+  "google/protobuf/go_features.proto": "pb",
+  "google/protobuf/java_features.proto": "pb",
+  "google/protobuf/cpp_features.proto": "pb",
+  "protoc-gen-openapiv2/options/annotations.proto": "grpc.gateway.protoc_gen_openapiv2.options",
+  "protoc-gen-openapiv2/options/openapiv2.proto": "grpc.gateway.protoc_gen_openapiv2.options",
+}
+
+const DESCRIPTOR = "google/protobuf/descriptor.proto"
+const DESCRIPTOR_TYPE = /^google\.protobuf\.(?:[A-Za-z]+Options|FeatureSet|FeatureSetDefaults|Uninterpreted\w*)$/
+
+interface ImportContext {
+  readonly index: ProtoIndex
+  readonly byName: ReadonlyMap<string, ProtoFile>
+}
+
+const definingFile = (context: ImportContext, name: string): string | undefined =>
+  context.index.declaredIn.get(name) ?? KNOWN_EXTENSIONS[name] ?? (DESCRIPTOR_TYPE.test(name) ? DESCRIPTOR : undefined)
+
+/** Whether `file` imports `target` through a chain of public imports. */
+const publiclyImports = (context: ImportContext, file: string, target: string, seen: Set<string>): boolean => {
+  const entry = context.byName.get(file)
+  if (entry === undefined || seen.has(file)) return false
+  seen.add(file)
+  return entry.imports.some(
+    (path) => entry.flags[path] === "public" && (path === target || publiclyImports(context, path, target, seen)),
+  )
+}
+
+const packageOfImport = (context: ImportContext, path: string): string =>
+  context.byName.get(path)?.package ??
+  PATH_PACKAGES[path] ??
+  path.slice(0, Math.max(0, path.lastIndexOf("/"))).replaceAll("/", ".")
+
+/** The imports of `file` that one referenced name uses (buf's `markUsed`, with fallbacks for unknown names). */
+const importsUsedBy = (context: ImportContext, file: ProtoFile, name: string): string[] => {
+  if (name === ANNOTATIONS) return file.imports.filter((path) => CONVENTION_FILES.has(path))
+  const target = definingFile(context, name)
+  if (target === undefined)
+    return file.imports.filter((path) => {
+      const pkg = packageOfImport(context, path)
+      return pkg !== "" && name.startsWith(`${pkg}.`)
+    })
+  if (file.imports.includes(target)) return [target]
+  const via = file.imports.find((path) => publiclyImports(context, path, target, new Set()))
+  return via === undefined ? [] : [via]
+}
+
+/** IMPORT_USED */
+export const bufImportUsed = bufFunction((scope) => {
+  const context: ImportContext = {
+    index: scope.index,
+    byName: new Map(scope.index.files.map((file) => [file.name, file])),
+  }
+  const references = referencesByFile(scope.index)
+  for (const file of ownFileList(scope)) {
+    if (file.imports.length === 0) continue
+    const used = new Set<string>()
+    for (const name of references(file.name)) for (const path of importsUsedBy(context, file, name)) used.add(path)
+    file.imports.forEach((path, i) => {
+      if (!used.has(path) && file.flags[path] !== "public")
+        report(scope, [...file.path, "imports", i], `Import ${quote(path)} is unused.`)
+    })
+  }
+})
+
+/** IMPORT_NO_PUBLIC */
+export const bufImportNoPublic = bufFunction((scope) => {
+  for (const file of ownFileList(scope)) {
+    file.imports.forEach((path, i) => {
+      if (file.flags[path] === "public")
+        report(scope, [...file.path, "imports", i], `Import ${quote(path)} must not be public.`)
+    })
+  }
+})
+
+/** IMPORT_NO_WEAK: deprecated in buf, its check does nothing. */
+export const bufImportNoWeak = bufFunction(() => undefined)
+
+/** STABLE_PACKAGE_NO_IMPORT_UNSTABLE (imports of linted files only, as buf) */
+export const bufStablePackageNoImportUnstable = bufFunction((scope) => {
+  const own = new Map(ownFileList(scope).map((file) => [file.name, file]))
+  for (const file of own.values()) {
+    if (packageVersion(file.package) !== "stable") continue
+    file.imports.forEach((path, i) => {
+      const imported = own.get(path)
+      const level = imported === undefined ? undefined : packageVersion(imported.package)
+      if (imported === undefined || level === undefined || level === "stable") return
+      report(
+        scope,
+        [...file.path, "imports", i],
+        `This file is in stable package ${quote(file.package)}, so it should not depend on ${quote(path)} from unstable package ${quote(imported.package)}.`,
+      )
+    })
+  }
+})
