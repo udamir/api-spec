@@ -51,3 +51,4 @@ export {
 } from './pointer.ts';
 export { resolveSetting, type ResolvedSetting, type SettingLayers, type SettingSource } from './settings.ts';
 export { optional } from './object.ts';
+export { compileJsonSchema, type SchemaValidator, type SchemaViolation } from './schema.ts';

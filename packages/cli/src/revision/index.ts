@@ -1,0 +1,71 @@
+export {
+  CHANGE_LISTS,
+  changeListsJson,
+  isEmptyLists,
+  optionalString,
+  parseChangeLists,
+  sortProblems,
+  unknownFields,
+  type ChangeListName,
+  type ChangeLists,
+  type PathItem,
+  type ProblemCode,
+  type RenameItem,
+  type StructureProblem,
+  type ValueItem,
+} from './changes.ts';
+export {
+  VERSIONS_KEY,
+  appendEndpointVersion,
+  currentEndpointVersion,
+  endpointVersionsJson,
+  parseEndpointVersions,
+  type EndpointVersion,
+  type EndpointVersions,
+} from './endpoint.ts';
+export {
+  BASELINE_TAG,
+  HISTORY_KEY,
+  baselineEntry,
+  historyEntryJson,
+  historyJson,
+  latestVersion,
+  parseHistory,
+  parseHistoryEntry,
+  type History,
+  type HistoryEntry,
+  type HistoryRecord,
+} from './history.ts';
+export {
+  contentPointer,
+  filePointer,
+  isModelShape,
+  unwrapModel,
+  wrapModel,
+  type ModelFile,
+  type ModelShapeProblem,
+  type Unwrapped,
+} from './model.ts';
+export {
+  referenceVersion,
+  relativeReference,
+  resolveReference,
+  setVersionFragment,
+  splitReference,
+  splitVersionPointer,
+  stripVersionFragment,
+  type ReferenceParts,
+  type ReferenceProblem,
+  type ResolvedReference,
+} from './refs.ts';
+export { RV_RULES } from './rules.ts';
+export {
+  BASE_VERSION,
+  compareVersions,
+  formatVersion,
+  isSuccessor,
+  nextMajor,
+  nextRevision,
+  parseVersion,
+  type Version,
+} from './version.ts';

@@ -1,0 +1,6 @@
+format: 1
+name: orders
+sharing: isolated
+init:
+  input: contracts/orders.yaml
+  sourceDialect: '3.1'
