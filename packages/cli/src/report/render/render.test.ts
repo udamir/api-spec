@@ -88,6 +88,14 @@ describe('markdown', () => {
     const empty = renderReport(buildReport({ command: 'x', rules: FIXTURE_RULES }), 'md');
     expect(empty).toBe('### aspec x: passed\n\n0 findings: E 0, N 0, W 0, I 0. Exit 0 (success).\n');
   });
+
+  it('renders more lines than a call can take as arguments (21,300 findings overflowed the stack)', () => {
+    const many = Array.from({ length: 100_000 }, (_, n) => fixtureFinding({ n, file: 'f.yaml', pointer: `/p${n}` }));
+    const long = buildReport({ command: 'check', rules: FIXTURE_RULES, findings: many });
+    expect(renderReport(long, 'md').split('\n').length).toBeGreaterThan(200_000);
+    const tall = { ...long, findings: [{ ...hostileFinding(), actual: 'x\n'.repeat(200_000) }] };
+    expect(renderReport(tall, 'md').split('\n').length).toBeGreaterThan(200_000);
+  });
 });
 
 describe('sarif', () => {
