@@ -147,15 +147,18 @@ describe('classifySchemaChange', () => {
     expect(classes({ $ref: '../Base.yaml#/v1.0', properties: {} }, view)).toEqual([
       ['/properties/id', 'property-exclusion', 'breaking'],
     ]);
-    expect(classes(view, { $ref: '../Base.yaml#/v1.0', properties: {} }, 'response')).toEqual([
+    expect(classes({ $ref: '../Base.yaml#/v1.0', properties: {} }, view, 'response')).toEqual([
       ['/properties/id', 'property-exclusion', 'breaking'],
     ]);
-    expect(
-      classes({ type: 'object', properties: { a: { type: 'string' } } }, { type: 'object', properties: { a: false } }),
-    ).toEqual([['/properties/a', 'schema-shape', 'breaking']]);
-    expect(
-      classes({ type: 'object', properties: { a: false } }, { type: 'object', properties: { a: { type: 'string' } } }),
-    ).toEqual([['/properties/a', 'schema-shape', 'non-breaking']]);
+    expect(classes(view, { $ref: '../Base.yaml#/v1.0', properties: {} }, 'response')).toEqual([
+      ['/properties/id', 'property-exclusion', 'non-breaking'],
+    ]);
+    const declared = { type: 'object', properties: { a: { type: 'string' } } };
+    const excluded = { type: 'object', properties: { a: false } };
+    for (const position of ['request', 'response'] as const) {
+      expect(classes(declared, excluded, position)).toEqual([['/properties/a', 'property-exclusion', 'breaking']]);
+      expect(classes(excluded, declared, position)).toEqual([['/properties/a', 'property-exclusion', 'non-breaking']]);
+    }
     expect(classes({ type: 'object', properties: {} }, { type: 'object', properties: { id: false } })).toEqual([
       ['/properties/id', 'property-exclusion', 'non-breaking'],
     ]);

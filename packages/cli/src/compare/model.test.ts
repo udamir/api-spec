@@ -182,26 +182,183 @@ describe('schemas', () => {
       description: 'D',
     });
     expect(getAtPointer(merged, '/required')).toEqual(expect.arrayContaining(['a', 'b']));
-    const blocked = withSchema({ $ref: '#/components/schemas/A', properties: { a: false } }, target);
+    const blocked = withSchema({ $ref: '#/components/schemas/A', discriminator: { propertyName: 'a' } }, target);
     expect(childOf(responseSchema(blocked), '$ref')).toBeDefined();
     const conflicting = buildModel(
       withSchema({ $ref: '#/components/schemas/A', title: 'Other', maxLength: 'x' }, target),
     );
     expect(conflicting.refSiblingConflicts).toEqual([
       { pointer: '/paths/~1p/get/responses/200/content/application~1json/schema', keyword: 'maxLength' },
-      { pointer: '/paths/~1p/get/responses/200/content/application~1json/schema', keyword: 'title' },
     ]);
     const lists = buildModel(
       withSchema(
-        { $ref: '#/components/schemas/L', type: ['string'], allOf: [{ minimum: 1 }], $comment: 'kept' },
-        { L: { type: ['string', 'null'], allOf: [{ maximum: 1 }] } },
+        { $ref: '#/components/schemas/L', const: 'a', format: 'x', $comment: 'kept' },
+        { L: { const: 'b', format: 'y' } },
       ),
     );
-    expect(lists.refSiblingConflicts.map((conflict) => conflict.keyword)).toEqual(['allOf', 'type']);
+    expect(lists.refSiblingConflicts.map((conflict) => conflict.keyword)).toEqual(['const', 'format']);
     const unmergeable = buildModel(
       withSchema({ $ref: '#/components/schemas/B', maxLength: 3 }, { B: { $ref: '#/components/schemas/C' }, C: true }),
     );
     expect(unmergeable.refSiblingConflicts).toEqual([]);
+  });
+
+  it('merges annotation siblings of a projection into its target, the projection winning (AD §16.3)', () => {
+    const target = {
+      A: { type: 'object', description: 'base', title: 'B', deprecated: false, examples: ['a'], readOnly: false },
+    };
+    const projected = withSchema(
+      {
+        $ref: '#/components/schemas/A',
+        description: 'use site',
+        title: 'U',
+        deprecated: true,
+        examples: ['b', 'a'],
+        readOnly: true,
+        $comment: 'c',
+      },
+      target,
+    );
+    expect(buildModel(projected).refSiblingConflicts).toEqual([]);
+    expect(materialize(responseSchema(projected) ?? new NodeFactory().leaf(null, ''))).toEqual({
+      type: 'object',
+      description: 'use site',
+      title: 'U',
+      deprecated: true,
+      examples: ['a', 'b'],
+      readOnly: true,
+      $comment: 'c',
+    });
+    const kept = withSchema({ $ref: '#/components/schemas/A', deprecated: false, readOnly: false }, target);
+    expect(materialize(responseSchema(kept) ?? new NodeFactory().leaf(null, ''))).toMatchObject({
+      deprecated: false,
+      readOnly: false,
+    });
+    const flagged = withSchema({ $ref: '#/components/schemas/F', deprecated: false }, { F: { deprecated: true } });
+    expect(materialize(responseSchema(flagged) ?? new NodeFactory().leaf(null, ''))).toEqual({ deprecated: true });
+  });
+
+  it('merges narrowing siblings of a projection: exclusions, tightened and new properties, required', () => {
+    const base = {
+      Order: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', readOnly: true },
+          note: { type: 'string', maxLength: 500, description: 'Note' },
+          total: { $ref: '#/components/schemas/Money', description: 'Sum' },
+        },
+      },
+      Money: { type: 'object', properties: { amount: { type: 'number' }, currency: { type: 'string' } } },
+    };
+    const projection = withSchema(
+      {
+        $ref: '#/components/schemas/Order',
+        required: ['note'],
+        properties: {
+          id: false,
+          note: { maxLength: 32, description: 'Short note' },
+          total: { properties: { currency: false } },
+          extra: { type: 'integer' },
+        },
+      },
+      base,
+    );
+    const model = buildModel(projection);
+    expect(model.refSiblingConflicts).toEqual([]);
+    const merged = materialize(responseSchema(projection) ?? new NodeFactory().leaf(null, ''), 32);
+    expect(merged).toEqual({
+      type: 'object',
+      required: ['note'],
+      properties: {
+        id: false,
+        note: { type: 'string', maxLength: 32, description: 'Short note' },
+        total: { type: 'object', description: 'Sum', properties: { amount: { type: 'number' }, currency: false } },
+        extra: { type: 'integer' },
+      },
+    });
+    const inline = withSchema({
+      type: 'object',
+      required: ['note'],
+      properties: {
+        id: false,
+        note: { type: 'string', maxLength: 32, description: 'Short note' },
+        total: { type: 'object', description: 'Sum', properties: { amount: { type: 'number' }, currency: false } },
+        extra: { type: 'integer' },
+      },
+    });
+    expect(responseSchema(projection)?.hash).toBe(responseSchema(inline)?.hash);
+  });
+
+  it('keeps a projection unmerged where a sibling has no single-keyword intersection', () => {
+    const closed = {
+      C: { type: 'object', additionalProperties: false, properties: { a: { type: 'string' } } },
+      P: { type: 'object', patternProperties: { '^x': { type: 'string' } } },
+      T: { type: ['string', 'null'], allOf: [{ maxLength: 9 }], pattern: 'a' },
+      R: { type: 'object', properties: { r: { $ref: '#/components/schemas/R' } } },
+      O: { oneOf: [{ maximum: 1 }] },
+      B: { properties: 'odd' },
+      M: { type: { odd: true } },
+      N: { multipleOf: 2 },
+    };
+    const conflicts = (schema: JsonObject): readonly string[] =>
+      buildModel(withSchema(schema, closed)).refSiblingConflicts.map((conflict) => conflict.keyword);
+    expect(conflicts({ $ref: '#/components/schemas/C', properties: { b: { type: 'string' } } })).toEqual([
+      'properties',
+    ]);
+    expect(conflicts({ $ref: '#/components/schemas/P', properties: { b: {} } })).toEqual(['properties']);
+    expect(conflicts({ $ref: '#/components/schemas/C', properties: { a: { $ref: '#/x', maxLength: 1 } } })).toEqual([
+      'properties',
+    ]);
+    expect(conflicts({ $ref: '#/components/schemas/C', properties: { a: { items: {} } } })).toEqual(['properties']);
+    expect(conflicts({ $ref: '#/components/schemas/C', properties: 'odd' })).toEqual(['properties']);
+    expect(conflicts({ $ref: '#/components/schemas/T', type: 'integer' })).toEqual(['type']);
+    expect(conflicts({ $ref: '#/components/schemas/T', pattern: 'b' })).toEqual(['pattern']);
+    expect(conflicts({ $ref: '#/components/schemas/T', allOf: 'odd' })).toEqual(['allOf']);
+    expect(conflicts({ $ref: '#/components/schemas/O', oneOf: [{ minimum: 1 }] })).toEqual(['oneOf']);
+    expect(conflicts({ $ref: '#/components/schemas/B', properties: { a: false } })).toEqual(['properties']);
+    expect(conflicts({ $ref: '#/components/schemas/M', type: 'string' })).toEqual(['type']);
+    expect(conflicts({ $ref: '#/components/schemas/N', multipleOf: 3 })).toEqual(['multipleOf']);
+    expect(conflicts({ $ref: '#/components/schemas/R', properties: { r: { maxLength: 1 } } })).toEqual(['properties']);
+    const closedExclusion = withSchema({ $ref: '#/components/schemas/C', properties: { a: false, b: false } }, closed);
+    expect(materialize(responseSchema(closedExclusion) ?? new NodeFactory().leaf(null, ''))).toEqual({
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+    });
+    const merged = (schema: JsonObject): Json =>
+      materialize(responseSchema(withSchema(schema, closed)) ?? new NodeFactory().leaf(null, ''));
+    expect(merged({ $ref: '#/components/schemas/T', type: 'string', allOf: [{ minLength: 1 }] })).toEqual({
+      type: 'string',
+      allOf: [{ maxLength: 9 }, { minLength: 1 }],
+      pattern: 'a',
+    });
+    const types = getAtPointer(
+      merged({ $ref: '#/components/schemas/T', type: ['null', 'string', 'integer'] }),
+      '/type',
+    );
+    expect(new Set(Array.isArray(types) ? types : [])).toEqual(new Set(['string', 'null']));
+    const narrowed = getAtPointer(
+      materialize(
+        responseSchema(
+          withSchema(
+            { $ref: '#/components/schemas/U', type: ['null', 'string'] },
+            { U: { type: ['string', 'null', 'integer'] } },
+          ),
+        ) ?? new NodeFactory().leaf(null, ''),
+      ),
+      '/type',
+    );
+    expect(new Set(Array.isArray(narrowed) ? narrowed : [])).toEqual(new Set(['string', 'null']));
+    expect(merged({ $ref: '#/components/schemas/C', properties: { a: true } })).toEqual(closed.C);
+    expect(merged({ $ref: '#/components/schemas/C', properties: { a: {} } })).toEqual(closed.C);
+    const open = { O: { type: 'object', properties: { a: true, b: false, c: {} } } };
+    expect(
+      materialize(
+        responseSchema(
+          withSchema({ $ref: '#/components/schemas/O', properties: { a: { type: 'string' }, b: {}, c: false } }, open),
+        ) ?? new NodeFactory().leaf(null, ''),
+      ),
+    ).toEqual({ type: 'object', properties: { a: { type: 'string' }, b: false, c: false } });
   });
 
   it('canonicalizes reference cycles independently of names', () => {

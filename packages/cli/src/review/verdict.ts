@@ -1,11 +1,12 @@
 /**
- * Section 1 (AD §13.1): endpoints added, removed and changed; the highest class; formatting-only and tree-only changes
- * counted as "no API change"; whether a code owner must approve (policy changes, major model versions, AD §13.5);
+ * Section 1 (AD §13.1): endpoints added, removed and changed; the highest class; reformatted files and endpoint files
+ * with only version and reference updates counted as "no API change"; whether a code owner must approve (policy changes, major model versions, AD §13.5);
  * "initial import" for a base without a tree, "partial" when a side does not bundle.
  */
 import { worstClass } from '../compare/index.ts';
 import type { ChangedFile } from './files.ts';
 import type { Side } from './side.ts';
+import { plural, quietFiles } from './text.ts';
 import type { DocumentItem, EndpointItem, HighestClass, ModelItem, PolicyItem, Verdict } from './types.ts';
 
 export interface VerdictInput {
@@ -31,10 +32,6 @@ function highest(input: VerdictInput): HighestClass {
   return worst === 'annotation' ? 'documentation' : worst;
 }
 
-function plural(value: number, word: string): string {
-  return `${value} ${word}${value === 1 ? '' : 's'}`;
-}
-
 interface Facts {
   readonly initialImport: boolean;
   readonly partial: boolean;
@@ -49,8 +46,8 @@ function verdictText(facts: Facts): string {
   if (facts.initialImport) return `Initial import: ${plural(added, 'endpoint')} added.`;
   if (facts.partial) return 'Partial: a side does not bundle; the summary is file-level.';
   if (facts.highestClass === 'none') {
-    const { formatting, treeOnly } = facts.noApiChangeFiles;
-    return `No API change (${formatting} formatting-only files, ${treeOnly} tree-only endpoint files).`;
+    const quiet = quietFiles(facts.noApiChangeFiles);
+    return quiet === '' ? 'No API change.' : `No API change: ${quiet}.`;
   }
   const label = facts.highestClass.charAt(0).toUpperCase() + facts.highestClass.slice(1);
   return `${label}: ${counts}.`;

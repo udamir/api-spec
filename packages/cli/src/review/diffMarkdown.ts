@@ -4,11 +4,13 @@
  */
 import type { Finding } from '../report/index.ts';
 import { canonicalJson, type Json } from '../util/index.ts';
-import { capped, cell, changeMd, classMd, code, listMd, shortCommit, valueMd } from './md.ts';
+import { capped, cell, changeMd, classMd, code, listMd, partMd, shortCommit, shownChanges, valueMd } from './md.ts';
+import { quietFiles, schemaPlace } from './text.ts';
 import type {
   DecisionItem,
   DiffReport,
   EndpointItem,
+  FieldChange,
   GroupChange,
   GroupItem,
   Member,
@@ -49,15 +51,13 @@ function verdictLines(diff: DiffReport): string[] {
     ...(verdict.policyApprovalRequired ? ['policy change'] : []),
     ...(verdict.codeOwnerRequired ? ['major model version'] : []),
   ];
-  const { formatting, treeOnly } = verdict.noApiChangeFiles;
+  const quiet = quietFiles(verdict.noApiChangeFiles);
   return [
     `**${verdict.text}**`,
     '',
     `- Highest class: ${verdict.highestClass === 'breaking' ? '**breaking**' : verdict.highestClass}`,
     `- Approval required: ${verdict.approvalRequired ? `**yes** (${reasons.join(', ')})` : 'no'}`,
-    ...(formatting + treeOnly > 0
-      ? [`- No API change in ${formatting} formatting-only and ${treeOnly} tree-only endpoint files`]
-      : []),
+    ...(quiet === '' || verdict.noApiChange ? [] : [`- No API change in ${quiet}`]),
   ];
 }
 
@@ -104,10 +104,24 @@ function modelRow(item: ModelItem): string {
   return `| ${cell(item.file)} | ${versionMd(item)} | ${move} | ${item.endpoints.length} |`;
 }
 
+/** `(non-breaking)` when both positions agree, else `(request non-breaking, response **breaking**)`. */
+function fieldClasses(field: FieldChange): string {
+  const { request, response } = field;
+  if (request === undefined) return response === undefined ? '' : ` (response ${classMd(response)}; not in requests)`;
+  if (response === undefined) return ` (request ${classMd(request)}; not in responses)`;
+  return request === response
+    ? ` (${classMd(request)})`
+    : ` (request ${classMd(request)}, response ${classMd(response)})`;
+}
+
+function fieldLine(field: FieldChange): string {
+  const { place, subject } = schemaPlace(field.pointer);
+  const what = subject === undefined ? '' : `${partMd(subject)} `;
+  return `- ${place.map(partMd).join(' → ')}: ${what}${field.kind}${fieldClasses(field)}`;
+}
+
 function modelDetails(item: ModelItem): string[] {
-  const fields = item.fields.map(
-    (field) => `- ${code(field.pointer)}: ${field.kind} (request ${field.request}, response ${field.response})`,
-  );
+  const fields = item.fields.map(fieldLine);
   const recorded = item.recorded.map(
     (entry) => `- Recorded by ${code(entry.tag)} (${code(entry.version)}): ${listMd(entry.changes)}`,
   );
@@ -164,30 +178,50 @@ function endpointTitle(item: EndpointItem): string {
   return `${code(item.route)}${item.operationId === undefined ? '' : ` (${code(item.operationId)})`}`;
 }
 
+/** Supersede links the range wrote (AD §9.6); `named` puts the endpoint first (lines shared by several endpoints). */
+function linkLines(item: EndpointItem, named = false): string[] {
+  const name = named ? `${code(item.operationId ?? item.route)} ` : '';
+  const lines = [
+    ...(item.supersedes === undefined ? [] : [`new version of ${code(item.supersedes)}`]),
+    ...(item.supersededBy === undefined ? [] : [`superseded by ${code(item.supersededBy)}`]),
+  ];
+  return lines.map((line) => `- ${name === '' ? line.charAt(0).toUpperCase() + line.slice(1) : `${name}${line}`}`);
+}
+
 function endpointBody(item: EndpointItem): string[] {
   return [
+    ...linkLines(item),
     ...capped(
-      item.changes.map((change) => `- ${changeMd(change)}`),
+      shownChanges(item.status, item.changes).map((change) => `- ${changeMd(change)}`),
       'changes',
     ),
     ...(item.groups.length === 0 ? [] : [`- Groups: ${listMd(item.groups)}`]),
   ];
 }
 
-function versionsLine(items: readonly EndpointItem[]): string[] {
+/** The `x-aspec-versions` lines the range wrote: per version for one endpoint, per endpoint and version for several. */
+function versionsLine(items: readonly EndpointItem[], named = items.length > 1): string[] {
   const lines = items.flatMap((item) =>
-    item.versions.map((line) => `${code(item.operationId ?? item.route)} ${code(line.version)} (${code(line.tag)})`),
+    item.versions.map((line) => {
+      const name = named ? `${code(item.operationId ?? item.route)} ` : '';
+      return `${name}${code(line.version)} (${code(line.tag)})`;
+    }),
   );
-  return lines.length === 0
-    ? []
-    : [`- New versions: ${lines.slice(0, 20).join(', ')}${lines.length > 20 ? ', ...' : ''}`];
+  return lines.length === 0 ? [] : [`- Revisions: ${lines.slice(0, 20).join(', ')}${lines.length > 20 ? ', ...' : ''}`];
 }
 
 /** Endpoints with the same change list are rendered once with all their routes. */
 function collapse(items: readonly EndpointItem[]): EndpointItem[][] {
   const groups = new Map<string, EndpointItem[]>();
   for (const item of items) {
-    const key = canonicalJson([item.status, item.class, item.changes.map((change) => change.text), item.groups]);
+    const key = canonicalJson([
+      item.status,
+      item.class,
+      item.changes.map((change) => change.text),
+      item.groups,
+      item.supersedes ?? null,
+      item.supersededBy ?? null,
+    ]);
     const found = groups.get(key);
     if (found === undefined) groups.set(key, [item]);
     else found.push(item);
@@ -202,12 +236,9 @@ function endpointBlock(items: readonly EndpointItem[]): string[] {
   const titles = items.slice(0, 20).map(endpointTitle).join(', ');
   const count = items.length === 1 ? '' : `${items.length} endpoints: `;
   const more = items.length > 20 ? `, and ${items.length - 20} more` : '';
-  return [
-    `#### ${count}${titles}${more}: ${first.status}, ${classMd(first.class)}`,
-    '',
-    ...endpointBody(first),
-    ...versionsLine(items),
-  ];
+  const body = [...endpointBody(first), ...versionsLine(items)];
+  const heading = `#### ${count}${titles}${more}: ${first.status}, ${classMd(first.class)}`;
+  return body.length === 0 ? [heading] : [heading, '', ...body];
 }
 
 function quietLines(diff: DiffReport): string[] {
@@ -217,9 +248,10 @@ function quietLines(diff: DiffReport): string[] {
   const tree = names('tree-only');
   const files = names('files-only');
   return [
-    ...(tree.length === 0 ? [] : [`- Tree-only (reference and version lines, no contract change): ${listMd(tree)}`]),
+    ...(tree.length === 0 ? [] : [`- No API change, only version and reference updates: ${listMd(tree)}`]),
     ...(files.length === 0 ? [] : [`- Changed files, not classified (a side does not bundle): ${listMd(files)}`]),
-    ...versionsLine(quiet),
+    ...quiet.flatMap((item) => linkLines(item, true)),
+    ...versionsLine(quiet, true),
   ];
 }
 

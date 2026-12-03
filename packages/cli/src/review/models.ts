@@ -29,41 +29,70 @@ function changeKey(change: ClassifiedChange): string {
   return `${change.pointer}\u0000${change.keyword}\u0000${change.action}`;
 }
 
-/** Request class / response class → kind: a tightening breaks writers (requests), a loosening readers (responses). */
+/**
+ * Request class / response class → kind: a tightening breaks writers (requests), a loosening readers (responses).
+ * `none`: the field is not part of data at that position (`readOnly` in requests, `writeOnly` in responses).
+ */
 const BY_CLASSES: ReadonlyMap<string, FieldKind> = new Map<string, FieldKind>([
   ['annotation/annotation', 'documentation'],
+  ['annotation/none', 'documentation'],
+  ['none/annotation', 'documentation'],
   ['breaking/non-breaking', 'tightened'],
   ['breaking/annotation', 'tightened'],
+  ['breaking/none', 'tightened'],
+  ['none/non-breaking', 'tightened'],
   ['non-breaking/breaking', 'loosened'],
   ['annotation/breaking', 'loosened'],
+  ['non-breaking/none', 'loosened'],
+  ['none/breaking', 'loosened'],
 ]);
 
-/** The kind of a field change from its classes at the request (`in`) and the response (`out`) position. */
-export function fieldKind(change: ClassifiedChange, response: ClassifiedChange): FieldKind {
+/** The kind a change has whatever its classes: a reference move, a property added, removed or excluded. */
+function changeKind(change: ClassifiedChange): FieldKind | undefined {
   if (change.rule === 'reference-move') return 'reference';
+  if (change.rule === 'property-exclusion') return change.after === false ? 'removed' : 'added';
   if (change.keyword === 'properties' && change.action !== 'replace')
     return change.action === 'add' ? 'added' : 'removed';
-  return BY_CLASSES.get(`${change.class}/${response.class}`) ?? 'changed';
+  return undefined;
+}
+
+function classAt(change: ClassifiedChange | undefined): string {
+  return change?.class ?? 'none';
+}
+
+/** The kind of a field change from its classes at the request (`in`) and the response (`out`) position. */
+export function fieldKind(request: ClassifiedChange | undefined, response: ClassifiedChange | undefined): FieldKind {
+  const change = request ?? response;
+  /* v8 ignore next -- a field change has a class at one position at least */
+  if (change === undefined) return 'changed';
+  return changeKind(change) ?? BY_CLASSES.get(`${classAt(request)}/${classAt(response)}`) ?? 'changed';
+}
+
+function keyed(changes: readonly ClassifiedChange[]): Map<string, ClassifiedChange> {
+  return new Map(changes.map((change) => [changeKey(change), change]));
 }
 
 /** The field changes of a schema file's content, each with its request and response class. */
 export function fieldChanges(before: TreeFile, after: TreeFile): FieldChange[] {
-  const request = classifySchemaChange(before.content, after.content, 'request');
-  const responses = new Map(
-    classifySchemaChange(before.content, after.content, 'response').map((change) => [changeKey(change), change]),
-  );
-  return request.map((change) => {
-    /* v8 ignore next -- the classifier reports the same changes at both positions */
-    const response = responses.get(changeKey(change)) ?? change;
-    return {
-      pointer: change.pointer,
-      kind: fieldKind(change, response),
-      keyword: change.keyword,
-      request: change.class,
-      response: response.class,
-      ...optional('before', change.before),
-      ...optional('after', change.after),
-    };
+  const requests = keyed(classifySchemaChange(before.content, after.content, 'request'));
+  const responses = keyed(classifySchemaChange(before.content, after.content, 'response'));
+  return [...new Set([...requests.keys(), ...responses.keys()])].flatMap((key) => {
+    const request = requests.get(key);
+    const response = responses.get(key);
+    const change = request ?? response;
+    /* v8 ignore next -- every key comes from one of the two maps */
+    if (change === undefined) return [];
+    return [
+      {
+        pointer: change.pointer,
+        kind: fieldKind(request, response),
+        keyword: change.keyword,
+        ...optional('request', request?.class),
+        ...optional('response', response?.class),
+        ...optional('before', change.before),
+        ...optional('after', change.after),
+      },
+    ];
   });
 }
 

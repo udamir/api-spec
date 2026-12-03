@@ -14,6 +14,15 @@ const change = apiChange({
   after: { type: 'string' },
 });
 
+const whole = {
+  class: 'non-breaking',
+  action: 'add',
+  keyword: 'operation',
+  rule: 'operation',
+  pointer: '',
+  context: {},
+} as const;
+
 function endpoint(index: number, partial: Partial<EndpointItem> = {}): EndpointItem {
   return {
     id: `endpoint:GET /e${index}`,
@@ -72,6 +81,22 @@ const report: DiffReport = {
     model({ file: 'schemas/Gone.yaml', status: 'removed', before: 'v1.0', move: 'deleted' }),
     model({ file: 'schemas/Same.yaml', before: 'v1.0', after: 'v1.0', move: 'none' }),
     model({ file: 'schemas/Odd.yaml', move: 'none' }),
+    model({
+      file: 'schemas/Fields.yaml',
+      fields: [
+        { pointer: '', kind: 'changed', keyword: 'type', request: 'breaking', response: 'breaking' },
+        { pointer: '/properties/a', kind: 'added', keyword: 'properties', response: 'non-breaking' },
+        { pointer: '/properties/b', kind: 'added', keyword: 'properties', request: 'non-breaking' },
+        {
+          pointer: '/properties/c/enum/[=x]',
+          kind: 'loosened',
+          keyword: 'enum',
+          request: 'non-breaking',
+          response: 'breaking',
+        },
+        { pointer: '/properties/d', kind: 'changed', keyword: 'x' },
+      ],
+    }),
   ],
   groups: [
     {
@@ -91,6 +116,22 @@ const report: DiffReport = {
   endpoints: [
     ...Array.from({ length: 22 }, (_, index) => endpoint(index)),
     endpoint(99, { status: 'tree-only', changes: [], class: 'none' }),
+    endpoint(100, {
+      route: 'POST /v2/e',
+      operationId: 'eV2',
+      status: 'added',
+      supersedes: 'e',
+      changes: [apiChange({ ...whole, action: 'add', after: {} })],
+    }),
+    endpoint(101, {
+      route: 'POST /v1/e',
+      operationId: 'e',
+      status: 'deprecated',
+      supersededBy: 'eV2',
+      class: 'annotation',
+      changes: [apiChange({ ...whole, pointer: '/deprecated', keyword: 'deprecated', action: 'add', after: true })],
+    }),
+    endpoint(102, { status: 'tree-only', changes: [], class: 'none', supersededBy: 'eV2', versions: [] }),
   ],
   document: { changes: [change], files: [] },
   renames: [
@@ -139,12 +180,30 @@ describe('renderDiffMarkdown', () => {
     expect(md).toContain('#### 22 endpoints: `GET /e0`');
     expect(md).toContain(', and 2 more: changed, non-breaking');
     expect(md).toContain(', ...');
-    expect(md).toContain('- Tree-only (reference and version lines, no contract change): `GET /e99`');
+    expect(md).toContain('- No API change, only version and reference updates: `GET /e99`');
+    expect(md).toContain('- Revisions: `GET /e0` `v1.1` (`T-1`)');
+    expect(md).toContain('- Revisions: `v1.1` (`T-1`)\n');
+    expect(md).not.toContain('tree-only');
     expect(md).toContain('#### Document\n\n- response `200` → `x`: added (non-breaking)\n\n### 7.');
     expect(md).toContain('- model `A` → `A` (`schemas/A.yaml`): no change for generated clients.');
     expect(md).toContain('set a value `3` (none)');
     expect(md).toContain('**Warning**: 2 changes no section explains.');
     expect(md).toContain('- file `x.yaml` ``');
+    expect(md).toContain('#### `POST /v2/e` (`eV2`): added, non-breaking\n\n- New version of `e`\n- Revisions');
+    expect(md).toContain('#### `POST /v1/e` (`e`): deprecated, documentation\n\n- Superseded by `eV2`\n- Revisions');
+    expect(md).toContain('- `GET /e102` superseded by `eV2`\n- Revisions: `GET /e99`');
+    expect(md).toContain('- schema: changed (**breaking**)');
+    expect(md).toContain('- `a`: added (response non-breaking; not in requests)');
+    expect(md).toContain('- `b`: added (request non-breaking; not in responses)');
+    expect(md).toContain('- `c`: enum value `x` loosened (request non-breaking, response **breaking**)');
+    expect(md).toContain('- `d`: changed\n');
+    const quiet = renderDiffMarkdown({
+      ...report,
+      verdict: { ...report.verdict, noApiChangeFiles: { formatting: 1, treeOnly: 2 } },
+    });
+    expect(quiet).toContain(
+      '- No API change in 1 reformatted file and 2 endpoint files with only version and reference updates',
+    );
     expect(md).toContain('- api `` `/x`');
   });
 });
@@ -158,8 +217,13 @@ describe('renderChangelogMarkdown', () => {
       {
         tag: 'T-1',
         partial: true,
-        endpoints: [{ route: 'GET /x', status: 'changed', class: 'none', changes: [change] }],
-        versions: [{ route: 'GET /x', version: 'v1.1' }],
+        endpoints: [{ route: 'GET /x', status: 'changed', class: 'none', changes: [change], versions: [] }],
+        revisions: [
+          { route: 'GET /x', version: 'v1.1' },
+          { route: 'GET /y', operationId: 'getY', version: 'v1.4' },
+          { route: 'GET /w', version: 'v2.1' },
+        ],
+        newVersions: [],
         added: [],
         deprecated: [],
         removed: [],
@@ -176,10 +240,80 @@ describe('renderChangelogMarkdown', () => {
     expect(md).toContain('### `T-1` (not merged)');
     expect(md).toContain('- Partial: a side does not bundle');
     expect(md).toContain('- none: `GET /x` changed');
-    expect(md).toContain('- New endpoint versions: `GET /x v1.1`');
+    expect(md).toContain('- Endpoint revisions without an API change: `getY v1.4`, `GET /w v2.1`');
+    expect(md).not.toContain('New endpoint versions');
     expect(renderChangelogMarkdown({ ...changelog, by: 'endpoint' })).toContain(
       '### `GET /x`\n\n- `v1.0` `BASELINE`\n',
     );
     expect(renderChangelogMarkdown({ ...changelog, by: 'model' })).toContain('- `v1.0` `BASELINE`\n');
+  });
+
+  it('names new endpoint versions with what they supersede, and each endpoint with its revision', () => {
+    const added = apiChange({ ...whole, action: 'add', after: {} });
+    const flag = apiChange({ ...whole, pointer: '/deprecated', keyword: 'deprecated', after: true });
+    const entry = changelog.entries[0];
+    if (entry === undefined) throw new Error('no entry');
+    const md = renderChangelogMarkdown({
+      ...changelog,
+      entries: [
+        {
+          ...entry,
+          partial: false,
+          endpoints: [
+            {
+              route: 'POST /v2/x',
+              operationId: 'xV2',
+              status: 'added',
+              class: 'non-breaking',
+              changes: [added],
+              versions: ['v1.0'],
+              supersedes: 'x',
+            },
+            {
+              route: 'POST /v1/x',
+              operationId: 'x',
+              status: 'deprecated',
+              class: 'annotation',
+              changes: [flag],
+              versions: ['v1.3'],
+              supersededBy: 'xV2',
+            },
+            {
+              route: 'GET /z',
+              status: 'changed',
+              class: 'non-breaking',
+              changes: [change],
+              versions: ['v1.1', 'v1.2'],
+            },
+          ],
+          revisions: [],
+          newVersions: [
+            { route: 'POST /v2/x', operationId: 'xV2', supersedes: 'x' },
+            { route: 'POST /v3/x', supersedes: 'xV2' },
+          ],
+          deprecated: ['POST /v1/x'],
+        },
+      ],
+      endpoints: [
+        { route: 'POST /v2/x', operationId: 'xV2', file: 'api/xV2.yaml', supersedes: 'x', versions: [] },
+        { route: 'POST /v1/x', file: 'api/x.yaml', supersededBy: 'xV2', versions: [] },
+      ],
+    });
+    expect(md).toContain('- non-breaking: `POST /v2/x` (`xV2`) added, now `v1.0`, new version of `x`\n- documentation');
+    expect(md).toContain(
+      '- documentation: `POST /v1/x` (`x`) deprecated, now `v1.3`, superseded by `xV2`\n- non-breaking',
+    );
+    expect(md).toContain('- non-breaking: `GET /z` changed, now `v1.1`, `v1.2`\n  - response');
+    expect(md).toContain('- New endpoint versions: `POST /v2/x` (`xV2`) supersedes `x`, `POST /v3/x` supersedes `xV2`');
+    const byEndpoint = renderChangelogMarkdown({
+      ...changelog,
+      by: 'endpoint',
+      endpoints: [
+        { route: 'POST /v2/x', operationId: 'xV2', file: 'api/xV2.yaml', supersedes: 'x', versions: [] },
+        { route: 'POST /v1/x', file: 'api/x.yaml', supersededBy: 'xV2', versions: [] },
+      ],
+    });
+    expect(byEndpoint).toContain('### `POST /v2/x` (`xV2`)\n\n- New version of `x`');
+    expect(byEndpoint).toContain('### `POST /v1/x`\n\n- Superseded by `xV2`');
   });
 });

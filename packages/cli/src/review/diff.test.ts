@@ -5,6 +5,8 @@ import { createFinding, CORE_REGISTRY } from '../report/index.ts';
 import {
   diffSides,
   emptySide,
+  entryOf,
+  renderChangelogMarkdown,
   loadRevision,
   loadSide,
   renderDiffMarkdown,
@@ -98,9 +100,7 @@ describe('diff over a migration history', () => {
     });
     expect(three.verdict.endpoints.removed).toBe(1);
     expect(three.endpoints.find((item) => item.operationId === 'listOrders')?.status).toBe('tree-only');
-    expect(renderDiffMarkdown(three)).toContain(
-      '- Tree-only (reference and version lines, no contract change): `listOrders`',
-    );
+    expect(renderDiffMarkdown(three)).toContain('- No API change, only version and reference updates: `listOrders`');
   });
 
   it('lists RV-016 findings first when the verification ran', async () => {
@@ -177,7 +177,7 @@ describe('diff of shared-mode trees', () => {
     expect(md).toContain('#### Document');
     expect(md).toContain('- Renamed from `schemas/Money.yaml`');
     expect(md).toContain('- model `Money` → `Amount`');
-    expect(md).toContain('formatting-only');
+    expect(md).toContain('- No API change in 1 reformatted file');
   });
 
   it('collapses endpoints with the same change and reports examples, moves and markers', async () => {
@@ -235,6 +235,92 @@ describe('diff of shared-mode trees', () => {
     expect(removed.unclassified).toEqual([]);
   });
 
+  it('names projection changes at the resolved schema and leaves readOnly fields out of requests', async () => {
+    const reference = '        schema:\n          $ref: ../../schemas/Order.yaml#/v1.0\n';
+    const inline =
+      '        x-aspec-schema: NewOrder\n        type: object\n        required:\n          - total\n        properties:\n          total:\n            $ref: ../../schemas/Money.yaml#/v1.0\n          note:\n            type: string\n';
+    let before = replaced(
+      base,
+      'api/orders/createOrder.yaml',
+      inline,
+      '        $ref: ../../schemas/Order.yaml#/v1.0\n',
+    );
+    before = replaced(before, 'api/orders/getOrder.yaml', reference, `${reference}          description: The order\n`);
+    let after = replaced(
+      before,
+      'schemas/Order.yaml',
+      '    note:\n',
+      '    trackingNumber:\n      type: string\n    createdAt:\n      type: string\n      readOnly: true\n    note:\n',
+    );
+    after = replaced(
+      after,
+      'api/orders/getOrder.yaml',
+      '          description: The order\n',
+      '          description: The order as stored\n          properties:\n            trackingNumber: false\n',
+    );
+    const diff = await diffOf(before, after);
+    const texts = (operationId: string): string[] =>
+      diff.endpoints.find((item) => item.operationId === operationId)?.changes.map((change) => change.text) ?? [];
+    expect(texts('getOrder')).toEqual([
+      'response 200 → description: changed from The order to The order as stored (documentation)',
+      'response 200 → createdAt: added (non-breaking)',
+      'response 200 → trackingNumber: excluded (non-breaking)',
+    ]);
+    expect(texts('createOrder')).toEqual([
+      'request → trackingNumber: added (non-breaking)',
+      'response 201 → createdAt: added (non-breaking)',
+      'response 201 → trackingNumber: added (non-breaking)',
+    ]);
+    const md = renderDiffMarkdown(diff);
+    expect(md).not.toContain('allOf');
+    expect(md).not.toContain('$ref');
+  });
+
+  it('names a new endpoint version by the endpoint it supersedes, and keeps revisions apart (AD §9.6)', async () => {
+    const created = base['api/orders/createOrder.yaml'] ?? '';
+    const versioned = created
+      .replace('x-aspec-endpoint: POST /orders', 'x-aspec-endpoint: POST /v2/orders')
+      .replace('  v1.0: BASELINE\n', '  v1.0: SHOP-9\nx-aspec-supersedes: createOrder\n');
+    let head = replaced(
+      base,
+      'api/orders/createOrder.yaml',
+      '  v1.0: BASELINE\n',
+      '  v1.0: BASELINE\n  v1.1: SHOP-9\nx-aspec-superseded-by: createOrderV2\ndeprecated: true\n',
+    );
+    head = replaced(head, 'api/orders/getOrder.yaml', '  v1.0: BASELINE\n', '  v1.0: BASELINE\n  v1.1: SHOP-9\n');
+    head = { ...head, 'api/orders/createOrderV2.yaml': versioned };
+    const diff = await diffOf(base, head);
+    const item = (operationId: string) => diff.endpoints.find((endpoint) => endpoint.operationId === operationId);
+    expect(item('createOrderV2')).toMatchObject({ status: 'added', supersedes: 'createOrder' });
+    expect(item('createOrder')).toMatchObject({ status: 'deprecated', supersededBy: 'createOrderV2' });
+    expect(item('getOrder')).toMatchObject({ status: 'tree-only', versions: [{ version: 'v1.1', tag: 'SHOP-9' }] });
+    expect(item('getOrder')?.supersedes).toBeUndefined();
+    const again = await diffOf(head, head);
+    expect(again.endpoints).toEqual([]);
+    const entry = entryOf({ tag: 'SHOP-9', diff, single: true });
+    expect(entry.newVersions).toEqual([
+      { route: 'POST /v2/orders', operationId: 'createOrderV2', supersedes: 'createOrder' },
+    ]);
+    expect(entry.added).toEqual([]);
+    expect(entry.deprecated).toEqual(['POST /orders']);
+    expect(entry.revisions.map((line) => `${line.operationId ?? ''} ${line.version}`)).toEqual([
+      'getOrder v1.1',
+      'createOrder v1.1',
+      'createOrderV2 v1.0',
+    ]);
+    const md = renderChangelogMarkdown({
+      schema: 'aspec-changelog/1',
+      by: 'ticket',
+      to: 'HEAD',
+      entries: [entry],
+      endpoints: [],
+      models: [],
+    });
+    expect(md).toContain('- New endpoint versions: `POST /v2/orders` (`createOrderV2`) supersedes `createOrder`');
+    expect(md).toContain('- Endpoint revisions without an API change: `getOrder v1.1`');
+    expect(md).not.toContain('- Added:');
+  });
+
   it('reports no API change for formatting and tree-only changes', async () => {
     const head = replaced(
       base,
@@ -244,7 +330,7 @@ describe('diff of shared-mode trees', () => {
     );
     const diff = await diffOf(base, head);
     expect(diff.verdict).toMatchObject({ noApiChange: true, highestClass: 'none', approvalRequired: false });
-    expect(diff.verdict.text).toBe('No API change (1 formatting-only files, 0 tree-only endpoint files).');
+    expect(diff.verdict.text).toBe('No API change: 1 reformatted file.');
     const md = renderDiffMarkdown(diff);
     expect(md).toContain('- Approval required: no');
     expect(md).toContain('### 4. Models\n\n| Model');

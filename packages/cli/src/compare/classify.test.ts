@@ -90,6 +90,16 @@ const anonymousDoc = (operation: JsonObject): JsonObject => ({
   paths: { '/x': { get: operation } },
 });
 
+const orderBothWays = (properties: JsonObject, required: string[] = []): JsonObject =>
+  doc(
+    {
+      requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/Order' } } } },
+      responses: { '200': { description: 'ok', ...jsonContent({ $ref: '#/components/schemas/Order' }) } },
+    },
+    withOrder({ ...orderSchema(properties), required: ['id', ...required] }),
+  );
+const request = '/requestBody/content/application~1json/schema';
+
 describe('classifyEndpoints', () => {
   it('reports added, removed and unchanged endpoints', () => {
     const a = doc({ responses: { '200': { description: 'ok' } } });
@@ -108,13 +118,145 @@ describe('classifyEndpoints', () => {
     const before = doc(orderRequest(), withOrder(orderSchema({})));
     const after = doc(orderRequest({ tracking: false }), withOrder(orderSchema({ tracking: { type: 'string' } })));
     const pointer = '/requestBody/content/application~1json/schema';
-    expect(rows(before, after)).toEqual([
-      [`${pointer}/$ref/properties/tracking`, 'property', 'non-breaking'],
-      [`${pointer}/properties/tracking`, 'property-exclusion', 'non-breaking'],
-    ]);
+    expect(rows(before, after)).toEqual([[`${pointer}/properties/tracking`, 'property-exclusion', 'non-breaking']]);
     const exposed = doc(orderRequest(), withOrder(orderSchema({ tracking: { type: 'string' } })));
     expect(rows(exposed, after)).toEqual([[`${pointer}/properties/tracking`, 'property-exclusion', 'breaking']]);
     expect(rows(after, exposed)).toEqual([[`${pointer}/properties/tracking`, 'property-exclusion', 'non-breaking']]);
+  });
+
+  it('classifies the siblings of a projection at the resolved schema, never under its $ref (AD §16.3)', () => {
+    const pointer = '/requestBody/content/application~1json/schema';
+    const base = withOrder(orderSchema({}));
+    const described = doc(body({ $ref: '#/components/schemas/Order', description: 'y' }), base);
+    expect(rows(doc(orderRequest(), base), described)).toEqual([
+      [`${pointer}/description`, 'annotation', 'annotation'],
+    ]);
+    const tightened = doc(orderRequest({ id: { maxLength: 3 } }), base);
+    expect(rows(doc(orderRequest(), base), tightened)).toEqual([
+      [`${pointer}/properties/id/maxLength`, 'max-bound', 'breaking'],
+    ]);
+    const deprecated = doc(body({ $ref: '#/components/schemas/Order', description: 'x', deprecated: true }), base);
+    expect(rows(doc(orderRequest(), base), deprecated)).toEqual([
+      [`${pointer}/deprecated`, 'deprecated', 'annotation'],
+    ]);
+    const baseEdit = doc(orderRequest(), withOrder({ ...orderSchema({}), title: 'Order' }));
+    expect(rows(doc(orderRequest(), base), baseEdit)).toEqual([[`${pointer}/title`, 'annotation', 'annotation']]);
+  });
+
+  it('classifies an exclusion in a projection that stays unmerged by what its target declares', () => {
+    const pointer = '/requestBody/content/application~1json/schema';
+    const base = withOrder({ ...orderSchema({}), pattern: 'y' });
+    const projected = (properties?: JsonObject): JsonObject =>
+      doc(body({ $ref: '#/components/schemas/Order', pattern: 'x', ...(properties ? { properties } : {}) }), base);
+    expect(buildModel(projected()).refSiblingConflicts.map((conflict) => conflict.keyword)).toEqual(['pattern']);
+    expect(rows(projected({}), projected({ id: false }))).toEqual([
+      [`${pointer}/properties/id`, 'property-exclusion', 'breaking'],
+    ]);
+    expect(rows(projected({}), projected({ zip: false }))).toEqual([
+      [`${pointer}/properties/zip`, 'property-exclusion', 'non-breaking'],
+    ]);
+  });
+
+  it('leaves readOnly properties out of requests and writeOnly properties out of responses (AD §5.2 rule 3)', () => {
+    const reply = '/responses/200/content/application~1json/schema';
+    const created = { type: 'string', readOnly: true };
+    const secret = { type: 'string', writeOnly: true };
+    expect(rows(orderBothWays({}), orderBothWays({ createdAt: created }))).toEqual([
+      [`${reply}/properties/createdAt`, 'property', 'non-breaking'],
+    ]);
+    expect(rows(orderBothWays({}), orderBothWays({ password: secret }))).toEqual([
+      [`${request}/properties/password`, 'property', 'non-breaking'],
+    ]);
+    expect(
+      rows(orderBothWays({ createdAt: created }), orderBothWays({ createdAt: { ...created, maxLength: 3 } })),
+    ).toEqual([[`${reply}/properties/createdAt/maxLength`, 'max-bound', 'non-breaking']]);
+    expect(rows(orderBothWays({ createdAt: created }), orderBothWays({ createdAt: created }, ['createdAt']))).toEqual([
+      [`${reply}/required/[=createdAt]`, 'required', 'non-breaking'],
+    ]);
+    expect(rows(orderBothWays({ password: secret }, ['password']), orderBothWays({ password: secret }))).toEqual([
+      [`${request}/required/[=password]`, 'required', 'non-breaking'],
+    ]);
+    expect(rows(orderBothWays({ createdAt: { type: 'string' } }), orderBothWays({ createdAt: created }))).toEqual([
+      [`${request}/properties/createdAt`, 'property', 'breaking'],
+      [`${reply}/properties/createdAt/readOnly`, 'boolean-flag', 'non-breaking'],
+    ]);
+    expect(rows(orderBothWays({ createdAt: created }), orderBothWays({ createdAt: { type: 'string' } }))).toEqual([
+      [`${request}/properties/createdAt`, 'property', 'non-breaking'],
+      [`${reply}/properties/createdAt/readOnly`, 'boolean-flag', 'breaking'],
+    ]);
+    const ordered = (properties: JsonObject): JsonObject =>
+      patched(orderBothWays({}), '/components/schemas/Order/properties', properties);
+    const id = { type: 'string' };
+    expect(rows(ordered({ id, createdAt: created }), ordered({ createdAt: created, id }))).toEqual([
+      [`${reply}/properties`, 'properties-order', 'annotation'],
+    ]);
+  });
+
+  it.each([
+    ['request', 'required added', { required: ['id'] }, ['/required/[=id]', 'required', 'breaking']],
+    ['response', 'required added', { required: ['id'] }, ['/required/[=id]', 'required', 'non-breaking']],
+    [
+      'request',
+      'exclusion of an existing property',
+      { properties: { id: false } },
+      ['/properties/id', 'property-exclusion', 'breaking'],
+    ],
+    [
+      'response',
+      'exclusion of an existing property',
+      { properties: { id: false } },
+      ['/properties/id', 'property-exclusion', 'breaking'],
+    ],
+    [
+      'request',
+      'exclusion of an undeclared property',
+      { properties: { zip: false } },
+      ['/properties/zip', 'property-exclusion', 'non-breaking'],
+    ],
+    [
+      'response',
+      'exclusion of an undeclared property',
+      { properties: { zip: false } },
+      ['/properties/zip', 'property-exclusion', 'non-breaking'],
+    ],
+    [
+      'request',
+      'tightened constraint',
+      { properties: { id: { maxLength: 3 } } },
+      ['/properties/id/maxLength', 'max-bound', 'breaking'],
+    ],
+    [
+      'response',
+      'tightened constraint',
+      { properties: { id: { maxLength: 3 } } },
+      ['/properties/id/maxLength', 'max-bound', 'non-breaking'],
+    ],
+    [
+      'request',
+      'new constrained enum',
+      { properties: { id: { enum: ['a'] } } },
+      ['/properties/id/enum', 'enum-keyword', 'breaking'],
+    ],
+    [
+      'response',
+      'new constrained enum',
+      { properties: { id: { enum: ['a'] } } },
+      ['/properties/id/enum', 'enum-keyword', 'non-breaking'],
+    ],
+  ] as const)('classifies a %s projection: %s (AD §7.1)', (position, _name, siblings, expected) => {
+    const prefix =
+      position === 'request'
+        ? '/requestBody/content/application~1json/schema'
+        : '/responses/200/content/application~1json/schema';
+    const projected = (extra: JsonObject): JsonObject => {
+      const schema = { $ref: '#/components/schemas/Order', ...extra };
+      const operation = position === 'request' ? body(schema) : response(jsonContent(schema));
+      return doc(operation, withOrder(orderSchema({})));
+    };
+    const [pointer, rule, cls] = expected;
+    expect(rows(projected({}), projected(siblings))).toEqual([[`${prefix}${pointer}`, rule, cls]]);
+    const reverted = rows(projected(siblings), projected({})).map((row) => row[2]);
+    expect(reverted).toHaveLength(1);
   });
 
   it('marks endpoints that become deprecated', () => {
@@ -508,6 +650,30 @@ const shop = (schemas: { card: JsonObject; mapping?: JsonObject }) =>
     },
   });
 
+const other = (description: string): JsonObject => ({ ...card(description), title: 'Other' });
+
+const pets = (bark: string, mapping: JsonObject = { dog: '#/components/schemas/Dog' }): JsonObject =>
+  doc(body({ $ref: '#/components/schemas/Pet' }), {
+    components: {
+      schemas: {
+        Pet: {
+          type: 'object',
+          required: ['kind'],
+          properties: { kind: { type: 'string' } },
+          discriminator: { propertyName: 'kind', mapping },
+        },
+        Dog: {
+          allOf: [
+            { $ref: '#/components/schemas/Pet' },
+            { type: 'object', properties: { bark: { type: 'string', description: bark } } },
+          ],
+        },
+        Cat: { allOf: [{ $ref: '#/components/schemas/Pet' }, { type: 'object' }] },
+      },
+    },
+  });
+const changed = rows(pets('Loud'), pets('Very loud'));
+
 describe('discriminator mappings', () => {
   it('classifies a change inside a mapped member at the member, not as a discriminator change', () => {
     const before = shop({ card: card('Amount') });
@@ -534,12 +700,32 @@ describe('discriminator mappings', () => {
     expect(rows(before, none)).toEqual([discriminator]);
   });
 
-  it('keeps any change of a mapped schema outside the composition breaking (the target cannot be told from a retarget)', () => {
+  it('classifies a change inside a mapped schema outside the composition by position, a retarget as a discriminator change', () => {
     const mapped = { ...MAPPING, other: '#/components/schemas/Other' };
-    const withOther = (description: string): JsonObject =>
-      patched(shop({ card: card('Amount'), mapping: mapped }), '/components/schemas/Other', card(description));
-    const changed = rows(withOther('Amount'), withOther('The amount')).map((row) => row[1]);
-    expect(changed).toContain('discriminator');
+    const withOther = (description: string, mapping: JsonObject = mapped): JsonObject =>
+      patched(shop({ card: card('Amount'), mapping }), '/components/schemas/Other', other(description));
+    const pointer = '/requestBody/content/application~1json/schema/discriminator/mapping/other';
+    expect(rows(withOther('Amount'), withOther('The amount'))).toEqual([
+      [`${pointer}/properties/amount/description`, 'annotation', 'annotation'],
+    ]);
+    const tightened = patched(withOther('Amount'), '/components/schemas/Other/properties/amount/maximum', 5);
+    expect(rows(withOther('Amount'), tightened)).toEqual([
+      [`${pointer}/properties/amount/maximum`, 'max-bound', 'breaking'],
+    ]);
+    const retargeted = withOther('Amount', { ...MAPPING, other: '#/components/schemas/Bank' });
+    expect(rows(withOther('Amount'), retargeted)).toEqual([
+      ['/requestBody/content/application~1json/schema/discriminator', 'discriminator', 'breaking'],
+    ]);
+  });
+
+  it('classifies a change inside a subtype of an allOf hierarchy by position (mapping into a reference cycle)', () => {
+    expect(changed.map((row) => row.slice(1))).toEqual([['annotation', 'annotation']]);
+    const both = { dog: '#/components/schemas/Dog', cat: '#/components/schemas/Cat' };
+    expect(
+      rows(pets('Loud', both), pets('Loud', { dog: '#/components/schemas/Cat', cat: '#/components/schemas/Dog' })).map(
+        (row) => row[1],
+      ),
+    ).toContain('discriminator');
   });
 });
 

@@ -70,6 +70,11 @@ export interface BundleResult {
   readonly checked: boolean;
   /** Whether an error stops the bundle: nothing may be written */
   readonly blocked: boolean;
+  /**
+   * The assembled document every output is normalized from: references to components, marked inline schemas hoisted,
+   * tree-only data removed, projections still a `$ref` with siblings. Absent when the check stage stops the bundle.
+   */
+  readonly assembled?: JsonObject;
 }
 
 export interface BundleInput {
@@ -283,6 +288,7 @@ export async function bundleTree(input: BundleInput): Promise<BundleResult> {
     infoVersion: prepared.infoVersion,
     checked,
     blocked: findings.some(isError),
+    assembled: prepared.clean,
   };
 }
 

@@ -66,8 +66,37 @@ function set(keyword: string, word: string): (reader: Reader) => void {
   };
 }
 
+/** A member of a real composition (`allOf` part 1, `oneOf` option 2), numbered from 1. */
+function member(keyword: string, word: string): (reader: Reader) => void {
+  return (reader) => {
+    const index = next(reader);
+    if (index === undefined) {
+      reader.parts.push({ value: keyword });
+      return;
+    }
+    const number = /^\d+$/.test(index) ? String(Number(index) + 1) : index;
+    reader.parts.push({ word, value: number });
+  };
+}
+
+/** `discriminator/mapping/<value>`: the schema a wire value selects; any other discriminator member as a value. */
+function discriminator(reader: Reader): void {
+  if (reader.segments[reader.index] !== 'mapping' || reader.index + 1 >= reader.segments.length) {
+    reader.parts.push({ value: 'discriminator' });
+    return;
+  }
+  reader.index += 1;
+  reader.parts.push({ word: 'discriminator value', ...optional('value', next(reader)) });
+}
+
 const HANDLERS: Readonly<Record<string, (reader: Reader) => void>> = {
   schema: () => undefined,
+  /** A projection's `$ref` that kept its siblings: the referenced schema is the same place in the resolved contract */
+  $ref: () => undefined,
+  allOf: member('allOf', 'allOf part'),
+  oneOf: member('oneOf', 'oneOf option'),
+  anyOf: member('anyOf', 'anyOf option'),
+  discriminator,
   content: (reader) => void next(reader),
   requestBody: (reader) => void reader.parts.push({ word: 'request' }),
   parameters: (reader) => void reader.parts.push(parameterPart(next(reader))),
@@ -124,10 +153,21 @@ function split(parts: readonly Part[]): { place: readonly Part[]; subject?: Part
   return { place: parts.slice(0, -1), ...optional('subject', last) };
 }
 
+/** The place of a change inside a model file's schema (`/properties/a/maxLength` → `a` → `maxLength`). */
+export function schemaPlace(pointer: string): { place: readonly Part[]; subject?: Part } {
+  return split(pointer === '' ? [{ word: 'schema' }] : placeOf(pointer));
+}
+
+/** The verb of a change: an exclusion (`false`) is "excluded" or "no longer excluded", not "added" or "changed". */
+function verbOf(change: ClassifiedChange): string {
+  if (change.rule !== 'property-exclusion') return VERBS[change.action];
+  return change.after === false ? 'excluded' : 'no longer excluded';
+}
+
 /** The API change record of a classified change; whole-endpoint values are left out (they are the endpoint). */
 export function apiChange(change: ClassifiedChange): ApiChange {
   const { place, subject } = split(placeOf(change.pointer));
-  const verb = VERBS[change.action];
+  const verb = verbOf(change);
   const values = inlineValues(change);
   const shown = values === undefined ? '' : ` from ${valueText(values.before)} to ${valueText(values.after)}`;
   const what = subject === undefined ? '' : `${partText(subject)} `;
@@ -145,4 +185,19 @@ export function apiChange(change: ClassifiedChange): ApiChange {
     ...(whole ? {} : optional('before', change.before)),
     ...(whole ? {} : optional('after', change.after)),
   };
+}
+
+/** `1 file`, `2 files`. */
+export function plural(value: number, word: string): string {
+  return `${value} ${word}${value === 1 ? '' : 's'}`;
+}
+
+/** `1 reformatted file and 2 endpoint files with only version and reference updates` (empty when both are 0). */
+export function quietFiles(counts: { readonly formatting: number; readonly treeOnly: number }): string {
+  return [
+    ...(counts.formatting === 0 ? [] : [plural(counts.formatting, 'reformatted file')]),
+    ...(counts.treeOnly === 0
+      ? []
+      : [`${plural(counts.treeOnly, 'endpoint file')} with only version and reference updates`]),
+  ].join(' and ');
 }

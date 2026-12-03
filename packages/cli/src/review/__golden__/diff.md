@@ -29,7 +29,7 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 
 #### `types/OrderStatus.yaml`
 
-- `/enum/[=archived]`: loosened (request non-breaking, response breaking)
+- enum value `archived`: loosened (request non-breaking, response **breaking**)
 - Recorded by `SHOP-1` (`v2.0`): `add /enum/-`
 - Reaches 3: `createOrder`, `fetchOrder`, `listOrders`
 - Cascade: 2 endpoint files moved their reference: `api/orders/createOrder.yaml`, `api/orders/listOrders.yaml`
@@ -52,10 +52,9 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 
 #### `GET /orders` (`listOrders`): deprecated, **breaking**
 
-- `deprecated`: added (documentation)
 - response `200` → `items[]` → `status`: enum value `archived` added (**breaking**)
 - Groups: `BadRequest`
-- New versions: `listOrders` `v1.1` (`SHOP-1`), `listOrders` `v1.2` (`SHOP-2`), `listOrders` `v1.3` (`SHOP-3`)
+- Revisions: `v1.1` (`SHOP-1`), `v1.2` (`SHOP-2`), `v1.3` (`SHOP-3`)
 
 #### `GET /orders/{orderId}` (`fetchOrder`): changed, **breaking**
 
@@ -63,7 +62,7 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 - response `200` → `status`: enum value `archived` added (**breaking**)
 - response `200` → `total` → `amount` → `description`: added (documentation)
 - Groups: `Money`
-- New versions: `fetchOrder` `v1.1` (`SHOP-1`), `fetchOrder` `v1.2` (`SHOP-2`), `fetchOrder` `v1.3` (`SHOP-3`)
+- Revisions: `v1.1` (`SHOP-1`), `v1.2` (`SHOP-2`), `v1.3` (`SHOP-3`)
 
 #### `POST /orders` (`createOrder`): changed, **breaking**
 
@@ -71,7 +70,7 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 - response `201` → `status`: enum value `archived` added (**breaking**)
 - response `201` → `total` → `amount` → `description`: added (documentation)
 - Groups: `Money`
-- New versions: `createOrder` `v1.1` (`SHOP-1`), `createOrder` `v1.2` (`SHOP-2`)
+- Revisions: `v1.1` (`SHOP-1`), `v1.2` (`SHOP-2`)
 
 #### Document
 

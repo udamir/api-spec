@@ -30,15 +30,13 @@ None.
 
 #### `DELETE /orders/{orderId}` (`cancelOrder`): removed, **breaking**
 
-- endpoint: removed (**breaking**)
-
 #### `GET /orders/{orderId}` (`fetchOrder`): changed, **breaking**
 
 - `operationId`: changed from `getOrder` to `fetchOrder` (**breaking**)
-- New versions: `fetchOrder` `v1.3` (`SHOP-3`)
+- Revisions: `v1.3` (`SHOP-3`)
 
-- Tree-only (reference and version lines, no contract change): `listOrders`
-- New versions: `listOrders` `v1.3` (`SHOP-3`)
+- No API change, only version and reference updates: `listOrders`
+- Revisions: `listOrders` `v1.3` (`SHOP-3`)
 
 #### Document
 
@@ -55,11 +53,10 @@ None.
 ### Changelog entry
 
 - **breaking**: `DELETE /orders/{orderId}` (`cancelOrder`) removed
-  - endpoint: removed (**breaking**)
-- **breaking**: `GET /orders/{orderId}` (`fetchOrder`) changed
+- **breaking**: `GET /orders/{orderId}` (`fetchOrder`) changed, now `v1.3`
   - `operationId`: changed from `getOrder` to `fetchOrder` (**breaking**)
-- New endpoint versions: `listOrders v1.3`, `fetchOrder v1.3`
 - Removed: `DELETE /orders/{orderId}`
+- Endpoint revisions without an API change: `listOrders v1.3`
 - Resolution: `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (none); note `Kept the wording of the target`
 
 ### Validation

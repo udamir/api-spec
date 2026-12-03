@@ -1,12 +1,38 @@
 /** The Markdown of `aspec changelog` (AD §13.2): per ticket, per endpoint or per model. */
 import { decisionLine } from './diffMarkdown.ts';
-import { capped, changeMd, classMd, code, listMd, shortCommit } from './md.ts';
+import { capped, changeMd, classMd, code, listMd, shortCommit, shownChanges } from './md.ts';
 import type { Changelog, ChangelogEndpoint, ChangelogEntry, EndpointHistory, ModelHistory } from './types.ts';
+
+/** `, now v1.1`; `, new version of createOrder`; `, superseded by createOrderV2`. */
+function endpointNotes(item: ChangelogEndpoint): string {
+  const versions =
+    item.versions.length === 0 ? '' : `, now ${item.versions.map((version) => code(version)).join(', ')}`;
+  const supersedes = item.supersedes === undefined ? '' : `, new version of ${code(item.supersedes)}`;
+  const replaced = item.supersededBy === undefined ? '' : `, superseded by ${code(item.supersededBy)}`;
+  return `${versions}${supersedes}${replaced}`;
+}
 
 function endpointLines(item: ChangelogEndpoint): string[] {
   const name = item.operationId === undefined ? '' : ` (${code(item.operationId)})`;
-  const changes = item.changes.map((change) => `  - ${changeMd(change)}`);
-  return [`- ${classMd(item.class)}: ${code(item.route)}${name} ${item.status}`, ...capped(changes, 'changes', 10)];
+  const changes = shownChanges(item.status, item.changes).map((change) => `  - ${changeMd(change)}`);
+  const head = `- ${classMd(item.class)}: ${code(item.route)}${name} ${item.status}${endpointNotes(item)}`;
+  return [head, ...capped(changes, 'changes', 10)];
+}
+
+/** Revisions of endpoints the entry lists no API change for (version lines only). */
+function quietRevisions(entry: ChangelogEntry): string[] {
+  const listed = new Set(entry.endpoints.map((item) => item.route));
+  return entry.revisions
+    .filter((line) => !listed.has(line.route))
+    .map((line) => `${line.operationId ?? line.route} ${line.version}`);
+}
+
+function newVersionLine(entry: ChangelogEntry): string[] {
+  const items = entry.newVersions.map((item) => {
+    const name = item.operationId === undefined ? '' : ` (${code(item.operationId)})`;
+    return `${code(item.route)}${name} supersedes ${code(item.supersedes)}`;
+  });
+  return items.length === 0 ? [] : [`- New endpoint versions: ${items.join(', ')}`];
 }
 
 function listLine(label: string, values: readonly string[]): string[] {
@@ -15,7 +41,6 @@ function listLine(label: string, values: readonly string[]): string[] {
 
 /** The body of one entry (without its heading): what the MR report shows as the changelog entry. */
 export function entryBody(entry: ChangelogEntry): string[] {
-  const versions = entry.versions.map((line) => `${line.operationId ?? line.route} ${line.version}`);
   const models = entry.models.map(
     (item) =>
       `- Model ${code(item.file)}: ${[item.before, item.after]
@@ -26,10 +51,11 @@ export function entryBody(entry: ChangelogEntry): string[] {
   const lines = [
     ...(entry.partial ? ['- Partial: a side does not bundle; endpoint changes are not classified.'] : []),
     ...entry.endpoints.flatMap(endpointLines),
-    ...listLine('New endpoint versions', versions),
+    ...newVersionLine(entry),
     ...listLine('Added', entry.added),
     ...listLine('Deprecated', entry.deprecated),
     ...listLine('Removed', entry.removed),
+    ...listLine('Endpoint revisions without an API change', quietRevisions(entry)),
     ...models,
     ...entry.resolutions.map((item) => decisionLine(item).replace(/^- /, '- Resolution: ')),
   ];
@@ -42,6 +68,13 @@ function entryMd(entry: ChangelogEntry): string {
   return [`### ${code(entry.tag)}${title}${commit}`, '', ...entryBody(entry)].join('\n');
 }
 
+function linkLines(item: EndpointHistory): string[] {
+  return [
+    ...(item.supersedes === undefined ? [] : [`- New version of ${code(item.supersedes)}`]),
+    ...(item.supersededBy === undefined ? [] : [`- Superseded by ${code(item.supersededBy)}`]),
+  ];
+}
+
 function endpointHistoryMd(item: EndpointHistory): string {
   const name = item.operationId === undefined ? '' : ` (${code(item.operationId)})`;
   const lines = item.versions.map((line) => {
@@ -49,7 +82,7 @@ function endpointHistoryMd(item: EndpointHistory): string {
     const kind = line.class === undefined ? '' : ` (${classMd(line.class)})`;
     return `- ${code(line.version)} ${code(line.tag)}${title}${kind}`;
   });
-  return [`### ${code(item.route)}${name}`, '', ...lines].join('\n');
+  return [`### ${code(item.route)}${name}`, '', ...linkLines(item), ...lines].join('\n');
 }
 
 function modelHistoryMd(item: ModelHistory): string {

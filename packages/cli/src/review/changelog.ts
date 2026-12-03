@@ -12,6 +12,7 @@ import { FsStore, GitTreeStore } from '../store/index.ts';
 import { AspecError, optional, sortCodePoint } from '../util/index.ts';
 import { checkRevision, type GitContext } from '../vcs/index.ts';
 import { diffSides } from './diff.ts';
+import { supersedeLinks } from './endpoints.ts';
 import { inventoryAt, inventoryCommits, type InventoryCommit } from './history.ts';
 import type { ExpectedTreeProvider } from './hooks.ts';
 import { entryChanges } from './models.ts';
@@ -20,11 +21,13 @@ import {
   CHANGELOG_SCHEMA,
   type Changelog,
   type ChangelogBy,
+  type ChangelogEndpoint,
   type ChangelogEntry,
   type DiffReport,
   type EndpointHistory,
   type EndpointItem,
   type ModelHistory,
+  type NewEndpointVersion,
 } from './types.ts';
 
 export interface ChangelogOptions {
@@ -108,6 +111,33 @@ function routesWith(items: readonly EndpointItem[], status: string): string[] {
   return items.filter((item) => item.status === status).map((item) => item.route);
 }
 
+/** The `x-aspec-versions` lines an endpoint item got from this migration. */
+function ownVersions(item: EndpointItem, tag: string): string[] {
+  return item.versions.filter((line) => line.tag === tag).map((line) => line.version);
+}
+
+function changelogEndpoint(item: EndpointItem, tag: string): ChangelogEndpoint {
+  return {
+    route: item.route,
+    ...optional('operationId', item.operationId),
+    status: item.status,
+    class: item.class,
+    changes: item.changes,
+    versions: ownVersions(item, tag),
+    ...optional('supersedes', item.supersedes),
+    ...optional('supersededBy', item.supersededBy),
+  };
+}
+
+/** New endpoints created for a breaking change: added with a supersede link (AD §9.6). */
+function newVersionsOf(items: readonly EndpointItem[]): NewEndpointVersion[] {
+  return items.flatMap((item) =>
+    item.status === 'added' && item.supersedes !== undefined
+      ? [{ route: item.route, ...optional('operationId', item.operationId), supersedes: item.supersedes }]
+      : [],
+  );
+}
+
 /** The changelog entry of one migration from the diff of its change. */
 export function entryOf(input: EntryInput): ChangelogEntry {
   const { diff, tag } = input;
@@ -136,19 +166,19 @@ export function entryOf(input: EntryInput): ChangelogEntry {
     ...optional('title', input.migration?.title),
     ...optional('commit', input.commit),
     partial: diff.status === 'partial',
-    endpoints: changed.map((item) => ({
-      route: item.route,
-      ...optional('operationId', item.operationId),
-      status: item.status,
-      class: item.class,
-      changes: item.changes,
-    })),
-    versions: mine.flatMap((item) =>
-      item.versions
-        .filter((line) => line.tag === tag)
-        .map((line) => ({ ...optional('operationId', item.operationId), route: item.route, version: line.version })),
+    endpoints: changed.map((item) => changelogEndpoint(item, tag)),
+    revisions: mine.flatMap((item) =>
+      ownVersions(item, tag).map((version) => ({
+        ...optional('operationId', item.operationId),
+        route: item.route,
+        version,
+      })),
     ),
-    added: routesWith(changed, 'added'),
+    newVersions: newVersionsOf(changed),
+    added: routesWith(
+      changed.filter((item) => item.supersedes === undefined),
+      'added',
+    ),
     deprecated: routesWith(changed, 'deprecated'),
     removed: routesWith(changed, 'removed'),
     models: models.map((item) => ({
@@ -256,7 +286,8 @@ function endpointHistories(
           ...optional('class', entry === undefined ? undefined : (changed?.class ?? 'none')),
         };
       });
-    return versions.length === 0 ? [] : [{ route, ...optional('operationId', file.name), file: file.path, versions }];
+    if (versions.length === 0) return [];
+    return [{ route, ...optional('operationId', file.name), file: file.path, ...supersedeLinks(file), versions }];
   });
   return sortCodePoint(found, (item) => item.route);
 }

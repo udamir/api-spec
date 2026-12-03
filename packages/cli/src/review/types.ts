@@ -100,8 +100,10 @@ export type FieldChange = {
   readonly pointer: string;
   readonly kind: FieldKind;
   readonly keyword: string;
-  readonly request: ChangeClass;
-  readonly response: ChangeClass;
+  /** The class in a request; absent when requests never carry the field (`readOnly`) */
+  readonly request?: ChangeClass;
+  /** The class in a response; absent when responses never carry the field (`writeOnly`) */
+  readonly response?: ChangeClass;
   readonly before?: Json;
   readonly after?: Json;
 };
@@ -195,8 +197,12 @@ export type EndpointItem = {
   readonly status: EndpointStatus;
   readonly class: ChangeClass | 'none';
   readonly changes: readonly ApiChange[];
-  /** New `x-aspec-versions` lines */
+  /** New `x-aspec-versions` lines (revisions; a new endpoint starts at `v1.0`) */
   readonly versions: readonly { readonly version: string; readonly tag: string }[];
+  /** The endpoint this one is a new version of (`x-aspec-supersedes` written by this change), by operationId */
+  readonly supersedes?: string;
+  /** The endpoint that replaces this one (`x-aspec-superseded-by` written by this change), by operationId */
+  readonly supersededBy?: string;
   /** Changed copy and response groups the endpoint is a member of */
   readonly groups: readonly string[];
   readonly files: readonly string[];
@@ -273,6 +279,17 @@ export type ChangelogEndpoint = {
   readonly status: EndpointStatus;
   readonly class: ChangeClass | 'none';
   readonly changes: readonly ApiChange[];
+  /** The `x-aspec-versions` lines the migration gave the endpoint */
+  readonly versions: readonly string[];
+  readonly supersedes?: string;
+  readonly supersededBy?: string;
+};
+
+/** A new endpoint created for a breaking change (AD §9.6): its route and the endpoint it supersedes. */
+export type NewEndpointVersion = {
+  readonly route: string;
+  readonly operationId?: string;
+  readonly supersedes: string;
 };
 
 export type ChangelogEntry = {
@@ -282,7 +299,11 @@ export type ChangelogEntry = {
   readonly commit?: string;
   readonly partial: boolean;
   readonly endpoints: readonly ChangelogEndpoint[];
-  readonly versions: readonly { readonly operationId?: string; readonly route: string; readonly version: string }[];
+  /** Every `x-aspec-versions` line the migration wrote (endpoint revisions, and `v1.0` of new endpoints) */
+  readonly revisions: readonly { readonly operationId?: string; readonly route: string; readonly version: string }[];
+  /** New endpoints that supersede a deprecated one (AD §9.6) */
+  readonly newVersions: readonly NewEndpointVersion[];
+  /** Routes of new endpoints that supersede none */
   readonly added: readonly string[];
   readonly deprecated: readonly string[];
   readonly removed: readonly string[];
@@ -299,6 +320,8 @@ export type EndpointHistory = {
   readonly route: string;
   readonly operationId?: string;
   readonly file: string;
+  readonly supersedes?: string;
+  readonly supersededBy?: string;
   readonly versions: readonly {
     readonly version: string;
     readonly tag: string;

@@ -248,9 +248,29 @@ function hasDefault(schema: ModelNode, name: string): boolean {
   return childOf(childOf(childOf(schema, 'properties'), name), 'default') !== undefined;
 }
 
+/**
+ * A property the data never carries at this side (AD §5.2 rule 3, §14.2 step 5): `readOnly` in data the server reads,
+ * `writeOnly` in data it writes. The resolved contract drops it there, so its changes are not changes of that side.
+ */
+function hidden(node: ModelNode | undefined, side: Side): boolean {
+  const flag = childOf(node, side === 'in' ? 'readOnly' : 'writeOnly');
+  return flag?.t === 'leaf' && flag.value === true;
+}
+
+/** The properties of a `properties` node that the data carries at this side. */
+function visibleEntries(node: ModelNode | undefined, side: Side): (readonly [string, ModelNode])[] {
+  return entriesOf(node).filter(([, item]) => !hidden(item, side));
+}
+
+function shown(schema: ModelNode, name: Json, side: Side): boolean {
+  return !isString(name) || !hidden(childOf(childOf(schema, 'properties'), name), side);
+}
+
 /** `required`: a name added breaks writers (unless the property has a default) and helps readers; removed: the opposite. */
 function required(_walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
-  const { added, removed } = memberDiff(at);
+  const diff = memberDiff(at);
+  const added = diff.added.filter((name) => shown(at.parents.after, name, at.side));
+  const removed = diff.removed.filter((name) => shown(at.parents.before, name, at.side));
   const addClass = (name: Json): ChangeClass =>
     at.side === 'out' || (isString(name) && hasDefault(at.parents.after, name)) ? NON_BREAKING : BREAKING;
   return [
@@ -280,23 +300,27 @@ function declares(schema: ModelNode, name: string): boolean {
 }
 
 /**
- * An exclusion is a constraint only when the property is declared on the other side: excluding a property the other
- * side never declared (a field added to a base schema and excluded from one projection) is as breaking as adding an
- * optional property, that is not at all (AD §7.1).
+ * Excluding a property (`false`) the other side declares removes a field the endpoint exposed: breaking in a request
+ * (its writers are rejected) and in a response (its readers lose it), AD §7.1 "removed field". Excluding a property the
+ * other side never declared (a field added to a base schema and excluded from one projection) is as breaking as adding
+ * an optional property, that is not at all; lifting an exclusion exposes a field, which is never breaking.
  */
-function exclusion(other: ModelNode, name: string, cls: ChangeClass): Verdict {
-  return { class: declares(other, name) ? cls : NON_BREAKING, rule: 'property-exclusion' };
+function exclusion(other: ModelNode, name: string, side: Side): Verdict {
+  const declared = declares(other, name) && !hidden(childOf(childOf(other, 'properties'), name), side);
+  return { class: declared ? BREAKING : NON_BREAKING, rule: 'property-exclusion' };
 }
 
+const EXPOSED: Verdict = { class: NON_BREAKING, rule: 'property-exclusion' };
+
 function propertyAdded(at: KeywordSite, name: string, node: ModelNode): Verdict {
-  if (isFalse(node)) return exclusion(at.parents.before, name, tighten(at.side));
+  if (isFalse(node)) return exclusion(at.parents.before, name, at.side);
   const breaks =
     at.side === 'in' && requiredNames(at.parents.after).has(name) && childOf(node, 'default') === undefined;
   return { class: breaks ? BREAKING : NON_BREAKING, rule: 'property' };
 }
 
 function propertyRemoved(at: KeywordSite, name: string, node: ModelNode): Verdict {
-  if (isFalse(node)) return exclusion(at.parents.after, name, loosen(at.side));
+  if (isFalse(node)) return EXPOSED;
   const breaks = at.side === 'in' || requiredNames(at.parents.before).has(name);
   return { class: breaks ? BREAKING : NON_BREAKING, rule: 'property' };
 }
@@ -306,8 +330,8 @@ function commonNames(list: readonly string[], other: readonly string[]): string[
 }
 
 function propertyOrder(at: KeywordSite): SchemaRel[] {
-  const before = entriesOf(at.pair.before).map(([name]) => name);
-  const after = entriesOf(at.pair.after).map(([name]) => name);
+  const before = visibleEntries(at.pair.before, at.side).map(([name]) => name);
+  const after = visibleEntries(at.pair.after, at.side).map(([name]) => name);
   if (commonNames(before, after).join('\0') === commonNames(after, before).join('\0')) return [];
   return [
     {
@@ -324,8 +348,8 @@ function propertyOrder(at: KeywordSite): SchemaRel[] {
 
 /** `properties`: names added or removed, common ones compared, and the order of the common names. */
 function properties(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
-  const before = new Map(entriesOf(at.pair.before));
-  const after = new Map(entriesOf(at.pair.after));
+  const before = new Map(visibleEntries(at.pair.before, at.side));
+  const after = new Map(visibleEntries(at.pair.after, at.side));
   const out: SchemaRel[] = [];
   for (const name of sortCodePoint(new Set([...before.keys(), ...after.keys()])))
     out.push(...propertyChanges(walk, at, { name, before: before.get(name), after: after.get(name) }));
@@ -339,11 +363,22 @@ function propertyChanges(
 ): readonly SchemaRel[] {
   const { name, before, after } = entry;
   const path = childPointer(at.path, name);
-  if (before !== undefined && after !== undefined)
-    return prefixed(schemaChanges(walk, { before, after }, at.side), path);
+  if (before !== undefined && after !== undefined) return pairedProperty(walk, at, { name, path, before, after });
   if (after !== undefined) return [rel(path, at.keyword, { after }, propertyAdded(at, name, after))];
   /* v8 ignore next -- a name comes from one of the two maps */
   return before === undefined ? [] : [rel(path, at.keyword, { before }, propertyRemoved(at, name, before))];
+}
+
+/** A property on both sides: a schema compared keyword by keyword, or an exclusion (`false`) added or lifted. */
+function pairedProperty(
+  walk: SchemaWalk,
+  at: KeywordSite,
+  entry: { readonly name: string; readonly path: string; readonly before: ModelNode; readonly after: ModelNode },
+): readonly SchemaRel[] {
+  const { name, path, before, after } = entry;
+  if (isFalse(before) === isFalse(after)) return prefixed(schemaChanges(walk, { before, after }, at.side), path);
+  const verdict = isFalse(after) ? exclusion(at.parents.before, name, at.side) : EXPOSED;
+  return [rel(path, at.keyword, { before, after }, verdict)];
 }
 
 function optionalNode(key: 'before' | 'after', node: ModelNode | undefined): Pair {
@@ -441,9 +476,33 @@ function sameMember(at: KeywordSite, pair: { before: ModelNode; after: ModelNode
 }
 
 /**
- * `discriminator`: the property name and the mapping keys are the keyword's own change (breaking). A mapping value whose
- * target schema changed but is still the same composition member is not: the member's change is classified under
- * `oneOf`/`anyOf`, where the edit is (a description of a nested model must not make the discriminator breaking).
+ * Whether a mapping value names the same schema on both sides: the same member of the reference cycle being compared,
+ * or the same source schema (its pointer in the document; identical schemas share a node, so a target whose content
+ * equals another schema's may read as a retarget, which classifies conservatively).
+ */
+function sameTarget(walk: SchemaWalk, pair: { before: ModelNode; after: ModelNode }): boolean {
+  const { before, after } = pair;
+  if (before.t === 'cycle' || after.t === 'cycle')
+    return before.t === 'cycle' && after.t === 'cycle' && walk.cycle?.map.get(before.n) === after.n;
+  return before.src === after.src;
+}
+
+type MappingChange = 'moved' | 'member' | 'target';
+
+/** How one mapping value changed: retargeted (or added, removed), its composition member changed, or its target did. */
+function mappingChange(walk: SchemaWalk, at: KeywordSite, pair: Pair): MappingChange | undefined {
+  const { before, after } = pair;
+  if (before === undefined || after === undefined) return 'moved';
+  if (before.hash === after.hash) return undefined;
+  if (sameMember(at, { before, after })) return 'member';
+  return sameTarget(walk, { before, after }) ? 'target' : 'moved';
+}
+
+/**
+ * `discriminator`: the property name, the mapping keys and a value retargeted to another schema are the keyword's own
+ * change (breaking). A mapped schema that is still the same composition member is classified under `oneOf`/`anyOf`,
+ * where the edit is; a mapped schema outside the composition (the `allOf` inheritance pattern, a mapping to a schema no
+ * member names) is classified by position under the mapping value, like any schema the data can take.
  */
 function discriminator(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
   if (at.pair.before === undefined || at.pair.after === undefined) return wholeKeyword(walk, at);
@@ -453,13 +512,16 @@ function discriminator(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
   const own = [...keys].some((key) => key !== 'mapping' && left.get(key)?.hash !== right.get(key)?.hash);
   const before = new Map(entriesOf(left.get('mapping')));
   const after = new Map(entriesOf(right.get('mapping')));
-  const names = new Set([...before.keys(), ...after.keys()]);
-  const moved = [...names].some((name) => {
-    const pair = { before: before.get(name), after: after.get(name) };
-    if (pair.before === undefined || pair.after === undefined) return true;
-    return pair.before.hash !== pair.after.hash && !sameMember(at, { before: pair.before, after: pair.after });
+  const changes = sortCodePoint(new Set([...before.keys(), ...after.keys()])).map((name) => {
+    const pair = { ...optionalNode('before', before.get(name)), ...optionalNode('after', after.get(name)) };
+    return { name, pair, change: mappingChange(walk, at, pair) };
   });
-  return own || moved ? wholeKeyword(walk, at) : [];
+  if (own || changes.some((item) => item.change === 'moved')) return wholeKeyword(walk, at);
+  return changes
+    .filter((item) => item.change === 'target')
+    .flatMap((item) =>
+      prefixed(schemaChanges(walk, item.pair, at.side), childPointer(childPointer(at.path, 'mapping'), item.name)),
+    );
 }
 
 /** `prefixItems`: positions compared; a position added or removed changes the tuple. */

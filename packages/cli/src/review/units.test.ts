@@ -94,6 +94,30 @@ describe('API context text', () => {
     expect(placeOf('')).toEqual([{ word: 'endpoint' }]);
   });
 
+  it('reads like the resolved contract: no $ref steps, compositions named as parts and options', () => {
+    expect(placeOf('/requestBody/content/a~1b/schema/$ref/properties/trackingNumber')).toEqual([
+      { word: 'request' },
+      { value: 'trackingNumber' },
+    ]);
+    expect(placeOf('/responses/200/content/a~1b/schema/oneOf/1/properties/iban/maxLength')).toEqual([
+      { word: 'response', value: '200' },
+      { word: 'oneOf option', value: '2' },
+      { value: 'iban' },
+      { value: 'maxLength' },
+    ]);
+    expect(placeOf('/allOf/0/anyOf/x')).toEqual([
+      { word: 'allOf part', value: '1' },
+      { word: 'anyOf option', value: 'x' },
+    ]);
+    expect(placeOf('/allOf')).toEqual([{ value: 'allOf' }]);
+    expect(placeOf('/discriminator/mapping/card/properties/amount')).toEqual([
+      { word: 'discriminator value', value: 'card' },
+      { value: 'amount' },
+    ]);
+    expect(placeOf('/discriminator')).toEqual([{ value: 'discriminator' }]);
+    expect(placeOf('/discriminator/propertyName')).toEqual([{ value: 'discriminator' }, { value: 'propertyName' }]);
+  });
+
   it('writes a sentence per change', () => {
     expect(
       apiChange(change({ pointer: '/responses/200/content/a~1b/schema/required/[=id]', action: 'add', after: 'id' }))
@@ -106,11 +130,29 @@ describe('API context text', () => {
     expect(whole.after).toBeUndefined();
     expect(classLabel('annotation')).toBe('documentation');
     expect(inlineValues({ action: 'replace' })).toEqual({ before: null, after: null });
+    const exclusion = { pointer: '/properties/id', rule: 'property-exclusion', keyword: 'properties' };
+    expect(apiChange(change({ ...exclusion, action: 'add', after: false })).text).toBe('id: excluded (breaking)');
+    expect(apiChange(change({ ...exclusion, before: { type: 'string' }, after: false })).text).toBe(
+      'id: excluded (breaking)',
+    );
+    expect(apiChange(change({ ...exclusion, action: 'remove', before: false })).text).toBe(
+      'id: no longer excluded (breaking)',
+    );
+    expect(apiChange(change({ ...exclusion, before: false, after: { type: 'string' } })).verb).toBe(
+      'no longer excluded',
+    );
   });
 });
 
 describe('model fields', () => {
   it('names a field change by its classes at the two positions', () => {
+    expect(fieldKind(undefined, change({ class: 'non-breaking' }))).toBe('tightened');
+    expect(fieldKind(change({ class: 'non-breaking' }), undefined)).toBe('loosened');
+    expect(fieldKind(undefined, change({ class: 'annotation' }))).toBe('documentation');
+    expect(fieldKind(undefined, change({ class: 'non-breaking', rule: 'property-exclusion', after: false }))).toBe(
+      'removed',
+    );
+    expect(kind({ rule: 'property-exclusion', before: false, after: {} }, {})).toBe('added');
     expect(kind({ rule: 'reference-move' }, {})).toBe('reference');
     expect(kind({ keyword: 'properties', action: 'add' }, {})).toBe('added');
     expect(kind({ keyword: 'properties', action: 'remove' }, {})).toBe('removed');
