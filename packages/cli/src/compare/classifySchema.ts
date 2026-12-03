@@ -319,10 +319,13 @@ function propertyAdded(at: KeywordSite, name: string, node: ModelNode): Verdict 
   return { class: breaks ? BREAKING : NON_BREAKING, rule: 'property' };
 }
 
-function propertyRemoved(at: KeywordSite, name: string, node: ModelNode): Verdict {
-  if (isFalse(node)) return EXPOSED;
-  const breaks = at.side === 'in' || requiredNames(at.parents.before).has(name);
-  return { class: breaks ? BREAKING : NON_BREAKING, rule: 'property' };
+/**
+ * A declared property the data carries at this side is removed (or renamed, or hidden by `readOnly`/`writeOnly`):
+ * breaking in a request (its writers are rejected, asd: risky) and in a response (its readers lose it), optional or
+ * not, as an exclusion with `false` is (AD §7.1 "removed or renamed field"). Removing an exclusion exposes a field.
+ */
+function propertyRemoved(node: ModelNode): Verdict {
+  return isFalse(node) ? EXPOSED : { class: BREAKING, rule: 'property' };
 }
 
 function commonNames(list: readonly string[], other: readonly string[]): string[] {
@@ -366,7 +369,7 @@ function propertyChanges(
   if (before !== undefined && after !== undefined) return pairedProperty(walk, at, { name, path, before, after });
   if (after !== undefined) return [rel(path, at.keyword, { after }, propertyAdded(at, name, after))];
   /* v8 ignore next -- a name comes from one of the two maps */
-  return before === undefined ? [] : [rel(path, at.keyword, { before }, propertyRemoved(at, name, before))];
+  return before === undefined ? [] : [rel(path, at.keyword, { before }, propertyRemoved(before))];
 }
 
 /** A property on both sides: a schema compared keyword by keyword, or an exclusion (`false`) added or lifted. */

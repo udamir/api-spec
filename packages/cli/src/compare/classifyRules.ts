@@ -193,7 +193,7 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
     add: 'B if required without default, else N',
     remove: 'B (asd: risky)',
     replace: 'recurse',
-    out: 'add N, remove B if it was required, else N',
+    out: 'add N, remove B (AD §7.1 removed or renamed field, as property-exclusion)',
     source: 'asd',
   },
   {

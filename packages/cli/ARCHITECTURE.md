@@ -466,7 +466,7 @@ The command modules (`init`, `lint`, `bundle`, `merge`) never import each other;
 
 **Dependencies.** `revision` (`stripVersionFragment`), `paths` (selectors), `report` (types), `util`, and the model part of `compare`.
 
-**Deviations.** The POC's `unclassified` class is gone (AD §16.3 has three classes): unknown schema keywords are constraints, unknown OpenAPI fields breaking. A removed optional request property is breaking (asd 2.0.2: `risky`; AD §7.1 "removed or renamed field"). Links and added or removed callbacks have no dedicated rules yet (AD §18).
+**Deviations.** The POC's `unclassified` class is gone (AD §16.3 has three classes): unknown schema keywords are constraints, unknown OpenAPI fields breaking. A removed optional property is breaking in a request (asd 2.0.2: `risky`) and in a response (AD §7.1 "removed or renamed field", the same verdict as an exclusion with `false`), and so is a property that becomes `writeOnly` (it leaves responses). Links and added or removed callbacks have no dedicated rules yet (AD §18).
 
 ---
 

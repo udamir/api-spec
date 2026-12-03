@@ -126,7 +126,14 @@ describe('classifySchemaChange', () => {
       ['/required/[=c]', 'required', 'breaking'],
     ]);
     expect(classes(base, { type: 'object', properties: { a: { type: 'string' } } }, 'response')).toEqual([
-      ['/properties/b', 'property', 'non-breaking'],
+      ['/properties/b', 'property', 'breaking'],
+    ]);
+    const hiddenFromReaders = { ...base, properties: { ...base.properties, b: { type: 'string', writeOnly: true } } };
+    expect(classes(base, hiddenFromReaders, 'response')).toEqual([['/properties/b', 'property', 'breaking']]);
+    const renamed = { type: 'object', properties: { a: { type: 'string' }, c: base.properties.b } };
+    expect(classes(base, renamed, 'response')).toEqual([
+      ['/properties/b', 'property', 'breaking'],
+      ['/properties/c', 'property', 'non-breaking'],
     ]);
     expect(classes(base, { type: 'object', properties: { a: { type: 'string' } } })).toEqual([
       ['/properties/b', 'property', 'breaking'],
