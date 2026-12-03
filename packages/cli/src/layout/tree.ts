@@ -68,8 +68,19 @@ export interface LoadOptions {
   readonly cache?: ParseCache;
 }
 
+/** Digests by bytes object: stores hand out the same bytes for the same content (a blob cache), never mutated. */
+const DIGESTS = new WeakMap<Uint8Array, string>();
+
+function digestOf(bytes: Uint8Array): string {
+  const known = DIGESTS.get(bytes);
+  if (known !== undefined) return known;
+  const digest = sha256(bytes);
+  DIGESTS.set(bytes, digest);
+  return digest;
+}
+
 function parseCached(input: { path: string; bytes: Uint8Array }, cache: ParseCache | undefined): ParsedYaml {
-  const key = cache === undefined ? '' : `${input.path}\n${sha256(input.bytes)}`;
+  const key = cache === undefined ? '' : `${input.path}\n${digestOf(input.bytes)}`;
   const known = cache?.get(key);
   if (known !== undefined) return known;
   const parsed = parseYamlBytes(input.bytes, { file: input.path });

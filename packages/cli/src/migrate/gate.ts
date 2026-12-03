@@ -4,9 +4,9 @@
  * is deprecated and has a successor), then `check` on the result: a blocking finding the base did not have stops apply.
  * Findings in files the migration wrote point to the change that wrote the node (`location.change`).
  */
-import { assemble } from '../assemble/index.ts';
+import { assemble, type Assembled } from '../assemble/index.ts';
 import { buildModel, classifyEndpoints, type EndpointChanges } from '../compare/index.ts';
-import { loadTree, type Layout, type Manifest, type Tree } from '../layout/index.ts';
+import { loadTree, type Layout, type Manifest, type ParseCache, type Tree } from '../layout/index.ts';
 import { runCheck, type Stage } from '../lint/index.ts';
 import { createFinding, type ChangeRef, type Finding, type RuleRegistry } from '../report/index.ts';
 import { MemoryStore, type FileStore } from '../store/index.ts';
@@ -43,8 +43,12 @@ export interface GateResult {
 }
 
 /** A tree loaded from expected files. */
-export async function treeOfFiles(files: ReadonlyMap<string, Uint8Array>, layout: Layout): Promise<Tree> {
-  return loadTree(storeOfFiles(files), { layout });
+export async function treeOfFiles(
+  files: ReadonlyMap<string, Uint8Array>,
+  layout: Layout,
+  cache?: ParseCache,
+): Promise<Tree> {
+  return loadTree(storeOfFiles(files), { layout, ...optional('cache', cache) });
 }
 
 export function storeOfFiles(files: ReadonlyMap<string, Uint8Array>): FileStore {
@@ -70,9 +74,13 @@ function removalAllowed(trees: { base: Tree; result: Tree }, file: string): bool
   return deprecated && (isString(member(trees.base, file, 'x-aspec-superseded-by')) || successorOf(trees, file));
 }
 
-function breakingFindings(trees: { base: Tree; result: Tree }, endpoints: readonly EndpointChanges[]): Finding[] {
-  const before = assemble(trees.base).operations;
-  const after = assemble(trees.result).operations;
+function breakingFindings(
+  trees: { base: Tree; result: Tree },
+  assembled: { before: Assembled; after: Assembled },
+  endpoints: readonly EndpointChanges[],
+): Finding[] {
+  const before = assembled.before.operations;
+  const after = assembled.after.operations;
   return endpoints.flatMap((item) => {
     /* v8 ignore next -- a classified route is an operation of one of the two models */
     const file = (after.get(item.route) ?? before.get(item.route))?.file ?? '';
@@ -177,9 +185,10 @@ function versionKeys(trees: readonly Tree[]): Set<string> {
 export async function migrationGate(input: GateInput): Promise<GateResult> {
   const { expected, layout } = input;
   const base = expected.base.tree;
-  const result = await treeOfFiles(expected.files, layout);
-  const endpoints = classifyEndpoints(buildModel(assemble(base).document), buildModel(assemble(result).document));
-  const breaking = breakingFindings({ base, result }, endpoints);
+  const result = await treeOfFiles(expected.files, layout, expected.base.parses);
+  const assembled = { before: assemble(base), after: assemble(result) };
+  const endpoints = classifyEndpoints(buildModel(assembled.before.document), buildModel(assembled.after.document));
+  const breaking = breakingFindings({ base, result }, assembled, endpoints);
   if (input.check === undefined) return { blocking: withChanges(breaking, expected), findings: [], endpoints };
   const after = withChanges(await checkOf(result, storeOfFiles(expected.files), input.check), expected);
   const before = await checkOf(base, storeOfFiles(expected.base.files), input.check);

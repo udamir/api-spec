@@ -52,6 +52,11 @@ export interface ApplyInput {
   readonly discard?: true | readonly string[];
   readonly write: boolean;
   readonly check?: GateCheck;
+  /**
+   * The expected tree of `open.migration` on its base when the caller already computed it (capture: tidy's proof
+   * applied the folded migration), so the base is not read and parsed again
+   */
+  readonly expected?: ExpectedOk;
 }
 
 export type ApplyStatus = 'applied' | 'up-to-date' | 'planned' | 'refused';
@@ -276,6 +281,8 @@ async function commit(input: ApplyInput, expected: ExpectedOk): Promise<Transact
     },
     gate: stagedGate(expected, layout),
     write: input.write,
+    // a cascade can rewrite thousands of files: per-file atomic writes inside the journal (AD §8.3 step 11, §17.6)
+    atomicLargeTrees: true,
   });
 }
 
@@ -293,12 +300,9 @@ async function edits(
 /** Runs apply. */
 export async function runApply(input: ApplyInput): Promise<ApplyOutcome> {
   const { open } = input;
-  const expected = await computeExpected({
-    git: input.git,
-    migration: open.migration,
-    file: open.file,
-    manifest: input.manifest,
-  });
+  const expected =
+    input.expected ??
+    (await computeExpected({ git: input.git, migration: open.migration, file: open.file, manifest: input.manifest }));
   if (!expected.ok) return refused(expected.findings);
   const { kept, discarded } = await edits(input, expected);
   if (kept.length > 0) return refused(uncapturedRefusal(kept, expected), { expected });

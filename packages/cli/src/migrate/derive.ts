@@ -45,11 +45,12 @@ import {
   isString,
   objectFromEntries,
   optional,
+  pushTo,
   type Json,
 } from '../util/index.ts';
 import { diffContent } from './diff.ts';
 import type { EngineResult } from './engine.ts';
-import { mapRefs, refSites, refTarget, withVersion } from './refs.ts';
+import { mapSites, refSites, refTarget, withVersion, type RefSite } from './refs.ts';
 import { replayLists, sameContent } from './replay.ts';
 import { contentContext, type StateFile, type TreeState } from './state.ts';
 import type { ChangeGroup } from './types.ts';
@@ -91,7 +92,11 @@ function member(file: StateFile | undefined, key: string): Json | undefined {
 function withMember(file: StateFile, key: string, value: Json | undefined): StateFile {
   /* v8 ignore next -- endpoints are objects (their route marker is a member) */
   if (!isJsonObject(file.content)) return file;
-  const kept = Object.entries(file.content).filter(([name]) => name !== key);
+  const entries = Object.entries(file.content);
+  // a member that exists keeps its place: an endpoint whose versions did not move must stay equal to its base
+  if (value !== undefined && Object.hasOwn(file.content, key))
+    return { ...file, content: objectFromEntries(entries.map(([name, item]) => [name, name === key ? value : item])) };
+  const kept = entries.filter(([name]) => name !== key);
   return { ...file, content: objectFromEntries(value === undefined ? kept : [...kept, [key, value]]) };
 }
 
@@ -145,8 +150,9 @@ function baseOf(input: DeriveInput, path: string): StateFile | undefined {
 function refreshRefs(state: State, versions: ReadonlyMap<string, string>): State {
   const next: State = new Map();
   for (const [path, file] of state) {
-    const content = mapRefs(file, contentContext(file), (site) => {
-      const target = refTarget(path, site.ref);
+    const targets = targetsOf(path, file);
+    const content = mapSites(file.content, sitesOf(file), (site) => {
+      const target = targets.get(site);
       const version = target === undefined ? undefined : versions.get(target);
       return version === undefined ? site.ref : withVersion(site.ref, version);
     });
@@ -162,15 +168,58 @@ const DIRECT: Readonly<Record<string, Position | undefined>> = {
   header: 'header',
 };
 
+/** A file that references a model file, with its references to it (document order). */
+interface Use {
+  readonly path: string;
+  readonly user: StateFile;
+  readonly sites: readonly RefSite[];
+}
+
+/** Reference sites by file object: unchanged files keep their object across the cascade's rounds. */
+const SITES = new WeakMap<StateFile, readonly RefSite[]>();
+/** The users of every referenced file, per state: built once instead of walking every file for every view. */
+const USERS = new WeakMap<State, ReadonlyMap<string, readonly Use[]>>();
+
+function sitesOf(file: StateFile): readonly RefSite[] {
+  const known = SITES.get(file);
+  if (known !== undefined) return known;
+  const sites = refSites(file, contentContext(file));
+  SITES.set(file, sites);
+  return sites;
+}
+
+/** The files a file's references name, by site (resolved once per file object and path: every round asks again). */
+const TARGETS = new WeakMap<StateFile, { readonly path: string; readonly targets: ReadonlyMap<RefSite, string> }>();
+
+function targetsOf(path: string, file: StateFile): ReadonlyMap<RefSite, string> {
+  const known = TARGETS.get(file);
+  if (known?.path === path) return known.targets;
+  const targets = new Map<RefSite, string>();
+  for (const site of sitesOf(file)) {
+    const target = refTarget(path, site.ref);
+    if (target !== undefined) targets.set(site, target);
+  }
+  TARGETS.set(file, { path, targets });
+  return targets;
+}
+
+/** Every file's users in state order, each with its sites in document order. */
+function usersOf(state: State): ReadonlyMap<string, readonly Use[]> {
+  const known = USERS.get(state);
+  if (known !== undefined) return known;
+  const users = new Map<string, Use[]>();
+  for (const [path, user] of state) {
+    const byTarget = new Map<string, RefSite[]>();
+    for (const [site, target] of targetsOf(path, user)) pushTo(byTarget, target, site);
+    for (const [target, sites] of byTarget) pushTo(users, target, { path, user, sites });
+  }
+  USERS.set(state, users);
+  return users;
+}
+
 /** The positions one user file uses `file` in. */
-function userPositions(
-  state: State,
-  use: { file: string; path: string; user: StateFile },
-  seen: ReadonlySet<string>,
-): Position[] {
-  const { file, path, user } = use;
-  const sites = refSites(user, contentContext(user)).filter((site) => refTarget(path, site.ref) === file);
-  if (sites.length === 0) return [];
+function userPositions(state: State, use: Use & { file: string }, seen: ReadonlySet<string>): Position[] {
+  const { file, path, user, sites } = use;
   if (user.model !== undefined) return [...positionsOf(state, path, new Set([...seen, file]))];
   const route = endpointRoute(user.content);
   if (typeof route !== 'object') return [];
@@ -183,9 +232,9 @@ function userPositions(
 /** The positions endpoints use a file in, directly or through other model files. */
 function positionsOf(state: State, file: string, seen: ReadonlySet<string> = new Set()): Set<Position> {
   const positions = new Set<Position>();
-  for (const [path, user] of state)
-    if (!seen.has(path) && path !== file)
-      for (const item of userPositions(state, { file, path, user }, seen)) positions.add(item);
+  for (const use of usersOf(state).get(file) ?? [])
+    if (!seen.has(use.path) && use.path !== file)
+      for (const item of userPositions(state, { ...use, file }, seen)) positions.add(item);
   return positions;
 }
 

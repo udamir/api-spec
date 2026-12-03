@@ -36,9 +36,20 @@ function treeEntry(file: TreeFile): SideFile {
   return { bytes: file.bytes, kind: file.kind, tree: file, ...(file.parsed ? { value: file.value } : {}) };
 }
 
+/**
+ * Parsed values of extra files by bytes object: consecutive sides of a changelog share the bytes of a blob, and the
+ * inventory differs in every merged commit (each one was parsed as the head, then again as the next base).
+ */
+const VALUES = new WeakMap<Uint8Array, { readonly value?: Json }>();
+
 function extraEntry(path: string, bytes: Uint8Array): SideFile {
-  const parsed = parseYamlBytes(bytes, { file: path });
-  return { bytes, kind: extraKind(path), ...(parsed.ok ? { value: parsed.value } : {}) };
+  let known = VALUES.get(bytes);
+  if (known === undefined) {
+    const parsed = parseYamlBytes(bytes, { file: path });
+    known = parsed.ok ? { value: parsed.value } : {};
+    VALUES.set(bytes, known);
+  }
+  return { bytes, kind: extraKind(path), ...known };
 }
 
 /** A file of a side: its bytes now, its entry (with the parsed value) when it differs from the other side. */
@@ -72,7 +83,8 @@ function formattingOnly(before: SideFile | undefined, after: SideFile | undefine
 }
 
 function sameFile(left: LazyFile | undefined, right: LazyFile | undefined): boolean {
-  return left !== undefined && right !== undefined && Buffer.compare(left.bytes, right.bytes) === 0;
+  if (left === undefined || right === undefined) return false;
+  return left.bytes === right.bytes || Buffer.compare(left.bytes, right.bytes) === 0;
 }
 
 /** The files that differ between the two sides, in path order. */

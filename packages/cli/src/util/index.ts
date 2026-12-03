@@ -45,6 +45,7 @@ export {
   escapeSegment,
   formatPointer,
   getAtPointer,
+  isPointer,
   parsePointer,
   unescapeSegment,
   type PointerSegment,

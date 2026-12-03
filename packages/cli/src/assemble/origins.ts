@@ -5,7 +5,7 @@
  * because assembly keeps every placed subtree's shape.
  */
 import type { SourceRange } from '../report/index.ts';
-import { parsePointer, sortCodePoint } from '../util/index.ts';
+import { isPointer, sortCodePoint } from '../util/index.ts';
 
 /** `definition`: the node is written in the file; `generated`: assembly made it (containers, `operationId`). */
 export type OriginRole = 'definition' | 'generated';
@@ -78,7 +78,7 @@ export class OriginRecorder {
       // Ancestors are prefixes of the pointer text (an escaped segment holds no `/`), so walking up costs no
       // re-formatting: a lookup is linear in the pointer's length, not quadratic in its depth.
       lookup: (pointer) => {
-        if (parsePointer(pointer) === undefined) return undefined;
+        if (!isPointer(pointer)) return undefined;
         for (let at = pointer; ; at = at.slice(0, Math.max(0, at.lastIndexOf('/')))) {
           const hit = stored.get(at);
           if (hit !== undefined) return resolve(hit, pointer.slice(at.length), ranges);

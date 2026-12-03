@@ -14,6 +14,7 @@ export {
 } from './output.ts';
 export {
   builtinCheck,
+  bundleState,
   bundleTree,
   compositionFindings,
   mapFile,

@@ -177,11 +177,20 @@ function noted(groups: readonly ChangeGroup[], noteOf: CaptureRunInput['noteOf']
   });
 }
 
-/** The migration with the captured groups folded in (MCD §7.3), proven equivalent by tidy. */
-function foldedMigration(input: CaptureRunInput, expected: ExpectedOk, capture: CaptureResult): Migration {
+/** A captured migration and, when known, its expected tree on the same base. */
+interface Folded {
+  readonly migration: Migration;
+  readonly expected?: ExpectedOk;
+}
+
+/**
+ * The migration with the captured groups folded in (MCD §7.3), proven equivalent by tidy; tidy's proof applied it, so
+ * its expected tree comes along for apply.
+ */
+function foldedMigration(input: CaptureRunInput, expected: ExpectedOk, capture: CaptureResult): Folded {
   const kept = input.open.migration.changes.filter((group) => !capture.replaced.includes(group.file));
   const appended: Migration = { ...input.open.migration, changes: [...kept, ...noted(capture.groups, input.noteOf)] };
-  if (input.noteOf !== undefined) return appended;
+  if (input.noteOf !== undefined) return { migration: appended };
   const tidied = tidyMigration({
     base: expected.base,
     migration: appended,
@@ -189,7 +198,7 @@ function foldedMigration(input: CaptureRunInput, expected: ExpectedOk, capture: 
     layout: layoutOf(input.manifest),
   });
   /* v8 ignore next -- the migration applied (capture computed its expected tree), so tidy succeeds */
-  return tidied.ok ? tidied.migration : appended;
+  return tidied.ok ? { migration: tidied.migration, expected: tidied.expected } : { migration: appended };
 }
 
 function captured(
@@ -207,7 +216,11 @@ function captured(
 }
 
 /** Applies the written migration, discarding only the captured paths (MCD open question 3: partial capture). */
-async function applyCaptured(input: CaptureRunInput, open: OpenMigration): Promise<ApplyOutcome> {
+async function applyCaptured(
+  input: CaptureRunInput,
+  open: OpenMigration,
+  expected?: ExpectedOk,
+): Promise<ApplyOutcome> {
   const discard = input.paths === undefined || input.paths.length === 0 ? true : input.paths;
   return runApply({
     root: input.root,
@@ -217,11 +230,20 @@ async function applyCaptured(input: CaptureRunInput, open: OpenMigration): Promi
     discard,
     write: true,
     ...optional('check', input.check),
+    ...optional('expected', expected),
   });
 }
 
-/** `migration capture [<path>…] [--rename …]… [--plan] [--no-apply]`. */
-export async function runCapture(input: CaptureRunInput): Promise<CaptureOutcome> {
+/** What capture records: the captured groups folded into the migration, its text and, when known, its expected tree. */
+type Step =
+  | { readonly done: CaptureOutcome }
+  | { readonly capture: CaptureResult; readonly text: string; readonly folded: Folded };
+
+/**
+ * Capture up to the migration text. The expected tree of the migration before capture is not kept past it: only the
+ * expected tree of the captured migration (sharing its base) goes on to apply.
+ */
+async function captureStep(input: CaptureRunInput): Promise<Step> {
   const { open } = input;
   const expected = await computeExpected({
     git: input.git,
@@ -229,17 +251,25 @@ export async function runCapture(input: CaptureRunInput): Promise<CaptureOutcome
     file: open.file,
     manifest: input.manifest,
   });
-  if (!expected.ok) return { findings: expected.findings, written: false, plan: [] };
+  if (!expected.ok) return { done: { findings: expected.findings, written: false, plan: [] } };
   const capture = captured(input, expected, input.working ?? (await workingFiles(input.root, input.manifest)));
   if (capture.findings.some((item) => item.level === 'E'))
-    return { findings: capture.findings, capture, written: false, plan: [] };
-  const empty = capture.groups.length === 0;
-  const migration = empty ? open.migration : foldedMigration(input, expected, capture);
-  const text = empty ? open.text : writeMigration(migration, open.text);
+    return { done: { findings: capture.findings, capture, written: false, plan: [] } };
+  if (capture.groups.length === 0) return { capture, text: open.text, folded: { migration: open.migration, expected } };
+  const folded = foldedMigration(input, expected, capture);
+  return { capture, text: writeMigration(folded.migration, open.text), folded };
+}
+
+/** `migration capture [<path>…] [--rename …]… [--plan] [--no-apply]`. */
+export async function runCapture(input: CaptureRunInput): Promise<CaptureOutcome> {
+  const step = await captureStep(input);
+  if ('done' in step) return step.done;
+  const { capture, text, folded } = step;
+  const { migration } = folded;
   const written = await writeMigrationFile({
     root: input.root,
     command: 'migration capture',
-    file: open.file,
+    file: input.open.file,
     text,
     write: input.write,
   });
@@ -253,7 +283,7 @@ export async function runCapture(input: CaptureRunInput): Promise<CaptureOutcome
     written: committed,
   };
   if (!input.apply || !input.write) return base;
-  const apply = await applyCaptured(input, { ...open, migration, text });
+  const apply = await applyCaptured(input, { ...input.open, migration, text }, folded.expected);
   return { ...base, findings: [...base.findings, ...apply.findings], apply };
 }
 

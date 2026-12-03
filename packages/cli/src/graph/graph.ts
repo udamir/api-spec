@@ -187,7 +187,18 @@ function isResolved(item: Edge): item is ResolvedEdge {
 }
 
 /** Builds the reference graph of a tree. */
+/** Graphs by tree: a tree never changes, and one command often asks for the graph of the same tree several times. */
+const GRAPHS = new WeakMap<Tree, RefGraph>();
+
 export function buildGraph(tree: Tree): RefGraph {
+  const known = GRAPHS.get(tree);
+  if (known !== undefined) return known;
+  const graph = graphOf(tree);
+  GRAPHS.set(tree, graph);
+  return graph;
+}
+
+function graphOf(tree: Tree): RefGraph {
   const edges = [...tree.files.values()].flatMap((file) => fileEdges(tree, file));
   const resolved = edges.filter(isResolved);
   return {
