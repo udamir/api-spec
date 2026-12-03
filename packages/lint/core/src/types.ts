@@ -1,0 +1,78 @@
+// Shared contracts of every fast-lint package. Types only: no runtime code lives in this file.
+
+/** One step of a JSON path: an object key or an array index. */
+export type Segment = string | number
+
+/** A path into a JSON document, from the root. */
+export type JsonPath = readonly Segment[]
+
+/** Severity as Spectral numbers it: 0 error, 1 warn, 2 info, 3 hint. */
+export type Severity = 0 | 1 | 2 | 3
+
+/** A severity, or -1 for a rule that is switched off. */
+export type SeverityOrOff = Severity | -1
+
+/** A position in a text: 0-based line and character (UTF-16 code units). */
+export interface Position {
+  readonly line: number
+  readonly character: number
+}
+
+/** A range in a text; `end` is exclusive. */
+export interface Range {
+  readonly start: Position
+  readonly end: Position
+}
+
+/** A range in a named source. A located node can live in another file than the entry document. */
+export interface Location {
+  readonly source: string | null
+  readonly range: Range
+}
+
+/**
+ * One lint result. The members up to `range` are Spectral's `IRuleResult`, so Spectral's formatters and consumers
+ * read fast-lint results unchanged; the optional members after it carry fast-lint metadata.
+ */
+export interface LintResult {
+  readonly code: string
+  readonly message: string
+  readonly path: JsonPath
+  readonly severity: Severity
+  readonly source?: string
+  readonly range: Range
+  readonly documentationUrl?: string
+}
+
+/**
+ * A document format: a predicate on the document data with a display name. This is Spectral's `Format` shape, so
+ * formats exported by `@fast-lint/compat` can be passed wherever Spectral expects one.
+ */
+export type Format = ((document: unknown, source?: string | null) => boolean) & { readonly displayName: string }
+
+/** The API style a format belongs to. */
+export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "json-schema" | "unknown"
+
+/** What parsing found besides the data, so later stages do not walk the document again (design P5). */
+export interface DocumentIndex {
+  /** False when the document has no `$ref` member at all, so resolution can be skipped. */
+  readonly hasRefs: boolean
+}
+
+/** A parsed input document, as every adapter returns it. */
+export interface ParsedDocument {
+  readonly source: string | null
+  readonly data: unknown
+  /** Parser and build diagnostics; parser ones use code `parser` and Spectral's wording. */
+  readonly diagnostics: readonly LintResult[]
+  readonly index: DocumentIndex
+  /** Location of the node at `path`; with `closest`, of its deepest existing ancestor. */
+  locate(path: JsonPath, closest: boolean): Location | undefined
+  /** Object keys at `path` in source order, when the parser knows it (Spectral's `alphabetical` needs it). */
+  keyOrder?(path: JsonPath): readonly string[] | undefined
+}
+
+/** Reads the text of a file or URL that another document references. */
+export interface ReadFile {
+  (uri: string): Promise<string>
+}

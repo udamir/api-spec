@@ -1,0 +1,55 @@
+# fast-lint architecture
+
+fast-lint is a pnpm workspace of small packages, one per responsibility, following `../fast-linter-design/02-architecture.md` §2.1 adjusted to the scope of this build (milestones R1, R3, R4: no gate, config discovery or LSP). Each package documents its public API in its own `README.md`; this file is the map. Choices where the design is open are in [DECISIONS.md](DECISIONS.md).
+
+## Packages
+
+| Package | Responsibility | Runtime dependencies |
+|---|---|---|
+| `@fast-lint/core` | shared types (results, ranges, locations, formats, the compiled ruleset IR, the model node), JSON guards, JSON paths and pointers, line maps, severities, deterministic ordering, the error type | none |
+| `@fast-lint/query` | JSONPath parser (Spectral/nimma dialect), filter-expression VM, one-pass automaton that matches many expressions in one walk | json-crawl |
+| `@fast-lint/validator` | interpreting JSON Schema validator (draft 4, 6, 7, 2019-09, 2020-12, OpenAPI 3.0 schema dialect) with Ajv-identical errors and Spectral-identical messages; Ajv only as a lazy fallback | ajv (optional, lazy) |
+| `@fast-lint/adapters` | text → `ParsedDocument`: JSON (native parse + structural scan), YAML (`@stoplight/yaml-ast-parser`, Spectral-identical diagnostics and ranges), `.proto` modules and buf images (protoapi, lazy) | @stoplight/yaml-ast-parser, protoapi (lazy) |
+| `@fast-lint/resolver` | bundling of multi-file APIs into one document with a bundle source map, cut-mode dereference (Spectral's resolved tree), two-phase origin mapping, Spectral-shaped inventory views | api-ref-bundler, json-crawl |
+| `@fast-lint/model` | format detection (OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, ProtoAPI), kind trees, scope and canonical kinds, the model crawl that follows references | json-crawl |
+| `@fast-lint/engine` | runs a compiled ruleset on one document: rule plan per format, compat givens through the query automaton, kind subscriptions through the model crawl, collectors and finalizers, messages, result pipeline (origin mapping, locations, suppressions, dedupe, deterministic sort); `lintDocument` for embedding | core, query, model, resolver, validator |
+| `@fast-lint/functions` | Spectral's core functions and the OpenAPI/AsyncAPI rule functions, written natively | core, query, validator |
+| `@fast-lint/rulesets` | built-in rulesets: `spectral:oas`, `spectral:asyncapi` (Spectral-identical) and `fast-lint:protoapi` (buf lint rules, categories and IDs); the document schemas | core, functions, model, validator |
+| `@fast-lint/loader` | ruleset loading: Spectral rulesets (YAML, JSON, JS, TS; `extends`, `aliases`, `overrides`, `except`, `functionsDir`, custom functions through a module hook), declarative rules, the TypeScript rule API (`defineRule`), `buf.yaml` | core, functions, rulesets, model, adapters, query |
+| `@fast-lint/reporters` | output formats: Spectral's (`stylish`, `json`, `junit`, `sarif`, `github-actions`, `code-climate`/`gitlab`, `markdown`, `teamcity`, `text`, `html`, `pretty`) | core |
+| `@fast-lint/compat` | `@stoplight/spectral-core`, `-functions`, `-formats`, `-rulesets` facades that the module hook maps custom functions and JS rulesets to | core, functions, rulesets, model |
+| `fast-lint` | the library API: `lint` over files (discovery, parse, bundle, lint, cache, workers), `lintDocument` for hosts that parsed the document, `summarize`, `resultsUnder` | the packages above |
+| `@fast-lint/cli` | the `fast-lint lint` command: flags, exit codes 0/1/2, reporters | fast-lint, reporters |
+
+## Dependency graph
+
+```text
+cli ──► fast-lint, reporters, core
+fast-lint ──► compat, loader, engine, rulesets, reporters, adapters, resolver, model, core
+compat ──► rulesets, functions, model, core
+loader ──► rulesets, functions, adapters, model, query, core
+rulesets ──► functions, model, validator, core
+engine ──► resolver, model, query, validator, core
+functions ──► query, validator, core
+resolver, model, query ──► core (+ json-crawl / api-ref-bundler)
+adapters, validator, reporters ──► core
+```
+
+The graph is acyclic and checked by `pnpm check:arch`, which also checks that every workspace import is declared and that no `src` file imports Spectral, nimma or lodash (Ajv, protoapi and `@bufbuild/protobuf` only through dynamic `import()`). The loader never imports `compat`: `fast-lint` passes the compat module URLs to the loader's module hook (dependency injection), so custom functions that import `@stoplight/spectral-*` get the facades.
+
+## Data flow of one lint
+
+```text
+files ─► adapters.parse ─► resolver.bundle (multi-file → one document + bundle source map)
+      ─► model.detectFormats ─► engine.lint(document, ruleset):
+           plan (rules per format: compat givens → query automaton; kinds → model crawl)
+           resolver.dereference (cut mode) only if a rule needs the resolved tree
+           crawl unresolved / resolved trees, call functions, collect, finalize
+           results: origin mapping (resolved → written node → bundle source map → file), ranges,
+                    suppressions, location overrides, dedupe, sort
+      ─► reporters.format ─► exit code
+```
+
+## Public APIs
+
+Every package's `README.md` lists its exports with their semantics. The stable entry points are `fast-lint` (`lint`, `lintDocument`, `loadRuleset`, `summarize`, `resultsUnder`) and the `fast-lint` command.

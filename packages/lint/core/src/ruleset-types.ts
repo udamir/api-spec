@@ -1,0 +1,195 @@
+// The compiled ruleset every loader produces and the engine runs. Types only.
+
+import type { Format, FormatFamily, JsonPath, LintResult, Range, Severity, SeverityOrOff } from "./types.ts"
+
+// ---------------------------------------------------------------------------------------------------------------
+// Rule functions (Spectral's function contract)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** One problem reported by a rule function; `path` defaults to the path the function was called on. */
+export interface FunctionResult {
+  readonly message: string
+  readonly path?: JsonPath
+}
+
+export type FunctionOutput = readonly FunctionResult[] | void | undefined
+
+/** Spectral's `IDocument`, as rule functions see it. */
+export interface DocumentView {
+  readonly source: string | null
+  readonly data: unknown
+  readonly diagnostics: readonly LintResult[]
+  readonly formats?: ReadonlySet<Format> | null
+  getRangeForJsonPath(path: JsonPath, closest?: boolean): Range | undefined
+  /** Returns `obj` with its keys in source order when the parser knows it (Spectral's `alphabetical`). */
+  trapAccess<T extends object>(obj: T): T
+}
+
+/** Where a node of the resolved tree is written. */
+export interface AssociatedItem {
+  readonly document: DocumentView
+  readonly path: JsonPath
+  readonly missingPropertyPath: JsonPath
+}
+
+/** Spectral's `IDocumentInventory`, as rule functions see it. */
+export interface InventoryView {
+  readonly document: DocumentView
+  readonly resolved: unknown
+  readonly unresolved: unknown
+  readonly formats?: ReadonlySet<Format> | null
+  /** Spectral's reference graph: only `overallOrder()` is used by rule functions (`unreferencedReusableObject`). */
+  readonly graph: { overallOrder(): string[] } | null
+  readonly referencedDocuments: Readonly<Record<string, DocumentView>>
+  findAssociatedItemForPath(path: JsonPath, resolved: boolean): AssociatedItem | null
+}
+
+/** The rule a function runs for, as Spectral passes it in `context.rule`. */
+export interface RuleView {
+  readonly name: string
+  readonly description: string | null
+  readonly message: string | null
+  readonly severity: Severity
+  readonly resolved: boolean
+  readonly formats: readonly Format[] | null
+}
+
+export interface FunctionContext {
+  readonly document: DocumentView
+  readonly documentInventory: InventoryView
+  readonly rule: RuleView
+  readonly path: JsonPath
+}
+
+/**
+ * A rule function. `validator` checks the function options when a ruleset is loaded and throws a
+ * `RulesetValidationError`-compatible error (Spectral's `createRulesetFunction` contract).
+ */
+export type RuleFunction = ((
+  input: unknown,
+  options: unknown,
+  context: FunctionContext,
+) => FunctionOutput | Promise<FunctionOutput>) & {
+  validator?: (options: unknown) => void
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Spectral rules: `given` JSONPath expressions and `then` functions (compat selection)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** One `then` item of a Spectral rule. */
+export interface ThenClause {
+  readonly field?: string
+  readonly function: RuleFunction
+  readonly functionName: string
+  readonly functionOptions?: unknown
+}
+
+/** `given` expressions, valid only when one of `formats` is detected (`null`: always). Scoped aliases give several. */
+export interface GivenTarget {
+  readonly formats: readonly Format[] | null
+  readonly expressions: readonly string[]
+}
+
+interface RuleBase {
+  readonly name: string
+  readonly description: string | null
+  readonly message: string | null
+  readonly severity: SeverityOrOff
+  readonly recommended: boolean
+  readonly formats: readonly Format[] | null
+  readonly documentationUrl: string | null
+  /** Rule ids of other tools that name this rule (buf `FIELD_LOWER_SNAKE_CASE`); comment ignores accept them. */
+  readonly aliases?: readonly string[]
+  /** Categories (buf `MINIMAL`, `BASIC`, ...); selectable with `extends`/`use`. */
+  readonly categories?: readonly string[]
+}
+
+export interface SpectralRule extends RuleBase {
+  readonly type: "spectral"
+  readonly given: readonly GivenTarget[]
+  readonly then: readonly ThenClause[]
+  readonly resolved: boolean
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Native rules: kind subscriptions over the model (declarative rules, TypeScript rules, built-in protoapi rules)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Request or response side of the API a node belongs to (inverted inside callbacks and webhooks). */
+export type Scope = "request" | "response" | null
+
+/** A node of the model: a document node seen as an instance of a kind. */
+export interface ModelNode {
+  /** Format kind, e.g. `oas:Operation`, `asyncapi:Message`, `proto:Field`. */
+  readonly kind: string
+  /** Canonical kinds of the node (a node can be a `Field` and an `Enum`). */
+  readonly canonical: readonly string[]
+  readonly family: FormatFamily
+  readonly value: unknown
+  readonly key: string | number | undefined
+  readonly scope: Scope
+  readonly path: JsonPath
+  pointer(): string
+  /** Nearest ancestor, optionally the nearest one of a kind (format or canonical). */
+  parent(kind?: string): ModelNode | undefined
+  /** Canonical property (`name`, `description`, `deprecated`, ...); `undefined` when the format has none. */
+  get(property: string): unknown
+}
+
+export interface NativeReport {
+  readonly message: string
+  /** The node the problem is at (default: the checked node). */
+  readonly at?: ModelNode
+  /** A path below `at` (or the checked node), e.g. a member that is missing or wrong. */
+  readonly path?: JsonPath
+}
+
+export interface NativeRuleContext {
+  report(report: NativeReport): void
+  readonly options: Readonly<Record<string, unknown>>
+  readonly document: DocumentView
+  /** Every node of the given kinds in the API (model index). */
+  nodes(kind: string): readonly ModelNode[]
+}
+
+export interface NativeRule<S = unknown> extends RuleBase {
+  readonly type: "native"
+  readonly on: readonly string[]
+  readonly needs: "raw" | "resolved"
+  readonly options: Readonly<Record<string, unknown>>
+  /** Formats families the rule applies to (`null`: all). */
+  readonly families: readonly FormatFamily[] | null
+  when?(node: ModelNode): boolean
+  check?(node: ModelNode, context: NativeRuleContext, state: S): void
+  create?(): S
+  finalize?(state: S, context: NativeRuleContext): void
+}
+
+export type Rule = SpectralRule | NativeRule
+
+// ---------------------------------------------------------------------------------------------------------------
+// Rulesets
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Severities of Spectral's parser diagnostics, configurable per ruleset (`parserOptions`). */
+export interface ParserOptions {
+  readonly duplicateKeys: SeverityOrOff
+  readonly incompatibleValues: SeverityOrOff
+}
+
+/** A Spectral override scoped to locations inside a document (`files: ["a.yaml#/paths"]`): severities per rule. */
+export interface LocationOverride {
+  readonly source: string
+  readonly path: JsonPath
+  readonly rules: Readonly<Record<string, SeverityOrOff>>
+}
+
+/** A ruleset as the engine runs it on one document: overrides for the document's source are already applied. */
+export interface Ruleset {
+  readonly rules: Readonly<Record<string, Rule>>
+  /** Every format the ruleset and its rules know, for detection and the `unrecognized-format` message. */
+  readonly formats: readonly Format[]
+  readonly parserOptions: ParserOptions
+  readonly locationOverrides: readonly LocationOverride[]
+}
