@@ -156,9 +156,8 @@ export function stableKey(item: Finding, versions: ReadonlySet<string>): string 
   const segments = parsePointer(item.location.pointer ?? '') ?? [];
   const pointer =
     segments[0] !== undefined && versions.has(segments[0]) ? segments.slice(1).join('/') : segments.join('/');
-  return [item.rule, item.message.template, item.location.file ?? '', pointer, item.context?.endpoint ?? ''].join(
-    '\u0000',
-  );
+  const parts = [item.rule, item.message.template, item.message.text, item.location.file ?? '', pointer];
+  return [...parts, item.context?.endpoint ?? ''].join('\u0000');
 }
 
 async function checkOf(

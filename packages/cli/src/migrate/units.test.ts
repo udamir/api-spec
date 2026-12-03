@@ -29,6 +29,11 @@ import type { Stage } from '../lint/index.ts';
 const ENCODER = new TextEncoder();
 const MIGRATION = { migration: 'LB-1', tag: 'LB-1', title: 't', base: 'base', changes: [] };
 
+/** An engine finding of OA-002 for an engine rule code. */
+function engine(code: string) {
+  return createFinding(CORE_REGISTRY.require('OA-002'), { template: 'engine', file: 'api/x.yaml', vars: { code } });
+}
+
 describe('references', () => {
   it('finds $ref members and discriminator mappings that name files', () => {
     const content = {
@@ -248,6 +253,9 @@ describe('the gate', () => {
       stableKey({ ...located, location: { file: 'schemas/Order.yaml', pointer: '/v1.0/description' } }, versions),
     );
     expect(stableKey(bare, versions)).toContain('RT-001');
+    expect(stableKey(engine('operation-operationId'), versions)).not.toBe(
+      stableKey(engine('operation-operationId-unique'), versions),
+    );
   });
 
   it('treats different results as not equivalent', async () => {
