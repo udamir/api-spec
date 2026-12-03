@@ -1,5 +1,5 @@
 /**
- * The findings the `migration` command adds (MCD §11): MN-001..MN-011. Templates hold CLI-authored words only; files,
+ * The findings the `migration` command adds (MCD §11): MN-001..MN-012. Templates hold CLI-authored words only; files,
  * paths and values go in typed fields. The RV family stays in `revision`.
  */
 import { createRuleRegistry, defineRule, type RuleDef } from '../report/index.ts';
@@ -135,6 +135,16 @@ export const MN_RULES: readonly RuleDef[] = [
     action: 'Base the migration on a commit after aspec init: aspec migration new <tag> "<title>" --target <ref>.',
     condition: 'missing',
     templates: { 'base-without-tree': 'The base commit holds no aspec tree; nothing was written.' },
+  }),
+  defineRule({
+    id: 'MN-012',
+    level: 'E',
+    title: 'migration-not-applied',
+    description:
+      'Capture was run while the migration had changed since it was last applied: the working tree still shows the previous apply, so comparing it with the changed migration would record the migration edits undone.',
+    fixability: 'manual',
+    action: 'Apply the migration first (aspec migration apply), then edit the tree and capture.',
+    templates: { changed: 'The migration changed since it was last applied; capture recorded nothing.' },
   }),
 ];
 

@@ -311,10 +311,36 @@ describe('migration capture, tidy, show, status', () => {
       next: 'aspec migration apply',
       migration: { groups: 1, changes: 1 },
     });
+    // the migration changed since it was last applied: capture refuses until it is applied (MN-012)
+    const unapplied = await runCli(['migration', 'capture', '--report', 'json'], repo.dir);
+    expect(unapplied.exitCode).toBe(1);
+    expect(rules(unapplied)).toEqual(['MN-012 changed']);
+    expect(unapplied.report?.findings[0]?.remediation.command).toBe('aspec migration apply');
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
     await writeFile(join(repo.dir, ORDER), 'x: [\n');
     const unparsable = await runCli(['migration', 'capture'], repo.dir);
     expect(unparsable.exitCode).toBe(1);
     expect(rules(unparsable)).toContain('MN-005 unparsable');
+  });
+
+  it('refuses to capture while the migration changed since it was last applied (MN-012, D3)', async () => {
+    const repo = await started();
+    const group = { file: ORDER, add: [{ path: '/description', value: 'An order' }] };
+    await migrate(repo, [group]);
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    await migrate(repo, [group, { file: ORDER, add: [{ path: '/title', value: 'Order' }] }]);
+    const text = await readText(repo.dir, FILE);
+    const refused = await runCli(['migration', 'capture', '--report', 'json'], repo.dir);
+    expect(rules(refused)).toEqual(['MN-012 changed']);
+    expect(await readText(repo.dir, FILE)).toBe(text);
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    expect((await runCli(['migration', 'capture'], repo.dir)).exitCode).toBe(0);
+    // without an applied record: a committed migration is taken as applied, an uncommitted edit of it is not
+    await repo.commit('applied');
+    await rm(join(repo.dir, '.aspec'), { recursive: true, force: true });
+    expect((await runCli(['migration', 'capture'], repo.dir)).exitCode).toBe(0);
+    await migrate(repo, [group]);
+    expect(rules(await runCli(['migration', 'capture', '--report', 'json'], repo.dir))).toEqual(['MN-012 changed']);
   });
 
   it('shows a file, an endpoint resolved, a diff and the base', async () => {

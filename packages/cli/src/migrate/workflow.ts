@@ -1,6 +1,6 @@
 /**
- * The writing subcommands besides apply: `migration new` (MCD §5), `migration capture` (MCD §7) and `migration tidy`
- * (MCD §9). Each writes through a transaction; capture writes the migration first and then applies it (so a gate
+ * The writing subcommands besides apply: `migration new` (MCD §5), `migration capture` (MCD §7; refused with MN-012
+ * while the migration changed since it was last applied) and `migration tidy` (MCD §9). Each writes through a transaction; capture writes the migration first and then applies it (so a gate
  * refusal of the apply never loses the captured edits), discarding only the captured paths.
  */
 import { MANIFEST_FILE, type Manifest } from '../layout/index.ts';
@@ -10,7 +10,7 @@ import { runTransaction, type TransactionResult } from '../txn/index.ts';
 import { optional } from '../util/index.ts';
 import { readFileAt, resolveRef, type GitContext } from '../vcs/index.ts';
 import { lostComments, type YamlComment } from '../yaml/index.ts';
-import { runApply, type ApplyOutcome } from './apply.ts';
+import { migrationDigest, readRecord, runApply, type ApplyOutcome } from './apply.ts';
 import { captureTree, type CaptureResult } from './capture.ts';
 import { computeExpected, layoutOf, readBase, type Expected, type ExpectedOk } from './expected.ts';
 import type { GateCheck } from './gate.ts';
@@ -264,8 +264,27 @@ async function captureStep(input: CaptureRunInput): Promise<Step> {
   return { capture, text: writeMigration(folded.migration, open.text), folded };
 }
 
+/**
+ * Whether the migration changed since it was last applied (MCD §7.1 step 1): the applied record names it with another
+ * digest, or, without a record for it, it has changes and differs from its committed text. The working tree then shows
+ * the previous apply, and capturing it would record the migration's own edits undone.
+ */
+async function changedSinceApply(input: CaptureRunInput): Promise<boolean> {
+  const { open } = input;
+  const record = await readRecord(input.root);
+  if (record?.migration === open.file) return record.digest !== migrationDigest(open.text);
+  if (open.migration.changes.length === 0) return false;
+  // an open migration has a base, so the repository has a HEAD
+  const committed = await readFileAt(input.git, 'HEAD', open.file);
+  return committed === undefined || new TextDecoder().decode(committed) !== open.text;
+}
+
 /** `migration capture [<path>…] [--rename …]… [--plan] [--no-apply]`. */
 export async function runCapture(input: CaptureRunInput): Promise<CaptureOutcome> {
+  if (input.working === undefined && (await changedSinceApply(input))) {
+    const unapplied = rule('MN-012', 'changed', { file: input.open.file, command: 'aspec migration apply' });
+    return { findings: [unapplied], written: false, plan: [] };
+  }
   const step = await captureStep(input);
   if ('done' in step) return step.done;
   const { capture, text, folded } = step;
