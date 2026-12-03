@@ -10,6 +10,7 @@ import type { Manifest, Tree } from '../layout/index.ts';
 import type { CoverageState, Finding, Fixability, RuleRegistry } from '../report/index.ts';
 import type { FileStore } from '../store/index.ts';
 import type { Json, Sha256 } from '../util/index.ts';
+import type { CheckCache } from './cache.ts';
 
 /** What a stage needs from the findings of the stages before it; unmet, the stage is `blocked`. */
 export interface Requirement {
@@ -29,6 +30,8 @@ export interface StageContext {
   readonly referenceDate: string;
   graph(): RefGraph;
   assembled(): Assembled;
+  /** The check cache (`.aspec/cache`; `NO_CACHE` with `--no-cache`) */
+  readonly cache: CheckCache;
   /** Findings of the stages that ran before this one */
   readonly earlier: readonly Finding[];
 }
@@ -67,6 +70,8 @@ export interface CheckInput {
   readonly selected?: ReadonlySet<string>;
   /** Changed-file scope (`--changed-since`, `--staged`): repository paths */
   readonly changed?: ReadonlySet<string>;
+  /** The check cache (default: none) */
+  readonly cache?: CheckCache;
 }
 
 export interface StageReport {

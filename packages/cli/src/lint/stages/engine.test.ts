@@ -4,6 +4,7 @@ import { buildTree, memoryStore, ordersFiles } from '../../../test/support/tree.
 import { assemble } from '../../assemble/index.ts';
 import { buildGraph } from '../../graph/index.ts';
 import { defaultManifest } from '../../layout/index.ts';
+import { NO_CACHE } from '../cache.ts';
 import { ENGINE_MAP, BY_REDOCLY_ID } from '../engineRules.ts';
 import { engineErrors, engineRuleConfig, lintAssembled, pointerOf } from '../redocly.ts';
 import { ENGINE_STAGE } from './engine.ts';
@@ -69,6 +70,7 @@ describe('engine stage', () => {
       referenceDate: '2026-01-01T00:00:00.000Z',
       graph: () => buildGraph(tree),
       assembled: () => ({ ...real, document: { ...document, paths } }),
+      cache: NO_CACHE,
       earlier: [],
     });
     expect(outcome.findings.every((finding) => finding.rule.startsWith('OA-'))).toBe(true);

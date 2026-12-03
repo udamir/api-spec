@@ -6,8 +6,10 @@
 import type { Assembled } from '../../assemble/index.ts';
 import type { Tree } from '../../layout/index.ts';
 import type { Finding } from '../../report/index.ts';
+import { getProp, isJsonArray, isJsonObject, isString, type Json } from '../../util/index.ts';
 import { BY_REDOCLY_ID, ENGINE_MAP } from '../engineRules.ts';
 import { originLocation, treeFinding } from '../finding.ts';
+import { cached } from '../cache.ts';
 import { lintAssembled, type EngineProblem } from '../redocly.ts';
 import { PARSED_TREE, RESOLVED_REFERENCES } from '../requirements.ts';
 import type { Stage } from '../types.ts';
@@ -25,6 +27,22 @@ function problemFinding(tree: Tree, assembled: Assembled, problem: EngineProblem
   ];
 }
 
+function problemOf(value: Json): EngineProblem | undefined {
+  if (!isJsonObject(value)) return undefined;
+  const [code, pointer, message] = [getProp(value, 'code'), getProp(value, 'pointer'), getProp(value, 'message')];
+  return isString(code) && isString(pointer) && isString(message) ? { code, pointer, message } : undefined;
+}
+
+/** The cached problems, when the entry is a list of problems. */
+function cachedProblems(value: Json): readonly EngineProblem[] | undefined {
+  if (!isJsonArray(value)) return undefined;
+  const problems = value.flatMap((item) => {
+    const problem = problemOf(item);
+    return problem === undefined ? [] : [problem];
+  });
+  return problems.length === value.length ? problems : undefined;
+}
+
 export const ENGINE_STAGE: Stage = {
   id: 'engine',
   rules: ENGINE_MAP.map((rule) => rule.id),
@@ -32,7 +50,15 @@ export const ENGINE_STAGE: Stage = {
   mandatory: true,
   async run(ctx) {
     const assembled = ctx.assembled();
-    const problems = await lintAssembled(assembled.document);
+    const problems = await cached(
+      ctx.cache,
+      { kind: 'engine', input: assembled.document },
+      {
+        compute: () => lintAssembled(assembled.document),
+        accept: cachedProblems,
+        store: (list) => list.map((problem) => ({ ...problem })),
+      },
+    );
     return { findings: problems.flatMap((problem) => problemFinding(ctx.tree, assembled, problem)) };
   },
 };

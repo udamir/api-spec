@@ -4,6 +4,7 @@ export { endpointContext, originLocation, rangeIn, treeFinding } from './finding
 export { exampleUses, fieldsWithoutExample, type ExampleUse, type FieldAt, type UncoveredField } from './examples.ts';
 export { wrongLayer, type NodeAt } from './layers.ts';
 export { planFixes, withRemediation, type FixOptions } from './fix.ts';
+export { CHECK_CACHE_DIR, NO_CACHE, cacheKey, cached, fileCheckCache, type CheckCache } from './cache.ts';
 export { changeGroup } from './changes.ts';
 export { runCheck } from './pipeline.ts';
 export { applyPolicy, type PolicyInput, type PolicyResult } from './policy.ts';

@@ -11,6 +11,7 @@ import type { Finding } from '../report/index.ts';
 import { sortCodePoint } from '../util/index.ts';
 import { applyPolicy } from './policy.ts';
 import { inScope } from './scope.ts';
+import { NO_CACHE } from './cache.ts';
 import type { CheckInput, CheckResult, Stage, StageContext, StageReport } from './types.ts';
 
 function once<T>(make: () => T): () => T {
@@ -78,7 +79,8 @@ export async function runCheck(input: CheckInput): Promise<CheckResult> {
   const seen = new Set<string>();
   const stages: StageReport[] = [];
   for (const stage of input.stages) {
-    const ctx: StageContext = { tree, manifest, store, referenceDate, graph, assembled, earlier: [...found] };
+    const cache = input.cache ?? NO_CACHE;
+    const ctx: StageContext = { tree, manifest, store, referenceDate, graph, assembled, cache, earlier: [...found] };
     const run = await runStage(stage, ctx);
     stages.push(run.report);
     addUnique(found, seen, run.findings);
