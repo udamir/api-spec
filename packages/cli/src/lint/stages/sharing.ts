@@ -41,8 +41,10 @@ function errorUseFindings(ctx: StageContext): Finding[] {
   const graph = ctx.graph();
   const errors = errorModels(ctx.tree, graph);
   const reaches = closures(ctx.tree, graph);
+  const endpoints = new Set(filesOfKind(ctx.tree, 'endpoint').map((file) => file.path));
   return endpointEdges(ctx).flatMap((edge) => {
-    if (isErrorUse(edge.use) || edge.use.direction === 'example') return [];
+    // a reference into another endpoint file is RV-015; that file's closure says nothing of the node it names
+    if (isErrorUse(edge.use) || edge.use.direction === 'example' || endpoints.has(edge.target.file)) return [];
     const reached = [edge.target.file, ...getOr(reaches, edge.target.file, new Set<string>())];
     const model = reached.find((file) => errors.has(file));
     if (model === undefined) return [];
