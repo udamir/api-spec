@@ -23,6 +23,7 @@ import {
   sortCodePoint,
   type Sha256,
 } from '../util/index.ts';
+import { asciiFold } from '../store/index.ts';
 import { assertAllInside, isWritablePath } from './inside.ts';
 import type { StagedChange } from './overlay.ts';
 
@@ -239,24 +240,39 @@ async function syncFolder(path: string): Promise<void> {
   }
 }
 
+/** Removes files one by one, each emptied folder with it. */
+async function deleteAll(root: string, deletions: readonly StagedChange[], folders: Set<string>): Promise<void> {
+  for (const change of deletions) {
+    addFolders(folders, change.path);
+    await rm(absolute(root, change.path), { force: true });
+    await removeEmptyParents(root, change.path);
+  }
+}
+
 /**
  * Per-file atomic writes (`atomic`): the writes in parallel batches (crash point `txn-batch-<n>` after each), then the
  * deletions one by one (so no folder is removed while a write into it is running), then one fsync per folder touched.
+ * The deletion of a case-only rename (a deleted path equal to a written one after ASCII folding) runs before the
+ * writes: on a case-insensitive file system both name one file.
  */
 async function applyAtomic(input: CommitInput): Promise<void> {
   const folders = new Set<string>();
   const writes = input.changes.flatMap((change) => (change.bytes === null ? [] : [{ ...change, bytes: change.bytes }]));
+  const written = new Set(writes.map((change) => asciiFold(change.path)));
+  const deletions = input.changes.filter((item) => item.bytes === null);
+  const early = deletions.filter((change) => written.has(asciiFold(change.path)));
+  await deleteAll(input.root, early, folders);
   for (let start = 0; start < writes.length; start += ATOMIC_BATCH) {
     const batch = writes.slice(start, start + ATOMIC_BATCH);
     for (const change of batch) addFolders(folders, change.path);
     await settleAll(batch.map((change) => writeAtomic(input.root, change)));
     crashpoint(`txn-batch-${start / ATOMIC_BATCH}`);
   }
-  for (const change of input.changes.filter((item) => item.bytes === null)) {
-    addFolders(folders, change.path);
-    await rm(absolute(input.root, change.path), { force: true });
-    await removeEmptyParents(input.root, change.path);
-  }
+  await deleteAll(
+    input.root,
+    deletions.filter((change) => !early.includes(change)),
+    folders,
+  );
   crashpoint('txn-written');
   for (const folder of sortCodePoint([...folders])) await syncFolder(absolute(input.root, folder));
   crashpoint('txn-synced');

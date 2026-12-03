@@ -107,6 +107,24 @@ describe('migration apply', () => {
     });
   });
 
+  it('refuses a root rename to a name check would refuse (TR-003) or one colliding after case folding (TR-004)', async () => {
+    const repo = await started();
+    await migrate(repo, [{ file: 'schemas/Schedule.yaml', rename: [{ path: '', to: 'schemas/CON.yaml' }] }]);
+    const reserved = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(reserved.exitCode).toBe(5);
+    expect(await readText(repo.dir, 'schemas/Schedule.yaml')).toContain('startTs');
+    expect(rules(reserved)).toContain('TR-003 name-encoding');
+    await migrate(repo, [{ file: 'schemas/Schedule.yaml', rename: [{ path: '', to: 'schemas/order.yaml' }] }]);
+    const twin = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(twin.exitCode).toBe(1);
+    expect(rules(twin).some((rule) => rule.startsWith('TR-004'))).toBe(true);
+    await migrate(repo, [{ file: 'schemas/Schedule.yaml', rename: [{ path: '', to: 'schemas/SCHEDULE.yaml' }] }]);
+    const renamed = await runCli(['migration', 'apply'], repo.dir);
+    expect(renamed.exitCode).toBe(0);
+    expect(await readText(repo.dir, 'schemas/SCHEDULE.yaml')).toContain('startTs');
+    expect((await runCli(['check'], repo.dir)).exitCode).toBe(0);
+  });
+
   it('re-applies on every save of the migration and stops on an uncaptured tree edit (--watch, MN-007)', async () => {
     const repo = await started();
     const watching = runCli(['migration', 'apply', '--watch', '--report', 'json'], repo.dir);

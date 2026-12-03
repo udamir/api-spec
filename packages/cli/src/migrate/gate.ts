@@ -181,6 +181,17 @@ function versionKeys(trees: readonly Tree[]): Set<string> {
   return keys;
 }
 
+/**
+ * Normalization findings apply never fixes: a non-canonical file name (TR-003) comes only from the path a migration
+ * gave a file, and check would then fail on the tree apply wrote (its fix is a rename in the migration).
+ */
+const BLOCKING_NORMALIZATION: ReadonlySet<string> = new Set(['TR-003']);
+
+/** Whether a finding the base did not have stops apply. */
+function blocks(item: Finding): boolean {
+  return item.level === 'E' || BLOCKING_NORMALIZATION.has(item.rule);
+}
+
 /** Runs the gate on an expected tree. */
 export async function migrationGate(input: GateInput): Promise<GateResult> {
   const { expected, layout } = input;
@@ -194,6 +205,6 @@ export async function migrationGate(input: GateInput): Promise<GateResult> {
   const before = await checkOf(base, storeOfFiles(expected.base.files), input.check);
   const keys = versionKeys([base, result]);
   const known = new Set(before.map((item) => stableKey(item, keys)));
-  const fresh = after.filter((item) => item.level === 'E' && !known.has(stableKey(item, keys)));
+  const fresh = after.filter((item) => blocks(item) && !known.has(stableKey(item, keys)));
   return { blocking: [...withChanges(breaking, expected), ...fresh], findings: after, endpoints };
 }

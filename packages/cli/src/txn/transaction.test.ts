@@ -228,6 +228,31 @@ describe('runTransaction', () => {
     }
   });
 
+  it('commits a case-only rename on any file system: the deletion first, the write never dropped', async () => {
+    for (const atomicLargeTrees of [false, true]) {
+      const dir = (await tempDir()).path;
+      await writeTree(dir, { 'schemas/warehouse.yaml': 'w: 1\n', 'schemas/zone.yaml': 'z: 1\n' });
+      const rename = async (overlay: OverlayStore): Promise<void> => {
+        await overlay.remove('schemas/warehouse.yaml');
+        await overlay.write('schemas/WAREHOUSE.yaml', 'w: 1\n');
+        await overlay.remove('schemas/zone.yaml');
+        await overlay.write('schemas/Zone.yaml', 'z: 2\n');
+        if (atomicLargeTrees) for (let i = 0; i <= 1000; i += 1) await overlay.write(`bulk/f${i}.yaml`, 'b');
+      };
+      const result = await runTransaction({
+        root: dir,
+        command: 't',
+        mode: 'migration',
+        stage: rename,
+        write: true,
+        atomicLargeTrees,
+      });
+      expect(result.status).toBe('committed');
+      const tree = await readTree(join(dir, 'schemas'));
+      expect(tree).toEqual({ 'WAREHOUSE.yaml': 'w: 1\n', 'Zone.yaml': 'z: 2\n' });
+    }
+  });
+
   it('refuses a target that is a link out of the root (RT-004)', async () => {
     const dir = await root();
     const outside = await tempDir();
