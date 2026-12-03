@@ -21,7 +21,10 @@ import {
   type RebaseRepo,
 } from '../../test/support/rebase.ts';
 import { runCli } from '../../test/support/runCli.ts';
+import { cliRegistry } from '../cli/catalog.ts';
 import { readManifest } from '../layout/index.ts';
+import type { Stage } from '../lint/index.ts';
+import { createFinding } from '../report/index.ts';
 import type { ChangeGroup } from '../migrate/index.ts';
 import { FsStore } from '../store/index.ts';
 import { commitCrashpoints, recoverTransactions } from '../txn/index.ts';
@@ -100,10 +103,12 @@ describe('rebase: strategies and git', () => {
     for (const strategy of ['rebase', 'merge']) {
       const repo = await rebaseRepo({ feature: MINE, target: [ELSEWHERE], extra: { 'docs/gone.md': 'old\n' } });
       await writeFile(join(repo.dir, 'NOTES.md'), 'branch notes\n');
+      await writeFile(join(repo.dir, 'SAME.md'), 'both\n');
       await repo.remove(['docs/gone.md']);
       await repo.commit('notes');
       await repo.checkout('main');
       await writeFile(join(repo.dir, 'README.md'), 'target readme\n');
+      await writeFile(join(repo.dir, 'SAME.md'), 'both\n');
       await repo.commit('readme');
       await repo.checkout('feature');
       const old = await repo.rev();
@@ -327,6 +332,27 @@ describe('rebase: refusals', () => {
     await repo.remove(['aspec.yaml']);
     for (const command of [['rebase'], ['conflicts'], ['resolve', 'x', '--drop']])
       expect((await aspec(repo, command)).exitCode).toBe(3);
+  });
+
+  it('refuses on a blocking finding the migration causes on its old base as well (no K4)', async () => {
+    const repo = await rebaseRepo({ feature: MINE, target: [ELSEWHERE] });
+    const always: Stage = {
+      id: 'always',
+      rules: ['RT-001'],
+      needs: [],
+      mandatory: false,
+      run: (ctx) => ({
+        findings: JSON.stringify(ctx.tree.files.get(ORDER)?.value ?? null).includes('Free-text')
+          ? [createFinding(cliRegistry().require('RT-001'), { template: 'exception' })]
+          : [],
+      }),
+    };
+    const base = await input(repo);
+    const check = { manifest: base.manifest, stages: [always], rules: cliRegistry(), referenceDate: '2026-06-01' };
+    const run = await startRebase({ ...base, check });
+    expect(run.status).toBe('refused');
+    expect(run.findings.map((item) => item.rule)).toEqual(['RT-001']);
+    expect(run.conflicts).toEqual([]);
   });
 
   it('refuses a dirty tree, uncaptured edits and a migration that does not apply on its base', async () => {
