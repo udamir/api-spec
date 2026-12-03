@@ -38,9 +38,12 @@ export const treeDocument = ({ text, source, data, tree, flavor }: TreeInput): T
     const range = lines.range(tree.keyStart(id), tree.keyEnd(id))
     return toParserResult(duplicate(flavor, index.pathOf(id), range), source)
   })
+  // yaml-ast-parser ends an empty root collection (`{}`, `[ ]`) after the whitespace that follows it
+  const yamlEnd = (id: number): number =>
+    id === 0 && tree.kind(id) !== NODE.SCALAR && index.children(id).length === 0 ? text.length : index.yamlEnd(id)
   const rangeOf = (id: number): Range =>
     yaml
-      ? lines.range(index.yamlStart(id, lines.lineMapEntry(0)), index.yamlEnd(id))
+      ? lines.range(index.yamlStart(id, lines.lineMapEntry(0)), yamlEnd(id))
       : lines.range(tree.start(id), tree.end(id))
   return {
     source,

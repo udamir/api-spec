@@ -51,7 +51,8 @@ const jsonPathTargets = (value: object, field: string): FieldTarget[] => {
 
 const targetsOf = (value: object, field: string): FieldTarget[] => {
   if (field === "@key") return Object.keys(value).map((key) => ({ path: [key], value: key }))
-  if (field.startsWith("$")) return jsonPathTargets(value, field)
+  // jsonpath-plus reads `$ref` (a `$` not followed by `.` or `[`) as the member `$ref`, not as the root
+  if (field.startsWith("$")) return jsonPathTargets(value, /^\$(?:$|[.[])/.test(field) ? field : `$.${field}`)
   return [{ path: toFieldPath(field), value: getField(value, field) }]
 }
 

@@ -59,4 +59,9 @@ describe("selectField (Spectral's getLintTargets)", () => {
     expect(selectField(value, "$.servers.*.$ref")).toHaveLength(1)
     expect(selectField(value, "$.nothing")).toEqual([{ path: [], value: undefined }])
   })
+
+  it("reads a field like $ref as jsonpath-plus does: the member, not the root", () => {
+    expect(selectField({ $ref: "#/x", ref: 1 }, "$ref")).toEqual([{ path: ["$ref"], value: "#/x" }])
+    expect(selectField({ $a: { b: 2 } }, "$a.b")).toEqual([{ path: ["$a", "b"], value: 2 }])
+  })
 })

@@ -24,6 +24,9 @@ const check = (text: string, parser: ParserName, source = "/api/doc.yaml"): void
 }
 
 const JSON_CASES = [
+  "{}\n",
+  "[ ]\n\n",
+  "{}\r\n",
   '{"a" : {"b":1}, "c":[1,2], "a":{}}',
   '\n{"a": 1, "200": {"x": [true, null, "s\\u0041"]}, "1": 2, "b\\"q": []}',
   '{"a": [], "b": {}, "c": [{}], "d": {"e": []}, "f": [[1, [2]], {"g": {"h": "i"}}]}',
