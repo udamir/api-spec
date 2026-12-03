@@ -467,6 +467,58 @@ describe('classifyEndpoints', () => {
   });
 });
 
+const card = (description: string): JsonObject => ({
+  type: 'object',
+  properties: { method: { type: 'string' }, amount: { type: 'number', description } },
+});
+const bank: JsonObject = { type: 'object', properties: { method: { type: 'string' }, iban: { type: 'string' } } };
+const payment = (mapping: JsonObject): JsonObject => ({
+  oneOf: [{ $ref: '#/components/schemas/Card' }, { $ref: '#/components/schemas/Bank' }],
+  discriminator: { propertyName: 'method', mapping },
+});
+const MAPPING = { card: '#/components/schemas/Card', bank: '#/components/schemas/Bank' };
+const shop = (schemas: { card: JsonObject; mapping?: JsonObject }) =>
+  doc(body({ $ref: '#/components/schemas/Payment' }), {
+    components: {
+      schemas: { Payment: payment(schemas.mapping ?? MAPPING), Card: schemas.card, Bank: bank },
+    },
+  });
+
+describe('discriminator mappings', () => {
+  it('classifies a change inside a mapped member at the member, not as a discriminator change', () => {
+    const before = shop({ card: card('Amount') });
+    expect(rows(before, shop({ card: card('The amount') }))).toEqual([
+      [
+        '/requestBody/content/application~1json/schema/oneOf/0/properties/amount/description',
+        'annotation',
+        'annotation',
+      ],
+    ]);
+  });
+
+  it('keeps a retargeted, added or removed mapping value breaking', () => {
+    const before = shop({ card: card('Amount') });
+    const retargeted = { card: '#/components/schemas/Bank', bank: '#/components/schemas/Bank' };
+    const discriminator = ['/requestBody/content/application~1json/schema/discriminator', 'discriminator', 'breaking'];
+    expect(rows(before, shop({ card: card('Amount'), mapping: retargeted }))).toEqual([discriminator]);
+    const fewer = { card: '#/components/schemas/Card' };
+    expect(rows(before, shop({ card: card('Amount'), mapping: fewer }))).toEqual([discriminator]);
+    const named = patched(before, '/components/schemas/Payment/discriminator/propertyName', 'kind');
+    expect(rows(before, named)).toEqual([discriminator]);
+    const oneOf = [{ $ref: '#/components/schemas/Card' }, { $ref: '#/components/schemas/Bank' }];
+    const none = patched(before, '/components/schemas/Payment', { oneOf });
+    expect(rows(before, none)).toEqual([discriminator]);
+  });
+
+  it('keeps any change of a mapped schema outside the composition breaking (the target cannot be told from a retarget)', () => {
+    const mapped = { ...MAPPING, other: '#/components/schemas/Other' };
+    const withOther = (description: string): JsonObject =>
+      patched(shop({ card: card('Amount'), mapping: mapped }), '/components/schemas/Other', card(description));
+    const changed = rows(withOther('Amount'), withOther('The amount')).map((row) => row[1]);
+    expect(changed).toContain('discriminator');
+  });
+});
+
 describe('classifyDocument', () => {
   it('classifies root fields and security schemes', () => {
     const before = doc(

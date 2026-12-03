@@ -403,6 +403,44 @@ function composition(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
   ];
 }
 
+/** Index of the `oneOf`/`anyOf` member of `parent` with `hash`, as `<keyword>/<index>`. */
+function memberSlot(parent: ModelNode, hash: string): string | undefined {
+  for (const [keyword, node] of entriesOf(parent)) {
+    if (keyword !== 'oneOf' && keyword !== 'anyOf') continue;
+    const index = itemsOf(node).findIndex((item) => item.hash === hash);
+    if (index >= 0) return `${keyword}/${index}`;
+  }
+  return undefined;
+}
+
+/** A mapping value whose target is the same `oneOf`/`anyOf` member on both sides: its change is classified there. */
+function sameMember(at: KeywordSite, pair: { before: ModelNode; after: ModelNode }): boolean {
+  const slot = memberSlot(at.parents.before, pair.before.hash);
+  return slot !== undefined && slot === memberSlot(at.parents.after, pair.after.hash);
+}
+
+/**
+ * `discriminator`: the property name and the mapping keys are the keyword's own change (breaking). A mapping value whose
+ * target schema changed but is still the same composition member is not: the member's change is classified under
+ * `oneOf`/`anyOf`, where the edit is (a description of a nested model must not make the discriminator breaking).
+ */
+function discriminator(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  if (at.pair.before === undefined || at.pair.after === undefined) return wholeKeyword(walk, at);
+  const left = new Map(entriesOf(at.pair.before));
+  const right = new Map(entriesOf(at.pair.after));
+  const keys = new Set([...left.keys(), ...right.keys()]);
+  const own = [...keys].some((key) => key !== 'mapping' && left.get(key)?.hash !== right.get(key)?.hash);
+  const before = new Map(entriesOf(left.get('mapping')));
+  const after = new Map(entriesOf(right.get('mapping')));
+  const names = new Set([...before.keys(), ...after.keys()]);
+  const moved = [...names].some((name) => {
+    const pair = { before: before.get(name), after: after.get(name) };
+    if (pair.before === undefined || pair.after === undefined) return true;
+    return pair.before.hash !== pair.after.hash && !sameMember(at, { before: pair.before, after: pair.after });
+  });
+  return own || moved ? wholeKeyword(walk, at) : [];
+}
+
 /** `prefixItems`: positions compared; a position added or removed changes the tuple. */
 function prefixItems(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
   const before = itemsOf(at.pair.before);
@@ -457,6 +495,7 @@ const HANDLERS: ReadonlyMap<string, Handler> = new Map<string, Handler>([
   ['allOf', composition],
   ['prefixItems', prefixItems],
   ['not', not],
+  ['discriminator', discriminator],
   ...SCHEMA_VALUED.map((keyword): [string, Handler] => [keyword, schemaValued]),
 ]);
 
