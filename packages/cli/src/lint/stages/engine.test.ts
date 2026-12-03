@@ -5,7 +5,7 @@ import { assemble } from '../../assemble/index.ts';
 import { buildGraph } from '../../graph/index.ts';
 import { defaultManifest } from '../../layout/index.ts';
 import { ENGINE_MAP, BY_REDOCLY_ID } from '../engineRules.ts';
-import { engineRuleConfig, lintAssembled, pointerOf } from '../redocly.ts';
+import { engineErrors, engineRuleConfig, lintAssembled, pointerOf } from '../redocly.ts';
 import { ENGINE_STAGE } from './engine.ts';
 import { REFERENCES_STAGE } from './references.ts';
 
@@ -72,6 +72,24 @@ describe('engine stage', () => {
       earlier: [],
     });
     expect(outcome.findings.every((finding) => finding.rule.startsWith('OA-'))).toBe(true);
+  });
+
+  it('lists only the error-level engine problems of a document (bundle validation)', async () => {
+    const tree = await buildTree(
+      withFiles(shared, {
+        [GET]: (shared[GET] ?? '').replace('summary: Get an order\n', '').replace('  - name: orderId', '  - name: id'),
+      }),
+    );
+    const document = assemble(tree).document;
+    const errors = await engineErrors({
+      ...document,
+      info: { title: 'x', version: '1', 'x-y': { $ref: 'https://x.invalid/b' } },
+    });
+    expect(errors.map((error) => `${error.rule} ${error.code}`)).toEqual(
+      expect.arrayContaining(['OA-004 path-parameters-defined']),
+    );
+    expect(errors.every((error) => error.rule !== 'OA-011' && BY_REDOCLY_ID.has(error.code))).toBe(true);
+    expect(await engineErrors(assemble(await buildTree(shared)).document)).toEqual([]);
   });
 
   it('configures every mapped Redocly rule and reads problem pointers', () => {

@@ -5,7 +5,7 @@
  */
 import { BaseResolver, Source, createConfig, lintDocument } from '@redocly/openapi-core';
 import { clone, type JsonObject } from '../util/index.ts';
-import { ENGINE_MAP } from './engineRules.ts';
+import { BY_REDOCLY_ID, ENGINE_MAP } from './engineRules.ts';
 
 export interface EngineProblem {
   /** Redocly rule id */
@@ -53,4 +53,22 @@ export async function lintAssembled(document: JsonObject): Promise<readonly Engi
     pointer: pointerOf(problem.location[0]),
     message: problem.message,
   }));
+}
+
+/** An error-level problem of the lint engine on a document: the aspec rule, the Redocly rule and the pointer. */
+export interface EngineError {
+  readonly rule: string;
+  readonly code: string;
+  readonly pointer: string;
+}
+
+/**
+ * The problems of the engine rules whose aspec level is E (AD §14.2 step 8: a bundle output is validated with the OA
+ * rules of the lint engine). Unmapped Redocly rules are left out, as in the engine stage.
+ */
+export async function engineErrors(document: JsonObject): Promise<readonly EngineError[]> {
+  return (await lintAssembled(document)).flatMap((problem) => {
+    const rule = BY_REDOCLY_ID.get(problem.code);
+    return rule?.level === 'E' ? [{ rule: rule.id, code: problem.code, pointer: problem.pointer }] : [];
+  });
 }

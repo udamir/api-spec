@@ -7,9 +7,13 @@
  * `--refs keep-files` writes the multi-file entry document (AD §14.4). Nothing is written when an error stops the
  * bundle. Step 1 "check first": the full `check` of the loaded tree (`checkLoadedTree`) runs before anything is
  * bundled; an error or a failed mandatory check stage stops the bundle, and its stages are listed in the coverage as
- * `check/<stage>`. `--skip-check` skips it (previews) and marks the outputs `x-aspec-unchecked`.
+ * `check/<stage>`. `--skip-check` skips it (previews) and marks the outputs `x-aspec-unchecked`. Step 8 validates each
+ * output with the OA rules of the lint engine as well (`engineErrors`, BD-004 exit 4 for a problem the tree does not
+ * have). `--out-dir` and `--out` inside a tree folder (the endpoint folder, `schemas/`, `examples/`, `securitySchemes/`,
+ * `types/`, `migrations/`) or onto a tree file are refused (IN-006 `output-in-tree`): a bundle never writes the tree.
  */
 import { dirname, posix, relative, resolve, sep } from 'node:path';
+import { engineErrors } from '../../lint/index.ts';
 import { Option, type Command } from 'commander';
 import {
   BUNDLE_MANIFEST,
@@ -27,11 +31,16 @@ import {
   type OutputFile,
   type OutputFormat,
   type OutputKind,
+  type OutputLint,
 } from '../../bundle/index.ts';
 import {
+  INVENTORY_FILE,
   MANIFEST_FILE,
+  MIGRATIONS_FOLDER,
+  ROOT_FILE,
   effectiveLayout,
   loadTree,
+  treeFolderOf,
   readManifest,
   type Manifest,
   type Tree,
@@ -66,6 +75,38 @@ export interface Loaded {
 
 /** The check stage of the bundle: `checkLoadedTree` in the CLI; tests inject their own. */
 export type CheckHook = (env: CommandEnv, loaded: Loaded) => Promise<TreeCheck>;
+
+/** The bundle's hooks: the check stage (step 1) and the output validation with the lint engine (step 8). */
+export interface BundleHooks {
+  readonly check: CheckHook;
+  readonly lint: OutputLint;
+}
+
+const HOOKS: BundleHooks = { check: checkLoadedTree, lint: engineErrors };
+
+/** The tree's own files a bundle may never write (the endpoint folder and the fixed folders are checked by layout). */
+const TREE_FILES: ReadonlySet<string> = new Set([ROOT_FILE, MANIFEST_FILE, INVENTORY_FILE]);
+
+/** Whether a repository path (relative, `/`-separated) is a tree folder or file, or inside one. */
+function inTree(path: string, apiFolder: string): boolean {
+  const layout = { apiFolder, stripApiPathPrefix: '' };
+  const migrations = path === MIGRATIONS_FOLDER || path.startsWith(`${MIGRATIONS_FOLDER}/`);
+  return TREE_FILES.has(path) || migrations || treeFolderOf(`${path}/-`, layout) !== undefined;
+}
+
+/** IN-006 when `--out-dir` or `--out` points into the tree. */
+function refuseTreeOutput(env: CommandEnv, flags: BundleFlags, manifest: Manifest): void {
+  const apiFolder = effectiveLayout(manifest).apiFolder.value;
+  const given: readonly (readonly [string, string | undefined])[] = [
+    ['--out-dir', flags.outDir],
+    ['--out', flags.out],
+  ];
+  for (const [option, value] of given) {
+    const path = value === undefined ? '' : relative(env.cwd, resolve(env.cwd, value)).split(sep).join('/');
+    if (value !== undefined && inTree(path, apiFolder))
+      throw new AspecError('config', { rule: 'IN-006', template: 'output-in-tree', actual: [option, value] });
+  }
+}
 
 /** The manifest and the tree, or the findings that stop the command. */
 async function load(cwd: string): Promise<Loaded | readonly Finding[]> {
@@ -150,12 +191,18 @@ function data(result: BundleResult, written: readonly string[]): Json {
   };
 }
 
-async function bundleRun(env: CommandEnv, flags: BundleFlags, loaded: Loaded, hook: CheckHook): Promise<CommandResult> {
-  const check = flags.skipCheck ? undefined : await hook(env, loaded);
+async function bundleRun(
+  env: CommandEnv,
+  flags: BundleFlags,
+  loaded: Loaded,
+  hooks: BundleHooks,
+): Promise<CommandResult> {
+  const check = flags.skipCheck ? undefined : await hooks.check(env, loaded);
   const input = {
     tree: loaded.tree,
     manifest: { path: MANIFEST_FILE, bytes: loaded.bytes },
     options: bundleOptions(flags, loaded.manifest),
+    outputLint: hooks.lint,
     ...(check === undefined ? {} : { preCheck: () => Promise.resolve(check.findings) }),
   };
   const result = await bundleTree(input);
@@ -189,7 +236,7 @@ async function entryRun(env: CommandEnv, flags: BundleFlags, loaded: Loaded): Pr
 export async function bundleCommand(
   env: CommandEnv,
   flags: BundleFlags,
-  hook: CheckHook = checkLoadedTree,
+  hooks: BundleHooks = HOOKS,
 ): Promise<CommandResult> {
   if (flags.out !== undefined && flags.outDir !== undefined)
     throw new AspecError('config', { rule: 'IN-006', template: 'conflicting-options', actual: ['--out', '--out-dir'] });
@@ -198,7 +245,8 @@ export async function bundleCommand(
     const report = buildReport({ command: 'bundle', arguments: env.arguments, findings: loaded, rules: env.rules });
     return { report };
   }
-  return flags.refs === 'keep-files' ? entryRun(env, flags, loaded) : bundleRun(env, flags, loaded, hook);
+  refuseTreeOutput(env, flags, loaded.manifest);
+  return flags.refs === 'keep-files' ? entryRun(env, flags, loaded) : bundleRun(env, flags, loaded, hooks);
 }
 
 interface RawFlags {
@@ -227,8 +275,8 @@ function flagsOf(raw: RawFlags): BundleFlags {
   };
 }
 
-/** The command module with its check stage (`checkLoadedTree` unless a test injects another). */
-export function bundleModule(hook: CheckHook = checkLoadedTree): CommandModule {
+/** The command module with its check stage (`checkLoadedTree`) and output lint (`engineErrors`) unless a test injects others. */
+export function bundleModule(hook: CheckHook = checkLoadedTree, lint: OutputLint = engineErrors): CommandModule {
   return {
     register(program: Command, ctx: CliContext): void {
       program
@@ -252,7 +300,7 @@ export function bundleModule(hook: CheckHook = checkLoadedTree): CommandModule {
         .option('--skip-check', 'bundle without the check stage (previews only; marked x-aspec-unchecked)')
         .option('--verify', 'bundle twice and compare the bytes (BD-005)')
         .action((raw: RawFlags) => {
-          ctx.action('bundle', (env) => bundleCommand(env, flagsOf(raw), hook));
+          ctx.action('bundle', (env) => bundleCommand(env, flagsOf(raw), { check: hook, lint }));
         });
     },
   };
