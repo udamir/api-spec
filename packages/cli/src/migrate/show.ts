@@ -9,7 +9,18 @@ import { assemble } from '../assemble/index.ts';
 import { endpointRoute, formatRoute, nameOfFile, routeKey, type Layout } from '../layout/index.ts';
 import { createFinding, CORE_REGISTRY, type ChangeRef, type Finding } from '../report/index.ts';
 import { CHANGE_LISTS, type ChangeListName } from '../revision/index.ts';
-import { getAtPointer, isJson, optional, type Json, type JsonObject } from '../util/index.ts';
+import {
+  getAtPointer,
+  getProp,
+  isJson,
+  isJsonArray,
+  isJsonObject,
+  isString,
+  objectFromEntries,
+  optional,
+  type Json,
+  type JsonObject,
+} from '../util/index.ts';
 import { serializeYaml } from '../yaml/index.ts';
 import { diffContent } from './diff.ts';
 import { textOf, type ExpectedOk } from './expected.ts';
@@ -55,11 +66,32 @@ function notFound(selector: string): ShowOutcome {
   };
 }
 
+function referenced(document: Json, value: JsonObject): { target: Json; rest: JsonObject } | undefined {
+  const ref = getProp(value, '$ref');
+  const target = isString(ref) && ref.startsWith('#') ? getAtPointer(document, ref.slice(1)) : undefined;
+  if (target === undefined) return undefined;
+  return { target, rest: objectFromEntries(Object.entries(value).filter(([key]) => key !== '$ref')) };
+}
+
+/** A node with every internal reference resolved; a reference met again on its own path (a cycle) stays. */
+function dereference(node: Json, document: Json, path: readonly string[]): Json {
+  if (isJsonArray(node)) return node.map((item) => dereference(item, document, path));
+  if (!isJsonObject(node)) return node;
+  const found = referenced(document, node);
+  const ref = getProp(node, '$ref');
+  if (found === undefined || !isString(ref) || path.includes(ref))
+    return objectFromEntries(Object.entries(node).map(([key, item]) => [key, dereference(item, document, path)]));
+  const target = dereference(found.target, document, [...path, ref]);
+  const rest = dereference(found.rest, document, path);
+  return Object.keys(found.rest).length === 0 ? target : { allOf: [target, rest] };
+}
+
 async function resolvedDocument(expected: ExpectedOk, path: string, layout: Layout): Promise<string | undefined> {
   const tree = await treeOfFiles(expected.files, layout);
-  const operation = [...assemble(tree).operations.values()].find((item) => item.file === path);
-  const node = operation === undefined ? undefined : getAtPointer(assemble(tree).document, operation.pointer);
-  return node === undefined ? undefined : serializeYaml(node);
+  const assembled = assemble(tree);
+  const operation = [...assembled.operations.values()].find((item) => item.file === path);
+  const node = operation === undefined ? undefined : getAtPointer(assembled.document, operation.pointer);
+  return node === undefined ? undefined : serializeYaml(dereference(node, assembled.document, []));
 }
 
 interface DiffItem {

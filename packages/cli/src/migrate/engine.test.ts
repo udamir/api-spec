@@ -12,12 +12,14 @@ async function failure(
 ): Promise<{ rule: string; template: string; pointer?: string; actual?: unknown }> {
   const result = await applied(changes);
   if (result.ok) throw new Error('expected a failure');
-  const [first] = result.findings;
+  const first = result.findings[0];
+  if (first === undefined) throw new Error('expected a finding');
+  const pointer = first.location.pointer;
   return {
-    rule: first?.rule ?? '',
-    template: first?.message.template ?? '',
-    ...(first?.location.pointer === undefined ? {} : { pointer: first.location.pointer }),
-    actual: first?.actual,
+    rule: first.rule,
+    template: first.message.template,
+    ...(pointer === undefined ? {} : { pointer }),
+    actual: first.actual,
   };
 }
 

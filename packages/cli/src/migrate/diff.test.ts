@@ -4,6 +4,10 @@ import type { Json } from '../util/index.ts';
 import { diffContent } from './diff.ts';
 import { replayLists, sameContent } from './replay.ts';
 
+function p(name: string, extra: Readonly<Record<string, Json>> = {}): Json {
+  return { name, in: 'query', ...extra };
+}
+
 const SCHEMA = childContext(ROOT_CONTEXTS['schema-model'], 'v1.0', {});
 const ENDPOINT = ROOT_CONTEXTS.endpoint;
 
@@ -56,7 +60,6 @@ describe('diffContent', () => {
   });
 
   it('pairs keyed list elements by identity and updates a reordered sequence whole', () => {
-    const p = (name: string, extra: Json = {}): Json => ({ name, in: 'query', ...(extra as object) });
     const before = { parameters: [p('a'), p('b', { required: true })] };
     const after = { parameters: [p('a', { description: 'x' }), p('c')] };
     expect(diffContent(before, after, ENDPOINT).lists).toEqual({
