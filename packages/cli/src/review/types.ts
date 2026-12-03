@@ -35,7 +35,7 @@ export type SideInfo = {
 export type FileStatus = 'added' | 'removed' | 'modified';
 
 /** AD §13.1 names the annotation class "documentation". */
-export type HighestClass = 'breaking' | 'non-breaking' | 'documentation' | 'none';
+export type HighestClass = 'breaking' | 'risky' | 'deprecated' | 'non-breaking' | 'documentation' | 'none';
 
 export type Verdict = {
   readonly text: string;

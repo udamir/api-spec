@@ -4,10 +4,10 @@ Base `v1.0.0` (`<sha:base>`) → head `working tree`: complete.
 
 ### 1. Verdict
 
-**Non-breaking: 2 endpoints added, 0 removed, 5 changed (1 deprecated).**
+**Deprecated: 2 endpoints added, 0 removed, 5 changed (1 deprecated).**
 
-- Highest class: non-breaking
-- Approval required: **yes** (major model version)
+- Highest class: deprecated
+- Approval required: no
 
 ### 2. Migrations
 
@@ -27,7 +27,7 @@ None.
 | Model | Version | Move | Endpoints |
 | --- | --- | --- | --- |
 | `schemas/Order.yaml` | `v1.0` → `v1.2` | revision | 5 |
-| `schemas/Warehouse.yaml` | `v1.0` → `v2.0` | **major**, code owner | 0 |
+| `schemas/Warehouse.yaml` | `v1.0` → `v1.1` | revision | 0 |
 | `types/StockMovementKind.yaml` | `v1.0` | new | 1 |
 
 #### `schemas/Order.yaml`
@@ -42,8 +42,8 @@ None.
 
 #### `schemas/Warehouse.yaml`
 
-- `zip`: renamed to `postalCode` (**breaking**)
-- Recorded by `SHOP-104` (`v2.0`): `rename /properties/zip to postalCode`
+- `zip`: renamed to `postalCode` (request risky, response non-breaking)
+- Recorded by `SHOP-104` (`v1.1`): `rename /properties/zip to postalCode`
 
 #### `types/StockMovementKind.yaml`
 
@@ -81,7 +81,7 @@ None.
 
 - Revisions: `v1.0` (`SHOP-102`)
 
-#### `POST /api/v1/orders` (`createOrder`): deprecated, non-breaking
+#### `POST /api/v1/orders` (`createOrder`): deprecated
 
 - Superseded by `createOrderV2`
 - request → `customer` → `loyaltyTier`: added (non-breaking)

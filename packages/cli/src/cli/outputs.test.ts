@@ -76,13 +76,13 @@ describe('byte-identical outputs on generated trees', () => {
     await writeFile(view, (await readFile(view, 'utf8')).replace('description: View 0', 'description: Edited view 0'));
     await step(ws, digests, 'capture', ['migration', 'capture', '--report', 'json']);
     expect(digests).toEqual({
-      apply: '2c908d37332964367519b4a39619db9abe50c061fe33f4c79c65998fcb8c2614',
+      apply: '4b32bf071f319a1e7faee8b8dc92d7339fdca7d311ec1c6f83b365ea7324f467',
       check: 'bfe85570b25fc3b1fb1457c6f0720f5c26739b0c836cbabd24405b7f3d31a6dc',
       'fix-plan': '003ab676e239b6f21671ddcd0ffa475922dcb526dfcad9460176dc38160a8024',
       bundle: '4a5fcb98bf788989fcf55dc3e88f7865a4094c1b5a0e357b4aa76b9d0975d6bb',
       diff: 'a622ce8a00fa05ac84906701fb5a105f240ba8c177b779b4acf322f6e110874b',
       changelog: 'ee283227fb72077a2af3b4dc870788ed6f5228d33ec0af91f7152128e4d8bfc8',
-      capture: '1b706df2bfeadca967757e63df0d5278b4990bc438774c4007ee6459f98db897',
+      capture: '4180084613be7e990777127af75dda21fa5b073b8cc3016976978bccf9172a2f',
     });
   });
 
@@ -96,7 +96,7 @@ describe('byte-identical outputs on generated trees', () => {
     expect(digests).toEqual({
       check: '30cca62a195f8c8c0d9c177fa72cedd10b74a6673c4a9670cf4a4fba2c142d2a',
       bundle: '47d00d897f8d2c799b1ee857b33155451ebe77bcafeb27e5a81b89a7570f7027',
-      capture: '7e24fd23db6267a8b0a863d55ac70f608c5bcb8c47bdc605cb826729d54581bc',
+      capture: 'bf354606e16a5897598edaa7442b0b77596fa1c6dfcb611973139c1662cce8b9',
     });
   });
 

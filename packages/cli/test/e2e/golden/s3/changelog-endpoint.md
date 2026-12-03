@@ -30,7 +30,7 @@ From `v1.0.0` to `HEAD`.
 - Superseded by `createOrderV2`
 - `v1.1` `SHOP-101`: `Order tracking number` (non-breaking)
 - `v1.2` `SHOP-103`: `Customer loyalty tier and delivery instructions` (non-breaking)
-- `v1.3` `SHOP-105`: `Order confirmations need an e-mail address` (non-breaking)
+- `v1.3` `SHOP-105`: `Order confirmations need an e-mail address` (deprecated)
 
 ### `POST /api/v2/orders` (`createOrderV2`)
 

@@ -36,7 +36,8 @@ function changeKey(change: ClassifiedChange): string {
 }
 
 /**
- * Request class / response class → kind: a tightening breaks writers (requests), a loosening readers (responses).
+ * Request class / response class → kind: a tightening breaks writers (requests), a loosening readers (responses) or
+ * surprises them (risky); a deprecation is documentation with its own class.
  * `none`: the field is not part of data at that position (`readOnly` in requests, `writeOnly` in responses).
  */
 const BY_CLASSES: ReadonlyMap<string, FieldKind> = new Map<string, FieldKind>([
@@ -51,6 +52,12 @@ const BY_CLASSES: ReadonlyMap<string, FieldKind> = new Map<string, FieldKind>([
   ['annotation/breaking', 'loosened'],
   ['non-breaking/none', 'loosened'],
   ['none/breaking', 'loosened'],
+  ['non-breaking/risky', 'loosened'],
+  ['annotation/risky', 'loosened'],
+  ['none/risky', 'loosened'],
+  ['deprecated/deprecated', 'documentation'],
+  ['deprecated/none', 'documentation'],
+  ['none/deprecated', 'documentation'],
 ]);
 
 /** The kind a change has whatever its classes: a reference move, a property added, removed or excluded. */

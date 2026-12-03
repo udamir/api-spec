@@ -171,7 +171,7 @@ describe('classifyEndpoints', () => {
     const pointer = '/requestBody/content/application~1json/schema';
     expect(rows(before, after)).toEqual([[`${pointer}/properties/tracking`, 'property-exclusion', 'non-breaking']]);
     const exposed = doc(orderRequest(), withOrder(orderSchema({ tracking: { type: 'string' } })));
-    expect(rows(exposed, after)).toEqual([[`${pointer}/properties/tracking`, 'property-exclusion', 'breaking']]);
+    expect(rows(exposed, after)).toEqual([[`${pointer}/properties/tracking`, 'property-exclusion', 'risky']]);
     expect(rows(after, exposed)).toEqual([[`${pointer}/properties/tracking`, 'property-exclusion', 'non-breaking']]);
   });
 
@@ -188,7 +188,7 @@ describe('classifyEndpoints', () => {
     ]);
     const deprecated = doc(body({ $ref: '#/components/schemas/Order', description: 'x', deprecated: true }), base);
     expect(rows(doc(orderRequest(), base), deprecated)).toEqual([
-      [`${pointer}/deprecated`, 'deprecated', 'annotation'],
+      [`${pointer}/deprecated`, 'deprecated', 'deprecated'],
     ]);
     const baseEdit = doc(orderRequest(), withOrder({ ...orderSchema({}), title: 'Order' }));
     expect(rows(doc(orderRequest(), base), baseEdit)).toEqual([[`${pointer}/title`, 'annotation', 'annotation']]);
@@ -201,7 +201,7 @@ describe('classifyEndpoints', () => {
       doc(body({ $ref: '#/components/schemas/Order', pattern: 'x', ...(properties ? { properties } : {}) }), base);
     expect(buildModel(projected()).refSiblingConflicts.map((conflict) => conflict.keyword)).toEqual(['pattern']);
     expect(rows(projected({}), projected({ id: false }))).toEqual([
-      [`${pointer}/properties/id`, 'property-exclusion', 'breaking'],
+      [`${pointer}/properties/id`, 'property-exclusion', 'risky'],
     ]);
     expect(rows(projected({}), projected({ zip: false }))).toEqual([
       [`${pointer}/properties/zip`, 'property-exclusion', 'non-breaking'],
@@ -228,12 +228,12 @@ describe('classifyEndpoints', () => {
       [`${request}/required/[=password]`, 'required', 'non-breaking'],
     ]);
     expect(rows(orderBothWays({ createdAt: { type: 'string' } }), orderBothWays({ createdAt: created }))).toEqual([
-      [`${request}/properties/createdAt`, 'property', 'breaking'],
-      [`${reply}/properties/createdAt/readOnly`, 'boolean-flag', 'non-breaking'],
+      [`${request}/properties/createdAt`, 'read-only', 'breaking'],
+      [`${reply}/properties/createdAt/readOnly`, 'read-only', 'non-breaking'],
     ]);
     expect(rows(orderBothWays({ createdAt: created }), orderBothWays({ createdAt: { type: 'string' } }))).toEqual([
-      [`${request}/properties/createdAt`, 'property', 'non-breaking'],
-      [`${reply}/properties/createdAt/readOnly`, 'boolean-flag', 'breaking'],
+      [`${request}/properties/createdAt`, 'read-only', 'non-breaking'],
+      [`${reply}/properties/createdAt/readOnly`, 'read-only', 'non-breaking'],
     ]);
     const ordered = (properties: JsonObject): JsonObject =>
       patched(orderBothWays({}), '/components/schemas/Order/properties', properties);
@@ -270,13 +270,13 @@ describe('classifyEndpoints', () => {
       'request',
       'exclusion of an existing property',
       { properties: { id: false } },
-      ['/properties/id', 'property-exclusion', 'breaking'],
+      ['/properties/id', 'property-exclusion', 'risky'],
     ],
     [
       'response',
       'exclusion of an existing property',
       { properties: { id: false } },
-      ['/properties/id', 'property-exclusion', 'breaking'],
+      ['/properties/id', 'property-exclusion', 'non-breaking'],
     ],
     [
       'request',
@@ -334,7 +334,7 @@ describe('classifyEndpoints', () => {
     const a = doc({ responses: { '200': { description: 'ok' } } });
     const b = doc({ deprecated: true, responses: { '200': { description: 'ok' } } });
     const changes = endpoint(a, b);
-    expect(changes.map((item) => [item.status, item.class])).toEqual([['deprecated', 'annotation']]);
+    expect(changes.map((item) => [item.status, item.class])).toEqual([['deprecated', 'deprecated']]);
     expect(endpoint(b, a).map((item) => item.status)).toEqual(['changed']);
   });
 
@@ -360,7 +360,7 @@ describe('classifyEndpoints', () => {
       },
     ]);
     expect(rows(before, doc(body({ type: 'object' }, { required: true })))).toEqual([
-      ['/requestBody/content/application~1json/schema/properties/a', 'property', 'breaking'],
+      ['/requestBody/content/application~1json/schema/properties/a', 'property', 'risky'],
       ['/requestBody/required', 'body-required', 'breaking'],
     ]);
     expect(rows(doc(body({}, { required: true })), doc(body({})))).toEqual([
@@ -377,7 +377,9 @@ describe('classifyEndpoints', () => {
       ['/requestBody/description', 'annotation', 'annotation'],
       ['/requestBody/x-y', 'annotation', 'annotation'],
     ]);
-    expect(rows(doc(body({}, { other: 1 })), doc(body({})))).toEqual([['/requestBody/other', 'uncovered', 'breaking']]);
+    expect(rows(doc(body({}, { other: 1 })), doc(body({})))).toEqual([
+      ['/requestBody/other', 'annotation', 'annotation'],
+    ]);
   });
 
   it('classifies media types and encodings', () => {
@@ -394,13 +396,13 @@ describe('classifyEndpoints', () => {
       ['/requestBody/content/multipart~1form-data/encoding', 'encoding', 'non-breaking'],
     ]);
     expect(rows(doc(schemaless()), doc(schemaless({ type: 'string' })))).toEqual([
-      ['/requestBody/content/application~1json/schema', 'uncovered', 'breaking'],
+      ['/requestBody/content/application~1json/schema', 'schema-presence', 'breaking'],
     ]);
   });
 
   it('classifies responses, response headers and links', () => {
     expect(rows(doc(response({})), doc({ responses: { '200': { description: 'ok' } } }))).toEqual([
-      ['/responses/default', 'response', 'breaking'],
+      ['/responses/default', 'response', 'non-breaking'],
     ]);
     expect(rows(doc(response({})), doc(response({ description: 'x' })))).toEqual([
       ['/responses/200/description', 'annotation', 'annotation'],
@@ -457,7 +459,7 @@ describe('classifyEndpoints', () => {
     );
     expect(header?.changes[0]?.context.direction).toBe('header');
     expect(rows(doc(response({ links: { a: { operationId: 'x' } } })), doc(response({})))).toEqual([
-      ['/responses/200/links', 'uncovered', 'breaking'],
+      ['/responses/200/links/a', 'link', 'breaking'],
     ]);
     expect(rows(doc(response(jsonContent({}))), doc(response({ content: {} })))).toEqual([
       ['/responses/200/content/application~1json', 'media-type', 'breaking'],
@@ -493,7 +495,7 @@ describe('classifyEndpoints', () => {
     ]);
     const [renamed] = endpoint(doc(params([id])), doc(params([{ ...id, name: 'itemId', description: 'd' }])));
     expect(renamed?.changes.map((change) => [change.pointer, change.rule, change.context.direction])).toEqual([
-      ['/parameters/[in=path,name=itemId]/name', 'path-parameter-name', 'parameter'],
+      ['/parameters/[in=path,name=itemId]/name', 'parameter-name', 'parameter'],
       ['/parameters/[in=path,name=itemId]/description', 'annotation', 'parameter'],
     ]);
     expect(rows(doc(params([limit])), doc(params([{ ...limit, style: 'form' }])))).toEqual([
@@ -505,35 +507,48 @@ describe('classifyEndpoints', () => {
     expect(
       rows(doc(params([{ ...limit, style: 'form' }])), doc(params([{ ...limit, style: 'spaceDelimited' }]))),
     ).toEqual([['/parameters/[in=query,name=limit]/style', 'parameter-style', 'breaking']]);
+    const tags = { name: 'tags', in: 'query', schema: { type: 'array', items: { type: 'string' } } };
+    const ids = {
+      name: 'id',
+      in: 'path',
+      required: true,
+      schema: { type: ['array', 'null'], items: { type: 'string' } },
+    };
     expect(rows(doc(params([limit])), doc(params([{ ...limit, explode: false }])))).toEqual([
-      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
-    ]);
-    expect(rows(doc(params([limit])), doc(params([{ ...limit, explode: true }])))).toEqual([
       ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'annotation'],
     ]);
-    expect(rows(doc(params([{ ...limit, explode: false }])), doc(params([limit])))).toEqual([
-      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
+    expect(rows(doc(params([tags])), doc(params([{ ...tags, explode: false }])))).toEqual([
+      ['/parameters/[in=query,name=tags]/explode', 'parameter-style', 'breaking'],
     ]);
-    expect(rows(doc(params([id])), doc(params([{ ...id, explode: false }])))).toEqual([
+    expect(rows(doc(params([tags])), doc(params([{ ...tags, explode: true }])))).toEqual([
+      ['/parameters/[in=query,name=tags]/explode', 'parameter-style', 'annotation'],
+    ]);
+    expect(rows(doc(params([{ ...tags, explode: false }])), doc(params([tags])))).toEqual([
+      ['/parameters/[in=query,name=tags]/explode', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([ids])), doc(params([{ ...ids, explode: false }])))).toEqual([
       ['/parameters/[in=path,name=id]/explode', 'parameter-style', 'annotation'],
     ]);
-    expect(rows(doc(params([id])), doc(params([{ ...id, explode: true }])))).toEqual([
+    expect(rows(doc(params([ids])), doc(params([{ ...ids, explode: true }])))).toEqual([
       ['/parameters/[in=path,name=id]/explode', 'parameter-style', 'breaking'],
     ]);
+    expect(
+      rows(doc(params([{ name: 'x', in: 'query' }])), doc(params([{ name: 'x', in: 'query', explode: false }]))),
+    ).toEqual([['/parameters/[in=query,name=x]/explode', 'parameter-style', 'breaking']]);
     expect(rows(doc(params([id])), doc(params([{ ...id, style: 'form' }])))).toEqual([
       ['/parameters/[in=path,name=id]/style', 'parameter-style', 'breaking'],
     ]);
     expect(rows(doc(params([limit])), doc(params([{ ...limit, style: 'simple' }])))).toEqual([
       ['/parameters/[in=query,name=limit]/style', 'parameter-style', 'breaking'],
     ]);
-    expect(rows(doc(params([limit])), doc(params([{ ...limit, explode: 'no' }])))).toEqual([
-      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
+    expect(rows(doc(params([tags])), doc(params([{ ...tags, explode: 'no' }])))).toEqual([
+      ['/parameters/[in=query,name=tags]/explode', 'parameter-style', 'breaking'],
     ]);
-    expect(rows(doc(params([{ ...limit, explode: true }])), doc(params([{ ...limit, explode: false }])))).toEqual([
-      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
+    expect(rows(doc(params([{ ...tags, explode: true }])), doc(params([{ ...tags, explode: false }])))).toEqual([
+      ['/parameters/[in=query,name=tags]/explode', 'parameter-style', 'breaking'],
     ]);
     expect(rows(doc(params([limit])), doc(params([{ ...limit, schema: { type: 'integer', maximum: 9 } }])))).toEqual([
-      ['/parameters/[in=query,name=limit]/schema/maximum', 'max-bound', 'breaking'],
+      ['/parameters/[in=query,name=limit]/schema/maximum', 'numeric-bound', 'breaking'],
     ]);
     const content = { name: 'q', in: 'query', content: { 'application/json': { schema: { type: 'object' } } } };
     expect(
@@ -541,12 +556,9 @@ describe('classifyEndpoints', () => {
         doc(params([content])),
         doc(params([{ ...content, content: { 'application/json': { schema: { type: 'string' } } } }])),
       ),
-    ).toEqual([
-      ['/parameters/[in=query,name=q]/content/application~1json/schema/type/[=string]', 'type-member', 'non-breaking'],
-      ['/parameters/[in=query,name=q]/content/application~1json/schema/type/[=object]', 'type-member', 'breaking'],
-    ]);
+    ).toEqual([['/parameters/[in=query,name=q]/content/application~1json/schema/type', 'type-keyword', 'breaking']]);
     expect(rows(doc(params([limit])), doc(params([{ ...limit, allowReserved: true }])))).toEqual([
-      ['/parameters/[in=query,name=limit]/allowReserved', 'uncovered', 'breaking'],
+      ['/parameters/[in=query,name=limit]/allowReserved', 'parameter-style', 'non-breaking'],
     ]);
     const first = { name: 'a', in: 'path', required: true };
     expect(rows(doc(params([first, { name: 'b', in: 'path', required: true }])), doc(params([first])))).toEqual([
@@ -562,8 +574,8 @@ describe('classifyEndpoints', () => {
       ['/parameters/[in=query,name=limit]/style', 'parameter-style', 'breaking'],
     ]);
     expect(rows(doc(params(pathTwo('a', 'b'))), doc(params(pathTwo('c', 'd')))).map((row) => row[1])).toEqual([
-      'path-parameter-name',
-      'path-parameter-name',
+      'parameter-name',
+      'parameter-name',
     ]);
     const odd = { in: 1 };
     expect(rows(doc(params([odd])), doc(params([]))).map((row) => row[1])).toEqual(['parameter']);
@@ -596,8 +608,10 @@ describe('classifyEndpoints', () => {
       ['/x-a', 'annotation', 'annotation'],
     ]);
     const renamed = patched(base, '/paths/~1items~1{id}/post', { operationId: 'other', summary: 'a', responses: {} });
-    expect(rows(base, renamed)).toEqual([['/operationId', 'operation-id', 'breaking']]);
-    expect(rows(base, doc({ summary: 'a', responses: {}, weird: 1 }))).toEqual([['/weird', 'uncovered', 'breaking']]);
+    expect(rows(base, renamed)).toEqual([['/operationId', 'operation-id', 'annotation']]);
+    expect(rows(base, doc({ summary: 'a', responses: {}, weird: 1 }))).toEqual([
+      ['/weird', 'annotation', 'annotation'],
+    ]);
   });
 
   it('classifies effective security', () => {
@@ -631,7 +645,7 @@ describe('classifyEndpoints', () => {
     expect(unnamed?.changes[0]?.context).toEqual({ route: 'GET /items' });
     const header = { type: 'apiKey', in: 'header', name: 'X-K' };
     expect(rows(schemed(header), schemed({ ...header, name: 'X-Api-Key' }))).toEqual([
-      ['/components/securitySchemes/k', 'security-scheme', 'breaking'],
+      ['/components/securitySchemes/k/name', 'security-scheme', 'breaking'],
     ]);
     const [item] = endpoint(schemed(header), schemed({ ...header, name: 'X-Api-Key' }));
     expect(item).toMatchObject({ route: 'POST /items/{}', status: 'changed', class: 'breaking' });
@@ -647,15 +661,15 @@ describe('classifyEndpoints', () => {
     ]);
     expect(rows(doc(callback({}, {})), doc(callback({}, { summary: 's', get: { responses: {} }, odd: 1 })))).toEqual([
       ['/callbacks/done/{$request.body#~1url}/get', 'operation', 'non-breaking'],
-      ['/callbacks/done/{$request.body#~1url}/odd', 'uncovered', 'breaking'],
+      ['/callbacks/done/{$request.body#~1url}/odd', 'annotation', 'annotation'],
       ['/callbacks/done/{$request.body#~1url}/summary', 'annotation', 'annotation'],
     ]);
     expect(rows(doc(callback({}, { get: { responses: {} } })), doc(callback({})))).toEqual([
       ['/callbacks/done/{$request.body#~1url}/get', 'operation', 'breaking'],
     ]);
-    expect(rows(doc({ responses: {} }), doc(callback({})))).toEqual([['/callbacks/done', 'operation', 'non-breaking']]);
+    expect(rows(doc({ responses: {} }), doc(callback({})))).toEqual([['/callbacks/done', 'callback', 'non-breaking']]);
     const extra = patched(callback({}), '/callbacks/more', {});
-    expect(rows(doc(callback({})), doc(extra))).toEqual([['/callbacks/more', 'operation', 'non-breaking']]);
+    expect(rows(doc(callback({})), doc(extra))).toEqual([['/callbacks/more', 'callback', 'non-breaking']]);
     const optionalBody = callback({ type: 'string' });
     const post = '/callbacks/done/{$request.body#~1url}/post';
     const requiredBody = patched(optionalBody, `${post}/requestBody/required`, true);
@@ -686,9 +700,9 @@ describe('classifyEndpoints', () => {
         item.changes.map((change) => [change.rule, change.class, change.context.direction]),
       );
     expect(classes(pet(statusOf(['available', 'sold', 'archived']), ['id', 'status']))).toEqual([
-      ['enum-value', 'breaking', 'callback'],
+      ['enum-value', 'risky', 'callback'],
     ]);
-    expect(classes(pet(statusOf(['available', 'sold']), ['id']))).toEqual([['required', 'breaking', 'callback']]);
+    expect(classes(pet(statusOf(['available', 'sold']), ['id']))).toEqual([['required', 'risky', 'callback']]);
     expect(classes(pet(statusOf(['available', 'sold']), ['id', 'status', 'note']))).toEqual([
       ['required', 'non-breaking', 'callback'],
     ]);
@@ -874,18 +888,32 @@ describe('discriminator mappings', () => {
     ]);
   });
 
-  it('keeps a retargeted, added or removed mapping value breaking', () => {
+  it('keeps a retargeted or removed mapping value and a renamed property breaking, an added discriminator not (asd)', () => {
     const before = shop({ card: card('Amount') });
+    const at = '/requestBody/content/application~1json/schema/discriminator';
+    const breaking = (after: JsonObject) => rows(before, after).filter((row) => row[2] === 'breaking');
     const retargeted = { card: '#/components/schemas/Bank', bank: '#/components/schemas/Bank' };
-    const discriminator = ['/requestBody/content/application~1json/schema/discriminator', 'discriminator', 'breaking'];
-    expect(rows(before, shop({ card: card('Amount'), mapping: retargeted }))).toEqual([discriminator]);
+    expect(breaking(shop({ card: card('Amount'), mapping: retargeted }))).toEqual([
+      [`${at}/mapping/card`, 'discriminator', 'breaking'],
+    ]);
     const fewer = { card: '#/components/schemas/Card' };
-    expect(rows(before, shop({ card: card('Amount'), mapping: fewer }))).toEqual([discriminator]);
+    expect(breaking(shop({ card: card('Amount'), mapping: fewer }))).toEqual([
+      [`${at}/mapping/bank`, 'discriminator', 'breaking'],
+    ]);
     const named = patched(before, '/components/schemas/Payment/discriminator/propertyName', 'kind');
-    expect(rows(before, named)).toEqual([discriminator]);
+    expect(rows(before, named)).toEqual([[`${at}/propertyName`, 'discriminator', 'breaking']]);
     const oneOf = [{ $ref: '#/components/schemas/Card' }, { $ref: '#/components/schemas/Bank' }];
     const none = patched(before, '/components/schemas/Payment', { oneOf });
-    expect(rows(before, none)).toEqual([discriminator]);
+    expect(rows(before, none)).toEqual([[at, 'discriminator', 'non-breaking']]);
+    expect(rows(none, before)).toEqual([[at, 'discriminator', 'non-breaking']]);
+    const extended = patched(before, '/components/schemas/Payment/discriminator/x-note', 'n');
+    expect(rows(before, extended)).toEqual([[`${at}/x-note`, 'annotation', 'annotation']]);
+    const defaulted = patched(
+      before,
+      '/components/schemas/Payment/discriminator/defaultMapping',
+      '#/components/schemas/Bank',
+    );
+    expect(rows(before, defaulted)).toEqual([[`${at}/defaultMapping`, 'discriminator', 'non-breaking']]);
   });
 
   it('classifies a change inside a mapped schema outside the composition by position, a retarget as a discriminator change', () => {
@@ -898,11 +926,11 @@ describe('discriminator mappings', () => {
     ]);
     const tightened = patched(withOther('Amount'), '/components/schemas/Other/properties/amount/maximum', 5);
     expect(rows(withOther('Amount'), tightened)).toEqual([
-      [`${pointer}/properties/amount/maximum`, 'max-bound', 'breaking'],
+      [`${pointer}/properties/amount/maximum`, 'numeric-bound', 'breaking'],
     ]);
     const retargeted = withOther('Amount', { ...MAPPING, other: '#/components/schemas/Bank' });
-    expect(rows(withOther('Amount'), retargeted)).toEqual([
-      ['/requestBody/content/application~1json/schema/discriminator', 'discriminator', 'breaking'],
+    expect(rows(withOther('Amount'), retargeted).filter((row) => row[2] === 'breaking')).toEqual([
+      [pointer, 'discriminator', 'breaking'],
     ]);
   });
 
@@ -949,18 +977,18 @@ describe('classifyDocument', () => {
       ['/servers', 'annotation'],
       ['/weird', 'breaking'],
       ['/x-a', 'annotation'],
-      ['/components/securitySchemes/a', 'annotation'],
-      ['/components/securitySchemes/b', 'breaking'],
+      ['/components/securitySchemes/a/description', 'annotation'],
+      ['/components/securitySchemes/b/in', 'breaking'],
       ['/components/securitySchemes/c', 'non-breaking'],
     ]);
     const odd = (value: string): JsonObject =>
       doc({ responses: {} }, { components: { securitySchemes: { a: value } } });
     expect(classifyDocument(buildModel(odd('x')), buildModel(odd('y'))).map((item) => item.class)).toEqual([
-      'annotation',
+      'breaking',
     ]);
     expect(classifyDocument(buildModel(after), buildModel(before)).at(-1)).toMatchObject({
       pointer: '/components/securitySchemes/c',
-      class: 'breaking',
+      class: 'non-breaking',
       action: 'remove',
     });
   });

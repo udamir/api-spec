@@ -88,7 +88,9 @@ describe('migration apply', () => {
     const text = await runCli(['migration', 'apply', '--migration', FILE], repo.dir);
     expect(text.stdout).toContain(`${FILE} applied on ${repo.base.slice(0, 7)}`);
     expect(text.stdout).toContain(`  ${ORDER}  v1.0 -> v1.1  revision`);
-    expect(text.stdout).toContain('endpoints: 3 changed (0 breaking, 0 non-breaking, 3 annotation)');
+    expect(text.stdout).toContain(
+      'endpoints: 3 changed (0 breaking, 0 risky, 0 deprecated, 0 non-breaking, 3 annotation)',
+    );
     const md = await runCli(['migration', 'apply', '--report', 'md'], repo.dir);
     expect(md.stdout).toContain('up to date');
     expect(rules(await runCli(['migration', 'apply', '--migration', 'migrations/NOPE.yaml'], repo.dir))).toEqual([

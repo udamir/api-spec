@@ -4,9 +4,9 @@ Base `origin/master` (`<sha:merge:SHOP-104>`) → head `prepared`: complete.
 
 ### 1. Verdict
 
-**Non-breaking: 1 endpoint added, 0 removed, 1 changed (1 deprecated).**
+**Deprecated: 1 endpoint added, 0 removed, 1 changed (1 deprecated).**
 
-- Highest class: non-breaking
+- Highest class: deprecated
 - Approval required: no
 
 ### 2. Migrations
@@ -30,7 +30,7 @@ None.
 
 ### 6. Endpoints
 
-#### `POST /api/v1/orders` (`createOrder`): deprecated, non-breaking
+#### `POST /api/v1/orders` (`createOrder`): deprecated
 
 - Superseded by `createOrderV2`
 - response `409`: added (non-breaking)

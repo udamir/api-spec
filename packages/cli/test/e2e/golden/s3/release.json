@@ -42,10 +42,10 @@
     },
     "status": "complete",
     "verdict": {
-      "text": "Non-breaking: 2 endpoints added, 0 removed, 5 changed (1 deprecated).",
+      "text": "Deprecated: 2 endpoints added, 0 removed, 5 changed (1 deprecated).",
       "initialImport": false,
       "partial": false,
-      "highestClass": "non-breaking",
+      "highestClass": "deprecated",
       "endpoints": {
         "added": 2,
         "removed": 0,
@@ -57,9 +57,9 @@
         "treeOnly": 0
       },
       "noApiChange": false,
-      "approvalRequired": true,
+      "approvalRequired": false,
       "policyApprovalRequired": false,
-      "codeOwnerRequired": true
+      "codeOwnerRequired": false
     },
     "migrations": {
       "recorded": {
@@ -186,22 +186,22 @@
         "name": "Warehouse",
         "status": "modified",
         "before": "v1.0",
-        "after": "v2.0",
-        "move": "major",
-        "codeOwner": true,
+        "after": "v1.1",
+        "move": "revision",
+        "codeOwner": false,
         "fields": [
           {
             "pointer": "/properties/zip",
             "kind": "renamed",
             "keyword": "properties",
             "to": "postalCode",
-            "request": "breaking",
-            "response": "breaking"
+            "request": "risky",
+            "response": "non-breaking"
           }
         ],
         "recorded": [
           {
-            "version": "v2.0",
+            "version": "v1.1",
             "tag": "SHOP-104",
             "changes": [
               "rename /properties/zip to postalCode"
@@ -634,17 +634,17 @@
         "routeKey": "POST /api/v1/orders",
         "operationId": "createOrder",
         "status": "deprecated",
-        "class": "non-breaking",
+        "class": "deprecated",
         "changes": [
           {
-            "text": "deprecated: added (documentation)",
+            "text": "deprecated: added (deprecated)",
             "place": [
               {
                 "value": "deprecated"
               }
             ],
             "verb": "added",
-            "class": "annotation",
+            "class": "deprecated",
             "action": "add",
             "keyword": "deprecated",
             "rule": "deprecated",

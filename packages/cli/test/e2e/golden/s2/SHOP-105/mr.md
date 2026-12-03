@@ -1,6 +1,6 @@
 ## aspec MR report
 
-**Non-breaking: 1 endpoint added, 0 removed, 1 changed (1 deprecated).** Validation: passed (E 0, N 0, W 0, I 0).
+**Deprecated: 1 endpoint added, 0 removed, 1 changed (1 deprecated).** Validation: passed (E 0, N 0, W 0, I 0).
 
 ### Migration `SHOP-105`: `Order confirmations need an e-mail address`
 
@@ -25,7 +25,7 @@ None.
 
 #### 6. Endpoints
 
-##### `POST /api/v1/orders` (`createOrder`): deprecated, non-breaking
+##### `POST /api/v1/orders` (`createOrder`): deprecated
 
 - Superseded by `createOrderV2`
 - response `409`: added (non-breaking)
@@ -48,7 +48,7 @@ None.
 
 ### Changelog entry
 
-- non-breaking: `POST /api/v1/orders` (`createOrder`) deprecated, now `v1.3`, superseded by `createOrderV2`
+- deprecated: `POST /api/v1/orders` (`createOrder`) deprecated, now `v1.3`, superseded by `createOrderV2`
   - response `409`: added (non-breaking)
 - non-breaking: `POST /api/v2/orders` (`createOrderV2`) added, now `v1.0`, new version of `createOrder`
   - Against `createOrder`: request: required `customerEmail` added (**breaking**)

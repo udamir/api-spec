@@ -4,8 +4,9 @@
  * apply engine is a separate module). Used by the diff, changelog and MR report tests.
  *
  * - `init`: the isolated orders tree (AD §8.5).
- * - `SHOP-1` (commit on main): `types/OrderStatus.yaml` gains `archived` → `v2.0` (a major model version: a new enum
- *   value breaks response readers); the three endpoints move their reference and take `v1.1`.
+ * - `SHOP-1` (commit on main): `types/OrderStatus.yaml` gains `archived` (a new enum value a response can return:
+ *   risky) and `maxLength: 20` (breaks request writers) → `v2.0` (a major model version); the three endpoints move their
+ *   reference and take `v1.1`.
  * - `SHOP-2` (a branch merged with a merge commit): the `Money` copies of `createOrder` gain the same description,
  *   `getOrder`'s a different one, `listOrders`' none (copy group in isolated mode); new endpoint
  *   `DELETE /orders/{orderId}` (`cancelOrder`); `listOrders` deprecated.
@@ -49,6 +50,8 @@ changes:
     add:
       - path: /enum/-
         value: archived
+      - path: /maxLength
+        value: 20
 `;
 
 const ORDER_STATUS_V2 = `${HEADER}v2.0:
@@ -58,6 +61,7 @@ const ORDER_STATUS_V2 = `${HEADER}v2.0:
     - paid
     - shipped
     - archived
+  maxLength: 20
 migrations:
   v1.0:
     tag: BASELINE
@@ -68,6 +72,8 @@ migrations:
     add:
       - path: /enum/-
         value: archived
+      - path: /maxLength
+        value: 20
 `;
 
 function shop1(base: FileMap): FileMap {

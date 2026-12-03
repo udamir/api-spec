@@ -149,10 +149,9 @@ function versionLines(outcome: ApplyOutcome): string[] {
 function endpointSummary(outcome: ApplyOutcome): string[] {
   const endpoints = outcome.gate?.endpoints ?? [];
   if (endpoints.length === 0) return [];
-  const by = (cls: string) => endpoints.filter((item) => item.class === cls).length;
-  return [
-    `endpoints: ${endpoints.length} changed (${by('breaking')} breaking, ${by('non-breaking')} non-breaking, ${by('annotation')} annotation)`,
-  ];
+  const by = (cls: string) => `${endpoints.filter((item) => item.class === cls).length} ${cls}`;
+  const classes = ['breaking', 'risky', 'deprecated', 'non-breaking', 'annotation'].map(by).join(', ');
+  return [`endpoints: ${endpoints.length} changed (${classes})`];
 }
 
 const VERBS: Readonly<Record<ApplyOutcome['status'], string>> = {

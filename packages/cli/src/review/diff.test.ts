@@ -78,7 +78,7 @@ describe('diff over a migration history', () => {
 
   it('covers each section of AD §13.1', () => {
     expect(full.verdict).toMatchObject({
-      highestClass: 'breaking',
+      highestClass: 'risky',
       approvalRequired: true,
       policyApprovalRequired: true,
       codeOwnerRequired: true,
@@ -183,7 +183,7 @@ describe('diff of shared-mode trees', () => {
       move: 'none',
     });
     expect(diff.renames).toMatchObject([{ kind: 'model', from: 'Money', to: 'Amount', breakingForClients: true }]);
-    expect(diff.document?.changes.map((change) => change.keyword)).toEqual(['info', 'securitySchemes']);
+    expect(diff.document?.changes.map((change) => change.keyword)).toEqual(['info', 'description']);
     expect(diff.verdict.noApiChangeFiles.formatting).toBe(1);
     const md = renderDiffMarkdown(diff);
     expect(md).toContain('#### Document');

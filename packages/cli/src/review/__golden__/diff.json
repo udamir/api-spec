@@ -12,10 +12,10 @@
   },
   "status": "complete",
   "verdict": {
-    "text": "Breaking: 0 endpoints added, 0 removed, 3 changed (1 deprecated).",
+    "text": "Risky: 0 endpoints added, 0 removed, 3 changed (1 deprecated).",
     "initialImport": false,
     "partial": false,
-    "highestClass": "breaking",
+    "highestClass": "risky",
     "endpoints": {
       "added": 0,
       "removed": 0,
@@ -98,8 +98,16 @@
           "kind": "loosened",
           "keyword": "enum",
           "request": "non-breaking",
-          "response": "breaking",
+          "response": "risky",
           "after": "archived"
+        },
+        {
+          "pointer": "/maxLength",
+          "kind": "tightened",
+          "keyword": "maxLength",
+          "request": "breaking",
+          "response": "non-breaking",
+          "after": 20
         }
       ],
       "recorded": [
@@ -107,7 +115,8 @@
           "version": "v2.0",
           "tag": "SHOP-1",
           "changes": [
-            "add /enum/-"
+            "add /enum/-",
+            "add /maxLength"
           ]
         }
       ],
@@ -199,17 +208,17 @@
       "routeKey": "GET /orders",
       "operationId": "listOrders",
       "status": "deprecated",
-      "class": "breaking",
+      "class": "risky",
       "changes": [
         {
-          "text": "deprecated: added (documentation)",
+          "text": "deprecated: added (deprecated)",
           "place": [
             {
               "value": "deprecated"
             }
           ],
           "verb": "added",
-          "class": "annotation",
+          "class": "deprecated",
           "action": "add",
           "keyword": "deprecated",
           "rule": "deprecated",
@@ -217,7 +226,7 @@
           "after": true
         },
         {
-          "text": "response 200 → items[] → status: enum value archived added (breaking)",
+          "text": "response 200 → items[] → status: enum value archived added (risky)",
           "place": [
             {
               "word": "response",
@@ -235,12 +244,37 @@
             "value": "archived"
           },
           "verb": "added",
-          "class": "breaking",
+          "class": "risky",
           "action": "add",
           "keyword": "enum",
           "rule": "enum-value",
           "pointer": "/responses/200/content/application~1json/schema/properties/items/items/properties/status/enum/[=archived]",
           "after": "archived"
+        },
+        {
+          "text": "response 200 → items[] → status → maxLength: added (non-breaking)",
+          "place": [
+            {
+              "word": "response",
+              "value": "200"
+            },
+            {
+              "value": "items[]"
+            },
+            {
+              "value": "status"
+            },
+            {
+              "value": "maxLength"
+            }
+          ],
+          "verb": "added",
+          "class": "non-breaking",
+          "action": "add",
+          "keyword": "maxLength",
+          "rule": "max-bound",
+          "pointer": "/responses/200/content/application~1json/schema/properties/items/items/properties/status/maxLength",
+          "after": 20
         }
       ],
       "versions": [
@@ -270,17 +304,17 @@
       "routeKey": "GET /orders/{}",
       "operationId": "fetchOrder",
       "status": "changed",
-      "class": "breaking",
+      "class": "risky",
       "changes": [
         {
-          "text": "operationId: changed from getOrder to fetchOrder (breaking)",
+          "text": "operationId: changed from getOrder to fetchOrder (documentation)",
           "place": [
             {
               "value": "operationId"
             }
           ],
           "verb": "changed",
-          "class": "breaking",
+          "class": "annotation",
           "action": "replace",
           "keyword": "operationId",
           "rule": "operation-id",
@@ -289,7 +323,7 @@
           "after": "fetchOrder"
         },
         {
-          "text": "response 200 → status: enum value archived added (breaking)",
+          "text": "response 200 → status: enum value archived added (risky)",
           "place": [
             {
               "word": "response",
@@ -304,12 +338,34 @@
             "value": "archived"
           },
           "verb": "added",
-          "class": "breaking",
+          "class": "risky",
           "action": "add",
           "keyword": "enum",
           "rule": "enum-value",
           "pointer": "/responses/200/content/application~1json/schema/properties/status/enum/[=archived]",
           "after": "archived"
+        },
+        {
+          "text": "response 200 → status → maxLength: added (non-breaking)",
+          "place": [
+            {
+              "word": "response",
+              "value": "200"
+            },
+            {
+              "value": "status"
+            },
+            {
+              "value": "maxLength"
+            }
+          ],
+          "verb": "added",
+          "class": "non-breaking",
+          "action": "add",
+          "keyword": "maxLength",
+          "rule": "max-bound",
+          "pointer": "/responses/200/content/application~1json/schema/properties/status/maxLength",
+          "after": 20
         },
         {
           "text": "response 200 → total → amount → description: added (documentation)",
@@ -365,7 +421,7 @@
       "routeKey": "POST /orders",
       "operationId": "createOrder",
       "status": "changed",
-      "class": "breaking",
+      "class": "risky",
       "changes": [
         {
           "text": "request → total → amount → description: added (documentation)",
@@ -392,7 +448,7 @@
           "after": "Amount in cents"
         },
         {
-          "text": "response 201 → status: enum value archived added (breaking)",
+          "text": "response 201 → status: enum value archived added (risky)",
           "place": [
             {
               "word": "response",
@@ -407,12 +463,34 @@
             "value": "archived"
           },
           "verb": "added",
-          "class": "breaking",
+          "class": "risky",
           "action": "add",
           "keyword": "enum",
           "rule": "enum-value",
           "pointer": "/responses/201/content/application~1json/schema/properties/status/enum/[=archived]",
           "after": "archived"
+        },
+        {
+          "text": "response 201 → status → maxLength: added (non-breaking)",
+          "place": [
+            {
+              "word": "response",
+              "value": "201"
+            },
+            {
+              "value": "status"
+            },
+            {
+              "value": "maxLength"
+            }
+          ],
+          "verb": "added",
+          "class": "non-breaking",
+          "action": "add",
+          "keyword": "maxLength",
+          "rule": "max-bound",
+          "pointer": "/responses/201/content/application~1json/schema/properties/status/maxLength",
+          "after": 20
         },
         {
           "text": "response 201 → total → amount → description: added (documentation)",
@@ -487,20 +565,20 @@
       "take": "target",
       "targetMigration": "SHOP-2",
       "note": "Kept the wording of the target",
-      "class": "breaking"
+      "class": "risky"
     }
   ],
   "unclassified": [],
   "ledger": {
     "files": 11,
-    "nodes": 16,
-    "api": 8,
+    "nodes": 17,
+    "api": 11,
     "sections": {
-      "endpoints": 18,
+      "endpoints": 21,
       "renames": 2,
       "policy": 3,
       "migrations": 4,
-      "models": 6,
+      "models": 7,
       "groups": 2
     }
   }

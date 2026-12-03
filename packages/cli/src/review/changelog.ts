@@ -95,9 +95,11 @@ class SideCache {
 
 const CLASS_ORDER: Readonly<Record<EndpointItem['class'], number>> = {
   breaking: 0,
-  'non-breaking': 1,
-  annotation: 2,
-  none: 3,
+  risky: 1,
+  deprecated: 2,
+  'non-breaking': 3,
+  annotation: 4,
+  none: 5,
 };
 
 interface EntryInput {

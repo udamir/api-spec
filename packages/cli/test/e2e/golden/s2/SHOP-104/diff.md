@@ -7,7 +7,7 @@ Base `origin/master` (`<sha:merge:SHOP-103>`) → head `prepared`: complete.
 **No API change.**
 
 - Highest class: none
-- Approval required: **yes** (major model version)
+- Approval required: no
 
 ### 2. Migrations
 
@@ -22,12 +22,12 @@ None.
 
 | Model | Version | Move | Endpoints |
 | --- | --- | --- | --- |
-| `schemas/Warehouse.yaml` | `v1.0` → `v2.0` | **major**, code owner | 0 |
+| `schemas/Warehouse.yaml` | `v1.0` → `v1.1` | revision | 0 |
 
 #### `schemas/Warehouse.yaml`
 
-- `zip`: renamed to `postalCode` (**breaking**)
-- Recorded by `SHOP-104` (`v2.0`): `rename /properties/zip to postalCode`
+- `zip`: renamed to `postalCode` (request risky, response non-breaking)
+- Recorded by `SHOP-104` (`v1.1`): `rename /properties/zip to postalCode`
 
 ### 5. Copy groups and response groups
 

@@ -9,7 +9,7 @@ From `v1.0.0` to `HEAD`.
 
 ### `schemas/Warehouse.yaml`
 
-- `v2.0` `SHOP-104`: `Customer comment and warehouse postal code` (`rename /properties/zip to postalCode`)
+- `v1.1` `SHOP-104`: `Customer comment and warehouse postal code` (`rename /properties/zip to postalCode`)
 
 ### `types/StockMovementKind.yaml`
 
