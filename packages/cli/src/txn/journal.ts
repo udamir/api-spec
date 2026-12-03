@@ -5,8 +5,8 @@
  * 1. `prepared`: the journal lists every operation with the hashes before and after;
  * 2. backups of every file that exists are written, then the state becomes `applying`;
  * 3. per operation: the new content is written to `<file>.aspec-tmp` with fsync and renamed over the file (or the
- *    file is removed), and the journal records it as done;
- * 4. `committed`, then the folder is removed.
+ *    file is removed); the journal is not rewritten per operation (recovery works from the hashes);
+ * 4. `committed` (recording every operation as done), then the folder is removed.
  *
  * Recovery (run first by every transaction): `prepared` is discarded (nothing was touched), `applying` is rolled back
  * from the backups and verified by hash, `committed` is cleaned up. Crash points mark every boundary.
@@ -158,15 +158,17 @@ export interface CommitInput {
   readonly changes: readonly StagedChange[];
 }
 
-async function applyAll(input: CommitInput, folder: string, journal: Journal): Promise<Journal> {
-  let current = journal;
+/**
+ * Applies the operations in order. The journal is not rewritten per operation: recovery rolls an `applying`
+ * transaction back by the hashes of every operation, so a per-operation record would only cost a full journal write
+ * and fsync each time (O(n²) bytes for n files).
+ */
+async function applyAll(input: CommitInput, journal: Journal): Promise<Journal> {
   for (const [index, change] of input.changes.entries()) {
     await applyOne(input.root, change, index);
-    current = { ...current, done: [...current.done, index] };
-    await writeJournal(folder, current);
     crashpoint(`txn-op-${index}`);
   }
-  return current;
+  return { ...journal, done: input.changes.map((_, index) => index) };
 }
 
 /**
@@ -193,7 +195,7 @@ export async function commitJournaled(input: CommitInput): Promise<void> {
   await writeJournal(folder, applying);
   crashpoint('txn-applying');
   try {
-    const done = await applyAll(input, folder, applying);
+    const done = await applyAll(input, applying);
     await writeJournal(folder, { ...done, state: 'committed' });
   } catch (error) {
     if (error instanceof CrashpointError) throw error;
