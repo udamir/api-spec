@@ -35,6 +35,7 @@ import {
   type Shape,
   type Triple,
 } from './places.ts';
+import { replacements, type Element, type Replacement } from './replaced.ts';
 import type { Equality, Pairing } from './similar.ts';
 import { mergeText } from './text.ts';
 import type { Conflict, ConflictRule, MergeEvent, Policy, Side } from './types.ts';
@@ -234,6 +235,38 @@ function recordPairs(
   }
 }
 
+function valuesOf(elements: readonly Element[]): Json[] {
+  return elements.map(([, value]) => value);
+}
+
+/**
+ * Base elements both sides removed, with different insertions in their place: one conflict at the first removed
+ * element, markers around the list. The side decided keeps its insertions; `base` keeps the removed elements.
+ */
+function decideReplacement(
+  run: Run,
+  at: { place: Place; context: Context; kept: Map<string, Json> },
+  replacement: Replacement,
+): void {
+  const someOf = (elements: readonly Element[]): Json | undefined =>
+    elements.length === 0 ? undefined : valuesOf(elements);
+  const side = decide(run, {
+    rule: replacement.current.length === 0 || replacement.incoming.length === 0 ? 'MG-002' : 'MG-001',
+    path: elementPlace(at.place, at.context, replacement.removed[0][0]).path,
+    anchor: at.place.path,
+    values: sideValues({
+      base: valuesOf(replacement.removed),
+      current: someOf(replacement.current),
+      incoming: someOf(replacement.incoming),
+    }),
+    derived: false,
+  });
+  const chosen = side === 'base' ? replacement.removed : replacement[side];
+  const keep = new Set(chosen.map(([id]) => id));
+  for (const [id] of [...replacement.current, ...replacement.incoming]) if (!keep.has(id)) at.kept.delete(id);
+  for (const [id, value] of chosen) at.kept.set(id, value);
+}
+
 const mergeArray =
   (strict: boolean): Merger =>
   (run, place, context, triple) => {
@@ -259,6 +292,8 @@ const mergeArray =
       });
       if (value !== undefined) kept.set(id, value);
     }
+    const elements = { base: [...maps[0]], current: [...maps[1]], incoming: [...maps[2]] };
+    for (const replacement of replacements(elements)) decideReplacement(run, { place, context, kept }, replacement);
     const merged = mergeOrder({
       base: baseIds,
       current: fromCurrent.ids,

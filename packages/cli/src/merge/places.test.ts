@@ -48,7 +48,8 @@ describe('elementIds', () => {
     expect(elementIds(SET, 'required', ['a', 1])).toEqual(['[=a]', '[=1]']);
     expect(elementIds(SEQUENCE, 'enum', ['a', { x: 1 }])).toEqual(['[=a]', hashId({ x: 1 })]);
     expect(elementIds(listOf(mapOf(SET)), 'security', [{ a: [] }])).toEqual([hashId({ a: [] })]);
-    expect(elementIds(listOf(object('ChangeItem')), 'add', [{ path: '/a' }])).toEqual([hashId({ path: '/a' })]);
+    expect(elementIds(listOf(object('ChangeItem')), 'add', [{ path: '/a' }])).toEqual(['[path=/a]']);
+    expect(elementIds(listOf(object('ChangeItem')), 'add', [{ value: 1 }])).toEqual([hashId({ value: 1 })]);
     expect(elementIds(OPAQUE, 'examples', ['a', 'a'])).toEqual(['0', '1']);
   });
 });
