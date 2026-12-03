@@ -118,7 +118,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
       "stage": "history",
       "state": "unsupported",
       "mandatory": false,
-      "reason": "history verification needs the migration apply engine"
+      "reason": "history verification runs with --verify-history"
     },
     {
       "stage": "migration-files",
@@ -129,7 +129,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
       "stage": "migration-rules",
       "state": "unsupported",
       "mandatory": false,
-      "reason": "migration rules need the migration apply engine"
+      "reason": "migration verification needs a git repository"
     },
     {
       "stage": "names",
@@ -150,7 +150,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
       "stage": "recorded-changes",
       "state": "unsupported",
       "mandatory": false,
-      "reason": "recorded-change verification needs the migration apply engine"
+      "reason": "migration verification needs a git repository"
     },
     {
       "stage": "references",
@@ -350,6 +350,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
         "id": "recorded-changes",
         "state": "unsupported",
         "rules": [
+          "RV-005",
           "RV-016"
         ],
         "findings": 0
@@ -492,6 +493,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
           "RV-006",
           "RV-009",
           "RV-011",
+          "RV-012",
           "RV-013",
           "RV-018",
           "RV-019",
@@ -758,8 +760,8 @@ E SC-013 types/OrderId.yaml:5:12 /v1.0/default
   schema: types/OrderId.yaml:3:3 /v1.0
   fix (manual): Correct or remove the default in the migration.
 findings: 4 (E 2, N 1, W 1, I 0)
-coverage history: unsupported: history verification needs the migration apply engine
-coverage migration-rules: unsupported: migration rules need the migration apply engine
-coverage recorded-changes: unsupported: recorded-change verification needs the migration apply engine
+coverage history: unsupported: history verification runs with --verify-history
+coverage migration-rules: unsupported: migration verification needs a git repository
+coverage recorded-changes: unsupported: migration verification needs a git repository
 "
 `;

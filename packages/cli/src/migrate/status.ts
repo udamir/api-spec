@@ -1,0 +1,187 @@
+/**
+ * `aspec migration status` (MCD §10): where the branch stands, in one report: the migration (file, tag, title, base,
+ * groups and changes), the tree against it (up to date, stale, uncaptured edits with their files, or not applicable),
+ * the base against the target (RV-009 when the target changed files the migration or its cascade touches), open
+ * conflict blocks, and the next command to run.
+ */
+import type { Manifest } from '../layout/index.ts';
+import { createFinding, type Finding } from '../report/index.ts';
+import { CHANGE_LISTS } from '../revision/index.ts';
+import { FsStore } from '../store/index.ts';
+import { optional, type JsonObject } from '../util/index.ts';
+import type { GitContext } from '../vcs/index.ts';
+import { readRecord, uncapturedFiles } from './apply.ts';
+import { computeExpected, layoutOf, sameBytes, type ExpectedOk } from './expected.ts';
+import { openMigration, resolveTarget, type OpenMigration, type Target } from './open.ts';
+import { MIGRATE_REGISTRY } from './rules.ts';
+import { targetMoved } from './stages.ts';
+import { isExpectedPath } from './state.ts';
+
+export type TreeState = 'no-migration' | 'invalid' | 'failing' | 'up-to-date' | 'stale' | 'uncaptured';
+
+export interface StatusOutcome {
+  readonly findings: readonly Finding[];
+  readonly data: JsonObject;
+  readonly lines: readonly string[];
+}
+
+export interface StatusInput {
+  readonly root: string;
+  readonly git: GitContext;
+  readonly manifest: Manifest;
+  readonly file?: string;
+  readonly target?: string;
+}
+
+async function upToDate(root: string, expected: ExpectedOk, manifest: Manifest): Promise<boolean> {
+  const store = new FsStore(root);
+  const layout = layoutOf(manifest);
+  for (const [path, bytes] of expected.files) {
+    const working = await store.read(path);
+    if (working === undefined || !sameBytes(working, bytes)) return false;
+  }
+  return (await store.list()).every((path) => !isExpectedPath(path, layout) || expected.files.has(path));
+}
+
+function counts(open: OpenMigration): { groups: number; changes: number } {
+  const changes = open.migration.changes.reduce(
+    (sum, group) =>
+      sum +
+      CHANGE_LISTS.reduce((inner, list) => inner + (group[list]?.length ?? 0), 0) +
+      (group.new === true || group.delete === true ? 1 : 0),
+    0,
+  );
+  return { groups: open.migration.changes.length, changes };
+}
+
+interface TreeView {
+  readonly state: TreeState;
+  readonly uncaptured: readonly string[];
+  readonly moved: readonly string[];
+  readonly expected?: ExpectedOk;
+  readonly findings: readonly Finding[];
+}
+
+async function treeView(input: StatusInput, open: OpenMigration, target: Target | undefined): Promise<TreeView> {
+  const expected = await computeExpected({
+    git: input.git,
+    migration: open.migration,
+    file: open.file,
+    manifest: input.manifest,
+  });
+  if (!expected.ok) return { state: 'failing', uncaptured: [], moved: [], findings: expected.findings };
+  const uncaptured = await uncapturedFiles({
+    git: input.git,
+    root: input.root,
+    manifest: input.manifest,
+    file: open.file,
+    expected,
+  });
+  const moved = target === undefined ? [] : await targetMoved({ git: input.git, expected, target });
+  const current = await upToDate(input.root, expected, input.manifest);
+  const state: TreeState = uncaptured.length > 0 ? 'uncaptured' : current ? 'up-to-date' : 'stale';
+  const findings = [
+    ...uncaptured.map((file) =>
+      createFinding(MIGRATE_REGISTRY.require('RV-016'), {
+        template: 'changed',
+        file,
+        pointer: '',
+        command: 'aspec migration capture',
+      }),
+    ),
+    ...moved.map((file) =>
+      createFinding(MIGRATE_REGISTRY.require('RV-009'), {
+        template: 'target-changed',
+        file,
+        pointer: '',
+        /* v8 ignore next -- files moved on the target only with a target */
+        command: `aspec rebase --target ${target?.ref ?? ''}`,
+      }),
+    ),
+  ];
+  return { state, uncaptured, moved, expected, findings };
+}
+
+function stateCommand(view: TreeView, open: OpenMigration): string | undefined {
+  const commands: Partial<Record<TreeState, string>> = {
+    uncaptured: 'aspec migration capture',
+    failing: `edit ${open.file}, then aspec migration apply`,
+    stale: 'aspec migration apply',
+  };
+  return commands[view.state];
+}
+
+function nextCommand(view: TreeView, open: OpenMigration, target: Target | undefined): string {
+  if ((open.migration.conflict ?? []).length > 0) return 'aspec resolve';
+  /* v8 ignore next -- files moved on the target only with a target */
+  if (view.moved.length > 0) return `aspec rebase --target ${target?.ref ?? ''}`;
+  return stateCommand(view, open) ?? (target === undefined ? 'aspec check' : `aspec prepare --target ${target.ref}`);
+}
+
+function textLines(open: OpenMigration, view: TreeView, data: { next: string; target?: Target }): string[] {
+  /* v8 ignore next -- the expected tree was computed, so the migration has a base */
+  const base = open.migration.base ?? '';
+  const lines = [
+    `migration: ${open.file} (${open.migration.tag}: ${open.migration.title})`,
+    `tree: ${view.state}${view.uncaptured.length > 0 ? ` in ${view.uncaptured.join(', ')}` : ''}`,
+    `base: ${base.slice(0, 7)}${data.target === undefined ? '' : `, target tip: ${data.target.commit.slice(0, 7)}`}${view.moved.length > 0 ? '; target changed files the migration touches' : ''}`,
+  ];
+  return [...lines, `next: ${data.next}`];
+}
+
+/** The report when there is no open migration (or it does not parse). */
+function noMigration(findings: readonly Finding[]): StatusOutcome {
+  const none = findings.every((item) => item.rule === 'MN-002');
+  const next = none ? 'aspec migration new <tag> "<title>"' : 'fix the migration file';
+  const data = { state: none ? 'no-migration' : 'invalid', next, uncaptured: [] };
+  return { findings: none ? [] : findings, data, lines: [`next: ${next}`] };
+}
+
+async function statusData(
+  input: StatusInput,
+  open: OpenMigration,
+  view: { tree: TreeView; next: string; target: Target | undefined },
+): Promise<JsonObject> {
+  const { tree, next, target } = view;
+  const record = await readRecord(input.root);
+  const base = open.migration.base;
+  const migration = {
+    file: open.file,
+    tag: open.migration.tag,
+    title: open.migration.title,
+    ...optional('base', base),
+    ...counts(open),
+  };
+  return {
+    state: tree.state,
+    migration,
+    uncaptured: [...tree.uncaptured],
+    applied: record === undefined ? null : { migration: record.migration, base: record.base, digest: record.digest },
+    base: {
+      /* v8 ignore next -- the expected tree was computed, so the migration has a base */
+      commit: base ?? null,
+      target: target === undefined ? null : { ref: target.ref, commit: target.commit },
+      upToDate: target === undefined || target.commit === base,
+      touched: [...tree.moved],
+    },
+    conflicts: (open.migration.conflict ?? []).length,
+    next,
+  };
+}
+
+/** The status of the branch. */
+export async function runStatus(input: StatusInput): Promise<StatusOutcome> {
+  const target = await resolveTarget(input.git, input.target);
+  const store = new FsStore(input.root);
+  const open = await openMigration({
+    store,
+    git: input.git,
+    ...optional('target', target),
+    ...optional('file', input.file),
+  });
+  if (!open.ok) return noMigration(open.findings);
+  const tree = await treeView(input, open, target);
+  const next = nextCommand(tree, open, target);
+  const data = await statusData(input, open, { tree, next, target });
+  return { findings: tree.findings, data, lines: textLines(open, tree, { next, ...optional('target', target) }) };
+}

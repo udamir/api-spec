@@ -1,0 +1,187 @@
+/**
+ * The check stages of the apply engine through `aspec check`: recorded changes on a ticket branch and on the target
+ * branch (RV-016), the migration rules, and `--verify-history` (RV-017).
+ */
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vite-plus/test';
+import { migrationText, ordersRepo, readText } from '../../test/support/migrate.ts';
+import { runCli, type CliRun } from '../../test/support/runCli.ts';
+import { treeDir } from '../../test/support/lint.ts';
+import { fixtureFiles } from '../../test/support/tree.ts';
+import type { ChangeGroup } from './types.ts';
+
+const FILE = 'migrations/LB-3101.yaml';
+const ORDER = 'schemas/Order.yaml';
+
+function found(run: CliRun, rule?: string): string[] {
+  return (run.report?.findings ?? [])
+    .filter((finding) => rule === undefined || finding.rule === rule)
+    .map(
+      (finding) =>
+        `${finding.rule} ${finding.message.template} ${finding.location.file ?? ''} ${finding.location.pointer ?? ''}`,
+    );
+}
+
+function stage(run: CliRun, id: string): unknown {
+  return run.report?.coverage.find((entry) => entry.stage === id);
+}
+
+async function applied(changes: readonly ChangeGroup[]): Promise<Awaited<ReturnType<typeof ordersRepo>>> {
+  const repo = await ordersRepo();
+  await writeFile(join(repo.dir, FILE), migrationText('LB-3101', repo.base, changes));
+  expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+  return repo;
+}
+
+const DESCRIBE: ChangeGroup = { file: ORDER, add: [{ path: '/description', value: 'An order' }] };
+
+describe('recorded-changes (RV-016)', () => {
+  it('passes an applied tree and names the file, pointer, expected and actual value and change of an edit', async () => {
+    const repo = await applied([DESCRIBE]);
+    expect(found(await runCli(['check', '--report', 'json'], repo.dir))).toEqual([]);
+    expect(found(await runCli(['check', '--report', 'json'], repo.dir))).toEqual([]);
+    await writeFile(
+      join(repo.dir, ORDER),
+      (await readText(repo.dir, ORDER)).replace('description: An order', 'description: Edited'),
+    );
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(check.exitCode).toBe(1);
+    expect(check.report?.findings.find((finding) => finding.rule === 'RV-016')).toMatchObject({
+      location: { file: ORDER, pointer: '/v1.1/description', change: { group: 0, list: 'add', index: 0 } },
+      expected: 'An order',
+      actual: 'Edited',
+    });
+    await repo.write({ 'schemas/Extra.yaml': 'v1.0: {}\nmigrations: {}\n', 'migrations.yaml': 'x: 1\n' });
+    await repo.remove(['types/OrderId.yaml']);
+    const more = found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-016');
+    expect(more).toEqual(
+      expect.arrayContaining(['RV-016 added schemas/Extra.yaml ', 'RV-016 removed types/OrderId.yaml ']),
+    );
+    expect(found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-005')).toContain(
+      'RV-005 inventory migrations.yaml ',
+    );
+  });
+
+  it('checks the index with --staged, and the target branch against the first parent plus the added migrations', async () => {
+    const repo = await applied([DESCRIBE]);
+    await repo.commit('LB-3101');
+    await repo.checkout('main');
+    await repo.merge('feature');
+    const main = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(found(main)).toEqual([]);
+    await writeFile(join(repo.dir, ORDER), (await readText(repo.dir, ORDER)).replace('An order', 'Changed'));
+    await repo.commit('stray');
+    expect(found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-016')).toEqual([
+      'RV-016 changed schemas/Order.yaml /v1.1/description',
+    ]);
+    await repo.git(['reset', '--hard', 'HEAD~1']);
+    await writeFile(join(repo.dir, ORDER), (await readText(repo.dir, ORDER)).replace('An order', 'Staged'));
+    await repo.git(['add', ORDER]);
+    expect(found(await runCli(['check', '--staged', '--report', 'json'], repo.dir), 'RV-016')).toEqual([
+      'RV-016 changed schemas/Order.yaml /v1.1/description',
+    ]);
+    const history = await runCli(['check', '--verify-history', '--report', 'json'], repo.dir);
+    expect(found(history, 'RV-017')).toEqual(['RV-017 drift schemas/Order.yaml ']);
+    await repo.git(['checkout', '--', ORDER]);
+    await repo.git(['reset', '--quiet', 'HEAD']);
+    await repo.git(['checkout', '--', '.']);
+    const clean = await runCli(['check', '--verify-history', '--report', 'json'], repo.dir);
+    expect(found(clean, 'RV-017')).toEqual([]);
+    expect(stage(clean, 'history')).toMatchObject({ state: 'completed' });
+  });
+
+  it('reports unsupported without a repository, without the base, and with an open migration that does not parse', async () => {
+    const outside = await runCli(
+      ['check', '--verify-history', '--report', 'json'],
+      await treeDir(fixtureFiles('orders/shared')),
+    );
+    expect(stage(outside, 'recorded-changes')).toMatchObject({
+      state: 'unsupported',
+      reason: 'migration verification needs a git repository',
+    });
+    expect(stage(outside, 'history')).toMatchObject({ state: 'unsupported' });
+    const repo = await ordersRepo();
+    expect(stage(await runCli(['check', '--report', 'json'], repo.dir), 'history')).toMatchObject({
+      state: 'unsupported',
+    });
+    await writeFile(join(repo.dir, FILE), migrationText('LB-3101', 'f'.repeat(40), []));
+    expect(stage(await runCli(['check', '--report', 'json'], repo.dir), 'recorded-changes')).toMatchObject({
+      state: 'unsupported',
+    });
+    await writeFile(join(repo.dir, FILE), 'nope: [\n');
+    expect(stage(await runCli(['check', '--report', 'json'], repo.dir), 'migration-rules')).toMatchObject({
+      state: 'unsupported',
+    });
+    await writeFile(
+      join(repo.dir, FILE),
+      migrationText('LB-3101', repo.base, [{ file: ORDER, remove: [{ path: '/nope' }] }]),
+    );
+    const failing = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(stage(failing, 'recorded-changes')).toMatchObject({ state: 'unsupported' });
+    expect(found(failing, 'RV-019')).toEqual(['RV-019 missing migrations/LB-3101.yaml /changes/0/remove/0']);
+  });
+});
+
+describe('migration-rules', () => {
+  it('reports version mismatches (RV-002), entries that do not replay (RV-003) and ineffective changes (RV-018)', async () => {
+    const repo = await applied([
+      DESCRIBE,
+      { file: 'schemas/Money.yaml', update: [{ path: '/type', value: 'object' }] },
+    ]);
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(found(check, 'RV-018')).toEqual(['RV-018 no-effect migrations/LB-3101.yaml /changes/1/update/0']);
+    const order = await readText(repo.dir, ORDER);
+    await writeFile(
+      join(repo.dir, ORDER),
+      order.replace('v1.1:\n', 'v1.2:\n').replace('  v1.1:\n    tag: LB-3101', '  v1.2:\n    tag: LB-3101'),
+    );
+    expect(found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-002')).toContain(
+      'RV-002 version-mismatch schemas/Order.yaml /v1.2',
+    );
+    await writeFile(join(repo.dir, ORDER), order.replace('value: An order', 'value: Another'));
+    expect(found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-003')).toEqual([
+      'RV-003 replay schemas/Order.yaml /migrations/v1.1',
+    ]);
+  });
+
+  it('reports a remove and an add of the same value (RV-018), a modified merged migration (RV-005) and a moved target (RV-009)', async () => {
+    const repo = await ordersRepo();
+    await repo.write({
+      'migrations/LB-1.yaml': migrationText('LB-1', repo.base, []),
+      'migrations.yaml': '# Generated\nmigrations:\n  - $ref: ./migrations/LB-1.yaml\n',
+    });
+    const base = await repo.commit('LB-1 merged');
+    await repo.git(['branch', '-f', 'main', 'HEAD']);
+    await repo.write({ 'migrations/LB-1.yaml': migrationText('LB-1', repo.base, [], 'Edited') });
+    const pair: ChangeGroup = {
+      file: 'schemas/Schedule.yaml',
+      remove: [{ path: '/properties/endTs' }],
+      add: [{ path: '/properties/endsAt', value: { type: 'string' } }],
+    };
+    await writeFile(join(repo.dir, FILE), migrationText('LB-3101', base, [pair]));
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    await repo.commit('LB-3101 applied');
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(found(check, 'RV-018')).toEqual(['RV-018 remove-add migrations/LB-3101.yaml /changes/0/remove/0']);
+    expect(found(check, 'RV-005')).toEqual(['RV-005 merged-modified migrations/LB-1.yaml ']);
+    await repo.checkout('main');
+    await writeFile(
+      join(repo.dir, 'schemas/Schedule.yaml'),
+      (await readText(repo.dir, 'schemas/Schedule.yaml')).replace('endTs:\n', 'end:\n'),
+    );
+    await repo.commit('main moves');
+    await repo.checkout('feature');
+    const target = await runCli(['check', '--target', 'main', '--report', 'json'], repo.dir);
+    expect(found(target, 'RV-009')).toEqual(['RV-009 target-changed schemas/Schedule.yaml ']);
+  });
+
+  it('reports examples that no longer validate in files the migration wrote (RV-011)', async () => {
+    const repo = await applied([DESCRIBE]);
+    await writeFile(join(repo.dir, ORDER), (await readText(repo.dir, ORDER)).replace('- Leave at the door', '- 12'));
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(found(check, 'RV-011')).toEqual(
+      expect.arrayContaining([expect.stringContaining('RV-011 invalid schemas/Order.yaml')]),
+    );
+  });
+});

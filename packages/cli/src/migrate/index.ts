@@ -1,4 +1,4 @@
-/** The migration format API (the migrate commands, capture and the apply engine come in later modules). */
+/** The migrate module: the migration format, the apply engine, the expected tree, capture, tidy, show, status and the check stages. */
 export { parseConflicts, parseResolutions } from './conflicts.ts';
 export {
   migrationFinding,
@@ -35,3 +35,100 @@ export {
   type ResolutionTake,
 } from './types.ts';
 export { diffEdits, migrationJson, writeMigration } from './write.ts';
+export {
+  APPLIED_RECORD,
+  editedSinceApply,
+  migrationDigest,
+  readRecord,
+  runApply,
+  treeHashes,
+  uncapturedFiles,
+  unrecordedFinding,
+  type AppliedRecord,
+  type ApplyInput,
+  type ApplyOutcome,
+  type ApplyStatus,
+} from './apply.ts';
+export {
+  captureTree,
+  compareFile,
+  isContentEdit,
+  parseRename,
+  strippedContent,
+  type CaptureInput,
+  type CaptureResult,
+  type Comparison,
+  type RenameSpec,
+} from './capture.ts';
+export { derive, type Derived, type DeriveInput, type FileVersion } from './derive.ts';
+export { diffContent, type ContentDiff, type RenameHint } from './diff.ts';
+export { applyGroups, type ChangeOrigin, type EngineInput, type EngineResult } from './engine.ts';
+export {
+  EXPECTED_CACHE,
+  applyToBase,
+  baseOfStore,
+  cachedExpected,
+  computeExpected,
+  derivedValueFindings,
+  expectedKey,
+  layoutOf,
+  readBase,
+  sameBytes,
+  textOf,
+  type BaseTree,
+  type Expected,
+  type ExpectedFailure,
+  type ExpectedOk,
+} from './expected.ts';
+export { applyTreeEdits, editValue } from './edits.ts';
+export { foldGroups, foldLists, groupHead, type ContextOf } from './fold.ts';
+export {
+  changeAt,
+  migrationGate,
+  storeOfFiles,
+  treeOfFiles,
+  withChanges,
+  type GateCheck,
+  type GateInput,
+  type GateResult,
+} from './gate.ts';
+export {
+  inventoryAt,
+  migrationFiles,
+  openMigration,
+  openMigrationFiles,
+  readMigration,
+  resolveTarget,
+  type OpenMigration,
+  type OpenResult,
+  type Target,
+} from './open.ts';
+export { applyChange, canonicalContent, replayLists, sameContent } from './replay.ts';
+export { MIGRATE_REGISTRY, MN_RULES } from './rules.ts';
+export { findElement, showElement, type ShowOptions, type ShowOutcome } from './show.ts';
+export { initCommit, migrationStages, targetMoved, type MigrationStageOptions } from './stages.ts';
+export {
+  contentContext,
+  fileBytes,
+  fileValue,
+  newFile,
+  stateOfTree,
+  type ModelInfo,
+  type StateFile,
+  type TreeState,
+} from './state.ts';
+export { runStatus, type StatusInput, type StatusOutcome } from './status.ts';
+export { contextResolver, equivalent, tidyMigration, type TidyInput, type TidyResult } from './tidy.ts';
+export { baseOfExpected, firstDifference, locatedChanges, replay, treeDifferences, type Difference } from './verify.ts';
+export { watchApply, watchFinding, type WatchEnd, type WatchInput } from './watch.ts';
+export {
+  runCapture,
+  runNew,
+  runTidy,
+  writeMigrationFile,
+  type CaptureOutcome,
+  type CaptureRunInput,
+  type NewInput,
+  type NewOutcome,
+  type TidyOutcome,
+} from './workflow.ts';

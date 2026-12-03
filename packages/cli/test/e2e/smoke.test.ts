@@ -85,6 +85,8 @@ describe('the built CLI on the AD §8.5 orders contract', () => {
     await repo.merge('priority');
     const merged = await readFile(join(repo.dir, 'schemas/Order.yaml'), 'utf8');
     expect(merged).toContain('    channel:\n      type: string\n    priority:\n      type: integer\n');
-    expect((await runBuilt(['check'], repo.dir)).exitCode).toBe(0);
+    const check = await runBuilt(['check', '--report', 'json'], repo.dir);
+    // The edits were committed without a migration: only recorded-change verification (RV-016) objects.
+    expect(new Set(check.report?.findings.map((finding) => finding.rule))).toEqual(new Set(['RV-016']));
   });
 });

@@ -1,0 +1,302 @@
+/**
+ * The writing subcommands besides apply: `migration new` (MCD §5), `migration capture` (MCD §7) and `migration tidy`
+ * (MCD §9). Each writes through a transaction; capture writes the migration first and then applies it (so a gate
+ * refusal of the apply never loses the captured edits), discarding only the captured paths.
+ */
+import type { Manifest } from '../layout/index.ts';
+import { createFinding, type Finding, type PlannedOperation } from '../report/index.ts';
+import { FsStore } from '../store/index.ts';
+import { runTransaction, type TransactionResult } from '../txn/index.ts';
+import { optional } from '../util/index.ts';
+import { readFileAt, resolveRef, type GitContext } from '../vcs/index.ts';
+import { runApply, type ApplyOutcome } from './apply.ts';
+import { captureTree, type CaptureResult } from './capture.ts';
+import { computeExpected, layoutOf, readBase, type ExpectedOk } from './expected.ts';
+import type { GateCheck } from './gate.ts';
+import { migrationPath } from './inventory.ts';
+import { openMigrationFiles, resolveTarget, type OpenMigration, type Target } from './open.ts';
+import { MIGRATE_REGISTRY } from './rules.ts';
+import { isExpectedPath } from './state.ts';
+import { tagProblem } from './tag.ts';
+import { tidyMigration } from './tidy.ts';
+import type { ChangeGroup, Migration } from './types.ts';
+import { writeMigration } from './write.ts';
+
+function rule(id: string, template: string, extra: { file?: string; command?: string } = {}): Finding {
+  return createFinding(MIGRATE_REGISTRY.require(id), {
+    template,
+    ...(extra.file === undefined ? {} : { file: extra.file, pointer: '' }),
+    ...optional('command', extra.command),
+  });
+}
+
+function planOf(result: TransactionResult, prefix: string): PlannedOperation[] {
+  return result.plan.map((item, index) => ({
+    id: `${prefix}-${index + 1}`,
+    path: item.path,
+    action: item.action,
+    ...(item.before === null ? {} : { before: item.before }),
+    /* v8 ignore next -- these transactions write migration files, never delete them */
+    ...(item.after === null ? {} : { after: item.after }),
+    resolves: [],
+  }));
+}
+
+/** Writes one migration file through a transaction. */
+export async function writeMigrationFile(input: {
+  readonly root: string;
+  readonly command: string;
+  readonly file: string;
+  readonly text: string;
+  readonly write: boolean;
+}): Promise<TransactionResult> {
+  return runTransaction({
+    root: input.root,
+    command: input.command,
+    mode: 'planned',
+    stage: async (overlay) => overlay.write(input.file, input.text),
+    write: input.write,
+  });
+}
+
+export interface NewInput {
+  readonly root: string;
+  readonly git: GitContext;
+  readonly manifest: Manifest;
+  readonly tag?: string;
+  readonly title?: string;
+  readonly target?: string;
+  readonly write: boolean;
+}
+
+export interface NewOutcome {
+  readonly findings: readonly Finding[];
+  readonly file?: string;
+  readonly migration?: Migration;
+  readonly target?: Target;
+  readonly plan: readonly PlannedOperation[];
+}
+
+async function targetOf(git: GitContext, target: string | undefined): Promise<Target> {
+  const found = await resolveTarget(git, target);
+  if (found !== undefined) return found;
+  return { ref: 'HEAD', commit: await resolveRef(git, 'HEAD') };
+}
+
+function refusal(findings: readonly Finding[]): NewOutcome {
+  return { findings, plan: [] };
+}
+
+/** Why the tag cannot start a migration: missing, malformed (RV-004), or already merged on the target (RV-005). */
+async function tagRefusal(input: NewInput, tag: string, target: Target): Promise<NewOutcome | undefined> {
+  const file = migrationPath(tag);
+  const open = await openMigrationFiles({ store: new FsStore(input.root), git: input.git, target });
+  if (open.length > 0) return refusal(open.map((path) => rule('RV-005', 'several-open', { file: path })));
+  const merged = await readFileAt(input.git, target.commit, file);
+  const existing = await new FsStore(input.root).read(file);
+  return merged === undefined && existing === undefined ? undefined : refusal([rule('RV-005', 'tag-merged', { file })]);
+}
+
+/** `migration new <tag> "<title>" [--target <ref>]`. */
+export async function runNew(input: NewInput): Promise<NewOutcome> {
+  const { tag = '', title = '' } = input;
+  if (tag === '' || title === '')
+    return refusal([rule('MN-001', 'missing-tag', { command: 'aspec migration new <tag> "<title>"' })]);
+  const problem = tagProblem(tag, input.manifest.change.tagPattern);
+  if (problem !== undefined)
+    return refusal([createFinding(MIGRATE_REGISTRY.require('RV-004'), { template: problem, actual: tag })]);
+  const target = await targetOf(input.git, input.target);
+  const refused = await tagRefusal(input, tag, target);
+  if (refused !== undefined) return refused;
+  const file = migrationPath(tag);
+  const migration: Migration = { migration: tag, tag, title, base: target.commit, changes: [] };
+  const text = writeMigration(migration);
+  const result = await writeMigrationFile({
+    root: input.root,
+    command: 'migration new',
+    file,
+    text,
+    write: input.write,
+  });
+  return { findings: result.findings, file, migration, target, plan: planOf(result, 'new') };
+}
+
+export interface CaptureRunInput {
+  readonly root: string;
+  readonly git: GitContext;
+  readonly manifest: Manifest;
+  readonly open: OpenMigration;
+  readonly paths?: readonly string[];
+  readonly renames?: readonly string[];
+  readonly write: boolean;
+  /** Run apply after writing the migration (default true) */
+  readonly apply: boolean;
+  readonly check?: GateCheck;
+  /** A note for the captured group of a file (`fix <rule-id>`); noted groups are appended, not folded */
+  readonly noteOf?: (file: string) => string | undefined;
+  /** The working files to capture (default: read from the working tree) */
+  readonly working?: ReadonlyMap<string, Uint8Array>;
+}
+
+export interface CaptureOutcome {
+  readonly findings: readonly Finding[];
+  readonly capture?: CaptureResult;
+  readonly migration?: Migration;
+  readonly text?: string;
+  readonly written: boolean;
+  readonly apply?: ApplyOutcome;
+  readonly plan: readonly PlannedOperation[];
+}
+
+async function workingFiles(root: string, manifest: Manifest): Promise<Map<string, Uint8Array>> {
+  const store = new FsStore(root);
+  const layout = layoutOf(manifest);
+  const files = new Map<string, Uint8Array>();
+  for (const path of await store.list()) {
+    if (!isExpectedPath(path, layout)) continue;
+    const bytes = await store.read(path);
+    /* v8 ignore next -- a listed file is readable */
+    if (bytes !== undefined) files.set(path, bytes);
+  }
+  return files;
+}
+
+function noted(groups: readonly ChangeGroup[], noteOf: CaptureRunInput['noteOf']): ChangeGroup[] {
+  return groups.map((group) => {
+    const note = noteOf?.(group.file);
+    return note === undefined ? group : { ...group, note };
+  });
+}
+
+/** The migration with the captured groups folded in (MCD §7.3), proven equivalent by tidy. */
+function foldedMigration(input: CaptureRunInput, expected: ExpectedOk, capture: CaptureResult): Migration {
+  const kept = input.open.migration.changes.filter((group) => !capture.replaced.includes(group.file));
+  const appended: Migration = { ...input.open.migration, changes: [...kept, ...noted(capture.groups, input.noteOf)] };
+  if (input.noteOf !== undefined) return appended;
+  const tidied = tidyMigration({
+    base: expected.base,
+    migration: appended,
+    file: input.open.file,
+    layout: layoutOf(input.manifest),
+  });
+  /* v8 ignore next -- the migration applied (capture computed its expected tree), so tidy succeeds */
+  return tidied.ok ? tidied.migration : appended;
+}
+
+function captured(
+  input: CaptureRunInput,
+  expected: ExpectedOk,
+  working: ReadonlyMap<string, Uint8Array>,
+): CaptureResult {
+  return captureTree({
+    expected,
+    working,
+    layout: layoutOf(input.manifest),
+    ...optional('paths', input.paths),
+    ...optional('renames', input.renames),
+  });
+}
+
+/** Applies the written migration, discarding only the captured paths (MCD open question 3: partial capture). */
+async function applyCaptured(input: CaptureRunInput, open: OpenMigration): Promise<ApplyOutcome> {
+  const discard = input.paths === undefined || input.paths.length === 0 ? true : input.paths;
+  return runApply({
+    root: input.root,
+    git: input.git,
+    manifest: input.manifest,
+    open,
+    discard,
+    write: true,
+    ...optional('check', input.check),
+  });
+}
+
+/** `migration capture [<path>…] [--rename …]… [--plan] [--no-apply]`. */
+export async function runCapture(input: CaptureRunInput): Promise<CaptureOutcome> {
+  const { open } = input;
+  const expected = await computeExpected({
+    git: input.git,
+    migration: open.migration,
+    file: open.file,
+    manifest: input.manifest,
+  });
+  if (!expected.ok) return { findings: expected.findings, written: false, plan: [] };
+  const capture = captured(input, expected, input.working ?? (await workingFiles(input.root, input.manifest)));
+  if (capture.findings.some((item) => item.level === 'E'))
+    return { findings: capture.findings, capture, written: false, plan: [] };
+  const empty = capture.groups.length === 0;
+  const migration = empty ? open.migration : foldedMigration(input, expected, capture);
+  const text = empty ? open.text : writeMigration(migration, open.text);
+  const written = await writeMigrationFile({
+    root: input.root,
+    command: 'migration capture',
+    file: open.file,
+    text,
+    write: input.write,
+  });
+  const committed = written.status === 'committed';
+  const base = {
+    findings: [...capture.findings, ...written.findings],
+    capture,
+    migration,
+    text,
+    plan: planOf(written, 'capture'),
+    written: committed,
+  };
+  if (!input.apply || !input.write) return base;
+  const apply = await applyCaptured(input, { ...open, migration, text });
+  return { ...base, findings: [...base.findings, ...apply.findings], apply };
+}
+
+export interface TidyOutcome {
+  readonly findings: readonly Finding[];
+  readonly migration?: Migration;
+  readonly changed: boolean;
+  readonly dropped: number;
+  readonly plan: readonly PlannedOperation[];
+}
+
+/** `migration tidy [--plan]`. */
+export async function runTidy(input: {
+  root: string;
+  git: GitContext;
+  manifest: Manifest;
+  open: OpenMigration;
+  write: boolean;
+}): Promise<TidyOutcome> {
+  const layout = layoutOf(input.manifest);
+  const base = await readBase(input.git, input.open.migration.base, layout);
+  const result = tidyMigration({ base, migration: input.open.migration, file: input.open.file, layout });
+  if (!result.ok) {
+    /* v8 ignore next 3 -- RT-006 (exit 4) only when a fold changed the result, which the proof refuses */
+    const findings = result.expected.ok
+      ? [createFinding(MIGRATE_REGISTRY.require('RT-006'), { template: 'refused', vars: { mode: 'tidy' } })]
+      : result.expected.findings;
+    return { findings, changed: false, dropped: 0, plan: [] };
+  }
+  const dropped = result.dropped.map((ref) =>
+    createFinding(MIGRATE_REGISTRY.require('RV-018'), {
+      template: 'no-effect',
+      file: input.open.file,
+      pointer: `/changes/${ref.group}/${ref.list}/${ref.index}`,
+      change: ref,
+    }),
+  );
+  if (!result.changed)
+    return { findings: dropped, migration: result.migration, changed: false, dropped: result.dropped.length, plan: [] };
+  const text = writeMigration(result.migration, input.open.text);
+  const written = await writeMigrationFile({
+    root: input.root,
+    command: 'migration tidy',
+    file: input.open.file,
+    text,
+    write: input.write,
+  });
+  return {
+    findings: [...dropped, ...written.findings],
+    migration: result.migration,
+    changed: true,
+    dropped: result.dropped.length,
+    plan: planOf(written, 'tidy'),
+  };
+}

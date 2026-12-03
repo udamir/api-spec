@@ -1,0 +1,152 @@
+import { describe, expect, it } from 'vite-plus/test';
+import { appliedOk, fileText, ordersBase } from '../../test/support/migrate.ts';
+import { endpointFile, modelFile, plainFile } from '../../test/support/lint.ts';
+import { parseYaml } from '../yaml/index.ts';
+import { getAtPointer, type Json } from '../util/index.ts';
+import type { ExpectedOk } from './expected.ts';
+
+const ORDER = 'schemas/Order.yaml';
+
+function valueOf(expected: ExpectedOk, path: string, pointer = ''): Json | undefined {
+  const parsed = parseYaml(fileText(expected, path));
+  return parsed.ok ? getAtPointer(parsed.value, pointer) : undefined;
+}
+
+function rows(expected: ExpectedOk): Record<string, string> {
+  return Object.fromEntries(
+    expected.derived.versions.map((row) => [row.file, `${row.before ?? '-'} ${row.after ?? '-'} ${row.move}`]),
+  );
+}
+
+describe('derive: versions and the cascade (AD §7)', () => {
+  it('moves a type, the schemas that reference it and every endpoint that reaches them', async () => {
+    const result = await appliedOk([
+      { file: 'types/OrderStatus.yaml', add: [{ path: '/enum/-', value: 'cancelled' }] },
+    ]);
+    expect(rows(result)).toEqual({
+      'api/orders/createOrder.yaml': 'v1.0 v1.1 revision',
+      'api/orders/getOrder.yaml': 'v1.0 v1.1 revision',
+      'api/orders/listOrders.yaml': 'v1.0 v1.1 revision',
+      [ORDER]: 'v1.0 v1.1 revision',
+      'types/OrderStatus.yaml': 'v1.0 v2.0 major',
+    });
+    expect(valueOf(result, ORDER, '/migrations/v1.1')).toEqual({
+      tag: 'LB-1',
+      file: ORDER,
+      update: [{ path: '/properties/status/$ref', value: '../types/OrderStatus.yaml#/v2.0' }],
+    });
+    expect(valueOf(result, 'types/OrderStatus.yaml', '/migrations/v2.0')).toEqual({
+      tag: 'LB-1',
+      file: 'types/OrderStatus.yaml',
+      add: [{ path: '/enum/-', value: 'cancelled' }],
+    });
+  });
+
+  it('classifies a view in the positions its endpoints use it, through other model files too', async () => {
+    const view = modelFile({ $ref: './Money.yaml#/v1.0', required: ['amount'] });
+    const user = endpointFile('GET /prices', {
+      responses: {
+        '200': {
+          description: 'ok',
+          content: { 'application/json': { schema: { $ref: '../../schemas/Price.yaml#/v1.0' } } },
+        },
+      },
+    });
+    const wrapper = modelFile({ type: 'object', properties: { price: { $ref: './Price.yaml#/v1.0' } } });
+    const asker = endpointFile('POST /quotes', {
+      requestBody: { content: { 'application/json': { schema: { $ref: '../../schemas/Quote.yaml#/v1.0' } } } },
+      responses: { '200': { description: 'ok' } },
+    });
+    const base = await ordersBase({
+      'schemas/Price.yaml': view,
+      'api/prices/getPrices.yaml': user,
+      'schemas/Quote.yaml': wrapper,
+      'api/quotes/postQuotes.yaml': asker,
+    });
+    const tightened = await appliedOk(
+      [{ file: 'schemas/Price.yaml', add: [{ path: '/required/-', value: 'currency' }] }],
+      base,
+    );
+    expect(rows(tightened)['schemas/Price.yaml']).toBe('v1.0 v2.0 major');
+    const loosened = await appliedOk([{ file: 'schemas/Price.yaml', remove: [{ path: '/required/[=amount]' }] }], base);
+    expect(rows(loosened)['schemas/Price.yaml']).toBe('v1.0 v2.0 major');
+  });
+
+  it('moves an example file by a revision only', async () => {
+    const examples = plainFile({
+      'v1.0': { Missing: { summary: 'no', value: { code: 404 } } },
+      migrations: { 'v1.0': { tag: 'BASELINE' } },
+    });
+    const base = await ordersBase({ 'examples/Error.yaml': examples });
+    const result = await appliedOk(
+      [{ file: 'examples/Error.yaml', update: [{ path: '/Missing/value/code', value: 410 }] }],
+      base,
+    );
+    expect(rows(result)['examples/Error.yaml']).toBe('v1.0 v1.1 revision');
+  });
+
+  it('writes the diff as the entry when several groups change a file or the group does not replay', async () => {
+    const result = await appliedOk([
+      { file: ORDER, add: [{ path: '/properties/a', value: { type: 'string' } }] },
+      { file: 'schemas/Money.yaml', update: [{ path: '/properties/currency/minLength', value: 2 }] },
+      { file: ORDER, update: [{ path: '/properties/a/type', value: 'integer' }] },
+    ]);
+    expect(valueOf(result, ORDER, '/migrations/v1.1')).toMatchObject({
+      add: [{ path: '/properties/a', value: { type: 'integer' } }],
+    });
+    const nested = await appliedOk([
+      {
+        file: ORDER,
+        update: [{ path: '/properties/customer', value: { type: 'object' } }],
+        add: [{ path: '/properties/customer/title', value: 'Buyer' }],
+      },
+    ]);
+    expect(valueOf(nested, ORDER, '/migrations/v2.0')).toMatchObject({
+      tag: 'LB-1',
+      file: ORDER,
+      remove: [{ path: '/properties/customer/x-aspec-schema' }, {}, {}, {}],
+      add: [{ path: '/properties/customer/title', value: 'Buyer' }],
+    });
+  });
+
+  it('starts new model files at v1.0 with a new entry, copies with from', async () => {
+    const result = await appliedOk([
+      { file: 'schemas/Fresh.yaml', new: true, content: { type: 'string' } },
+      { file: 'schemas/OrderCopy.yaml', new: true, from: ORDER },
+    ]);
+    expect(valueOf(result, 'schemas/Fresh.yaml', '/migrations')).toEqual({
+      'v1.0': { tag: 'LB-1', file: 'schemas/Fresh.yaml', new: true },
+    });
+    expect(valueOf(result, 'schemas/OrderCopy.yaml', '/migrations/v1.0')).toEqual({
+      tag: 'LB-1',
+      file: 'schemas/OrderCopy.yaml',
+      new: true,
+      from: ORDER,
+    });
+    expect(rows(result)['schemas/Fresh.yaml']).toBe('- v1.0 new');
+  });
+
+  it('drops supersede links that name a missing endpoint and leaves unchanged endpoints alone', async () => {
+    const linked = endpointFile('GET /old', {
+      'x-aspec-superseded-by': 'gone',
+      deprecated: true,
+      responses: { '200': { description: 'ok' } },
+    });
+    const base = await ordersBase({ 'api/old/getOld.yaml': linked });
+    const result = await appliedOk(
+      [{ file: 'schemas/Schedule.yaml', update: [{ path: '/properties/endTs/type', value: 'integer' }] }],
+      base,
+    );
+    expect(fileText(result, 'api/old/getOld.yaml')).not.toContain('x-aspec-superseded-by');
+    expect(fileText(result, 'api/old/getOld.yaml')).toContain('v1.1: LB-1');
+    expect(fileText(result, 'api/orders/getOrder.yaml')).toBe(
+      new TextDecoder().decode(base.files.get('api/orders/getOrder.yaml')),
+    );
+  });
+
+  it('leaves a root without an object value and keeps an index that is current', async () => {
+    const base = await ordersBase({ 'openapi.yaml': '# Generated by aspec\n- just a list\n' });
+    const result = await appliedOk([{ file: 'schemas/Schedule.yaml', remove: [{ path: '/properties/endTs' }] }], base);
+    expect(fileText(result, 'openapi.yaml')).toBe('# Generated by aspec\n- just a list\n');
+  });
+});

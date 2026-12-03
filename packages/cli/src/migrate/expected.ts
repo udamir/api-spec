@@ -1,0 +1,265 @@
+/**
+ * The expected tree (MCD §3 principle 2): the tree at `base` (read from git) with the migration applied, computed in
+ * memory, headers included. `capture`, `show`, `status`, `check` and `fix` compare against it; `apply` writes it.
+ * Untouched files keep their base bytes; every file the migration or the derivation changed is written in canonical
+ * form; the inventory gets the migration's line. The files are cached under `.aspec/expected/` keyed by base commit,
+ * migration digest, manifest digest and aspec version.
+ */
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { INVENTORY_FILE, loadTree, type Layout, type Manifest, type Tree } from '../layout/index.ts';
+import { ASPEC_VERSION, createFinding, type Finding } from '../report/index.ts';
+import { isModelShape } from '../revision/index.ts';
+import { GitTreeStore, type FileStore } from '../store/index.ts';
+import {
+  AspecError,
+  canonicalJson,
+  childPointer,
+  deepEqualOrdered,
+  getProp,
+  isAspecError,
+  isJson,
+  isJsonObject,
+  isString,
+  sha256,
+  sortCodePoint,
+  type Json,
+} from '../util/index.ts';
+import type { GitContext } from '../vcs/index.ts';
+import { derive, type Derived } from './derive.ts';
+import { applyGroups, type EngineResult } from './engine.ts';
+import { appendInventory, parseInventory, writeInventory } from './inventory.ts';
+import { MIGRATE_REGISTRY } from './rules.ts';
+import { fileBytes, fileValue, newFile, stateOfTree, type StateFile, type TreeState } from './state.ts';
+import type { Migration } from './types.ts';
+import { migrationJson } from './write.ts';
+
+/** The base a migration applies to: its tree state, the loaded tree and the file bytes. */
+export interface BaseTree {
+  /** The base commit, when the base was read from git */
+  readonly commit?: string;
+  readonly tree: Tree;
+  readonly state: TreeState;
+  /** Tree files and the inventory at the base */
+  readonly files: ReadonlyMap<string, Uint8Array>;
+  /** Tags of the inventory at the base */
+  readonly inventory: readonly string[];
+}
+
+export interface ExpectedOk {
+  readonly ok: true;
+  readonly base: BaseTree;
+  readonly applied: EngineResult;
+  readonly derived: Derived;
+  /** Tree files and the inventory after the migration */
+  readonly files: ReadonlyMap<string, Uint8Array>;
+  /** Paths whose bytes differ from the base (written, created or deleted) */
+  readonly changed: readonly string[];
+}
+
+export interface ExpectedFailure {
+  readonly ok: false;
+  readonly base?: BaseTree;
+  /** RV-019, RV-012, RV-013 (derived values), RV-020 */
+  readonly findings: readonly Finding[];
+}
+
+export type Expected = ExpectedOk | ExpectedFailure;
+
+const DECODER = new TextDecoder();
+
+/** The layout of a manifest. */
+export function layoutOf(manifest: Manifest): Layout {
+  return { apiFolder: manifest.apiFolder, stripApiPathPrefix: manifest.stripApiPathPrefix };
+}
+
+/** The base loaded from any store (a commit, the index, a test tree). */
+export async function baseOfStore(store: FileStore, layout: Layout, commit?: string): Promise<BaseTree> {
+  const tree = await loadTree(store, { layout });
+  const files = new Map<string, Uint8Array>();
+  for (const [path, file] of tree.files) files.set(path, file.bytes);
+  const inventory = await store.read(INVENTORY_FILE);
+  if (inventory !== undefined) files.set(INVENTORY_FILE, inventory);
+  const tags = inventory === undefined ? [] : parseInventory(inventory).tags;
+  return { ...(commit === undefined ? {} : { commit }), tree, state: stateOfTree(tree), files, inventory: tags };
+}
+
+function baseMissing(commit: string | undefined, cause?: unknown): AspecError {
+  return new AspecError(
+    'missing',
+    { rule: 'MN-009', template: 'base-missing', actual: commit ?? null, command: 'git fetch' },
+    { cause },
+  );
+}
+
+/** The base tree read from git at `commit` (MN-009, exit 3, when the commit is not available). */
+export async function readBase(git: GitContext, commit: string | undefined, layout: Layout): Promise<BaseTree> {
+  if (commit === undefined) throw baseMissing(commit);
+  const store = await GitTreeStore.open(git, commit).catch((error: unknown) => {
+    /* v8 ignore next -- a missing commit is RT-002; anything else is rethrown as it is */
+    if (isAspecError(error) && error.seed.rule === 'RT-002') throw baseMissing(commit, error);
+    /* v8 ignore next -- a failure other than a missing commit is rethrown as it is */
+    throw error;
+  });
+  try {
+    return await baseOfStore(store, layout, store.commit);
+  } finally {
+    await store.close();
+  }
+}
+
+function finding(rule: string, at: { template: string; file: string; pointer: string; actual?: Json }): Finding {
+  return createFinding(MIGRATE_REGISTRY.require(rule), {
+    template: at.template,
+    file: at.file,
+    pointer: at.pointer,
+    ...(at.actual === undefined ? {} : { actual: at.actual }),
+  });
+}
+
+/** RV-020 for open conflict blocks. */
+function conflictFindings(migration: Migration, file: string): Finding[] {
+  return (migration.conflict ?? []).map((block, index) =>
+    finding('RV-020', { template: 'open', file, pointer: childPointer('/conflict', index), actual: block.id }),
+  );
+}
+
+/** RV-013 for derived values only the tree shows: a new model file's content written in the version-keyed form. */
+export function derivedValueFindings(migration: Migration, file: string, layout: Layout): Finding[] {
+  return migration.changes.flatMap((group, index) => {
+    if (group.new !== true || group.content === undefined) return [];
+    const created = newFile(group.file, group.content, layout);
+    const modelShaped = created?.model !== undefined && isModelShape(group.content);
+    return modelShaped
+      ? [finding('RV-013', { template: 'derived-value', file, pointer: `/changes/${index}/content` })]
+      : [];
+  });
+}
+
+function unchanged(base: StateFile | undefined, final: StateFile): boolean {
+  if (base === final) return true;
+  return base !== undefined && base.raw === undefined && deepEqualOrdered(fileValue(base), fileValue(final));
+}
+
+function expectedFiles(base: BaseTree, state: ReadonlyMap<string, StateFile>, tag: string): Map<string, Uint8Array> {
+  const files = new Map<string, Uint8Array>();
+  for (const [path, file] of state) {
+    const before = base.state.get(path);
+    const bytes = base.files.get(path);
+    files.set(path, unchanged(before, file) && bytes !== undefined ? bytes : fileBytes(file));
+  }
+  const inventory = appendInventory(base.inventory, tag);
+  const old = base.files.get(INVENTORY_FILE);
+  const same = old !== undefined && inventory.length === base.inventory.length;
+  files.set(INVENTORY_FILE, same ? old : new TextEncoder().encode(writeInventory(inventory)));
+  return files;
+}
+
+function changedPaths(base: BaseTree, files: ReadonlyMap<string, Uint8Array>): string[] {
+  const paths = new Set([...base.files.keys(), ...files.keys()]);
+  return sortCodePoint(
+    [...paths].filter((path) => {
+      const before = base.files.get(path);
+      const after = files.get(path);
+      return before === undefined || after === undefined || !sameBytes(before, after);
+    }),
+  );
+}
+
+export function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  return a.length === b.length && a.every((byte, index) => byte === b[index]);
+}
+
+/** Applies a migration to a base in memory and derives every derived value. */
+export function applyToBase(input: {
+  readonly base: BaseTree;
+  readonly migration: Migration;
+  readonly file: string;
+  readonly layout: Layout;
+}): Expected {
+  const { base, migration, file, layout } = input;
+  const refused = [...conflictFindings(migration, file), ...derivedValueFindings(migration, file, layout)];
+  if (refused.length > 0) return { ok: false, base, findings: refused };
+  const applied = applyGroups({ base: base.state, migration, file, layout });
+  if (applied.findings.length > 0) return { ok: false, base, findings: applied.findings };
+  const derived = derive({ base: base.state, applied, tag: migration.tag, groups: migration.changes });
+  const files = expectedFiles(base, derived.state, migration.tag);
+  return { ok: true, base, applied, derived, files, changed: changedPaths(base, files) };
+}
+
+/** The expected tree of a migration on its recorded base (read from git). */
+export async function computeExpected(input: {
+  readonly git: GitContext;
+  readonly migration: Migration;
+  readonly file: string;
+  readonly manifest: Manifest;
+}): Promise<Expected> {
+  const layout = layoutOf(input.manifest);
+  const base = await readBase(input.git, input.migration.base, layout);
+  return applyToBase({ base, migration: input.migration, file: input.file, layout });
+}
+
+/** The cache key of an expected tree: base commit, migration, manifest and aspec version. */
+export function expectedKey(input: { readonly migration: Migration; readonly manifest: Manifest }): string {
+  return sha256(
+    canonicalJson([
+      input.migration.base ?? null,
+      migrationJson(input.migration),
+      JSON.stringify(input.manifest),
+      ASPEC_VERSION,
+    ]),
+  );
+}
+
+export const EXPECTED_CACHE = '.aspec/expected';
+
+function encodeFiles(files: ReadonlyMap<string, Uint8Array>): string {
+  const out: Record<string, string> = {};
+  for (const [path, bytes] of files) out[path] = Buffer.from(bytes).toString('base64');
+  return JSON.stringify({ files: out });
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+function decodeFiles(text: string): Map<string, Uint8Array> | undefined {
+  const value = parseJson(text);
+  const files = isJson(value) && isJsonObject(value) ? getProp(value, 'files') : undefined;
+  if (files === undefined || !isJsonObject(files)) return undefined;
+  const out = new Map<string, Uint8Array>();
+  for (const [path, data] of Object.entries(files)) if (isString(data)) out.set(path, Buffer.from(data, 'base64'));
+  return out;
+}
+
+/**
+ * The expected files of a migration (tree files and the inventory), from the cache when present. A failure is
+ * returned as findings and never cached.
+ */
+export async function cachedExpected(input: {
+  readonly git: GitContext;
+  readonly root: string;
+  readonly migration: Migration;
+  readonly file: string;
+  readonly manifest: Manifest;
+  /** Computes the expected tree on a cache miss (default: `computeExpected`) */
+  readonly compute?: () => Promise<Expected>;
+}): Promise<{ readonly ok: true; readonly files: ReadonlyMap<string, Uint8Array> } | ExpectedFailure> {
+  const path = join(input.root, EXPECTED_CACHE, `${expectedKey(input)}.json`);
+  const cached = await readFile(path, 'utf8').then(decodeFiles, () => undefined);
+  if (cached !== undefined) return { ok: true, files: cached };
+  const expected = await (input.compute ?? (() => computeExpected(input)))();
+  if (!expected.ok) return expected;
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(`${path}.tmp`, encodeFiles(expected.files));
+  await rename(`${path}.tmp`, path);
+  return { ok: true, files: expected.files };
+}
+
+export function textOf(bytes: Uint8Array | undefined): string | undefined {
+  return bytes === undefined ? undefined : DECODER.decode(bytes);
+}

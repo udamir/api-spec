@@ -11,7 +11,7 @@ import { INIT_RULES } from '../init/index.ts';
 import { LAYOUT_RULES, MANIFEST_SCHEMA } from '../layout/index.ts';
 import { LINT_RULES } from '../lint/index.ts';
 import { MERGE_RULES } from '../merge/index.ts';
-import { MIGRATION_SCHEMA } from '../migrate/index.ts';
+import { MIGRATION_SCHEMA, MN_RULES } from '../migrate/index.ts';
 import { CORE_RULES, REPORT_SCHEMA, createRuleRegistry, type RuleDef, type RuleRegistry } from '../report/index.ts';
 import { RV_RULES } from '../revision/index.ts';
 import { TXN_RULES } from '../txn/index.ts';
@@ -29,6 +29,7 @@ export const RULE_SETS: readonly (readonly RuleDef[])[] = [
   BD_RULES,
   INIT_RULES,
   MERGE_RULES,
+  MN_RULES,
 ];
 
 export const SCHEMAS: SchemaCatalog = { report: REPORT_SCHEMA, manifest: MANIFEST_SCHEMA, migration: MIGRATION_SCHEMA };

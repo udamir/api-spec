@@ -89,15 +89,11 @@ describe('aspec fix', () => {
     expect(result.report?.plan).toEqual([]);
   });
 
-  it('refuses --write until migration capture exists, and needs exactly one mode', async () => {
+  it('writes nothing for a clean tree, and needs exactly one mode', async () => {
     const dir = await treeDir(shared);
     const write = await runCli(['fix', '--write', '--report', 'json'], dir);
-    expect(write.exitCode).toBe(2);
-    expect(write.report?.findings[0]).toMatchObject({
-      rule: 'IN-006',
-      message: { template: 'not-available' },
-      actual: '--write',
-    });
+    expect(write.exitCode).toBe(0);
+    expect(write.report?.data).toMatchObject({ write: { written: false, fixes: 0 } });
     const both = await runCli(['fix', '--plan', '--write', '--report', 'json'], dir);
     expect(both.report?.findings[0]?.message.template).toBe('conflicting-options');
     const neither = await runCli(['fix', '--report', 'json'], dir);
