@@ -80,9 +80,15 @@ export function getArray(object: JsonObject, key: string): JsonArray | undefined
   return isJsonArray(value) ? value : undefined;
 }
 
-/** Assign an own enumerable data property; safe for keys such as `__proto__`. */
+/**
+ * Assign an own enumerable data property; safe for keys such as `__proto__`. Only `__proto__` is an accessor on
+ * `Object.prototype`, so every other key is assigned directly (the same own data property, several times faster than
+ * `defineProperty`, which dominated building large values).
+ */
 export function setOwn(target: MutableJsonObject, key: string, value: Json): void {
-  Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+  if (key === '__proto__')
+    Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+  else target[key] = value;
 }
 
 /** Build an object from entries in order, with `setOwn` semantics. */

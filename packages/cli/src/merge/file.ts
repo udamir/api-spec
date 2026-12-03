@@ -16,6 +16,7 @@ import {
   readComments,
   type CommentMap,
 } from './comments.ts';
+import { readCanonical } from './canonical.ts';
 import { REBASE_NOTE } from './derived.ts';
 import { createRun, decide, mergeNode, type Run } from './engine.ts';
 import { detectKind } from './kind.ts';
@@ -60,8 +61,12 @@ interface ParsedSide {
 
 type Sides = Readonly<Record<Side, ParsedSide>>;
 
+/** A side's value: canonical texts (the usual case) are read linearly, anything else by the strict parser. */
 function parseSide(text: string): ParsedSide | FallbackReason {
-  if (stripHeader(text).trim() === '') return { value: undefined, text: '' };
+  const body = stripHeader(text);
+  if (body.trim() === '') return { value: undefined, text: '' };
+  const canonical = readCanonical(body);
+  if (canonical !== undefined) return { value: canonical.value, text };
   const parsed = parseYaml(text);
   if (parsed.ok) return { value: parsed.value, text };
   return parsed.findings.some((finding) => finding.rule === 'IN-004') ? 'markers' : 'parse';

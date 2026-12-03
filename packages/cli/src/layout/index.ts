@@ -79,4 +79,4 @@ export {
   type IndexedEndpoint,
 } from './rootIndex.ts';
 export { LAYOUT_RULES } from './rules.ts';
-export { filesOfKind, loadTree, type LoadOptions, type Tree, type TreeFile } from './tree.ts';
+export { filesOfKind, loadTree, type LoadOptions, type ParseCache, type Tree, type TreeFile } from './tree.ts';

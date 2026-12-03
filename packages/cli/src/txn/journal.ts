@@ -11,7 +11,7 @@
  * Recovery (run first by every transaction): `prepared` is discarded (nothing was touched), `applying` is rolled back
  * from the backups and verified by hash, `committed` is cleaned up. Crash points mark every boundary.
  */
-import { mkdir, open, readFile, readdir, rename, rm, rmdir } from 'node:fs/promises';
+import { mkdir, open, readFile, readdir, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import {
   AspecError,
@@ -108,7 +108,8 @@ async function operationsOf(root: string, changes: readonly StagedChange[]): Pro
 }
 
 async function backup(root: string, folder: string, operations: readonly JournalOperation[]): Promise<void> {
-  for (const operation of operations) {
+  // a file that did not exist is rolled back by removing it, never from a backup (and a new tree has thousands)
+  for (const operation of operations.filter((item) => item.before !== null)) {
     const current = await readOrMissing(absolute(root, operation.path));
     if (current !== undefined) await writeDurable(join(folder, 'backup', String(operation.index)), current);
   }
@@ -149,6 +150,23 @@ async function rollback(root: string, folder: string, journal: Journal): Promise
   return journal.operations.map((operation) => operation.path);
 }
 
+/**
+ * How the operations reach the disk (AD §8.3 step 11). `journaled`: each new content is written to a temporary file,
+ * fsynced and renamed over the file, one operation after the other. `atomic`, for large trees: the same temporary file
+ * and rename per file, without the per-file fsync (which dominates a commit of thousands of files), written in
+ * parallel batches, then one fsync per touched folder. Both keep the journal, the backups and recovery: a crash leaves
+ * an `applying` journal that the next transaction rolls back by hashes. What `atomic` gives up is the per-file fsync:
+ * after a power loss (not a process crash) a file renamed into place may have lost its content even though the
+ * journal says `committed`.
+ */
+export type Durability = 'journaled' | 'atomic';
+
+/** AD §8.3 step 11: trees over this many files may be written with per-file atomic writes (`atomic`). */
+export const ATOMIC_WRITE_THRESHOLD = 1000;
+
+/** Files an atomic commit writes at the same time. */
+export const ATOMIC_BATCH = 32;
+
 export interface CommitInput {
   /** Absolute repository root */
   readonly root: string;
@@ -156,6 +174,8 @@ export interface CommitInput {
   readonly id: string;
   readonly command: string;
   readonly changes: readonly StagedChange[];
+  /** Default `journaled` */
+  readonly durability?: Durability;
 }
 
 /**
@@ -163,13 +183,73 @@ export interface CommitInput {
  * transaction back by the hashes of every operation, so a per-operation record would only cost a full journal write
  * and fsync each time (O(n²) bytes for n files).
  */
-async function applyAll(input: CommitInput, journal: Journal): Promise<Journal> {
+async function applyJournaled(input: CommitInput): Promise<void> {
   for (const [index, change] of input.changes.entries()) {
     await applyOne(input.root, change, index);
     crashpoint(`txn-op-${index}`);
   }
-  return { ...journal, done: input.changes.map((_, index) => index) };
 }
+
+/** Waits for every promise, then rethrows the first failure (no write is left running behind a rollback). */
+async function settleAll(promises: readonly Promise<void>[]): Promise<void> {
+  const failed = (await Promise.allSettled(promises)).find((result) => result.status === 'rejected');
+  if (failed !== undefined) throw failed.reason;
+}
+
+/** The folders of a path from its parent up to the root (`''`), each once. */
+function addFolders(folders: Set<string>, path: string): void {
+  for (let folder = dirname(path); !folders.has(folder); folder = dirname(folder)) {
+    folders.add(folder);
+    if (folder === '.') return;
+  }
+}
+
+/** One file written atomically without fsync: temporary file, rename. */
+async function writeAtomic(root: string, change: StagedChange & { readonly bytes: Uint8Array }): Promise<void> {
+  const target = absolute(root, change.path);
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(`${target}${TEMP_SUFFIX}`, change.bytes);
+  await rename(`${target}${TEMP_SUFFIX}`, target);
+}
+
+/** Flushes a folder's entries (the renames into it); a folder that is gone, or cannot be opened (Windows), is skipped. */
+async function syncFolder(path: string): Promise<void> {
+  const handle = await open(path, 'r').catch(() => undefined);
+  if (handle === undefined) return;
+  try {
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
+
+/**
+ * Per-file atomic writes (`atomic`): the writes in parallel batches (crash point `txn-batch-<n>` after each), then the
+ * deletions one by one (so no folder is removed while a write into it is running), then one fsync per folder touched.
+ */
+async function applyAtomic(input: CommitInput): Promise<void> {
+  const folders = new Set<string>();
+  const writes = input.changes.flatMap((change) => (change.bytes === null ? [] : [{ ...change, bytes: change.bytes }]));
+  for (let start = 0; start < writes.length; start += ATOMIC_BATCH) {
+    const batch = writes.slice(start, start + ATOMIC_BATCH);
+    for (const change of batch) addFolders(folders, change.path);
+    await settleAll(batch.map((change) => writeAtomic(input.root, change)));
+    crashpoint(`txn-batch-${start / ATOMIC_BATCH}`);
+  }
+  for (const change of input.changes.filter((item) => item.bytes === null)) {
+    addFolders(folders, change.path);
+    await rm(absolute(input.root, change.path), { force: true });
+    await removeEmptyParents(input.root, change.path);
+  }
+  crashpoint('txn-written');
+  for (const folder of sortCodePoint([...folders])) await syncFolder(absolute(input.root, folder));
+  crashpoint('txn-synced');
+}
+
+const APPLY: Readonly<Record<Durability, (input: CommitInput) => Promise<void>>> = {
+  journaled: applyJournaled,
+  atomic: applyAtomic,
+};
 
 /**
  * Writes the changes under the root through the journal. A failure rolls the transaction back before it is rethrown;
@@ -195,8 +275,8 @@ export async function commitJournaled(input: CommitInput): Promise<void> {
   await writeJournal(folder, applying);
   crashpoint('txn-applying');
   try {
-    const done = await applyAll(input, applying);
-    await writeJournal(folder, { ...done, state: 'committed' });
+    await APPLY[input.durability ?? 'journaled'](input);
+    await writeJournal(folder, { ...applying, state: 'committed', done: input.changes.map((_, index) => index) });
   } catch (error) {
     if (error instanceof CrashpointError) throw error;
     await rollback(input.root, folder, applying);
@@ -209,13 +289,25 @@ export async function commitJournaled(input: CommitInput): Promise<void> {
   crashpoint('txn-cleaned');
 }
 
-/** The crash points of a commit of `count` changes, in order (`-written`: the new content or the removal is on disk). */
-export function commitCrashpoints(count: number): readonly string[] {
-  const perOperation = Array.from({ length: count }, (_, index) => [
-    `txn-op-${index}-written`,
-    `txn-op-${index}`,
-  ]).flat();
-  return ['txn-prepared', 'txn-backup', 'txn-applying', ...perOperation, 'txn-committed', 'txn-cleaned'];
+/**
+ * The crash points of a commit of `count` changes, in order. `journaled`: per operation (`-written`: the new content
+ * or the removal is on disk). `atomic`: per batch of `writes` written files, after the deletions, after the folder
+ * fsyncs.
+ */
+export function commitCrashpoints(
+  count: number,
+  durability: Durability = 'journaled',
+  writes = count,
+): readonly string[] {
+  const applying =
+    durability === 'journaled'
+      ? Array.from({ length: count }, (_, index) => [`txn-op-${index}-written`, `txn-op-${index}`]).flat()
+      : [
+          ...Array.from({ length: Math.ceil(writes / ATOMIC_BATCH) }, (_, index) => `txn-batch-${index}`),
+          'txn-written',
+          'txn-synced',
+        ];
+  return ['txn-prepared', 'txn-backup', 'txn-applying', ...applying, 'txn-committed', 'txn-cleaned'];
 }
 
 function isHash(item: unknown): item is Sha256 | null {

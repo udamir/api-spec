@@ -87,7 +87,8 @@ function collect(out: Collected, node: unknown, visit: Visit, ownLead: boolean):
 
 /** The comments of a file text whose strict parse gave `value` (members in the text's order). */
 export function readComments(text: string, value: Json, root: RootKind): CommentMap {
-  const document = parseDocument(stripHeader(text), { version: '1.2' });
+  // the strict parse already refused repeated keys; the library's own check is quadratic in the size of a map
+  const document = parseDocument(stripHeader(text), { version: '1.2', uniqueKeys: false });
   const out: Collected = new Map();
   const contents: unknown = document.contents;
   const collection = isMap(contents) || isSeq(contents);

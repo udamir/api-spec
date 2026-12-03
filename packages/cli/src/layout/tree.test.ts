@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { buildTree, ordersFiles, ordersTree } from '../../test/support/tree.ts';
+import { buildTree, memoryStore, ordersFiles, ordersTree } from '../../test/support/tree.ts';
 import { writeCanonical } from '../normalize/index.ts';
 import type { FileStore } from '../store/index.ts';
 import { GENERATED_HEADER, parseYaml } from '../yaml/index.ts';
-import { filesOfKind, loadTree, rootKindOf } from './index.ts';
+import { filesOfKind, loadTree, rootKindOf, type ParseCache } from './index.ts';
 
 const HEADER = `${GENERATED_HEADER}\n`;
 
@@ -133,5 +133,18 @@ describe('loadTree', () => {
     const tree = await loadTree(store, { layout: { apiFolder: 'endpoints', stripApiPathPrefix: '' } });
     expect([...tree.files.keys()]).toEqual(['endpoints/a.yaml']);
     expect(tree.layout.apiFolder).toBe('endpoints');
+  });
+
+  it('parses a file once for every load sharing a parse cache (same path, same bytes)', async () => {
+    const files = ordersFiles('shared');
+    const cache: ParseCache = new Map();
+    const first = await loadTree(memoryStore(files), { cache });
+    expect(cache.size).toBe(first.files.size);
+    const changed = { ...files, 'openapi.yaml': `${files['openapi.yaml'] ?? ''}x-note: changed\n` };
+    const second = await loadTree(memoryStore(changed), { cache });
+    expect(cache.size).toBe(first.files.size + 1);
+    expect(second.files.get('types/OrderStatus.yaml')?.value).toBe(first.files.get('types/OrderStatus.yaml')?.value);
+    expect(second.files.get('openapi.yaml')?.value).not.toBe(first.files.get('openapi.yaml')?.value);
+    expect(second).toEqual(await loadTree(memoryStore(changed)));
   });
 });

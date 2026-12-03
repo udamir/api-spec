@@ -7,6 +7,8 @@ import {
   RULE_SETS,
   SCHEMAS,
   cliRegistry,
+  commandNameOf,
+  commandOf,
   discoverCommands,
   isCommandModule,
   parseReportTargets,
@@ -80,16 +82,50 @@ describe('catalog and discovery', () => {
   });
 
   it('falls back to importing the commands folder when the glob is unavailable', async () => {
-    const fromSource = await discoverCommands(unavailable);
+    const fromSource = await discoverCommands({ glob: unavailable });
     expect(fromSource).toEqual(await discoverCommands());
     const dir = await tempDir();
     await writeFile(join(dir.path, 'a.mjs'), 'export function register() {}\n');
     await writeFile(join(dir.path, 'b.mjs'), 'export const notACommand = 1;\n');
     await writeFile(join(dir.path, 'c.test.mjs'), 'throw new Error("never imported");\n');
     await writeFile(join(dir.path, 'README.md'), '# not code\n');
-    const found = await discoverCommands(unavailable, new URL(`file://${dir.path}/`));
-    expect(found).toHaveLength(1);
+    const directory = new URL(`file://${dir.path}/`);
+    expect(await discoverCommands({ glob: unavailable, directory })).toHaveLength(1);
+    expect(await discoverCommands({ glob: unavailable, directory, command: 'a' })).toHaveLength(1);
+    expect(await discoverCommands({ glob: unavailable, directory, command: 'b' })).toHaveLength(0);
     expect(isCommandModule(null)).toBe(false);
     expect(isCommandModule({ register: 1 })).toBe(false);
+  });
+
+  it('imports only the module named after the command, every module otherwise', async () => {
+    const imported: string[] = [];
+    const loader = (name: string) => async () => {
+      imported.push(name);
+      return { register: () => undefined };
+    };
+    const glob = () => ({
+      './commands/b.ts': loader('b'),
+      './commands/a.ts': loader('a'),
+      './commands/c.ts': loader('c'),
+    });
+    expect(await discoverCommands({ glob, command: 'b' })).toHaveLength(1);
+    expect(imported).toEqual(['b']);
+    imported.length = 0;
+    expect(await discoverCommands({ glob, command: 'help' })).toHaveLength(3);
+    expect(await discoverCommands({ glob })).toHaveLength(3);
+    expect(imported).toEqual(['a', 'b', 'c', 'a', 'b', 'c']);
+    const real = await discoverCommands({ command: 'merge-file' });
+    expect(real).toHaveLength(1);
+    expect(commandNameOf('./commands/merge-file.ts')).toBe('merge-file');
+    expect(commandNameOf('rules.mjs')).toBe('rules');
+  });
+
+  it('finds the command in argv after the global options', () => {
+    expect(commandOf(['merge-file', 'O', 'A', 'B'])).toBe('merge-file');
+    expect(commandOf(['--report', 'json', '--cwd', 'x', 'check', '--strict'])).toBe('check');
+    expect(commandOf(['--report=json', 'rules'])).toBe('rules');
+    expect(commandOf(['--help'])).toBeUndefined();
+    expect(commandOf([])).toBeUndefined();
+    expect(commandOf(['--cwd'])).toBeUndefined();
   });
 });

@@ -15,11 +15,12 @@ import {
   parseManifest,
   type Layout,
   type Manifest,
+  type ParseCache,
   type Tree,
 } from '../layout/index.ts';
 import { parseInventory, parseMigration, tagOfPath, type Migration } from '../migrate/index.ts';
 import { GitTreeStore, type FileStore } from '../store/index.ts';
-import type { Json } from '../util/index.ts';
+import { sha256, type Json } from '../util/index.ts';
 import type { GitContext } from '../vcs/index.ts';
 import { parseYamlBytes } from '../yaml/index.ts';
 import type { SideInfo } from './types.ts';
@@ -75,11 +76,31 @@ async function extraFiles(store: FileStore): Promise<Map<string, Uint8Array>> {
   return out;
 }
 
-function migrationsOf(extra: ReadonlyMap<string, Uint8Array>): Map<string, Migration> {
+/**
+ * Parse results shared by the sides of one operation that loads many revisions (a changelog loads every merged
+ * commit): tree files and migration files by path and content, so a file is parsed once, not once per revision.
+ */
+export interface SideCaches {
+  readonly trees: ParseCache;
+  readonly migrations: Map<string, Migration | undefined>;
+}
+
+export function sideCaches(): SideCaches {
+  return { trees: new Map(), migrations: new Map() };
+}
+
+function parsedMigration(path: string, bytes: Uint8Array, caches: SideCaches): Migration | undefined {
+  const key = `${path}\n${sha256(bytes)}`;
+  if (caches.migrations.has(key)) return caches.migrations.get(key);
+  const migration = parseMigration(bytes, { file: path }).migration;
+  caches.migrations.set(key, migration);
+  return migration;
+}
+
+function migrationsOf(extra: ReadonlyMap<string, Uint8Array>, caches: SideCaches): Map<string, Migration> {
   const out = new Map<string, Migration>();
   for (const [path, bytes] of extra) {
-    const tag = tagOfPath(path);
-    const migration = tag === undefined ? undefined : parseMigration(bytes, { file: path }).migration;
+    const migration = tagOfPath(path) === undefined ? undefined : parsedMigration(path, bytes, caches);
     if (migration !== undefined) out.set(migration.tag, migration);
   }
   return out;
@@ -100,15 +121,19 @@ async function bundledModel(tree: Tree, manifest: Manifest): Promise<EffectiveMo
   return result.blocked || output === undefined ? undefined : buildModel(output.document);
 }
 
-/** Loads a side from a store; without `aspec.yaml` the side has no tree. */
-export async function loadSide(store: FileStore, label: SideLabel): Promise<Side> {
+function inventoryOf(extra: ReadonlyMap<string, Uint8Array>): readonly string[] {
+  const bytes = extra.get(INVENTORY_FILE);
+  return bytes === undefined ? [] : parseInventory(bytes).tags;
+}
+
+/** Loads a side from a store; without `aspec.yaml` the side has no tree. `caches` are shared by many sides. */
+export async function loadSide(store: FileStore, label: SideLabel, caches = sideCaches()): Promise<Side> {
   const bytes = await store.read(MANIFEST_FILE);
   if (bytes === undefined) return emptySide(label);
   const { manifest } = parseManifest(bytes);
   const parsed = parseYamlBytes(bytes, { file: MANIFEST_FILE });
-  const tree = await loadTree(store, { layout: layoutOf(manifest) });
+  const tree = await loadTree(store, { layout: layoutOf(manifest), cache: caches.trees });
   const extra = await extraFiles(store);
-  const inventoryBytes = extra.get(INVENTORY_FILE);
   const model = manifest === undefined ? undefined : await bundledModel(tree, manifest);
   return {
     info: { ...label, state: model === undefined ? 'unbundled' : 'tree' },
@@ -116,17 +141,17 @@ export async function loadSide(store: FileStore, label: SideLabel): Promise<Side
     ...(parsed.ok ? { manifestValue: parsed.value } : {}),
     tree,
     ...(model === undefined ? {} : { model }),
-    inventory: inventoryBytes === undefined ? [] : parseInventory(inventoryBytes).tags,
-    migrations: migrationsOf(extra),
+    inventory: inventoryOf(extra),
+    migrations: migrationsOf(extra, caches),
     extra,
   };
 }
 
 /** Loads the side of a git revision (read from git objects, no checkout). */
-export async function loadRevision(git: GitContext, rev: string): Promise<Side> {
+export async function loadRevision(git: GitContext, rev: string, caches?: SideCaches): Promise<Side> {
   const store = await GitTreeStore.open(git, rev);
   try {
-    return await loadSide(store, { rev, commit: store.commit });
+    return await loadSide(store, { rev, commit: store.commit }, caches);
   } finally {
     await store.close();
   }

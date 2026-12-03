@@ -15,7 +15,7 @@ import { diffSides } from './diff.ts';
 import { inventoryAt, inventoryCommits, type InventoryCommit } from './history.ts';
 import type { ExpectedTreeProvider } from './hooks.ts';
 import { entryChanges } from './models.ts';
-import { emptySide, loadRevision, loadSide, type Side } from './side.ts';
+import { emptySide, loadRevision, loadSide, sideCaches, type Side } from './side.ts';
 import {
   CHANGELOG_SCHEMA,
   type Changelog,
@@ -69,6 +69,8 @@ async function rangeOf(git: GitContext, options: ChangelogOptions): Promise<Rang
 class SideCache {
   readonly #git: GitContext;
   #last: { readonly commit: string; readonly side: Side } | undefined;
+  /** Every merged commit is loaded once: unchanged files and migration files are parsed once for all of them */
+  readonly #caches = sideCaches();
 
   constructor(git: GitContext) {
     this.#git = git;
@@ -77,7 +79,7 @@ class SideCache {
   async get(commit: string | undefined): Promise<Side> {
     if (commit === undefined) return emptySide({ rev: 'root' });
     if (this.#last?.commit === commit) return this.#last.side;
-    const side = await loadRevision(this.#git, commit);
+    const side = await loadRevision(this.#git, commit, this.#caches);
     this.#last = { commit, side };
     return side;
   }

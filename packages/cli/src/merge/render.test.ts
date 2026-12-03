@@ -8,7 +8,6 @@ function map(lines: readonly string[], blocks: Readonly<Record<string, [number, 
     lines,
     body: { start: body, end: lines.length - 1 },
     blocks: new Map(entries),
-    parents: new Map(entries.map(([path]) => [path, ''])),
   };
 }
 
