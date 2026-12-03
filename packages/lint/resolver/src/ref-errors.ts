@@ -30,7 +30,7 @@ export const isHidden = (site: Site, documents: ReadonlyMap<string, ParsedDocume
 /** The fragment of a reference that has one (every reference a pointer error is reported for). */
 const fragmentOf = (ref: string): string => ref.slice(ref.indexOf("#"))
 
-const causeMessage = (cause: unknown): string => String(cause).replace(/^Error\s*:\s*/, "")
+export const causeMessage = (cause: unknown): string => String(cause).replace(/^Error\s*:\s*/, "")
 
 type ReportedType = Exclude<RefErrorType, "cycle-without-content">
 type MessageOf = (site: Site, error: RefErrorDetail) => string
@@ -67,15 +67,25 @@ const resolvesRaw = (site: Site, error: RefErrorDetail, documents: ReadonlyMap<s
   return existingDepth(documents.get(site.document)?.data, tokens) === tokens.length
 }
 
+/** A local target json-ref-resolver does not find among the members as written. */
+const missesRaw = (site: Site, documents: ReadonlyMap<string, ParsedDocument>): boolean => {
+  if (!site.ref.startsWith("#/")) return false
+  const tokens = fromPointer(site.ref)
+  return existingDepth(documents.get(site.document)?.data, tokens) < tokens.length
+}
+
 const failures = (graph: ReferenceGraph, documents: ReadonlyMap<string, ParsedDocument>): Failure[] => {
   const out: Failure[] = []
   for (const site of graph.sites) {
     const error = site.error
     if (site.kind !== "ref" || error === undefined || isHidden(site, documents)) continue
     if (resolvesRaw(site, error, documents)) continue
-    // json-ref-resolver knows `$ref` members only, and leaves a pure `$ref` loop as written without an error
+    // json-ref-resolver knows `$ref` members only, and leaves a pure `$ref` loop as written without an error; a
+    // loop api-ref-bundler finds by following a `$ref` on the way to the target (`$ref: '#/'` at the root, read as
+    // the member '') is a missing target for json-ref-resolver, which reads the members as written
     const type = error.type
     if (type !== "cycle-without-content") out.push({ site, error, type })
+    else if (missesRaw(site, documents)) out.push({ site, error, type: "missing" })
   }
   // a document that cannot be loaded is reported at the external reference, before local references through it
   return out.sort(
@@ -100,11 +110,14 @@ const diagnostic = (path: JsonPath, message: string, document: ParsedDocument): 
 export const referenceErrors = (
   graph: ReferenceGraph,
   documents: ReadonlyMap<string, ParsedDocument>,
+  loadErrors: ReadonlyMap<string, string> = new Map(),
 ): LintResult[] => {
   const seen = new Set<string>()
   const out: LintResult[] = []
   for (const { site, error, type } of failures(graph, documents)) {
-    const message = MESSAGES[type](site, error)
+    // json-ref-resolver reads the file of an external reference before it parses the pointer
+    const failedLoad = type === "invalid-pointer" ? loadErrors.get(error.document) : undefined
+    const message = failedLoad ?? MESSAGES[type](site, error)
     const document = documents.get(site.document)
     // a site lies in a document that was read
     /* v8 ignore next */

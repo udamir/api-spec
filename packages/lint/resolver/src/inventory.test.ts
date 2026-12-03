@@ -301,9 +301,16 @@ describe("createInventory: Spectral facades", () => {
     ])
   })
 
-  it("names a source-less entry by the empty string", async () => {
+  it("names a source-less entry `root` and its targets by their pointers, as json-ref-resolver does", async () => {
     const inventory = createInventory(await bundle(memoryDocument(null, { a: { $ref: "#/b" }, b: 1 }), memoryFiles({})))
-    expect(inventory.view().graph?.overallOrder()).toEqual(["", "#/b"])
+    expect(inventory.view().graph?.overallOrder()).toEqual(["root", "#/b"])
+    expect(inventory.view().graph?.nodes).toEqual({ root: { refMap: { "#/a": "#/b" } }, "#/b": { refMap: {} } })
+  })
+
+  it("lists in the refMap only the external references that were followed", async () => {
+    const data = { a: { $ref: "x.json" }, b: { $ref: "#/c" }, c: 1 }
+    const inventory = createInventory(await bundle(memoryDocument(ENTRY, data, { hasRefs: false }), memoryFiles({})))
+    expect(inventory.entryDereference.refMap).toEqual({ "#/b": "#/c" })
     expect(inventory.view().referencedDocuments).toEqual({})
   })
 })

@@ -9,10 +9,13 @@ import {
   type InventoryView,
   type JsonPath,
   type ParsedDocument,
+  type ReferenceGraphNode,
+  type ReferenceGraphView,
 } from "@fast-lint/core"
 import { bundleState } from "./bundle.ts"
 import { type OriginContext, resolvedOrigin, unresolvedOrigin } from "./origin.ts"
-import { graphNodes } from "./ref-graph.ts"
+import { externalRefs, graphNodes, rootNode } from "./ref-graph.ts"
+import { entryDereference, type EntryDereference, untouchedDereference } from "./ref-map.ts"
 import { hasGraph, type Resolution, resolveBundle } from "./resolve.ts"
 import type { Bundle, Inventory, InventoryOrigin } from "./types.ts"
 import { documentView } from "./views.ts"
@@ -26,14 +29,31 @@ const referencedViews = (bundle: Bundle): Record<string, DocumentView> => {
   return out
 }
 
+/** json-ref-resolver's graph: the node list and, for the entry's node, the references it replaced. */
+const graphView = (inventory: Inventory, context: OriginContext): ReferenceGraphView => {
+  const bundle = inventory.bundle
+  let order: string[] | undefined
+  let nodes: Record<string, ReferenceGraphNode> | undefined
+  const overallOrder = (): string[] => [...(order ??= graphNodes(context.state, bundle.entry.source))]
+  const graphNodesOf = (): Record<string, ReferenceGraphNode> => {
+    const out: Record<string, ReferenceGraphNode> = {}
+    for (const name of overallOrder()) out[name] = { refMap: {} }
+    out[rootNode(bundle.entry.source)] = { refMap: inventory.entryDereference.refMap }
+    return out
+  }
+  return {
+    overallOrder,
+    get nodes() {
+      return (nodes ??= graphNodesOf())
+    },
+  }
+}
+
 const inventoryView = (inventory: Inventory, context: OriginContext, formats: Formats): InventoryView => {
   const { bundle } = inventory
   const document = documentView(bundle.document, { formats })
-  let nodes: string[] | undefined
   let referenced: Record<string, DocumentView> | undefined
-  const graph = isObjectLike(bundle.document.data)
-    ? { overallOrder: (): string[] => [...(nodes ??= graphNodes(context.state, bundle.entry.source))] }
-    : null
+  const graph = isObjectLike(bundle.document.data) ? graphView(inventory, context) : null
   const viewOf = (origin: ParsedDocument, path: JsonPath): DocumentView =>
     documentView(origin, origin === bundle.entry ? { formats, path } : { path })
   return {
@@ -66,6 +86,7 @@ export const createInventory = (bundle: Bundle): Inventory => {
   const data = bundle.document.data
   const context: OriginContext = { entry: bundle.entry, data, state }
   let resolution: Resolution | undefined
+  let dereference: EntryDereference | undefined
   const resolve = (): Resolution => (resolution ??= resolveBundle(bundle, state))
   const inventory: Inventory = {
     bundle,
@@ -75,6 +96,12 @@ export const createInventory = (bundle: Bundle): Inventory => {
     },
     get isResolved() {
       return resolution !== undefined || state.bundler === null
+    },
+    get entryDereference() {
+      dereference ??= state.ignoresReferences
+        ? untouchedDereference(bundle.entry.data)
+        : entryDereference(bundle.entry.data, externalRefs(state, bundle.entry.source))
+      return dereference
     },
     origin: (path: JsonPath, resolved: boolean): InventoryOrigin | null => {
       const current = resolved ? resolve() : undefined

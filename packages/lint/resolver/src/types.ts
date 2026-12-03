@@ -9,6 +9,7 @@ import type {
   ParsedDocument,
   ReadFile,
 } from "@fast-lint/core"
+import type { EntryDereference } from "./ref-map.ts"
 
 /** How `bundle` reads, parses and confines the documents an entry document references. */
 export interface BundleOptions {
@@ -20,6 +21,12 @@ export interface BundleOptions {
   readonly root?: string
   /** Hosts (`api.example.com` or `api.example.com:8443`) remote references may be fetched from. Default: none. */
   readonly allowRemote?: readonly string[]
+  /**
+   * `"follow"` (default): references are read and dereferenced. `"ignore"`: `$ref` members are plain data, nothing is
+   * read or dereferenced and no `invalid-ref` is reported (Spectral with a resolver that finds no reference, such as
+   * `new Resolver({ getRef: () => undefined })`).
+   */
+  readonly references?: "follow" | "ignore"
 }
 
 /** Where a node of the bundle is written: a source (`null` for a source-less entry) and a path in it. */
@@ -71,10 +78,12 @@ export interface Inventory {
   readonly resolved: unknown
   /** True once `resolved` has been built (or the document has no references). */
   readonly isResolved: boolean
+  /** The entry as Spectral's json-ref-resolver dereferences it: its graph node's `refMap`, what it freezes. */
+  readonly entryDereference: EntryDereference
   /** Maps a path of the resolved (or unresolved) tree to where its node is written; `null` where Spectral has none. */
   origin(path: JsonPath, resolved: boolean): InventoryOrigin | null
   /** Spectral's `IDocumentInventory` for rule functions. */
   view(formats?: ReadonlySet<Format> | null): InventoryView
 }
 
-export type { DocumentView, InventoryView }
+export type { DocumentView, EntryDereference, InventoryView }

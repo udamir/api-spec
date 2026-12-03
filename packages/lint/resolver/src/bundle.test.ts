@@ -297,6 +297,45 @@ describe("bundle: an API split into files", () => {
     ])
   })
 
+  it("reads the file of an external reference with an invalid pointer first, as json-ref-resolver does", async () => {
+    const data = {
+      a: { $ref: "gone.json#bad" },
+      b: { $ref: "pet.json#bad" },
+      c: { $ref: "common.json#bad" },
+      d: { $ref: "common.json#/parameters" },
+    }
+    const unit = await bundle(memoryDocument(ENTRY, data), memoryFiles(FILES))
+    expect(unit.referenceErrors.map((error) => [error.message, error.path[0]])).toEqual([
+      [`ENOENT: no such file or directory, open '${ROOT}/gone.json'`, "a"],
+      ["'#bad' JSON pointer is invalid", "b"],
+    ])
+    expect(unit.missing).toEqual([`${ROOT}/gone.json`])
+  })
+
+  it("reads no reference when references are ignored", async () => {
+    const files = memoryFiles(FILES, { references: "ignore" })
+    const unit = await bundle(memoryDocument(ENTRY, entryData()), files)
+    expect(files.reads).toEqual([])
+    expect(unit.referenceErrors).toEqual([])
+    expect(unit.document.data).toEqual(entryData())
+    expect(createInventory(unit).resolved).toEqual(entryData())
+  })
+
+  it("reports a `$ref` api-ref-bundler finds circular on the way as missing when the member does not exist", async () => {
+    const root = await bundle(memoryDocument(null, { $ref: "#/", a: 1 }), memoryFiles({}))
+    expect(root.referenceErrors.map((error) => [error.message, error.path])).toEqual([
+      ["'#/' does not exist", ["$ref"]],
+    ])
+    const loop = await bundle(
+      memoryDocument(null, { a: { $ref: "#/b" }, b: { $ref: "#/a" }, c: { $ref: "#" } }),
+      memoryFiles({}),
+    )
+    expect(loop.referenceErrors).toEqual([])
+    const files = memoryFiles({ [`${ROOT}/loop.json`]: { $ref: "openapi.json#/a" } })
+    const external = await bundle(memoryDocument(ENTRY, { a: { $ref: "loop.json" } }), files)
+    expect(external.referenceErrors).toEqual([])
+  })
+
   it("refuses an inventory over a bundle it did not create", () => {
     const unit = { document: memoryDocument(ENTRY, {}) } as Bundle
     expect(() => createInventory(unit)).toThrow("The bundle was not created by bundle()")

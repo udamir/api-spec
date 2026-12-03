@@ -23,6 +23,8 @@ export interface DocumentView {
   getRangeForJsonPath(path: JsonPath, closest?: boolean): Range | undefined
   /** Returns `obj` with its keys in source order when the parser knows it (Spectral's `alphabetical`). */
   trapAccess<T extends object>(obj: T): T
+  /** Spectral's `Document#parserResult`: the parsed data and the parser's diagnostics. */
+  readonly parserResult: { readonly data: unknown; readonly diagnostics: readonly LintResult[] }
 }
 
 /** Where a node of the resolved tree is written. */
@@ -32,14 +34,30 @@ export interface AssociatedItem {
   readonly missingPropertyPath: JsonPath
 }
 
+/** A node of Spectral's reference graph: the `$ref` nodes the dereference replaced, pointer → target. */
+export interface ReferenceGraphNode {
+  readonly refMap: Readonly<Record<string, string>>
+}
+
+/** The parts of json-ref-resolver's graph that rule functions read. */
+export interface ReferenceGraphView {
+  /** The entry, every document loaded and every `$ref` target (`unreferencedReusableObject`). */
+  overallOrder(): string[]
+  /**
+   * The graph's nodes by name (the entry's source, `"root"` for a source-less entry): the entry's `refMap` is filled
+   * (IBM's `computeRefsAtPaths`); the other nodes have an empty one.
+   */
+  readonly nodes: Readonly<Record<string, ReferenceGraphNode>>
+}
+
 /** Spectral's `IDocumentInventory`, as rule functions see it. */
 export interface InventoryView {
   readonly document: DocumentView
   readonly resolved: unknown
   readonly unresolved: unknown
   readonly formats?: ReadonlySet<Format> | null
-  /** Spectral's reference graph: only `overallOrder()` is used by rule functions (`unreferencedReusableObject`). */
-  readonly graph: { overallOrder(): string[] } | null
+  /** Spectral's reference graph (json-ref-resolver's dependency graph), `null` when the data is not an object. */
+  readonly graph: ReferenceGraphView | null
   readonly referencedDocuments: Readonly<Record<string, DocumentView>>
   findAssociatedItemForPath(path: JsonPath, resolved: boolean): AssociatedItem | null
 }
@@ -102,10 +120,25 @@ export interface ThenClause {
   readonly functionOptions?: unknown
 }
 
-/** `given` expressions, valid only when one of `formats` is detected (`null`: always). Scoped aliases give several. */
+/**
+ * A scoped alias a `given` target was resolved through. Spectral's `getGivenForFormats` picks the last of the alias'
+ * targets one of whose formats is detected (none without detected formats); the `given` target applies when that is
+ * target `index`.
+ */
+export interface AliasPick {
+  /** The formats of each target of the alias, in order. */
+  readonly targets: readonly (readonly Format[])[]
+  readonly index: number
+}
+
+/**
+ * `given` expressions, valid only when one of `formats` is detected (`null`: always) and Spectral picks every alias
+ * target of `picks` (absent: no condition). Scoped aliases give several targets, which exclude each other.
+ */
 export interface GivenTarget {
   readonly formats: readonly Format[] | null
   readonly expressions: readonly string[]
+  readonly picks?: readonly AliasPick[]
 }
 
 interface RuleBase {

@@ -47,6 +47,7 @@ export const documentView = (document: ParsedDocument, options: ViewOptions = {}
     source: document.source,
     data: document.data,
     diagnostics: document.diagnostics,
+    parserResult: { data: document.data, diagnostics: document.diagnostics },
     ...(options.formats === undefined ? {} : { formats: options.formats }),
     getRangeForJsonPath: (path, closest) => document.locate(path, closest === true)?.range,
     trapAccess: <T extends object>(obj: T): T => {
