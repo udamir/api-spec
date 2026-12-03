@@ -43,11 +43,20 @@ import {
   type KeywordSite,
   type Lens,
   type Pair,
+  type SchemaItem,
   type SchemaRel,
   type SchemaWalk,
 } from './classifyWalk.ts';
 
-export { lensOf, newSchemaWalk, type Lens, type SchemaRel, type SchemaWalk } from './classifyWalk.ts';
+export {
+  flattenRels,
+  lensOf,
+  newSchemaWalk,
+  type Lens,
+  type SchemaItem,
+  type SchemaRel,
+  type SchemaWalk,
+} from './classifyWalk.ts';
 
 function cycleTarget(walk: SchemaWalk, before: ModelNode, after: ModelNode): SchemaRel[] {
   const paired = before.t === 'cycle' && after.t === 'cycle' && walk.cycle?.map.get(before.n) === after.n;
@@ -59,7 +68,7 @@ function cycleTarget(walk: SchemaWalk, before: ModelNode, after: ModelNode): Sch
  * (`pairStructurally`) and compared pairwise under the pairing, each under the path it was first reached on. Members
  * reached on one side only are not reported: the property or reference that reaches them is.
  */
-function cycleChanges(walk: SchemaWalk, pair: { before: ModelNode; after: ModelNode }, lens: Lens): SchemaRel[] {
+function cycleChanges(walk: SchemaWalk, pair: { before: ModelNode; after: ModelNode }, lens: Lens): SchemaItem[] {
   const { before, after } = pair;
   const [left, right] = [before.scc, after.scc];
   /* v8 ignore next -- the caller checks both tables */
@@ -113,7 +122,7 @@ const PROPERTY_NAME: RuleSpec = fixed('discriminator', [BREAKING, NON_BREAKING, 
 const MAPPING: RuleSpec = fixed('discriminator', [NON_BREAKING, BREAKING, BREAKING]);
 
 /** One mapping value: added, removed, retargeted, its composition member changed (nothing here) or its target did. */
-function mappingValue(walk: SchemaWalk, at: KeywordSite, entry: { name: string; pair: Pair }): readonly SchemaRel[] {
+function mappingValue(walk: SchemaWalk, at: KeywordSite, entry: { name: string; pair: Pair }): readonly SchemaItem[] {
   const { before, after } = entry.pair;
   const path = childPointer(childPointer(at.path, 'mapping'), entry.name);
   const site = { ...at, path };
@@ -127,7 +136,7 @@ function discriminatorField(
   walk: SchemaWalk,
   at: KeywordSite,
   entry: { key: string; pair: Pair },
-): readonly SchemaRel[] {
+): readonly SchemaItem[] {
   const { key, pair } = entry;
   const site = { ...at, path: childPointer(at.path, key), keyword: key.startsWith('x-') ? key : at.keyword };
   if (key === 'propertyName') return [ruleRel(site, PROPERTY_NAME, pair)];
@@ -147,7 +156,7 @@ function discriminatorField(
  * member is classified under `oneOf`/`anyOf`, where the edit is; a mapped schema outside the composition (the `allOf`
  * inheritance pattern) is classified by position under the mapping value.
  */
-function discriminator(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+function discriminator(walk: SchemaWalk, at: KeywordSite): readonly SchemaItem[] {
   if (at.pair.before === undefined || at.pair.after === undefined) return wholeKeyword(at);
   const left = new Map(entriesOf(at.pair.before));
   const right = new Map(entriesOf(at.pair.after));
@@ -215,13 +224,17 @@ function handlerOf(walk: SchemaWalk, keyword: string): Handler {
   return HANDLERS.get(keyword) ?? wholeKeyword;
 }
 
-function keywordChanges(walk: SchemaWalk, pair: { before: ModelNode; after: ModelNode }, lens: Lens): SchemaRel[] {
+function keywordChanges(
+  walk: SchemaWalk,
+  pair: { before: ModelNode; after: ModelNode },
+  lens: Lens,
+): readonly SchemaItem[] {
   const { before, after } = pair;
   const swapped = combinerSwapOf(before, after, lens);
   const left = new Map(entriesOf(before));
   const right = new Map(entriesOf(after));
   const skip = new Set(swapped === undefined ? [] : ['oneOf', 'anyOf']);
-  const recurse = (inner: Pair, inside: Lens): readonly SchemaRel[] => schemaChanges(walk, inner, inside);
+  const recurse = (inner: Pair, inside: Lens): readonly SchemaItem[] => schemaChanges(walk, inner, inside);
   const keys = [...new Set([...left.keys(), ...right.keys()])].sort(codePointCompare);
   const changes = keys.flatMap((keyword) => {
     const at = pairAt(left, right, keyword);
@@ -232,7 +245,11 @@ function keywordChanges(walk: SchemaWalk, pair: { before: ModelNode; after: Mode
   return swapped === undefined ? changes : [swapped, ...changes];
 }
 
-function uncachedChanges(walk: SchemaWalk, pair: { before: ModelNode; after: ModelNode }, lens: Lens): SchemaRel[] {
+function uncachedChanges(
+  walk: SchemaWalk,
+  pair: { before: ModelNode; after: ModelNode },
+  lens: Lens,
+): readonly SchemaItem[] {
   const { before, after } = pair;
   if (before.scc !== undefined && after.scc !== undefined) return cycleChanges(walk, pair, lens);
   if (before.t === 'cycle' || after.t === 'cycle') return cycleTarget(walk, before, after);
@@ -240,8 +257,11 @@ function uncachedChanges(walk: SchemaWalk, pair: { before: ModelNode; after: Mod
   return [rel('', 'schema', pair, shapeVerdict(before, after, lens))];
 }
 
-/** The classified changes between two schema nodes read through `lens`; paths are relative to the schema. */
-export function schemaChanges(walk: SchemaWalk, pair: Pair, lens: Lens): readonly SchemaRel[] {
+/**
+ * The classified changes between two schema nodes read through `lens`, paths relative to the schema: the memoized list
+ * of the pair, whose compared subschemas are shared lists (`flattenRels` reports each once).
+ */
+export function schemaChanges(walk: SchemaWalk, pair: Pair, lens: Lens): readonly SchemaItem[] {
   const { before, after } = pair;
   if (before === undefined || after === undefined || before.hash === after.hash) return [];
   const key = `${before.hash}|${after.hash}|${lensKey(lens)}|${walk.cycle?.key ?? ''}`;

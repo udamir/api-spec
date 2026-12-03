@@ -6,7 +6,7 @@
 import type { ApiContext } from '../report/index.ts';
 import { childPointer, codePointCompare, type Json } from '../util/index.ts';
 import { materialize, type ModelNode } from './node.ts';
-import { schemaChanges, type Lens, type SchemaWalk } from './classifySchema.ts';
+import { flattenRels, schemaChanges, type Lens, type SchemaWalk } from './classifySchema.ts';
 import { ANNOTATION, BREAKING, DEPRECATED, type Side, type Verdict } from './classifyRules.ts';
 import type { ChangeAction, ClassifiedChange } from './classifyTypes.ts';
 
@@ -132,7 +132,7 @@ export function schemaAt(
   pair: Pair,
 ): ClassifiedChange[] {
   const { site } = at;
-  const out: ClassifiedChange[] = schemaChanges(scope.walk, pair, at.lens).map((item) => ({
+  const out: ClassifiedChange[] = flattenRels(schemaChanges(scope.walk, pair, at.lens)).map((item) => ({
     class: item.class,
     action: item.action,
     keyword: item.keyword,

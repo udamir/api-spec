@@ -20,9 +20,21 @@ export interface SchemaRel {
   readonly after?: Json;
 }
 
+/**
+ * The changes of a compared subschema under a path relative to the schema holding it: the subschema's memoized list,
+ * shared by every path that reaches it, so a list costs its own items however many paths lead to it.
+ */
+export interface NestedRels {
+  readonly path: string;
+  readonly nested: readonly SchemaItem[];
+}
+
+/** A change, or the changes of a compared subschema (`NestedRels`). */
+export type SchemaItem = SchemaRel | NestedRels;
+
 /** State of one classification: the memo and the cycle pairing in force. */
 export interface SchemaWalk {
-  readonly memo: Map<string, readonly SchemaRel[]>;
+  readonly memo: Map<string, readonly SchemaItem[]>;
   cycle: { readonly key: string; readonly map: ReadonlyMap<number, number> } | undefined;
 }
 
@@ -71,7 +83,7 @@ export interface KeywordSite {
   /** The schemas holding the keyword */
   readonly parents: { readonly before: ModelNode; readonly after: ModelNode };
   /** Classifies two subschemas (relative paths) */
-  readonly recurse: (pair: Pair, lens: Lens) => readonly SchemaRel[];
+  readonly recurse: (pair: Pair, lens: Lens) => readonly SchemaItem[];
 }
 
 const MATERIALIZE_DEPTH = 8;
@@ -98,8 +110,34 @@ export function rel(path: string, keyword: string, pair: Pair, verdict: Verdict)
   };
 }
 
-export function prefixed(rels: readonly SchemaRel[], path: string): SchemaRel[] {
-  return rels.map((item) => ({ ...item, path: `${path}${item.path}` }));
+/** The changes of a subschema under `path`: one item that shares the list (none when the list is empty). */
+export function prefixed(items: readonly SchemaItem[], path: string): SchemaItem[] {
+  return items.length === 0 ? [] : [{ path, nested: items }];
+}
+
+function flattenInto(
+  out: SchemaRel[],
+  seen: Set<readonly SchemaItem[]>,
+  at: { items: readonly SchemaItem[]; prefix: string },
+): void {
+  for (const item of at.items) {
+    if (!('nested' in item)) out.push({ ...item, path: `${at.prefix}${item.path}` });
+    else if (!seen.has(item.nested)) {
+      seen.add(item.nested);
+      flattenInto(out, seen, { items: item.nested, prefix: `${at.prefix}${item.path}` });
+    }
+  }
+}
+
+/**
+ * The changes with paths relative to the classified root, in walk order. A compared subschema (a node pair of the
+ * Merkle DAG read through one lens) is reported once, under the first path that reaches it: a schema shared through
+ * many reference paths gives one change per changed node, not one per path.
+ */
+export function flattenRels(items: readonly SchemaItem[]): SchemaRel[] {
+  const out: SchemaRel[] = [];
+  flattenInto(out, new Set(), { items, prefix: '' });
+  return out;
 }
 
 export function isMap(node: ModelNode | undefined): boolean {
