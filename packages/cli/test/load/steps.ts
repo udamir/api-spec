@@ -192,6 +192,7 @@ async function rowOf(base: RowBase, def: StepDef, workspace: Workspace, run: Mea
   return {
     ...base,
     wallMs: Math.round(run.wallMs),
+    cpuMs: run.cpuMs === undefined ? null : Math.round(run.cpuMs),
     peakRssMb: run.peakRss === undefined ? null : megabytes(run.peakRss),
     outputBytes: run.stdout.byteLength,
     ...optional('artifactBytes', follow.bytes),
@@ -215,7 +216,16 @@ export async function runStep(options: RunStepOptions): Promise<StepResult> {
   };
   const run = await execute(options, def);
   if (typeof run === 'string')
-    return { ...base, wallMs: 0, peakRssMb: null, outputBytes: 0, exitCode: -1, status: 'error', note: run };
+    return {
+      ...base,
+      wallMs: 0,
+      cpuMs: null,
+      peakRssMb: null,
+      outputBytes: 0,
+      exitCode: -1,
+      status: 'error',
+      note: run,
+    };
   await writeFile(join(workspace.scratch, `${step}.out`), run.stdout);
   return rowOf(base, def, workspace, run);
 }

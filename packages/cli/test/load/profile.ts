@@ -14,6 +14,8 @@ export const PROFILE_NAMES = [
   'deep-cascade',
   'many-issues',
   'long-history',
+  'cyclic-allof',
+  'deep-allof',
 ] as const;
 export type ProfileName = (typeof PROFILE_NAMES)[number];
 
@@ -91,6 +93,23 @@ export interface Profile {
   readonly history?: History;
   /** The tree file `migration capture` edits (default: the first expected file) */
   readonly captureFile?: string;
+  /**
+   * Steps that fail at a scale because of a known product defect (step → finding id of the verification report): they
+   * run as `it.fails`, so the suite stays green while the defect is open and fails once it is fixed (then remove it)
+   */
+  readonly knownDefects?: Partial<Readonly<Record<Scale, Partial<Readonly<Record<StepName, string>>>>>>;
+  /** The profile at arbitrary sizes, for the growth fit of `LOAD_SWEEP=1` */
+  readonly sweep: Sweep;
+}
+
+/**
+ * A profile as a function of one size parameter `n` (what `unit` counts): `LOAD_SWEEP=1` runs the profile's steps
+ * at each of `sizes[scale]` and fits the growth exponent of every step (`test/load/sweep.ts`).
+ */
+export interface Sweep {
+  readonly unit: string;
+  readonly sizes: Readonly<Record<Scale, readonly number[]>>;
+  generate(n: number): Generated;
 }
 
 export const DEFAULT_STEPS: readonly StepName[] = ['init', 'check', 'fix-plan', 'bundle', 'merge-file'];

@@ -47,8 +47,7 @@ export function resources(size: { resources: number; objects: number; groups: nu
   }));
 }
 
-function generate(scale: Scale): Generated {
-  const size = SIZES[scale];
+function generateSize(size: Size): Generated {
   const specs = resources(size);
   const schemas = modelSchemas('many-operations', { ...size, chain: 10 });
   const paths = allPaths(specs);
@@ -65,8 +64,21 @@ function generate(scale: Scale): Generated {
 export const MANY_OPERATIONS: Profile = {
   name: 'many-operations',
   stresses: 'init, check, bundle, assemble',
-  generate,
+  generate: (scale) => generateSize(SIZES[scale]),
   history: 'branch',
   steps: ['init', 'check', 'fix-plan', 'bundle', 'diff', 'merge-file'],
   pending: [],
+  sweep: {
+    unit: 'endpoints',
+    sizes: { smoke: [200, 400, 800, 1600], full: [500, 1000, 2000, 5000, 10000] },
+    generate: (n) => {
+      const count = Math.max(1, Math.round(n / 5));
+      return generateSize({
+        resources: count,
+        objects: Math.max(1, Math.round(count / 2)),
+        enums: Math.max(1, Math.round(count / 10)),
+        groups: 20,
+      });
+    },
+  },
 };

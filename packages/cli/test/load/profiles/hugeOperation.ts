@@ -83,8 +83,7 @@ export function hugeSchema(seed: string, size: Size): JsonObject {
   return node(builder, 0, '$');
 }
 
-function generate(scale: Scale): Generated {
-  const size = SIZES[scale];
+function generateSize(size: Size): Generated {
   const schemas = { HugeRequest: hugeSchema('huge-request', size), HugeResponse: hugeSchema('huge-response', size) };
   const paths = {
     '/api/v1/huge/documents': {
@@ -122,8 +121,13 @@ function generate(scale: Scale): Generated {
 export const HUGE_OPERATION: Profile = {
   name: 'huge-operation',
   stresses: 'parse, serializer, effective model, merge driver on one file',
-  generate,
+  generate: (scale) => generateSize(SIZES[scale]),
   history: 'branch',
   steps: ['init', 'migration-apply', 'check', 'fix-plan', 'bundle', 'diff', 'migration-capture', 'merge-file'],
   pending: [],
+  sweep: {
+    unit: 'properties',
+    sizes: { smoke: [250, 500, 1000], full: [250, 500, 1000, 2000, 4000] },
+    generate: (n) => generateSize({ depth: 12, properties: n, fanout: 4 }),
+  },
 };

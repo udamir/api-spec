@@ -56,9 +56,12 @@ export interface Workspace {
   remove(): Promise<void>;
 }
 
-/** Generates the profile's input into a fresh repository. */
-export async function createWorkspace(profile: Profile, scale: Scale): Promise<Workspace> {
-  const generated = profile.generate(scale);
+/** Generates the profile's input (its scale's, or `generated`: a sweep size) into a fresh repository. */
+export async function createWorkspace(
+  profile: Profile,
+  scale: Scale,
+  generated: Generated = profile.generate(scale),
+): Promise<Workspace> {
   const repo = await gitSandbox();
   const scratch = (await tempDir('aspec-load-')).path;
   const input = serializeYaml(generated.input);

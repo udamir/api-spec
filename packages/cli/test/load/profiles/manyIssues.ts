@@ -52,8 +52,7 @@ export function issueFile(j: number): string {
   return `api/issues/g${j % 30}/i${j}/getIssue${j}.yaml`;
 }
 
-function generate(scale: Scale): Generated {
-  const size = SIZES[scale];
+function generateSize(size: Size): Generated {
   const rng = prng('many-issues');
   const schemas: Record<string, Json> = {};
   for (let k = 0; k < size.things; k++)
@@ -80,8 +79,13 @@ function generate(scale: Scale): Generated {
 export const MANY_ISSUES: Profile = {
   name: 'many-issues',
   stresses: 'check, report renderers (md, sarif), fix --plan',
-  generate,
+  generate: (scale) => generateSize(SIZES[scale]),
   steps: ['init', 'check', 'check-md', 'check-sarif', 'fix-plan', 'bundle', 'merge-file'],
   exits: { check: 1, 'check-md': 1, 'check-sarif': 1, 'fix-plan': 1, bundle: 1 },
   pending: [],
+  sweep: {
+    unit: 'endpoints',
+    sizes: { smoke: [150, 300, 600], full: [375, 750, 1500, 3000] },
+    generate: (n) => generateSize({ endpoints: n, things: Math.max(1, Math.round(n / 10)) }),
+  },
 };

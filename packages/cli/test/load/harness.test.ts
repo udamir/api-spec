@@ -8,16 +8,17 @@ import { describe, expect, it } from 'vite-plus/test';
 import { DEFAULT_TAG_PATTERN } from '../../src/layout/index.ts';
 import { parseMigration, tagFindings, writeMigration } from '../../src/migrate/index.ts';
 import { CHANGE_LISTS } from '../../src/revision/index.ts';
-import { isJsonObject, type Json } from '../../src/util/index.ts';
+import { isJsonArray, isJsonObject, type Json } from '../../src/util/index.ts';
 import { serializeYaml } from '../../src/yaml/index.ts';
 import { tempDir } from '../support/tempDir.ts';
 import { BUDGETS, CEILINGS, FLOOR_MS, HEADROOM, MEASURED, budgetOf, withinBudget } from './budgets.ts';
-import { measure, parseTimeRss, rssMethod, stripTimeReport } from './measure.ts';
+import { measure, parseTimeCpu, parseTimeRss, readProbe, rssMethod, stripTimeReport } from './measure.ts';
 import { DEFAULT_STEPS, PROFILE_NAMES, SCALES, STEP_NAMES, type Generated } from './profile.ts';
 import { PROFILES, selectProfiles } from './profiles/index.ts';
 import { prng, seedOf } from './prng.ts';
 import { summaryTable, type ProfileResult } from './results.ts';
 import { reportCounts } from './steps.ts';
+import { MAX_EXPONENT, fitProblem, fitStep, growthExponent, sweepTable, type SweepRow } from './sweep.ts';
 
 const HTTP_METHODS = new Set(['get', 'put', 'post', 'delete', 'patch', 'head', 'options', 'trace']);
 
@@ -119,6 +120,40 @@ describe('generators', () => {
     expect(PROFILES['deep-cascade'].generate('full').shape['chain']).toBe(40);
     expect(operationCount(PROFILES['many-issues'].generate('full').input)).toBe(3000);
     expect(PROFILES['long-history'].generate('full').migrations).toHaveLength(500);
+    expect(PROFILES['cyclic-allof'].generate('full').shape).toEqual({ schemas: 20, compositions: 4, endpoints: 40 });
+    expect(PROFILES['deep-allof'].generate('full').shape).toEqual({ schemas: 50, compositions: 9, endpoints: 100 });
+  });
+
+  for (const name of PROFILE_NAMES)
+    it(`${name} sweeps over increasing sizes with deterministic, growing inputs`, () => {
+      const { sweep } = PROFILES[name];
+      for (const scale of SCALES) {
+        const sizes = sweep.sizes[scale];
+        expect(sizes.length).toBeGreaterThanOrEqual(3);
+        expect([...sizes].sort((a, b) => a - b)).toEqual(sizes);
+      }
+      const [small = 0, large = 0] = sweep.sizes.smoke;
+      const bytes = (n: number): number => JSON.stringify(sweep.generate(n)).length;
+      expect(serializeYaml(sweep.generate(small).input)).toBe(serializeYaml(sweep.generate(small).input));
+      expect(bytes(large)).toBeGreaterThan(bytes(small));
+    });
+
+  it('the reference graphs: one planted contradiction per composition, cycles only in the ring', () => {
+    const nodes = (name: 'cyclic-allof' | 'deep-allof'): Readonly<Record<string, Json>> =>
+      objectAt(objectAt(PROFILES[name].generate('smoke').input['components'])['schemas']);
+    for (const name of ['cyclic-allof', 'deep-allof'] as const) {
+      const composed = Object.values(nodes(name)).filter((schema) => objectAt(schema)['allOf'] !== undefined);
+      expect(composed.length).toBe(PROFILES[name].generate('smoke').shape['compositions']);
+      for (const schema of composed) {
+        const members = objectAt(schema)['allOf'];
+        const [target, own] = isJsonArray(members) ? members : [];
+        expect(objectAt(objectAt(own)['properties'])['p0']).toMatchObject({ type: 'array' });
+        expect(objectAt(target)['$ref']).toMatch(/^#\/components\/schemas\/Node\d+$/);
+      }
+    }
+    // the ring closes: the last node (a composition) points back to the first
+    expect(JSON.stringify(nodes('cyclic-allof')['Node9'])).toContain('"next":{"$ref":"#/components/schemas/Node0"}');
+    expect(objectAt(nodes('deep-allof')['Node19'])['properties']).not.toHaveProperty('next');
   });
 });
 
@@ -157,10 +192,14 @@ describe('budgets', () => {
       expect(budget.wallMs).toBe(Math.min(ceiling.wallMs, wall));
       expect(budget.rssMb).toBe(Math.min(ceiling.rssMb, Math.ceil(rssMb * HEADROOM)));
     }
-    // every step a profile runs was measured at both scales
-    for (const profile of Object.values(PROFILES))
+    // every step a profile runs was measured at both scales, but the reference-graph profiles': their steps fail today
+    // (performance-001, -007, tests-01), so their budgets are targets until a fixed CLI is measured
+    const unmeasured = new Set(['cyclic-allof', 'deep-allof']);
+    for (const profile of Object.values(PROFILES).filter((item) => !unmeasured.has(item.name)))
       for (const step of profile.steps ?? DEFAULT_STEPS)
         for (const scale of SCALES) expect(MEASURED[scale][profile.name][step], `${scale} ${step}`).toBeDefined();
+    expect(budgetOf('smoke', 'cyclic-allof', 'check')).toMatchObject({ wallMs: 10_000, rssMb: 512 });
+    expect(budgetOf('full', 'deep-allof', 'bundle').source).toMatch(/AD §17\.5/);
   });
 
   it('hold when time and memory are within', () => {
@@ -184,6 +223,10 @@ describe('measurement', () => {
     expect(parseTimeRss(linux, 'time-v')).toBe(2_097_152);
     expect(stripTimeReport(linux, 'time-v')).toBe('cli stderr');
     expect(parseTimeRss('nothing', 'time-v')).toBeUndefined();
+    expect(parseTimeCpu(mac, 'time-l')).toBeCloseTo(1000);
+    const linuxCpu = `${linux}\tUser time (seconds): 0.75\n\tSystem time (seconds): 0.05\n`;
+    expect(parseTimeCpu(linuxCpu, 'time-v')).toBeCloseTo(800);
+    expect([parseTimeCpu('nothing', 'time-l'), parseTimeCpu(linux, 'time-v')]).toEqual([undefined, undefined]);
     expect(stripTimeReport('kept', 'probe')).toBe('kept');
   });
 
@@ -204,7 +247,18 @@ describe('measurement', () => {
       expect([run.exitCode, run.stdout.byteLength, run.timedOut]).toEqual([3, 10, false]);
       expect(run.peakRss).toBeGreaterThan(64 * 1024 * 1024);
       expect(run.wallMs).toBeGreaterThan(0);
+      expect(run.cpuMs).toBeGreaterThan(0);
     });
+
+  it('reads the probe file, partly or not at all', async () => {
+    const dir = (await tempDir()).path;
+    const file = join(dir, 'probe.out');
+    await writeFile(file, '2048 1500000');
+    expect(await readProbe(file)).toEqual({ peakRss: 2_097_152, cpuMs: 1500 });
+    await writeFile(file, '2048');
+    expect(await readProbe(file)).toEqual({ peakRss: 2_097_152 });
+    expect(await readProbe(join(dir, 'missing'))).toEqual({});
+  });
 
   it('kills a child at its time limit', async () => {
     const dir = (await tempDir()).path;
@@ -234,6 +288,7 @@ describe('results', () => {
         step,
         scale: 'smoke',
         wallMs: 12.34,
+        cpuMs: 20,
         peakRssMb: null,
         outputBytes: 5,
         exitCode: 0,
@@ -245,8 +300,64 @@ describe('results', () => {
     };
     const table = summaryTable([result]);
     const { wallMs, rssMb } = budgetOf('smoke', 'deep-cascade', 'init');
-    expect(table).toContain(`| deep-cascade | init | smoke | 12.3 | – | 5 | 0 | ${wallMs} | ${rssMb} | ok |`);
+    expect(table).toContain(`| deep-cascade | init | smoke | 12.3 | 20 | – | 5 | 0 | ${wallMs} | ${rssMb} | ok |`);
     expect(table).toContain('- **deep-cascade**: chain 20, treeFiles 63');
     expect(table).toContain('Pending (registered, waiting for their command): deep-cascade: impact.');
+  });
+});
+
+const row = (size: number, cpuMs: number | null, peakRssMb: number | null, exitCode = 0): SweepRow => ({
+  size,
+  step: 'check',
+  wallMs: cpuMs ?? size,
+  cpuMs,
+  peakRssMb,
+  exitCode,
+  expectedExit: 0,
+});
+
+describe('sweep', () => {
+  it('fits the growth exponent on log-log axes', () => {
+    expect(
+      growthExponent([
+        [10, 100],
+        [20, 200],
+        [40, 400],
+      ]),
+    ).toBeCloseTo(1);
+    expect(
+      growthExponent([
+        [10, 100],
+        [20, 400],
+        [40, 1600],
+      ]),
+    ).toBeCloseTo(2);
+    expect(
+      growthExponent([
+        [10, 5],
+        [100, 5],
+      ]),
+    ).toBeCloseTo(0);
+    expect(growthExponent([[10, 5]])).toBeNaN();
+  });
+
+  it('fits CPU time and RSS, falls back to wall time, leaves out unexpected exits', () => {
+    const linear = [row(100, 1000, 100), row(200, 2000, 200), row(400, 4000, 400)];
+    expect(fitStep('check', linear)).toMatchObject({ time: 'cpu', sizes: [100, 200, 400] });
+    expect(fitStep('check', linear).timeExponent).toBeCloseTo(1);
+    expect(fitProblem(fitStep('check', linear), 3)).toBeUndefined();
+    const wall = fitStep('check', [row(100, null, null), row(400, null, null)]);
+    expect([wall.time, wall.rssExponent]).toEqual(['wall', Number.NaN]);
+    expect(wall.timeExponent).toBeCloseTo(1);
+    const square = [row(100, 1000, 100), row(200, 4000, 400), row(400, 16_000, 1600, 1)];
+    expect(fitProblem(fitStep('check', square), 3)).toBe('check: ran as expected at 2 of 3 sizes');
+    const problem = fitProblem(fitStep('check', square.slice(0, 2)), 2);
+    expect(problem).toBe(`check: cpu time grows as n^2.00, peak RSS grows as n^2.00 (limit n^${MAX_EXPONENT})`);
+  });
+
+  it('renders the sweep table', () => {
+    const rows = [row(100, 1000, 100), row(200, 2000, 200)];
+    const table = sweepTable('endpoints', rows, [fitStep('check', rows)]);
+    expect(table).toContain('| check | 100, 200 | cpu 1000, 2000 | 100, 200 | 1.00 | 1.00 |');
   });
 });

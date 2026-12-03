@@ -36,8 +36,7 @@ export function historyMigration(k: number, objects: number): Migration {
   };
 }
 
-function generate(scale: Scale): Generated {
-  const size = SIZES[scale];
+function generateSize(size: Size): Generated {
   const specs = resources({ resources: size.objects * 2, objects: size.objects, groups: 5 }).map((spec) => ({
     ...spec,
     operations: 2,
@@ -57,8 +56,13 @@ function generate(scale: Scale): Generated {
 export const LONG_HISTORY: Profile = {
   name: 'long-history',
   stresses: 'changelog, check --verify-history, rebase replay',
-  generate,
+  generate: (scale) => generateSize(SIZES[scale]),
   history: 'merged',
   steps: ['init', 'check', 'fix-plan', 'bundle', 'changelog', 'verify-history', 'rebase', 'merge-file'],
   pending: [],
+  sweep: {
+    unit: 'migrations',
+    sizes: { smoke: [25, 50, 100], full: [50, 100, 200, 500] },
+    generate: (n) => generateSize({ migrations: n, objects: 50, enums: 10 }),
+  },
 };
