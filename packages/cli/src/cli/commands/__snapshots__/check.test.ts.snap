@@ -63,7 +63,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
     "--report",
     "json"
   ],
-  "aspecVersion": "1.0.0-rc.0",
+  "aspecVersion": "<aspec-version>",
   "manifestDigest": "7447d0a73b706a8548d80513345b8441b34908d830423b9826312ac79da44969",
   "sourceDigest": "f3a10ce4c3523dbb41c40f9f010d5219721718568aa4bf526d4908b66d4e1b35",
   "referenceDate": {
@@ -557,7 +557,7 @@ exports[`aspec check > renders stable reports in every format > sarif 1`] = `
       "tool": {
         "driver": {
           "name": "aspec",
-          "version": "1.0.0-rc.0",
+          "version": "<aspec-version>",
           "rules": [
             {
               "id": "IS-011",

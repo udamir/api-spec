@@ -1,6 +1,6 @@
 /**
  * Golden files for human-readable artefacts (`test/e2e/golden/`): the text is normalized first (commit ids → stable
- * `<sha:label>` placeholders, temporary paths → `<label>`), then compared byte for byte. `UPDATE_GOLDEN=1` rewrites the
+ * `<sha:label>` placeholders, temporary paths → `<label>`, the release version → `<aspec-version>`), then compared byte for byte. `UPDATE_GOLDEN=1` rewrites the
  * golden files instead; a missing golden file fails unless it is being written.
  */
 import { existsSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from 'vite-plus/test';
+import packageJson from '../../../package.json' with { type: 'json' };
 
 export const GOLDEN_DIR = fileURLToPath(new URL('../golden/', import.meta.url));
 
@@ -48,7 +49,8 @@ export class Normalizer {
   }
 
   apply(text: string): string {
-    let out = text;
+    // The release version stamped into JSON reports.
+    let out = text.replaceAll(`"aspecVersion": "${packageJson.version}"`, '"aspecVersion": "<aspec-version>"');
     const paths = [...this.paths].sort(([a], [b]) => b.length - a.length);
     for (const [dir, label] of paths) out = out.replaceAll(dir, `<${label}>`);
     for (const [id, label] of this.shas) {

@@ -7,6 +7,7 @@ import { tempDir } from '../../test/support/tempDir.ts';
 import { buildReport, defineRule } from '../report/index.ts';
 import { AspecError, sha256 } from '../util/index.ts';
 import { ordersRepo } from '../../test/support/migrate.ts';
+import packageJson from '../../package.json' with { type: 'json' };
 import type { CliContext, CommandBody, CommandModule } from './index.ts';
 
 /** A command module whose body is given by the test. */
@@ -46,7 +47,7 @@ describe('run', () => {
     expect(help.stdout).toContain('Usage: aspec');
     expect(help.stdout).toContain('rules');
     const version = await runCli(['--version'], dir.path);
-    expect(version).toMatchObject({ exitCode: 0, stdout: '1.0.0-rc.0\n' });
+    expect(version).toMatchObject({ exitCode: 0, stdout: `${packageJson.version}\n` });
   });
 
   it('reports usage errors as IN-006 with exit 2', async () => {

@@ -1,17 +1,44 @@
 {
-  "name": "@aspec/cli",
-  "version": "1.0.0-rc.0",
-  "private": true,
-  "description": "aspec: an OpenAPI contract as a versioned source tree changed only through migrations",
-  "license": "UNLICENSED",
+  "name": "aspec",
+  "version": "0.1.0",
+  "description": "Manage an OpenAPI contract as a versioned source tree in git, changed only through reviewed migrations",
+  "keywords": [
+    "api",
+    "breaking-changes",
+    "changelog",
+    "cli",
+    "contract",
+    "git",
+    "merge-driver",
+    "migration",
+    "openapi",
+    "schema",
+    "versioning"
+  ],
+  "homepage": "https://github.com/udamir/api-spec/tree/master/packages/cli#readme",
+  "bugs": {
+    "url": "https://github.com/udamir/api-spec/issues"
+  },
+  "license": "MIT",
+  "author": "Damir Yusipov",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/udamir/api-spec.git",
+    "directory": "packages/cli"
+  },
   "bin": {
-    "aspec": "./dist/aspec.mjs"
+    "aspec": "dist/aspec.mjs"
   },
   "files": [
-    "dist",
-    "schemas"
+    "dist/*.mjs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "aspec": "vpx src/cli/main.ts",
     "build": "vp pack",
@@ -21,7 +48,8 @@
     "test:e2e": "vp test --project e2e",
     "test:load": "vp test --project load",
     "coverage": "vp test --project unit --project e2e --coverage",
-    "verify": "pnpm typecheck && vp check && pnpm coverage"
+    "verify": "pnpm typecheck && vp check && pnpm coverage",
+    "prepublishOnly": "pnpm verify && pnpm build"
   },
   "dependencies": {
     "@redocly/openapi-core": "2.54.3",

@@ -5,6 +5,7 @@ import { gitSandbox } from '../../../test/support/gitSandbox.ts';
 import { endpointFile, modelFile, treeDir, withFiles } from '../../../test/support/lint.ts';
 import { runCli, type CliRun } from '../../../test/support/runCli.ts';
 import { ordersFiles } from '../../../test/support/tree.ts';
+import { ASPEC_VERSION } from '../../report/index.ts';
 import { runGit } from '../../vcs/index.ts';
 import { isJsonArray, isJsonObject, type JsonObject } from '../../util/index.ts';
 import { cliRegistry } from '../catalog.ts';
@@ -55,7 +56,8 @@ describe('aspec check', () => {
     for (const format of formats) {
       const result = await runCli(['check', '--report', format], dir);
       expect(result.exitCode).toBe(1);
-      expect(result.stdout).toMatchSnapshot(format);
+      // The release version is stamped into every report; the snapshot keeps a placeholder so a version bump changes nothing.
+      expect(result.stdout.replaceAll(`"${ASPEC_VERSION}"`, '"<aspec-version>"')).toMatchSnapshot(format);
       expect((await runCli(['check', '--report', format], dir)).stdout).toBe(result.stdout);
     }
   });

@@ -8,7 +8,7 @@
     "--report",
     "md=../reports/s3/release.md,json=../reports/s3/release.json"
   ],
-  "aspecVersion": "1.0.0-rc.0",
+  "aspecVersion": "<aspec-version>",
   "status": "passed",
   "exit": {
     "code": 0,
