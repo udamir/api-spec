@@ -133,7 +133,7 @@ describe('captureTree', () => {
     expect(fresh.groups).toEqual([]);
   });
 
-  it('records a member inserted inside an ordered map as an add (D2); members moved are one update (MN-006)', async () => {
+  it('records a member inserted inside an ordered map as an add and no map order (D2); keyed arrays (MN-006)', async () => {
     const expected = await start();
     const text = fileText(expected, ORDER).replace('    status:\n', '    region:\n      type: string\n    status:\n');
     const result = capture(expected, { [ORDER]: text });
@@ -141,9 +141,16 @@ describe('captureTree', () => {
     expect(result.groups).toEqual([{ file: ORDER, add: [{ path: '/properties/region', value: { type: 'string' } }] }]);
     const id = '    id:\n      $ref: ../types/OrderId.yaml#/v1.0\n';
     const moved = fileText(expected, ORDER).replace(id, '').replace('    note:\n', `${id}    note:\n`);
-    const reordered = capture(expected, { [ORDER]: moved });
+    expect(capture(expected, { [ORDER]: moved })).toMatchObject({ groups: [], findings: [] });
+    const list = 'api/orders/listOrders.yaml';
+    const offset = { name: 'offset', in: 'query', schema: { type: 'integer' } };
+    const two = await appliedOk([{ file: list, add: [{ path: '/parameters/-', value: offset }] }]);
+    const limit = fileText(two, list).slice(fileText(two, list).indexOf('  - name: limit'));
+    const limitItem = limit.slice(0, limit.indexOf('  - name: offset'));
+    const swapped = fileText(two, list).replace(limitItem, '').replace('responses:\n', `${limitItem}responses:\n`);
+    const reordered = capture(two, { [list]: swapped });
     expect(rulesOf(reordered)).toEqual(['MN-006 moved']);
-    expect(reordered.findings[0]?.location.pointer).toBe('/properties');
+    expect(reordered.findings[0]?.location.pointer).toBe('/parameters');
   });
 
   it('records a move as one root rename: referrers whose references only follow the move are not captured again', async () => {

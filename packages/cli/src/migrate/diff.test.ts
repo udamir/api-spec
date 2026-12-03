@@ -51,7 +51,7 @@ describe('diffContent', () => {
     roundTrip(before, after);
   });
 
-  it("drops insertion positions with positions: 'append' (capture, D2); members that moved still update whole", () => {
+  it("drops map member order with positions: 'append' (capture, D2); keyed-array members that moved update whole", () => {
     const append = { positions: 'append' } as const;
     const before = { properties: { a: { type: 'string' }, b: { type: 'string' } } };
     const inserted = { properties: { a: { type: 'string' }, z: { type: 'string' }, b: { type: 'string' } } };
@@ -60,13 +60,15 @@ describe('diffContent', () => {
     expect(dropped.lists).toEqual({ add: [{ path: '/properties/z', value: { type: 'string' } }] });
     expect(dropped.wholeNodes).toEqual([]);
     const moved = { properties: { b: { type: 'string' }, a: { type: 'string' } } };
-    expect(diffContent(before, moved, SCHEMA, append).wholeNodes).toEqual(['/properties']);
+    expect(diffContent(before, moved, SCHEMA, append)).toMatchObject({ lists: {}, wholeNodes: [] });
     const params = { parameters: [p('a'), p('b')] };
     const between = { parameters: [p('a'), p('c'), p('b')] };
     expect(diffContent(params, between, ENDPOINT, append).lists).toEqual({
       add: [{ path: '/parameters/-', value: p('c') }],
     });
     expect(diffContent(params, between, ENDPOINT).wholeNodes).toEqual(['/parameters']);
+    const swapped = { parameters: [p('b'), p('a')] };
+    expect(diffContent(params, swapped, ENDPOINT, append).wholeNodes).toEqual(['/parameters']);
   });
 
   it('adds and removes set members by value; the order of a set does not matter', () => {

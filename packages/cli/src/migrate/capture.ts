@@ -369,7 +369,9 @@ function changedGroup(
   const diff = diffContent(base, pair.working.content, contentContext(pair.working.file), CAPTURED);
   built.findings.push(...diffFinds(path, diff));
   const lists = diff.lists;
-  built.groups.set(path, { file: path, ...(renames.length > 0 ? { rename: renames } : {}), ...lists });
+  // members that only moved inside a map are no change (D2): nothing to record for the file
+  if (renames.length > 0 || Object.keys(lists).length > 0)
+    built.groups.set(path, { file: path, ...(renames.length > 0 ? { rename: renames } : {}), ...lists });
   return unmatched;
 }
 

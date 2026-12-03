@@ -4,9 +4,10 @@
  * `add`) to the first content gives the second in canonical form: where an insertion position cannot be expressed by
  * an identity (an ordered map or a protected sequence whose order changed), the node is updated as a whole. Apply writes
  * history entries with it when the migration's own group cannot be replayed as one entry, so they replay exactly.
- * Capture diffs with `positions: 'append'` (MCD §7.1, D2): a member inserted between kept members of an ordered map or
- * keyed array is a per-member `add` (the position is dropped; apply appends it); only members that moved relative to
- * each other still update the node as a whole.
+ * Capture diffs with `positions: 'append'` (MCD §7.1, D2): the member order of a map is not recorded (a member inserted
+ * mid-map is a per-key `add` that apply appends; members that only moved are no change), and a member inserted between
+ * kept members of a keyed array is an `add` too; only keyed-array members that moved relative to each other still
+ * update the array as a whole.
  */
 import { childContext, nodeKind, type Context } from '../oas/index.ts';
 import { addressingOf, formatSelector, selectorFor } from '../paths/index.ts';
@@ -92,7 +93,7 @@ function child(node: Node, key: string | number, value: Json): Node {
 
 /**
  * Whether the members of `after` are not in the order the lists give (kept members first, in their order, then the
- * added ones): with `append`, only when kept members moved relative to each other.
+ * added ones): with `append` (keyed arrays), only when kept members moved relative to each other.
  */
 function outOfOrder(acc: Acc, kept: readonly string[], after: readonly string[]): boolean {
   const keptSet = new Set(kept);
@@ -105,7 +106,8 @@ function objectDiff(node: Node, before: JsonObject, after: JsonObject, acc: Acc)
   const added = Object.keys(after).filter((key) => getProp(before, key) === undefined);
   const kept = Object.keys(before).filter((key) => getProp(after, key) !== undefined);
   acc.renames.push(...renameHints(node, before, after, added));
-  if (orderMatters(node, after) && outOfOrder(acc, kept, Object.keys(after))) {
+  // capture (`append`) does not record the member order of a map: positions are dropped, apply appends new members
+  if (!acc.append && orderMatters(node, after) && outOfOrder(acc, kept, Object.keys(after))) {
     acc.update.push({ path: node.path, value: after });
     acc.wholeNodes.push(node.path);
     return;
