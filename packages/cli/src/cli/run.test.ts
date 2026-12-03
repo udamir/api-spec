@@ -118,6 +118,19 @@ describe('run', () => {
     });
     expect(result.exitCode).toBe(4);
     expect(result.stderr).toContain('report file could not be written');
+    expect(result.stderr).toMatch(/ENOTDIR|EEXIST|ENOENT/);
+  });
+
+  it('names an unknown cause of a report file that could not be written', async () => {
+    const dir = await tempDir();
+    const { run } = await import('./index.ts');
+    const { bufferIo } = await import('../../test/support/runCli.ts');
+    const failing = [new Error('no code'), 'text'];
+    // oxlint-disable-next-line prefer-promise-reject-errors -- a non-Error rejection is the case under test
+    const io = { ...bufferIo(dir.path), writeFile: () => Promise.reject(failing.shift()) };
+    const result = await run(['fake', '--report', 'json=r.json,md=r.md'], io, { commands: [fakeCommand(passing)] });
+    expect(result.exitCode).toBe(4);
+    expect(io.err.join('')).toContain('could not be written (unknown)');
   });
 
   it('sends a document to stdout and an explicit report to stderr', async () => {

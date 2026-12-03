@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vite-plus/test';
@@ -51,6 +52,17 @@ describe('processIo', () => {
     await writeFileAtomic(join(dir.path, 'a/b/c.json'), '{}');
     expect(await readFile(join(dir.path, 'a/b/c.json'), 'utf8')).toBe('{}');
     expect(await readdir(join(dir.path, 'a/b'))).toEqual(['c.json']);
+  });
+
+  it('writes straight to a device or a pipe, which a rename cannot replace', async () => {
+    await writeFileAtomic('/dev/null', '{}');
+    const dir = await tempDir();
+    const fifo = join(dir.path, 'report.fifo');
+    expect(spawnSync('mkfifo', [fifo]).status).toBe(0);
+    const reader = readFile(fifo, 'utf8');
+    await writeFileAtomic(fifo, '{"ok":true}');
+    expect(await reader).toBe('{"ok":true}');
+    expect(await readdir(dir.path)).toEqual(['report.fifo']);
   });
 });
 

@@ -117,6 +117,12 @@ async function environment(session: Session, globals: GlobalOptions): Promise<Co
   return { cwd, arguments: args, rules, schemas, clock, io };
 }
 
+/** The code of a file-system error (`ENOTDIR`), else `unknown`. */
+function errorCode(error: unknown): string {
+  const code: unknown = error instanceof Error ? Reflect.get(error, 'code') : undefined;
+  return typeof code === 'string' ? code : 'unknown';
+}
+
 async function writeTarget(session: Session, result: CommandResult, target: ReportTarget): Promise<boolean> {
   const own = result.formats?.[target.format];
   const text = own === undefined ? renderReport(result.report, target.format, session.rules) : own(result.report);
@@ -128,8 +134,10 @@ async function writeTarget(session: Session, result: CommandResult, target: Repo
   try {
     await session.io.writeFile(resolve(session.io.cwd, target.file), text);
     return true;
-  } catch {
-    session.io.stderr('aspec: the report file could not be written\n');
+  } catch (error) {
+    // the error code only (ENOTDIR, EACCES): the message holds a machine path
+    session.io.stderr(`aspec: the report file could not be written (${errorCode(error)})\n`);
+
     return false;
   }
 }
