@@ -11,11 +11,10 @@ import {
   getString,
   isJsonObject,
   objectFromEntries,
-  parsePointer,
   type Json,
   type JsonObject,
 } from '../../util/index.ts';
-import { textOf } from '../plan/refs.ts';
+import { segmentsOf, textOf } from '../plan/refs.ts';
 
 function mediaSuffix(media: string | undefined): string {
   return media === undefined ? '' : `:${media}`;
@@ -41,7 +40,7 @@ function responseSlot(segments: readonly string[]): string {
  * pointer itself for a position without a slot name.
  */
 export function exampleSlot(operation: JsonObject, pointer: string): string {
-  const segments = parsePointer(pointer) ?? [];
+  const segments = segmentsOf(pointer);
   const [head] = segments;
   if (head === 'callbacks' && segments.length > 4) {
     const callback = getAtPointer(operation, formatPointer(segments.slice(0, 4)));

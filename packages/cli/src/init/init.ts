@@ -58,12 +58,7 @@ function convertInput(loaded: LoadedInput, options: InitOptions): Converted {
 }
 
 function conversionChanges(conversions: readonly Conversion[]): PlannedChange[] {
-  return conversions.map((conversion): PlannedChange => ({
-    type: 'conversion',
-    rule: conversion.rule,
-    pointer: conversion.pointer,
-    ...(conversion.value === undefined ? {} : { value: conversion.value }),
-  }));
+  return conversions.map((conversion): PlannedChange => ({ type: 'conversion', ...conversion }));
 }
 
 function conversionSummary(loaded: LoadedInput, conversions: readonly Conversion[]): Finding[] {
@@ -138,8 +133,9 @@ function planned(result: TransactionResult): PlannedOperation[] {
     id: item.path,
     action: item.action,
     path: item.path,
-    ...(item.before === null ? {} : { before: item.before }),
-    ...(item.after === null ? {} : { after: item.after }),
+    ...Object.fromEntries(
+      Object.entries({ before: item.before, after: item.after }).filter(([, hash]) => hash !== null),
+    ),
     resolves: [],
   }));
 }

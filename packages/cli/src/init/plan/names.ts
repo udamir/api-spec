@@ -58,8 +58,10 @@ function renameRef(ref: string, plan: ReadonlyMap<string, string>): string {
   return `#${formatPointer(['components', 'schemas', renamed, ...segments.slice(3)])}`;
 }
 
+/** The Components Object with its schemas renamed (a plan is only made for a document that has schemas). */
 function renameKeys(components: JsonObject, plan: ReadonlyMap<string, string>): JsonObject {
   const schemas = getObject(components, 'schemas');
+  /* v8 ignore next -- renameSchemas returns before the transform when there are no component schemas */
   if (schemas === undefined) return components;
   return {
     ...components,

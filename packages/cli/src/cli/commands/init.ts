@@ -81,7 +81,7 @@ export function initOptions(env: CommandEnv, input: string | undefined, flags: I
   };
 }
 
-async function gitInstall(options: InitOptions, status: Json, command: AspecCommand): Promise<Json> {
+async function gitInstall(options: InitOptions, status: Json | undefined, command: AspecCommand): Promise<Json> {
   if (options.dryRun || !options.gitSetup || status !== 'committed') return 'skipped';
   if (!existsSync(options.out) || !(await isWorkTree({ cwd: options.out }))) return 'not-a-repository';
   return installGit({ cwd: options.out, command, hook: false });
@@ -95,7 +95,7 @@ export async function initCommand(env: CommandEnv, options: InitOptions, asOf?: 
     ...optional('asOf', asOf),
   });
   const result = await runInit(options);
-  const git = await gitInstall(options, result.data['status'] ?? null, currentCommand());
+  const git = await gitInstall(options, result.data['status'], currentCommand());
   const report = buildReport({
     command: 'init',
     arguments: env.arguments,

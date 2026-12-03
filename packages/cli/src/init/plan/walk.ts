@@ -85,10 +85,3 @@ export function rewriteNodeRefs(node: JsonObject, rewrite: (ref: string) => stri
   const withRef = isString(ref) ? { ...node, $ref: rewrite(ref) } : node;
   return rewriteMapping(withRef, rewrite);
 }
-
-/** Rewrites every schema reference (`$ref`, discriminator mapping values) of a value. */
-export function rewriteSchemaRefs(value: JsonObject, context: Context, rewrite: (ref: string) => string): JsonObject {
-  return transformObject(value, context, (node, nodeContext) =>
-    isSchemaContext(nodeContext) ? rewriteNodeRefs(node, rewrite) : node,
-  );
-}

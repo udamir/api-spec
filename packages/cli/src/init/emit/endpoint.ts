@@ -18,11 +18,11 @@ import {
   isJsonArray,
   isJsonObject,
   objectFromEntries,
-  parsePointer,
   type Json,
   type JsonObject,
 } from '../../util/index.ts';
 import { SHARED_EXAMPLE_MARKER } from '../plan/errors.ts';
+import { segmentsOf } from '../plan/refs.ts';
 import { exampleSlot, sharedExample } from './examples.ts';
 import { SCHEMA_MARKER, type SchemaEmitter } from './schemas.ts';
 
@@ -71,7 +71,7 @@ function isExampleMap(context: Context): boolean {
 
 /** The position part of an extracted name: `Request`, `Response201`, `HeaderXRate`, `Param<name>`, or the pointer words. */
 function positionWords(endpoint: EndpointInput, pointer: string): string {
-  const segments = parsePointer(pointer) ?? [];
+  const segments = segmentsOf(pointer);
   const [head, second, third, fourth] = segments;
   if (head === 'requestBody') return 'Request';
   if (head === 'responses' && third === 'headers') return `Header${pascalCase(String(fourth))}`;

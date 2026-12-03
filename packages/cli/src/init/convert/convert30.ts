@@ -26,8 +26,8 @@ export interface Conversion {
   readonly rule: string;
   /** Pointer of the node in the input snapshot */
   readonly pointer: string;
-  /** The converted node; absent when the node is removed */
-  readonly value?: Json;
+  /** The converted node */
+  readonly value: Json;
 }
 
 export interface Converted {
@@ -57,7 +57,7 @@ function bodyMedia(media: string): string {
 function partMedia(env: Env, property: string): string {
   const declared = env.encoding === undefined ? undefined : getObject(env.encoding, property);
   const type = declared === undefined ? undefined : getString(declared, 'contentType');
-  return type === undefined ? env.media : (type.split(',')[0] ?? '').trim();
+  return type === undefined ? env.media : type.replace(/,.*$/s, '').trim();
 }
 
 /** Which member of an object opens a body: `content` of request bodies and responses, `schemas` of components. */

@@ -1,0 +1,89 @@
+import { access, constants, readFile, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vite-plus/test';
+import { gitSandbox } from '../../test/support/gitSandbox.ts';
+import { tempDir } from '../../test/support/tempDir.ts';
+import { configGet } from '../vcs/index.ts';
+import { doctorGit, driverTest, hookScript, installGit, wrapperScript, type AspecCommand } from './git.ts';
+import { attributeLines } from './setup.ts';
+
+const LAYOUT = { apiFolder: 'api', stripApiPathPrefix: '' };
+const layoutOf = (): Promise<typeof LAYOUT> => Promise.resolve(LAYOUT);
+
+async function command(exitCode?: number): Promise<AspecCommand> {
+  const dir = (await tempDir()).path;
+  const script = join(dir, 'aspec.mjs');
+  if (exitCode !== undefined) await writeFile(script, `process.exit(${exitCode});\n`);
+  return { runtime: process.execPath, script };
+}
+
+describe('scripts', () => {
+  it('quotes the runtime and the script and falls back to git merge-file', () => {
+    const wrapper = wrapperScript({ runtime: "/n o'de", script: '/s.mjs' });
+    expect(wrapper).toContain(`ASPEC_RUNTIME='/n o'\\''de'`);
+    expect(wrapper).toContain('exec "$ASPEC_RUNTIME" "$ASPEC_SCRIPT" merge-file "$1" "$2" "$3" "$4"');
+    expect(wrapper).toContain('exec git merge-file -L ours -L base -L theirs "$2" "$1" "$3"');
+    expect(hookScript({ runtime: '/node', script: '/s.mjs' })).toContain("exec '/node' '/s.mjs' check --staged");
+  });
+});
+
+describe('git install', () => {
+  it('writes the driver wrapper and the configuration, and the hook on request', async () => {
+    const repo = await gitSandbox();
+    const result = await installGit({ cwd: repo.dir, command: await command(), hook: true });
+    expect(result['hook']).toBe('installed');
+    const wrapper = join(repo.dir, '.git/aspec/merge-driver.sh');
+    await access(wrapper, constants.X_OK);
+    expect(await configGet(repo, 'merge.aspec.driver')).toBe(`'${wrapper}' %O %A %B %P`);
+    expect(await configGet(repo, 'merge.aspec.recursive')).toBe('aspec-inner');
+    expect(await configGet(repo, 'merge.aspec-inner.driver')).toBe(`ASPEC_MERGE_INNER=1 '${wrapper}' %O %A %B %P`);
+    expect(await configGet(repo, 'merge.directoryRenames')).toBe('true');
+    expect(await configGet(repo, 'diff.algorithm')).toBe('histogram');
+    expect((await stat(join(repo.dir, '.git/hooks/pre-commit'))).mode & 0o111).not.toBe(0);
+    const again = await installGit({ cwd: repo.dir, command: await command(), hook: true });
+    expect(again['hook']).toBe('installed');
+  });
+
+  it('keeps a foreign pre-commit hook and refuses outside a repository', async () => {
+    const repo = await gitSandbox();
+    await writeFile(join(repo.dir, '.git/hooks/pre-commit'), '#!/bin/sh\necho mine\n');
+    const result = await installGit({ cwd: repo.dir, command: await command(), hook: true });
+    expect(result['hook']).toBe('kept-existing');
+    expect(await readFile(join(repo.dir, '.git/hooks/pre-commit'), 'utf8')).toContain('echo mine');
+    const plain = (await tempDir()).path;
+    await expect(installGit({ cwd: plain, command: await command(), hook: false })).rejects.toMatchObject({
+      seed: { rule: 'RT-002', template: 'not-a-repository' },
+    });
+  });
+});
+
+describe('git doctor', () => {
+  it('reports missing attributes and a missing driver', async () => {
+    const repo = await gitSandbox();
+    const result = await doctorGit(repo.dir, layoutOf);
+    expect(result.findings.map((finding) => finding.message.template)).toEqual(['attributes', 'driver-missing']);
+    expect(result.data).toMatchObject({ attributes: 'missing', driver: null, test: 'skipped' });
+    await expect(doctorGit((await tempDir()).path, layoutOf)).rejects.toMatchObject({ seed: { rule: 'RT-002' } });
+  });
+
+  it('runs the installed driver on a fixture: the wrapper falls back to git merge-file', async () => {
+    const repo = await gitSandbox();
+    await writeFile(join(repo.dir, '.gitattributes'), `${attributeLines(LAYOUT, false).join('\n')}\n`);
+    await installGit({ cwd: repo.dir, command: await command(), hook: false });
+    const result = await doctorGit(repo.dir, layoutOf);
+    expect(result.findings).toEqual([]);
+    expect(result.data).toMatchObject({
+      attributes: 'ok',
+      test: 'merged',
+      settings: { directoryRenames: 'true', diffAlgorithm: 'histogram', recursive: 'aspec-inner' },
+    });
+  });
+
+  it('reports a driver that does not merge (IN-007)', async () => {
+    const repo = await gitSandbox();
+    await installGit({ cwd: repo.dir, command: await command(1), hook: false });
+    const result = await doctorGit(repo.dir, layoutOf);
+    expect(result.findings.map((finding) => finding.message.template)).toEqual(['attributes', 'driver-failed']);
+    expect(await driverTest('true')).toBe('failed');
+  });
+});

@@ -73,8 +73,8 @@ export function responseClasses(operations: readonly JsonObject[]): Map<string, 
   return classes;
 }
 
-function inlineSchemas(response: JsonObject): [string, JsonObject][] {
-  return Object.entries(getObject(response, 'content') ?? {}).flatMap(([media, item]): [string, JsonObject][] => {
+function inlineSchemas(content: JsonObject): [string, JsonObject][] {
+  return Object.entries(content).flatMap(([media, item]): [string, JsonObject][] => {
     const schema = isJsonObject(item) ? getObject(item, 'schema') : undefined;
     return schema === undefined || refOf(schema) !== undefined ? [] : [[media, schema]];
   });
@@ -126,14 +126,19 @@ function liftMedia(lift: MediaLift, [media, item]: readonly [string, JsonObject]
   return markExamples({ ...item, schema: { $ref: schemaRef(model) } }, model);
 }
 
-function liftResponse(name: string, response: JsonObject, context: LiftContext): JsonObject {
-  const distinct = new Set(inlineSchemas(response).map(([, schema]) => canonicalJson(schema))).size;
+interface Liftable {
+  readonly response: JsonObject;
+  readonly content: JsonObject;
+}
+
+function liftResponse(name: string, { response, content }: Liftable, context: LiftContext): JsonObject {
+  const distinct = new Set(inlineSchemas(content).map(([, schema]) => canonicalJson(schema))).size;
   const lift: MediaLift = { response: name, distinct, byText: new Map() };
-  const content = Object.entries(getObject(response, 'content') ?? {}).map(([media, item]): [string, Json] => [
+  const lifted = Object.entries(content).map(([media, item]): [string, Json] => [
     media,
     isJsonObject(item) ? liftMedia(lift, [media, item], context) : item,
   ]);
-  return { ...response, content: objectFromEntries(content) };
+  return { ...response, content: objectFromEntries(lifted) };
 }
 
 /** Lifts the inline schemas of shared error responses into component schemas. */
@@ -143,15 +148,16 @@ export function liftErrorResponses(doc: JsonObject, operations: readonly JsonObj
   const classes = responseClasses(operations);
   const schemas = getObject(components, 'schemas') ?? {};
   const context: LiftContext = { taken: new Set(Object.keys(schemas).map(asciiFold)), schemas: [], lifted: [] };
-  const liftable = (name: string): JsonObject | undefined => {
+  const liftable = (name: string): Liftable | undefined => {
     const response = getObject(responses, name);
-    const used = classes.get(name);
-    const errorsOnly = used !== undefined && !used.has('success');
-    return response !== undefined && errorsOnly && inlineSchemas(response).length > 0 ? response : undefined;
+    const content = response === undefined ? undefined : getObject(response, 'content');
+    const errorsOnly = classes.get(name)?.has('success') === false;
+    if (response === undefined || content === undefined || !errorsOnly) return undefined;
+    return inlineSchemas(content).length > 0 ? { response, content } : undefined;
   };
   const lifted = sortCodePoint(Object.keys(responses)).flatMap((name): [string, Json][] => {
-    const response = liftable(name);
-    return response === undefined ? [] : [[name, liftResponse(name, response, context)]];
+    const found = liftable(name);
+    return found === undefined ? [] : [[name, liftResponse(name, found, context)]];
   });
   if (lifted.length === 0) return { doc, lifted: [], changes: [] };
   const sources = new Map<string, string>();

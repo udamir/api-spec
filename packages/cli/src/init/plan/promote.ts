@@ -14,13 +14,12 @@ import {
   childPointer,
   getObject,
   objectFromEntries,
-  parsePointer,
   sortCodePoint,
   type Json,
   type JsonObject,
 } from '../../util/index.ts';
 import { InitStop, initFinding } from '../findings.ts';
-import { componentName, internalPointer, nodeAt, schemaRef } from './refs.ts';
+import { componentName, internalPointer, nodeAt, schemaRef, segmentsOf } from './refs.ts';
 import {
   ROOT,
   SCHEMA,
@@ -76,7 +75,7 @@ function collectTargets(doc: JsonObject): Targets {
 }
 
 function words(pointer: string): string {
-  const segments = (parsePointer(pointer) ?? []).filter((segment) => !SKIPPED.has(segment));
+  const segments = segmentsOf(pointer).filter((segment) => !SKIPPED.has(segment));
   return segments.map((segment) => RENAMED[segment] ?? pascalCase(segment)).join('');
 }
 

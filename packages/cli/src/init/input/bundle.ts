@@ -76,6 +76,7 @@ function provenanceOf(
   const out = new Map<string, SourceLocation>();
   for (const [ref, location] of sourceMap) {
     const pointer = refId(ref);
+    /* v8 ignore next -- the bundler writes its source map keys as valid fragments (`#/components/…`) */
     if (pointer !== undefined) out.set(pointer, { file: location.document, pointer: formatPointer(location.tokens) });
   }
   return out;

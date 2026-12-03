@@ -14,13 +14,12 @@ import {
   getProp,
   isJsonObject,
   isString,
-  parsePointer,
   sortCodePoint,
   type Json,
   type JsonObject,
 } from '../../util/index.ts';
 import { isErrorStatus } from './errors.ts';
-import { componentName } from './refs.ts';
+import { componentName, segmentsOf } from './refs.ts';
 import { SCHEMA, eachSchema, mappingRefs } from './walk.ts';
 
 export type UseClass = 'request' | 'parameter' | 'success' | 'error';
@@ -61,7 +60,7 @@ function callbackClass(operation: JsonObject, segments: readonly string[]): UseC
 
 /** The use class of a schema position inside an Operation Object. */
 export function useClassAt(operation: JsonObject, pointer: string): UseClass {
-  const segments = parsePointer(pointer) ?? [];
+  const segments = segmentsOf(pointer);
   const [head, second] = segments;
   if (head === 'callbacks') return callbackClass(operation, segments);
   if (head === 'requestBody') return 'request';

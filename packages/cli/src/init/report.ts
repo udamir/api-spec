@@ -64,7 +64,7 @@ function copyGroups(plan: ImportPlan): Json {
 export function initReportData(input: ReportInput): JsonObject {
   return {
     mode: input.options.mode,
-    input: input.loaded.files[0] ?? null,
+    input: input.loaded.entry,
     sourceVersion: input.loaded.version,
     dryRun: input.options.dryRun,
     status: input.status,

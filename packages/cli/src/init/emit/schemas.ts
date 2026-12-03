@@ -11,7 +11,7 @@ import { BASE_VERSION, relativeReference } from '../../revision/index.ts';
 import { deepEqual, getOr, getProp, isJsonObject, isString, type Json, type JsonObject } from '../../util/index.ts';
 import type { PlacementKind } from '../plan/placement.ts';
 import { componentName, siblingsOf } from '../plan/refs.ts';
-import { SCHEMA, rewriteNodeRefs, transform } from '../plan/walk.ts';
+import { SCHEMA, rewriteNodeRefs, transform, transformObject, type Visit } from '../plan/walk.ts';
 import { ANNOTATIONS } from '../convert/schema30.ts';
 
 export const SCHEMA_MARKER = 'x-aspec-schema';
@@ -36,7 +36,7 @@ const SIBLING_BLOCKERS: ReadonlySet<string> = new Set([
 ]);
 
 /** Whether `$ref` siblings fold into a copy of the target keyword by keyword (what the effective model does). */
-export function mergeable(siblings: JsonObject, target: Json): boolean {
+export function mergeable(siblings: JsonObject, target: Json): target is JsonObject {
   if (!isJsonObject(target) || getProp(target, '$ref') !== undefined) return false;
   return Object.entries(siblings).every(([key, value]) => {
     if (key.startsWith('x-')) return true;
@@ -151,9 +151,12 @@ export class SchemaEmitter {
 
   /** A schema value with every component reference placed. */
   schema(value: Json, scope: SchemaScope): Json {
-    return transform(value, SCHEMA, (node, context, pointer) =>
-      isSchemaContext(context) ? this.#node(node, { scope, pointer: `${scope.at}${pointer}` }) : node,
-    );
+    return transform(value, SCHEMA, this.#visit(scope));
+  }
+
+  #visit(scope: SchemaScope): Visit {
+    return (node, context, pointer) =>
+      isSchemaContext(context) ? this.#node(node, { scope, pointer: `${scope.at}${pointer}` }) : node;
   }
 
   #node(node: JsonObject, site: Site): JsonObject {
@@ -181,10 +184,11 @@ export class SchemaEmitter {
     if (kind === 'inline' && !inChain) return this.#inline(name, siblings, site);
     const ref = this.#fileRef(name, site.scope);
     const target = this.content(name);
-    const derived = (kind === 'type' || kind === 'error') && hasValidation(siblings) && mergeable(siblings, target);
-    if (!derived) return { $ref: ref, ...siblings };
-    const copy = this.schema(target, { ...site.scope, at: site.pointer });
-    return { [DERIVED_MARKER]: ref, ...(isJsonObject(copy) ? copy : {}), ...siblings };
+    if ((kind === 'type' || kind === 'error') && hasValidation(siblings) && mergeable(siblings, target)) {
+      const copy = transformObject(target, SCHEMA, this.#visit({ ...site.scope, at: site.pointer }));
+      return { [DERIVED_MARKER]: ref, ...copy, ...siblings };
+    }
+    return { $ref: ref, ...siblings };
   }
 
   #inline(name: string, siblings: JsonObject, site: Site): JsonObject {

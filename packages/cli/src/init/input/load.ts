@@ -27,6 +27,8 @@ export interface InputRequest {
 }
 
 export interface LoadedInput {
+  /** The entry path (relative to the input boundary) */
+  readonly entry: string;
   /** The snapshot: the bundled input in its source dialect */
   readonly doc: JsonObject;
   readonly dialect: SourceDialect;
@@ -89,7 +91,8 @@ function hoisted(entryValue: JsonObject, provenance: ReadonlyMap<string, SourceL
   };
 }
 
-function checkLoss(entry: string, entryValue: JsonObject, bundled: BundledInput): void {
+/** Stops `init` with RF-006 when the bundle differs from a direct dereference of the raw files. */
+export function checkLoss(entry: string, entryValue: JsonObject, bundled: BundledInput): void {
   if (bundled.documents.size <= 1) return;
   const difference = lossDifference({
     raw: { documents: bundled.documents },
@@ -124,6 +127,7 @@ export async function loadInput(request: InputRequest): Promise<LoadedInput> {
   checkLoss(request.entry, entry.value, bundled);
   const removed: string[] = [];
   return {
+    entry: request.entry,
     doc: stripObject(bundled.doc, '', removed),
     dialect: detected.dialect,
     version: detected.version,
