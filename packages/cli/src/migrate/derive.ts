@@ -418,8 +418,11 @@ function withHistory(input: DeriveInput, path: string, file: StateFile, moves: M
   return { ...file, model: { version, history: [...base.model.history, { version, entry }] } };
 }
 
-function endpointChanged(base: StateFile, file: StateFile, moved: boolean): boolean {
-  if (moved) return true;
+/**
+ * Whether an endpoint's content differs from the base's, its references compared as written at the base: a file moved
+ * with unchanged content takes no version (MCD S-05).
+ */
+function endpointChanged(base: StateFile, file: StateFile): boolean {
   return !deepEqualOrdered(
     withMember(base, VERSIONS_KEY, undefined).content,
     withMember(file, VERSIONS_KEY, undefined).content,
@@ -431,7 +434,7 @@ function withEndpointVersions(input: DeriveInput, path: string, file: StateFile)
   if (!isEndpoint(base))
     return withMember(file, VERSIONS_KEY, endpointVersionsJson(appendEndpointVersion([], input.tag)));
   const versions = parseEndpointVersions(member(base, VERSIONS_KEY)).versions;
-  const changed = endpointChanged(base, file, input.applied.origin.get(path) !== path);
+  const changed = endpointChanged(base, asAtBase(input, path, file));
   const next = changed ? appendEndpointVersion(versions, input.tag) : versions;
   return withMember(file, VERSIONS_KEY, endpointVersionsJson(next));
 }

@@ -61,7 +61,7 @@ describe('derive: versions and the cascade (AD §7)', () => {
     });
   });
 
-  it.skip("gives an endpoint moved with unchanged content no version (MCD S-05)", async () => {
+  it('gives an endpoint moved with unchanged content no version (MCD S-05)', async () => {
     const result = await appliedOk([
       { file: 'api/orders/listOrders.yaml', rename: [{ path: '', to: 'api/v1/orders/listOrders.yaml' }] },
     ]);
