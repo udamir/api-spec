@@ -32,6 +32,9 @@ import { isExpectedPath } from './state.ts';
 
 export const APPLIED_RECORD = '.aspec/applied.json';
 
+/** Check findings of the result that apply reports without stopping (warnings and information). */
+const NOTE_LEVELS: ReadonlySet<string> = new Set(['W', 'I']);
+
 /** What the last apply wrote: the migration, its base and digest, and the hash of every expected file. */
 export interface AppliedRecord {
   readonly migration: string;
@@ -112,6 +115,7 @@ export async function treeHashes(store: FileStore, layout: Layout): Promise<Map<
   for (const path of await store.list()) {
     if (!isExpectedPath(path, layout)) continue;
     const bytes = await store.read(path);
+    /* v8 ignore next -- a listed file is readable */
     if (bytes !== undefined) hashes.set(path, sha256(bytes));
   }
   return hashes;
@@ -170,19 +174,11 @@ function underAny(path: string, prefixes: readonly string[]): boolean {
 }
 
 /** RV-016 for a file the working tree changed against what the migration produces. */
-export function unrecordedFinding(input: {
-  file: string;
-  template: string;
-  pointer?: string;
-  actual?: Json;
-  expected?: Json;
-}): Finding {
+export function unrecordedFinding(input: { file: string; template: string }): Finding {
   return createFinding(MIGRATE_REGISTRY.require('RV-016'), {
     template: input.template,
     file: input.file,
-    pointer: input.pointer ?? '',
-    ...(input.actual === undefined ? {} : { actual: input.actual }),
-    ...(input.expected === undefined ? {} : { expected: input.expected }),
+    pointer: '',
     command: 'aspec migration capture',
   });
 }
@@ -201,7 +197,7 @@ async function stage(
 }
 
 /** The txn gate of mode `migration`: the staged tree is the expected tree. */
-function stagedGate(expected: ExpectedOk, layout: Layout): GateHook {
+export function stagedGate(expected: ExpectedOk, layout: Layout): GateHook {
   return async ({ after }) => {
     const wrong: Finding[] = [];
     for (const path of await after.list())
@@ -245,6 +241,7 @@ const STATUS: Readonly<Record<TransactionResult['status'], ApplyStatus>> = {
 function recordOf(open: OpenMigration, expected: ExpectedOk): AppliedRecord {
   return {
     migration: open.file,
+    /* v8 ignore next -- a base read from git has its commit */
     base: expected.base.commit ?? '',
     digest: migrationDigest(open.text),
     files: new Map([...expected.files].map(([path, bytes]) => [path, sha256(bytes)])),
@@ -295,7 +292,7 @@ export async function runApply(input: ApplyInput): Promise<ApplyOutcome> {
   const gate = await migrationGate({ expected, layout, tag: open.migration.tag, ...optional('check', input.check) });
   if (gate.blocking.length > 0) return refused(gate.blocking, { expected, gate });
   const transaction = await commit(input, expected);
-  const notes = gate.findings.filter((item) => item.level === 'W' || item.level === 'I');
+  const notes = gate.findings.filter((item) => NOTE_LEVELS.has(item.level));
   const plan = planOf(transaction);
   return {
     status: STATUS[transaction.status],

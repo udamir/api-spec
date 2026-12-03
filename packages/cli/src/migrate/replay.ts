@@ -16,8 +16,10 @@ type Item = { readonly path: string; readonly value?: Json; readonly to?: string
 export function applyChange(root: Json, context: Context, change: { list: ChangeListName; item: Item }): Applied {
   const { list, item } = change;
   const target = { root, context, path: item.path };
+  /* v8 ignore next -- rename items have a target */
   if (list === 'rename') return renameNode(target, item.to ?? '');
   if (list === 'remove') return removeNode(target);
+  /* v8 ignore next -- value items have a value */
   return list === 'update' ? updateNode(target, item.value ?? null) : addNode(target, item.value ?? null);
 }
 

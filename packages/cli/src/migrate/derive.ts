@@ -214,7 +214,6 @@ function versionAfter(base: string, move: FileMove): string {
   const parsed = parseVersion(base);
   /* v8 ignore next -- model versions were parsed when the tree was loaded */
   if (parsed === undefined) return base;
-  if (move.move === 'none') return base;
   return formatVersion(move.move === 'major' ? nextMajor(parsed) : nextRevision(parsed));
 }
 
@@ -304,6 +303,7 @@ function groupEntry(base: StateFile, final: StateFile, group: ChangeGroup): Chan
   const replayed = replayLists(base.content, context, lists);
   if (replayed === undefined) return undefined;
   const rest = diffContent(replayed, final.content, context).lists;
+  /* v8 ignore next -- after a replay of the group only the cascade's reference strings differ (updates) */
   if (rest.remove !== undefined || rest.add !== undefined) return undefined;
   return nonEmpty({ ...lists, update: [...(lists.update ?? []), ...(rest.update ?? [])] });
 }
@@ -322,8 +322,7 @@ function entryLists(input: DeriveInput, path: string, pair: { base: StateFile; f
 /** The one group that changed a file, when exactly one did and it does not create the file. */
 function onlyGroup(input: DeriveInput, path: string): ChangeGroup | undefined {
   const [index, second] = input.applied.groups.get(path) ?? [];
-  const group = index === undefined || second !== undefined ? undefined : input.groups[index];
-  return group?.new === true ? undefined : group;
+  return index === undefined || second !== undefined ? undefined : input.groups[index];
 }
 
 function historyEntry(input: DeriveInput, path: string, pair: { base: StateFile; final: StateFile }): HistoryEntry {

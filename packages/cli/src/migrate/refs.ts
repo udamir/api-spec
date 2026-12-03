@@ -7,7 +7,7 @@
 import { stripRootIndex } from '../layout/index.ts';
 import { walkContexts, type Context } from '../oas/index.ts';
 import { relativeReference, resolveReference, splitReference, splitVersionPointer } from '../revision/index.ts';
-import { childPointer, getProp, isJsonObject, isString, type Json } from '../util/index.ts';
+import { childPointer, getProp, isJsonObject, isString, type Json, type JsonObject } from '../util/index.ts';
 import { setAtPointer, type StateFile } from './state.ts';
 
 export interface RefSite {
@@ -23,9 +23,9 @@ function isFileMapping(value: string): boolean {
   return value.includes('/') || value.includes('#') || value.endsWith('.yaml');
 }
 
-function mappingSites(value: Json, pointer: string): RefSite[] {
-  const mapping = isJsonObject(value) ? getProp(value, 'mapping') : undefined;
-  if (!isJsonObject(mapping)) return [];
+function mappingSites(value: JsonObject, pointer: string): RefSite[] {
+  const mapping = getProp(value, 'mapping');
+  if (mapping === undefined || !isJsonObject(mapping)) return [];
   return Object.entries(mapping).flatMap(([name, target]) =>
     isString(target) && isFileMapping(target)
       ? [{ pointer: childPointer(childPointer(pointer, 'mapping'), name), holder: pointer, ref: target }]

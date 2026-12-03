@@ -75,6 +75,7 @@ export async function openMigrationFiles(input: {
   const files = await migrationFiles(input.store);
   if (input.git !== undefined && input.target !== undefined) {
     const merged = new Set(await inventoryAt(input.git, input.target.commit));
+    /* v8 ignore next -- migration files have a tag in their name */
     return files.filter((path) => !merged.has(tagOfPath(path) ?? ''));
   }
   const inventory = await storeInventory(input.store);
@@ -82,6 +83,7 @@ export async function openMigrationFiles(input: {
   const last = inventory.at(-1);
   const lastOpen = last !== undefined && input.git !== undefined && (await appliedHere(input.store, input.git, last));
   return files.filter((path) => {
+    /* v8 ignore next -- migration files have a tag in their name */
     const tag = tagOfPath(path) ?? '';
     return !listed.has(tag) || (lastOpen && tag === last);
   });

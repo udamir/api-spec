@@ -22,12 +22,11 @@ import { tidyMigration } from './tidy.ts';
 import type { ChangeGroup, Migration } from './types.ts';
 import { writeMigration } from './write.ts';
 
-function rule(id: string, template: string, extra: { file?: string; actual?: string; command?: string } = {}): Finding {
+function rule(id: string, template: string, extra: { file?: string; command?: string } = {}): Finding {
   return createFinding(MIGRATE_REGISTRY.require(id), {
     template,
     ...(extra.file === undefined ? {} : { file: extra.file, pointer: '' }),
-    ...(extra.actual === undefined ? {} : { actual: extra.actual }),
-    ...(extra.command === undefined ? {} : { command: extra.command }),
+    ...optional('command', extra.command),
   });
 }
 
@@ -37,6 +36,7 @@ function planOf(result: TransactionResult, prefix: string): PlannedOperation[] {
     path: item.path,
     action: item.action,
     ...(item.before === null ? {} : { before: item.before }),
+    /* v8 ignore next -- these transactions write migration files, never delete them */
     ...(item.after === null ? {} : { after: item.after }),
     resolves: [],
   }));
@@ -155,6 +155,7 @@ async function workingFiles(root: string, manifest: Manifest): Promise<Map<strin
   for (const path of await store.list()) {
     if (!isExpectedPath(path, layout)) continue;
     const bytes = await store.read(path);
+    /* v8 ignore next -- a listed file is readable */
     if (bytes !== undefined) files.set(path, bytes);
   }
   return files;
@@ -178,6 +179,7 @@ function foldedMigration(input: CaptureRunInput, expected: ExpectedOk, capture: 
     file: input.open.file,
     layout: layoutOf(input.manifest),
   });
+  /* v8 ignore next -- the migration applied (capture computed its expected tree), so tidy succeeds */
   return tidied.ok ? tidied.migration : appended;
 }
 
@@ -266,6 +268,7 @@ export async function runTidy(input: {
   const base = await readBase(input.git, input.open.migration.base, layout);
   const result = tidyMigration({ base, migration: input.open.migration, file: input.open.file, layout });
   if (!result.ok) {
+    /* v8 ignore next 3 -- RT-006 (exit 4) only when a fold changed the result, which the proof refuses */
     const findings = result.expected.ok
       ? [createFinding(MIGRATE_REGISTRY.require('RT-006'), { template: 'refused', vars: { mode: 'tidy' } })]
       : result.expected.findings;

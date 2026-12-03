@@ -16,7 +16,7 @@ import {
 import { writeCanonical } from '../normalize/index.ts';
 import { ROOT_CONTEXTS, childContext, type Context } from '../oas/index.ts';
 import { BASE_VERSION, wrapModel, type History } from '../revision/index.ts';
-import { childPointer, isJsonArray, isJsonObject, objectFromEntries, parsePointer, type Json } from '../util/index.ts';
+import { isJsonArray, isJsonObject, objectFromEntries, parsePointer, type Json } from '../util/index.ts';
 
 export interface ModelInfo {
   readonly version: string;
@@ -87,6 +87,7 @@ export function isExpectedPath(path: string, layout: Layout): boolean {
 
 /** The value with the node at a concrete pointer replaced (copies only along the path). */
 export function setAtPointer(root: Json, pointer: string, value: Json): Json {
+  /* v8 ignore next -- pointers come from walking a value */
   const segments = parsePointer(pointer) ?? [];
   const write = (node: Json, index: number): Json => {
     const segment = segments[index];
@@ -102,9 +103,4 @@ export function setAtPointer(root: Json, pointer: string, value: Json): Json {
     );
   };
   return write(root, 0);
-}
-
-/** The file pointer of a content pointer. */
-export function filePointerOf(file: Pick<StateFile, 'model'>, pointer: string): string {
-  return file.model === undefined ? pointer : `${childPointer('', file.model.version)}${pointer}`;
 }

@@ -94,6 +94,7 @@ async function treeView(input: StatusInput, open: OpenMigration, target: Target 
         template: 'target-changed',
         file,
         pointer: '',
+        /* v8 ignore next -- files moved on the target only with a target */
         command: `aspec rebase --target ${target?.ref ?? ''}`,
       }),
     ),
@@ -112,11 +113,13 @@ function stateCommand(view: TreeView, open: OpenMigration): string | undefined {
 
 function nextCommand(view: TreeView, open: OpenMigration, target: Target | undefined): string {
   if ((open.migration.conflict ?? []).length > 0) return 'aspec resolve';
+  /* v8 ignore next -- files moved on the target only with a target */
   if (view.moved.length > 0) return `aspec rebase --target ${target?.ref ?? ''}`;
   return stateCommand(view, open) ?? (target === undefined ? 'aspec check' : `aspec prepare --target ${target.ref}`);
 }
 
 function textLines(open: OpenMigration, view: TreeView, data: { next: string; target?: Target }): string[] {
+  /* v8 ignore next -- the expected tree was computed, so the migration has a base */
   const base = open.migration.base ?? '';
   const lines = [
     `migration: ${open.file} (${open.migration.tag}: ${open.migration.title})`,
@@ -155,6 +158,7 @@ async function statusData(
     uncaptured: [...tree.uncaptured],
     applied: record === undefined ? null : { migration: record.migration, base: record.base, digest: record.digest },
     base: {
+      /* v8 ignore next -- the expected tree was computed, so the migration has a base */
       commit: base ?? null,
       target: target === undefined ? null : { ref: target.ref, commit: target.commit },
       upToDate: target === undefined || target.commit === base,

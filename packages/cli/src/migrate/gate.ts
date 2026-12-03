@@ -10,7 +10,7 @@ import { loadTree, type Layout, type Manifest, type Tree } from '../layout/index
 import { runCheck, type Stage } from '../lint/index.ts';
 import { createFinding, type ChangeRef, type Finding, type RuleRegistry } from '../report/index.ts';
 import { MemoryStore, type FileStore } from '../store/index.ts';
-import { getProp, isJsonObject, isString, parsePointer, type Json } from '../util/index.ts';
+import { getProp, isJsonObject, isString, optional, parsePointer, type Json } from '../util/index.ts';
 import type { ChangeOrigin } from './engine.ts';
 import type { ExpectedOk } from './expected.ts';
 import { MIGRATE_REGISTRY } from './rules.ts';
@@ -51,39 +51,39 @@ export function storeOfFiles(files: ReadonlyMap<string, Uint8Array>): FileStore 
   return new MemoryStore(Object.fromEntries(files));
 }
 
-function member(tree: Tree, file: string | undefined, key: string): Json | undefined {
-  const value = file === undefined ? undefined : tree.files.get(file)?.value;
+function member(tree: Tree, file: string, key: string): Json | undefined {
+  const value = tree.files.get(file)?.value;
   return value !== undefined && isJsonObject(value) ? getProp(value, key) : undefined;
 }
 
-function successorOf(result: Tree, id: string | undefined): boolean {
-  if (id === undefined) return false;
-  return [...result.files.values()].some(
-    (file) => file.kind === 'endpoint' && isJsonObject(file.value) && getProp(file.value, 'x-aspec-supersedes') === id,
-  );
+/** An endpoint names `file`'s endpoint as the one it supersedes (at the base: apply drops links to removed endpoints). */
+function successorOf(trees: { base: Tree; result: Tree }, file: string): boolean {
+  const id = trees.base.files.get(file)?.name;
+  const paths = [...trees.base.files.keys()];
+  return paths.some((path) => id !== undefined && member(trees.base, path, 'x-aspec-supersedes') === id);
 }
 
-function removalAllowed(base: Tree, result: Tree, file: string | undefined): boolean {
-  const deprecated = member(base, file, 'deprecated') === true;
-  const successor = member(base, file, 'x-aspec-superseded-by');
-  const id = file === undefined ? undefined : base.files.get(file)?.name;
-  return deprecated && (isString(successor) || successorOf(result, id));
+/** AD §9.6: an endpoint may go once it is deprecated and has a successor. */
+function removalAllowed(trees: { base: Tree; result: Tree }, file: string): boolean {
+  const deprecated = member(trees.base, file, 'deprecated') === true;
+  return deprecated && (isString(member(trees.base, file, 'x-aspec-superseded-by')) || successorOf(trees, file));
 }
 
 function breakingFindings(trees: { base: Tree; result: Tree }, endpoints: readonly EndpointChanges[]): Finding[] {
   const before = assemble(trees.base).operations;
   const after = assemble(trees.result).operations;
   return endpoints.flatMap((item) => {
-    const file = (after.get(item.route) ?? before.get(item.route))?.file;
+    /* v8 ignore next -- a classified route is an operation of one of the two models */
+    const file = (after.get(item.route) ?? before.get(item.route))?.file ?? '';
     const removed = item.status === 'removed';
-    if (removed ? removalAllowed(trees.base, trees.result, file) : item.class !== 'breaking') return [];
+    if (removed ? removalAllowed(trees, file) : item.class !== 'breaking') return [];
     const breaking = item.changes.filter((change) => change.class === 'breaking');
     return [
       createFinding(MIGRATE_REGISTRY.require('RV-006'), {
         template: 'breaking',
-        ...(file === undefined ? {} : { file }),
+        file,
         pointer: '',
-        context: { route: item.route, ...(item.operationId === undefined ? {} : { endpoint: item.operationId }) },
+        context: { route: item.route, ...optional('endpoint', item.operationId) },
         actual: {
           status: item.status,
           changes: breaking.map((change) => ({ pointer: change.pointer, keyword: change.keyword, rule: change.rule })),
@@ -113,12 +113,14 @@ export function changeAt(
 
 /** The segments of a file pointer under the content root (the version segment of a model file dropped). */
 function contentSegments(pointer: string, version: string | undefined): readonly string[] {
+  /* v8 ignore next -- finding pointers are JSON Pointers */
   const segments = parsePointer(pointer) ?? [];
   return version !== undefined && segments[0] === version ? segments.slice(1) : segments;
 }
 
 /** The depth of a written node when `content` is at or below it, else -1. */
 function writtenDepth(pointer: string, content: readonly string[]): number {
+  /* v8 ignore next -- origin pointers are JSON Pointers */
   const written = parsePointer(pointer) ?? [];
   const inside = written.length <= content.length && written.every((segment, index) => content[index] === segment);
   return inside ? written.length : -1;
@@ -140,7 +142,7 @@ export function withChanges(findings: readonly Finding[], expected: ExpectedOk):
 }
 
 /** A key of a finding that survives version moves (the version segment of model file pointers dropped). */
-function stableKey(item: Finding, versions: ReadonlySet<string>): string {
+export function stableKey(item: Finding, versions: ReadonlySet<string>): string {
   const segments = parsePointer(item.location.pointer ?? '') ?? [];
   const pointer =
     segments[0] !== undefined && versions.has(segments[0]) ? segments.slice(1).join('/') : segments.join('/');

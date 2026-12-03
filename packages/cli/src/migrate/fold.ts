@@ -13,11 +13,12 @@ import { formatPointer, optional, parsePointer, type Json } from '../util/index.
 import { applyChange } from './replay.ts';
 import type { ChangeGroup } from './types.ts';
 
+/** One change as a fold step: `value` is `null` and `to` empty where the list has none. */
 interface Op {
   readonly list: ChangeListName;
   readonly path: readonly string[];
-  readonly value?: Json;
-  readonly to?: string;
+  readonly value: Json;
+  readonly to: string;
   readonly note?: string;
 }
 
@@ -33,28 +34,23 @@ function noteOf(item: { readonly note?: string }): { note?: string } {
   return optional('note', item.note);
 }
 
+function opOf(list: ChangeListName, item: { path: string; value?: Json; to?: string; note?: string }): Op {
+  /* v8 ignore next -- value items have a value and rename items a target; the defaults stand for the others */
+  return { list, path: segmentsOf(item.path), value: item.value ?? null, to: item.to ?? '', ...noteOf(item) };
+}
+
 function opsOf(group: ChangeLists): Op[] {
   return [
-    ...(group.rename ?? []).map((item): Op => ({
-      list: 'rename',
-      path: segmentsOf(item.path),
-      to: item.to,
-      ...noteOf(item),
-    })),
-    ...(group.remove ?? []).map((item): Op => ({ list: 'remove', path: segmentsOf(item.path), ...noteOf(item) })),
-    ...(group.update ?? []).map((item): Op => ({
-      list: 'update',
-      path: segmentsOf(item.path),
-      value: item.value,
-      ...noteOf(item),
-    })),
-    ...(group.add ?? []).map((item): Op => ({
-      list: 'add',
-      path: segmentsOf(item.path),
-      value: item.value,
-      ...noteOf(item),
-    })),
+    ...(group.rename ?? []).map((item) => opOf('rename', item)),
+    ...(group.remove ?? []).map((item) => opOf('remove', item)),
+    ...(group.update ?? []).map((item) => opOf('update', item)),
+    ...(group.add ?? []).map((item) => opOf('add', item)),
   ];
+}
+
+/** The change item of an op (for the path engine). */
+function itemOf(op: Op, path: string): { path: string; value: Json; to: string } {
+  return { path, value: op.value, to: op.to };
 }
 
 function samePath(a: readonly string[], b: readonly string[]): boolean {
@@ -67,7 +63,7 @@ function above(a: readonly string[], b: readonly string[]): boolean {
 }
 
 function renamedPath(op: Op): readonly string[] {
-  return [...op.path.slice(0, -1), op.to ?? ''];
+  return [...op.path.slice(0, -1), op.to];
 }
 
 function appends(op: Op): boolean {
@@ -87,10 +83,9 @@ function intoValue(target: { ops: Op[]; at: number; root: Context }, op: Op): bo
   const host = target.ops[target.at];
   /* v8 ignore next -- the caller found the host at this index */
   if (host === undefined) return false;
-  const context = contextAlong(target.root, host.path, host.value ?? null);
-  const relative = formatPointer(op.path.slice(host.path.length));
-  const item = { path: relative, ...optional('value', op.value), ...optional('to', op.to) };
-  const applied = applyChange(host.value ?? null, context, { list: op.list, item });
+  const context = contextAlong(target.root, host.path, host.value);
+  const item = itemOf(op, formatPointer(op.path.slice(host.path.length)));
+  const applied = applyChange(host.value, context, { list: op.list, item });
   if (!applied.ok) return false;
   target.ops[target.at] = { ...host, value: applied.value };
   return true;
@@ -104,7 +99,7 @@ const SAME_NODE: Readonly<Record<ChangeListName, Folder>> = {
     const prior = ops[at];
     /* v8 ignore next -- the caller found it */
     if (prior === undefined) return false;
-    if (op.list === 'update') ops[at] = { ...prior, value: op.value ?? null };
+    if (op.list === 'update') ops[at] = { ...prior, value: op.value };
     else if (op.list === 'remove') ops.splice(at, 1);
     else if (op.list === 'rename') ops[at] = { ...prior, path: renamedPath(op) };
     else return false;
@@ -114,8 +109,8 @@ const SAME_NODE: Readonly<Record<ChangeListName, Folder>> = {
     const prior = ops[at];
     /* v8 ignore next -- the caller found it */
     if (prior === undefined) return false;
-    if (op.list === 'update') ops[at] = { ...prior, value: op.value ?? null };
-    else if (op.list === 'remove') ops[at] = { list: 'remove', path: prior.path, ...optional('note', prior.note) };
+    if (op.list === 'update') ops[at] = { ...prior, value: op.value };
+    else if (op.list === 'remove') ops[at] = { ...prior, list: 'remove', value: null };
     else if (op.list === 'rename') {
       ops[at] = { ...prior, path: renamedPath(op) };
       ops.splice(at, 0, op);
@@ -126,9 +121,10 @@ const SAME_NODE: Readonly<Record<ChangeListName, Folder>> = {
     const prior = ops[at];
     /* v8 ignore next -- the caller found it */
     if (prior === undefined || op.list !== 'add') return false;
-    ops[at] = { list: 'update', path: prior.path, value: op.value ?? null, ...optional('note', prior.note) };
+    ops[at] = { ...prior, list: 'update', value: op.value };
     return true;
   },
+  /* v8 ignore next -- same-node folds look up non-rename ops; ontoRenamed handles renames */
   rename: () => false,
 };
 
@@ -137,8 +133,8 @@ function ontoRenamed(ops: Op[], at: number, op: Op): boolean {
   const prior = ops[at];
   /* v8 ignore next -- the caller found it */
   if (prior === undefined) return false;
-  if (op.list === 'rename') ops[at] = { ...prior, to: op.to ?? '' };
-  else if (op.list === 'remove') ops[at] = { list: 'remove', path: prior.path, ...optional('note', prior.note) };
+  if (op.list === 'rename') ops[at] = { ...prior, to: op.to };
+  else if (op.list === 'remove') ops[at] = { ...prior, list: 'remove', to: '' };
   else ops.push(op);
   return true;
 }
@@ -203,10 +199,10 @@ function valid(ops: readonly Op[]): boolean {
 function listsOf(ops: readonly Op[]): ChangeLists {
   const pick = (list: ChangeListName) => ops.filter((op) => op.list === list);
   const item = (op: Op) => ({ path: formatPointer(op.path), ...optional('note', op.note) });
-  const rename = pick('rename').map((op) => ({ ...item(op), to: op.to ?? '' }));
+  const rename = pick('rename').map((op) => ({ ...item(op), to: op.to }));
   const remove = pick('remove').map(item);
-  const update = pick('update').map((op) => ({ ...item(op), value: op.value ?? null }));
-  const add = pick('add').map((op) => ({ ...item(op), value: op.value ?? null }));
+  const update = pick('update').map((op) => ({ ...item(op), value: op.value }));
+  const add = pick('add').map((op) => ({ ...item(op), value: op.value }));
   return {
     ...(rename.length > 0 ? { rename } : {}),
     ...(remove.length > 0 ? { remove } : {}),
@@ -224,10 +220,10 @@ export function foldLists(target: ChangeLists, group: ChangeLists, root: Context
 
 /** A group's changes applied to a `new: true` group's content, or `undefined` when one does not apply. */
 function intoContent(target: ChangeGroup, group: ChangeLists, root: Context): Json | undefined {
+  /* v8 ignore next -- the caller checked that the target has content */
   let content = target.content ?? null;
   for (const op of opsOf(group)) {
-    const item = { path: formatPointer(op.path), ...optional('value', op.value), ...optional('to', op.to) };
-    const applied = applyChange(content, root, { list: op.list, item });
+    const applied = applyChange(content, root, { list: op.list, item: itemOf(op, formatPointer(op.path)) });
     if (!applied.ok) return undefined;
     content = applied.value;
   }

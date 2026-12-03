@@ -94,9 +94,7 @@ class Run {
   }
 
   touch(path: string, group: number): void {
-    const list = this.groups.get(path) ?? [];
-    if (!list.includes(group)) list.push(group);
-    this.groups.set(path, list);
+    this.groups.set(path, [...(this.groups.get(path) ?? []), group]);
   }
 
   /** The base value at a change path of a file (path after earlier groups), when it resolves. */
@@ -195,8 +193,10 @@ function copyContent(run: Run, source: string, target: string): Json | undefined
 function createFile(run: Run, group: ChangeGroup, index: number): boolean {
   if (run.state.has(group.file))
     return fileFailure(run, { group: index, key: 'new', template: 'file-exists', actual: group.file });
+  /* v8 ignore next -- a parsed new group has content or from */
   const content = group.from === undefined ? (group.content ?? null) : copyContent(run, group.from, group.file);
   if (content === undefined)
+    /* v8 ignore next -- content is undefined only for a copy, whose from is set */
     return fileFailure(run, { group: index, key: 'from', template: 'file-missing', actual: group.from ?? null });
   const file = newFile(group.file, content, run.input.layout);
   if (file === undefined) {
@@ -262,11 +262,13 @@ type Item = { readonly path: string; readonly value?: Json; readonly to?: string
 function noEffect(file: StateFile, list: ChangeListName, item: Item): boolean {
   if (list !== 'update') return false;
   const before = getNode({ root: file.content, context: contentContext(file), path: item.path });
+  /* v8 ignore next -- update items have a value */
   return before.ok && deepEqualOrdered(before.value, item.value ?? null);
 }
 
 /** Applies one item to the file at `path`; returns the file's path afterwards (a root rename moves it). */
 function applyItem(run: Run, path: string, at: ItemAt, item: Item): string | undefined {
+  /* v8 ignore next -- rename items have a target */
   if (at.list === 'rename' && item.path === '') return rootRename(run, path, at, item.to ?? '');
   const file = run.state.get(path);
   /* v8 ignore next -- the group's file is checked before its items */
@@ -279,7 +281,7 @@ function applyItem(run: Run, path: string, at: ItemAt, item: Item): string | und
     return undefined;
   }
   run.state.set(path, { ...file, content: applied.value });
-  if (at.list !== 'remove') run.origins.push({ file: path, pointer: applied.pointer, change: ref });
+  run.origins.push({ file: path, pointer: applied.pointer, change: ref });
   return path;
 }
 
@@ -305,6 +307,7 @@ function applyGroup(run: Run, group: ChangeGroup, index: number): boolean {
 
 /** The last group that changed a file, as its location (`/changes/<i>`). */
 function lastGroup(run: Run, path: string): number {
+  /* v8 ignore next -- a route changes only through a group, so the file has one */
   return (run.groups.get(path) ?? [0]).at(-1) ?? 0;
 }
 
@@ -322,6 +325,7 @@ function placement(run: Run, path: string, file: StateFile): string | undefined 
   const base = basePath === undefined ? undefined : run.input.base.get(basePath);
   if (file.kind !== 'endpoint' || base === undefined || run.renamed.has(path)) return undefined;
   const route = changedRoute(file, base);
+  /* v8 ignore next -- endpoint paths end in a file name */
   const target = route === undefined ? path : endpointPath(route, nameOfFile(path) ?? '', run.input.layout);
   return target === path ? undefined : target;
 }

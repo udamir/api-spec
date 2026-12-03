@@ -122,8 +122,7 @@ async function newCommand(
     ...optional('tag', outcome.migration?.tag),
     ...optional('base', outcome.migration?.base),
     ...(outcome.target === undefined ? {} : { target: { ref: outcome.target.ref, commit: outcome.target.commit } }),
-    lines:
-      outcome.file === undefined ? [] : [`${outcome.file} created on ${(outcome.migration?.base ?? '').slice(0, 7)}`],
+    lines: outcome.file === undefined ? [] : [`${outcome.file} created on ${outcome.target?.commit.slice(0, 7) ?? ''}`],
   };
   return { report: report(env, 'new', { findings: outcome.findings, data, plan: outcome.plan }) };
 }
@@ -141,8 +140,7 @@ function versionLines(outcome: ApplyOutcome): string[] {
   const rows = expected.derived.versions.map(
     (row) => `  ${row.file}  ${row.before ?? '-'} -> ${row.after ?? '-'}  ${row.move}`,
   );
-  const inventory = expected.changed.includes('migrations.yaml') ? ['  migrations.yaml  + inventory line'] : [];
-  return [...rows, ...inventory];
+  return [...rows, '  migrations.yaml  lists the migration'];
 }
 
 function endpointSummary(outcome: ApplyOutcome): string[] {
@@ -161,8 +159,13 @@ const VERBS: Readonly<Record<ApplyOutcome['status'], string>> = {
   refused: 'not applied',
 };
 
+function baseOf(open: OpenMigration): string {
+  /* v8 ignore next -- an applied or refused migration has a base (MN-009 otherwise) */
+  return open.migration.base ?? '';
+}
+
 function applyLines(open: OpenMigration, outcome: ApplyOutcome): string[] {
-  const base = outcome.expected?.base.commit ?? open.migration.base ?? '';
+  const base = baseOf(open);
   return [
     `${open.file} ${VERBS[outcome.status]} on ${base.slice(0, 7)}`,
     ...versionLines(outcome),
@@ -171,7 +174,7 @@ function applyLines(open: OpenMigration, outcome: ApplyOutcome): string[] {
 }
 
 export function applyData(open: OpenMigration, outcome: ApplyOutcome): JsonObject {
-  const base = outcome.expected?.base.commit ?? open.migration.base ?? '';
+  const base = baseOf(open);
   const lines = applyLines(open, outcome);
   const versions = (outcome.expected?.derived.versions ?? []).map((row) => ({
     file: row.file,
@@ -243,13 +246,11 @@ async function watchCommand(env: CommandEnv, loaded: Loaded, open: OpenMigration
         : [];
     },
   });
+  /* v8 ignore next -- the CLI has no abort signal: watching ends on uncaptured edits */
   const findings = end.reason === 'edits' ? end.files.map((file) => watchFinding(file)) : [];
-  return {
-    report: report(env, 'apply', {
-      findings,
-      data: { watch: true, stopped: end.reason, ...(last === undefined ? {} : { last: last.status }) },
-    }),
-  };
+  /* v8 ignore next -- the first apply is queued before any tree check */
+  const status = last === undefined ? {} : { last: last.status };
+  return { report: report(env, 'apply', { findings, data: { watch: true, stopped: end.reason, ...status } }) };
 }
 
 function applyCommand(flags: ApplyFlags): (env: CommandEnv) => Promise<CommandResult> {

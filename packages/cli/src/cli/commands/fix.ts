@@ -117,14 +117,11 @@ function planOperations(plan: FixPlan): PlannedOperation[] {
 
 /** Notes per file: `fix <rule-id>[, <rule-id>…]` for the rules whose edits touch it. */
 function notesOf(fixes: readonly PlannedFix[]): (file: string) => string | undefined {
-  return (file) => {
-    const rules = sortCodePoint(
-      new Set(
-        fixes.filter((fix) => fix.edits.some((edit) => edit.file === file || edit.to === file)).map((fix) => fix.rule),
-      ),
-    );
-    return rules.length === 0 ? undefined : `fix ${rules.join(', ')}`;
-  };
+  const rules = new Map<string, Set<string>>();
+  for (const fix of fixes)
+    for (const edit of fix.edits) rules.set(edit.file, new Set([...(rules.get(edit.file) ?? []), fix.rule]));
+  const notes = new Map([...rules].map(([file, ids]) => [file, `fix ${sortCodePoint(ids).join(', ')}`]));
+  return (file) => notes.get(file);
 }
 
 /**
@@ -168,6 +165,7 @@ async function writeFixes(env: CommandEnv, plan: FixPlan): Promise<FixWrite> {
     expected.files,
     edits.flatMap((fix) => fix.edits),
   );
+  /* v8 ignore next -- the planner computed the edits on these files */
   if (working === undefined) return NOTHING;
   const git = { cwd: env.cwd };
   const date = await resolveReferenceDate({ git, clock: env.clock });

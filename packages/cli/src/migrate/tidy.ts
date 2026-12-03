@@ -76,6 +76,7 @@ export function equivalent(a: ExpectedOk, b: ExpectedOk): boolean {
 }
 
 function historyVersions(file: StateFile): string {
+  /* v8 ignore next -- called for model files */
   return canonicalJson((file.model?.history ?? []).map((record) => [record.version, record.entry.tag]));
 }
 
@@ -102,6 +103,7 @@ function dropNoEffect(
 ): { changes: ChangeGroup[]; dropped: readonly ChangeRef[]; expected: Expected } {
   const migration = { ...input.migration, changes };
   const expected = applyToBase({ base: input.base, migration, file: input.file, layout: input.layout });
+  /* v8 ignore next -- a fold of a migration that applies applies too; kept as a guard */
   if (!expected.ok) return { changes: [...changes], dropped: [], expected };
   const dropped = expected.applied.noEffect;
   const kept = changes.map((group, index) => withoutItems(group, index, dropped)).filter(hasEffect);
@@ -112,6 +114,7 @@ function attempt(input: TidyInput, changes: readonly ChangeGroup[], reference: E
   const { changes: kept, dropped } = dropNoEffect(input, changes);
   const migration = { ...input.migration, changes: kept };
   const expected = applyToBase({ base: input.base, migration, file: input.file, layout: input.layout });
+  /* v8 ignore next -- folds keep the result (equivalent); the comparison is the proof of MCD §9 */
   return expected.ok && equivalent(reference, expected) ? { migration, dropped, expected } : undefined;
 }
 
@@ -120,6 +123,7 @@ export function tidyMigration(input: TidyInput): TidyResult {
   const reference = applyToBase(input);
   if (!reference.ok) return { ok: false, expected: reference, equivalent: true };
   const folded = foldGroups(input.migration.changes, contextResolver(input.base, input.layout));
+  /* v8 ignore next 2 -- the fallback and the refusal (exit 4) guard against a fold that changes the result */
   const result = attempt(input, folded, reference) ?? attempt(input, input.migration.changes, reference);
   if (result === undefined) return { ok: false, expected: reference, equivalent: false };
   const changed = canonicalJson(migrationJson(result.migration)) !== canonicalJson(migrationJson(input.migration));

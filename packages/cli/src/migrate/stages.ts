@@ -16,7 +16,15 @@ import { GitTreeStore, gitBlobId, type FileStore } from '../store/index.ts';
 import { childPointer, deepEqualOrdered, sortCodePoint, type Json } from '../util/index.ts';
 import { getNode } from '../paths/index.ts';
 import { diffNameStatus, isWorkTree, revParse, runGit, text, type GitContext } from '../vcs/index.ts';
-import { applyToBase, layoutOf, readBase, type BaseTree, type Expected, type ExpectedOk } from './expected.ts';
+import {
+  applyToBase,
+  cachedExpected,
+  layoutOf,
+  readBase,
+  type BaseTree,
+  type Expected,
+  type ExpectedOk,
+} from './expected.ts';
 import { migrationGate } from './gate.ts';
 import { openMigration, resolveTarget, type OpenMigration } from './open.ts';
 import { replayLists, sameContent } from './replay.ts';
@@ -53,8 +61,10 @@ const MIGRATION_RULES = [
 
 interface Branch {
   readonly kind: 'branch';
+  readonly git: GitContext;
   readonly open: OpenMigration;
-  readonly expected: Expected;
+  /** The expected tree, computed once on first use */
+  readonly expected: () => Promise<Expected>;
 }
 
 interface TargetBranch {
@@ -111,7 +121,12 @@ async function situationOf(ctx: StageContext, options: MigrationStageOptions): P
   const base = await readBase(git, open.migration.base, layout).catch(() => undefined);
   if (base === undefined)
     return { kind: 'none', reason: 'the base commit of the migration is not available (git fetch)' };
-  return { kind: 'branch', open, expected: applyToBase({ base, migration: open.migration, file: open.file, layout }) };
+  let computed: Expected | undefined;
+  const expected = async (): Promise<Expected> => {
+    computed ??= applyToBase({ base, migration: open.migration, file: open.file, layout });
+    return computed;
+  };
+  return { kind: 'branch', git, open, expected };
 }
 
 function memo(options: MigrationStageOptions): (ctx: StageContext) => Promise<Situation> {
@@ -125,13 +140,33 @@ function memo(options: MigrationStageOptions): (ctx: StageContext) => Promise<Si
   };
 }
 
-async function recordedChanges(ctx: StageContext, situation: Situation): Promise<StageOutcome> {
-  if (situation.kind === 'none') return unsupported(situation.reason);
+const NOT_APPLYING = 'the migration does not apply; see migration-rules';
+
+/** Target-branch mode: the parent with the added migrations against the checked store. */
+async function targetChanges(ctx: StageContext, situation: TargetBranch): Promise<StageOutcome> {
   const expected = situation.expected;
   if (expected === undefined) return { findings: [] };
-  if (!expected.ok) return unsupported('the migration does not apply; see migration-rules');
-  const findings = await treeDifferences({ files: expected.files, store: ctx.store, layout: layoutOf(ctx.manifest) });
-  return { findings: 'applied' in expected ? locatedChanges(findings, expected) : findings };
+  if (!expected.ok) return unsupported(NOT_APPLYING);
+  const layout = layoutOf(ctx.manifest);
+  return { findings: await treeDifferences({ files: expected.files, store: ctx.store, layout }) };
+}
+
+/** Ticket-branch mode: the expected tree (from the cache when present); differences name the change that wrote them. */
+async function branchChanges(ctx: StageContext, situation: Branch): Promise<StageOutcome> {
+  const { open, git } = situation;
+  const input = { git, root: git.cwd, migration: open.migration, file: open.file, manifest: ctx.manifest };
+  const cached = await cachedExpected({ ...input, compute: situation.expected });
+  if (!cached.ok) return unsupported(NOT_APPLYING);
+  const findings = await treeDifferences({ files: cached.files, store: ctx.store, layout: layoutOf(ctx.manifest) });
+  if (findings.length === 0) return { findings };
+  const full = await situation.expected();
+  /* v8 ignore next -- the cached files came from this same migration and base, which applied */
+  return { findings: full.ok ? locatedChanges(findings, full) : findings };
+}
+
+async function recordedChanges(ctx: StageContext, situation: Situation): Promise<StageOutcome> {
+  if (situation.kind === 'none') return unsupported(situation.reason);
+  return situation.kind === 'target' ? targetChanges(ctx, situation) : branchChanges(ctx, situation);
 }
 
 function rv(rule: string, input: { template: string; file: string; pointer?: string }): Finding {
@@ -263,10 +298,9 @@ async function migrationRules(
 ): Promise<StageOutcome> {
   if (situation.kind === 'none') return unsupported(situation.reason);
   if (situation.kind === 'target') return { findings: [] };
-  const { open, expected } = situation;
+  const { open, git } = situation;
+  const expected = await situation.expected();
   if (!expected.ok) return { findings: expected.findings };
-  /* v8 ignore next -- a branch situation exists only with a repository */
-  const git = options.git ?? { cwd: '.' };
   const gate = await migrationGate({ expected, layout: layoutOf(ctx.manifest), tag: open.migration.tag });
   const target = options.target === undefined ? undefined : await resolveTarget(git, options.target);
   const moved = target === undefined ? [] : await targetMoved({ git, expected, target });

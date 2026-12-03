@@ -30,7 +30,7 @@ import { derive, type Derived } from './derive.ts';
 import { applyGroups, type EngineResult } from './engine.ts';
 import { appendInventory, parseInventory, writeInventory } from './inventory.ts';
 import { MIGRATE_REGISTRY } from './rules.ts';
-import { fileBytes, fileValue, isExpectedPath, newFile, stateOfTree, type StateFile, type TreeState } from './state.ts';
+import { fileBytes, fileValue, newFile, stateOfTree, type StateFile, type TreeState } from './state.ts';
 import type { Migration } from './types.ts';
 import { migrationJson } from './write.ts';
 
@@ -96,6 +96,7 @@ function baseMissing(commit: string | undefined, cause?: unknown): AspecError {
 export async function readBase(git: GitContext, commit: string | undefined, layout: Layout): Promise<BaseTree> {
   if (commit === undefined) throw baseMissing(commit);
   const store = await GitTreeStore.open(git, commit).catch((error: unknown) => {
+    /* v8 ignore next -- a missing commit is RT-002; anything else is rethrown as it is */
     if (isAspecError(error) && error.seed.rule === 'RT-002') throw baseMissing(commit, error);
     throw error;
   });
@@ -244,21 +245,18 @@ export async function cachedExpected(input: {
   readonly migration: Migration;
   readonly file: string;
   readonly manifest: Manifest;
-}): Promise<{ readonly files: ReadonlyMap<string, Uint8Array> } | ExpectedFailure> {
+  /** Computes the expected tree on a cache miss (default: `computeExpected`) */
+  readonly compute?: () => Promise<Expected>;
+}): Promise<{ readonly ok: true; readonly files: ReadonlyMap<string, Uint8Array> } | ExpectedFailure> {
   const path = join(input.root, EXPECTED_CACHE, `${expectedKey(input)}.json`);
   const cached = await readFile(path, 'utf8').then(decodeFiles, () => undefined);
-  if (cached !== undefined) return { files: cached };
-  const expected = await computeExpected(input);
+  if (cached !== undefined) return { ok: true, files: cached };
+  const expected = await (input.compute ?? (() => computeExpected(input)))();
   if (!expected.ok) return expected;
   await mkdir(dirname(path), { recursive: true });
   await writeFile(`${path}.tmp`, encodeFiles(expected.files));
   await rename(`${path}.tmp`, path);
-  return { files: expected.files };
-}
-
-/** Whether a path is part of the expected tree (tree files and the inventory). */
-export function inExpected(path: string, layout: Layout): boolean {
-  return isExpectedPath(path, layout);
+  return { ok: true, files: expected.files };
 }
 
 export function textOf(bytes: Uint8Array | undefined): string | undefined {

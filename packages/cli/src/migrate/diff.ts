@@ -47,7 +47,7 @@ interface Acc {
 function renameHints(node: Node, before: JsonObject, after: JsonObject, added: readonly string[]): RenameHint[] {
   const removed = Object.keys(before).filter((key) => getProp(after, key) === undefined);
   return removed.flatMap((from) => {
-    const to = added.find((key) => same(getProp(before, from) ?? null, getProp(after, key) ?? null));
+    const to = added.find((key) => same(at(before, from), at(after, key)));
     return to === undefined ? [] : [{ parent: node.path, from, to }];
   });
 }
@@ -68,6 +68,7 @@ function orderMatters(node: Node, value: Json): boolean {
 }
 
 function at(object: JsonObject, key: string): Json {
+  /* v8 ignore next -- called with keys of the object */
   return getProp(object, key) ?? null;
 }
 
@@ -91,13 +92,17 @@ function objectDiff(node: Node, before: JsonObject, after: JsonObject, acc: Acc)
 
 /** Identity segments of the elements, or `undefined` when an element has none or two share one. */
 function identities(node: Node, array: JsonArray): string[] | undefined {
-  const segments = array.map((element, index) => selectorFor(node.context, element, index));
-  if (segments.some((segment) => segment === undefined || segment.kind === 'index')) return undefined;
-  const texts = segments.flatMap((segment) => (segment === undefined ? [] : [formatSelector(segment)]));
+  const texts: string[] = [];
+  for (const [index, element] of array.entries()) {
+    const segment = selectorFor(node.context, element, index);
+    if (segment === undefined || segment.kind === 'index') return undefined;
+    texts.push(formatSelector(segment));
+  }
   return new Set(texts).size === texts.length ? texts : undefined;
 }
 
 function elementAt(array: JsonArray, index: number): Json {
+  /* v8 ignore next -- called with indexes of the array */
   return array[index] ?? null;
 }
 

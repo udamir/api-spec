@@ -42,6 +42,7 @@ function routeMatches(file: StateFile, selector: string): boolean {
   const route = file.kind === 'endpoint' ? endpointRoute(file.content) : undefined;
   if (typeof route !== 'object') return false;
   const [method, ...rest] = selector.trim().split(/\s+/);
+  /* v8 ignore next -- a split gives at least one element */
   const wanted = `${(method ?? '').toUpperCase()} ${rest.join(' ')}`;
   return formatRoute(route) === wanted || routeKey(route) === wanted;
 }
@@ -145,6 +146,7 @@ async function textDocument(
   const resolved =
     options.resolved === true && !atBase ? await resolvedDocument(expected, path, input.layout) : undefined;
   const document = resolved ?? textOf(files.get(path));
+  /* v8 ignore next -- a path found in a state has its bytes in the same tree */
   if (document === undefined) return notFound(options.selector);
   const data = { file: path, at: atBase ? 'base' : 'migration', resolved: resolved !== undefined };
   return { ok: true, file: path, document, data };
