@@ -52,10 +52,10 @@ export interface ConflictBlock {
   readonly note?: string;
 }
 
-/** How a conflict was resolved: the target's value, the migration's, or an explicit value. */
-export type ResolutionTake = 'target' | 'migration' | 'value';
+/** How a conflict was resolved: the target's value, the migration's, an explicit value, or the change dropped. */
+export type ResolutionTake = 'target' | 'migration' | 'value' | 'drop';
 
-export const RESOLUTION_TAKES: readonly ResolutionTake[] = ['target', 'migration', 'value'];
+export const RESOLUTION_TAKES: readonly ResolutionTake[] = ['target', 'migration', 'value', 'drop'];
 
 /** A recorded resolution (AD §9.7 step 4), shown by the diff and the changelog. */
 export interface Resolution {

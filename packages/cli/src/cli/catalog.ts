@@ -6,6 +6,7 @@
  * - `SCHEMAS` holds the report, manifest and migration schemas; `aspec rules` offers one option `--<name>-schema` per
  *   entry (`--report-schema`, `--manifest-schema`, `--migration-schema`, AD §11.1).
  */
+import { CHANGE_RULES } from '../change/index.ts';
 import { BD_RULES } from '../compose/index.ts';
 import { INIT_RULES } from '../init/index.ts';
 import { LAYOUT_RULES, MANIFEST_SCHEMA } from '../layout/index.ts';
@@ -30,6 +31,7 @@ export const RULE_SETS: readonly (readonly RuleDef[])[] = [
   INIT_RULES,
   MERGE_RULES,
   MN_RULES,
+  CHANGE_RULES,
 ];
 
 export const SCHEMAS: SchemaCatalog = { report: REPORT_SCHEMA, manifest: MANIFEST_SCHEMA, migration: MIGRATION_SCHEMA };

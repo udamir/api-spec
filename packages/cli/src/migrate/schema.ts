@@ -100,7 +100,7 @@ export const MIGRATION_SCHEMA: JsonObject = {
       type: 'object',
       additionalProperties: false,
       required: ['id', 'kind', 'file', 'path', 'take'],
-      properties: { ...CONFLICT_COMMON, take: { enum: ['target', 'migration', 'value'] }, value: {} },
+      properties: { ...CONFLICT_COMMON, take: { enum: ['target', 'migration', 'value', 'drop'] }, value: {} },
     },
   },
 };

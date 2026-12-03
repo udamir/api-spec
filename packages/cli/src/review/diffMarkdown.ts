@@ -258,6 +258,7 @@ const TAKES: Readonly<Record<DecisionItem['take'], string>> = {
   target: "took the target's value",
   migration: "kept the migration's value",
   value: 'set a value',
+  drop: 'dropped the change',
 };
 
 /** One recorded resolution. */
