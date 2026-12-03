@@ -1402,3 +1402,11 @@ Profiled with `node --cpu-prof` (and `--trace-gc` for memory) on the built CLI i
 - `rebase` (2.2 s at full scale) is mostly git processes; nothing changed.
 - wide-cascade apply (22 s) still waits on 3,300 fsynced backups (about 7 s) and the gate's two `check` runs.
 - Peak RSS of capture (1.7 GB) is mostly garbage the collector has not reached yet (live heap after a full collection: about 365 MB).
+
+## Wave 5 integration (gaps, perf, e2e merged)
+
+- The bundle step now runs the lint engine's error-level OA rules on every output (BD-004 `lint`, from the gaps work), which the measurements of performance pass 2 did not include. At full scale bundle takes 6.3 s (many-operations, was 5.9 s), 12.9 s (many-files, was 11.0 s), 4.8 s (wide-cascade, was 4.5 s) and 1.1 to 1.5 s (long-history, was 1.0 s). `test/load/budgets.ts` `MEASURED` takes for `bundle` the larger of the two runs, at both scales; every budget still stays under the AD §17.5 30 s bundle target.
+- `many-operations` `init` peak RSS varies between runs (640 MB in pass 2, 870 to 1,020 MB in the integration runs) with the same code: it is garbage the collector has not reached. `MEASURED` keeps the larger value, so the budget (1.5x, under 2 GiB) does not fail on collector timing.
+- `src/cli/outputs.test.ts` leaves the check cache (`.aspec/cache/`) out of the working-copy digest, as it does the transaction folder: the cache holds no output, and its presence differs from the code the golden digests were taken on. With the cache left out, the gaps code and the merged code give the golden digests of the pre-optimization code.
+- The whole-scenario determinism test (`shop-scenario.test.ts`) now allows no machine path in any report, the merge-driver wrapper included (reports name it `<git-dir>/aspec/merge-driver.sh`); `shop-determinism.test.ts`, which carried that rule for S0 only, is replaced by it. The queue also asserts that `migration status` during a stopped rebase reports no RV-009 or RV-019.
+- Full-scale run after the merge: all 61 steps within budget (`LOAD_SCALE=full pnpm test:load`); e2e goldens unchanged by the gaps and perf work.
