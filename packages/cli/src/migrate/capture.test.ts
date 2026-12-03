@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { appliedOk, fileText } from '../../test/support/migrate.ts';
+import { appliedOk, fileText, ordersBase } from '../../test/support/migrate.ts';
 import { DEFAULT_LAYOUT } from '../layout/index.ts';
 import { captureTree, compareFile, isContentEdit, parseRename } from './capture.ts';
 import type { ExpectedOk } from './expected.ts';
@@ -7,6 +7,7 @@ import type { ExpectedOk } from './expected.ts';
 const ENCODER = new TextEncoder();
 const ORDER = 'schemas/Order.yaml';
 const SCHEDULE = 'schemas/Schedule.yaml';
+const INVENTORY = 'migrations:\n  - $ref: ./migrations/LB-0.yaml\n';
 
 function edited(expected: ExpectedOk, changes: Readonly<Record<string, string | null>>): Map<string, Uint8Array> {
   const files = new Map(expected.files);
@@ -67,6 +68,12 @@ describe('compareFile', () => {
     expect(compareFile(ORDER, undefined, { expected, layout }).status).toBe('deleted');
     expect(compareFile('schemas/None.yaml', undefined, { expected, layout }).status).toBe('same');
     expect(compareFile('migrations.yaml', ENCODER.encode('x: 1\n'), { expected, layout }).status).toBe('derived');
+    // an inventory still as at the base is the migration not applied yet, not an edit
+    expect(compareFile('migrations.yaml', undefined, { expected, layout }).status).toBe('same');
+    const listed = await appliedOk([], await ordersBase({ 'migrations.yaml': INVENTORY }));
+    const unapplied = ENCODER.encode(INVENTORY);
+    expect(compareFile('migrations.yaml', unapplied, { expected: listed, layout }).status).toBe('same');
+    expect(compareFile('migrations.yaml', undefined, { expected: listed, layout }).status).toBe('derived');
     expect(compareFile('schemas/New.yaml', ENCODER.encode('type: string\n'), { expected, layout }).status).toBe('new');
     expect(compareFile('api/x.txt', ENCODER.encode('a: 1\n'), { expected, layout }).status).toBe('unparsable');
     expect(isContentEdit({ status: 'derived' })).toBe(false);

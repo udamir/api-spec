@@ -146,6 +146,16 @@ function compareParsed(
   return changedOf(parsed.value, expectedFile, { working: parsed.hasHeader, expected });
 }
 
+/**
+ * The inventory is derived: an edit of it is MN-003, but an inventory still as it is at the base (the migration not
+ * applied yet, as right after `migration new`) is not an edit.
+ */
+function inventoryStatus(working: Uint8Array | undefined, expected: ExpectedOk): Comparison {
+  const base = expected.base.files.get(INVENTORY_FILE);
+  const unapplied = working === undefined ? base === undefined : base !== undefined && sameBytes(working, base);
+  return unapplied ? { status: 'same' } : { status: 'derived' };
+}
+
 /** Compares one path of the working tree with the expected tree. */
 export function compareFile(
   path: string,
@@ -155,7 +165,7 @@ export function compareFile(
   const expectedBytes = input.expected.files.get(path);
   if (working !== undefined && expectedBytes !== undefined && sameBytes(working, expectedBytes))
     return { status: 'same' };
-  if (path === INVENTORY_FILE) return { status: 'derived' };
+  if (path === INVENTORY_FILE) return inventoryStatus(working, input.expected);
   if (working === undefined) return deletedOf(input.expected.derived.state.get(path));
   return compareParsed(path, working, input);
 }
