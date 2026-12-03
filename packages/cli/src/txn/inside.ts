@@ -1,5 +1,5 @@
 /**
- * Where a transaction may write (AD §16.6): canonical repository paths outside `.git/` and `.aspec/`, whose nearest
+ * Where a transaction may write (AD §16.6): canonical repository paths outside `.git/` and `.aspec/txn/`, whose nearest
  * existing folder resolves inside the root. Recovery applies the same test to a journal it reads back, since a journal
  * in a cloned repository is untrusted input.
  */
@@ -8,9 +8,9 @@ import { dirname, join, sep } from 'node:path';
 import { isRepoPath } from '../store/index.ts';
 import { AspecError } from '../util/index.ts';
 
-const PRIVATE_FOLDERS: readonly string[] = ['.git/', '.aspec/'];
+const PRIVATE_FOLDERS: readonly string[] = ['.git/', '.aspec/txn/'];
 
-/** Whether a journal may name a path: canonical, and not inside `.git/` or `.aspec/`. */
+/** Whether a journal may name a path: canonical, and not inside `.git/` or the journals (`.aspec/txn/`). */
 export function isWritablePath(path: string): boolean {
   return isRepoPath(path) && !PRIVATE_FOLDERS.some((folder) => path.startsWith(folder));
 }
