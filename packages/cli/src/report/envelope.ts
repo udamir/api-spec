@@ -24,6 +24,8 @@ export interface ReportFilter {
   /** Glob patterns (`*` within a segment, `**` across segments) matched against primary and related files */
   readonly files?: readonly string[];
   readonly levels?: readonly Level[];
+  /** Endpoints (`operationId` or route) matched against the finding's API context */
+  readonly endpoints?: readonly string[];
   readonly maxFindings?: number;
 }
 
@@ -83,9 +85,18 @@ export function globMatch(glob: string, path: string): boolean {
   return new RegExp(`^${pattern}$`).test(path);
 }
 
+function matchesEndpoint(finding: Finding, endpoints: readonly string[]): boolean {
+  const { endpoint, route } = finding.context ?? {};
+  return endpoints.length === 0 || endpoints.some((name) => name === endpoint || name === route);
+}
+
 function matchesFilter(finding: Finding, filter: ReportFilter): boolean {
   const levels = filter.levels ?? [];
   if (levels.length > 0 && !levels.includes(finding.level)) return false;
+  return matchesEndpoint(finding, filter.endpoints ?? []) && matchesFiles(finding, filter);
+}
+
+function matchesFiles(finding: Finding, filter: ReportFilter): boolean {
   const globs = filter.files ?? [];
   if (globs.length === 0) return true;
   const files = [finding.location, ...(finding.related ?? [])].flatMap((location) => location.file ?? []);
