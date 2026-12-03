@@ -96,10 +96,15 @@ export const INIT_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'unsupported-source-construct',
     description:
-      'The input uses a version or construct the tree dialect cannot express. OpenAPI 3.2 input is not converted in this release.',
+      'The input uses a version or construct the tree dialect cannot express: OpenAPI 3.2 input (not converted in this release), or routes that differ only in letter case (their endpoint folders collide after ASCII case folding, AD §11.3 TR-004).',
     fixability: 'manual',
-    action: 'Keep the API outside aspec until 3.2 input is supported, or provide the contract as OpenAPI 3.1 or 3.0.',
-    templates: { 'version-3.2': 'OpenAPI 3.2 input is not supported by this release.' },
+    action:
+      'Keep the API outside aspec until 3.2 input is supported, or provide the contract as OpenAPI 3.1 or 3.0; rename one of two routes that differ only in letter case.',
+    templates: {
+      'version-3.2': 'OpenAPI 3.2 input is not supported by this release.',
+      'case-collision':
+        'Two paths of the planned tree differ only in letter case; one would overwrite the other on a case-insensitive file system.',
+    },
   }),
   defineRule({
     id: 'IT-004',
@@ -127,8 +132,12 @@ export const INIT_RULES: readonly RuleDef[] = [
       'The repository already has a tree (manifest, root, inventory or files in a tree folder); init runs once and has no --force.',
     fixability: 'manual',
     action:
-      'Make changes through migrations; to redo an unmerged or interrupted init, delete its files first (the next writing command rolls an interrupted transaction back from its journal in .aspec/txn/).',
+      'Make changes through migrations; to redo an unmerged init, delete its files first. An interrupted init needs nothing: running init again rolls it back from its journal in .aspec/txn/ before it looks for a tree.',
     condition: 'config',
-    templates: { exists: 'The repository already has an aspec tree.' },
+    templates: {
+      exists: 'The repository already has an aspec tree.',
+      'input-at-root':
+        'The input contract is openapi.yaml at the repository root, the root file init writes; move the input (for example to in/openapi.yaml) and run init on the moved file.',
+    },
   }),
 ];

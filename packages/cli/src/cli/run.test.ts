@@ -118,6 +118,19 @@ describe('run', () => {
     });
     expect(result.exitCode).toBe(4);
     expect(result.stderr).toContain('report file could not be written');
+    expect(result.stderr).toMatch(/ENOTDIR|EEXIST|ENOENT/);
+  });
+
+  it('names an unknown cause of a report file that could not be written', async () => {
+    const dir = await tempDir();
+    const { run } = await import('./index.ts');
+    const { bufferIo } = await import('../../test/support/runCli.ts');
+    const failing = [new Error('no code'), 'text'];
+    // oxlint-disable-next-line prefer-promise-reject-errors -- a non-Error rejection is the case under test
+    const io = { ...bufferIo(dir.path), writeFile: () => Promise.reject(failing.shift()) };
+    const result = await run(['fake', '--report', 'json=r.json,md=r.md'], io, { commands: [fakeCommand(passing)] });
+    expect(result.exitCode).toBe(4);
+    expect(io.err.join('')).toContain('could not be written (unknown)');
   });
 
   it('sends a document to stdout and an explicit report to stderr', async () => {
@@ -163,6 +176,41 @@ describe('run', () => {
       expect(result.exitCode).toBe(3);
       expect(result.report?.findings[0]).toMatchObject({ rule: 'RT-002', actual: cwd });
     }
+  });
+
+  it('recovers an interrupted transaction before a writing command and adds RT-007 to its report', async () => {
+    const dir = await tempDir();
+    await writeFile(join(dir.path, 'new.yaml'), 'half-written');
+    await mkdir(join(dir.path, '.aspec/txn/t1'), { recursive: true });
+    const operations = [{ index: 0, path: 'new.yaml', before: null, after: 'h' }];
+    await writeFile(
+      join(dir.path, '.aspec/txn/t1/journal.json'),
+      JSON.stringify({ format: 'aspec-txn/1', id: 't1', command: 'init', state: 'applying', operations, done: [] }),
+    );
+    const warning = defineRule({
+      id: 'ZZ-002',
+      level: 'W',
+      title: 'z',
+      description: 'z',
+      fixability: 'manual',
+      action: 'a',
+      templates: { t: 'T.' },
+    });
+    const warned: CommandBody = async (env) => {
+      const finding = (await import('../report/index.ts')).createFinding(warning, { template: 't' });
+      return { report: buildReport({ command: 'init', findings: [finding], rules: env.rules }) };
+    };
+    const options = { commands: [fakeCommand(warned, 'init')], ruleSets: [[warning]] };
+    const result = await runCli(['init'], dir.path, options);
+    expect(result.exitCode).toBe(0);
+    expect(result.report?.findings.map((item) => item.rule)).toEqual(['RT-007', 'ZZ-002']);
+    expect(result.report?.counts).toEqual({
+      total: 2,
+      byLevel: { E: 0, N: 0, W: 1, I: 1 },
+      byRule: { 'RT-007': 1, 'ZZ-002': 1 },
+    });
+    await expect(readFile(join(dir.path, 'new.yaml'))).rejects.toThrow();
+    expect((await runCli(['init'], dir.path, options)).report?.findings).toHaveLength(1);
   });
 
   it('uses rule sets given in options for exit conditions', async () => {

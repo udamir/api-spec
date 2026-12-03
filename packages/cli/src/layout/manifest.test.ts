@@ -102,6 +102,17 @@ describe('parseManifest', () => {
     expect(parseManifest(encode('format: 1\nname: a\napiFolder: endpoints/\n')).manifest?.apiFolder).toBe('endpoints');
   });
 
+  it('refuses an endpoint folder with . or .. segments or a hidden folder (.git, .aspec)', () => {
+    for (const folder of ['/..', '../x', '/a/../..', '.', './api', '.git', '/.aspec/api', 'api/.hidden'])
+      expect(
+        parseManifest(encode(`format: 1\nname: a\napiFolder: "${folder}"\n`)).findings.map((finding) => finding.rule),
+        folder,
+      ).toEqual(['IN-006']);
+    expect(parseManifest(encode('format: 1\nname: a\napiFolder: /v1.2/api_x-y\n')).manifest?.apiFolder).toBe(
+      'v1.2/api_x-y',
+    );
+  });
+
   it('passes YAML findings through and refuses non-objects', () => {
     expect(parseManifest(encode('a: [')).findings[0]?.rule).toBe('IN-001');
     expect(parseManifest(encode('- 1\n')).findings.map((finding) => finding.location.pointer)).toEqual(['']);

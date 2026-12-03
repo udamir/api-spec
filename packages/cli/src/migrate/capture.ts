@@ -51,7 +51,7 @@ interface Captured {
 
 export type Comparison =
   | { readonly status: 'same' }
-  | { readonly status: 'unparsable' }
+  | { readonly status: 'unparsable'; readonly template?: 'version-keys' }
   | { readonly status: 'derived' }
   | { readonly status: 'changed'; readonly expected: Captured; readonly working: Captured }
   | { readonly status: 'new'; readonly working: Captured }
@@ -117,6 +117,16 @@ function deletedOf(expectedFile: StateFile | undefined): Comparison {
     : { status: 'deleted', expected: expectedCaptured(expectedFile) };
 }
 
+/**
+ * A file with several version keys (a model file whose version block was copied): which content the author
+ * means is unknown, so nothing is diffed and capture refuses it (MN-005) instead of recording the wrapper as content.
+ */
+const VERSION_KEYS: Comparison = { status: 'unparsable', template: 'version-keys' };
+
+function versionKeyCount(value: Json): number {
+  return isJsonObject(value) ? Object.keys(value).filter((key) => parseVersion(key) !== undefined).length : 0;
+}
+
 function newOf(path: string, value: Json, layout: Layout): Comparison {
   const shape = newFile(path, unwrapped(value), layout);
   if (shape === undefined) return { status: 'unparsable' };
@@ -141,6 +151,7 @@ function compareParsed(
   const expectedFile = input.expected.derived.state.get(path);
   const parsed = parseYamlBytes(working, { file: path });
   if (!parsed.ok || expectedFile?.raw !== undefined) return { status: 'unparsable' };
+  if (versionKeyCount(parsed.value) > 1) return VERSION_KEYS;
   if (expectedFile === undefined) return newOf(path, parsed.value, input.layout);
   const expected = expectedBytes !== undefined && hasHeader(DECODER.decode(expectedBytes));
   return changedOf(parsed.value, expectedFile, { working: parsed.hasHeader, expected });
@@ -254,6 +265,10 @@ interface Pending {
   readonly findings: Finding[];
 }
 
+function unparsableFinding(path: string, template = 'unparsable'): Finding {
+  return warn('MN-005', template, { file: path, command: `aspec migration apply --discard ${path}` });
+}
+
 function compareAll(input: CaptureInput): Pending & { scope: string[] } {
   const paths = new Set([...input.expected.files.keys(), ...input.working.keys()]);
   const scope = sortCodePoint(
@@ -262,10 +277,7 @@ function compareAll(input: CaptureInput): Pending & { scope: string[] } {
   const pending: Pending = { changed: new Map(), added: new Map(), deleted: new Map(), findings: [] };
   for (const path of scope) {
     const result = compareFile(path, input.working.get(path), input);
-    if (result.status === 'unparsable')
-      pending.findings.push(
-        warn('MN-005', 'unparsable', { file: path, command: `aspec migration apply --discard ${path}` }),
-      );
+    if (result.status === 'unparsable') pending.findings.push(unparsableFinding(path, result.template));
     if (result.status === 'derived') pending.findings.push(warn('MN-003', 'derived', { file: path }));
     if (result.status === 'changed') {
       if (result.working.derived) pending.findings.push(warn('MN-003', 'derived', { file: path }));
@@ -287,7 +299,10 @@ function rebasedContent(item: Captured, from: string, to: string): Json {
 }
 
 function diffFinds(path: string, diff: ContentDiff): Finding[] {
-  const reorders = diff.reorders.map((pointer) => warn('MN-006', 'reorder', { file: path, pointer }));
+  const reorders = [
+    ...diff.reorders.map((pointer) => warn('MN-006', 'reorder', { file: path, pointer })),
+    ...diff.wholeNodes.map((pointer) => warn('MN-006', 'whole-node', { file: path, pointer })),
+  ];
   const hints = diff.renames.map((hint) =>
     warn('RV-018', 'remove-add', {
       file: path,
@@ -303,6 +318,8 @@ interface Built {
   readonly groups: Map<string, ChangeGroup>;
   readonly findings: Finding[];
   readonly replaced: Set<string>;
+  /** Root renames (old path → new path) */
+  readonly moves: Map<string, string>;
 }
 
 /** Applies a key rename to the expected content; the rename item, or `undefined` when it does not match. */
@@ -359,6 +376,7 @@ function moveGroup(from: string, to: string, pair: { expected: Captured; working
   built.findings.push(...diffFinds(to, diff));
   const { rename, ...lists } = diff.lists;
   built.groups.set(from, { file: from, rename: [{ path: '', to }, ...(rename ?? [])], ...lists });
+  built.moves.set(from, to);
 }
 
 function routeOf(item: Captured): string | undefined {
@@ -404,19 +422,44 @@ function contentMoves(pending: Pending, built: Built): void {
     pending.deleted.delete(match[0]);
     pending.added.delete(to);
     built.groups.set(match[0], { file: match[0], rename: [{ path: '', to }] });
+    built.moves.set(match[0], to);
   }
+}
+
+/**
+ * The expected content of a referrer with each reference to a moved file re-pointed to its new path: what apply derives
+ * from the root rename (MCD §7.1, S-05), so it is not captured again as `update …/$ref`.
+ */
+function repointed(item: Captured, path: string, moves: ReadonlyMap<string, string>): Captured {
+  if (moves.size === 0) return item;
+  const file = { ...item.file, content: item.content };
+  const content = mapRefs(file, contentContext(file), (site) => {
+    const target = refTarget(path, site.ref);
+    const to = target === undefined ? undefined : moves.get(target);
+    return to === undefined ? site.ref : pointRef(path, to, site.ref);
+  });
+  return content === item.content ? item : { ...item, content };
+}
+
+function sameCaptured(pair: { readonly expected: Captured; readonly working: Captured }): boolean {
+  const { file } = pair.working;
+  return sameContent(pair.expected.content, pair.working.content, { kind: file.kind, model: file.model !== undefined });
 }
 
 /** Captures the working tree against the expected tree. */
 export function captureTree(input: CaptureInput): CaptureResult {
   const pending = compareAll(input);
-  const built: Built = { groups: new Map(), findings: [...pending.findings], replaced: new Set() };
+  const built: Built = { groups: new Map(), findings: [...pending.findings], replaced: new Set(), moves: new Map() };
   const specs = renameSpecs(input.renames ?? [], built);
   for (const spec of specs)
     if (!forcedMove(spec, pending, built)) built.findings.push(warn('MN-004', 'unmatched', { actual: spec.text }));
   contentMoves(pending, built);
   const keys = specs.filter((spec): spec is KeySpec => spec.kind === 'key');
-  for (const [path, pair] of pending.changed) changedWithRenames(input, { path, pair, keys }, built);
+  const moves = built.moves;
+  for (const [path, changed] of pending.changed) {
+    const pair = { ...changed, expected: repointed(changed.expected, path, moves) };
+    if (!sameCaptured(pair)) changedWithRenames(input, { path, pair, keys }, built);
+  }
   for (const path of new Set(keys.map((spec) => spec.file).filter((file) => !pending.changed.has(file))))
     if (!renamesFromBase(input, { path, keys }, built))
       built.findings.push(
@@ -441,7 +484,7 @@ function changedWithRenames(
   built: Built,
 ): void {
   const own = file.keys.filter((spec) => spec.file === file.path);
-  const trial: Built = { groups: new Map(), findings: [], replaced: new Set() };
+  const trial: Built = { groups: new Map(), findings: [], replaced: new Set(), moves: new Map() };
   const unmatched = changedGroup(file.path, file.pair, own, trial);
   if (unmatched.length > 0 && renamesFromBase(input, { path: file.path, keys: own }, built)) return;
   for (const [path, group] of trial.groups) built.groups.set(path, group);
@@ -452,7 +495,7 @@ function changedWithRenames(
 function renamesFromBase(input: CaptureInput, file: { path: string; keys: readonly KeySpec[] }, built: Built): boolean {
   const own = file.keys.filter((spec) => spec.file === file.path);
   const pair = basePair(input, file.path);
-  const trial: Built = { groups: new Map(), findings: [], replaced: new Set() };
+  const trial: Built = { groups: new Map(), findings: [], replaced: new Set(), moves: new Map() };
   const unmatched = pair === undefined ? own.map((spec) => spec.text) : changedGroup(file.path, pair, own, trial);
   if (unmatched.length > 0) return false;
   for (const [path, group] of trial.groups) built.groups.set(path, group);

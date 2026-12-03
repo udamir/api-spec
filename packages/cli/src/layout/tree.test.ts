@@ -3,7 +3,7 @@ import { buildTree, memoryStore, ordersFiles, ordersTree } from '../../test/supp
 import { writeCanonical } from '../normalize/index.ts';
 import type { FileStore } from '../store/index.ts';
 import { GENERATED_HEADER, parseYaml } from '../yaml/index.ts';
-import { filesOfKind, loadTree, rootKindOf, type ParseCache } from './index.ts';
+import { DEFAULT_LAYOUT, filesOfKind, loadTree, rootKindOf, treeFolderOf, type ParseCache } from './index.ts';
 
 const HEADER = `${GENERATED_HEADER}\n`;
 
@@ -63,6 +63,24 @@ describe('loadTree', () => {
       'types/OrderId.yaml',
       'types/OrderStatus.yaml',
     ]);
+  });
+
+  it('leaves operating-system and editor droppings in tree folders out of the tree', async () => {
+    const droppings = [
+      'api/.DS_Store',
+      'schemas/Thumbs.db',
+      'types/desktop.ini',
+      'api/x.yaml~',
+      'schemas/.Order.yaml.swp',
+    ];
+    const files = { ...ordersFiles('shared'), ...Object.fromEntries(droppings.map((path) => [path, 'junk'])) };
+    const tree = await loadTree(memoryStore(files));
+    expect(tree.findings).toEqual([]);
+    for (const path of droppings) {
+      expect(tree.files.has(path), path).toBe(false);
+      expect(treeFolderOf(path, DEFAULT_LAYOUT), path).toBeUndefined();
+    }
+    expect(treeFolderOf('schemas/Ds_Store.yaml', DEFAULT_LAYOUT)).toBe('schemas');
   });
 
   it('keeps every fixture file in canonical form', () => {

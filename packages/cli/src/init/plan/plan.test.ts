@@ -146,6 +146,18 @@ describe('names', () => {
     expect([...renamePlan(['%%'], new Map())]).toEqual([['%%', 'Schema']]);
   });
 
+  it('renames a valid name that collides with an earlier one after ASCII case folding (TR-004)', () => {
+    expect([...renamePlan(['Node', 'node', 'NODE', 'Other'], new Map())]).toEqual([
+      ['node', 'Node2'],
+      ['NODE', 'NODE3'],
+    ]);
+    expect([...renamePlan(['Alpha', 'alpha'], new Map([['Alpha', 'Beta']]))]).toEqual([['Alpha', 'Beta']]);
+    expect([...renamePlan(['beta', 'X'], new Map([['X', 'Beta']]))]).toEqual([
+      ['beta', 'Beta2'],
+      ['X', 'Beta'],
+    ]);
+  });
+
   it('renames components and their references, and refuses unknown --name-map names', () => {
     const input = doc(
       { '/a': { get: { responses: { '200': body({ $ref: '#/components/schemas/A/properties/x' }) } } } },

@@ -58,6 +58,8 @@ export interface MigrationStageOptions {
   readonly verifyHistory?: boolean;
   /** `--target`: RV-009 and the open-migration lookup */
   readonly target?: string;
+  /** `false` with `--no-cache`: the expected tree is computed, never read from or written to `.aspec/expected` */
+  readonly cache?: boolean;
 }
 
 const RECORDED_RULES = ['RV-005', 'RV-016'];
@@ -181,10 +183,10 @@ async function targetChanges(ctx: StageContext, situation: TargetBranch): Promis
 }
 
 /** Ticket-branch mode: the expected tree (from the cache when present); differences name the change that wrote them. */
-async function branchChanges(ctx: StageContext, situation: Branch): Promise<StageOutcome> {
+async function branchChanges(ctx: StageContext, situation: Branch, cache?: boolean): Promise<StageOutcome> {
   const { open, git } = situation;
   const input = { git, root: git.cwd, migration: open.migration, file: open.file, manifest: ctx.manifest };
-  const cached = await cachedExpected({ ...input, compute: situation.expected });
+  const cached = await cachedExpected({ ...input, compute: situation.expected, ...optional('cache', cache) });
   if (!cached.ok) return unsupported(NOT_APPLYING);
   const findings = await treeDifferences({ files: cached.files, store: ctx.store, layout: layoutOf(ctx.manifest) });
   if (findings.length === 0) return { findings };
@@ -193,9 +195,13 @@ async function branchChanges(ctx: StageContext, situation: Branch): Promise<Stag
   return { findings: full.ok ? locatedChanges(findings, full) : findings };
 }
 
-async function recordedChanges(ctx: StageContext, situation: Situation): Promise<StageOutcome> {
+async function recordedChanges(
+  ctx: StageContext,
+  situation: Situation,
+  options: MigrationStageOptions,
+): Promise<StageOutcome> {
   if (situation.kind === 'none') return unsupported(situation.reason);
-  return situation.kind === 'target' ? targetChanges(ctx, situation) : branchChanges(ctx, situation);
+  return situation.kind === 'target' ? targetChanges(ctx, situation) : branchChanges(ctx, situation, options.cache);
 }
 
 function rv(rule: string, input: { template: string; file: string; pointer?: string }): Finding {
@@ -430,7 +436,11 @@ async function history(ctx: StageContext, options: MigrationStageOptions): Promi
   return { findings: await treeDifferences({ files: result.files, store: ctx.store, layout, rule: 'RV-017' }) };
 }
 
-/** The three stages, sharing one computation of the open migration's expected tree per check run. */
+/**
+ * The three migration stages, sharing one computation of the open migration's expected tree per check run. Recorded
+ * changes and the migration rules are mandatory: when one fails internally the check is
+ * incomplete (exit 6), never a pass (they report `unsupported`, which is not a failure, where no migration is open).
+ */
 export function migrationStages(options: MigrationStageOptions): readonly Stage[] {
   const situation = memo(options);
   return [
@@ -438,14 +448,14 @@ export function migrationStages(options: MigrationStageOptions): readonly Stage[
       id: 'recorded-changes',
       rules: RECORDED_RULES,
       needs: [],
-      mandatory: false,
-      run: async (ctx) => recordedChanges(ctx, await situation(ctx)),
+      mandatory: true,
+      run: async (ctx) => recordedChanges(ctx, await situation(ctx), options),
     },
     {
       id: 'migration-rules',
       rules: MIGRATION_RULES,
       needs: [],
-      mandatory: false,
+      mandatory: true,
       run: async (ctx) => migrationRules(ctx, await situation(ctx), options),
     },
     { id: 'history', rules: ['RV-017'], needs: [], mandatory: false, run: (ctx) => history(ctx, options) },

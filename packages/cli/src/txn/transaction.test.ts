@@ -1,4 +1,4 @@
-import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { tempDir } from '../../test/support/tempDir.ts';
@@ -200,5 +200,69 @@ describe('runTransaction', () => {
     });
     expect(nested.status).toBe('committed');
     expect(await readFile(join(dir, 'deep/new/a/b.yaml'), 'utf8')).toBe('x');
+  });
+
+  it('never writes through a link planted at the temporary file, in both durabilities', async () => {
+    for (const atomicLargeTrees of [false, true]) {
+      const dir = await root();
+      const outside = await tempDir();
+      const victim = join(outside.path, 'bashrc');
+      await writeFile(victim, 'mine');
+      await symlink(victim, join(dir, 'openapi.yaml.aspec-tmp'));
+      const many = async (overlay: OverlayStore): Promise<void> => {
+        await overlay.write('openapi.yaml', 'new: 1\n');
+        if (atomicLargeTrees) for (let i = 0; i <= 1000; i += 1) await overlay.write(`bulk/f${i}.yaml`, 'b');
+      };
+      const result = await runTransaction({
+        root: dir,
+        command: 't',
+        mode: 'migration',
+        stage: many,
+        write: true,
+        atomicLargeTrees,
+      });
+      expect(result.status).toBe('committed');
+      expect(await readFile(victim, 'utf8')).toBe('mine');
+      expect((await lstat(join(dir, 'openapi.yaml'))).isSymbolicLink()).toBe(false);
+      expect(await readFile(join(dir, 'openapi.yaml'), 'utf8')).toBe('new: 1\n');
+    }
+  });
+
+  it('commits a case-only rename on any file system: the deletion first, the write never dropped', async () => {
+    for (const atomicLargeTrees of [false, true]) {
+      const dir = (await tempDir()).path;
+      await writeTree(dir, { 'schemas/warehouse.yaml': 'w: 1\n', 'schemas/zone.yaml': 'z: 1\n' });
+      const rename = async (overlay: OverlayStore): Promise<void> => {
+        await overlay.remove('schemas/warehouse.yaml');
+        await overlay.write('schemas/WAREHOUSE.yaml', 'w: 1\n');
+        await overlay.remove('schemas/zone.yaml');
+        await overlay.write('schemas/Zone.yaml', 'z: 2\n');
+        if (atomicLargeTrees) for (let i = 0; i <= 1000; i += 1) await overlay.write(`bulk/f${i}.yaml`, 'b');
+      };
+      const result = await runTransaction({
+        root: dir,
+        command: 't',
+        mode: 'migration',
+        stage: rename,
+        write: true,
+        atomicLargeTrees,
+      });
+      expect(result.status).toBe('committed');
+      const tree = await readTree(join(dir, 'schemas'));
+      expect(tree).toEqual({ 'WAREHOUSE.yaml': 'w: 1\n', 'Zone.yaml': 'z: 2\n' });
+    }
+  });
+
+  it('refuses a target that is a link out of the root (RT-004)', async () => {
+    const dir = await root();
+    const outside = await tempDir();
+    const victim = join(outside.path, 'secret');
+    await writeFile(victim, 'mine');
+    await rm(join(dir, 'schemas', 'A.yaml'));
+    await symlink(victim, join(dir, 'schemas', 'A.yaml'));
+    await expect(
+      runTransaction({ root: dir, command: 'test', mode: 'migration', stage: writeOne('schemas/A.yaml'), write: true }),
+    ).rejects.toMatchObject({ seed: { rule: 'RT-004', template: 'symlink-outside-root' } });
+    expect(await readFile(victim, 'utf8')).toBe('mine');
   });
 });

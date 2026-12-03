@@ -77,6 +77,21 @@ describe('init on the AD §8.5 orders example', () => {
     expect(result.findings.map((finding) => finding.rule)).toEqual(['IT-006']);
     expect(result.data).toEqual({ status: 'refused' });
   });
+
+  it('tells an input at openapi.yaml in the root apart from an existing tree (IT-006 input-at-root)', async () => {
+    const dir = await withInput('orders/source.openapi.yaml', 'openapi.yaml');
+    const atRoot = await runInit(options(dir, { input: 'openapi.yaml' }));
+    expect(atRoot.findings.map((finding) => `${finding.rule} ${finding.message.template}`)).toEqual([
+      'IT-006 input-at-root',
+    ]);
+    await writeFile(join(dir, 'aspec.yaml'), 'format: 1\nname: x\n');
+    const tree = await runInit(options(dir, { input: 'openapi.yaml' }));
+    expect(tree.findings.map((finding) => finding.message.template)).toEqual(['exists']);
+    const other = await withInput('orders/source.openapi.yaml', 'in/orders.yaml');
+    await writeFile(join(other, 'openapi.yaml'), 'openapi: 3.1.0\n');
+    const notInput = await runInit(options(other, { input: 'in/orders.yaml' }));
+    expect(notInput.findings.map((finding) => finding.message.template)).toEqual(['exists']);
+  });
 });
 
 describe('init on a 3.0.3 input', () => {
@@ -194,6 +209,50 @@ describe('init on the features fixture', () => {
     const dropped = await runInit(options(dir, { input: 'features.yaml', dropUnused: true, dryRun: true }));
     expect(dropped.data['status']).toBe('planned');
     expect(dropped.data['planned']).toContainEqual({ type: 'removal', kind: 'parameters', component: 'Unused' });
+  });
+
+  it('never writes two paths that collide after ASCII case folding (TR-004)', async () => {
+    const dir = (await tempDir()).path;
+    const ok = {
+      '200': { description: 'ok', content: { 'application/json': { schema: { $ref: '#/components/schemas/Node' } } } },
+    };
+    const other = {
+      '200': { description: 'ok', content: { 'application/json': { schema: { $ref: '#/components/schemas/node' } } } },
+    };
+    const schemas = {
+      Node: { type: 'object', properties: { other: { $ref: '#/components/schemas/node' } } },
+      node: { type: 'object', properties: { back: { $ref: '#/components/schemas/Node' } } },
+    };
+    const contract = (paths: JsonObject): string =>
+      JSON.stringify({ openapi: '3.1.0', info: { title: 't', version: '1' }, paths, components: { schemas } });
+    await writeFile(
+      join(dir, 'schemas.yaml'),
+      contract({
+        '/things': { get: { operationId: 'getThings', responses: ok } },
+        '/things/{id}': {
+          get: {
+            operationId: 'getThing',
+            parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+            responses: other,
+          },
+        },
+      }),
+    );
+    const renamed = await runInit(options(dir, { input: 'schemas.yaml', mode: 'shared', dryRun: true }));
+    expect(renamed.findings.filter((finding) => finding.level === 'E')).toEqual([]);
+    expect(renamed.data['planned']).toContainEqual({ type: 'rename', kind: 'schema', from: 'node', to: 'Node2' });
+    await writeFile(
+      join(dir, 'routes.yaml'),
+      contract({
+        '/Users/list': { get: { operationId: 'listA', responses: ok } },
+        '/users/all': { get: { operationId: 'listB', responses: ok } },
+      }),
+    );
+    const refused = await runInit(options(dir, { input: 'routes.yaml', mode: 'shared', dryRun: true }));
+    expect(refused.findings.map((finding) => `${finding.rule} ${finding.message.template}`)).toEqual([
+      'IT-003 case-collision',
+    ]);
+    expect(refused.data['status']).toBe('refused');
   });
 
   it('names extractions with --extract-inline all and none with off', async () => {

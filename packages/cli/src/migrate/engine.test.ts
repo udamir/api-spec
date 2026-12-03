@@ -54,8 +54,27 @@ describe('applyGroups: file-level preconditions (RV-019)', () => {
       pointer: '/changes/0/rename/0/to',
     });
     expect(await failure([{ file: ORDER, rename: [{ path: '', to: '../Order.yaml' }] }])).toMatchObject({
-      template: 'file-exists',
+      rule: 'RV-012',
+      template: 'unresolved',
     });
+  });
+
+  it('refuses a root rename to a path outside the tree folders (AD §4.1, MCD §2)', async () => {
+    for (const to of [
+      'aspec.yaml',
+      'openapi.yaml',
+      'migrations.yaml',
+      'migrations/LB-2.yaml',
+      '.git/info/exclude',
+      '.github/workflows/ci.yml',
+      'README.yaml',
+    ])
+      expect(await failure([{ file: ORDER, rename: [{ path: '', to }] }]), to).toMatchObject({
+        rule: 'RV-012',
+        template: 'unresolved',
+        pointer: '/changes/0/rename/0/to',
+        actual: { file: ORDER, to },
+      });
   });
 });
 
@@ -70,6 +89,11 @@ describe('applyGroups: item preconditions and paths (RV-019, RV-012)', () => {
         path: '/properties/note',
         base: { type: ['string', 'null'], examples: ['Leave at the door'] },
       },
+    });
+    expect(await failure([{ file: ORDER, update: [{ path: '/required/[=id]', value: 'status' }] }])).toMatchObject({
+      rule: 'RV-019',
+      template: 'exists',
+      pointer: '/changes/0/update/0',
     });
     expect(await failure([{ file: ORDER, remove: [{ path: '/properties/none' }] }])).toMatchObject({
       template: 'missing',

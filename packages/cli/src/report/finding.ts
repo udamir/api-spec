@@ -47,7 +47,11 @@ export function formatTemplate(template: string, vars: TemplateVars = {}): strin
   );
 }
 
-/** Fingerprint that survives unrelated line moves: rule, file, pointer, endpoint and template, never the line. */
+/**
+ * Fingerprint that survives unrelated line moves: rule, file, pointer, endpoint and template, never the line. `template`
+ * is the template id, followed by the code (`<template>\0<code>`) for a template that stands for several underlying
+ * rules (`{code}`: the engine rule, the merge problem), so two problems one aspec rule maps at one node stay two.
+ */
 export function fingerprint(
   rule: string,
   location: Location,
@@ -58,13 +62,19 @@ export function fingerprint(
   return sha256(parts.join('\0')).slice(0, 16);
 }
 
+/** The template part of a fingerprint: the template id and, when the template has one, its `{code}`. */
+function templateKey(input: FindingInput): string {
+  const code = input.vars?.['code'];
+  return code === undefined ? input.template : `${input.template}\0${String(code)}`;
+}
+
 /** A finding of `rule`; throws when the template id is not one of the rule's templates (a programming error). */
 export function createFinding(rule: RuleDef, input: FindingInput): Finding {
   const template = rule.templates[input.template];
   if (template === undefined) throw new Error(`rule ${rule.id} has no template ${input.template}`);
   const location = locationOf(input);
   return {
-    id: fingerprint(rule.id, location, input.context, input.template),
+    id: fingerprint(rule.id, location, input.context, templateKey(input)),
     rule: rule.id,
     ruleVersion: rule.version,
     level: input.level ?? rule.level,

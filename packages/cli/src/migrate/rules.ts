@@ -58,19 +58,29 @@ export const MN_RULES: readonly RuleDef[] = [
     id: 'MN-005',
     level: 'E',
     title: 'unparsable-tree-file',
-    description: 'A tree file has conflict markers or does not parse, so its edits cannot be captured.',
+    description:
+      'A tree file has conflict markers or does not parse, or a model file does not have exactly one version key, so its edits cannot be captured.',
     fixability: 'manual',
     action: 'Resolve the file, or drop it with aspec migration apply --discard <file>.',
-    templates: { unparsable: 'The tree file has conflict markers or does not parse.' },
+    templates: {
+      unparsable: 'The tree file has conflict markers or does not parse.',
+      'version-keys': 'The model file does not have exactly one version key, so its content is unknown.',
+    },
   }),
   defineRule({
     id: 'MN-006',
     level: 'W',
     title: 'reorder-captured',
-    description: 'Capture recorded a reorder of an index-addressed array as one update of the whole array.',
+    description:
+      'Capture recorded a reorder of an index-addressed array, or a member inserted or moved inside an ordered map or keyed array (a position no add expresses), as one update of the whole node.',
     fixability: 'manual',
-    action: 'Avoid reorders, or accept that a rebase treats the array as one value.',
-    templates: { reorder: 'A reorder of an index-addressed array was captured as one update.' },
+    action:
+      'Avoid reorders and add members at the end, or accept that a rebase treats the node as one value (concurrent edits inside it conflict).',
+    templates: {
+      reorder: 'A reorder of an index-addressed array was captured as one update.',
+      'whole-node':
+        'A member inserted or moved inside an ordered map or keyed array was captured as one update of the whole node.',
+    },
   }),
   defineRule({
     id: 'MN-007',
@@ -99,6 +109,16 @@ export const MN_RULES: readonly RuleDef[] = [
     action: 'Fetch it: git fetch.',
     condition: 'missing',
     templates: { 'base-missing': 'The base commit of the migration is not available.' },
+  }),
+  defineRule({
+    id: 'MN-010',
+    level: 'E',
+    title: 'interrupted-before-capture',
+    description:
+      'Capture found an interrupted transaction and rolled it back: the working tree is back where the interrupted command started, so comparing it now would record that command being undone.',
+    fixability: 'manual',
+    action: 'Run the interrupted command again (aspec migration apply), then capture.',
+    templates: { 'rolled-back': 'An interrupted transaction was rolled back; capture recorded nothing.' },
   }),
 ];
 

@@ -23,6 +23,8 @@ import {
   sortCodePoint,
   type Sha256,
 } from '../util/index.ts';
+import { asciiFold } from '../store/index.ts';
+import { assertAllInside, isWritablePath } from './inside.ts';
 import type { StagedChange } from './overlay.ts';
 
 export const TXN_FOLDER = '.aspec/txn';
@@ -67,10 +69,14 @@ async function readOrMissing(path: string): Promise<Uint8Array | undefined> {
   }
 }
 
-/** Writes a file durably: content, fsync, close. */
+/**
+ * Writes a file durably: content, fsync, close. The file is created exclusively after any entry at the path is removed,
+ * so a symbolic link planted there (a temporary name in a cloned repository) is replaced, never followed.
+ */
 async function writeDurable(path: string, bytes: Uint8Array | string): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
-  const handle = await open(path, 'w');
+  await rm(path, { force: true });
+  const handle = await open(path, 'wx');
   try {
     await handle.writeFile(bytes);
     await handle.sync();
@@ -155,6 +161,7 @@ async function rollbackOne(root: string, folder: string, operation: JournalOpera
 }
 
 async function rollback(root: string, folder: string, journal: Journal): Promise<readonly string[]> {
+  await assertAllInside(root, journal.operations);
   for (const operation of journal.operations.toReversed()) await rollbackOne(root, folder, operation);
   return journal.operations.map((operation) => operation.path);
 }
@@ -217,7 +224,8 @@ function addFolders(folders: Set<string>, path: string): void {
 async function writeAtomic(root: string, change: StagedChange & { readonly bytes: Uint8Array }): Promise<void> {
   const target = absolute(root, change.path);
   await mkdir(dirname(target), { recursive: true });
-  await writeFile(`${target}${TEMP_SUFFIX}`, change.bytes);
+  await rm(`${target}${TEMP_SUFFIX}`, { force: true });
+  await writeFile(`${target}${TEMP_SUFFIX}`, change.bytes, { flag: 'wx' });
   await rename(`${target}${TEMP_SUFFIX}`, target);
 }
 
@@ -232,24 +240,39 @@ async function syncFolder(path: string): Promise<void> {
   }
 }
 
+/** Removes files one by one, each emptied folder with it. */
+async function deleteAll(root: string, deletions: readonly StagedChange[], folders: Set<string>): Promise<void> {
+  for (const change of deletions) {
+    addFolders(folders, change.path);
+    await rm(absolute(root, change.path), { force: true });
+    await removeEmptyParents(root, change.path);
+  }
+}
+
 /**
  * Per-file atomic writes (`atomic`): the writes in parallel batches (crash point `txn-batch-<n>` after each), then the
  * deletions one by one (so no folder is removed while a write into it is running), then one fsync per folder touched.
+ * The deletion of a case-only rename (a deleted path equal to a written one after ASCII folding) runs before the
+ * writes: on a case-insensitive file system both name one file.
  */
 async function applyAtomic(input: CommitInput): Promise<void> {
   const folders = new Set<string>();
   const writes = input.changes.flatMap((change) => (change.bytes === null ? [] : [{ ...change, bytes: change.bytes }]));
+  const written = new Set(writes.map((change) => asciiFold(change.path)));
+  const deletions = input.changes.filter((item) => item.bytes === null);
+  const early = deletions.filter((change) => written.has(asciiFold(change.path)));
+  await deleteAll(input.root, early, folders);
   for (let start = 0; start < writes.length; start += ATOMIC_BATCH) {
     const batch = writes.slice(start, start + ATOMIC_BATCH);
     for (const change of batch) addFolders(folders, change.path);
     await settleAll(batch.map((change) => writeAtomic(input.root, change)));
     crashpoint(`txn-batch-${start / ATOMIC_BATCH}`);
   }
-  for (const change of input.changes.filter((item) => item.bytes === null)) {
-    addFolders(folders, change.path);
-    await rm(absolute(input.root, change.path), { force: true });
-    await removeEmptyParents(input.root, change.path);
-  }
+  await deleteAll(
+    input.root,
+    deletions.filter((change) => !early.includes(change)),
+    folders,
+  );
   crashpoint('txn-written');
   for (const folder of sortCodePoint([...folders])) await syncFolder(absolute(input.root, folder));
   crashpoint('txn-synced');
@@ -260,11 +283,30 @@ const APPLY: Readonly<Record<Durability, (input: CommitInput) => Promise<void>>>
   atomic: applyAtomic,
 };
 
+let committing = 0;
+
+/**
+ * Whether a commit is writing files now. The process entry defers a cancellation (SIGINT, SIGTERM) until it is false,
+ * so a cancelled command leaves the old tree or the new one, not a journal to recover.
+ */
+export function commitInFlight(): boolean {
+  return committing > 0;
+}
+
 /**
  * Writes the changes under the root through the journal. A failure rolls the transaction back before it is rethrown;
  * a crash point (a simulated crash) is rethrown as it is, leaving the journal for recovery.
  */
 export async function commitJournaled(input: CommitInput): Promise<void> {
+  committing += 1;
+  try {
+    await commitSteps(input);
+  } finally {
+    committing -= 1;
+  }
+}
+
+async function commitSteps(input: CommitInput): Promise<void> {
   const folder = join(input.root, ...TXN_FOLDER.split('/'), input.id);
   await rm(folder, { recursive: true, force: true });
   const operations = await operationsOf(input.root, input.changes);
@@ -331,13 +373,20 @@ function operationOf(operation: unknown): JournalOperation[] {
     : [];
 }
 
+/** A journal is untrusted input (it may come with a cloned repository): one unsafe path discards all of it. */
+function safeOperations(operations: unknown): JournalOperation[] | undefined {
+  if (!Array.isArray(operations)) return undefined;
+  const parsed = operations.flatMap(operationOf);
+  return parsed.every((operation) => isWritablePath(operation.path)) ? parsed : undefined;
+}
+
 const STATES: readonly JournalState[] = ['prepared', 'applying', 'committed'];
 
 function journalOf(value: unknown): Journal | undefined {
   if (!isJson(value) || !isJsonObject(value) || value['format'] !== 'aspec-txn/1') return undefined;
   const state = STATES.find((item) => item === value['state']);
-  const operations = value['operations'];
-  if (state === undefined || !Array.isArray(operations)) return undefined;
+  const operations = safeOperations(value['operations']);
+  if (state === undefined || operations === undefined) return undefined;
   const command = value['command'];
   const id = value['id'];
   return {
@@ -345,7 +394,7 @@ function journalOf(value: unknown): Journal | undefined {
     id: typeof id === 'string' ? id : '',
     command: typeof command === 'string' ? command : 'unknown',
     state,
-    operations: operations.flatMap(operationOf),
+    operations,
     done: [],
   };
 }

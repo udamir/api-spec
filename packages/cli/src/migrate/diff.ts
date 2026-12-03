@@ -33,6 +33,8 @@ export interface ContentDiff {
   readonly lists: ChangeLists;
   /** Paths of index-addressed arrays whose reorder became one update (MN-006) */
   readonly reorders: readonly string[];
+  /** Paths of ordered maps and keyed arrays updated as a whole: an insertion position or a reorder no add expresses (MN-006) */
+  readonly wholeNodes: readonly string[];
   readonly renames: readonly RenameHint[];
 }
 
@@ -41,6 +43,7 @@ interface Acc {
   readonly update: ValueItem[];
   readonly add: ValueItem[];
   readonly reorders: string[];
+  readonly wholeNodes: string[];
   readonly renames: RenameHint[];
 }
 
@@ -82,6 +85,7 @@ function objectDiff(node: Node, before: JsonObject, after: JsonObject, acc: Acc)
   acc.renames.push(...renameHints(node, before, after, added));
   if (orderMatters(node, after) && [...kept, ...added].join('\u0000') !== Object.keys(after).join('\u0000')) {
     acc.update.push({ path: node.path, value: after });
+    acc.wholeNodes.push(node.path);
     return;
   }
   const removed = Object.keys(before).filter((key) => getProp(after, key) === undefined);
@@ -120,6 +124,7 @@ function keyedDiff(
   const reordered = [...kept, ...added].join('\u0000') !== ids.b.join('\u0000');
   if (node.context.kind !== 'set' && reordered) {
     acc.update.push({ path: node.path, value: after });
+    acc.wholeNodes.push(node.path);
     return;
   }
   for (const id of ids.a.filter((item) => !inAfter.has(item))) acc.remove.push({ path: childPointer(node.path, id) });
@@ -188,12 +193,12 @@ function diffNode(node: Node, before: Json, after: Json, acc: Acc): void {
 
 /** The change lists that turn `before` into `after` (both contents in `context`). */
 export function diffContent(before: Json, after: Json, context: Context): ContentDiff {
-  const acc: Acc = { remove: [], update: [], add: [], reorders: [], renames: [] };
+  const acc: Acc = { remove: [], update: [], add: [], reorders: [], wholeNodes: [], renames: [] };
   diffNode({ path: '', context }, before, after, acc);
   const lists: ChangeLists = {
     ...(acc.remove.length > 0 ? { remove: acc.remove } : {}),
     ...(acc.update.length > 0 ? { update: acc.update } : {}),
     ...(acc.add.length > 0 ? { add: acc.add } : {}),
   };
-  return { lists, reorders: acc.reorders, renames: acc.renames };
+  return { lists, reorders: acc.reorders, wholeNodes: acc.wholeNodes, renames: acc.renames };
 }

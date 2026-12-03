@@ -156,12 +156,15 @@ export function stableKey(item: Finding, versions: ReadonlySet<string>): string 
   const segments = parsePointer(item.location.pointer ?? '') ?? [];
   const pointer =
     segments[0] !== undefined && versions.has(segments[0]) ? segments.slice(1).join('/') : segments.join('/');
-  return [item.rule, item.message.template, item.location.file ?? '', pointer, item.context?.endpoint ?? ''].join(
-    '\u0000',
-  );
+  const parts = [item.rule, item.message.template, item.message.text, item.location.file ?? '', pointer];
+  return [...parts, item.context?.endpoint ?? ''].join('\u0000');
 }
 
-async function checkOf(tree: Tree, store: FileStore, check: GateCheck): Promise<readonly Finding[]> {
+async function checkOf(
+  tree: Tree,
+  store: FileStore,
+  check: GateCheck,
+): Promise<{ readonly findings: readonly Finding[]; readonly failed: readonly string[] }> {
   const stages = check.stages.filter((stage) => !OWN_STAGES.has(stage.id));
   const result = await runCheck({
     tree,
@@ -171,7 +174,20 @@ async function checkOf(tree: Tree, store: FileStore, check: GateCheck): Promise<
     stages,
     rules: check.rules,
   });
-  return result.findings;
+  const failed = result.stages.filter((stage) => stage.state === 'failed').map((stage) => stage.id);
+  return { findings: result.findings, failed };
+}
+
+/** RT-006 when a check stage of the result failed internally: what it would have found is unknown, so apply stops. */
+function incomplete(failed: readonly string[]): Finding[] {
+  if (failed.length === 0) return [];
+  return [
+    createFinding(MIGRATE_REGISTRY.require('RT-006'), {
+      template: 'refused',
+      vars: { mode: 'migration' },
+      actual: [...failed],
+    }),
+  ];
 }
 
 function versionKeys(trees: readonly Tree[]): Set<string> {
@@ -179,6 +195,17 @@ function versionKeys(trees: readonly Tree[]): Set<string> {
   for (const tree of trees)
     for (const file of tree.files.values()) if (file.model !== undefined) keys.add(file.model.version);
   return keys;
+}
+
+/**
+ * Normalization findings apply never fixes: a non-canonical file name (TR-003) comes only from the path a migration
+ * gave a file, and check would then fail on the tree apply wrote (its fix is a rename in the migration).
+ */
+const BLOCKING_NORMALIZATION: ReadonlySet<string> = new Set(['TR-003']);
+
+/** Whether a finding the base did not have stops apply. */
+function blocks(item: Finding): boolean {
+  return item.level === 'E' || BLOCKING_NORMALIZATION.has(item.rule);
 }
 
 /** Runs the gate on an expected tree. */
@@ -190,10 +217,12 @@ export async function migrationGate(input: GateInput): Promise<GateResult> {
   const endpoints = classifyEndpoints(buildModel(assembled.before.document), buildModel(assembled.after.document));
   const breaking = breakingFindings({ base, result }, assembled, endpoints);
   if (input.check === undefined) return { blocking: withChanges(breaking, expected), findings: [], endpoints };
-  const after = withChanges(await checkOf(result, storeOfFiles(expected.files), input.check), expected);
-  const before = await checkOf(base, storeOfFiles(expected.base.files), input.check);
+  const checked = await checkOf(result, storeOfFiles(expected.files), input.check);
+  const after = withChanges(checked.findings, expected);
+  const before = (await checkOf(base, storeOfFiles(expected.base.files), input.check)).findings;
   const keys = versionKeys([base, result]);
   const known = new Set(before.map((item) => stableKey(item, keys)));
-  const fresh = after.filter((item) => item.level === 'E' && !known.has(stableKey(item, keys)));
-  return { blocking: [...withChanges(breaking, expected), ...fresh], findings: after, endpoints };
+  const fresh = after.filter((item) => blocks(item) && !known.has(stableKey(item, keys)));
+  const blocking = [...withChanges(breaking, expected), ...fresh, ...incomplete(checked.failed)];
+  return { blocking, findings: after, endpoints };
 }

@@ -23,6 +23,7 @@ describe('diffContent', () => {
     expect(diffContent({ type: 'string' }, { type: 'string' }, SCHEMA)).toEqual({
       lists: {},
       reorders: [],
+      wholeNodes: [],
       renames: [],
     });
   });
@@ -46,6 +47,7 @@ describe('diffContent', () => {
     const diff = diffContent(before, after, SCHEMA);
     expect(diff.lists).toEqual({ update: [{ path: '/properties', value: after.properties }] });
     expect(diff.renames).toEqual([{ parent: '/properties', from: 'a', to: 'z' }]);
+    expect(diff.wholeNodes).toEqual(['/properties']);
     roundTrip(before, after);
   });
 
@@ -73,6 +75,7 @@ describe('diffContent', () => {
     expect(diffContent(before, reordered, ENDPOINT).lists).toEqual({
       update: [{ path: '/parameters', value: reordered.parameters }],
     });
+    expect(diffContent(before, reordered, ENDPOINT).wholeNodes).toEqual(['/parameters']);
     const anonymous = { parameters: [{ in: 'query' }] };
     expect(diffContent(before, anonymous, ENDPOINT).lists).toEqual({
       update: [{ path: '/parameters', value: anonymous.parameters }],

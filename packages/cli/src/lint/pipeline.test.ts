@@ -5,6 +5,7 @@ import { treeFinding } from './finding.ts';
 import { PARSED_TREE } from './requirements.ts';
 import { DEFAULT_STAGES, PARSE_STAGE, REFERENCES_STAGE, withStages } from './stages/index.ts';
 import type { Stage } from './types.ts';
+import { AspecError } from '../util/index.ts';
 
 const shared = ordersFiles('shared');
 
@@ -66,6 +67,19 @@ describe('check pipeline', () => {
       },
       { id: 'parse', rules: PARSE_STAGE.rules, mandatory: true, state: 'completed', findings: 0 },
     ]);
+  });
+
+  it('lets an AspecError of a stage through with its exit condition instead of swallowing it', async () => {
+    const missing: Stage = {
+      id: 'missing',
+      rules: [],
+      needs: [],
+      mandatory: false,
+      run: () => {
+        throw new AspecError('missing', { rule: 'MN-009', template: 'base-missing' });
+      },
+    };
+    await expect(checkFiles(shared, { stages: [missing] })).rejects.toMatchObject({ seed: { rule: 'MN-009' } });
   });
 
   it('keeps one finding per fingerprint', async () => {

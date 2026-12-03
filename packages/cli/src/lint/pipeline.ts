@@ -8,7 +8,7 @@
 import { assemble, type Assembled } from '../assemble/index.ts';
 import { buildGraph, type RefGraph } from '../graph/index.ts';
 import type { Finding } from '../report/index.ts';
-import { sortCodePoint } from '../util/index.ts';
+import { isAspecError, sortCodePoint } from '../util/index.ts';
 import { applyPolicy } from './policy.ts';
 import { inScope } from './scope.ts';
 import { NO_CACHE } from './cache.ts';
@@ -52,7 +52,10 @@ async function runStage(stage: Stage, ctx: StageContext): Promise<Run> {
       ...(outcome.reason === undefined ? {} : { reason: outcome.reason }),
     };
     return { report: stageReport(stage, fields), findings: outcome.findings };
-  } catch {
+  } catch (error) {
+    // an AspecError (a missing base, a refused path) keeps its finding and exit condition: swallowed into a failed
+    // stage of a non-mandatory stage, it would turn into a pass
+    if (isAspecError(error)) throw error;
     const fields = { state: 'failed' as const, reason: 'the stage failed internally', findings: 0 };
     return { report: stageReport(stage, fields), findings: [] };
   }

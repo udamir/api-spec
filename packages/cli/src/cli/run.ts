@@ -8,20 +8,25 @@ import { Command, CommanderError } from 'commander';
 import {
   ASPEC_VERSION,
   buildReport,
+  countFindings,
+  createFinding,
   findingFromError,
   internalFinding,
+  sortFindings,
   type Finding,
   type Report,
   type RuleDef,
   type RuleRegistry,
 } from '../report/index.ts';
 import { renderReport } from '../report/render/index.ts';
-import { AspecError, isAspecError, optional } from '../util/index.ts';
+import { recoverTransactions, recoveryFindings } from '../txn/index.ts';
+import { AspecError, isAspecError, optional, sortCodePoint } from '../util/index.ts';
 import { SCHEMAS, cliRegistry, type SchemaCatalog } from './catalog.ts';
 import type { CliContext, CommandBody, CommandEnv, CommandModule, CommandResult } from './context.ts';
 import { commandOf, discoverCommands } from './discover.ts';
 import type { CliIo } from './io.ts';
 import { parseReportTargets, type ReportTarget } from './reportTargets.ts';
+import { requireRepositoryRoot } from './root.ts';
 
 export interface RunOptions {
   /** Clock for the reference date's last fallback (default: the system clock) */
@@ -112,6 +117,12 @@ async function environment(session: Session, globals: GlobalOptions): Promise<Co
   return { cwd, arguments: args, rules, schemas, clock, io };
 }
 
+/** The code of a file-system error (`ENOTDIR`), else `unknown`. */
+function errorCode(error: unknown): string {
+  const code: unknown = error instanceof Error ? Reflect.get(error, 'code') : undefined;
+  return typeof code === 'string' ? code : 'unknown';
+}
+
 async function writeTarget(session: Session, result: CommandResult, target: ReportTarget): Promise<boolean> {
   const own = result.formats?.[target.format];
   const text = own === undefined ? renderReport(result.report, target.format, session.rules) : own(result.report);
@@ -123,8 +134,10 @@ async function writeTarget(session: Session, result: CommandResult, target: Repo
   try {
     await session.io.writeFile(resolve(session.io.cwd, target.file), text);
     return true;
-  } catch {
-    session.io.stderr('aspec: the report file could not be written\n');
+  } catch (error) {
+    // the error code only (ENOTDIR, EACCES): the message holds a machine path
+    session.io.stderr(`aspec: the report file could not be written (${errorCode(error)})\n`);
+
     return false;
   }
 }
@@ -137,12 +150,77 @@ async function emit(session: Session, result: CommandResult, targets?: readonly 
   return written.every(Boolean) ? result.report.exit.code : Math.max(result.report.exit.code, 4);
 }
 
+/**
+ * Commands that write the tree or the migration, or read it to decide what to write. Each first recovers an
+ * interrupted transaction (AD §11.4: the next command recovers), before any of its own checks compares the working
+ * tree: a half-written tree is never captured, refused as uncaptured edits (RV-016), or taken for an existing tree.
+ */
+const RECOVERING: ReadonlySet<string> = new Set([
+  'check',
+  'fix',
+  'init',
+  'migration apply',
+  'migration capture',
+  'migration new',
+  'migration tidy',
+  'prepare',
+  'rebase',
+  'resolve',
+]);
+
+/**
+ * Commands that stop after a rollback: capture would compare the restored tree with the migration and record the
+ * interrupted command being undone (MN-010).
+ */
+const STOP_AFTER_ROLLBACK: Readonly<Record<string, string>> = { 'migration capture': 'MN-010' };
+
+/**
+ * Commands that read revisions of the tree by repository path: they run at the repository root (AD §4), or refuse with
+ * IN-006 `repository-root` before anything else (`init` checks the folder it writes; `diff` and `changelog` check
+ * themselves).
+ */
+const AT_REPOSITORY_ROOT: ReadonlySet<string> = new Set([
+  ...[...RECOVERING].filter((command) => command !== 'init'),
+  'conflicts',
+  'migration show',
+  'migration status',
+]);
+
+async function runRecovered(session: Session, pending: Pending, env: CommandEnv): Promise<CommandResult> {
+  if (AT_REPOSITORY_ROOT.has(pending.command)) await requireRepositoryRoot(env.cwd);
+  const recovered = RECOVERING.has(pending.command) ? await recoverTransactions(env.cwd) : [];
+  const findings = recoveryFindings(recovered);
+  const stop = STOP_AFTER_ROLLBACK[pending.command];
+  if (stop !== undefined && recovered.some((item) => item.action === 'rolled-back')) {
+    const refusal = createFinding(session.rules.require(stop), { template: 'rolled-back' });
+    return { report: report(session, pending.command, [...findings, refusal]) };
+  }
+  return withRecovery(await pending.body(env), findings);
+}
+
+/** Rule counts of two reports added up, in code point order of the rule ids. */
+function addRules(a: Readonly<Record<string, number>>, b: Readonly<Record<string, number>>): Record<string, number> {
+  const rules = sortCodePoint(new Set([...Object.keys(a), ...Object.keys(b)]));
+  return Object.fromEntries(rules.map((rule) => [rule, (a[rule] ?? 0) + (b[rule] ?? 0)]));
+}
+
+/** The report with the recovery findings (level I: the exit is unchanged). */
+function withRecovery(result: CommandResult, findings: readonly Finding[]): CommandResult {
+  if (findings.length === 0) return result;
+  const all = sortFindings([...result.report.findings, ...findings]);
+  const added = countFindings(findings);
+  const { counts } = result.report;
+  const byLevel = { ...counts.byLevel, I: counts.byLevel.I + added.byLevel.I };
+  const merged = { total: counts.total + added.total, byLevel, byRule: addRules(counts.byRule, added.byRule) };
+  return { ...result, report: { ...result.report, findings: all, counts: merged } };
+}
+
 async function execute(session: Session, pending: Pending, globals: GlobalOptions): Promise<RunResult> {
   let targets: readonly ReportTarget[] | undefined;
   let result: CommandResult;
   try {
     targets = globals.report === undefined ? undefined : parseReportTargets(globals.report);
-    result = await pending.body(await environment(session, globals));
+    result = await runRecovered(session, pending, await environment(session, globals));
   } catch (error) {
     result = { report: report(session, pending.command, [failureFinding(session, error)]) };
   }

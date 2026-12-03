@@ -29,7 +29,7 @@ exports[`aspec check > renders stable reports in every format > gitlab-codequali
   {
     "description": "OA-001: The assembled document breaks the OpenAPI rule spec-components-invalid-map-name.",
     "check_name": "OA-001",
-    "fingerprint": "4e3b3324726218dc",
+    "fingerprint": "e39617dfdb7e8d10",
     "severity": "major",
     "location": {
       "path": "schemas/Order Item.yaml",
@@ -94,7 +94,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
     "rootCauses": [
       "7ed1f75774d2ba20",
       "7ef45fda599cc987",
-      "4e3b3324726218dc",
+      "e39617dfdb7e8d10",
       "e5cbf67f5465d803"
     ]
   },
@@ -128,7 +128,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
     {
       "stage": "migration-rules",
       "state": "unsupported",
-      "mandatory": false,
+      "mandatory": true,
       "reason": "migration verification needs a git repository"
     },
     {
@@ -149,7 +149,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
     {
       "stage": "recorded-changes",
       "state": "unsupported",
-      "mandatory": false,
+      "mandatory": true,
       "reason": "migration verification needs a git repository"
     },
     {
@@ -242,7 +242,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
       }
     },
     {
-      "id": "4e3b3324726218dc",
+      "id": "e39617dfdb7e8d10",
       "rule": "OA-001",
       "ruleVersion": 1,
       "level": "E",
@@ -676,7 +676,7 @@ exports[`aspec check > renders stable reports in every format > sarif 1`] = `
             }
           ],
           "partialFingerprints": {
-            "aspec/v1": "4e3b3324726218dc"
+            "aspec/v1": "e39617dfdb7e8d10"
           },
           "properties": {
             "fixability": "manual",

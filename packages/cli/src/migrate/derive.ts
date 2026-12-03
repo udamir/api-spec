@@ -50,7 +50,7 @@ import {
 } from '../util/index.ts';
 import { diffContent } from './diff.ts';
 import type { EngineResult } from './engine.ts';
-import { mapSites, refSites, refTarget, withVersion, type RefSite } from './refs.ts';
+import { mapSites, pointRef, refSites, refTarget, withVersion, type RefSite } from './refs.ts';
 import { replayLists, sameContent } from './replay.ts';
 import { contentContext, type StateFile, type TreeState } from './state.ts';
 import type { ChangeGroup } from './types.ts';
@@ -134,9 +134,42 @@ function dropDangling(state: State): void {
   }
 }
 
-/** Supersede links of `from:` copies of deprecated endpoints; links to endpoints that no longer exist are dropped. */
+const VERSION_SEGMENT = /\/v(\d+)(?=\/|$)/;
+
+/** A route with its first `/v<n>/` segment as a placeholder, and `n` (`undefined` without such a segment). */
+function versionedRoute(file: StateFile): { readonly key: string; readonly version: number } | undefined {
+  const route = endpointRoute(file.content);
+  if (typeof route !== 'object') return undefined;
+  const text = formatRoute(route);
+  const match = VERSION_SEGMENT.exec(text);
+  return match === null ? undefined : { key: text.replace(VERSION_SEGMENT, '/v{n}'), version: Number(match[1]) };
+}
+
+/**
+ * The deprecated endpoint a new endpoint written with `content` is the next version of (MCD S-04, the capture form):
+ * same method and route but the next `/v<n+1>/` segment, not linked to a successor yet.
+ */
+function predecessorOf(state: State, created: StateFile): string | undefined {
+  const next = versionedRoute(created);
+  if (next === undefined) return undefined;
+  return [...state].find(([, file]) => {
+    const open = isEndpoint(file) && member(file, 'deprecated') === true && member(file, SUPERSEDED_BY) === undefined;
+    const route = open ? versionedRoute(file) : undefined;
+    return route?.key === next.key && route.version + 1 === next.version;
+  })?.[0];
+}
+
+/**
+ * Supersede links of new endpoint versions (RV-010): a `from:` copy of a deprecated endpoint, or an endpoint written
+ * with `content` whose route is the next version of a deprecated one; links to endpoints that no longer exist are
+ * dropped.
+ */
 function supersedeLinks(state: State, applied: EngineResult): void {
-  for (const [path, from] of applied.created) if (from !== undefined) linkCopy(state, path, from);
+  for (const [path, from] of applied.created) {
+    const created = state.get(path);
+    const predecessor = from ?? (isEndpoint(created) ? predecessorOf(state, created) : undefined);
+    if (predecessor !== undefined) linkCopy(state, path, predecessor);
+  }
   dropDangling(state);
 }
 
@@ -266,6 +299,23 @@ function versionAfter(base: string, move: FileMove): string {
   return formatVersion(move.move === 'major' ? nextMajor(parsed) : nextRevision(parsed));
 }
 
+/**
+ * The file with every reference written as it would be at the base: from the file's base path to the base path of its
+ * target. A reference only re-based or re-pointed by a file move (AD §7.1: a reference move) then compares equal to
+ * the base's, and a pure move is no change of content.
+ */
+function asAtBase(input: DeriveInput, path: string, file: StateFile): StateFile {
+  /* v8 ignore next -- called only for a file with a base, which has an origin */
+  const origin = input.applied.origin.get(path) ?? path;
+  const content = mapSites(file.content, refSites(file, contentContext(file)), (site) => {
+    const target = refTarget(path, site.ref);
+    if (target === undefined) return site.ref;
+    const baseTarget = input.applied.origin.get(target) ?? target;
+    return origin === path && baseTarget === target ? site.ref : pointRef(origin, baseTarget, site.ref);
+  });
+  return content === file.content ? file : { ...file, content };
+}
+
 /** The version and move of one model file: `new`, unchanged (no move) or the classified move. */
 function moveOf(
   input: DeriveInput,
@@ -277,7 +327,7 @@ function moveOf(
   if (base?.model === undefined) return { version: BASE_VERSION, move: 'new' };
   const changed = input.applied.origin.get(path) !== path || !deepEqualOrdered(base.content, file.content);
   if (!changed) return { version: base.model.version };
-  const move = classify(state, path, { before: base, after: file });
+  const move = classify(state, path, { before: base, after: asAtBase(input, path, file) });
   const settled = move.move === 'none' ? { ...move, move: 'revision' as const } : move;
   return { version: versionAfter(base.model.version, settled), move: settled };
 }
@@ -402,8 +452,11 @@ function withHistory(input: DeriveInput, path: string, file: StateFile, moves: M
   return { ...file, model: { version, history: [...base.model.history, { version, entry }] } };
 }
 
-function endpointChanged(base: StateFile, file: StateFile, moved: boolean): boolean {
-  if (moved) return true;
+/**
+ * Whether an endpoint's content differs from the base's, its references compared as written at the base: a file moved
+ * with unchanged content takes no version (MCD S-05).
+ */
+function endpointChanged(base: StateFile, file: StateFile): boolean {
   return !deepEqualOrdered(
     withMember(base, VERSIONS_KEY, undefined).content,
     withMember(file, VERSIONS_KEY, undefined).content,
@@ -415,7 +468,7 @@ function withEndpointVersions(input: DeriveInput, path: string, file: StateFile)
   if (!isEndpoint(base))
     return withMember(file, VERSIONS_KEY, endpointVersionsJson(appendEndpointVersion([], input.tag)));
   const versions = parseEndpointVersions(member(base, VERSIONS_KEY)).versions;
-  const changed = endpointChanged(base, file, input.applied.origin.get(path) !== path);
+  const changed = endpointChanged(base, asAtBase(input, path, file));
   const next = changed ? appendEndpointVersion(versions, input.tag) : versions;
   return withMember(file, VERSIONS_KEY, endpointVersionsJson(next));
 }

@@ -42,6 +42,72 @@ describe('derive: versions and the cascade (AD §7)', () => {
     });
   });
 
+  it('gives a pure file move a revision, never a major, and its referrers only their version fragment (AD §7.1)', async () => {
+    const moved = 'schemas/common/Order.yaml';
+    const result = await appliedOk([{ file: ORDER, rename: [{ path: '', to: moved }] }]);
+    expect(rows(result)).toEqual({
+      'api/orders/createOrder.yaml': 'v1.0 v1.1 revision',
+      'api/orders/getOrder.yaml': 'v1.0 v1.1 revision',
+      'api/orders/listOrders.yaml': 'v1.0 v1.1 revision',
+      [moved]: 'v1.0 v1.1 revision',
+    });
+    expect(valueOf(result, moved, '/v1.1/properties/total/$ref')).toBe('../Money.yaml#/v1.0');
+    const money = await appliedOk([
+      { file: 'schemas/Money.yaml', rename: [{ path: '', to: 'schemas/common/Money.yaml' }] },
+    ]);
+    expect(rows(money)).toMatchObject({
+      'schemas/common/Money.yaml': 'v1.0 v1.1 revision',
+      [ORDER]: 'v1.0 v1.1 revision',
+    });
+  });
+
+  it('gives an endpoint moved with unchanged content no version (MCD S-05)', async () => {
+    const result = await appliedOk([
+      { file: 'api/orders/listOrders.yaml', rename: [{ path: '', to: 'api/v1/orders/listOrders.yaml' }] },
+    ]);
+    expect(rows(result)).toEqual({});
+    expect(valueOf(result, 'api/v1/orders/listOrders.yaml', '/x-aspec-versions')).toEqual({ 'v1.0': 'BASELINE' });
+  });
+
+  it('treats delete then new on one path as a replacement: the next version after the base, history kept (AD §7.3)', async () => {
+    const result = await appliedOk([
+      { file: 'schemas/Schedule.yaml', delete: true },
+      {
+        file: 'schemas/Schedule.yaml',
+        new: true,
+        content: { type: 'object', properties: { code: { type: 'string' } } },
+      },
+      { file: 'api/orders/getOrder.yaml', delete: true },
+      {
+        file: 'api/orders/getOrder.yaml',
+        new: true,
+        content: {
+          'x-aspec-endpoint': 'GET /orders/{orderId}',
+          summary: 'Replaced',
+          responses: { '404': { description: 'no' } },
+        },
+      },
+    ]);
+    expect(rows(result)['schemas/Schedule.yaml']).toBe('v1.0 v2.0 major');
+    expect(valueOf(result, 'schemas/Schedule.yaml', '/migrations/v1.0')).toBeDefined();
+    expect(valueOf(result, 'schemas/Schedule.yaml', '/migrations/v2.0')).toMatchObject({
+      tag: 'LB-1',
+      add: [{ path: '/properties/code', value: { type: 'string' } }],
+    });
+    expect(valueOf(result, 'api/orders/getOrder.yaml', '/x-aspec-versions')).toEqual({
+      'v1.0': 'BASELINE',
+      'v1.1': 'LB-1',
+    });
+    expect(rows(result)['api/orders/getOrder.yaml']).toBe('v1.0 v1.1 revision');
+    const fresh = { type: 'object', properties: { a: { type: 'string' } } };
+    const again = await appliedOk([
+      { file: 'schemas/Fresh.yaml', new: true, content: fresh },
+      { file: 'schemas/Fresh.yaml', delete: true },
+      { file: 'schemas/Fresh.yaml', new: true, content: fresh },
+    ]);
+    expect(rows(again)['schemas/Fresh.yaml']).toBe('- v1.0 new');
+  });
+
   it('classifies a view in the positions its endpoints use it, through other model files too', async () => {
     const view = modelFile({ $ref: './Money.yaml#/v1.0', required: ['amount'] });
     const user = endpointFile('GET /prices', {
@@ -156,6 +222,33 @@ describe('derive: versions and the cascade (AD §7)', () => {
       from: ORDER,
     });
     expect(rows(result)['schemas/Fresh.yaml']).toBe('- v1.0 new');
+  });
+
+  it('links a next endpoint version created with content to its deprecated predecessor (MCD S-04)', async () => {
+    const v1 = endpointFile('POST /api/v1/orders', { responses: { '201': { description: 'ok' } } });
+    const base = await ordersBase({ 'api/orders/createThing.yaml': v1 });
+    const content = { 'x-aspec-endpoint': 'POST /api/v2/orders', responses: { '201': { description: 'ok' } } };
+    const result = await appliedOk(
+      [
+        { file: 'api/orders/createThingV2.yaml', new: true, content },
+        { file: 'api/orders/createThing.yaml', add: [{ path: '/deprecated', value: true }] },
+        {
+          file: 'api/orders/other.yaml',
+          new: true,
+          content: { ...content, 'x-aspec-endpoint': 'POST /api/v3/orders' },
+        },
+        { file: 'api/orders/plain.yaml', new: true, content: { ...content, 'x-aspec-endpoint': 'POST /things' } },
+        { file: 'api/orders/odd.yaml', new: true, content: { ...content, 'x-aspec-endpoint': 'nonsense' } },
+        { file: 'schemas/Fresh.yaml', new: true, content: { type: 'string' } },
+      ],
+      base,
+    );
+    expect(valueOf(result, 'api/orders/createThing.yaml', '/x-aspec-superseded-by')).toBe('createThingV2');
+    expect(valueOf(result, 'api/orders/createThingV2.yaml', '/x-aspec-supersedes')).toBe('createThing');
+    expect(fileText(result, 'api/orders/other.yaml')).not.toContain('x-aspec-supersedes');
+    expect(fileText(result, 'api/orders/plain.yaml')).not.toContain('x-aspec-supersedes');
+    const undeprecated = await appliedOk([{ file: 'api/orders/createThingV2.yaml', new: true, content }], base);
+    expect(fileText(undeprecated, 'api/orders/createThingV2.yaml')).not.toContain('x-aspec-supersedes');
   });
 
   it('drops supersede links that name a missing endpoint and leaves unchanged endpoints alone', async () => {

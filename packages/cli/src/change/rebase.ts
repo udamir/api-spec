@@ -36,6 +36,7 @@ import {
   diffNameStatus,
   lsTree,
   resolveRef,
+  restoreModes,
   statusPorcelain,
   type GitContext,
   type StatusEntry,
@@ -192,11 +193,14 @@ async function writeCommitted(session: Session, commit: string): Promise<Transac
   try {
     const paths = new Set([...(await changedBetween(input.git, state.head, commit)), ...state.saved.keys()]);
     paths.delete(APPLIED_RECORD);
-    return await transaction(input, async (overlay) => {
+    const written = await transaction(input, async (overlay) => {
       await stagePaths(overlay, { paths, desired: (path) => next.read(path), working: new FsStore(input.root) });
       await overlay.remove(APPLIED_RECORD);
       await overlay.write(REBASE_STATE, stateJson({ ...state, phase: 'commit', commit }));
     });
+    // the transaction writes bytes: an executable or symbolic link of the commit gets its mode back
+    await restoreModes(input.git, commit, [...paths]);
+    return written;
   } finally {
     await next.close();
   }

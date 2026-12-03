@@ -21,6 +21,7 @@ import type { SharingMode } from '../../layout/index.ts';
 import { buildReport } from '../../report/index.ts';
 import { AspecError, optional, type Json } from '../../util/index.ts';
 import { isWorkTree, resolveReferenceDate } from '../../vcs/index.ts';
+import { requireRootFolder } from '../root.ts';
 import type { CliContext, CommandEnv, CommandResult } from '../context.ts';
 
 export interface InitFlags {
@@ -95,6 +96,7 @@ export async function initCommand(env: CommandEnv, options: InitOptions, asOf?: 
     clock: env.clock,
     ...optional('asOf', asOf),
   });
+  await requireRootFolder(options.out);
   const result = await runInit(options);
   const git = await gitInstall(options, result.data['status'], currentCommand());
   const report = buildReport({

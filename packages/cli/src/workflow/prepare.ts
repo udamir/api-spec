@@ -44,7 +44,7 @@ import type { DiffReport } from '../review/index.ts';
 import { FsStore, type FileStore } from '../store/index.ts';
 import { OverlayStore, runTransaction, type TransactionResult } from '../txn/index.ts';
 import { optional, sha256 } from '../util/index.ts';
-import { resolveReferenceDate, resolveRef, type GitContext } from '../vcs/index.ts';
+import { resolveReferenceDate, resolveRef, restoreModes, type GitContext } from '../vcs/index.ts';
 import { carriedFiles } from './carry.ts';
 import { commitPrepared, identityAt } from './commit.ts';
 import { mrFiles, type RenderReport } from './reports.ts';
@@ -279,6 +279,8 @@ async function finish(input: PrepareInput, prepared: Prepared, original: OpenMig
   const transaction = await write(input, prepared, staged, original.text);
   if (transaction.status === 'refused')
     return refused({ ...context, findings: transaction.findings, next: 'aspec prepare' });
+  // the carried files were written as bytes: a target executable or symbolic link gets its mode back (AD §9.5)
+  await restoreModes(input.git, target.commit, [...prepared.carried.keys()]);
   const commit = await commitStep(input, prepared);
   const applied = writtenOutside(transaction);
   return {

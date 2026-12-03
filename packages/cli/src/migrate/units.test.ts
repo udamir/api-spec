@@ -23,9 +23,16 @@ import { setAtPointer } from './state.ts';
 import { equivalent } from './tidy.ts';
 import { firstDifference, replay, treeDifferences } from './verify.ts';
 import { watchApply } from './watch.ts';
+import { MIGRATE_REGISTRY } from './rules.ts';
+import type { Stage } from '../lint/index.ts';
 
 const ENCODER = new TextEncoder();
 const MIGRATION = { migration: 'LB-1', tag: 'LB-1', title: 't', base: 'base', changes: [] };
+
+/** An engine finding of OA-002 for an engine rule code. */
+function engine(code: string) {
+  return createFinding(CORE_REGISTRY.require('OA-002'), { template: 'engine', file: 'api/x.yaml', vars: { code } });
+}
 
 describe('references', () => {
   it('finds $ref members and discriminator mappings that name files', () => {
@@ -119,6 +126,22 @@ describe('differences and replays', () => {
 });
 
 describe('the expected tree', () => {
+  it('reads a base with its own manifest layout, else with the given one', async () => {
+    const repo = await gitSandbox();
+    await repo.write({
+      'endpoints/x/getX.yaml': endpointFile('GET /x'),
+      'aspec.yaml': 'format: 1\nname: a\napiFolder: /endpoints\n',
+    });
+    const own = await repo.commit('own layout');
+    expect((await readBase({ cwd: repo.dir }, own, DEFAULT_LAYOUT)).state.has('endpoints/x/getX.yaml')).toBe(true);
+    await repo.write({ 'aspec.yaml': 'format: [\n' });
+    const broken = await repo.commit('broken manifest');
+    expect((await readBase({ cwd: repo.dir }, broken, DEFAULT_LAYOUT)).state.has('endpoints/x/getX.yaml')).toBe(false);
+    await repo.remove(['aspec.yaml']);
+    const none = await repo.commit('no manifest');
+    expect((await readBase({ cwd: repo.dir }, none, DEFAULT_LAYOUT)).state.has('endpoints/x/getX.yaml')).toBe(false);
+  });
+
   it('needs a base commit (MN-009) and refuses model-shaped content of new model files (RV-013)', async () => {
     await expect(readBase({ cwd: '.' }, undefined, DEFAULT_LAYOUT)).rejects.toMatchObject({
       seed: { rule: 'MN-009', actual: null },
@@ -198,6 +221,29 @@ describe('the gate', () => {
     expect(refused.blocking.map((item) => item.rule)).toEqual(['RV-006']);
   });
 
+  it('refuses when a check stage of the gate fails internally (an internal error is never a pass)', async () => {
+    const expected = await appliedOk([{ file: 'schemas/Order.yaml', add: [{ path: '/description', value: 'd' }] }]);
+    const broken: Stage = {
+      id: 'broken',
+      rules: [],
+      needs: [],
+      mandatory: true,
+      run: () => {
+        throw new Error('boom');
+      },
+    };
+    const check = {
+      manifest: defaultManifest(),
+      stages: [broken],
+      rules: MIGRATE_REGISTRY,
+      referenceDate: '2026-06-01',
+    };
+    const result = await migrationGate({ expected, layout: DEFAULT_LAYOUT, tag: 'LB-1', check });
+    expect(result.blocking.map((item) => [item.rule, item.message.template, item.actual])).toEqual([
+      ['RT-006', 'refused', ['broken']],
+    ]);
+  });
+
   it('locates findings in the change that wrote the node and keys them across version moves', async () => {
     const expected = await appliedOk([{ file: 'schemas/Order.yaml', add: [{ path: '/description', value: 'd' }] }]);
     const located = createFinding(CORE_REGISTRY.require('RT-001'), {
@@ -223,6 +269,9 @@ describe('the gate', () => {
       stableKey({ ...located, location: { file: 'schemas/Order.yaml', pointer: '/v1.0/description' } }, versions),
     );
     expect(stableKey(bare, versions)).toContain('RT-001');
+    expect(stableKey(engine('operation-operationId'), versions)).not.toBe(
+      stableKey(engine('operation-operationId-unique'), versions),
+    );
   });
 
   it('treats different results as not equivalent', async () => {

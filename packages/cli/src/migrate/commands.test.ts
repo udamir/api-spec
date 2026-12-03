@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { migrationText, ordersRepo, readText } from '../../test/support/migrate.ts';
 import { runCli, type CliRun } from '../../test/support/runCli.ts';
-import { isJsonObject, type JsonObject } from '../util/index.ts';
+import { configureCrashpoints, isJsonObject, type JsonObject } from '../util/index.ts';
 import type { ChangeGroup } from './types.ts';
 
 const FILE = 'migrations/LB-3101.yaml';
@@ -107,6 +107,78 @@ describe('migration apply', () => {
     });
   });
 
+  it('recovers an interrupted apply before capture compares the tree, so the migration keeps its changes', async () => {
+    const repo = await started();
+    const changes: ChangeGroup[] = [{ file: 'schemas/Money.yaml', add: [{ path: '/description', value: 'Changed' }] }];
+    await migrate(repo, changes);
+    const before = await readText(repo.dir, FILE);
+    const tree = await readText(repo.dir, 'api/orders/createOrder.yaml');
+    const crashedApply = async (): Promise<string[]> => {
+      configureCrashpoints({ names: new Set(['txn-op-3']), mode: 'throw' });
+      try {
+        return rules(await runCli(['migration', 'apply', '--report', 'json'], repo.dir));
+      } finally {
+        configureCrashpoints(undefined);
+      }
+    };
+    expect(await crashedApply()).toEqual(['RT-001 exception']);
+    expect(await readText(repo.dir, 'api/orders/createOrder.yaml')).not.toBe(tree);
+    const captured = await runCli(['migration', 'capture', '--no-apply', '--report', 'json'], repo.dir);
+    expect(rules(captured)).toEqual(['MN-010 rolled-back', 'RT-007 recovered']);
+    expect(captured.exitCode).toBe(1);
+    expect(await readText(repo.dir, FILE)).toBe(before);
+    expect(await readText(repo.dir, 'api/orders/createOrder.yaml')).toBe(tree);
+    expect(await crashedApply()).toEqual(['RT-001 exception']);
+    const applied = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(rules(applied)).toContain('RT-007 recovered');
+    expect(applied.exitCode).toBe(0);
+    expect(await readText(repo.dir, 'schemas/Money.yaml')).toContain('Changed');
+  });
+
+  it('reads the base with its own manifest: an endpoint folder changed without moving the files removes endpoints (RV-006)', async () => {
+    const repo = await ordersRepo();
+    const manifest = await readText(repo.dir, 'aspec.yaml');
+    await repo.write({ 'aspec.yaml': `${manifest}apiFolder: /endpoints\n` });
+    await repo.commit('endpoint folder');
+    expect((await runCli(['migration', 'new', 'LB-3101', 'Orders change'], repo.dir)).exitCode).toBe(0);
+    const root = await readText(repo.dir, 'openapi.yaml');
+    const refused = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(refused.exitCode).toBe(1);
+    expect(rules(refused)).toContain('RV-006 breaking');
+    expect(await readText(repo.dir, 'openapi.yaml')).toBe(root);
+    const checked = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(rules(checked)).toContain('RV-006 breaking');
+  });
+
+  it('ignores operating-system droppings in tree folders: no RV-014 or RV-016, apply is not blocked', async () => {
+    const repo = await started();
+    await writeFile(join(repo.dir, 'api/.DS_Store'), 'finder');
+    await writeFile(join(repo.dir, 'schemas/Order.yaml~'), 'backup');
+    await migrate(repo, [{ file: ORDER, add: [{ path: '/description', value: 'An order' }] }]);
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(rules(check)).toEqual([]);
+    expect(check.exitCode).toBe(0);
+  });
+
+  it('refuses a root rename to a name check would refuse (TR-003) or one colliding after case folding (TR-004)', async () => {
+    const repo = await started();
+    await migrate(repo, [{ file: 'schemas/Schedule.yaml', rename: [{ path: '', to: 'schemas/CON.yaml' }] }]);
+    const reserved = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(reserved.exitCode).toBe(5);
+    expect(await readText(repo.dir, 'schemas/Schedule.yaml')).toContain('startTs');
+    expect(rules(reserved)).toContain('TR-003 name-encoding');
+    await migrate(repo, [{ file: 'schemas/Schedule.yaml', rename: [{ path: '', to: 'schemas/order.yaml' }] }]);
+    const twin = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(twin.exitCode).toBe(1);
+    expect(rules(twin).some((rule) => rule.startsWith('TR-004'))).toBe(true);
+    await migrate(repo, [{ file: 'schemas/Schedule.yaml', rename: [{ path: '', to: 'schemas/SCHEDULE.yaml' }] }]);
+    const renamed = await runCli(['migration', 'apply'], repo.dir);
+    expect(renamed.exitCode).toBe(0);
+    expect(await readText(repo.dir, 'schemas/SCHEDULE.yaml')).toContain('startTs');
+    expect((await runCli(['check'], repo.dir)).exitCode).toBe(0);
+  });
+
   it('re-applies on every save of the migration and stops on an uncaptured tree edit (--watch, MN-007)', async () => {
     const repo = await started();
     const watching = runCli(['migration', 'apply', '--watch', '--report', 'json'], repo.dir);
@@ -201,7 +273,11 @@ describe('migration capture, tidy, show, status', () => {
     await migrate(repo, [{ file: ORDER, remove: [{ path: '/nothing' }] }]);
     const failing = await runCli(['migration', 'status', '--report', 'json'], repo.dir);
     expect(data(failing)).toMatchObject({ state: 'failing', next: `edit ${FILE}, then aspec migration apply` });
-    expect((await runCli(['migration', 'tidy'], repo.dir)).exitCode).toBe(1);
+    const refusedTidy = await runCli(['migration', 'tidy', '--report', 'json'], repo.dir);
+    expect(refusedTidy.exitCode).toBe(1);
+    expect(rules(refusedTidy)).toEqual(['RV-019 missing']);
+    expect(data(refusedTidy)).toMatchObject({ evaluated: false, lines: [] });
+    expect((await runCli(['migration', 'tidy'], repo.dir)).stdout).not.toContain('already minimal');
     const conflict = `${migrationText('LB-3101', repo.base, [])}conflict:\n  - id: k1\n    kind: K1\n    file: ${ORDER}\n    path: /type\n    change: { group: 0, list: add, index: 0 }\n`;
     await writeFile(join(repo.dir, FILE), conflict);
     const conflicts = await runCli(['migration', 'status', '--target', 'main', '--report', 'json'], repo.dir);

@@ -5,7 +5,7 @@
  * (no aspec driver installed) without conflict, with the expected API content, and `check --strict` passes on the
  * merged commit (RV-016 on the target branch included).
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { chmod, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { SCHEDULE, migrationText, readText } from '../../test/support/migrate.ts';
@@ -135,6 +135,23 @@ describe('aspec prepare', () => {
     expect((await runCli(['check', '--strict'], repo.dir)).exitCode).toBe(0);
   });
 
+  it('keeps the git mode of files it carries from the target: executables and symbolic links', async () => {
+    const repo = await originRepo();
+    expect((await ticket(repo, { branch: 'a', tag: 'LB-1', changes: SCHEDULE_NOTE })).exitCode).toBe(0);
+    await repo.checkout('main');
+    await repo.git(['pull', '--quiet', '--ff-only', 'origin', 'main']);
+    await repo.write({ 'scripts/release.sh': '#!/bin/sh\necho release\n' });
+    await chmod(join(repo.dir, 'scripts/release.sh'), 0o755);
+    await symlink('scripts/release.sh', join(repo.dir, 'release'));
+    await repo.commit('release script');
+    await repo.git(['push', '--quiet', 'origin', 'main']);
+    await repo.checkout('a');
+    expect((await prepare(repo)).exitCode).toBe(0);
+    const modes = await git(repo, ['ls-tree', 'HEAD', '--', 'release', 'scripts/release.sh']);
+    expect(modes.split('\n').map((line) => line.split(' ')[0])).toEqual(['120000', '100755']);
+    expect(await git(repo, ['status', '--porcelain'])).toBe('');
+  });
+
   it('stops with RV-009 when the target changed a file the migration touches', async () => {
     const repo = await originRepo();
     expect((await ticket(repo, { branch: 'a', tag: 'LB-1', changes: GET_ORDER_SUMMARY })).exitCode).toBe(0);
@@ -235,7 +252,7 @@ describe('the merge guarantee (AD §9.5)', () => {
     const check = await runCli(['check', '--strict', '--report', 'json'], repo.dir);
     expect(check.exitCode).toBe(0);
     expect(check.report?.findings).toEqual([]);
-    expect(check.report?.coverage).toContainEqual({ stage: 'recorded-changes', state: 'completed', mandatory: false });
+    expect(check.report?.coverage).toContainEqual({ stage: 'recorded-changes', state: 'completed', mandatory: true });
   });
 
   it('merges a ticket re-prepared on the moved target the same way (the merge queue)', async () => {

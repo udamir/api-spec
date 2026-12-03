@@ -124,6 +124,30 @@ function presenceChange(
   };
 }
 
+function schemeNames(requirements: readonly string[]): Set<string> {
+  return new Set(requirements.flatMap((requirement) => [...requirementScopes(requirement).keys()]));
+}
+
+/**
+ * Changes of the security schemes an endpoint requires on both sides (AD §16.3: non-schema components are resolved into
+ * their uses): a client of the endpoint now sends another header or token, so it is the endpoint's change, classified
+ * like the scheme's (documentation-only edits stay document-level). Requirement changes are `securityChanges`'.
+ */
+function schemeChanges(models: Models, route: string, endpoint: string | undefined): ClassifiedChange[] {
+  const before = schemeNames(getOr(models.security.before, route, []));
+  const after = schemeNames(getOr(models.security.after, route, []));
+  return [...after]
+    .filter((name) => before.has(name))
+    .sort(codePointCompare)
+    .flatMap((name) => {
+      const pair = pairOf(models.before.schemes.get(name), models.after.schemes.get(name));
+      if (pair.before?.hash === pair.after?.hash) return [];
+      const change = documentChange(`/components/securitySchemes/${name}`, pair, schemeVerdict(pair));
+      if (change.class === ANNOTATION) return [];
+      return [{ ...change, context: { ...(endpoint === undefined ? {} : { endpoint }), route } }];
+    });
+}
+
 function changedEndpoint(
   models: Models,
   route: string,
@@ -137,7 +161,11 @@ function changedEndpoint(
     out: [],
   };
   if (nodes.before.hash !== nodes.after.hash) operationFields(scope, operationSite(), nodes);
-  const changes = [...scope.out, ...securityChanges(models, route, operationId)];
+  const changes = [
+    ...scope.out,
+    ...securityChanges(models, route, operationId),
+    ...schemeChanges(models, route, operationId),
+  ];
   const cls = worstClass(changes.map((item) => item.class));
   if (cls === undefined) return undefined;
   const deprecated = !isDeprecated(nodes.before) && isDeprecated(nodes.after);

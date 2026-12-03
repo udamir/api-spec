@@ -2,7 +2,7 @@
  * The overlay store (AD §11.4: "stage in an overlay"): writes and deletes staged in memory over a base store. Reads see
  * the staged state; the base is never touched. The staged changes are what a transaction commits.
  */
-import { checkRepoPath, underPrefix, type FileStore, type WritableStore } from '../store/index.ts';
+import { asciiFold, checkRepoPath, underPrefix, type FileStore, type WritableStore } from '../store/index.ts';
 import { codePointCompare, sha256, type Sha256 } from '../util/index.ts';
 
 /** A staged file: new content, or `null` for a deletion. */
@@ -20,6 +20,31 @@ export interface PlannedFile {
 }
 
 const ENCODER = new TextEncoder();
+
+/** Written path → the deleted path equal to it after ASCII case folding (a case-only rename). */
+function caseRenames(entries: readonly (readonly [string, Uint8Array | null])[]): ReadonlyMap<string, string> {
+  const deleted = new Map(
+    entries.flatMap(([path, bytes]) => (bytes === null ? [[asciiFold(path), path] as const] : [])),
+  );
+  const renamed = new Map<string, string>();
+  for (const [path, bytes] of entries) {
+    const twin = bytes === null ? undefined : deleted.get(asciiFold(path));
+    if (twin !== undefined && twin !== path) renamed.set(path, twin);
+  }
+  return renamed;
+}
+
+/** The changes with the deletion of each case-only rename moved before its write. */
+function deletionsFirst(changes: readonly StagedChange[], renamed: ReadonlyMap<string, string>): StagedChange[] {
+  const early = new Set(renamed.values());
+  const byPath = new Map(changes.map((change) => [change.path, change]));
+  return changes.flatMap((change) => {
+    if (early.has(change.path)) return [];
+    const twin = renamed.get(change.path);
+    const deletion = twin === undefined ? undefined : byPath.get(twin);
+    return deletion === undefined ? [change] : [deletion, change];
+  });
+}
 
 export class OverlayStore implements WritableStore {
   readonly kind = 'memory';
@@ -54,17 +79,22 @@ export class OverlayStore implements WritableStore {
     this.#staged.set(checkRepoPath(path), null);
   }
 
-  /** The staged changes in path order (a write that equals the base, or a delete of a missing file, is dropped). */
+  /**
+   * The staged changes in path order (a write that equals the base, or a delete of a missing file, is dropped). A
+   * case-only rename (a deletion and a write of paths equal after ASCII case folding) is one file on a case-insensitive
+   * file system: its write is never dropped (the base reads the old name's bytes there), and the deletion comes first.
+   */
   async changes(): Promise<readonly StagedChange[]> {
     const entries = [...this.#staged].sort(([a], [b]) => codePointCompare(a, b));
+    const renamed = caseRenames(entries);
     const effective = await Promise.all(
       entries.map(async ([path, bytes]) => {
         const before = await this.base.read(path);
         const same = bytes === null ? before === undefined : before !== undefined && sha256(before) === sha256(bytes);
-        return same ? [] : [{ path, bytes }];
+        return same && !renamed.has(path) ? [] : [{ path, bytes }];
       }),
     );
-    return effective.flat();
+    return deletionsFirst(effective.flat(), renamed);
   }
 
   /** The changes as planned operations with before and after hashes. */

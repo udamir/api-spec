@@ -31,6 +31,16 @@ describe('fingerprint', () => {
     expect(fingerprint('IN-002', { file: 'a.yaml', pointer: '/x' }, { endpoint: 'op' }, 't')).not.toBe(base);
     expect(fingerprint('IN-002', {}, undefined, 't')).not.toBe(base);
   });
+
+  it('keeps two engine problems one rule maps at one node apart (the engine code)', () => {
+    const rule = CORE_REGISTRY.require('OA-002');
+    const at = { template: 'engine', file: 'api/x.yaml', pointer: '/responses' };
+    const two = createFinding(rule, { ...at, vars: { code: 'operation-operationId' } });
+    const four = createFinding(rule, { ...at, vars: { code: 'operation-operationId-unique' } });
+    expect(two.id).not.toBe(four.id);
+    const plain = createFinding(CORE_REGISTRY.require('IN-004'), { template: 'conflict-markers', vars: { count: 2 } });
+    expect(plain.id).toBe(fingerprint('IN-004', {}, undefined, 'conflict-markers'));
+  });
 });
 
 describe('createFinding', () => {

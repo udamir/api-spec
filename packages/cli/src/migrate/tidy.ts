@@ -118,13 +118,39 @@ function attempt(input: TidyInput, changes: readonly ChangeGroup[], reference: E
   return expected.ok && equivalent(reference, expected) ? { migration, dropped, expected } : undefined;
 }
 
+/** The changes with only the groups of one file folded (in place of its first group). */
+function foldFile(changes: readonly ChangeGroup[], file: string, contextOf: ContextOf): readonly ChangeGroup[] {
+  const own = changes.filter((group) => group.file === file);
+  const first = changes.findIndex((group) => group.file === file);
+  const folded = foldGroups(own, contextOf);
+  return changes.flatMap((group, index) => {
+    if (group.file !== file) return [group];
+    return index === first ? folded : [];
+  });
+}
+
+/**
+ * The fold of every file whose own fold keeps the result, when folding all of them at once does not: one fold that
+ * changes the result (a remove and add that moves a member) no longer keeps every other redundancy (MCD §9).
+ */
+function foldPerFile(input: TidyInput, reference: ExpectedOk, contextOf: ContextOf): readonly ChangeGroup[] {
+  let changes: readonly ChangeGroup[] = input.migration.changes;
+  for (const file of new Set(changes.map((group) => group.file))) {
+    const candidate = foldFile(changes, file, contextOf);
+    if (attempt(input, candidate, reference) !== undefined) changes = candidate;
+  }
+  return changes;
+}
+
 /** Tidies a migration against its base. */
 export function tidyMigration(input: TidyInput): TidyResult {
   const reference = applyToBase(input);
   if (!reference.ok) return { ok: false, expected: reference, equivalent: true };
-  const folded = foldGroups(input.migration.changes, contextResolver(input.base, input.layout));
-  /* v8 ignore next -- the fallback guards against a fold that changes the result */
-  const result = attempt(input, folded, reference) ?? attempt(input, input.migration.changes, reference);
+  const contextOf = contextResolver(input.base, input.layout);
+  const folded = foldGroups(input.migration.changes, contextOf);
+  // the per-file folds start from the migration itself, so they fall back to it when no fold keeps the result
+  const result =
+    attempt(input, folded, reference) ?? attempt(input, foldPerFile(input, reference, contextOf), reference);
   /* v8 ignore next -- the refusal (exit 4) when not even the unfolded migration is equivalent */
   if (result === undefined) return { ok: false, expected: reference, equivalent: false };
   const changed = canonicalJson(migrationJson(result.migration)) !== canonicalJson(migrationJson(input.migration));

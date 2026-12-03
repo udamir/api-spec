@@ -38,6 +38,27 @@ export interface IndexEntry {
   readonly path: string;
 }
 
+/**
+ * Checks out from `commit` those of `paths` whose git mode a byte write loses (an executable `100755`, a symbolic
+ * link `120000`), so the working tree and the index hold them as the commit does; returns them. Files written through
+ * a transaction are written as regular files.
+ */
+export async function restoreModes(ctx: GitContext, commit: string, paths: readonly string[]): Promise<string[]> {
+  if (paths.length === 0) return [];
+  const listed = splitNul(text(await runGit(ctx, ['ls-tree', '-r', '-z', commit, '--', ...paths])));
+  const special = listed
+    .map(parseTreeRecord)
+    .filter((entry) => entry.type === 'blob' && entry.mode !== '100644')
+    .map((entry) => entry.path);
+  if (special.length > 0) await runGit(ctx, ['checkout', commit, '--', ...special]);
+  return special;
+}
+
+/** Whether the index tracks any file at or under a repository path (`git ls-files -- <path>`). */
+export async function tracksAny(ctx: GitContext, path: string): Promise<boolean> {
+  return text(await runGit(ctx, ['ls-files', '-z', '--', path])) !== '';
+}
+
 /** Entries of the index (`git ls-files --stage`), including conflict stages. */
 export async function lsIndex(ctx: GitContext): Promise<readonly IndexEntry[]> {
   const output = await runGit(ctx, ['ls-files', '--stage', '-z']);

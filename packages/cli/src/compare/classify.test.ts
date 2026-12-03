@@ -35,6 +35,12 @@ const orderSchema = (extra: JsonObject): JsonObject => ({
   properties: { id: { type: 'string' }, ...extra },
 });
 
+/** A document whose root security requires scheme `k` (or nothing), with `k` and `extra` defined. */
+const schemed = (k: JsonObject, extra: JsonObject = {}): JsonObject =>
+  doc({ responses: {} }, { security: [{ k: [] }, {}], components: { securitySchemes: { k, ...extra } } });
+
+const anonymous = (k: JsonObject): JsonObject => ({ ...schemed(k), paths: { '/items': { get: { responses: {} } } } });
+
 const withOrder = (schema: JsonObject): JsonObject => ({ components: { schemas: { Order: schema } } });
 
 const orderRequest = (properties?: JsonObject): JsonObject =>
@@ -505,6 +511,23 @@ describe('classifyEndpoints', () => {
     expect(same([{ a: [] }], [{}])).toEqual([['/security', 'security', 'non-breaking']]);
     expect(same([{ a: [] }], [])).toEqual([['/security', 'security', 'non-breaking']]);
     expect(same(undefined, [{ a: [] }])).toEqual([['/security', 'security', 'non-breaking']]);
+  });
+
+  it('resolves a changed security scheme into every endpoint that requires it (AD §16.3)', () => {
+    const [unnamed] = endpoint(
+      anonymous({ type: 'http', scheme: 'basic' }),
+      anonymous({ type: 'http', scheme: 'bearer' }),
+    );
+    expect(unnamed?.changes[0]?.context).toEqual({ route: 'GET /items' });
+    const header = { type: 'apiKey', in: 'header', name: 'X-K' };
+    expect(rows(schemed(header), schemed({ ...header, name: 'X-Api-Key' }))).toEqual([
+      ['/components/securitySchemes/k', 'security-scheme', 'breaking'],
+    ]);
+    const [item] = endpoint(schemed(header), schemed({ ...header, name: 'X-Api-Key' }));
+    expect(item).toMatchObject({ route: 'POST /items/{}', status: 'changed', class: 'breaking' });
+    expect(item?.changes[0]?.context).toEqual({ endpoint: 'postItem', route: 'POST /items/{}' });
+    expect(rows(schemed(header), schemed({ ...header, description: 'The key' }))).toEqual([]);
+    expect(rows(schemed(header), schemed(header, { other: { type: 'http', scheme: 'basic' } }))).toEqual([]);
   });
 
   it('classifies callbacks with swapped sides', () => {
