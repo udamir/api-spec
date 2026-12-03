@@ -9,7 +9,9 @@ import { describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../test/support/gitSandbox.ts';
 import { treeDir } from '../../test/support/lint.ts';
 import { runCli } from '../../test/support/runCli.ts';
+import { tempDir } from '../../test/support/tempDir.ts';
 import { ordersFiles } from '../../test/support/tree.ts';
+import { requireRepositoryRoot } from './root.ts';
 
 const OUT_OF_SCOPE: readonly (readonly string[])[] = [
   ['merge', 'feature'],
@@ -47,6 +49,10 @@ describe('out-of-scope commands and options', () => {
       message: { template: 'not-available' },
       location: { file: 'aspec.yaml', pointer: '/bundle/dialect' },
     });
+  });
+
+  it('requires nothing of a directory outside a repository', async () => {
+    await expect(requireRepositoryRoot((await tempDir()).path)).resolves.toBeUndefined();
   });
 
   it('refuses diff and changelog below the repository root (IN-006 repository-root)', async () => {

@@ -1,7 +1,9 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
+import { json } from '../../test/support/json.ts';
 import { treeDir, withFiles } from '../../test/support/lint.ts';
+import { isJsonArray } from '../util/index.ts';
 import { runCli } from '../../test/support/runCli.ts';
 import { tempDir } from '../../test/support/tempDir.ts';
 import { ordersFiles } from '../../test/support/tree.ts';
@@ -24,6 +26,8 @@ describe('the check cache store', () => {
     expect(cache.read('engine', 'k')).toEqual([{ code: 'x' }]);
     expect(await readdir(join(root, CHECK_CACHE_DIR, 'engine'))).toEqual(['k.json']);
     await writeFile(join(root, CHECK_CACHE_DIR, 'engine', 'k.json'), '{');
+    expect(cache.read('engine', 'k')).toBeUndefined();
+    await writeFile(join(root, CHECK_CACHE_DIR, 'engine', 'k.json'), `${'['.repeat(600)}${']'.repeat(600)}`);
     expect(cache.read('engine', 'k')).toBeUndefined();
     const blocked = (await tempDir()).path;
     await writeFile(join(blocked, '.aspec'), 'a file where the folder goes');
@@ -118,6 +122,31 @@ describe('aspec check with and without the cache (AD §11.2)', () => {
     const fresh = await treeDir(findingTree());
     await runCli([...args, '--no-cache'], fresh);
     expect(await cacheFiles(fresh)).toEqual([]);
+  });
+
+  it('recomputes a values entry with an element that is not an outcome', async () => {
+    const dir = await treeDir(findingTree());
+    const args = ['check', '--as-of', '2026-01-01', '--report', 'json'];
+    const cold = await runCli(args, dir);
+    const [values = ''] = (await cacheFiles(dir)).filter((file) => file.startsWith('values/'));
+    const path = join(dir, CHECK_CACHE_DIR, values);
+    const entry = json(await readFile(path, 'utf8'));
+    if (!isJsonArray(entry)) throw new Error('not a list');
+    for (const element of [7, [1], [{ pointer: '/a', keyword: 1 }]]) {
+      await writeFile(path, JSON.stringify([element, ...entry.slice(1)]));
+      expect((await runCli(args, dir)).stdout, JSON.stringify(element)).toBe(cold.stdout);
+    }
+  });
+
+  it('accepts null for a schema that does not compile', async () => {
+    const dir = await treeDir({ ...ordersFiles('shared') });
+    const args = ['check', '--as-of', '2026-01-01', '--report', 'json'];
+    const cold = await runCli(args, dir);
+    const [values = ''] = (await cacheFiles(dir)).filter((file) => file.startsWith('values/'));
+    const path = join(dir, CHECK_CACHE_DIR, values);
+    expect(await readFile(path, 'utf8')).toBe('[[]]\n');
+    await writeFile(path, '[null]\n');
+    expect((await runCli(args, dir)).stdout).toBe(cold.stdout);
   });
 
   it('recomputes an entry whose shape is not a result', async () => {

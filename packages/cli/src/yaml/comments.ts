@@ -4,7 +4,7 @@
  * entry, a sequence item's at the item. Used to tell which comments a rewrite of an authored file lost. Reading only:
  * writing goes through the serializer and `editYaml`.
  */
-import { isMap, isNode, isSeq, parseDocument } from 'yaml';
+import { isMap, isNode, isScalar, isSeq, parseDocument } from 'yaml';
 import { childPointer } from '../util/index.ts';
 
 export interface YamlComment {
@@ -28,8 +28,7 @@ function push(out: YamlComment[], pointer: string, ...texts: readonly (string | 
 }
 
 function keyText(key: unknown): string {
-  const value = isNode(key) && 'value' in key ? key.value : key;
-  return String(value);
+  return isScalar(key) ? String(key.value) : String(key);
 }
 
 /** Where a value's leading comment belongs: a collection's precedes its first child (the library keeps it there). */

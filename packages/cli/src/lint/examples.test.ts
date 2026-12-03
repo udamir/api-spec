@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { json } from '../../test/support/json.ts';
+import { json, object } from '../../test/support/json.ts';
 import { modelFile, withFiles } from '../../test/support/lint.ts';
 import { buildTree, ordersFiles } from '../../test/support/tree.ts';
 import { assemble } from '../assemble/index.ts';
@@ -72,8 +72,18 @@ describe('example coverage of added fields (RV-011 field-without-example)', () =
               '200': {
                 description: 'x',
                 content: {
+                  'text/plain': { example: 'no schema' },
+                  'text/csv': 'not a media type object',
                   'application/json': {
-                    schema: { allOf: [{ $ref: '#/components/schemas/A' }, { $ref: '#/nowhere' }, { $ref: '#%' }] },
+                    schema: {
+                      allOf: [
+                        { $ref: '#/components/schemas/A' },
+                        { $ref: '#/nowhere' },
+                        { $ref: '#%' },
+                        { $ref: '#abc' },
+                        { $ref: '#/components/schemas/A' },
+                      ],
+                    },
                     examples: { one: { value: { a: [1] } }, two: { summary: 'no value' }, three: 'x' },
                   },
                 },
@@ -96,7 +106,14 @@ describe('example coverage of added fields (RV-011 field-without-example)', () =
     expect(uses).toContain(
       '/paths/~1a/get/responses/200/content/application~1json/schema/allOf/1 /paths/~1a/get/responses/200/content/application~1json/examples/one/value',
     );
+    expect(uses.filter((use) => use.startsWith('/components/schemas/A '))).toHaveLength(1);
+    expect(uses.some((use) => use.includes('text~1plain'))).toBe(false);
     expect(exampleUses({ openapi: '3.1.0', components: { schemas: { B: { examples: 'x' } } } })).toEqual([]);
+    const unlocated = {
+      document: object(json(JSON.stringify(document))),
+      origins: { lookup: () => undefined, entries: () => [] },
+    };
+    expect(fieldsWithoutExample(unlocated, [SCALE])).toEqual([]);
   });
 
   it('ends on recursive schemas', () => {
@@ -138,5 +155,6 @@ describe('the layer that owns a node (RV-012 wrong-layer)', () => {
     expect(at('')).toBeUndefined();
     expect(wrongLayer(tree, { file: 'nope.yaml', pointer: '/a' })).toBeUndefined();
     expect(at('/v1.0/properties/bad/x')).toBeUndefined();
+    expect(at('not a pointer')).toBeUndefined();
   });
 });

@@ -29,6 +29,8 @@ import {
 export interface ExampleUse {
   /** Pointer of the schema node */
   readonly schema: string;
+  /** The schema node (an object: values at a dangling reference or a boolean schema are not listed) */
+  readonly node: JsonObject;
   /** Pointer of the value in the assembled document */
   readonly at: string;
   readonly value: Json;
@@ -50,8 +52,11 @@ const COMPOSITIONS = ['allOf', 'oneOf', 'anyOf'] as const;
 /** Deepest schema walk of one example: deeper values are not followed (recursive schemas end long before). */
 const MAX_DEPTH = 64;
 
-function holderUses(node: ContextNode): ExampleUse[] {
-  if (!isJsonObject(node.value) || getProp(node.value, 'schema') === undefined) return [];
+/** A value an example puts at a schema node, before the node is looked up. */
+type Placed = Omit<ExampleUse, 'node'>;
+
+function holderUses(node: ContextNode): Placed[] {
+  if (!isJsonObject(node.value)) return [];
   const schema = childPointer(node.pointer, 'schema');
   const example = getProp(node.value, 'example');
   const single = example === undefined ? [] : [{ schema, at: childPointer(node.pointer, 'example'), value: example }];
@@ -63,14 +68,14 @@ function holderUses(node: ContextNode): ExampleUse[] {
   return [...single, ...named];
 }
 
-function schemaUses(node: ContextNode): ExampleUse[] {
+function schemaUses(node: ContextNode): Placed[] {
   const examples = isJsonObject(node.value) ? getProp(node.value, 'examples') : undefined;
   if (!isJsonArray(examples)) return [];
   const list = childPointer(node.pointer, 'examples');
   return examples.map((value, index) => ({ schema: node.pointer, at: childPointer(list, index), value }));
 }
 
-function rootUses(node: ContextNode): ExampleUse[] {
+function rootUses(node: ContextNode): Placed[] {
   if (isSchemaContext(node.context)) return schemaUses(node);
   return node.context.kind === 'object' && HOLDERS.has(node.context.type) ? holderUses(node) : [];
 }
@@ -93,7 +98,7 @@ function schemaAt(document: Json, pointer: string): JsonObject | undefined {
   return isJsonObject(schema) ? schema : undefined;
 }
 
-function memberUses(schema: JsonObject, use: ExampleUse): ExampleUse[] {
+function memberUses(schema: JsonObject, use: Placed): Placed[] {
   const target = referenced(schema);
   const through = target === undefined ? [] : [{ ...use, schema: target }];
   const members = COMPOSITIONS.flatMap((keyword) => {
@@ -104,7 +109,7 @@ function memberUses(schema: JsonObject, use: ExampleUse): ExampleUse[] {
   return [...through, ...members];
 }
 
-function valueUses(schema: JsonObject, use: ExampleUse): ExampleUse[] {
+function valueUses(schema: JsonObject, use: Placed): Placed[] {
   const { value } = use;
   const properties = getObject(schema, 'properties') ?? {};
   if (isJsonObject(value))
@@ -130,29 +135,27 @@ export function exampleUses(document: Json): ExampleUse[] {
   const seen = new Set<string>();
   let level = [...walkContexts(document, ROOT_CONTEXTS.openapi)].flatMap(rootUses);
   for (let depth = 0; depth < MAX_DEPTH && level.length > 0; depth += 1) {
-    const next: ExampleUse[] = [];
+    const next: Placed[] = [];
     for (const use of level) {
       const key = `${use.schema}\u0000${use.at}`;
-      if (seen.has(key)) continue;
+      const node = seen.has(key) ? undefined : schemaAt(document, use.schema);
       seen.add(key);
-      out.push(use);
-      const schema = schemaAt(document, use.schema);
-      if (schema !== undefined) next.push(...memberUses(schema, use), ...valueUses(schema, use));
+      if (node === undefined) continue;
+      out.push({ ...use, node });
+      next.push(...memberUses(node, use), ...valueUses(node, use));
     }
     level = next;
   }
   return out;
 }
 
-function fieldKey(field: FieldAt): string {
-  return `${field.file}\u0000${field.pointer}`;
+/** A field's key; `''` (no field) for a pointer the origin index does not know. */
+function fieldKey(field: FieldAt | undefined): string {
+  return field === undefined ? '' : `${field.file}\u0000${field.pointer}`;
 }
 
-/** The `properties` of the schema node at a pointer (none: empty). */
-function propertiesAt(document: Json, pointer: string): JsonObject {
-  const schema = schemaAt(document, pointer);
-  return (schema === undefined ? undefined : getObject(schema, 'properties')) ?? {};
-}
+/** What coverage needs of an assembly: the document and the origin index. */
+export type Located = Pick<Assembled, 'document' | 'origins'>;
 
 interface Coverage {
   /** Field key -> assembled pointers of the example values at a schema that holds the field */
@@ -162,10 +165,9 @@ interface Coverage {
 }
 
 /** Records, for the wanted fields a schema node holds, the example value at it and whether it shows the field. */
-function record(assembled: Assembled, use: ExampleUse, input: { wanted: ReadonlySet<string>; coverage: Coverage }) {
-  for (const name of Object.keys(propertiesAt(assembled.document, use.schema))) {
-    const origin = assembled.origins.lookup(childPointer(childPointer(use.schema, 'properties'), name));
-    const key = origin === undefined ? '' : fieldKey(origin);
+function record(assembled: Located, use: ExampleUse, input: { wanted: ReadonlySet<string>; coverage: Coverage }) {
+  for (const name of Object.keys(getObject(use.node, 'properties') ?? {})) {
+    const key = fieldKey(assembled.origins.lookup(childPointer(childPointer(use.schema, 'properties'), name)));
     if (!input.wanted.has(key)) continue;
     input.coverage.covering.set(key, [...(input.coverage.covering.get(key) ?? []), use.at]);
     if (isJsonObject(use.value) && hasOwn(use.value, name)) input.coverage.shown.add(key);
@@ -173,7 +175,7 @@ function record(assembled: Assembled, use: ExampleUse, input: { wanted: Readonly
 }
 
 /** The fields of `fields` whose object has examples, none of which shows the field. */
-export function fieldsWithoutExample(assembled: Assembled, fields: readonly FieldAt[]): UncoveredField[] {
+export function fieldsWithoutExample(assembled: Located, fields: readonly FieldAt[]): UncoveredField[] {
   const wanted = new Set(fields.map(fieldKey));
   const coverage: Coverage = { covering: new Map(), shown: new Set() };
   for (const use of exampleUses(assembled.document)) record(assembled, use, { wanted, coverage });

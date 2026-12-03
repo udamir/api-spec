@@ -31,6 +31,11 @@ describe('yamlComments', () => {
     ]);
     expect(yamlComments('a: # empty\n  {}\n')).toEqual([{ pointer: '/a', text: ' empty' }]);
     expect(yamlComments('- 1 # one\n')).toEqual([{ pointer: '/0', text: ' one' }]);
+    expect(yamlComments('? x\n')).toEqual([]);
+    expect(yamlComments('? [a]\n: 1 # complex key\nb: # empty\n')).toEqual([
+      { pointer: '/["a"]', text: ' complex key' },
+      { pointer: '/b', text: ' empty' },
+    ]);
   });
 
   it('tells the comments a rewrite lost, each occurrence once', () => {

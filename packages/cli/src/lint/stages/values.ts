@@ -95,12 +95,16 @@ function outcomeOf(value: Json): Outcome | undefined {
   return violations.length === value.length ? violations : undefined;
 }
 
+function complete(outcomes: readonly (Outcome | undefined)[]): outcomes is readonly Outcome[] {
+  return outcomes.every((outcome) => outcome !== undefined);
+}
+
 /** The cached outcomes, when the entry has one per check. */
 function cachedOutcomes(checks: readonly Check[]): (value: Json) => readonly Outcome[] | undefined {
   return (value) => {
     if (!isJsonArray(value) || value.length !== checks.length) return undefined;
     const outcomes = value.map(outcomeOf);
-    return outcomes.every((outcome) => outcome !== undefined) ? outcomes.map((outcome) => outcome ?? null) : undefined;
+    return complete(outcomes) ? outcomes : undefined;
   };
 }
 

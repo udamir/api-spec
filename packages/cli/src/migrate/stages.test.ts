@@ -2,7 +2,7 @@
  * The check stages of the apply engine through `aspec check`: recorded changes on a ticket branch and on the target
  * branch (RV-016), the migration rules, and `--verify-history` (RV-017).
  */
-import { writeFile } from 'node:fs/promises';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../test/support/gitSandbox.ts';
@@ -227,6 +227,7 @@ describe('migration-rules', () => {
       { file: 'schemas/Money.yaml', add: [{ path: '/properties/scale', value: { type: 'integer' } }] },
     ]);
     await writeFile(join(repo.dir, ORDER), 'v1.0: [\n');
+    await rm(join(repo.dir, MONEY));
     await writeFile(
       join(repo.dir, 'api/orders/getOrder.yaml'),
       (await readText(repo.dir, 'api/orders/getOrder.yaml')).replaceAll('Order.yaml', 'Nope.yaml'),
