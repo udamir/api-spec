@@ -6,6 +6,7 @@ export {
   RESERVED_FOLDERS,
   ROOT_FILE,
   normalizeFolder,
+  hasGitSegment,
   treeFolderOf,
   type Layout,
   type TreeFolder,

@@ -139,7 +139,10 @@ describe('the expected tree', () => {
     expect((await readBase({ cwd: repo.dir }, broken, DEFAULT_LAYOUT)).state.has('endpoints/x/getX.yaml')).toBe(false);
     await repo.remove(['aspec.yaml']);
     const none = await repo.commit('no manifest');
-    expect((await readBase({ cwd: repo.dir }, none, DEFAULT_LAYOUT)).state.has('endpoints/x/getX.yaml')).toBe(false);
+    // a commit without a manifest holds no tree: applying on it would delete the tree (MN-011)
+    await expect(readBase({ cwd: repo.dir }, none, DEFAULT_LAYOUT)).rejects.toMatchObject({
+      seed: { rule: 'MN-011', template: 'base-without-tree', actual: none },
+    });
   });
 
   it('needs a base commit (MN-009) and refuses model-shaped content of new model files (RV-013)', async () => {
@@ -389,7 +392,8 @@ describe('the record of the last apply and uncaptured edits', () => {
         store: store({ 'migrations/LB-1.yaml': migrationText('LB-1', 'f'.repeat(40), []) }),
         git: repo,
       }),
-    ).toEqual([]);
+      // a base that is not available cannot show the migration merged: it stays open (verification asks for it)
+    ).toEqual(['migrations/LB-1.yaml']);
     expect(
       await openMigrationFiles({
         store: store({ 'migrations/LB-1.yaml': migrationText('LB-1', repo.base, []) }),

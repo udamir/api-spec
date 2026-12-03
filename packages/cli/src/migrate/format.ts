@@ -17,6 +17,7 @@ import {
   type ChangeLists,
   type ProblemCode,
 } from '../revision/index.ts';
+import { hasGitSegment } from '../layout/index.ts';
 import { isRepoPath } from '../store/index.ts';
 import { parseSelector } from '../paths/index.ts';
 import {
@@ -145,11 +146,16 @@ function listProblems(lists: ChangeLists, at: string): Problems {
 
 function renameTargets(lists: ChangeLists, at: string): Problems {
   return (lists.rename ?? []).flatMap((item, index): Problems => {
-    const bad = item.path === '' ? !isRepoPath(item.to) : item.to === '';
+    const bad = item.path === '' ? !isTreeFilePath(item.to) : item.to === '';
     return bad
       ? [{ pointer: childPointer(childPointer(childPointer(at, 'rename'), index), 'to'), code: 'bad-file' }]
       : [];
   });
+}
+
+/** A path a change may name: canonical, and no `.git` segment in any case (git would not track the file). */
+function isTreeFilePath(path: string): boolean {
+  return isRepoPath(path) && !hasGitSegment(path);
 }
 
 /** Version fragments in `$ref` values of a migration value (MCD §6: apply appends the current version). */
@@ -226,7 +232,7 @@ function fileOf(group: JsonObject, key: 'file' | 'from', at: string, problems: P
     if (key === 'file') problems.push({ pointer: childPointer(at, key), code: 'missing-field' });
     return undefined;
   }
-  if (isString(value) && isRepoPath(value) && !value.startsWith('migrations/') && value !== 'migrations.yaml')
+  if (isString(value) && isTreeFilePath(value) && !value.startsWith('migrations/') && value !== 'migrations.yaml')
     return value;
   problems.push({ pointer: childPointer(at, key), code: isString(value) ? 'bad-file' : 'bad-type' });
   return undefined;

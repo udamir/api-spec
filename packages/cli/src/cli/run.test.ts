@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vite-plus/test';
 import { runCli } from '../../test/support/runCli.ts';
 import { tempDir } from '../../test/support/tempDir.ts';
 import { buildReport, defineRule } from '../report/index.ts';
-import { AspecError } from '../util/index.ts';
+import { AspecError, sha256 } from '../util/index.ts';
+import { ordersRepo } from '../../test/support/migrate.ts';
 import type { CliContext, CommandBody, CommandModule } from './index.ts';
 
 /** A command module whose body is given by the test. */
@@ -211,6 +212,47 @@ describe('run', () => {
     });
     await expect(readFile(join(dir.path, 'new.yaml'))).rejects.toThrow();
     expect((await runCli(['init'], dir.path, options)).report?.findings).toHaveLength(1);
+  });
+
+  it('reports a half-written tree in read-only commands (RT-008) and recovers it only in writing ones (D4)', async () => {
+    const repo = await ordersRepo();
+    const order = 'schemas/Order.yaml';
+    const original = await readFile(join(repo.dir, order));
+    const journal = async (state: string, command: string): Promise<void> => {
+      await mkdir(join(repo.dir, '.aspec/txn/t1/backup'), { recursive: true });
+      await writeFile(join(repo.dir, '.aspec/txn/t1/backup/0'), original);
+      const operations = [{ index: 0, path: order, before: sha256(original), after: sha256('half') }];
+      const text = JSON.stringify({ format: 'aspec-txn/1', id: 't1', command, state, operations, done: [] });
+      await writeFile(join(repo.dir, '.aspec/txn/t1/journal.json'), text);
+    };
+    await journal('applying', 'migration capture');
+    await writeFile(join(repo.dir, order), 'half');
+    for (const args of [['check'], ['check', '--strict'], ['fix', '--plan'], ['bundle', '--out-dir', 'out']]) {
+      const run = await runCli([...args, '--report', 'json'], repo.dir);
+      expect(run.exitCode, args.join(' ')).toBe(3);
+      expect(run.report?.findings).toMatchObject([
+        {
+          rule: 'RT-008',
+          actual: { id: 't1', command: 'migration capture', files: [order] },
+          remediation: { command: 'aspec migration capture' },
+        },
+      ]);
+    }
+    // read-only: nothing was touched
+    expect(await readFile(join(repo.dir, order), 'utf8')).toBe('half');
+    await expect(readFile(join(repo.dir, 'out/bundle.json'))).rejects.toThrow();
+    await journal('applying', 'init');
+    const unknown = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(unknown.report?.findings[0]?.remediation.command).toBe('aspec migration apply');
+    const fixed = await runCli(['fix', '--write', '--report', 'json'], repo.dir);
+    expect(fixed.report?.findings.map((item) => item.rule)).toContain('RT-007');
+    expect(await readFile(join(repo.dir, order))).toEqual(original);
+    // a journal that wrote nothing yet, or everything, leaves the tree whole: check runs
+    await journal('prepared', 'migration apply');
+    expect((await runCli(['check'], repo.dir)).exitCode).toBe(0);
+    await writeFile(join(repo.dir, '.aspec/txn/t1/journal.json'), 'not json');
+    await mkdir(join(repo.dir, '.aspec/txn/t2'));
+    expect((await runCli(['check'], repo.dir)).exitCode).toBe(0);
   });
 
   it('uses rule sets given in options for exit conditions', async () => {

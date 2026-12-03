@@ -55,9 +55,20 @@ export function isDropping(path: string): boolean {
   return DROPPINGS.test(path.slice(path.lastIndexOf('/') + 1));
 }
 
-/** The tree folder of a repository path, or `undefined` for a file outside the tree (or a dropping in a tree folder). */
+/**
+ * Whether a path has a `.git` segment in any case: git never tracks a file under one (and APFS and NTFS fold case), so
+ * a file written there would silently drop out of the next commit. Such a path is never a tree file.
+ */
+export function hasGitSegment(path: string): boolean {
+  return path.split('/').some((segment) => segment.toLowerCase() === '.git');
+}
+
+/**
+ * The tree folder of a repository path, or `undefined` for a file outside the tree (or a dropping in a tree folder, or a
+ * path with a `.git` segment).
+ */
 export function treeFolderOf(path: string, layout: Layout): TreeFolder | undefined {
-  if (isDropping(path)) return undefined;
+  if (isDropping(path) || hasGitSegment(path)) return undefined;
   if (path === ROOT_FILE) return 'root';
   if (path.startsWith(`${layout.apiFolder}/`)) return 'api';
   return FIXED_ROLES.find(([folder]) => path.startsWith(`${folder}/`))?.[1];

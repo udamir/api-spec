@@ -36,13 +36,18 @@ describe('stages on the target branch and --verify-history', () => {
     await repo.write({ 'migrations.yaml': INVENTORY(['LB-7']) });
     await repo.commit('inventory without a migration');
     expect(rules(await runCli(['check', '--report', 'json'], repo.dir))).toContain('RV-005 inventory');
+    await repo.branch('side');
     await repo.write({
-      'migrations/LB-8.yaml': migrationText('LB-8', 'f'.repeat(40), [{ file: ORDER, remove: [{ path: '/nope' }] }]),
+      'migrations/LB-8.yaml': migrationText('LB-8', repo.base, [{ file: ORDER, remove: [{ path: '/nope' }] }]),
       'migrations.yaml': INVENTORY(['LB-7', 'LB-8']),
     });
     await repo.commit('a migration that does not apply');
+    await repo.checkout('main');
+    await repo.merge('side');
     const check = await runCli(['check', '--verify-history', '--report', 'json'], repo.dir);
-    expect(stage(check, 'recorded-changes')).toMatchObject({ state: 'unsupported' });
+    // nothing to verify the merge against: the mandatory stage fails, never passes
+    expect(stage(check, 'recorded-changes')).toMatchObject({ state: 'failed' });
+    expect(check.exitCode).toBe(6);
     expect(rules(check)).toContain('RV-019 missing');
   });
 
@@ -84,7 +89,6 @@ describe('stages on the target branch and --verify-history', () => {
     });
     const base = await repo.commit('LB-1 and LB-2 merged');
     await repo.git(['branch', '-f', 'main', 'HEAD']);
-    await rm(join(repo.dir, 'migrations/LB-1.yaml'));
     const created = [
       { file: 'types/Code.yaml', new: true as const, content: { type: 'string', enum: ['a'] } },
       { file: 'types/Code.yaml', remove: [{ path: '/enum' }], add: [{ path: '/format', value: 'x' }] },
@@ -99,6 +103,9 @@ describe('stages on the target branch and --verify-history', () => {
     ];
     await writeFile(join(repo.dir, FILE), migrationText('LB-3101', base, created));
     expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    // apply refuses a deleted merged migration (RV-005); check reports one deleted afterwards
+    await rm(join(repo.dir, 'migrations/LB-1.yaml'));
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(1);
     const check = await runCli(['check', '--report', 'json'], repo.dir);
     expect(rules(check)).toContain('RV-005 merged-modified');
     expect(rules(check).filter((rule) => rule.startsWith('RV-018'))).toEqual([]);

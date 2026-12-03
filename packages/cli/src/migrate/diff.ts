@@ -2,9 +2,12 @@
  * Content differences as change lists (MCD §7.1 table): the changes that turn one content into another, at the deepest
  * node where the two sides differ, on identity paths (AD §6.3). Applying the lists (`rename`, `remove`, `update`,
  * `add`) to the first content gives the second in canonical form: where an insertion position cannot be expressed by
- * an identity (an ordered map or a protected sequence whose order changed), the node is updated as a whole. Capture
- * turns tree edits into changes with it; apply writes history entries with it when the migration's own group cannot be
- * replayed as one entry.
+ * an identity (an ordered map or a protected sequence whose order changed), the node is updated as a whole. Apply writes
+ * history entries with it when the migration's own group cannot be replayed as one entry, so they replay exactly.
+ * Capture diffs with `positions: 'append'` (MCD §7.1, D2): the member order of a map is not recorded (a member inserted
+ * mid-map is a per-key `add` that apply appends; members that only moved are no change), and a member inserted between
+ * kept members of a keyed array is an `add` too; only keyed-array members that moved relative to each other still
+ * update the array as a whole.
  */
 import { childContext, nodeKind, type Context } from '../oas/index.ts';
 import { addressingOf, formatSelector, selectorFor } from '../paths/index.ts';
@@ -33,12 +36,21 @@ export interface ContentDiff {
   readonly lists: ChangeLists;
   /** Paths of index-addressed arrays whose reorder became one update (MN-006) */
   readonly reorders: readonly string[];
-  /** Paths of ordered maps and keyed arrays updated as a whole: an insertion position or a reorder no add expresses (MN-006) */
+  /**
+   * Paths of ordered maps and keyed arrays updated as a whole: a reorder no add expresses, or (with `positions: 'exact'`)
+   * an insertion position (MN-006 `moved`)
+   */
   readonly wholeNodes: readonly string[];
   readonly renames: readonly RenameHint[];
 }
 
+/** `exact` (default): applying the lists gives the member order of `after`; `append`: insertion positions are dropped. */
+export interface DiffOptions {
+  readonly positions?: 'exact' | 'append';
+}
+
 interface Acc {
+  readonly append: boolean;
   readonly remove: PathItem[];
   readonly update: ValueItem[];
   readonly add: ValueItem[];
@@ -79,11 +91,23 @@ function child(node: Node, key: string | number, value: Json): Node {
   return { path: childPointer(node.path, key), context: childContext(node.context, key, value) };
 }
 
+/**
+ * Whether the members of `after` are not in the order the lists give (kept members first, in their order, then the
+ * added ones): with `append` (keyed arrays), only when kept members moved relative to each other.
+ */
+function outOfOrder(acc: Acc, kept: readonly string[], after: readonly string[]): boolean {
+  const keptSet = new Set(kept);
+  if (acc.append) return after.filter((id) => keptSet.has(id)).join('\u0000') !== kept.join('\u0000');
+  const added = after.filter((id) => !keptSet.has(id));
+  return [...kept, ...added].join('\u0000') !== after.join('\u0000');
+}
+
 function objectDiff(node: Node, before: JsonObject, after: JsonObject, acc: Acc): void {
   const added = Object.keys(after).filter((key) => getProp(before, key) === undefined);
   const kept = Object.keys(before).filter((key) => getProp(after, key) !== undefined);
   acc.renames.push(...renameHints(node, before, after, added));
-  if (orderMatters(node, after) && [...kept, ...added].join('\u0000') !== Object.keys(after).join('\u0000')) {
+  // capture (`append`) does not record the member order of a map: positions are dropped, apply appends new members
+  if (!acc.append && orderMatters(node, after) && outOfOrder(acc, kept, Object.keys(after))) {
     acc.update.push({ path: node.path, value: after });
     acc.wholeNodes.push(node.path);
     return;
@@ -121,8 +145,7 @@ function keyedDiff(
   const inBefore = new Set(ids.a);
   const kept = ids.a.filter((id) => inAfter.has(id));
   const added = ids.b.filter((id) => !inBefore.has(id));
-  const reordered = [...kept, ...added].join('\u0000') !== ids.b.join('\u0000');
-  if (node.context.kind !== 'set' && reordered) {
+  if (node.context.kind !== 'set' && outOfOrder(acc, kept, ids.b)) {
     acc.update.push({ path: node.path, value: after });
     acc.wholeNodes.push(node.path);
     return;
@@ -192,8 +215,9 @@ function diffNode(node: Node, before: Json, after: Json, acc: Acc): void {
 }
 
 /** The change lists that turn `before` into `after` (both contents in `context`). */
-export function diffContent(before: Json, after: Json, context: Context): ContentDiff {
-  const acc: Acc = { remove: [], update: [], add: [], reorders: [], wholeNodes: [], renames: [] };
+export function diffContent(before: Json, after: Json, context: Context, options: DiffOptions = {}): ContentDiff {
+  const append = options.positions === 'append';
+  const acc: Acc = { append, remove: [], update: [], add: [], reorders: [], wholeNodes: [], renames: [] };
   diffNode({ path: '', context }, before, after, acc);
   const lists: ChangeLists = {
     ...(acc.remove.length > 0 ? { remove: acc.remove } : {}),

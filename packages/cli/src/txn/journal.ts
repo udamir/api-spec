@@ -61,11 +61,19 @@ function absolute(root: string, path: string): string {
   return join(root, ...path.split('/'));
 }
 
+/** Error codes of a path that holds no file (missing, below a file, or a folder: writing there fails and rolls back). */
+const MISSING_CODES: ReadonlySet<unknown> = new Set(['EISDIR', 'ENOENT', 'ENOTDIR']);
+
+/**
+ * The file's bytes, or `undefined` when it does not exist. Any other failure (a file that cannot be read) is rethrown:
+ * taken for a missing file, it would be journaled as created and removed by a rollback (code-005).
+ */
 async function readOrMissing(path: string): Promise<Uint8Array | undefined> {
   try {
     return await readFile(path);
-  } catch {
-    return undefined;
+  } catch (error) {
+    if (MISSING_CODES.has(Reflect.get(Object(error), 'code'))) return undefined;
+    throw error;
   }
 }
 
@@ -422,6 +430,37 @@ async function recoveryAction(
   if (journal.state === 'committed')
     return { action: 'completed', files: journal.operations.map((operation) => operation.path) };
   return { action: 'rolled-back', files: await rollback(root, folder, journal) };
+}
+
+/** A transaction interrupted while it was writing (`applying`): the working tree may be half-written. */
+export interface PendingTransaction {
+  readonly id: string;
+  readonly command: string;
+  readonly files: readonly string[];
+}
+
+async function pendingOne(root: string, id: string): Promise<PendingTransaction[]> {
+  const text = await readOrMissing(join(root, ...TXN_FOLDER.split('/'), id, JOURNAL_FILE));
+  let journal: Journal | undefined;
+  try {
+    journal = text === undefined ? undefined : journalOf(JSON.parse(new TextDecoder().decode(text)));
+  } catch {
+    journal = undefined;
+  }
+  if (journal?.state !== 'applying') return [];
+  return [{ id, command: journal.command, files: journal.operations.map((operation) => operation.path) }];
+}
+
+/**
+ * The interrupted transactions under the root that left the working tree half-written, read without touching anything
+ * (AD §11.4, D4): read-only commands report them; only writing commands recover. A `prepared` journal (nothing written
+ * yet), a `committed` one (everything written) and one that does not parse leave the tree whole.
+ */
+export async function pendingTransactions(root: string): Promise<readonly PendingTransaction[]> {
+  const ids = await readdir(join(root, ...TXN_FOLDER.split('/'))).catch((): string[] => []);
+  const pending: PendingTransaction[] = [];
+  for (const id of sortCodePoint(ids)) pending.push(...(await pendingOne(root, id)));
+  return pending;
 }
 
 /** Recovers every interrupted transaction under the root (run first by every writing command). */

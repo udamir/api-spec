@@ -113,6 +113,11 @@ function baseMissing(commit: string | undefined, cause?: unknown): AspecError {
   );
 }
 
+/** MN-011: the base commit precedes `aspec init` (no `aspec.yaml`); applying on it would delete the whole tree. */
+function baseWithoutTree(commit: string): AspecError {
+  return new AspecError('missing', { rule: 'MN-011', template: 'base-without-tree', actual: commit });
+}
+
 /**
  * The layout of a commit: its own manifest's, else the given one. A base is read with the layout it was written in, so
  * an endpoint folder changed on the branch without moving the endpoint files (AD §5: that is a migration of root
@@ -124,7 +129,25 @@ async function committedLayout(store: FileStore, layout: Layout): Promise<Layout
   return manifest === undefined ? layout : layoutOf(manifest);
 }
 
-/** The base tree read from git at `commit` (MN-009, exit 3, when the commit is not available). */
+/**
+ * Why a commit cannot be a base, without reading it: MN-009 when it is unset or not available locally, MN-011 when it
+ * holds no tree (no `aspec.yaml`: a commit before `aspec init`); `undefined` when it can. The check stages report these
+ * as findings; `readBase` throws them.
+ */
+export async function baseProblem(git: GitContext, commit: string | undefined): Promise<AspecError | undefined> {
+  if (commit === undefined || (await revParse(git, commit)) === undefined) return baseMissing(commit);
+  const store = await GitTreeStore.open(git, commit);
+  try {
+    return store.blobId(MANIFEST_FILE) === undefined ? baseWithoutTree(store.commit) : undefined;
+  } finally {
+    await store.close();
+  }
+}
+
+/**
+ * The base tree read from git at `commit`: MN-009 (exit 3) when the commit is not available, MN-011 (exit 3) when it
+ * holds no tree (a commit before `aspec init`).
+ */
 export async function readBase(git: GitContext, commit: string | undefined, layout: Layout): Promise<BaseTree> {
   if (commit === undefined) throw baseMissing(commit);
   const store = await GitTreeStore.open(git, commit).catch((error: unknown) => {
@@ -134,6 +157,7 @@ export async function readBase(git: GitContext, commit: string | undefined, layo
     throw error;
   });
   try {
+    if (store.blobId(MANIFEST_FILE) === undefined) throw baseWithoutTree(store.commit);
     return await baseOfStore(store, await committedLayout(store, layout), store.commit);
   } finally {
     await store.close();

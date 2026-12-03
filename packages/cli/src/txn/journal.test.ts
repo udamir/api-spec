@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
@@ -35,6 +35,22 @@ describe('commitJournaled', () => {
     expect(await readTree(root)).toEqual(NEW_TREE);
     expect(await folders(root)).toEqual(['api', 'api/orders', 'schemas']);
     expect(await recoverTransactions(root)).toEqual([]);
+  });
+
+  it('refuses a file it cannot read instead of journaling it as created (code-005)', async () => {
+    const root = await oldTree();
+    const [first] = CRASH_CHANGES;
+    if (first === undefined) throw new Error('fixture');
+    const path = join(root, ...first.path.split('/'));
+    await mkdir(join(path, '..'), { recursive: true });
+    await writeFile(path, 'unreadable');
+    await chmod(path, 0o000);
+    try {
+      await expect(commitJournaled({ root, id: 't1', command: 'test', changes: [first] })).rejects.toThrow();
+    } finally {
+      await chmod(path, 0o644);
+    }
+    expect(await readFile(path, 'utf8')).toBe('unreadable');
   });
 
   it('leaves the old or the new tree after a crash at every boundary', async () => {

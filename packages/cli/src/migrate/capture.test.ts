@@ -117,6 +117,15 @@ describe('captureTree', () => {
     expect(scoped.groups.map((group) => group.file)).toEqual(['types/Kind.yaml']);
   });
 
+  it('warns about an edited version fragment of a reference (MN-003) and records nothing for it (cycles-12)', async () => {
+    const expected = await start();
+    const order = fileText(expected, ORDER);
+    expect(order).toContain('./Money.yaml#/v1.0');
+    const result = capture(expected, { [ORDER]: order.replace('./Money.yaml#/v1.0', './Money.yaml#/v9.9') });
+    expect(rulesOf(result)).toEqual(['MN-003 derived']);
+    expect(result.groups).toEqual([]);
+  });
+
   it('refuses a file with several version keys (MN-005) and records nothing for it', async () => {
     const expected = await start();
     const text = fileText(expected, ORDER);
@@ -133,12 +142,24 @@ describe('captureTree', () => {
     expect(fresh.groups).toEqual([]);
   });
 
-  it('warns when a member inserted inside an ordered map is captured as one update of the map (MN-006)', async () => {
+  it('records a member inserted inside an ordered map as an add and no map order (D2); keyed arrays (MN-006)', async () => {
     const expected = await start();
     const text = fileText(expected, ORDER).replace('    status:\n', '    region:\n      type: string\n    status:\n');
     const result = capture(expected, { [ORDER]: text });
-    expect(rulesOf(result)).toEqual(['MN-006 whole-node']);
-    expect(result.findings[0]?.location.pointer).toBe('/properties');
+    expect(rulesOf(result)).toEqual([]);
+    expect(result.groups).toEqual([{ file: ORDER, add: [{ path: '/properties/region', value: { type: 'string' } }] }]);
+    const id = '    id:\n      $ref: ../types/OrderId.yaml#/v1.0\n';
+    const moved = fileText(expected, ORDER).replace(id, '').replace('    note:\n', `${id}    note:\n`);
+    expect(capture(expected, { [ORDER]: moved })).toMatchObject({ groups: [], findings: [] });
+    const list = 'api/orders/listOrders.yaml';
+    const offset = { name: 'offset', in: 'query', schema: { type: 'integer' } };
+    const two = await appliedOk([{ file: list, add: [{ path: '/parameters/-', value: offset }] }]);
+    const limit = fileText(two, list).slice(fileText(two, list).indexOf('  - name: limit'));
+    const limitItem = limit.slice(0, limit.indexOf('  - name: offset'));
+    const swapped = fileText(two, list).replace(limitItem, '').replace('responses:\n', `${limitItem}responses:\n`);
+    const reordered = capture(two, { [list]: swapped });
+    expect(rulesOf(reordered)).toEqual(['MN-006 moved']);
+    expect(reordered.findings[0]?.location.pointer).toBe('/parameters');
   });
 
   it('records a move as one root rename: referrers whose references only follow the move are not captured again', async () => {
@@ -168,6 +189,38 @@ describe('captureTree', () => {
       ),
     });
     expect(kept.groups.map((group) => group.file)).toEqual(['schemas/Money.yaml', ORDER, 'schemas/Remote.yaml']);
+  });
+
+  it('records a git mv to another folder depth as one root rename, with or without --rename (migrations-005)', async () => {
+    const expected = await start();
+    const order = fileText(expected, ORDER);
+    expect(order).toContain('../types/OrderId.yaml');
+    // the bytes moved unchanged: the moved file's references and its referrers' references still name the old places
+    const to = 'schemas/sales/Order.yaml';
+    const moved = { [ORDER]: null, [to]: order };
+    const rename = [{ file: ORDER, rename: [{ path: '', to }] }];
+    expect(capture(expected, moved).groups).toEqual(rename);
+    const named = capture(expected, moved, { renames: [`${ORDER}=${to}`] });
+    expect(named.groups).toEqual(rename);
+    expect(named.findings).toEqual([]);
+    // a referrer edited elsewhere that still names the old path follows the move: only its own edit is captured
+    const get = 'api/orders/getOrder.yaml';
+    const summary = fileText(expected, get).replace('summary: Get an order', 'summary: Fetch an order');
+    expect(summary).not.toBe(fileText(expected, get));
+    expect(capture(expected, { ...moved, [get]: summary }).groups).toEqual([
+      { file: get, update: [{ path: '/summary', value: 'Fetch an order' }] },
+      ...rename,
+    ]);
+    // an edit made after the move is still captured, on the new path
+    const changed = { ...moved, [to]: order.replace('Buyer of the order', 'The buyer') };
+    const both = capture(expected, changed, { renames: [`${ORDER}=${to}`] });
+    expect(both.groups).toEqual([
+      {
+        file: ORDER,
+        rename: [{ path: '', to }],
+        update: [{ path: '/properties/customer/description', value: 'The buyer' }],
+      },
+    ]);
   });
 
   it('pairs files and endpoints named by --rename, with the edits made after the move', async () => {

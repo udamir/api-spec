@@ -156,7 +156,8 @@ describe('backups', () => {
     vi.mocked(readFile).mockImplementation(async (...args: Parameters<typeof readFile>) => {
       const path = typeof args[0] === 'string' ? args[0] : '';
       reads.set(path, (reads.get(path) ?? 0) + 1);
-      if (path.endsWith('openapi.yaml') && reads.get(path) === 2) throw new Error('vanished');
+      if (path.endsWith('openapi.yaml') && reads.get(path) === 2)
+        throw Object.assign(new Error('vanished'), { code: 'ENOENT' });
       return actual.readFile(...args);
     });
     try {

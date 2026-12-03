@@ -7,11 +7,19 @@ export {
   commitCrashpoints,
   commitInFlight,
   commitJournaled,
+  pendingTransactions,
   recoverTransactions,
   type CommitInput,
   type Durability,
+  type PendingTransaction,
   type Recovered,
 } from './journal.ts';
 export { OverlayStore, type PlannedFile, type StagedChange } from './overlay.ts';
 export { TXN_RULES } from './rules.ts';
-export { recoveryFindings, runTransaction, type TransactionInput, type TransactionResult } from './transaction.ts';
+export {
+  pendingFindings,
+  recoveryFindings,
+  runTransaction,
+  type TransactionInput,
+  type TransactionResult,
+} from './transaction.ts';

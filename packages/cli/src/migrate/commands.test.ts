@@ -2,13 +2,16 @@
  * The `migration` subcommands through the CLI: refusals and exit codes (MCD §4, §11), plan mode, `--migration`,
  * `show`, `status`, `capture --no-apply`, `tidy`, `apply --watch`, and `fix --write`.
  */
-import { rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
+import { gitSandbox } from '../../test/support/gitSandbox.ts';
 import { migrationText, ordersRepo, readText } from '../../test/support/migrate.ts';
+import { fixtureFiles } from '../../test/support/tree.ts';
 import { runCli, type CliRun } from '../../test/support/runCli.ts';
 import { configureCrashpoints, isJsonObject, type JsonObject } from '../util/index.ts';
 import type { ChangeGroup } from './types.ts';
+import { writeMigration } from './write.ts';
 
 const FILE = 'migrations/LB-3101.yaml';
 const ORDER = 'schemas/Order.yaml';
@@ -76,6 +79,69 @@ describe('migration apply', () => {
     expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(7);
     await writeFile(join(repo.dir, FILE), 'migration: [\n');
     expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(1);
+  });
+
+  it('refuses a base before init (MN-011, exit 3) in new, apply, status and check; nothing is deleted (migrations-002)', async () => {
+    const repo = await gitSandbox();
+    await repo.write({ 'contract/openapi.yaml': 'openapi: 3.1.0\n' });
+    const contract = await repo.commit('contract');
+    await repo.write({ ...fixtureFiles('orders/shared') });
+    await repo.commit('init');
+    await repo.branch('feature');
+    const created = await runCli(['migration', 'new', 'LB-2', 'x', '--target', contract, '--report', 'json'], repo.dir);
+    expect(created.exitCode).toBe(3);
+    expect(rules(created)).toEqual(['MN-011 base-without-tree']);
+    await writeFile(join(repo.dir, 'migrations/LB-2.yaml'), migrationText('LB-2', contract, []));
+    const apply = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(apply.exitCode).toBe(3);
+    expect(rules(apply)).toEqual(['MN-011 base-without-tree']);
+    expect(await readText(repo.dir, ORDER)).toContain('v1.0:');
+    expect((await runCli(['migration', 'status'], repo.dir)).exitCode).toBe(3);
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(check.exitCode).toBe(3);
+    expect(rules(check)).toContain('MN-011 base-without-tree');
+  });
+
+  it('gates the tag rules (RV-004) and a modified merged migration (RV-005) before writing (migrations-003)', async () => {
+    const repo = await ordersRepo();
+    await repo.write({
+      'migrations/LB-1.yaml': migrationText('LB-1', repo.base, []),
+      'migrations.yaml': '# Generated\nmigrations:\n  - $ref: ./migrations/LB-1.yaml\n',
+    });
+    const base = await repo.commit('LB-1 merged');
+    await repo.git(['branch', '-f', 'main', 'HEAD']);
+    const group = { file: ORDER, add: [{ path: '/description', value: 'An order' }] };
+    const text = writeMigration({ migration: 'LB-3101', tag: 'LB-3101', title: 't', base, changes: [group] });
+    const before = await readText(repo.dir, ORDER);
+    const cases: readonly [string, readonly string[]][] = [
+      [
+        text.replace('tag: LB-3101', 'tag: LB-2').replace('migration: LB-3101', 'migration: LB-2'),
+        ['RV-004 tag-file-name'],
+      ],
+      [text.replace('migration: LB-3101', 'migration: LB-2'), ['RV-004 tag-field']],
+      [
+        text.replace('tag: LB-3101', 'tag: BASELINE').replace('migration: LB-3101', 'migration: BASELINE'),
+        ['RV-004 baseline-reserved', 'RV-004 tag-file-name'],
+      ],
+    ];
+    for (const [migration, expected] of cases) {
+      await writeFile(join(repo.dir, FILE), migration);
+      const apply = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+      expect(apply.exitCode).toBe(1);
+      expect(rules(apply)).toEqual(expected);
+      expect(await readText(repo.dir, ORDER)).toBe(before);
+      expect(await readText(repo.dir, 'migrations.yaml')).not.toContain('LB-3101');
+    }
+    await writeFile(join(repo.dir, FILE), text);
+    await writeFile(join(repo.dir, 'migrations/LB-1.yaml'), migrationText('LB-1', repo.base, [], 'Edited'));
+    const modified = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(modified.exitCode).toBe(1);
+    expect(rules(modified)).toEqual(['RV-005 merged-modified']);
+    await rm(join(repo.dir, 'migrations/LB-1.yaml'));
+    expect(rules(await runCli(['migration', 'apply', '--report', 'json'], repo.dir))).toEqual([
+      'RV-005 merged-modified',
+    ]);
+    expect(await readText(repo.dir, ORDER)).toBe(before);
   });
 
   it('plans without writing, applies a named migration file, and reports the text summary', async () => {
@@ -179,6 +245,30 @@ describe('migration apply', () => {
     expect((await runCli(['check'], repo.dir)).exitCode).toBe(0);
   });
 
+  it('refuses a .git path segment in any case for rename targets, new files and file: (migrations-004)', async () => {
+    const repo = await started();
+    const schedule = await readText(repo.dir, 'schemas/Schedule.yaml');
+    const refused: readonly ChangeGroup[][] = [
+      [{ file: 'schemas/Schedule.yaml', rename: [{ path: '', to: 'schemas/.git/Schedule.yaml' }] }],
+      [{ file: 'schemas/Schedule.yaml', rename: [{ path: '', to: 'schemas/.GIT/Schedule.yaml' }] }],
+      [{ file: 'types/.git/x.yaml', new: true, content: { type: 'string' } }],
+      [{ file: 'types/sub/.Git/x.yaml', new: true, content: { type: 'string' } }],
+      [{ file: '.git/config', add: [{ path: '/x', value: 1 }] }],
+    ];
+    for (const changes of refused) {
+      await migrate(repo, changes);
+      const apply = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+      expect(apply.exitCode, JSON.stringify(changes)).toBe(1);
+      expect(rules(apply)).toEqual(['RV-013 bad-file']);
+    }
+    expect(await readText(repo.dir, 'schemas/Schedule.yaml')).toBe(schedule);
+    // a file someone put under a .git folder inside a tree folder is no tree file: git would not track it
+    await repo.write({ 'schemas/.git/Stray.yaml': 'v1.0: {}\nmigrations: {}\n' });
+    await migrate(repo, []);
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    expect(rules(await runCli(['check', '--report', 'json'], repo.dir))).toEqual([]);
+  });
+
   it('re-applies on every save of the migration and stops on an uncaptured tree edit (--watch, MN-007)', async () => {
     const repo = await started();
     const watching = runCli(['migration', 'apply', '--watch', '--report', 'json'], repo.dir);
@@ -221,10 +311,81 @@ describe('migration capture, tidy, show, status', () => {
       next: 'aspec migration apply',
       migration: { groups: 1, changes: 1 },
     });
+    // the migration changed since it was last applied: capture refuses until it is applied (MN-012)
+    const unapplied = await runCli(['migration', 'capture', '--report', 'json'], repo.dir);
+    expect(unapplied.exitCode).toBe(1);
+    expect(rules(unapplied)).toEqual(['MN-012 changed']);
+    expect(unapplied.report?.findings[0]?.remediation.command).toBe('aspec migration apply');
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
     await writeFile(join(repo.dir, ORDER), 'x: [\n');
     const unparsable = await runCli(['migration', 'capture'], repo.dir);
     expect(unparsable.exitCode).toBe(1);
     expect(rules(unparsable)).toContain('MN-005 unparsable');
+  });
+
+  it('refuses to capture while the migration changed since it was last applied (MN-012, D3)', async () => {
+    const repo = await started();
+    const group = { file: ORDER, add: [{ path: '/description', value: 'An order' }] };
+    await migrate(repo, [group]);
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    await migrate(repo, [group, { file: ORDER, add: [{ path: '/title', value: 'Order' }] }]);
+    const text = await readText(repo.dir, FILE);
+    const refused = await runCli(['migration', 'capture', '--report', 'json'], repo.dir);
+    expect(rules(refused)).toEqual(['MN-012 changed']);
+    expect(await readText(repo.dir, FILE)).toBe(text);
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    expect((await runCli(['migration', 'capture'], repo.dir)).exitCode).toBe(0);
+    // a migration capture wrote and whose apply was refused shows in the tree: capturing again is fine
+    const order = await readText(repo.dir, ORDER);
+    const broken = order.replace('    note:\n', '    broken:\n      $ref: ./Missing.yaml\n    note:\n');
+    await writeFile(join(repo.dir, ORDER), broken);
+    expect((await runCli(['migration', 'capture'], repo.dir)).exitCode).toBe(1);
+    await writeFile(join(repo.dir, ORDER), order);
+    const again = await runCli(['migration', 'capture', '--report', 'json'], repo.dir);
+    expect(again.exitCode, JSON.stringify(rules(again))).toBe(0);
+    // without an applied record: a committed migration is taken as applied, an uncommitted edit of it is not
+    await repo.commit('applied');
+    await rm(join(repo.dir, '.aspec'), { recursive: true, force: true });
+    expect((await runCli(['migration', 'capture'], repo.dir)).exitCode).toBe(0);
+    await migrate(repo, [group]);
+    expect(rules(await runCli(['migration', 'capture', '--report', 'json'], repo.dir))).toEqual(['MN-012 changed']);
+    // a committed migration that does not apply: capture reports why
+    await migrate(repo, [{ file: ORDER, remove: [{ path: '/nope' }] }]);
+    await repo.commit('broken');
+    await rm(join(repo.dir, '.aspec'), { recursive: true, force: true });
+    expect(rules(await runCli(['migration', 'capture', '--report', 'json'], repo.dir))).toEqual(['RV-019 missing']);
+  });
+
+  it('captures a property inserted mid-map as an add that apply appends (D2)', async () => {
+    const repo = await started();
+    const text = (await readText(repo.dir, ORDER)).replace(
+      '    status:\n',
+      '    region:\n      type: string\n    status:\n',
+    );
+    await writeFile(join(repo.dir, ORDER), text);
+    const captured = await runCli(['migration', 'capture', '--report', 'json'], repo.dir);
+    expect(captured.exitCode).toBe(0);
+    expect(rules(captured)).toEqual([]);
+    expect(await readText(repo.dir, FILE)).toContain('path: /properties/region');
+    const order = await readText(repo.dir, ORDER);
+    expect(order.indexOf('region:')).toBeGreaterThan(order.indexOf('note:'));
+    expect((await runCli(['check'], repo.dir)).exitCode).toBe(0);
+  });
+
+  it('captures a git mv to another folder depth as one root rename and re-bases its references (migrations-005)', async () => {
+    for (const renames of [[], ['--rename', `${ORDER}=schemas/sales/Order.yaml`]]) {
+      const repo = await started();
+      await mkdir(join(repo.dir, 'schemas/sales'));
+      await repo.git(['mv', ORDER, 'schemas/sales/Order.yaml']);
+      const captured = await runCli(['migration', 'capture', ...renames, '--report', 'json'], repo.dir);
+      expect(captured.exitCode, JSON.stringify(rules(captured))).toBe(0);
+      expect(await readText(repo.dir, FILE)).toContain('to: schemas/sales/Order.yaml');
+      expect(await readText(repo.dir, FILE)).not.toContain('update:');
+      expect(await readText(repo.dir, 'schemas/sales/Order.yaml')).toContain('../../types/OrderId.yaml');
+      expect(await readText(repo.dir, 'api/orders/getOrder.yaml')).toContain('schemas/sales/Order.yaml');
+      const check = await runCli(['check', '--report', 'json'], repo.dir);
+      expect(check.exitCode, JSON.stringify(rules(check))).toBe(0);
+    }
   });
 
   it('shows a file, an endpoint resolved, a diff and the base', async () => {

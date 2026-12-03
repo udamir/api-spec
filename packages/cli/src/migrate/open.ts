@@ -61,11 +61,17 @@ async function storeInventory(store: FileStore): Promise<readonly string[]> {
   return bytes === undefined ? [] : parseInventory(bytes).tags;
 }
 
-/** Whether the inventory's last migration was applied on this branch (its base's inventory does not list it). */
+/**
+ * Whether the inventory's last migration was applied on this branch (its base's inventory does not list it). A base
+ * that is not available (a shallow clone, an unfetched branch) cannot show that the migration was merged: it counts as
+ * applied here, so the migration stays open and its verification asks for the base (MN-009) instead of passing it as
+ * merged.
+ */
 async function appliedHere(store: FileStore, git: GitContext, tag: string): Promise<boolean> {
   const bytes = await store.read(`${MIGRATIONS_FOLDER}/${tag}.yaml`);
   const base = bytes === undefined ? undefined : parseMigration(bytes).migration?.base;
-  if (base === undefined || (await revParse(git, base)) === undefined) return false;
+  if (base === undefined) return false;
+  if ((await revParse(git, base)) === undefined) return true;
   return !(await inventoryAt(git, base)).includes(tag);
 }
 

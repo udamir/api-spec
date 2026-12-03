@@ -39,4 +39,16 @@ export const TXN_RULES: readonly RuleDef[] = [
     action: 'None needed; check the files the finding lists.',
     templates: { recovered: 'An interrupted transaction was recovered before this command ran.' },
   }),
+  defineRule({
+    id: 'RT-008',
+    level: 'E',
+    title: 'pending-transaction',
+    description:
+      'A writing command was interrupted while it wrote the tree, so the working tree may be half-written. Read-only commands never recover it (they do not write); their result would describe a tree no command produced.',
+    fixability: 'manual',
+    action:
+      'Run a writing command (the interrupted one, or aspec migration apply): it rolls the transaction back first.',
+    condition: 'missing',
+    templates: { pending: 'An interrupted transaction left the working tree half-written; nothing was checked.' },
+  }),
 ];
