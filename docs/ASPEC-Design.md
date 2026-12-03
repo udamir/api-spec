@@ -329,7 +329,7 @@ A base schema is a plain schema file that projections narrow. These are conventi
 
 1. **No `required`.** Required-ness belongs to projections; different endpoints require different fields.
 2. **Widest constraints.** Each field carries the loosest definition any endpoint accepts or returns; projections tighten.
-3. **`readOnly` / `writeOnly`** mark server-generated and write-only fields; the bundle drops them from request and response positions respectively.
+3. **`readOnly` / `writeOnly`** mark server-generated and write-only fields; the bundle drops them from request and response positions respectively (swapped in callbacks and webhooks). Examples at a request or response position are validated (EX-005) against that position-filtered schema, so a required `readOnly` field is not required in a request example, nor a required `writeOnly` field in a response example.
 4. **Related objects** are embedded by projections, as a reference to a view of the related base schema.
 
 ### 5.3 Projections and views
