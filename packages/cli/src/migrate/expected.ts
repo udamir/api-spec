@@ -7,7 +7,16 @@
  */
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { INVENTORY_FILE, loadTree, type Layout, type Manifest, type ParseCache, type Tree } from '../layout/index.ts';
+import {
+  INVENTORY_FILE,
+  MANIFEST_FILE,
+  loadTree,
+  parseManifest,
+  type Layout,
+  type Manifest,
+  type ParseCache,
+  type Tree,
+} from '../layout/index.ts';
 import { ASPEC_VERSION, createFinding, type Finding } from '../report/index.ts';
 import { isModelShape } from '../revision/index.ts';
 import { GitTreeStore, type FileStore } from '../store/index.ts';
@@ -104,6 +113,17 @@ function baseMissing(commit: string | undefined, cause?: unknown): AspecError {
   );
 }
 
+/**
+ * The layout of a commit: its own manifest's, else the given one. A base is read with the layout it was written in, so
+ * an endpoint folder changed on the branch without moving the endpoint files (AD §5: that is a migration of root
+ * renames) shows as removed endpoints (RV-006) instead of a base without endpoints.
+ */
+async function committedLayout(store: FileStore, layout: Layout): Promise<Layout> {
+  const bytes = await store.read(MANIFEST_FILE);
+  const manifest = bytes === undefined ? undefined : parseManifest(bytes).manifest;
+  return manifest === undefined ? layout : layoutOf(manifest);
+}
+
 /** The base tree read from git at `commit` (MN-009, exit 3, when the commit is not available). */
 export async function readBase(git: GitContext, commit: string | undefined, layout: Layout): Promise<BaseTree> {
   if (commit === undefined) throw baseMissing(commit);
@@ -114,7 +134,7 @@ export async function readBase(git: GitContext, commit: string | undefined, layo
     throw error;
   });
   try {
-    return await baseOfStore(store, layout, store.commit);
+    return await baseOfStore(store, await committedLayout(store, layout), store.commit);
   } finally {
     await store.close();
   }

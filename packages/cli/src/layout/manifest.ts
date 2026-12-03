@@ -69,7 +69,8 @@ export const DEFAULT_TAG_PATTERN = '^[A-Z][A-Z0-9]+-\\d+$';
 export const DEFAULT_CLONE_PREFIX_LENGTH = 60;
 
 const RULE_ID = '^[A-Z]{2}-\\d{3}$';
-const FOLDER = '^/?[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*/?$';
+// a segment never starts with a dot: no `.` or `..` (leaving the root), no `.git` or `.aspec`
+const FOLDER = '^/?[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*/?$';
 const PREFIX = '^$|^(/([^/{}]+|\\{[A-Za-z0-9_]+\\}))+/?$';
 
 /** JSON Schema 2020-12 of `aspec.yaml` (`aspec rules --manifest-schema`). */

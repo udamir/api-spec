@@ -135,6 +135,21 @@ describe('migration apply', () => {
     expect(await readText(repo.dir, 'schemas/Money.yaml')).toContain('Changed');
   });
 
+  it('reads the base with its own manifest: an endpoint folder changed without moving the files removes endpoints (RV-006)', async () => {
+    const repo = await ordersRepo();
+    const manifest = await readText(repo.dir, 'aspec.yaml');
+    await repo.write({ 'aspec.yaml': `${manifest}apiFolder: /endpoints\n` });
+    await repo.commit('endpoint folder');
+    expect((await runCli(['migration', 'new', 'LB-3101', 'Orders change'], repo.dir)).exitCode).toBe(0);
+    const root = await readText(repo.dir, 'openapi.yaml');
+    const refused = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(refused.exitCode).toBe(1);
+    expect(rules(refused)).toContain('RV-006 breaking');
+    expect(await readText(repo.dir, 'openapi.yaml')).toBe(root);
+    const checked = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(rules(checked)).toContain('RV-006 breaking');
+  });
+
   it('refuses a root rename to a name check would refuse (TR-003) or one colliding after case folding (TR-004)', async () => {
     const repo = await started();
     await migrate(repo, [{ file: 'schemas/Schedule.yaml', rename: [{ path: '', to: 'schemas/CON.yaml' }] }]);
