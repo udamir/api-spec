@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import type { Finding } from '../../report/index.ts';
-import { getAtPointer, type Json, type JsonObject } from '../../util/index.ts';
+import { getAtPointer, objectFromEntries, type Json, type JsonObject } from '../../util/index.ts';
 import { InitStop } from '../findings.ts';
 import { explicitMappings } from './discriminators.ts';
 import { planEndpoints, resolvePathItem } from './endpoints.ts';
@@ -392,6 +392,90 @@ describe('error responses', () => {
       'x-aspec-init-example': 'ProblemApplicationJson',
     });
     expect(liftErrorResponses(doc({}), []).changes).toEqual([]);
+  });
+});
+
+const ERROR_MODEL = { type: 'object', properties: { code: { type: 'string' } } };
+
+function errorResponse(examples: JsonObject): JsonObject {
+  return {
+    description: 'e',
+    content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' }, examples } },
+  };
+}
+
+function errorUses(...names: string[]): JsonObject[] {
+  return [
+    { responses: objectFromEntries(names.map((name, i) => [`40${i}`, { $ref: `#/components/responses/${name}` }])) },
+  ];
+}
+
+function exampleMarker(lifted: JsonObject, name: string, example: string): Json | undefined {
+  const at = `/components/responses/${name}/content/application~1json/examples/${example}/x-aspec-init-example`;
+  return getAtPointer(lifted, at);
+}
+
+describe('examples of shared error responses that reference a model', () => {
+  it('marks them as standard examples of the referenced model (AD §8.4 rule 7)', () => {
+    const input = doc(
+      {},
+      {
+        schemas: { Error: ERROR_MODEL },
+        responses: {
+          BadRequest: errorResponse({ Invalid: { value: { code: 'invalid' } }, Raw: 1 }),
+          Conflict: errorResponse({ Invalid: { value: { code: 'invalid' } }, Taken: { value: { code: 'taken' } } }),
+          Late: errorResponse({ Taken: { value: { code: 'other' } } }),
+          Success: errorResponse({ Ok: { value: { code: 'ok' } } }),
+          External: { description: 'x', content: { 'a/b': { schema: { $ref: 'other.yaml' }, examples: { A: {} } } } },
+          Plain: { description: 'p', content: { 'text/plain': { examples: { A: { value: 'a' } } } } },
+        },
+      },
+    );
+    const operations = [
+      ...errorUses('BadRequest', 'Conflict', 'Late', 'External', 'Plain'),
+      { responses: { '200': { $ref: '#/components/responses/Success' } } },
+    ];
+    const lifted = liftErrorResponses(input, operations);
+    expect(lifted.changes).toEqual([]);
+    expect(lifted.lifted).toEqual([]);
+    expect(exampleMarker(lifted.doc, 'BadRequest', 'Invalid')).toBe('Error');
+    expect(getAtPointer(lifted.doc, '/components/responses/BadRequest/content/application~1json/examples/Raw')).toBe(1);
+    expect([exampleMarker(lifted.doc, 'Conflict', 'Invalid'), exampleMarker(lifted.doc, 'Conflict', 'Taken')]).toEqual([
+      'Error',
+      'Error',
+    ]);
+    // responses in code-point order: the same example name with another value stays per endpoint
+    expect(exampleMarker(lifted.doc, 'Late', 'Taken')).toBeUndefined();
+    expect(exampleMarker(lifted.doc, 'Success', 'Ok')).toBeUndefined();
+    expect(getAtPointer(lifted.doc, '/components/responses/External/content/a~1b/examples/A')).toEqual({});
+    expect(getAtPointer(lifted.doc, '/components/responses/Plain/content/text~1plain/examples/A')).toEqual({
+      value: 'a',
+    });
+  });
+
+  it('places them in examples/<Model>.yaml in both modes', () => {
+    const input = doc(
+      {
+        '/a': { get: { responses: { '200': ok, '400': { $ref: '#/components/responses/BadRequest' } } } },
+        '/b': { get: { responses: { '200': ok, '400': { $ref: '#/components/responses/BadRequest' } } } },
+      },
+      {
+        schemas: { Error: ERROR_MODEL },
+        responses: { BadRequest: errorResponse({ Invalid: { value: { code: 'invalid' } } }) },
+      },
+    );
+    for (const mode of ['shared', 'isolated'] as const) {
+      const plan = planImport(input, { ...OPTIONS, mode });
+      expect([...plan.files.keys()].filter((path) => path.includes('xamples'))).toEqual(['examples/Error.yaml']);
+      expect(
+        getAtPointer(
+          plan.files.get('api/a/getA.yaml')?.value ?? {},
+          '/responses/400/content/application~1json/examples',
+        ),
+      ).toEqual({
+        Invalid: { $ref: '../../examples/Error.yaml#/v1.0/Invalid' },
+      });
+    }
   });
 });
 
