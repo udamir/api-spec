@@ -11,7 +11,7 @@ Work is planned in waves; each wave ends with `pnpm verify` green and a local co
 | 2 | `functions` (Spectral's 38 functions, buf lint functions), `engine`; integration (core contract: typed `parser`/`isOwnSource`, `memoKey`, rule `enabled`, `pathToPointer`, `FunctionOptionsErrorShape`; dependency cleanup, NOTICE, D-26 to D-32) | done (`pnpm verify` green: 132 files, 1592 tests, 100 % coverage) |
 | 3 | `rulesets` (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`), `loader`, `compat`; integration (loader and compat import `@fast-lint/rulesets` by name, `compileBuiltinRuleset` renamed apart from the loader's `compileRuleset`, adapters and query fixes, D-33 to D-40) | done (`pnpm verify` green: 160 files, 4,831 tests passed and 49 skipped, 100 % coverage) |
 | 4 | `fast-lint` library, `cli`, converted third-party suites, corpus differential; integration (parity fixes in query, resolver, engine, loader, functions; Azure fixtures re-recorded; `--ignore-references`; D-41 to D-45) | done (`pnpm verify` green: 178 files, 5,065 tests passed and 50 skipped, 100 % coverage) |
-| 5 | result cache, worker pool, performance budgets, benchmark (`BENCHMARK.md`) | in progress: result cache and worker pool done (below); budgets and `BENCHMARK.md` remain |
+| 5 | result cache, worker pool, performance budgets, benchmark (`BENCHMARK.md`) | in progress: result cache, worker pool and the cross-tool benchmark done (below, [BENCHMARK.md](BENCHMARK.md)); performance budgets remain |
 
 ## Converters started early
 
@@ -85,6 +85,10 @@ Every suite below has a runner (in the package that holds its fixtures, the thir
 - **Warm per-document lint** (`node scripts/bench-corpus-lint.ts`: 79 corpus documents, built-in rulesets, 5 warm rounds after one, median of 3 runs): 3,042 ms per round before, 3,090 ms after (+1.6 %, inside the run-to-run spread of 2,983–3,065 ms); the document-schema check alone is about 1.3 ms per document slower than Ajv's generated code (OpenAPI 2.0 always takes the error pass, see the validator README).
 - **Needs owner confirmation**: D-49 (Ajv kept as the optional lazy fallback for user schemas: `unevaluatedItems` evaluated at run time, `errorMessage` templates, `errorMessage` in example schemas, rather than removed), D-50 (ajv-errors' crash on `Object.prototype` names not reproduced; the theoretical verdict-first deviation of the replay; validator README "Known deviations"), D-51 (`playwright` as a root dev dependency).
 
+## Cross-tool benchmark
+
+[BENCHMARK.md](BENCHMARK.md) (scripts and raw samples in `bench/`): fast-lint's `dist` command against Spectral 6.17.1, speclint-poc, vacuum 0.43.0, Redocly 2.87.0, buf 1.75.0 and protolint 0.59.1, one process per run, 5 runs (startup 10), Apple M5 Pro, Node 26.13.1. Like-for-like (same rules, same results expected): the GitHub document 0.86 s against Spectral's 11.39 s and speclint-poc's 0.62 s; the 81-document corpus 3.50 s with one thread (1.28 s with `--workers auto`, 0.15 s from a warm result cache) against Spectral's 34.97 s; startup 84 ms (58 ms with warm caches) against 264 ms; results equal to Spectral's except 3 documents (D-06 remote references, Spectral's D-20 duplicates). googleapis (7,466 files, STANDARD): fast-lint 9.93 s against buf's 4.36 s (buf parallel; fast-lint less CPU and memory). Failures recorded there: Spectral does not finish the 747-file Stripe split in 31 minutes, speclint-poc runs out of memory on it, vacuum hits rule timeouts, protolint does not finish googleapis.
+
 ## Parity after wave 4 integration
 
 Every suite runs through the real built-in rulesets behind the loader (`pnpm test`; counts printed by the runners with `--reporter=verbose`).
@@ -118,6 +122,8 @@ Every third-party difference is listed with its cause in `packages/loader/test/t
 
 - Done (see "Startup, native document schemas, browser embedding"): the validator's native `errorMessage` (and run-time evaluated properties), the resolver without `node:path`, the lazy setup of reporters and core.
 - **protoapi** (for full buf parity): name-token spans, the leading comment separate from `description`, explicit default-valued options.
+- **protobuf `IMPORT_USED`** (found by the benchmark on googleapis): an import used only through an option set by a field path (`(google.api.field_info).format = IPV4_OR_IPV6`) is reported as unused (175 false reports), and 5 unused `google/api/field_behavior.proto` imports that buf reports are not.
+- **protobuf performance**: one module is linted in one thread (googleapis: 9.9 s against buf's 4.4 s wall, 12.3 s against 17.6 s CPU); parallelize the checks within a module or speed up the ProtoAPI build.
 
 ## Converted suites committed
 

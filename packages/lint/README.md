@@ -9,3 +9,5 @@ fast-lint lint proto/                             # a protobuf module: fast-lint
 ```
 
 The design is in `../fast-linter-design/`; the packages and their dependencies are in [ARCHITECTURE.md](ARCHITECTURE.md), the decisions taken during the build in [DECISIONS.md](DECISIONS.md), the state of the work in [STATUS.md](STATUS.md), how to work on it in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Benchmark** ([BENCHMARK.md](BENCHMARK.md)): with the same rules and results as Spectral 6.17.1, fast-lint lints the 11.6 MB GitHub description in 0.86 s (Spectral: 11.4 s) and an 81-document corpus in 3.5 s with one thread (Spectral: 35 s), and starts in 84 ms (Spectral: 264 ms); on googleapis buf is faster (4.4 s against 9.9 s). Every tool, ruleset and failure is listed there.
