@@ -33,6 +33,7 @@ const SMOKE_DEFAULTS: StepBudgets = {
   'verify-history': smoke(60_000),
   'migration-capture': smoke(60_000),
   'migration-tidy': smoke(60_000),
+  rebase: smoke(60_000),
   // about 80-120 ms and 60-90 MB measured (lazy command loading, canonical reader): 10x headroom
   'merge-file': smoke(1_000, 256),
 };
@@ -65,6 +66,10 @@ const FULL_DEFAULTS: StepBudgets = {
   'check-sarif': AD_CHECK,
   'fix-plan': { ...AD_CHECK, source: 'AD §17.5 check cold 30 s (fix --plan runs check), 2 GiB' },
   bundle: { wallMs: 30_000, rssMb: GIB, source: 'AD §17.5 bundle both outputs 30 s, 2 GiB' },
+  rebase: {
+    ...AD_APPLY,
+    source: 'harness (rebase replays and re-applies once, then runs the gate: AD §17.5 apply 60 s), 2 GiB',
+  },
   'merge-file': { wallMs: 300, rssMb: 512, source: 'AD UC-19 driver p95 300 ms' },
 };
 
@@ -73,7 +78,8 @@ const SMOKE_OVERRIDES: Overrides = {
   // 1,003 files: per-file atomic writes (2.7 s; 4.9 s with an fsync per file)
   'many-files': { init: smoke(15_000) },
   // parse caches shared by the sides and the replay steps (2.4 s and 1.1 s)
-  'long-history': { changelog: smoke(20_000), 'verify-history': smoke(10_000) },
+  // rebase against 20 merged migrations: 1.3 s measured
+  'long-history': { changelog: smoke(20_000), 'verify-history': smoke(10_000), rebase: smoke(10_000) },
 };
 
 const FULL_OVERRIDES: Overrides = {

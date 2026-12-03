@@ -5,7 +5,7 @@
  */
 import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { readManifest } from '../../src/layout/index.ts';
+import { readManifest, type Layout } from '../../src/layout/index.ts';
 import {
   applyToBase,
   baseOfExpected,
@@ -13,10 +13,11 @@ import {
   layoutOf,
   migrationPath,
   writeMigration,
+  type BaseTree,
   type Migration,
 } from '../../src/migrate/index.ts';
 import { FsStore } from '../../src/store/index.ts';
-import { childPointer, getAtPointer, type Json } from '../../src/util/index.ts';
+import { childPointer, getAtPointer, isJson, isJsonObject, type Json } from '../../src/util/index.ts';
 import { parseYaml, serializeYaml } from '../../src/yaml/index.ts';
 import { gitSandbox, type GitSandbox } from '../support/gitSandbox.ts';
 import { patched } from '../support/patch.ts';
@@ -188,6 +189,69 @@ const HISTORIES: Readonly<Record<NonNullable<Profile['history']>, (workspace: Wo
   branch: branchHistory,
   merged: mergedHistory,
 };
+
+/** How many merged migrations the ticket branch of the `rebase` step is behind the target (SCENARIO.md: 20). */
+export const REBASE_BEHIND = 20;
+
+/** The ticket migration the `rebase` step replays. */
+export const REBASE_TAG = 'REBASE-1';
+
+/** Writes the files an applied migration changed (absent: removed) and the migration file. */
+async function writeApplied(dir: string, migration: Migration, layout: Layout, base: BaseTree): Promise<void> {
+  const expected = applyToBase({ base, migration, file: migrationPath(migration.tag), layout });
+  if (!expected.ok) throw new Error(`${migration.tag} does not apply: ${expected.findings[0]?.rule ?? ''}`);
+  for (const path of expected.changed) {
+    const bytes = expected.files.get(path);
+    if (bytes === undefined) await rm(join(dir, path), { force: true });
+    else await writeFile(join(dir, path), bytes);
+  }
+  await writeMigrationFile(dir, migration);
+}
+
+/** The ticket migration of the `rebase` step: a property on `file`, based on `fork`. */
+function rebaseMigration(file: string, fork: string): Migration {
+  const value = { type: 'string', description: 'On the ticket.' };
+  return {
+    migration: REBASE_TAG,
+    tag: REBASE_TAG,
+    title: 'Ticket behind the target',
+    base: fork,
+    changes: [{ file, add: [{ path: '/properties/rebased', value }] }],
+  };
+}
+
+/**
+ * The ticket branch of the `rebase` step (history `merged`): branch `feature` cut `REBASE_BEHIND` migrations before
+ * the tip of `main`, tracking it, with migration `REBASE-1` applied and committed on it. The migration adds a
+ * property to the file the last merged migration changed, so the replay meets a file the target changed (R4) and the
+ * re-apply follows the target's versions.
+ */
+export async function prepareRebase(workspace: Workspace): Promise<void> {
+  const { repo, dir, generated } = workspace;
+  const file = generated.migrations.at(-1)?.changes[0]?.file;
+  if (workspace.profile.history !== 'merged' || file === undefined) throw new Error('rebase needs a merged history');
+  const fork = await repo.rev(`main~${Math.min(REBASE_BEHIND, generated.migrations.length)}`);
+  await repo.git(['checkout', '--quiet', '-b', 'feature', fork]);
+  await repo.git(['branch', '--quiet', '--set-upstream-to=main']);
+  const store = new FsStore(dir);
+  const { manifest } = await readManifest(store);
+  if (manifest === undefined) throw new Error('no valid aspec.yaml at the fork');
+  const layout = layoutOf(manifest);
+  await writeApplied(dir, rebaseMigration(file, fork), layout, await baseOfStore(store, layout, fork));
+  await repo.commit(REBASE_TAG);
+  workspace.open = REBASE_TAG;
+}
+
+/** The `rebase` step's report: rebased onto the tip of `main`, the ticket's migration based on it. */
+export async function checkRebased(workspace: Workspace, stdout: Buffer): Promise<void> {
+  const report: unknown = JSON.parse(stdout.toString('utf8'));
+  const data = isJson(report) && isJsonObject(report) ? report['data'] : undefined;
+  const status = isJson(data) && isJsonObject(data) ? data['status'] : undefined;
+  if (status !== 'rebased') throw new Error(`rebase ended ${JSON.stringify(status ?? null)}`);
+  const text = await readFile(join(workspace.dir, migrationPath(REBASE_TAG)), 'utf8');
+  if (!text.includes(`base: ${await workspace.repo.rev('main')}`))
+    throw new Error(`${REBASE_TAG} is not based on main`);
+}
 
 /** The mark `migration capture`'s edit adds to a description; the captured migration must hold it. */
 export const CAPTURE_MARK = '(captured by the load harness)';

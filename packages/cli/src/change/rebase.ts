@@ -76,6 +76,9 @@ export interface RebaseOutcome {
 
 const ENCODER = new TextEncoder();
 
+/** The trailer of a rebase commit naming the target tip it was rebased onto (with `Aspec-Tag`). */
+export const REBASE_TRAILER = 'Aspec-Rebased-Onto';
+
 function outcome(status: RebaseStatus, extra: Partial<RebaseOutcome> = {}): RebaseOutcome {
   return { status, findings: [], notes: [], conflicts: [], ...extra };
 }
@@ -236,7 +239,9 @@ async function finish(session: Session, migration: Migration): Promise<RebaseOut
     message: `${replayed.tag}: ${replayed.title}`,
     trailers: [
       { key: 'Aspec-Tag', value: replayed.tag },
-      { key: 'Aspec-Target', value: state.target.commit },
+      // Not `Aspec-Target`: that trailer marks a prepare commit (AD §9.5), and a rebased branch still needs prepare
+      // (check --strict and the MR reports, AD §10.1) before it merges.
+      { key: REBASE_TRAILER, value: state.target.commit },
     ],
   });
   const written = await writeCommitted(session, commit);

@@ -31,13 +31,17 @@ export const STEP_NAMES = [
   'verify-history',
   'migration-capture',
   'migration-tidy',
+  'rebase',
   'merge-file',
 ] as const;
 export type StepName = (typeof STEP_NAMES)[number];
 
-/** Steps registered for a profile but waiting for their command (reported as `it.todo`). */
-export const PENDING_STEPS = ['rebase'] as const;
-export type PendingStep = (typeof PENDING_STEPS)[number];
+/**
+ * Steps registered for a profile but waiting for their command (reported as `it.todo`). None today: `rebase`, the
+ * last one, runs since `aspec rebase` exists.
+ */
+export type PendingStep = string;
+export const PENDING_STEPS: readonly PendingStep[] = [];
 
 /**
  * What the harness does after init, unmeasured:

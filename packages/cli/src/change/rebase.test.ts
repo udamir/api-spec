@@ -80,8 +80,14 @@ describe('rebase: strategies and git', () => {
     const message = (await one.git(['log', '-1', '--format=%B'])).stdout.toString();
     expect(message).toContain('FE-1: A change');
     expect(message).toContain('Aspec-Tag: FE-1');
-    expect(message).toContain(`Aspec-Target: ${await one.rev('main')}`);
-    expect(dataOf(rebased)).toMatchObject({ status: 'rebased', strategy: 'rebase', replay: { R4: 1 } });
+    expect(message).toContain(`Aspec-Rebased-Onto: ${await one.rev('main')}`);
+    expect(message).not.toContain('Aspec-Target');
+    expect(dataOf(rebased)).toMatchObject({
+      status: 'rebased',
+      strategy: 'rebase',
+      replay: { R4: 1 },
+      next: 'aspec prepare --target main',
+    });
     expect(dataOf(merged)['strategy']).toBe('merge');
     expect(await readState(one.dir)).toBeUndefined();
     const again = await aspec(one, ['rebase', '--target', 'main']);

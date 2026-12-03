@@ -17,9 +17,11 @@ import {
   type Json,
   type JsonObject,
 } from '../util/index.ts';
+import { REBASE_STATE_FILE } from '../migrate/index.ts';
 import { STRATEGIES, type RebasePhase, type RebaseState, type Strategy } from './types.ts';
 
-export const REBASE_STATE = '.aspec/rebase.json';
+/** `.aspec/rebase.json`: `migration status` reads its existence to name `aspec rebase --continue` */
+export const REBASE_STATE = REBASE_STATE_FILE;
 
 const PHASES: readonly RebasePhase[] = ['conflicts', 'commit'];
 

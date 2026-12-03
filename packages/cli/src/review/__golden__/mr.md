@@ -48,7 +48,7 @@ None.
 
 ### 8. Decisions
 
-- `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (none); note `Kept the wording of the target`
+- `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (no API change); note `Kept the wording of the target`
 
 ### Changelog entry
 
@@ -57,7 +57,7 @@ None.
   - `operationId`: changed from `getOrder` to `fetchOrder` (**breaking**)
 - Removed: `DELETE /orders/{orderId}`
 - Endpoint revisions without an API change: `listOrders v1.3`
-- Resolution: `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (none); note `Kept the wording of the target`
+- Resolution: `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (no API change); note `Kept the wording of the target`
 
 ### Validation
 

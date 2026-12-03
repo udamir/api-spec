@@ -57,6 +57,10 @@ describe('rebase: the SCENARIO.md interactions', () => {
     expect(order).toContain('trackingNumber');
     expect(order).toContain('Delivery instructions');
     expect((await aspec(repo, ['check'])).exitCode).toBe(0);
+    // A rebased branch is not prepared yet (AD §10.1: rebase, then prepare): status must not say merge.
+    expect(dataOf(run)['next']).toBe('aspec prepare --target main');
+    const status = await aspec(repo, ['migration', 'status', '--target', 'main']);
+    expect(dataOf(status)).toMatchObject({ prepared: false, next: 'aspec prepare --target main' });
   });
 
   it('T4-like: the same node to another value is K1; resolve --take target, then --continue', async () => {
@@ -72,6 +76,7 @@ describe('rebase: the SCENARIO.md interactions', () => {
     const run = await aspec(repo, ['rebase', '--target', 'main']);
     expect(run.exitCode, JSON.stringify(run.report?.findings)).toBe(7);
     expect(rulesOf(run)).toEqual(['RB-001 K1']);
+    expect(dataOf(run)['next']).toBe('aspec conflicts');
     expect(await treeTexts(repo.dir)).toEqual({ ...before });
     const listed = await aspec(repo, ['conflicts']);
     expect(listed.exitCode).toBe(7);
@@ -87,6 +92,8 @@ describe('rebase: the SCENARIO.md interactions', () => {
     const [id = ''] = openIds(listed);
     const resolved = await aspec(repo, ['resolve', id, '--take', 'target']);
     expect(resolved.exitCode, JSON.stringify(resolved.report?.findings)).toBe(0);
+    const waiting = await aspec(repo, ['migration', 'status', '--target', 'main']);
+    expect(dataOf(waiting)).toMatchObject({ rebasing: true, next: 'aspec rebase --continue' });
     const done = await aspec(repo, ['rebase', '--continue']);
     expect(done.exitCode, JSON.stringify(done.report?.findings)).toBe(0);
     const migration = await migrationValue(repo);

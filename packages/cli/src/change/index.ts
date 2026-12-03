@@ -29,6 +29,7 @@ export { rebaseRefs, same, withoutFragments } from './nodes.ts';
 export {
   abortRebase,
   continueRebase,
+  REBASE_TRAILER,
   startRebase,
   type RebaseInput,
   type RebaseOutcome,

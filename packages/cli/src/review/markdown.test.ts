@@ -186,7 +186,8 @@ describe('renderDiffMarkdown', () => {
     expect(md).not.toContain('tree-only');
     expect(md).toContain('#### Document\n\n- response `200` → `x`: added (non-breaking)\n\n### 7.');
     expect(md).toContain('- model `A` → `A` (`schemas/A.yaml`): no change for generated clients.');
-    expect(md).toContain('set a value `3` (none)');
+    expect(md).toContain('set a value `3` (no API change)');
+    expect(md).not.toContain('(none)');
     expect(md).toContain('**Warning**: 2 changes no section explains.');
     expect(md).toContain('- file `x.yaml` ``');
     expect(md).toContain('#### `POST /v2/e` (`eV2`): added, non-breaking\n\n- New version of `e`\n- Revisions');

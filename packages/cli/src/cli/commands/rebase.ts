@@ -49,24 +49,33 @@ function counts(outcome: RebaseOutcome): JsonObject {
   return out;
 }
 
-function lines(outcome: RebaseOutcome): string[] {
+/**
+ * The command to run next (AD §10.1): the conflicts while any are open; `prepare` once the branch is rebased or already
+ * on the target tip (a rebased branch is not prepared: check --strict and the MR reports are prepare's).
+ */
+function nextOf(outcome: RebaseOutcome, ref: string): string | undefined {
+  if (outcome.status === 'conflicts') return 'aspec conflicts';
+  const ready = outcome.status === 'rebased' || outcome.status === 'up-to-date';
+  return ready ? `aspec prepare --target ${outcome.state?.target.ref ?? ref}` : undefined;
+}
+
+function lines(outcome: RebaseOutcome, next: string | undefined): string[] {
   const state = outcome.state;
   const onto = state === undefined ? '' : ` onto ${state.target.ref} (${state.target.commit.slice(0, 7)})`;
   const head = `rebase ${outcome.status}${onto}`;
   const commit = outcome.commit === undefined ? [] : [`commit ${outcome.commit.slice(0, 7)}`];
   const conflicts = outcome.conflicts.map((block) => `  ${block.id} ${block.kind} ${block.file} ${block.path}`);
-  const next =
+  const then =
     outcome.status === 'conflicts'
-      ? ['next: aspec conflicts, aspec resolve <id> …, aspec rebase --continue (or --abort)']
-      : outcome.status === 'rebased'
-        ? ['next: git push --force-with-lease']
-        : [];
-  return [head, ...commit, ...conflicts, ...next];
+      ? 'aspec conflicts, aspec resolve <id> …, aspec rebase --continue (or --abort)'
+      : next;
+  return [head, ...commit, ...conflicts, ...(then === undefined ? [] : [`next: ${then}`])];
 }
 
-/** `report.data` of a rebase. */
-export function rebaseData(outcome: RebaseOutcome): JsonObject {
+/** `report.data` of a rebase; `ref` names the target in `next` when the outcome has no state (`--target`, else `<ref>`). */
+export function rebaseData(outcome: RebaseOutcome, ref = '<ref>'): JsonObject {
   const state = outcome.state;
+  const next = nextOf(outcome, ref);
   return {
     status: outcome.status,
     ...(state === undefined
@@ -81,7 +90,8 @@ export function rebaseData(outcome: RebaseOutcome): JsonObject {
     ...optional('commit', outcome.commit),
     replay: counts(outcome),
     conflicts: outcome.conflicts.map(conflictRecord),
-    lines: lines(outcome),
+    ...optional('next', next),
+    lines: lines(outcome, next),
   };
 }
 
@@ -118,7 +128,7 @@ export function rebaseCommand(flags: RebaseFlags): (env: CommandEnv) => Promise<
       check: await gateCheck(env, git, read.manifest),
     };
     const outcome = await run(input);
-    return { report: report(env, outcome, rebaseData(outcome)) };
+    return { report: report(env, outcome, rebaseData(outcome, flags.target)) };
   };
 }
 

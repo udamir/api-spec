@@ -1,7 +1,7 @@
 /**
  * Edge cases of capture, the engine, derivation, folding, show, status and `fix --write`.
  */
-import { rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { endpointFile, modelFile } from '../../test/support/lint.ts';
@@ -23,6 +23,7 @@ import { diffContent } from './diff.ts';
 import type { ExpectedOk } from './expected.ts';
 import { foldGroups, foldLists } from './fold.ts';
 import { showElement } from './show.ts';
+import { REBASE_STATE_FILE } from './status.ts';
 import { contextResolver } from './tidy.ts';
 
 const ENCODER = new TextEncoder();
@@ -272,6 +273,21 @@ describe('status and fix --write edges', () => {
     });
     const text = await runCli(['migration', 'apply', '--report', 'text'], repo.dir);
     expect(text.stdout).toContain('types/Code.yaml  - -> v1.0  new');
+  });
+
+  it('names rebase --continue while a rebase is in progress and no conflict block is open', async () => {
+    const repo = await ordersRepo();
+    await writeFile(
+      join(repo.dir, FILE),
+      migrationText('LB-3101', repo.base, [{ file: 'types/Code.yaml', new: true, content: { type: 'string' } }]),
+    );
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    const before = await runCli(['migration', 'status', '--report', 'json'], repo.dir);
+    expect(data(before)).toMatchObject({ rebasing: false, next: 'aspec prepare --target @{upstream}' });
+    await mkdir(join(repo.dir, '.aspec'), { recursive: true });
+    await writeFile(join(repo.dir, REBASE_STATE_FILE), '{}\n');
+    const during = await runCli(['migration', 'status', '--report', 'json'], repo.dir);
+    expect(data(during)).toMatchObject({ rebasing: true, next: 'aspec rebase --continue' });
   });
 
   it('captures only the named paths and applies with their edits discarded', async () => {

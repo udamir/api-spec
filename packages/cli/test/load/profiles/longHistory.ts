@@ -1,7 +1,8 @@
 /**
  * `long-history`: 500 migrations (full scale), each adding a property to one of the object schemas and describing it.
  * After init every migration is applied and committed on `main`, one commit each (history `merged`): the inventory,
- * the history entries and the commits `changelog` and `check --verify-history` read.
+ * the history entries and the commits `changelog` and `check --verify-history` read. `rebase` replays a ticket branch cut
+ * 20 migrations before the tip (`REBASE_BEHIND`) whose migration touches the file the last of them changed.
  */
 import type { Migration } from '../../../src/migrate/index.ts';
 import { allPaths, contract } from '../openapi.ts';
@@ -58,6 +59,6 @@ export const LONG_HISTORY: Profile = {
   stresses: 'changelog, check --verify-history, rebase replay',
   generate,
   history: 'merged',
-  steps: ['init', 'check', 'fix-plan', 'bundle', 'changelog', 'verify-history', 'merge-file'],
-  pending: ['rebase'],
+  steps: ['init', 'check', 'fix-plan', 'bundle', 'changelog', 'verify-history', 'rebase', 'merge-file'],
+  pending: [],
 };

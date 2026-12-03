@@ -165,4 +165,16 @@ describe('rule conflicts (K4, K5)', () => {
       ['K5', 'schemas/Schedule.yaml', '/required/-', ['POST /plans']],
     ]);
   });
+
+  it('K5 follows the classifier: a property made readOnly leaves the request of an endpoint published meanwhile', async () => {
+    // readOnly takes the property out of requests (compare's classifier), so it is a removal from POST /plans's
+    // request body: breaking there, while the model alone (no endpoint on the old base) passed the gate.
+    const readOnly = { file: 'schemas/Schedule.yaml', add: [{ path: '/properties/endTs/readOnly', value: true }] };
+    expect((await conflicts([readOnly], [])).blocks).toEqual([]);
+    const found = await conflicts([readOnly], [ENDPOINT]);
+    expect(found.blocks.map((block) => [block.kind, block.file, block.path, block.endpoints])).toEqual([
+      ['K5', 'schemas/Schedule.yaml', '/properties/endTs/readOnly', ['POST /plans']],
+    ]);
+    expect(found.gate.blocking.map((item) => item.rule)).toEqual(['RV-006']);
+  });
 });

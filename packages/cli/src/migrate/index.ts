@@ -122,7 +122,7 @@ export {
   type StateFile,
   type TreeState,
 } from './state.ts';
-export { runStatus, type StatusInput, type StatusOutcome } from './status.ts';
+export { REBASE_STATE_FILE, runStatus, type StatusInput, type StatusOutcome } from './status.ts';
 export {
   PREPARE_TRAILERS,
   changedFromCommit,

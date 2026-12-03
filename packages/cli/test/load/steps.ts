@@ -14,9 +14,11 @@ import {
   afterInit,
   checkCaptured,
   directoryBytes,
+  checkRebased,
   INPUT_FILE,
   prepareCapture,
   prepareMerge,
+  prepareRebase,
   type Workspace,
 } from './workspace.ts';
 
@@ -74,6 +76,14 @@ export const STEPS: Readonly<Record<StepName, StepDef>> = {
     },
   },
   'migration-tidy': { args: () => ['migration', 'tidy', ...JSON_REPORT] },
+  rebase: {
+    before: prepareRebase,
+    args: () => ['rebase', '--target', 'main', ...JSON_REPORT],
+    after: async (ws, run) => {
+      await checkRebased(ws, run.stdout);
+      return undefined;
+    },
+  },
   'merge-file': {
     before: mergeBefore,
     args: (ws) => {
