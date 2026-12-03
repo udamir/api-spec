@@ -32,15 +32,11 @@ export interface GateInput {
 export interface InitGateResult {
   readonly ok: boolean;
   readonly gate: GateResult;
-  /** Differences (RT-006) and blocking tree findings */
+  /**
+   * Differences (RT-006) and blocking tree findings. Mutually recursive input schemas are files in `schemas/` (AD §4.5),
+   * a recursive group RV-015 allows (AD §4.2), so any RV-015 here is a planner defect, as `check` would report it.
+   */
   readonly findings: readonly Finding[];
-  /** RV-015 cycles between the files of mutually recursive input schemas (AD §4.5 makes each a file) */
-  readonly warnings: readonly Finding[];
-}
-
-/** A cycle between files: mutually recursive input schemas, each a file by AD §4.5; reported, not a planner defect. */
-function inputCycle(finding: Finding): boolean {
-  return finding.rule === 'RV-015' && finding.message.template === 'cycle';
 }
 
 const REFUSED = createRuleRegistry(TXN_RULES).require('RT-006');
@@ -79,8 +75,6 @@ export async function runInitGate(input: GateInput): Promise<InitGateResult> {
   const all = [...tree.findings, ...directionFindings(tree, buildGraph(tree))].filter(
     (finding) => finding.level === 'E',
   );
-  const structural = all.filter((finding) => !inputCycle(finding));
-  const cycles = all.filter(inputCycle).map((finding): Finding => ({ ...finding, level: 'W' }));
   const assembled = assemble(tree);
   const gate = equalityGate({
     mode: 'planned',
@@ -89,6 +83,6 @@ export async function runInitGate(input: GateInput): Promise<InitGateResult> {
     planned: input.planned,
     afterOrigins: assembled.origins,
   });
-  const findings = [...gate.differences.map(differenceFinding), ...structural];
-  return { ok: findings.length === 0, gate, findings, warnings: cycles };
+  const findings = [...gate.differences.map(differenceFinding), ...all];
+  return { ok: findings.length === 0, gate, findings };
 }

@@ -183,7 +183,6 @@ async function importInput(options: InitOptions, input: string): Promise<InitRes
     ...converted.findings,
     ...conversionSummary(loaded, converted.conversions),
     ...plan.findings,
-    ...gate.warnings,
   ];
   return {
     findings: [...findings, ...result.findings],

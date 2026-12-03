@@ -221,14 +221,14 @@ export const RV_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'reference-direction',
     description:
-      'A reference against the direction api → schemas → types, an endpoint referencing an endpoint, or a cycle between files.',
+      'A reference against the direction api → schemas → types, an endpoint referencing an endpoint, or a cycle between files other than a recursive group (a cycle of schema files in schemas/, AD §4.2).',
     fixability: 'manual',
     action: 'Move the schema down a layer, or inline it.',
     templates: {
       direction: 'The reference goes against the direction api, schemas, types.',
       'endpoint-to-endpoint': 'An endpoint references another endpoint.',
       'foreign-examples': 'An endpoint references the example file of another endpoint.',
-      cycle: 'Files reference each other in a cycle.',
+      cycle: 'Files reference each other in a cycle that is not a recursive group of schema files.',
     },
   }),
   defineRule({

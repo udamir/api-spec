@@ -6,6 +6,7 @@ import {
   directionFindings,
   endpointUse,
   fileCycles,
+  isRecursiveGroup,
   reach,
   referenceLoops,
   stronglyConnected,
@@ -179,7 +180,7 @@ function endpoint(route: string, ref: string): string {
 }
 
 describe('direction and cycles (RV-015)', () => {
-  it('reports references against the direction, between endpoints and cycles', async () => {
+  it('reports references against the direction, between endpoints and cycles that are not recursive groups (D6)', async () => {
     const tree = await buildTree({
       'api/a/x.yaml': endpoint('GET /x', './y.yaml'),
       'api/a/y.yaml': endpoint('GET /y', '../b/_examples/z.yaml'),
@@ -190,6 +191,8 @@ describe('direction and cycles (RV-015)', () => {
       'schemas/A.yaml': MODEL('  properties: { b: { $ref: ./B.yaml }, me: { $ref: ./A.yaml } }'),
       'schemas/B.yaml': MODEL('  properties: { a: { $ref: ./A.yaml }, c: { $ref: ../api/a/x.yaml } }'),
       'types/T.yaml': MODEL('  $ref: ../schemas/A.yaml'),
+      'schemas/C.yaml': MODEL('  properties: { u: { $ref: ../types/U.yaml } }'),
+      'types/U.yaml': MODEL('  $ref: ../schemas/C.yaml'),
       'securitySchemes/S.yaml': 'type: http\nscheme: basic\ndescription: { $ref: ../types/T.yaml }\n',
     });
     const graph = buildGraph(tree);
@@ -207,6 +210,7 @@ describe('direction and cycles (RV-015)', () => {
       ['direction', 'api/b/_examples/z.yaml', '/r/A/$ref', [{ file: 'api/a/x.yaml', role: 'target' }]],
       ['direction', 'schemas/B.yaml', '/v1.0/properties/c/$ref', [{ file: 'api/a/x.yaml', role: 'target' }]],
       ['direction', 'types/T.yaml', '/v1.0/$ref', [{ file: 'schemas/A.yaml', role: 'target' }]],
+      ['direction', 'types/U.yaml', '/v1.0/$ref', [{ file: 'schemas/C.yaml', role: 'target' }]],
       [
         'cycle',
         'api/a/x.yaml',
@@ -216,13 +220,16 @@ describe('direction and cycles (RV-015)', () => {
           { file: 'api/b/_examples/z.yaml', role: 'cycle-member' },
         ],
       ],
-      ['cycle', 'schemas/A.yaml', '', [{ file: 'schemas/B.yaml', role: 'cycle-member' }]],
+      ['cycle', 'schemas/C.yaml', '', [{ file: 'types/U.yaml', role: 'cycle-member' }]],
     ]);
     expect(findings[0]?.location.range).toMatchObject({ startLine: 3 });
     expect(fileCycles(tree, graph)).toEqual([
       ['api/a/x.yaml', 'api/a/y.yaml', 'api/b/_examples/z.yaml'],
       ['schemas/A.yaml', 'schemas/B.yaml'],
+      ['schemas/C.yaml', 'types/U.yaml'],
     ]);
+    expect(isRecursiveGroup(tree, ['schemas/A.yaml', 'schemas/B.yaml'])).toBe(true);
+    expect(isRecursiveGroup(tree, ['schemas/C.yaml', 'types/U.yaml'])).toBe(false);
     expect(closures(tree, graph).get('types/T.yaml')).toEqual(
       new Set([
         'types/T.yaml',

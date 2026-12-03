@@ -2,10 +2,12 @@
  * The reference direction (AD §4.2, RV-015): references go `api → schemas → types`. An endpoint may reference its own
  * `_examples/`, `schemas/`, `examples/` and `types/` (security schemes only by name); `schemas/` may reference
  * `schemas/` and `types/`; `examples/`, `securitySchemes/`, `types/` and endpoint example files reference nothing; no
- * endpoint references an endpoint; files never reference each other in a cycle. `openapi.yaml` is outside the
- * direction. Pure: findings from a tree and its graph.
+ * endpoint references an endpoint; files never reference each other in a cycle, except a recursive group: a cycle
+ * whose members are all schema model files in `schemas/` (mutually recursive schemas, each a file by AD §4.5; user
+ * decision D6). A cycle that crosses folders stays an error. `openapi.yaml` is outside the direction. Pure: findings
+ * from a tree and its graph.
  */
-import type { Tree, TreeFile } from '../layout/index.ts';
+import { filesOfKind, type Tree, type TreeFile } from '../layout/index.ts';
 import { createFinding, createRuleRegistry, type Finding } from '../report/index.ts';
 import { RV_RULES } from '../revision/index.ts';
 import { optional } from '../util/index.ts';
@@ -67,6 +69,16 @@ function edgeFinding(tree: Tree, edge: ResolvedEdge): Finding[] {
   ];
 }
 
+/** A recursive group (AD §4.2, §4.5): every member is a schema model file in `schemas/`. */
+export function isRecursiveGroup(tree: Tree, members: readonly string[]): boolean {
+  const models = new Set(
+    filesOfKind(tree, 'schema-model')
+      .filter((file) => file.folder === 'schemas')
+      .map((file) => file.path),
+  );
+  return members.every((member) => models.has(member));
+}
+
 function cycleFinding(members: readonly string[]): Finding {
   const [first, ...rest] = members;
   return createFinding(RV015, {
@@ -77,9 +89,11 @@ function cycleFinding(members: readonly string[]): Finding {
   });
 }
 
-/** RV-015 findings of a tree: references against the direction and cycles between files. */
+/** RV-015 findings of a tree: references against the direction and cycles between files other than recursive groups. */
 export function directionFindings(tree: Tree, graph: RefGraph): readonly Finding[] {
   const edges = [...graph.outgoing.values()].flat().flatMap((edge) => edgeFinding(tree, edge));
-  const cycles = fileCycles(tree, graph).map(cycleFinding);
+  const cycles = fileCycles(tree, graph)
+    .filter((members) => !isRecursiveGroup(tree, members))
+    .map(cycleFinding);
   return [...edges, ...cycles];
 }
