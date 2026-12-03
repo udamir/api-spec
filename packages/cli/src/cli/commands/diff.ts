@@ -5,7 +5,8 @@
  * the report's `data` is the diff (`aspec-diff/1`), `--report md` (and the default text output) renders its sections.
  * `--migration <tag>` diffs one migration against its base through the expected-tree hook (the apply engine's
  * `expectedTreeStore`); the recorded-change verification (RV-016, `rangeRecordedChanges`) runs through its hook and its
- * findings are the report's findings. Without hooks (`diffModule()`) the first is IN-006 `not-available`. `diff` exits 0 whenever the report was produced (AD §16.7).
+ * findings are the report's findings. Without hooks (`diffModule()`) the first is IN-006 `not-available`. Inside a
+ * repository the cwd must be its root (IN-006 `repository-root`): revisions are read at repository paths. `diff` exits 0 whenever the report was produced (AD §16.7).
  */
 import type { Command } from 'commander';
 import { expectedTreeStore, migrationPath, parseMigration, rangeRecordedChanges } from '../../migrate/index.ts';
@@ -24,6 +25,7 @@ import { FsStore } from '../../store/index.ts';
 import { AspecError, optional } from '../../util/index.ts';
 import { checkRevision, type GitContext } from '../../vcs/index.ts';
 import type { CliContext, CommandEnv, CommandModule, CommandResult } from '../context.ts';
+import { requireRepositoryRoot } from '../root.ts';
 
 export interface DiffFlags {
   readonly base?: string;
@@ -99,6 +101,7 @@ function result(env: CommandEnv, outcome: { diff?: DiffReport; findings: readonl
 /** The `diff` command body. */
 export async function diffCommand(env: CommandEnv, flags: DiffFlags, hooks: ReviewHooks = {}): Promise<CommandResult> {
   const mode = modeOf(flags);
+  await requireRepositoryRoot(env.cwd);
   const outcome =
     mode.kind === 'revisions' ? await revisionDiff(env, mode, hooks) : await migrationDiff(env, mode.tag, hooks);
   return result(env, outcome);

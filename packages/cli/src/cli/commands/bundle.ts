@@ -45,7 +45,14 @@ import {
   type Manifest,
   type Tree,
 } from '../../layout/index.ts';
-import { buildReport, type CoverageEntry, type Finding } from '../../report/index.ts';
+import {
+  CORE_REGISTRY,
+  buildReport,
+  createFinding,
+  type CoverageEntry,
+  type Finding,
+  type Report,
+} from '../../report/index.ts';
 import { FsStore, type FileStore } from '../../store/index.ts';
 import { AspecError, type Json } from '../../util/index.ts';
 import { serializeYaml } from '../../yaml/index.ts';
@@ -92,6 +99,20 @@ function inTree(path: string, apiFolder: string): boolean {
   const layout = { apiFolder, stripApiPathPrefix: '' };
   const migrations = path === MIGRATIONS_FOLDER || path.startsWith(`${MIGRATIONS_FOLDER}/`);
   return TREE_FILES.has(path) || migrations || treeFolderOf(`${path}/-`, layout) !== undefined;
+}
+
+/**
+ * `bundle.dialect: source` (AD §14.3, publishing in the source version) is not in this release: IN-006 at the manifest
+ * value, nothing bundled (a tree-dialect bundle in its place would publish another version than the manifest asks).
+ */
+function sourceDialect(env: CommandEnv): Report {
+  const finding = createFinding(CORE_REGISTRY.require('IN-006'), {
+    template: 'not-available',
+    file: MANIFEST_FILE,
+    pointer: '/bundle/dialect',
+    actual: 'source',
+  });
+  return buildReport({ command: 'bundle', arguments: env.arguments, findings: [finding], rules: env.rules });
 }
 
 /** IN-006 when `--out-dir` or `--out` points into the tree. */
@@ -246,6 +267,7 @@ export async function bundleCommand(
     return { report };
   }
   refuseTreeOutput(env, flags, loaded.manifest);
+  if (loaded.manifest.bundle.dialect === 'source') return { report: sourceDialect(env) };
   return flags.refs === 'keep-files' ? entryRun(env, flags, loaded) : bundleRun(env, flags, loaded, hooks);
 }
 

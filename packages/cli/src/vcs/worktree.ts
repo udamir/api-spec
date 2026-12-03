@@ -7,6 +7,15 @@ export async function isWorkTree(ctx: GitContext): Promise<boolean> {
   return output.exitCode === 0 && firstLine(output) === 'true';
 }
 
+/**
+ * The path of `ctx.cwd` inside its working tree (`''` at the root, `sub/dir/` below it), or `undefined` outside a
+ * repository.
+ */
+export async function repositoryPrefix(ctx: GitContext): Promise<string | undefined> {
+  if (!(await isWorkTree(ctx))) return undefined;
+  return firstLine(await runGit(ctx, ['rev-parse', '--show-prefix']));
+}
+
 /** Absolute path of the working tree root containing `ctx.cwd`. */
 export async function repoRoot(ctx: GitContext): Promise<string> {
   return firstLine(await runGit(ctx, ['rev-parse', '--show-toplevel']));

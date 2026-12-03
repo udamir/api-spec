@@ -15,6 +15,7 @@ import {
 } from '../../review/index.ts';
 import { optional } from '../../util/index.ts';
 import type { CliContext, CommandEnv, CommandModule, CommandResult } from '../context.ts';
+import { requireRepositoryRoot } from '../root.ts';
 
 export interface ChangelogFlags {
   readonly from?: string;
@@ -33,6 +34,7 @@ export async function changelogCommand(
   flags: ChangelogFlags,
   hooks: ChangelogHooks = {},
 ): Promise<CommandResult> {
+  await requireRepositoryRoot(env.cwd);
   const changelog = await buildChangelog({
     cwd: env.cwd,
     by: flags.by,

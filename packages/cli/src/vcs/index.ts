@@ -39,4 +39,13 @@ export {
   type NameStatus,
   type TreeEntry,
 } from './tree.ts';
-export { add, initRepo, isWorkTree, parseStatus, repoRoot, statusPorcelain, type StatusEntry } from './worktree.ts';
+export {
+  add,
+  initRepo,
+  isWorkTree,
+  parseStatus,
+  repoRoot,
+  repositoryPrefix,
+  statusPorcelain,
+  type StatusEntry,
+} from './worktree.ts';

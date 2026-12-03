@@ -2,7 +2,8 @@
  * Per-clone git integration (AD §12.5): `aspec git install` writes the merge driver configuration (a POSIX wrapper in
  * the git directory that calls the aspec binary resolved at install time by absolute path and falls back to
  * `git merge-file`, so a file is never silently merged to one side), the inner driver for criss-cross merges,
- * `merge.directoryRenames` and `diff.algorithm`, and optionally a pre-commit hook running `aspec check --staged`.
+ * `merge.directoryRenames` and `diff.algorithm`, optionally a pre-commit hook running `aspec check --staged` and, with
+ * `--rerere`, `rerere.enabled` (git replays recorded conflict resolutions).
  * `aspec git doctor` verifies `.gitattributes` (IN-007), the configuration, and runs the driver on a fixture.
  * The absolute wrapper path lives only in git config (where it is needed); reports describe the driver by a stable text
  * (`<git-dir>/aspec/merge-driver.sh`, or `custom command` for a driver configured by hand), so no machine path reaches
@@ -71,6 +72,8 @@ export interface InstallOptions {
   readonly cwd: string;
   readonly command: AspecCommand;
   readonly hook: boolean;
+  /** `--rerere`: git records conflict resolutions and replays them (`rerere.enabled`) */
+  readonly rerere?: boolean;
 }
 
 async function requireRepository(ctx: GitContext): Promise<void> {
@@ -108,8 +111,10 @@ export async function installGit(options: InstallOptions): Promise<JsonObject> {
   ];
   for (const [key, value] of settings) await configSet(ctx, key, value);
   const hook = options.hook ? await installHook(gitDir, options.command) : 'not-requested';
+  if (options.rerere === true) await configSet(ctx, 'rerere.enabled', 'true');
   const shown = settings.map(([key, value]) => [key, value.replaceAll(quoted(wrapper), DRIVER_DESCRIPTION)] as const);
-  return { wrapper: WRAPPER, config: Object.fromEntries(shown), hook };
+  const rerere = options.rerere === true ? { rerere: 'enabled' } : {};
+  return { wrapper: WRAPPER, config: Object.fromEntries(shown), hook, ...rerere };
 }
 
 export interface DoctorResult {

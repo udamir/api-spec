@@ -68,6 +68,11 @@ describe('git install', () => {
     expect((await stat(join(repo.dir, '.git/hooks/pre-commit'))).mode & 0o111).not.toBe(0);
     const again = await installGit({ cwd: repo.dir, command: await command(), hook: true });
     expect(again['hook']).toBe('installed');
+    expect(again['rerere']).toBeUndefined();
+    expect(await configGet(repo, 'rerere.enabled')).toBeUndefined();
+    const rerere = await installGit({ cwd: repo.dir, command: await command(), hook: false, rerere: true });
+    expect(rerere['rerere']).toBe('enabled');
+    expect(await configGet(repo, 'rerere.enabled')).toBe('true');
   });
 
   it('keeps a foreign pre-commit hook and refuses outside a repository', async () => {
