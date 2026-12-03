@@ -1,2 +1,20 @@
-// Public API of this package: filled in by its implementation wave (see STATUS.md).
-export type Placeholder = never
+// Public API of @fast-lint/query: Spectral's JSONPath dialect (nimma 0.2.3 with its jsonpath-plus fallback), matched
+// for many expressions in one walk, plus Spectral's `then.field` targets and message template expressions.
+
+export { compileJsonPath, validateJsonPath } from "./expression.ts"
+export { selectField, toFieldPath } from "./field.ts"
+export { ExpressionSyntaxError } from "./filter-parser.ts"
+export { JsonPathSyntaxError } from "./jsonpath-parser.ts"
+export { QueryPlan } from "./plan.ts"
+export { compileTemplateExpression } from "./template.ts"
+export type {
+  Dialect,
+  FieldTarget,
+  FilterProgram,
+  MatchHandler,
+  PathExpression,
+  RunOptions,
+  RunStats,
+  SliceSpec,
+  Step,
+} from "./types.ts"

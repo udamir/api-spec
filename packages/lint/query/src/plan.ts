@@ -1,0 +1,132 @@
+// QueryPlan: compiles many JSONPath expressions once and matches all of them in one walk per document.
+
+import { hasOwn, isObjectLike, type Segment } from "@fast-lint/core"
+import { type Accept, Automaton, type State } from "./automaton.ts"
+import { compileJsonPath } from "./expression.ts"
+import { CONTAINERS } from "./filter-compile.ts"
+import type { MatchHandler, PathExpression, RunOptions, RunStats, Step } from "./types.ts"
+import { matchOutput, Walk } from "./walk.ts"
+import { buildZones, type Zone } from "./zones.ts"
+
+const ALL_CONTAINERS: readonly Step[] = [{ kind: "filter", deep: true, program: CONTAINERS }]
+
+const acceptOf = (expression: PathExpression, index: number): Accept => ({
+  expression: index,
+  up: expression.up,
+  key: expression.key,
+  finals: expression.finals,
+  stringPath: expression.dialect === "fallback",
+})
+
+const readsContext = (expression: PathExpression): boolean =>
+  expression.finals.some((program) => program.usesContext) ||
+  expression.steps.some((step) => step.kind === "filter" && step.program.usesContext)
+
+/** nimma's `fixed` fast path: every step a member of an object or array, looked up without walking. */
+const lookUp = (root: unknown, names: readonly Segment[]): unknown[] | undefined => {
+  const values = [root]
+  let value = root
+  for (const name of names) {
+    if (!isObjectLike(value) || !hasOwn(value, name)) return undefined
+    value = Reflect.get(value, name)
+    values.push(value)
+  }
+  return values
+}
+
+interface FixedLookup {
+  readonly index: number
+  readonly names: readonly Segment[]
+  readonly accept: Accept
+}
+
+const fixedLookup = (expression: PathExpression, index: number): FixedLookup => ({
+  index,
+  names: expression.steps
+    .filter((step): step is Step & { kind: "member" } => step.kind === "member")
+    .map((step) => step.name),
+  accept: acceptOf(expression, index),
+})
+
+const runFixed = (lookup: FixedLookup, root: unknown, onMatch: MatchHandler): void => {
+  const values = lookUp(root, lookup.names)
+  const output =
+    values === undefined ? undefined : matchOutput(lookup.accept, lookup.names, values, lookup.names.length)
+  if (output !== undefined) onMatch(lookup.index, output.path, output.value, false)
+}
+
+/** The walked expressions of one engine: an automaton and its start state. */
+class WalkGroup {
+  readonly automaton = new Automaton()
+  private start: State | undefined
+
+  get rootState(): State {
+    return (this.start ??= this.automaton.intern([this.automaton.root], []))
+  }
+}
+
+export class QueryPlan {
+  readonly expressions: readonly PathExpression[]
+  /** nimma's walk, inside its traversal zones. */
+  private readonly nimma = new WalkGroup()
+  /** jsonpath-plus expressions: Spectral runs them separately, before nimma's walk, on the whole document. */
+  private readonly fallback = new WalkGroup()
+  private readonly hasFallback: boolean
+  private readonly fixed: readonly FixedLookup[]
+  private readonly contextual: boolean
+  private readonly zone: Zone | undefined
+
+  /**
+   * Compiles the expressions; throws `JsonPathSyntaxError` or `ExpressionSyntaxError` for an invalid one.
+   * `jsonPathPlus` evaluates every expression as jsonpath-plus does (Spectral's `then.field`) instead of as nimma.
+   */
+  constructor(sources: readonly string[], options: { readonly jsonPathPlus?: boolean } = {}) {
+    this.expressions = sources.map((source) => compileJsonPath(source, options.jsonPathPlus === true))
+    const fixed: FixedLookup[] = []
+    this.expressions.forEach((expression, index) => {
+      const accept = acceptOf(expression, index)
+      if (expression.fixed) fixed.push(fixedLookup(expression, index))
+      else if (expression.allParents) {
+        this.nimma.automaton.root.accepts.push(accept)
+        this.nimma.automaton.add(ALL_CONTAINERS, accept)
+      } else (expression.dialect === "nimma" ? this.nimma : this.fallback).automaton.add(expression.steps, accept)
+    })
+    this.hasFallback = this.expressions.some((expression) => expression.dialect === "fallback")
+    this.fixed = fixed
+    this.contextual = this.expressions.some(readsContext)
+    const bySource = new Map<string, PathExpression>()
+    for (const expression of this.expressions)
+      if (!bySource.has(expression.source)) bySource.set(expression.source, expression)
+    this.zone = buildZones([...bySource.values()].map((expression) => expression.zone))
+  }
+
+  /** Number of automaton states built so far (they are built lazily, on first use). */
+  get stateCount(): number {
+    return this.nimma.automaton.stateCount + this.fallback.automaton.stateCount
+  }
+
+  /**
+   * Reports every match of every expression in `root`. Fixed-path expressions are reported first, in expression
+   * order, then the walk reports matches in document order (expression order at one node). A root that is not an
+   * object or array matches only `$`, as in Spectral's runner. Each reported path is a fresh array.
+   */
+  run(root: unknown, onMatch: MatchHandler, options: RunOptions = {}): RunStats {
+    if (!isObjectLike(root)) {
+      this.expressions.forEach((expression, index) => {
+        if (expression.source === "$") onMatch(index, [], root, false)
+      })
+      return { visited: 0, replayed: 0 }
+    }
+    for (const lookup of this.fixed) runFixed(lookup, root, onMatch)
+    const stats = { visited: 0, replayed: 0 }
+    const walkGroup = (group: WalkGroup, zone: Zone | undefined): void => {
+      const walk = new Walk(root, onMatch, { ...options, contextual: this.contextual, zone })
+      walk.visit(group.rootState, 0)
+      stats.visited += walk.visited
+      stats.replayed += walk.replayed
+    }
+    if (this.hasFallback) walkGroup(this.fallback, undefined)
+    walkGroup(this.nimma, this.zone)
+    return stats
+  }
+}
