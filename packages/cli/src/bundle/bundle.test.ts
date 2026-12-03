@@ -314,6 +314,14 @@ describe('the check stage', () => {
         true,
       );
     }
+    const pair = {
+      ...CATALOG,
+      'schemas/Item/summary.yaml': model('  $ref: ./Item.yaml#/v1.0\n'),
+      'schemas/Item/Item.yaml': model('  $ref: ./summary.yaml#/v1.0\n'),
+    };
+    expect((await bundled(pair, { skipCheck: true })).findings.map((finding) => finding.related)).toEqual([
+      [{ file: 'schemas/Item/summary.yaml', pointer: '/v1.0/$ref', role: 'loop-member' }],
+    ]);
   });
 
   it('runs the injected check hook first', async () => {
