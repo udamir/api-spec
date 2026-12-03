@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { appliedOk, fileText, ordersBase } from '../../test/support/migrate.ts';
+import { modelFile } from '../../test/support/lint.ts';
 import { DEFAULT_LAYOUT } from '../layout/index.ts';
 import { captureTree, compareFile, isContentEdit, parseRename } from './capture.ts';
 import type { ExpectedOk } from './expected.ts';
@@ -114,6 +115,35 @@ describe('captureTree', () => {
     ]);
     const scoped = capture(expected, { [SCHEDULE]: null, 'types/Kind.yaml': 'type: string\n' }, { paths: ['types/'] });
     expect(scoped.groups.map((group) => group.file)).toEqual(['types/Kind.yaml']);
+  });
+
+  it('records a move as one root rename: referrers whose references only follow the move are not captured again', async () => {
+    const expected = await start();
+    const money = fileText(expected, 'schemas/Money.yaml');
+    const order = fileText(expected, ORDER).replace('./Money.yaml#/v1.0', './geo/Money.yaml#/v1.0');
+    const create = fileText(expected, 'api/orders/createOrder.yaml');
+    const result = capture(expected, {
+      'schemas/Money.yaml': null,
+      'schemas/geo/Money.yaml': money,
+      [ORDER]: order.replace('Buyer of the order', 'The buyer'),
+      'api/orders/createOrder.yaml': create.replace('schemas/Money.yaml', 'schemas/geo/Money.yaml'),
+    });
+    expect(result.groups).toEqual([
+      { file: 'schemas/Money.yaml', rename: [{ path: '', to: 'schemas/geo/Money.yaml' }] },
+      { file: ORDER, update: [{ path: '/properties/customer/description', value: 'The buyer' }] },
+    ]);
+    const remote = modelFile({ type: 'object', properties: { x: { $ref: 'https://example.com/x.yaml' } } });
+    const broken = await appliedOk([], await ordersBase({ 'schemas/Remote.yaml': remote }));
+    const kept = capture(broken, {
+      'schemas/Money.yaml': null,
+      'schemas/geo/Money.yaml': money,
+      [ORDER]: fileText(broken, ORDER).replace('./Money.yaml#/v1.0', './Schedule.yaml'),
+      'schemas/Remote.yaml': fileText(broken, 'schemas/Remote.yaml').replace(
+        'type: object',
+        'type: object\n  title: R',
+      ),
+    });
+    expect(kept.groups.map((group) => group.file)).toEqual(['schemas/Money.yaml', ORDER, 'schemas/Remote.yaml']);
   });
 
   it('pairs files and endpoints named by --rename, with the edits made after the move', async () => {
