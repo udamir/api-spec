@@ -26,6 +26,7 @@ function issueFinding(issue: ComposeIssue, locate: Locate): Finding {
     pointer: issue.pointer,
     ...(issue.keyword === undefined ? {} : { keyword: issue.keyword }),
     ...(issue.reason === undefined ? {} : { reason: issue.reason }),
+    ...(issue.paths === undefined ? {} : { paths: issue.paths }),
   };
   return createFinding(REGISTRY.require(issue.rule), {
     template: issue.template,

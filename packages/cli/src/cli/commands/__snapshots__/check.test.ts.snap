@@ -102,7 +102,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
     {
       "stage": "composition",
       "state": "completed",
-      "mandatory": false
+      "mandatory": true
     },
     {
       "stage": "copies",
