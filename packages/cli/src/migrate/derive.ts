@@ -92,7 +92,11 @@ function member(file: StateFile | undefined, key: string): Json | undefined {
 function withMember(file: StateFile, key: string, value: Json | undefined): StateFile {
   /* v8 ignore next -- endpoints are objects (their route marker is a member) */
   if (!isJsonObject(file.content)) return file;
-  const kept = Object.entries(file.content).filter(([name]) => name !== key);
+  const entries = Object.entries(file.content);
+  // a member that exists keeps its place: an endpoint whose versions did not move must stay equal to its base
+  if (value !== undefined && Object.hasOwn(file.content, key))
+    return { ...file, content: objectFromEntries(entries.map(([name, item]) => [name, name === key ? value : item])) };
+  const kept = entries.filter(([name]) => name !== key);
   return { ...file, content: objectFromEntries(value === undefined ? kept : [...kept, [key, value]]) };
 }
 
