@@ -1,0 +1,181 @@
+[
+ {
+  "id": "parser-js/asyncapi-servers#0",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-servers.spec.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-servers",
+  "spectralRules": [
+   "asyncapi-servers"
+  ],
+  "equivalence": "same",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-servers": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"servers\": {\n    \"production\": {\n      \"url\": \"stoplight.io\",\n      \"protocol\": \"https\"\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-servers",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-servers#1",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-servers.spec.ts",
+   "case": "servers property is missing"
+  },
+  "type": "lint",
+  "rule": "asyncapi-servers",
+  "spectralRules": [
+   "asyncapi-servers"
+  ],
+  "equivalence": "same",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-servers": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\"\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-servers",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi-servers",
+     "message": "AsyncAPI document should have non-empty \"servers\" object.",
+     "path": [],
+     "severity": 1
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-servers",
+     "message": "AsyncAPI object must have non-empty \"servers\" object.",
+     "path": [],
+     "severity": 1,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 2,
+       "character": 1
+      }
+     }
+    }
+   ]
+  },
+  "divergence": "#0 message: upstream \"AsyncAPI document should have non-empty \\\"servers\\\" object.\" / Spectral \"AsyncAPI object must have non-empty \\\"servers\\\" object.\""
+ },
+ {
+  "id": "parser-js/asyncapi-servers#2",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-servers.spec.ts",
+   "case": "servers property is empty"
+  },
+  "type": "lint",
+  "rule": "asyncapi-servers",
+  "spectralRules": [
+   "asyncapi-servers"
+  ],
+  "equivalence": "same",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-servers": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"servers\": {}\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-servers",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi-servers",
+     "message": "AsyncAPI document should have non-empty \"servers\" object.",
+     "path": [
+      "servers"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-servers",
+     "message": "AsyncAPI object must have non-empty \"servers\" object.",
+     "path": [
+      "servers"
+     ],
+     "severity": 1,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 2,
+       "character": 13
+      },
+      "end": {
+       "line": 2,
+       "character": 15
+      }
+     }
+    }
+   ]
+  },
+  "divergence": "#0 message: upstream \"AsyncAPI document should have non-empty \\\"servers\\\" object.\" / Spectral \"AsyncAPI object must have non-empty \\\"servers\\\" object.\""
+ }
+]

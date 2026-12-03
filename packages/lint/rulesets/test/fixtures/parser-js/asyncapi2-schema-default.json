@@ -1,0 +1,534 @@
+[
+ {
+  "id": "parser-js/asyncapi2-schema-default#0",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schema-default.spec.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schema-default",
+  "spectralRules": [
+   "asyncapi-schema-default",
+   "asyncapi-payload-default"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral splits schema and payload defaults into two rules",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema-default": true,
+    "asyncapi-payload-default": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"users/{userId}/signedUp\": {\n      \"parameters\": {\n        \"userId\": {\n          \"schema\": {\n            \"default\": 17\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"parameters\": {\n      \"orphanParameter\": {\n        \"schema\": {\n          \"default\": 17\n        }\n      }\n    },\n    \"schemas\": {\n      \"aSchema\": {\n        \"default\": 17\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schema-default",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-schema-default#1",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schema-default.spec.ts",
+   "case": "components.schemas.{schema}.default is not valid against the schema it decorates"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schema-default",
+  "spectralRules": [
+   "asyncapi-schema-default",
+   "asyncapi-payload-default"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral splits schema and payload defaults into two rules",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema-default": true,
+    "asyncapi-payload-default": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"users/{userId}/signedUp\": {\n      \"parameters\": {\n        \"userId\": {\n          \"schema\": {\n            \"default\": 17\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"parameters\": {\n      \"orphanParameter\": {\n        \"schema\": {\n          \"default\": 17\n        }\n      }\n    },\n    \"schemas\": {\n      \"aSchema\": {\n        \"type\": \"string\",\n        \"default\": 17\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schema-default",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schema-default",
+     "message": "\"default\" property type must be string",
+     "path": [
+      "components",
+      "schemas",
+      "aSchema",
+      "default"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-schema-default",
+     "message": "\"default\" property type must be string",
+     "path": [
+      "components",
+      "schemas",
+      "aSchema",
+      "default"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 24,
+       "character": 19
+      },
+      "end": {
+       "line": 24,
+       "character": 21
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-schema-default#2",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schema-default.spec.ts",
+   "case": "components.parameters.{parameter}.schema.default is not valid against the schema it decorates"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schema-default",
+  "spectralRules": [
+   "asyncapi-schema-default",
+   "asyncapi-payload-default"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral splits schema and payload defaults into two rules",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema-default": true,
+    "asyncapi-payload-default": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"users/{userId}/signedUp\": {\n      \"parameters\": {\n        \"userId\": {\n          \"schema\": {\n            \"default\": 17\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"parameters\": {\n      \"orphanParameter\": {\n        \"schema\": {\n          \"type\": \"string\",\n          \"default\": 17\n        }\n      }\n    },\n    \"schemas\": {\n      \"aSchema\": {\n        \"default\": 17\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schema-default",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schema-default",
+     "message": "\"default\" property type must be string",
+     "path": [
+      "components",
+      "parameters",
+      "orphanParameter",
+      "schema",
+      "default"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-schema-default",
+     "message": "\"default\" property type must be string",
+     "path": [
+      "components",
+      "parameters",
+      "orphanParameter",
+      "schema",
+      "default"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 18,
+       "character": 21
+      },
+      "end": {
+       "line": 18,
+       "character": 23
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-schema-default#3",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schema-default.spec.ts",
+   "case": "channels.{channel}.parameters.{parameter}.schema.default is not valid against the schema it decorates"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schema-default",
+  "spectralRules": [
+   "asyncapi-schema-default",
+   "asyncapi-payload-default"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral splits schema and payload defaults into two rules",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema-default": true,
+    "asyncapi-payload-default": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"users/{userId}/signedUp\": {\n      \"parameters\": {\n        \"userId\": {\n          \"schema\": {\n            \"type\": \"string\",\n            \"default\": 17\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"parameters\": {\n      \"orphanParameter\": {\n        \"schema\": {\n          \"default\": 17\n        }\n      }\n    },\n    \"schemas\": {\n      \"aSchema\": {\n        \"default\": 17\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schema-default",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schema-default",
+     "message": "\"default\" property type must be string",
+     "path": [
+      "channels",
+      "users/{userId}/signedUp",
+      "parameters",
+      "userId",
+      "schema",
+      "default"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-schema-default",
+     "message": "\"default\" property type must be string",
+     "path": [
+      "channels",
+      "users/{userId}/signedUp",
+      "parameters",
+      "userId",
+      "schema",
+      "default"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 8,
+       "character": 23
+      },
+      "end": {
+       "line": 8,
+       "character": 25
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-schema-default#4",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schema-default.spec.ts",
+   "case": "components.messages.{message}.payload.default is not valid against the schema it decorates"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schema-default",
+  "spectralRules": [
+   "asyncapi-schema-default",
+   "asyncapi-payload-default"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral splits schema and payload defaults into two rules",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema-default": true,
+    "asyncapi-payload-default": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"users/{userId}/signedUp\": {\n      \"publish\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"value\": {\n                \"type\": \"integer\"\n              }\n            },\n            \"required\": [\n              \"value\"\n            ],\n            \"default\": {\n              \"value\": 17\n            }\n          }\n        }\n      },\n      \"subscribe\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"value\": {\n                \"type\": \"integer\"\n              }\n            },\n            \"required\": [\n              \"value\"\n            ],\n            \"default\": {\n              \"value\": 17\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"messageTraits\": {\n      \"aTrait\": {\n        \"payload\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": {\n              \"type\": \"integer\"\n            }\n          },\n          \"required\": [\n            \"value\"\n          ],\n          \"default\": {\n            \"value\": 17\n          }\n        }\n      }\n    },\n    \"messages\": {\n      \"aMessage\": {\n        \"payload\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": {\n              \"type\": \"integer\"\n            }\n          },\n          \"required\": [\n            \"value\"\n          ],\n          \"default\": {\n            \"seventeen\": 17\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schema-default",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schema-default",
+     "message": "\"default\" property must have required property \"value\"",
+     "path": [
+      "components",
+      "messages",
+      "aMessage",
+      "payload",
+      "default"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-payload-default",
+     "message": "\"default\" property must have required property \"value\"",
+     "path": [
+      "components",
+      "messages",
+      "aMessage",
+      "payload",
+      "default"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 73,
+       "character": 21
+      },
+      "end": {
+       "line": 75,
+       "character": 11
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-schema-default#5",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schema-default.spec.ts",
+   "case": "components.messageTraits.{trait}.payload.default is not valid against the schema it decorates"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schema-default",
+  "spectralRules": [
+   "asyncapi-schema-default",
+   "asyncapi-payload-default"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral splits schema and payload defaults into two rules",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema-default": true,
+    "asyncapi-payload-default": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"users/{userId}/signedUp\": {\n      \"publish\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"value\": {\n                \"type\": \"integer\"\n              }\n            },\n            \"required\": [\n              \"value\"\n            ],\n            \"default\": {\n              \"value\": 17\n            }\n          }\n        }\n      },\n      \"subscribe\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"value\": {\n                \"type\": \"integer\"\n              }\n            },\n            \"required\": [\n              \"value\"\n            ],\n            \"default\": {\n              \"value\": 17\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"messageTraits\": {\n      \"aTrait\": {\n        \"payload\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": {\n              \"type\": \"integer\"\n            }\n          },\n          \"required\": [\n            \"value\"\n          ],\n          \"default\": {\n            \"seventeen\": 17\n          }\n        }\n      }\n    },\n    \"messages\": {\n      \"aMessage\": {\n        \"payload\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": {\n              \"type\": \"integer\"\n            }\n          },\n          \"required\": [\n            \"value\"\n          ],\n          \"default\": {\n            \"value\": 17\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schema-default",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schema-default",
+     "message": "\"default\" property must have required property \"value\"",
+     "path": [
+      "components",
+      "messageTraits",
+      "aTrait",
+      "payload",
+      "default"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-payload-default",
+     "message": "\"default\" property must have required property \"value\"",
+     "path": [
+      "components",
+      "messageTraits",
+      "aTrait",
+      "payload",
+      "default"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 55,
+       "character": 21
+      },
+      "end": {
+       "line": 57,
+       "character": 11
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-schema-default#6",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schema-default.spec.ts",
+   "case": "channels.{channel}.publish.message.payload.default is not valid against the schema it decorates"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schema-default",
+  "spectralRules": [
+   "asyncapi-schema-default",
+   "asyncapi-payload-default"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral splits schema and payload defaults into two rules",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema-default": true,
+    "asyncapi-payload-default": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"users/{userId}/signedUp\": {\n      \"publish\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"value\": {\n                \"type\": \"integer\"\n              }\n            },\n            \"required\": [\n              \"value\"\n            ],\n            \"default\": {\n              \"seventeen\": 17\n            }\n          }\n        }\n      },\n      \"subscribe\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"value\": {\n                \"type\": \"integer\"\n              }\n            },\n            \"required\": [\n              \"value\"\n            ],\n            \"default\": {\n              \"value\": 17\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"messageTraits\": {\n      \"aTrait\": {\n        \"payload\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": {\n              \"type\": \"integer\"\n            }\n          },\n          \"required\": [\n            \"value\"\n          ],\n          \"default\": {\n            \"value\": 17\n          }\n        }\n      }\n    },\n    \"messages\": {\n      \"aMessage\": {\n        \"payload\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"value\": {\n              \"type\": \"integer\"\n            }\n          },\n          \"required\": [\n            \"value\"\n          ],\n          \"default\": {\n            \"value\": 17\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schema-default",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schema-default",
+     "message": "\"default\" property must have required property \"value\"",
+     "path": [
+      "channels",
+      "users/{userId}/signedUp",
+      "publish",
+      "message",
+      "payload",
+      "default"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-payload-default",
+     "message": "\"default\" property must have required property \"value\"",
+     "path": [
+      "channels",
+      "users/{userId}/signedUp",
+      "publish",
+      "message",
+      "payload",
+      "default"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 16,
+       "character": 23
+      },
+      "end": {
+       "line": 18,
+       "character": 13
+      }
+     }
+    }
+   ]
+  }
+ }
+]

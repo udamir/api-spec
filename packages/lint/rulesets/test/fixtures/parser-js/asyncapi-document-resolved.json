@@ -1,0 +1,624 @@
+[
+ {
+  "id": "parser-js/asyncapi-document-resolved#0",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Valid AsyncApi document\",\n    \"version\": \"1.0\"\n  },\n  \"channels\": {}\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#1",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "invalid case for 2.X.X (channels property is missing)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Valid AsyncApi document\",\n    \"version\": \"1.0\"\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi-document-resolved",
+     "message": "Object must have required property \"channels\"",
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-schema",
+     "message": "Object must have required property \"channels\"",
+     "path": [],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 6,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#2",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case for 2.X.X (case validating $ref resolution works as expected)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Valid AsyncApi document\",\n    \"version\": \"1.0\"\n  },\n  \"channels\": {\n    \"someChannel\": {\n      \"publish\": {\n        \"$ref\": \"#/components/x-operations/someOperation\"\n      }\n    }\n  },\n  \"components\": {\n    \"x-operations\": {\n      \"someOperation\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#3",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case (2.0.0 version)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Sample app\",\n    \"version\": \"1.0.1\",\n    \"description\": \"This is a sample server.\",\n    \"termsOfService\": \"http://asyncapi.org/terms/\"\n  },\n  \"channels\": {\n    \"/user/signedup\": {\n      \"subscribe\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"email\": {\n                \"type\": \"string\",\n                \"format\": \"email\"\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#4",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case (2.1.0 version - with message examples)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.1.0\",\n  \"info\": {\n    \"title\": \"Signup service example (internal)\",\n    \"version\": \"0.1.0\"\n  },\n  \"channels\": {\n    \"/user/signedup\": {\n      \"subscribe\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"email\": {\n                \"type\": \"string\",\n                \"format\": \"email\"\n              }\n            }\n          },\n          \"examples\": [\n            {\n              \"name\": \"Example 1\",\n              \"summary\": \"Example summary for example 1\",\n              \"payload\": {\n                \"email\": \"bye@foo.bar\"\n              }\n            }\n          ]\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#5",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case (2.2.0 version - with channel servers)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.2.0\",\n  \"info\": {\n    \"title\": \"Signup service example (internal)\",\n    \"version\": \"0.1.0\"\n  },\n  \"servers\": {\n    \"kafka\": {\n      \"url\": \"development.gigantic-server.com\",\n      \"description\": \"Development server\",\n      \"protocol\": \"kafka\",\n      \"protocolVersion\": \"1.0.0\"\n    }\n  },\n  \"channels\": {\n    \"/user/signedup\": {\n      \"servers\": [\n        \"kafka\"\n      ],\n      \"subscribe\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"email\": {\n                \"type\": \"string\",\n                \"format\": \"email\"\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#6",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case (2.3.0 version - with reusable server)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.3.0\",\n  \"info\": {\n    \"title\": \"Signup service example (internal)\",\n    \"version\": \"0.1.0\"\n  },\n  \"servers\": {\n    \"kafka\": {\n      \"$ref\": \"#/components/servers/kafka\"\n    }\n  },\n  \"channels\": {\n    \"/user/signedup\": {\n      \"subscribe\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"email\": {\n                \"type\": \"string\",\n                \"format\": \"email\"\n              }\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"servers\": {\n      \"kafka\": {\n        \"url\": \"development.gigantic-server.com\",\n        \"description\": \"Development server\",\n        \"protocol\": \"kafka\",\n        \"protocolVersion\": \"1.0.0\"\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#7",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case (2.4.0 version - with messageId)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.4.0\",\n  \"info\": {\n    \"title\": \"Signup service example (internal)\",\n    \"version\": \"0.1.0\"\n  },\n  \"channels\": {\n    \"/user/signedup\": {\n      \"subscribe\": {\n        \"message\": {\n          \"messageId\": \"messageId\",\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"email\": {\n                \"type\": \"string\",\n                \"format\": \"email\"\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#8",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case (2.5.0 version - with tags on server)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.5.0\",\n  \"info\": {\n    \"title\": \"Signup service example (internal)\",\n    \"version\": \"0.1.0\"\n  },\n  \"servers\": {\n    \"development\": {\n      \"url\": \"https://some-server.com/example\",\n      \"protocol\": \"kafka\",\n      \"tags\": [\n        {\n          \"name\": \"env:production\"\n        },\n        {\n          \"name\": \"e-commerce\"\n        }\n      ]\n    }\n  },\n  \"channels\": {\n    \"/user/signedup\": {\n      \"subscribe\": {\n        \"message\": {\n          \"messageId\": \"messageId\",\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"email\": {\n                \"type\": \"string\",\n                \"format\": \"email\"\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#9",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case (2.6.0 version)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.6.0\",\n  \"info\": {\n    \"title\": \"Signup service example (internal)\",\n    \"version\": \"0.1.0\"\n  },\n  \"channels\": {\n    \"/user/signedup\": {\n      \"subscribe\": {\n        \"message\": {\n          \"messageId\": \"messageId\",\n          \"payload\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"email\": {\n                \"type\": \"string\",\n                \"format\": \"email\"\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#10",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case (3.0.0 version)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"info\": {\n    \"title\": \"Signup service example (internal)\",\n    \"version\": \"0.1.0\"\n  },\n  \"channels\": {\n    \"user/signedup\": {\n      \"address\": \"user/signedup\",\n      \"messages\": {\n        \"subscribe.message\": {\n          \"payload\": {}\n        }\n      }\n    }\n  },\n  \"operations\": {\n    \"user/signedup.subscribe\": {\n      \"action\": \"send\",\n      \"channel\": {\n        \"address\": \"user/signedup\",\n        \"messages\": {\n          \"subscribe.message\": {\n            \"payload\": {}\n          }\n        }\n      },\n      \"messages\": [\n        {\n          \"payload\": {}\n        }\n      ]\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#11",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "invalid case for 3.X.X (info.version property is missing)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"info\": {\n    \"title\": \"Valid AsyncApi document\"\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi-document-resolved",
+     "message": "\"info\" property must have required property \"version\"",
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-3-document-resolved",
+     "message": "\"info\" property must have required property \"version\"",
+     "path": [
+      "info"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 2,
+       "character": 10
+      },
+      "end": {
+       "line": 4,
+       "character": 3
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-document-resolved#12",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-document-resolved.spec.ts",
+   "case": "valid case for 3.X.X (case validating $ref resolution works as expected)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-document-resolved",
+  "spectralRules": [
+   "asyncapi-schema",
+   "asyncapi-3-document-resolved"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral validates the resolved structure with asyncapi-schema for 2.x and asyncapi-3-document-resolved for 3.x",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-schema": true,
+    "asyncapi-3-document-resolved": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"info\": {\n    \"title\": \"Signup service example (internal)\",\n    \"version\": \"0.1.0\"\n  },\n  \"channels\": {\n    \"userSignedup\": {\n      \"address\": \"user/signedup\",\n      \"messages\": {\n        \"subscribe.message\": {\n          \"$ref\": \"#/components/messages/testMessage\"\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"messages\": {\n      \"testMessage\": {\n        \"payload\": {}\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-document-resolved",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ }
+]

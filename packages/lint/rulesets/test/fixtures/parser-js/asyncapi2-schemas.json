@@ -1,0 +1,612 @@
+[
+ {
+  "id": "parser-js/asyncapi2-schemas#0",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schemas.spec.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schemas",
+  "spectralRules": [
+   "asyncapi-payload",
+   "asyncapi-payload-unsupported-schemaFormat"
+  ],
+  "equivalence": "partial",
+  "note": "parser-js validates payloads with its registered schema parsers; Spectral with the AsyncAPI schema object and a fixed list of schema formats",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload": true,
+    "asyncapi-payload-unsupported-schemaFormat": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Valid AsyncApi document\",\n    \"version\": \"1.0\"\n  },\n  \"channels\": {\n    \"channel\": {\n      \"publish\": {\n        \"message\": {\n          \"payload\": {\n            \"type\": \"object\"\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schemas",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-schemas#1",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schemas.spec.ts",
+   "case": "invalid schema"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schemas",
+  "spectralRules": [
+   "asyncapi-payload",
+   "asyncapi-payload-unsupported-schemaFormat"
+  ],
+  "equivalence": "partial",
+  "note": "parser-js validates payloads with its registered schema parsers; Spectral with the AsyncAPI schema object and a fixed list of schema formats",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload": true,
+    "asyncapi-payload-unsupported-schemaFormat": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Invalid AsyncApi document\",\n    \"version\": \"1.0\"\n  },\n  \"channels\": {\n    \"channel\": {\n      \"publish\": {\n        \"message\": {\n          \"payload\": {\n            \"oneOf\": \"this should be an array\",\n            \"properties\": {\n              \"name\": {\n                \"if\": \"this should be an if\"\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schemas",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schemas",
+     "message": "must be array",
+     "path": [
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "payload",
+      "oneOf"
+     ],
+     "severity": 0
+    },
+    {
+     "code": "asyncapi2-schemas",
+     "message": "must be object,boolean",
+     "path": [
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "payload",
+      "properties",
+      "name",
+      "if"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-payload",
+     "message": "\"oneOf\" property type must be array",
+     "path": [
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "payload",
+      "oneOf"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 11,
+       "character": 21
+      },
+      "end": {
+       "line": 11,
+       "character": 46
+      }
+     }
+    },
+    {
+     "code": "asyncapi-payload",
+     "message": "\"if\" property type must be object,boolean",
+     "path": [
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "payload",
+      "properties",
+      "name",
+      "if"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 14,
+       "character": 22
+      },
+      "end": {
+       "line": 14,
+       "character": 44
+      }
+     }
+    }
+   ]
+  },
+  "divergence": "#0 message: upstream \"must be array\" / Spectral \"\\\"oneOf\\\" property type must be array\""
+ },
+ {
+  "id": "parser-js/asyncapi2-schemas#2",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schemas.spec.ts",
+   "case": "invalid schema (components.messages case)"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schemas",
+  "spectralRules": [
+   "asyncapi-payload",
+   "asyncapi-payload-unsupported-schemaFormat"
+  ],
+  "equivalence": "partial",
+  "note": "parser-js validates payloads with its registered schema parsers; Spectral with the AsyncAPI schema object and a fixed list of schema formats",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload": true,
+    "asyncapi-payload-unsupported-schemaFormat": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Invalid AsyncApi document\",\n    \"version\": \"1.0\"\n  },\n  \"channels\": {},\n  \"components\": {\n    \"messages\": {\n      \"message\": {\n        \"payload\": {\n          \"oneOf\": \"this should be an array\",\n          \"properties\": {\n            \"name\": {\n              \"if\": \"this should be an if\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schemas",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schemas",
+     "message": "must be array",
+     "path": [
+      "components",
+      "messages",
+      "message",
+      "payload",
+      "oneOf"
+     ],
+     "severity": 0
+    },
+    {
+     "code": "asyncapi2-schemas",
+     "message": "must be object,boolean",
+     "path": [
+      "components",
+      "messages",
+      "message",
+      "payload",
+      "properties",
+      "name",
+      "if"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-payload",
+     "message": "\"oneOf\" property type must be array",
+     "path": [
+      "components",
+      "messages",
+      "message",
+      "payload",
+      "oneOf"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 11,
+       "character": 19
+      },
+      "end": {
+       "line": 11,
+       "character": 44
+      }
+     }
+    },
+    {
+     "code": "asyncapi-payload",
+     "message": "\"if\" property type must be object,boolean",
+     "path": [
+      "components",
+      "messages",
+      "message",
+      "payload",
+      "properties",
+      "name",
+      "if"
+     ],
+     "severity": 0,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 14,
+       "character": 20
+      },
+      "end": {
+       "line": 14,
+       "character": 42
+      }
+     }
+    }
+   ]
+  },
+  "divergence": "#0 message: upstream \"must be array\" / Spectral \"\\\"oneOf\\\" property type must be array\""
+ },
+ {
+  "id": "parser-js/asyncapi2-schemas#3",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schemas.spec.ts",
+   "case": "invalid schema (components.channels case)"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schemas",
+  "spectralRules": [
+   "asyncapi-payload",
+   "asyncapi-payload-unsupported-schemaFormat"
+  ],
+  "equivalence": "partial",
+  "note": "parser-js validates payloads with its registered schema parsers; Spectral with the AsyncAPI schema object and a fixed list of schema formats",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload": true,
+    "asyncapi-payload-unsupported-schemaFormat": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Invalid AsyncApi document\",\n    \"version\": \"1.0\"\n  },\n  \"channels\": {},\n  \"components\": {\n    \"channels\": {\n      \"channel\": {\n        \"publish\": {\n          \"message\": {\n            \"payload\": {\n              \"oneOf\": \"this should be an array\",\n              \"properties\": {\n                \"name\": {\n                  \"if\": \"this should be an if\"\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schemas",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schemas",
+     "message": "must be array",
+     "path": [
+      "components",
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "payload",
+      "oneOf"
+     ],
+     "severity": 0
+    },
+    {
+     "code": "asyncapi2-schemas",
+     "message": "must be object,boolean",
+     "path": [
+      "components",
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "payload",
+      "properties",
+      "name",
+      "if"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  },
+  "divergence": "upstream 2 result(s), Spectral 0"
+ },
+ {
+  "id": "parser-js/asyncapi2-schemas#4",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schemas.spec.ts",
+   "case": "invalid schema (oneOf case)"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schemas",
+  "spectralRules": [
+   "asyncapi-payload",
+   "asyncapi-payload-unsupported-schemaFormat"
+  ],
+  "equivalence": "partial",
+  "note": "parser-js validates payloads with its registered schema parsers; Spectral with the AsyncAPI schema object and a fixed list of schema formats",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload": true,
+    "asyncapi-payload-unsupported-schemaFormat": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Invalid AsyncApi document\",\n    \"version\": \"1.0\"\n  },\n  \"channels\": {\n    \"channel\": {\n      \"publish\": {\n        \"message\": {\n          \"oneOf\": [\n            {\n              \"payload\": {\n                \"oneOf\": \"this should be an array\",\n                \"properties\": {\n                  \"name\": {\n                    \"if\": \"this should be an if\"\n                  }\n                }\n              }\n            },\n            {\n              \"payload\": {\n                \"oneOf\": \"this should be an array\"\n              }\n            }\n          ]\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schemas",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schemas",
+     "message": "must be array",
+     "path": [
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "oneOf",
+      "0",
+      "payload",
+      "oneOf"
+     ],
+     "severity": 0
+    },
+    {
+     "code": "asyncapi2-schemas",
+     "message": "must be object,boolean",
+     "path": [
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "oneOf",
+      "0",
+      "payload",
+      "properties",
+      "name",
+      "if"
+     ],
+     "severity": 0
+    },
+    {
+     "code": "asyncapi2-schemas",
+     "message": "must be array",
+     "path": [
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "oneOf",
+      "1",
+      "payload",
+      "oneOf"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  },
+  "divergence": "upstream 3 result(s), Spectral 0"
+ },
+ {
+  "id": "parser-js/asyncapi2-schemas#5",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schemas.spec.ts",
+   "case": "valid case with supported schema format"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schemas",
+  "spectralRules": [
+   "asyncapi-payload",
+   "asyncapi-payload-unsupported-schemaFormat"
+  ],
+  "equivalence": "partial",
+  "note": "parser-js validates payloads with its registered schema parsers; Spectral with the AsyncAPI schema object and a fixed list of schema formats",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload": true,
+    "asyncapi-payload-unsupported-schemaFormat": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Valid AsyncApi document\",\n    \"version\": \"1.0\"\n  },\n  \"channels\": {\n    \"channel\": {\n      \"publish\": {\n        \"message\": {\n          \"schemaFormat\": \"application/vnd.aai.asyncapi;version=2.0.0\",\n          \"payload\": {\n            \"type\": \"object\"\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schemas",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-payload-unsupported-schemaFormat",
+     "message": "Message schema validation is only supported with default unspecified \"schemaFormat\".",
+     "path": [
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "schemaFormat"
+     ],
+     "severity": 2,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 10,
+       "character": 26
+      },
+      "end": {
+       "line": 10,
+       "character": 70
+      }
+     }
+    }
+   ]
+  },
+  "divergence": "upstream 0 result(s), Spectral 1"
+ },
+ {
+  "id": "parser-js/asyncapi2-schemas#6",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-schemas.spec.ts",
+   "case": "valid case with non supported schema format"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-schemas",
+  "spectralRules": [
+   "asyncapi-payload",
+   "asyncapi-payload-unsupported-schemaFormat"
+  ],
+  "equivalence": "partial",
+  "note": "parser-js validates payloads with its registered schema parsers; Spectral with the AsyncAPI schema object and a fixed list of schema formats",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload": true,
+    "asyncapi-payload-unsupported-schemaFormat": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"info\": {\n    \"title\": \"Valid AsyncApi document\",\n    \"version\": \"1.0\"\n  },\n  \"channels\": {\n    \"channel\": {\n      \"publish\": {\n        \"message\": {\n          \"schemaFormat\": \"not existing\",\n          \"payload\": {\n            \"type\": \"object\"\n          }\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-schemas",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-schemas",
+     "message": "No schema parser registered for \"not existing\"",
+     "path": [
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "schemaFormat"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-payload-unsupported-schemaFormat",
+     "message": "Message schema validation is only supported with default unspecified \"schemaFormat\".",
+     "path": [
+      "channels",
+      "channel",
+      "publish",
+      "message",
+      "schemaFormat"
+     ],
+     "severity": 2,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 10,
+       "character": 26
+      },
+      "end": {
+       "line": 10,
+       "character": 40
+      }
+     }
+    }
+   ]
+  },
+  "divergence": "#0 message: upstream \"No schema parser registered for \\\"not existing\\\"\" / Spectral \"Message schema validation is only supported with default unspecified \\\"schemaFormat\\\".\"; severity: upstream 1 / Spectral 2"
+ }
+]

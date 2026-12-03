@@ -1,0 +1,110 @@
+[
+ {
+  "id": "parser-js/asyncapi2-tags#0",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-tags.spec.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-tags",
+  "spectralRules": [
+   "asyncapi-tags"
+  ],
+  "equivalence": "same",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-tags": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"tags\": [\n    {\n      \"name\": \"one\"\n    },\n    {\n      \"name\": \"another\"\n    }\n  ]\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-tags",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-tags#1",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-tags.spec.ts",
+   "case": "tags property is missing"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-tags",
+  "spectralRules": [
+   "asyncapi-tags"
+  ],
+  "equivalence": "same",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-tags": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\"\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-tags",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-tags",
+     "message": "AsyncAPI object should have non-empty \"tags\" array.",
+     "path": [],
+     "severity": 1
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-tags",
+     "message": "AsyncAPI object must have non-empty \"tags\" array.",
+     "path": [],
+     "severity": 1,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 2,
+       "character": 1
+      }
+     }
+    }
+   ]
+  },
+  "divergence": "#0 message: upstream \"AsyncAPI object should have non-empty \\\"tags\\\" array.\" / Spectral \"AsyncAPI object must have non-empty \\\"tags\\\" array.\""
+ }
+]

@@ -1,0 +1,402 @@
+[
+ {
+  "id": "parser-js/asyncapi-unused-component#0",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-unused-component.spec.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-component",
+  "spectralRules": [
+   "asyncapi-unused-components-schema",
+   "asyncapi-unused-components-server"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral reports unused component schemas and servers only; parser-js every component kind",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true,
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"someChannel\": {\n      \"publish\": {\n        \"message\": {\n          \"$ref\": \"#/components/messages/someMessage\"\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"messages\": {\n      \"someMessage\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-unused-component",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi-unused-component#1",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-unused-component.spec.ts",
+   "case": "possible component is unused (core component)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-component",
+  "spectralRules": [
+   "asyncapi-unused-components-schema",
+   "asyncapi-unused-components-server"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral reports unused component schemas and servers only; parser-js every component kind",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true,
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"components\": {\n    \"messages\": {\n      \"unusedMessage\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-unused-component",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi-unused-component",
+     "message": "Potentially unused component has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "messages",
+      "unusedMessage"
+     ],
+     "severity": 2
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  },
+  "divergence": "upstream 1 result(s), Spectral 0"
+ },
+ {
+  "id": "parser-js/asyncapi-unused-component#2",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-unused-component.spec.ts",
+   "case": "possible component is unused (core component) - mixed use case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-component",
+  "spectralRules": [
+   "asyncapi-unused-components-schema",
+   "asyncapi-unused-components-server"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral reports unused component schemas and servers only; parser-js every component kind",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true,
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"someChannel\": {\n      \"publish\": {\n        \"message\": {\n          \"$ref\": \"#/components/messages/someMessage\"\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"messages\": {\n      \"someMessage\": {},\n      \"unusedMessage\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-unused-component",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi-unused-component",
+     "message": "Potentially unused component has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "messages",
+      "unusedMessage"
+     ],
+     "severity": 2
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  },
+  "divergence": "upstream 1 result(s), Spectral 0"
+ },
+ {
+  "id": "parser-js/asyncapi-unused-component#3",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-unused-component.spec.ts",
+   "case": "possible component is unused (extension component)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-component",
+  "spectralRules": [
+   "asyncapi-unused-components-schema",
+   "asyncapi-unused-components-server"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral reports unused component schemas and servers only; parser-js every component kind",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true,
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"components\": {\n    \"x-messages\": {\n      \"unusedMessage\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-unused-component",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi-unused-component",
+     "message": "Potentially unused component has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "x-messages",
+      "unusedMessage"
+     ],
+     "severity": 2
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  },
+  "divergence": "upstream 1 result(s), Spectral 0"
+ },
+ {
+  "id": "parser-js/asyncapi-unused-component#4",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-unused-component.spec.ts",
+   "case": "possible component is unused (extension component) - mixed use case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-component",
+  "spectralRules": [
+   "asyncapi-unused-components-schema",
+   "asyncapi-unused-components-server"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral reports unused component schemas and servers only; parser-js every component kind",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true,
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"someChannel\": {\n      \"publish\": {\n        \"message\": {\n          \"$ref\": \"#/components/x-messages/someMessage\"\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"x-messages\": {\n      \"someMessage\": {},\n      \"unusedMessage\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-unused-component",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi-unused-component",
+     "message": "Potentially unused component has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "x-messages",
+      "unusedMessage"
+     ],
+     "severity": 2
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  },
+  "divergence": "upstream 1 result(s), Spectral 0"
+ },
+ {
+  "id": "parser-js/asyncapi-unused-component#5",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-unused-component.spec.ts",
+   "case": "possible component is unused - different kind of components"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-component",
+  "spectralRules": [
+   "asyncapi-unused-components-schema",
+   "asyncapi-unused-components-server"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral reports unused component schemas and servers only; parser-js every component kind",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true,
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"someChannel\": {\n      \"publish\": {\n        \"message\": {\n          \"$ref\": \"#/components/messages/someMessage\"\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"messages\": {\n      \"someMessage\": {\n        \"payload\": {\n          \"$ref\": \"#/components/schemas/someSchema\"\n        }\n      },\n      \"unusedMessage\": {}\n    },\n    \"schemas\": {\n      \"someSchema\": {},\n      \"unusedSchema\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-unused-component",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi-unused-component",
+     "message": "Potentially unused component has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "messages",
+      "unusedMessage"
+     ],
+     "severity": 2
+    },
+    {
+     "code": "asyncapi-unused-component",
+     "message": "Potentially unused component has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "schemas",
+      "unusedSchema"
+     ],
+     "severity": 2
+    }
+   ]
+  },
+  "expect": {
+   "match": "exact",
+   "results": [
+    {
+     "code": "asyncapi-unused-components-schema",
+     "message": "Potentially unused components schema has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "unusedSchema"
+     ],
+     "severity": 1,
+     "source": "/asyncapi.json",
+     "range": {
+      "start": {
+       "line": 22,
+       "character": 22
+      },
+      "end": {
+       "line": 22,
+       "character": 24
+      }
+     }
+    }
+   ]
+  },
+  "divergence": "upstream 2 result(s), Spectral 1; #0 message: upstream \"Potentially unused component has been detected in AsyncAPI document.\" / Spectral \"Potentially unused components schema has been detected.\"; path: upstream components.messages.unusedMessage / Spectral components.schemas.unusedSchema; severity: upstream 2 / Spectral 1"
+ },
+ {
+  "id": "parser-js/asyncapi-unused-component#6",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/asyncapi-unused-component.spec.ts",
+   "case": "possible component is unused - skip security schemes"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-component",
+  "spectralRules": [
+   "asyncapi-unused-components-schema",
+   "asyncapi-unused-components-server"
+  ],
+  "equivalence": "partial",
+  "note": "Spectral reports unused component schemas and servers only; parser-js every component kind",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true,
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"someChannel\": {\n      \"publish\": {\n        \"message\": {\n          \"$ref\": \"#/components/messages/someMessage\"\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"messages\": {\n      \"someMessage\": {\n        \"payload\": {\n          \"$ref\": \"#/components/schemas/someSchema\"\n        }\n      }\n    },\n    \"schemas\": {\n      \"someSchema\": {}\n    },\n    \"securitySchemes\": {\n      \"unusedScheme1\": {},\n      \"unusedScheme2\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi-unused-component",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "exact",
+   "results": []
+  }
+ }
+]
