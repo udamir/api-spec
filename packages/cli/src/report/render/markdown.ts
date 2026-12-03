@@ -27,16 +27,23 @@ function valueLines(label: string, value: Json | undefined): string[] {
   return [`  - ${label}:`, '', ...block, ''];
 }
 
+/** A labelled code-span line, or none. */
+function codeLine(label: string, value: string | undefined): string[] {
+  return value === undefined ? [] : [`  - ${label} ${mdInlineCode(value)}`];
+}
+
+// Lists are joined with array literals, never `push(...list)`: a call's arguments live on the stack, and a long list
+// (a value of many lines, a report of many findings) overflows it.
 function findingLines(finding: Finding): string[] {
   const { remediation } = finding;
-  const lines = [
+  return [
     `- **${finding.level}** ${mdEscape(finding.rule)} ${where(finding.location)}: ${mdEscape(finding.message.text)} Fix (${remediation.fixability}): ${mdEscape(remediation.action)}`,
+    ...codeLine('pointer', finding.location.pointer),
+    ...codeLine('endpoint', finding.context?.endpoint),
+    ...valueLines('actual', finding.actual),
+    ...valueLines('expected', finding.expected),
+    ...codeLine('run', remediation.command),
   ];
-  if (finding.location.pointer !== undefined) lines.push(`  - pointer ${mdInlineCode(finding.location.pointer)}`);
-  if (finding.context?.endpoint !== undefined) lines.push(`  - endpoint ${mdInlineCode(finding.context.endpoint)}`);
-  lines.push(...valueLines('actual', finding.actual), ...valueLines('expected', finding.expected));
-  if (remediation.command !== undefined) lines.push(`  - run ${mdInlineCode(remediation.command)}`);
-  return lines;
 }
 
 function wrapFindings(report: Report, lines: readonly string[]): string[] {
@@ -54,8 +61,8 @@ export function renderMarkdown(report: Report): string {
   const summary = dataLines(report);
   if (summary.length > 0) out.push('', mdFencedBlock(summary.join('\n')));
   const lines = report.findings.flatMap(findingLines);
-  if (lines.length > 0) out.push('', ...wrapFindings(report, lines));
+  const body = lines.length > 0 ? ['', ...wrapFindings(report, lines)] : [];
   const truncated = report.summary.truncated;
-  if (truncated !== undefined) out.push('', `Showing ${truncated.shown} of ${truncated.total} findings.`);
-  return out.join('\n') + '\n';
+  const note = truncated === undefined ? [] : ['', `Showing ${truncated.shown} of ${truncated.total} findings.`];
+  return [...out, ...body, ...note].join('\n') + '\n';
 }

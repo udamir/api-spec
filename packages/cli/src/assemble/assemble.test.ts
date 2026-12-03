@@ -231,4 +231,16 @@ describe('assemble', () => {
     plain.set('', { file: 'f.yaml', pointer: '', role: 'generated' });
     expect(plain.freeze().lookup('/q')).toEqual({ file: 'f.yaml', pointer: '/q', role: 'definition' });
   });
+
+  it('looks up escaped and deep pointers by their ancestors', () => {
+    const recorder = new OriginRecorder(() => undefined);
+    recorder.set('/p~1q', { file: 'f.yaml', pointer: '/a', role: 'generated' });
+    const index = recorder.freeze();
+    expect(index.lookup('/p~1q')).toEqual({ file: 'f.yaml', pointer: '/a', role: 'generated' });
+    expect(index.lookup('/p~1q/r~0s/~1/')).toEqual({ file: 'f.yaml', pointer: '/a/r~0s/~1/', role: 'definition' });
+    expect(index.lookup('/p')).toBeUndefined();
+    expect(index.lookup('/p~2')).toBeUndefined();
+    const deep = `/p~1q${'/properties/x'.repeat(5000)}`;
+    expect(index.lookup(deep)?.pointer).toBe(`/a${'/properties/x'.repeat(5000)}`);
+  });
 });

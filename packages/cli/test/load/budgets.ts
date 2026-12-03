@@ -1,0 +1,81 @@
+/**
+ * Budgets per scale, profile and step: wall time and peak RSS of the child process. Smoke budgets are generous (they
+ * must hold on a laptop and catch only pathological slowdowns); a smoke run fails when a step exceeds them. Full
+ * budgets are the AD §17.5 targets where AD states one (`check` 30 s cold, `bundle` 30 s, peak memory 2 GiB; the merge
+ * driver 300 ms from UC-19) and the harness's own otherwise; a full run reports breaches and fails on them only with
+ * `LOAD_ENFORCE=1`.
+ */
+import type { ProfileName, Scale, StepName } from './profile.ts';
+
+export interface Budget {
+  readonly wallMs: number;
+  readonly rssMb: number;
+  /** Where the number comes from */
+  readonly source: string;
+}
+
+type StepBudgets = Readonly<Record<StepName, Budget>>;
+type Overrides = Partial<Readonly<Record<ProfileName, Partial<StepBudgets>>>>;
+
+const HARNESS = 'harness';
+const smoke = (wallMs: number, rssMb = 1536): Budget => ({ wallMs, rssMb, source: HARNESS });
+
+const SMOKE_DEFAULTS: StepBudgets = {
+  init: smoke(60_000),
+  check: smoke(60_000),
+  'check-md': smoke(60_000),
+  'check-sarif': smoke(60_000),
+  'fix-plan': smoke(60_000),
+  bundle: smoke(60_000),
+  'merge-file': smoke(10_000, 512),
+};
+
+const GIB = 2048;
+const AD_CHECK: Budget = { wallMs: 30_000, rssMb: GIB, source: 'AD §17.5 check cold 30 s, 2 GiB' };
+
+const FULL_DEFAULTS: StepBudgets = {
+  init: { wallMs: 120_000, rssMb: GIB, source: 'harness; AD §17.5 2 GiB' },
+  check: AD_CHECK,
+  'check-md': AD_CHECK,
+  'check-sarif': AD_CHECK,
+  'fix-plan': { ...AD_CHECK, source: 'AD §17.5 check cold 30 s (fix --plan runs check), 2 GiB' },
+  bundle: { wallMs: 30_000, rssMb: GIB, source: 'AD §17.5 bundle both outputs 30 s, 2 GiB' },
+  'merge-file': { wallMs: 300, rssMb: 512, source: 'AD UC-19 driver p95 300 ms' },
+};
+
+const SMOKE_OVERRIDES: Overrides = {};
+
+const FULL_OVERRIDES: Overrides = {
+  'huge-operation': {
+    'merge-file': { wallMs: 5_000, rssMb: 1024, source: 'harness (UC-19 states no target for a 50,000-line file)' },
+  },
+};
+
+function table(defaults: StepBudgets, overrides: Overrides): Readonly<Record<ProfileName, StepBudgets>> {
+  const row = (name: ProfileName): StepBudgets => ({ ...defaults, ...overrides[name] });
+  return {
+    'many-operations': row('many-operations'),
+    'many-files': row('many-files'),
+    'huge-operation': row('huge-operation'),
+    'many-changes': row('many-changes'),
+    'wide-cascade': row('wide-cascade'),
+    'deep-cascade': row('deep-cascade'),
+    'many-issues': row('many-issues'),
+    'long-history': row('long-history'),
+  };
+}
+
+/** The one budget table. */
+export const BUDGETS: Readonly<Record<Scale, Readonly<Record<ProfileName, StepBudgets>>>> = {
+  smoke: table(SMOKE_DEFAULTS, SMOKE_OVERRIDES),
+  full: table(FULL_DEFAULTS, FULL_OVERRIDES),
+};
+
+export function budgetOf(scale: Scale, profile: ProfileName, step: StepName): Budget {
+  return BUDGETS[scale][profile][step];
+}
+
+/** Whether a measurement holds its budget (an unknown RSS holds). */
+export function withinBudget(budget: Budget, wallMs: number, rssMb: number | undefined): boolean {
+  return wallMs <= budget.wallMs && (rssMb === undefined || rssMb <= budget.rssMb);
+}
