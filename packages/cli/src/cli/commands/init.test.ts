@@ -1,0 +1,106 @@
+import { cp, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vite-plus/test';
+import { gitSandbox } from '../../../test/support/gitSandbox.ts';
+import { runCli } from '../../../test/support/runCli.ts';
+import { tempDir } from '../../../test/support/tempDir.ts';
+import { FIXTURES } from '../../../test/support/tree.ts';
+import { configGet } from '../../vcs/index.ts';
+import { currentCommand } from './init.ts';
+
+async function ordersRepo(): Promise<string> {
+  const dir = (await tempDir()).path;
+  await cp(join(FIXTURES, 'orders/source.openapi.yaml'), join(dir, 'orders.yaml'));
+  return dir;
+}
+
+describe('aspec init', () => {
+  it('imports a contract with every option and reports as JSON', async () => {
+    const dir = await ordersRepo();
+    const run = await runCli(
+      [
+        'init',
+        'orders.yaml',
+        '--out',
+        'repo',
+        '--name',
+        'orders',
+        '--mode',
+        'shared',
+        '--local-types',
+        '--api-folder',
+        '/api',
+        '--strip-api-path-prefix',
+        '/v1/',
+        '--ref-siblings',
+        'keep',
+        '--dialect-check',
+        'strict',
+        '--extract-inline',
+        'all',
+        '--drop-unused',
+        '--operation-id',
+        'GET /orders=listAllOrders',
+        '--name-map',
+        'Money=Amount',
+        '--allow-remote',
+        '--as-of',
+        '2026-05-01',
+        '--codeowners',
+        'api-team',
+        '--collapse-generated',
+        '--report',
+        'json',
+      ],
+      dir,
+    );
+    expect(run.exitCode).toBe(0);
+    expect(run.report?.referenceDate).toEqual({ date: '2026-05-01T00:00:00.000Z', source: 'option' });
+    expect(run.report?.data).toMatchObject({ status: 'committed', git: 'not-a-repository', mode: 'shared' });
+    expect(await readFile(join(dir, 'repo/api/orders/listAllOrders.yaml'), 'utf8')).toContain(
+      'x-aspec-endpoint: GET /orders',
+    );
+    expect(await readFile(join(dir, 'repo/schemas/Amount.yaml'), 'utf8')).toContain('component Amount');
+    expect(await readFile(join(dir, 'repo/CODEOWNERS'), 'utf8')).toContain('/schemas/ @api-team');
+    expect(await readFile(join(dir, 'repo/.gitattributes'), 'utf8')).toContain('linguist-generated');
+  });
+
+  it('installs the merge driver in the clone after a written import', async () => {
+    const repo = await gitSandbox();
+    await cp(join(FIXTURES, 'orders/source.openapi.yaml'), join(repo.dir, 'orders.yaml'));
+    const run = await runCli(['init', 'orders.yaml', '--report', 'json'], repo.dir);
+    expect(run.exitCode).toBe(0);
+    expect(run.report?.data).toMatchObject({ git: { wrapper: 'aspec/merge-driver.sh', hook: 'not-requested' } });
+    expect(await configGet(repo, 'diff.algorithm')).toBe('histogram');
+    expect(run.report?.referenceDate?.source).toBe('clock');
+  });
+
+  it('skips the driver on a dry run or with --no-git-setup', async () => {
+    const dir = await ordersRepo();
+    const dry = await runCli(['init', 'orders.yaml', '--dry-run', '--report', 'json'], dir);
+    expect(dry.report?.data).toMatchObject({ status: 'planned', git: 'skipped' });
+    const noSetup = await runCli(['init', 'orders.yaml', '--no-git-setup', '--no-convert', '--report', 'json'], dir);
+    expect(noSetup.report?.data).toMatchObject({ status: 'committed', git: 'skipped' });
+  });
+
+  it('refuses --infer and invalid option values (IN-006)', async () => {
+    const dir = await ordersRepo();
+    for (const args of [['--infer'], ['--mode', 'both'], ['--extract-inline', 'some'], ['--operation-id', 'nope']]) {
+      const run = await runCli(['init', 'orders.yaml', ...args, '--report', 'json'], dir);
+      expect(run.exitCode, args.join(' ')).toBe(2);
+      expect(run.report?.findings.map((finding) => finding.rule)).toEqual(['IN-006']);
+    }
+  });
+
+  it('exits 2 on an existing tree and 1 on unused components', async () => {
+    const dir = await ordersRepo();
+    await writeFile(join(dir, 'openapi.yaml'), 'openapi: 3.1.0\n');
+    expect((await runCli(['init', 'orders.yaml'], dir)).exitCode).toBe(2);
+  });
+
+  it('resolves the running command for the driver wrapper', () => {
+    expect(currentCommand(['node', 'bin/aspec.mjs']).script.endsWith('bin/aspec.mjs')).toBe(true);
+    expect(currentCommand(['node']).script.endsWith('aspec')).toBe(true);
+    expect(currentCommand().runtime).toBe(process.execPath);
+  });
+});

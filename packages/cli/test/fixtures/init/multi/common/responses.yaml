@@ -1,0 +1,13 @@
+NotFound:
+  description: Not found
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          message:
+            type: string
+      examples:
+        Missing:
+          value:
+            message: no such pet

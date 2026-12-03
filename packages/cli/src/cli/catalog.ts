@@ -7,6 +7,7 @@
  *   entry (`--report-schema`, `--manifest-schema`, `--migration-schema`, AD §11.1).
  */
 import { BD_RULES } from '../compose/index.ts';
+import { INIT_RULES } from '../init/index.ts';
 import { LAYOUT_RULES, MANIFEST_SCHEMA } from '../layout/index.ts';
 import { LINT_RULES } from '../lint/index.ts';
 import { MIGRATION_SCHEMA } from '../migrate/index.ts';
@@ -25,6 +26,7 @@ export const RULE_SETS: readonly (readonly RuleDef[])[] = [
   TXN_RULES,
   LINT_RULES,
   BD_RULES,
+  INIT_RULES,
 ];
 
 export const SCHEMAS: SchemaCatalog = { report: REPORT_SCHEMA, manifest: MANIFEST_SCHEMA, migration: MIGRATION_SCHEMA };

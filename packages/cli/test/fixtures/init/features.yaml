@@ -1,0 +1,236 @@
+openapi: 3.1.0
+info:
+  title: Zoo API
+  version: 2.0.0
+tags:
+  - name: zoo
+security:
+  - apiKey: []
+webhooks:
+  animalBorn:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+      responses:
+        '200':
+          description: Received
+paths:
+  /zoo/pets:
+    summary: Pets of the zoo
+    x-internal: true
+    get:
+      tags:
+        - zoo
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - name: X-Trace
+          in: header
+          schema:
+            $ref: '#/components/schemas/TraceId'
+            maxLength: 32
+          examples:
+            Short:
+              value: abc
+      responses:
+        '200':
+          description: Pets
+          headers:
+            X-Total:
+              schema:
+                type: integer
+              examples:
+                Ten:
+                  value: 10
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pet'
+              examples:
+                One:
+                  $ref: '#/components/examples/OnePet'
+                  summary: A single pet
+          links:
+            First:
+              operationRef: '#/paths/~1zoo~1pets~1{petId}/get'
+              parameters:
+                petId: $response.body#/0/id
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addPet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                kind:
+                  type: string
+                age:
+                  type: integer
+                weight:
+                  type: number
+                birthday:
+                  type: string
+                  format: date
+            example:
+              name: Rex
+      callbacks:
+        onAdded:
+          '{$request.body#/callback}':
+            post:
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Tree'
+              responses:
+                '200':
+                  description: Ack
+                '500':
+                  description: Failed
+                  content:
+                    application/json:
+                      schema:
+                        $ref: '#/components/schemas/Problem'
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+        '409':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /zoo/pets/{petId}:
+    get:
+      operationId: getPet
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Tree/properties/id'
+      responses:
+        '200':
+          description: A pet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+  /zoo/trees:
+    get:
+      operationId: listTrees
+      responses:
+        '200':
+          description: Trees
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+  examples:
+    OnePet:
+      value:
+        - id: 1
+          kind: cat
+  responses:
+    Problem:
+      description: A problem
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              title:
+                type: string
+              status:
+                type: integer
+          examples:
+            Generic:
+              value:
+                title: Something failed
+                status: 500
+  schemas:
+    TraceId:
+      type: string
+      pattern: ^[a-f0-9]+$
+    Pet:
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: kind
+    Cat:
+      type: object
+      required:
+        - kind
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+        lives:
+          type: integer
+    Dog:
+      type: object
+      required:
+        - kind
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+        good:
+          type: boolean
+    Tree:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tree'
+        meta:
+          $ref: '#/components/schemas/Tree/$defs/Meta'
+      $defs:
+        Meta:
+          type: object
+          properties:
+            createdBy:
+              type: string
+    Problem:
+      type: object
+      properties:
+        detail:
+          type: string
+    Legacy:
+      type: object
+      properties:
+        code:
+          type: string

@@ -78,12 +78,16 @@ function editPathItem(item: Json, path: string, edit: OperationEdit): Json {
   );
 }
 
-/** The document with every operation under `paths` edited. */
+function editKind(doc: JsonObject, kind: 'paths' | 'webhooks', edit: OperationEdit): JsonObject {
+  const items = getProp(doc, kind);
+  if (!isJsonObject(items)) return doc;
+  const edited = objectFromEntries(Object.entries(items).map(([path, item]) => [path, editPathItem(item, path, edit)]));
+  return objectFromEntries(Object.entries(doc).map(([key, value]) => [key, key === kind ? edited : value]));
+}
+
+/** The document with every operation under `paths` and `webhooks` edited (a webhook's route is `POST <name>`). */
 function editOperations(doc: JsonObject, edit: OperationEdit): JsonObject {
-  const paths = getProp(doc, 'paths');
-  if (!isJsonObject(paths)) return doc;
-  const edited = objectFromEntries(Object.entries(paths).map(([path, item]) => [path, editPathItem(item, path, edit)]));
-  return objectFromEntries(Object.entries(doc).map(([key, value]) => [key, key === 'paths' ? edited : value]));
+  return editKind(editKind(doc, 'paths', edit), 'webhooks', edit);
 }
 
 function withMember(object: JsonObject, key: string, value: Json): JsonObject {
