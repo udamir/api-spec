@@ -78,7 +78,7 @@ aspec migration new <tag> "<title>" [--target <ref>] [--plan]
 
 1. **Tag.** The tag is a required argument, given explicitly by the author. aspec never derives it from the branch name or any other ambient value, so the same commands give the same migration on any branch, in any clone, in CI and in an agent's sandbox, and a branch can be named freely. The tag must match `change.tagPattern` and must not be `BASELINE` (RV-004); a missing tag is exit 2 (MN-001).
 2. **One open migration.** If an open migration exists (§5.1) the command refuses (RV-005). If `migrations/<tag>.yaml` exists on the target, the tag belongs to a merged ticket: refused (RV-005), use a new ticket.
-3. **Base.** The tip of `--target` (default: the upstream of the branch, else `origin/HEAD`). The base is where apply starts and against which versions are numbered (AD §7.3).
+3. **Base.** The tip of `--target` (default: the upstream of the branch, else `origin/HEAD`). The base is where apply starts and against which versions are numbered (AD §7.3). A base that holds no tree (no `aspec.yaml`: a commit before `aspec init`) is refused with MN-011 and nothing is written; apply on it would delete the whole tree.
 4. **Write** `migrations/<tag>.yaml`:
 
 ```yaml
@@ -93,7 +93,7 @@ The command does not change the tree. From here on the tag is read from the migr
 
 ### 5.1 The open migration
 
-Every other subcommand, and `check`, `fix`, `patch`, `prepare` and `rebase`, works on the **open migration**: the migration file in `migrations/` that is not in the inventory (`migrations.yaml`) at its base, that is, not merged yet. There is at most one (RV-005); none is MN-002. `--migration <file>` names it explicitly. The branch name plays no part.
+Every other subcommand, and `check`, `fix`, `patch`, `prepare` and `rebase`, works on the **open migration**: the migration file in `migrations/` that is not in the inventory (`migrations.yaml`) at its base, that is, not merged yet. There is at most one (RV-005); none is MN-002. `--migration <file>` names it explicitly. The branch name plays no part. A migration whose base commit is not available (a shallow clone, an unfetched branch) cannot be shown to be merged, so it counts as open: its commands then stop with MN-009 (exit 3, `git fetch`) instead of taking the branch for the target branch, and `check` never passes it (AD §11.2 step 2).
 
 The first `apply` of an empty migration writes nothing but `base` and the inventory line, which is why an empty migration is still a valid state; `prepare` refuses an empty migration (MN-008).
 
@@ -102,6 +102,7 @@ The first `apply` of an empty migration writes nothing but `base` and the invent
 The migration file is edited like any source file. The rules the editor schema and `check` enforce (AD §6.2, RV-013):
 
 - `changes` is an ordered list of groups; a group has `file` and any of `add`, `remove`, `update`, `rename`, or is `new: true` (with `content`, or `from:` plus lists) or `delete: true`.
+- `file`, `from` and a root rename's `to` name tree files: a repository path with no `.git` segment in any case (git does not track a file below one, so the model would silently drop out of the commit); anything else is RV-013 `bad-file`, and a target outside the tree folders is RV-012.
 - Paths are JSON Pointers from the root of the file's content (under the version key for model files), with identity selectors for keyed arrays (`/parameters/[in=query,name=limit]`, `/required/[=name]`); a path never enters a `$ref` (RV-012).
 - A `$ref` value written in a migration names the file without a version fragment (`../../schemas/Stream/summary.yaml`); apply appends the current version. Writing a fragment is RV-013 (a derived value).
 - Within a group, operations apply in the order `new`, `rename`, `remove`, `update`, `add`; one node is never in two lists.
@@ -119,22 +120,23 @@ Capture is for authors and tools that prefer to edit the OpenAPI files: edit `ap
 
 ### 7.1 Processing
 
-1. **Preconditions.** A migration exists (MN-002); no `conflict:` blocks (RV-020, exit 7); every changed file parses strictly (IN rules; a file with git conflict markers is refused, MN-005).
+1. **Preconditions.** A migration exists (MN-002); no `conflict:` blocks (RV-020, exit 7); every changed file parses strictly (IN rules; a file with git conflict markers is refused, MN-005). The migration has not changed since it was last applied (MN-012, `aspec migration apply`): the working tree would still show the previous apply, and comparing it with the changed migration would record the migration's own edits undone. The applied record decides (a text capture itself wrote, whose apply was refused or skipped with `--no-apply`, counts as applied: the tree shows its edits); without a record for the migration, a migration with changes whose text differs from `HEAD`'s counts as changed.
 2. **Compare** the working tree with the expected tree, restricted to `<path>…` if given (files or folders). Files outside the tree folders, `aspec.yaml` and `migrations/` are not compared.
 3. **Separate derived edits.** Differences in version keys, the `migrations` section of model files, version fragments of `$ref`s, `x-aspec-versions`, supersede links, the root index of `openapi.yaml`, `migrations.yaml` and the header are dropped and listed as warnings (MN-003): apply derives them and will restore them.
 4. **Turn content differences into changes**, on the file and node where the edit was made (the layer the author chose):
 
 | Difference | Change written |
 | --- | --- |
-| A map key added | `add <path>`, value the new subtree |
+| A map key added | `add <path>`, value the new subtree; a key inserted between others is an `add` too: its position is dropped and apply appends it (field order may later be preserved with an `x-fields-order` extension; not now) |
+| Map keys that only moved | nothing: capture does not record the member order of a map |
 | A map key removed | `remove <path>` |
 | A scalar or a whole value replaced | `update <path>` (at the deepest node where the two sides differ, so an edited `maxLength` is one change, not a replaced property) |
-| An element added to or removed from a keyed array (`parameters`, `servers`, tags, `required`, `enum`, `type`) | `add <array>/-` / `remove <array>/[<identity>]` |
+| An element added to or removed from a keyed array (`parameters`, `servers`, tags, `required`, `enum`, `type`) | `add <array>/-` (also for an element inserted between others: apply appends it) / `remove <array>/[<identity>]`; elements of an ordered keyed array that moved relative to each other are one `update` of the array (MN-006) |
 | An edit inside a keyed array element | the change on `<array>/[<identity>]/…` |
 | A change in an index-addressed array (`allOf`, `oneOf`, `anyOf`, `prefixItems`) | per-index changes; a pure reorder is an `update` of the whole array (MN-006 warns that rebase treats it as one value) |
 | A new file | a group `new: true` with `content` |
 | A deleted file | a group `delete: true` |
-| A file moved with unchanged content | a group with `rename: [{ path: "", to: <new path> }]` |
+| A file moved with unchanged content | a group with `rename: [{ path: "", to: <new path> }]`, also for a `git mv` to another folder depth whose references were not re-based (apply re-bases them, and re-points referrers that still name the old path) |
 | A file moved and edited | `rename ""` plus the content changes in the same group |
 | An endpoint whose `x-aspec-endpoint` changed | `update /x-aspec-endpoint` (apply places the file) |
 | A key renamed (a removal and an addition of the same content under one parent) | only with `--rename`: `rename <path>` to the new key; otherwise `remove` plus `add`, and RV-018 with the suggested `--rename` |
@@ -175,8 +177,9 @@ aspec migration apply [--discard [<path>…]] [--watch] [--plan]
 
 As AD §9.3, in one transaction:
 
+0. **Refuse a migration file `check` refuses**, before anything is computed or written: its tag (RV-004: `change.tagPattern`, `BASELINE`, the file name, the `migration` field) and, once the base is read, a migration merged at the base that the branch modified or deleted (RV-005 `merged-modified`). Both are the functions `check` runs.
 1. **Refuse uncaptured edits.** Compare the working tree with the result of the previous apply (the expected tree of the migration as it was then, identified by the digest apply records under `.aspec/`). Any difference is listed as RV-016 and apply stops (exit 1) with the commands `aspec migration capture` and `aspec migration apply --discard`. `--discard` drops them (all, or under `<path>…`); the report lists what was dropped.
-2. **Start from the base** read from git (`base` in the migration). A missing base commit is exit 3 with `git fetch` as the remedy.
+2. **Start from the base** read from git (`base` in the migration). A missing base commit is exit 3 with `git fetch` as the remedy (MN-009); a base without a tree (before `aspec init`) is exit 3 (MN-011) and nothing is written.
 3. **Apply the groups in order** (AD §6.2), checking every precondition (RV-019) and path (RV-012, RV-013). A failure stops apply with the group index, the item, the path and the value found at the base.
 4. **Derive** versions (AD §7.1), the cascade (AD §7.2), history entries with the migration's tag, `x-aspec-versions` lines, file moves for root renames and `x-aspec-endpoint` changes, supersede links for a new endpoint version created with `from:` and a deprecated predecessor, the root index, the inventory line.
 5. **Normalize** to the canonical form, with the header first in every generated file.
@@ -265,10 +268,15 @@ Agents call `status --report json` at the start of every step instead of inferri
 | MN-003 | W | Capture found edits of derived values and ignored them | None needed; apply restores them |
 | MN-004 | E | A `--rename` matches no removal and addition in the diff | Check the path and name |
 | MN-005 | E | A tree file has conflict markers or does not parse | Resolve the file, or `apply --discard <file>` |
-| MN-006 | W | Capture recorded a reorder of an index-addressed array as one `update` | Avoid reorders, or accept that rebase treats the array as one value |
+| MN-006 | W | Capture recorded a reorder of an index-addressed array (`reorder`), or elements of a keyed array that moved relative to each other (`moved`), as one `update` | Avoid reorders, or accept that rebase treats the array as one value |
 | MN-007 | E | Uncaptured edits appeared during `apply --watch` | `aspec migration capture` |
 | MN-008 | E | `prepare` on an empty migration | Write the change, or delete the branch |
-| MN-009 | E | The base commit is not available locally | `git fetch` |
+| MN-009 | E | The base commit is not available locally (`base-missing`), or the parent commit on the target branch in a shallow clone (`shallow`); exit 3, and `check`, `bundle` and `prepare` never pass without it | `git fetch`; `git fetch --unshallow`; in CI a checkout with `fetch-depth: 0` |
+| MN-010 | E | Capture found an interrupted transaction and rolled it back; it recorded nothing | Run the interrupted command again (`aspec migration apply`), then capture |
+| MN-011 | E | The base commit holds no tree (before `aspec init`); exit 3, nothing written | `aspec migration new <tag> "<title>" --target <ref>` with a commit after `init` |
+| MN-012 | E | Capture while the migration changed since it was last applied (§7.1 step 1) | `aspec migration apply`, then edit the tree and capture |
+
+A transaction interrupted while writing is recovered (rolled back, RT-007) only by a writing command (`migration new|apply|capture|tidy`, `fix --write`, `prepare`, `rebase`, `resolve`, `init`); the read-only `check`, `fix --plan` and `bundle` stop with RT-008 (exit 3) and the command to run (AD §11.4).
 
 Messages are fixed templates; files, paths and values go in typed fields (AD §16.4).
 
@@ -454,12 +462,13 @@ The POC applies migrations from `pending/` to `applied/` on merge by a bot; this
 2. `migration status` as the one place that reports the branch's state and the next command.
 3. Capture folds into the migration's existing changes with the `tidy` rules; capture and `tidy` share one folding implementation.
 4. `--rename` forms for keys, files and endpoint routes; a named rename must match the diff (MN-004).
-5. Reorders of index-addressed arrays are captured as one `update` with a warning (MN-006).
+5. Reorders of index-addressed arrays, and keyed-array elements that moved, are captured as one `update` with a warning (MN-006); a member inserted mid-map or mid keyed array is an `add` whose position is dropped (apply appends it), and the member order of a map is not recorded.
 6. Capture records file moves with unchanged content as root renames without `--rename`.
 7. `apply --discard` takes paths; watch mode never discards and stops on new tree edits (MN-007).
 8. `tidy` proves equivalence before writing; `prepare` runs it in plan mode and reports RV-018.
 9. `prepare` refuses an empty migration (MN-008).
-10. The findings `MN-001` to `MN-009`.
+10. The findings `MN-001` to `MN-012`.
+11. Capture refuses a migration that changed since it was last applied (MN-012).
 
 ## 16. Open questions
 
