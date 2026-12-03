@@ -10,7 +10,7 @@ import { schemaGraph } from './refs.ts';
 import { SchemaBuilder } from './schema.ts';
 import { newSchemaWalk, schemaChanges, type SchemaWalk } from './classifySchema.ts';
 import { nodeValue, operationFields, operationSite, type OperationScope } from './classifyOperation.ts';
-import { ANNOTATION, BREAKING, NON_BREAKING, sideOf, worstClass, type Verdict } from './classifyRules.ts';
+import { ANNOTATION, BREAKING, NON_BREAKING, sideOf, worstClass, type Side, type Verdict } from './classifyRules.ts';
 import type { ChangeClass, ClassifiedChange, EndpointChanges, Position } from './classifyTypes.ts';
 
 /** The schema node of a raw schema value (references stay unresolved leaves, compared by target file). */
@@ -135,6 +135,14 @@ function presenceChange(
   };
 }
 
+/**
+ * The data side of a route's request: a webhook route (`webhook <METHOD> <name>`, layout `routeKey`) is sent by the
+ * provider and read by the consumer, so its sides swap as a callback's do.
+ */
+function routeSide(route: string): Side {
+  return route.startsWith('webhook ') ? 'out' : 'in';
+}
+
 function changedEndpoint(
   models: Models,
   route: string,
@@ -147,7 +155,7 @@ function changedEndpoint(
     ...(operationId === undefined ? {} : { endpoint: operationId }),
     out: [],
   };
-  if (nodes.before.hash !== nodes.after.hash) operationFields(scope, operationSite(), nodes);
+  if (nodes.before.hash !== nodes.after.hash) operationFields(scope, operationSite(routeSide(route)), nodes);
   const changes = [...scope.out, ...securityChanges(models, route, operationId)];
   const cls = worstClass(changes.map((item) => item.class));
   if (cls === undefined) return undefined;

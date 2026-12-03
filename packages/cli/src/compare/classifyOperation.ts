@@ -398,9 +398,12 @@ export function operationFields(scope: OperationScope, site: Site, pair: Pair): 
   fields(scope, site, pair, OPERATION);
 }
 
-/** The site of an operation's root for data the server reads. */
-export function operationSite(): Site {
-  return { pointer: '', side: 'in', context: {} };
+/**
+ * The site of an operation's root: `in` (its request is data the server reads) for a path operation, `out` for a
+ * webhook, whose request the provider writes and the consumer reads, as a callback's.
+ */
+export function operationSite(side: Side = 'in'): Site {
+  return { pointer: '', side, context: {} };
 }
 
 /** A value of a model node as JSON (for security facts and root changes). */

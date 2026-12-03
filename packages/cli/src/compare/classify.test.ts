@@ -79,6 +79,37 @@ const callback = (schema: JsonObject, extra: JsonObject = {}): JsonObject => ({
   },
 });
 
+const webhook = (schema: JsonObject, extra: JsonObject = {}): JsonObject => ({
+  openapi: '3.1.0',
+  info: { title: 't', version: '1' },
+  webhooks: {
+    petCreated: {
+      post: {
+        operationId: 'petCreated',
+        requestBody: { content: { 'application/json': { schema } } },
+        responses: { '200': { description: 'ok' } },
+        ...extra,
+      },
+    },
+  },
+});
+
+const statusOf = (values: string[]): JsonObject => ({ type: 'string', enum: values });
+
+const pet = (status: JsonObject, required: string[], noteLength?: number): JsonObject => ({
+  type: 'object',
+  required,
+  properties: {
+    id: { type: 'string' },
+    status,
+    note: { type: 'string', ...(noteLength === undefined ? {} : { maxLength: noteLength }) },
+  },
+});
+
+const webhookReply = (schema: JsonObject): JsonObject => ({
+  responses: { '200': { description: 'ok', content: { 'application/json': { schema } } } },
+});
+
 const media = (extra: JsonObject): JsonObject => ({
   requestBody: { content: { 'application/json': { schema: { type: 'object' } }, ...extra } },
   responses: {},
@@ -539,6 +570,32 @@ describe('classifyEndpoints', () => {
     });
     const [inner] = endpoint(doc(withResponse), doc(withTighter));
     expect(inner?.changes.map((change) => [change.class, change.context.direction])).toEqual([
+      ['breaking', 'callback'],
+    ]);
+  });
+
+  it('classifies webhooks with swapped sides, like callbacks (the provider writes the request)', () => {
+    const base = pet(statusOf(['available', 'sold']), ['id', 'status']);
+    const classes = (after: JsonObject) =>
+      endpoint(webhook(base), webhook(after)).flatMap((item) =>
+        item.changes.map((change) => [change.rule, change.class, change.context.direction]),
+      );
+    expect(classes(pet(statusOf(['available', 'sold', 'archived']), ['id', 'status']))).toEqual([
+      ['enum-value', 'breaking', 'callback'],
+    ]);
+    expect(classes(pet(statusOf(['available', 'sold']), ['id']))).toEqual([['required', 'breaking', 'callback']]);
+    expect(classes(pet(statusOf(['available', 'sold']), ['id', 'status', 'note']))).toEqual([
+      ['required', 'non-breaking', 'callback'],
+    ]);
+    expect(classes(pet(statusOf(['available', 'sold']), ['id', 'status'], 9))).toEqual([
+      ['max-bound', 'non-breaking', 'callback'],
+    ]);
+    const [answer] = endpoint(
+      webhook(base, webhookReply({ type: 'string' })),
+      webhook(base, webhookReply({ type: 'string', maxLength: 1 })),
+    );
+    expect(answer?.route).toBe('webhook POST petCreated');
+    expect(answer?.changes.map((change) => [change.class, change.context.direction])).toEqual([
       ['breaking', 'callback'],
     ]);
   });
