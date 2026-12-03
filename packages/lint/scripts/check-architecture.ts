@@ -4,10 +4,13 @@
 // 2. The module import graph inside each package is acyclic.
 // 3. Startup-path rules (design P7): no Spectral, nimma or lodash import in any `src` file, and Ajv, protoapi and
 //    `@bufbuild/protobuf` only through dynamic `import()`.
+// 4. Browser rule: no module the `fast-lint/embed` entry loads (static or dynamic imports, workspace packages
+//    followed, type-only imports skipped) imports a Node built-in (`scripts/browser-embed.ts` runs it in Chromium).
 //
 // Usage: node scripts/check-architecture.ts
 
 import { readdirSync, readFileSync, statSync } from "node:fs"
+import { builtinModules } from "node:module"
 import { dirname, join, relative, resolve } from "node:path"
 
 const ROOT = resolve(import.meta.dirname, "..")
@@ -102,6 +105,31 @@ const moduleGraph = (files: string[]): Map<string, Set<string>> => {
   return graph
 }
 
+const RUNTIME_IMPORT =
+  /(?:^|\n)\s*(?:import|export)(\s+type)?\s[^"';]*?from\s*["']([^"']+)["']|(?:^|\n)\s*import\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g
+
+/** Specifiers a module loads at run time (type-only imports and exports excluded). */
+const runtimeImports = (text: string): string[] =>
+  [...text.matchAll(RUNTIME_IMPORT)].flatMap((m) => (m[1] === undefined ? [m[2] ?? m[3] ?? m[4] ?? ""] : []))
+
+const isNodeBuiltin = (spec: string): boolean => spec.startsWith("node:") || builtinModules.includes(spec)
+
+/** Every module reachable from `entry` inside the workspace, with the Node built-ins each imports. */
+const checkBrowserSafe = (entry: string, packages: Pkg[]): void => {
+  const indexOf = new Map(packages.map((p) => [p.name, join(ROOT, "packages", p.dir, "src", "index.ts")]))
+  const seen = new Set<string>()
+  const stack = [entry]
+  for (let file = stack.pop(); file !== undefined; file = stack.pop()) {
+    if (seen.has(file)) continue
+    seen.add(file)
+    for (const spec of runtimeImports(readFileSync(file, "utf8"))) {
+      if (isNodeBuiltin(spec)) errors.push(`${relative(ROOT, file)}: imports ${spec} on the fast-lint/embed path`)
+      else if (spec.startsWith(".")) stack.push(resolve(dirname(file), spec))
+      else if (indexOf.has(spec)) stack.push(indexOf.get(spec) ?? "")
+    }
+  }
+}
+
 const main = (): void => {
   const packages = readPackages()
   const names = new Set(packages.map((p) => p.name))
@@ -117,11 +145,14 @@ const main = (): void => {
   }
   const cycle = findCycle(graph)
   if (cycle) errors.push(`package cycle: ${cycle.join(" -> ")}`)
+  checkBrowserSafe(join(ROOT, "packages", "fast-lint", "src", "embedding.ts"), packages)
   if (errors.length > 0) {
     console.error(errors.join("\n"))
     process.exit(1)
   }
-  console.log(`architecture: ${packages.length} packages, no cycles, imports declared, startup path clean`)
+  console.log(
+    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, fast-lint/embed free of Node built-ins`,
+  )
 }
 
 main()
