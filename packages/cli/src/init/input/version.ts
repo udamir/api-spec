@@ -1,6 +1,6 @@
 /**
- * Input version detection (AD §8.2): the entry document's `openapi` field decides; Swagger 2.0 and unknown versions are
- * IN-005; OpenAPI 3.2 is IT-003 in this release; an untested patch of 3.0 or 3.1 is IN-005 with `--dialect-check strict`
+ * Input version detection (AD §8.2): the entry document's `openapi` field decides; Swagger 2.0, Swagger 1.x and
+ * unknown versions are IN-005 with the conversion tool to run first in `expected` (`{ tool, versions }`); OpenAPI 3.2 is IT-003 in this release; an untested patch of 3.0 or 3.1 is IN-005 with `--dialect-check strict`
  * and a warning otherwise; `--no-convert` refuses anything but 3.1; `jsonSchemaDialect` must be absent or the 3.1 base.
  */
 import type { Finding } from '../../report/index.ts';
@@ -29,17 +29,50 @@ export const BASE_DIALECT = 'https://spec.openapis.org/oas/3.1/dialect/base';
 
 const MINOR = /^3\.([0-2])\.\d+$/;
 
-function refusal(rule: string, template: string, input: { file: string; pointer: string; actual?: Json }): never {
+/** The OpenAPI versions an input must be converted to before `init` (AD §8.2). */
+const TARGET_VERSIONS: readonly string[] = ['3.0', '3.1'];
+
+/**
+ * The conversion tool to run first (AD §8.2 table): swagger2openapi for Swagger 2.0 (also an `openapi: 2.x` field),
+ * api-spec-converter for Swagger 1.x and other API description formats; none for a later OpenAPI 3 minor (no tool
+ * converts it back).
+ */
+function conversion(input: { readonly swagger?: Json; readonly openapi?: Json }): JsonObject {
+  const versions = [...TARGET_VERSIONS];
+  const value = input.swagger ?? input.openapi;
+  if (isString(value) && value.startsWith('2')) return { tool: 'swagger2openapi', versions };
+  if (isString(input.openapi) && input.openapi.startsWith('3.')) return { versions };
+  return { tool: 'api-spec-converter', versions };
+}
+
+interface RefusalAt {
+  readonly file: string;
+  readonly pointer: string;
+  readonly actual?: Json;
+  readonly expected?: Json;
+}
+
+function refusal(rule: string, template: string, input: RefusalAt): never {
   throw new InitStop([initFinding(rule, { template, ...input })]);
 }
 
-function minorOf(value: JsonObject, file: string): { readonly minor: string; readonly version: string } {
+/** IN-005 for Swagger 2.0 and Swagger 1.x inputs, with the conversion tool. */
+function refuseSwagger(value: JsonObject, file: string): void {
   const swagger = getProp(value, 'swagger');
-  if (swagger !== undefined) refusal('IN-005', 'swagger-2', { file, pointer: '/swagger', actual: swagger });
+  if (swagger !== undefined)
+    refusal('IN-005', 'swagger-2', { file, pointer: '/swagger', actual: swagger, expected: conversion({ swagger }) });
+  const legacy = getProp(value, 'swaggerVersion');
+  if (legacy !== undefined)
+    refusal('IN-005', 'swagger-1', { file, pointer: '/swaggerVersion', actual: legacy, expected: conversion({}) });
+}
+
+function minorOf(value: JsonObject, file: string): { readonly minor: string; readonly version: string } {
+  refuseSwagger(value, file);
   const openapi = getProp(value, 'openapi') ?? null;
   const version = isString(openapi) ? openapi : '';
   const minor = MINOR.exec(version)?.[1];
-  if (minor === undefined) refusal('IN-005', 'unknown', { file, pointer: '/openapi', actual: openapi });
+  if (minor === undefined)
+    refusal('IN-005', 'unknown', { file, pointer: '/openapi', actual: openapi, expected: conversion({ openapi }) });
   if (minor === '2') refusal('IT-003', 'version-3.2', { file, pointer: '/openapi', actual: version });
   return { minor, version };
 }

@@ -61,6 +61,21 @@ describe('detectVersion', () => {
     expect(detectVersion(other, { ...options, strict: true }).findings[0]?.level).toBe('E');
   });
 
+  it('names the conversion tool to run first in expected (AD §8.2)', () => {
+    const swagger = stoppedSync(() => detectVersion({ swagger: '2.0' }, options));
+    expect(swagger[0]?.expected).toEqual({ tool: 'swagger2openapi', versions: ['3.0', '3.1'] });
+    expect(swagger[0]?.message.text).toContain('the tool in expected');
+    const one = stoppedSync(() => detectVersion({ swaggerVersion: '1.2' }, options));
+    expect(rules(one)).toEqual(['IN-005 swagger-1']);
+    expect(one[0]).toMatchObject({ actual: '1.2', expected: { tool: 'api-spec-converter' } });
+    const two = stoppedSync(() => detectVersion({ openapi: '2.0' }, options));
+    expect(two[0]?.expected).toEqual({ tool: 'swagger2openapi', versions: ['3.0', '3.1'] });
+    const other = stoppedSync(() => detectVersion({ info: {} }, options));
+    expect(other[0]?.expected).toEqual({ tool: 'api-spec-converter', versions: ['3.0', '3.1'] });
+    const future = stoppedSync(() => detectVersion({ openapi: '3.7.0' }, options));
+    expect(future[0]?.expected).toEqual({ versions: ['3.0', '3.1'] });
+  });
+
   it('refuses Swagger 2.0, unknown versions, 3.2 and 3.0 with --no-convert', () => {
     expect(rules(stoppedSync(() => detectVersion({ swagger: '2.0' }, options)))).toEqual(['IN-005 swagger-2']);
     expect(rules(stoppedSync(() => detectVersion({ openapi: 4 }, options)))).toEqual(['IN-005 unknown']);
