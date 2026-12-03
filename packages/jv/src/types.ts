@@ -13,6 +13,8 @@ export interface AjvError {
   params: Record<string, unknown>
   message: string
   propertyName?: string
+  /** Set by ajv-errors on the errors an `errorMessage` replaced (they are listed in its `params.errors`). */
+  emUsed?: boolean
 }
 
 /** What Ajv would throw while compiling a schema. `missing` marks a `MissingRefError` (an unresolvable `$ref`). */

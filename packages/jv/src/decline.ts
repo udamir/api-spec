@@ -4,7 +4,8 @@
 // conditional code (`anyOf`, `oneOf`, `if` with `then`/`else`, dependent schemas, `$dynamicRef`/`$recursiveRef`, a
 // called function with run-time evaluation, a cycle), its generated code has path-dependent results the
 // interpreter does not reproduce, so the schema is declined. `errorMessage` (ajv-errors, allErrors only) is
-// declined too.
+// declined where the interpreter does not prepare it: message templates, values ajv-errors' meta-schema rejects, and
+// every `errorMessage` of a document validator (its compiler serves both allErrors settings).
 
 import { K_NORMAL, K_REF } from "./constants.ts"
 import type { AnyKw, NodeSource, ObjKw, SNode } from "./node.ts"
@@ -46,11 +47,14 @@ const staticallyMerged = (node: SNode): readonly SNode[] => {
   return a.ref === null ? (a.allOf ?? []) : [...(a.allOf ?? []), a.ref]
 }
 
-/** The `unevaluated*` keyword of `node` the interpreter declines, or `null`. */
-const declinedUnevaluated = (c: NodeSource, node: SNode): string | null => {
-  const keyword = node.obj?.unevaluated != null ? "unevaluatedProperties" : "unevaluatedItems"
-  const present = node.obj?.unevaluated != null || node.arr?.unevaluated != null
-  return present && dynamicEvaluation(c, node) ? keyword : null
+/** `unevaluatedProperties` whose evaluated properties Ajv merges at run time (replayed by eval-props.ts). */
+export const replayedProperties = (c: NodeSource, node: SNode): boolean =>
+  node.obj?.unevaluated != null && dynamicEvaluation(c, node)
+
+/** The `unevaluated*` keyword of `node` the interpreter declines (`replay`: properties are replayed), or `null`. */
+const declinedUnevaluated = (c: NodeSource, node: SNode, replay: boolean): string | null => {
+  if (node.arr?.unevaluated != null && dynamicEvaluation(c, node)) return "unevaluatedItems"
+  return !replay && replayedProperties(c, node) ? "unevaluatedProperties" : null
 }
 
 const notNull = (node: SNode | null): node is SNode => node !== null
@@ -80,13 +84,8 @@ const childrenOf = (node: SNode): SNode[] => {
   ]
 }
 
-const declinedAt = (c: NodeSource, node: SNode, errorMessages: boolean): string | null => {
-  if (errorMessages && node.errorMessage) return "errorMessage"
-  return declinedUnevaluated(c, node)
-}
-
-/** The first keyword the interpreter declines anywhere below `root`, or `null`. */
-export const declinedKeyword = (c: NodeSource, root: SNode, errorMessages: boolean): string | null => {
+/** True when some normal node below `root` (references followed) satisfies `test`. */
+export const someNode = (c: NodeSource, root: SNode, test: (node: SNode) => boolean): boolean => {
   const seen = new Set<SNode>()
   const stack: SNode[] = [root]
   for (let node = stack.pop(); node !== undefined; node = stack.pop()) {
@@ -94,9 +93,25 @@ export const declinedKeyword = (c: NodeSource, root: SNode, errorMessages: boole
     seen.add(node)
     if (node.kind === K_REF) stack.push(c.target(node))
     if (node.kind !== K_NORMAL) continue
-    const declined = declinedAt(c, node, errorMessages)
-    if (declined !== null) return declined
+    if (test(node)) return true
     stack.push(...childrenOf(node))
   }
-  return null
+  return false
+}
+
+/** The first keyword the interpreter declines anywhere below `root`, or `null`; `errorMessage` wins (see prepared.ts). */
+export const declinedKeyword = (c: NodeSource, root: SNode, errorMessages: boolean, replay = false): string | null => {
+  const seen = new Set<SNode>()
+  const stack: SNode[] = [root]
+  let unevaluated: string | null = null
+  for (let node = stack.pop(); node !== undefined; node = stack.pop()) {
+    if (seen.has(node)) continue
+    seen.add(node)
+    if (node.kind === K_REF) stack.push(c.target(node))
+    if (node.kind !== K_NORMAL) continue
+    if (errorMessages && node.errorMessage && node.em === null) return "errorMessage"
+    unevaluated ??= declinedUnevaluated(c, node, replay)
+    stack.push(...childrenOf(node))
+  }
+  return unevaluated
 }

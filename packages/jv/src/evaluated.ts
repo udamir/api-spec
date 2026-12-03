@@ -7,6 +7,9 @@
 import { K_NORMAL, K_REF, K_TRUE } from "./constants.ts"
 import type { ArrKw, NodeSource, ObjKw, SNode } from "./node.ts"
 import type { State } from "./state.ts"
+import { containsRuns } from "./contains.ts"
+
+export { containsRuns }
 
 /** What a set of keywords evaluated. */
 export class Evaluated {
@@ -21,12 +24,6 @@ const fromObject = (o: ObjKw, data: object, out: Evaluated): void => {
   for (const name of o.propKeys) out.props.add(name)
   const patterns = o.patterns
   for (const key in data) if (patterns.some((re) => re.test(key))) out.props.add(key)
-}
-
-/** Ajv's `contains` runs unless it is ignored (`minContains: 0` without a maximum) or always fails (min > max). */
-export const containsRuns = (r: ArrKw): boolean => {
-  const { minContains: min, maxContains: max } = r
-  return !(max === undefined && min === 0) && !(max !== undefined && min > max)
 }
 
 /** Ajv's `contains` marks every item when it runs with a schema that is not always valid. */
@@ -67,11 +64,14 @@ const allItemsHere = (node: SNode): boolean => {
   return r.items !== null || r.unevaluated !== null || r.addItems !== null || containsEvaluates(r)
 }
 
+const failingClause = (node: SNode | null): boolean => node !== null && node.kind !== K_TRUE
+
 /** Subschemas whose evaluation Ajv merges statically: allOf branches, an applied `$ref`, `if` with a clause. */
 const staticChildren = (node: SNode): SNode[] => {
   const a = node.any
   if (a === null) return []
-  const conditional = a.ifS !== null && (a.thenS !== null || a.elseS !== null)
+  // Ajv ignores `if` (and merges nothing from it) without a `then` or `else` that can fail.
+  const conditional = a.ifS !== null && (failingClause(a.thenS) || failingClause(a.elseS))
   return [...(a.allOf ?? []), ...(a.ref === null ? [] : [a.ref]), ...(conditional && a.ifS !== null ? [a.ifS] : [])]
 }
 

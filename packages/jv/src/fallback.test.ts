@@ -119,8 +119,10 @@ describe("before loadFallback()", () => {
 
   it("tells which schemas need it", () => {
     const validator = new SchemaValidator()
-    expect(validator.needsFallback({ type: "string", errorMessage: "x" }, { allErrors: true })).toBe(true)
-    expect(validator.needsFallback({ type: "string", errorMessage: "x" }, { allErrors: false })).toBe(false)
+    // errorMessage is interpreted natively; its `${pointer}` templates are left to the fallback.
+    expect(validator.needsFallback({ type: "string", errorMessage: "x" }, { allErrors: true })).toBe(false)
+    expect(validator.needsFallback({ type: "string", errorMessage: "${0} is bad" }, { allErrors: true })).toBe(true)
+    expect(validator.needsFallback({ type: "string", errorMessage: "${0} is bad" }, { allErrors: false })).toBe(false)
   })
 })
 
@@ -254,7 +256,7 @@ describe("fallbackErrors (after loadFallback())", () => {
     expect(fallbackErrors(invalid, "b", true)).toEqual(expected)
     const unknownKey = target({ $ref: "http://example.com/none.json", errorMessage: "x" }, "draft2020-12")
     expect(fallbackErrors(unknownKey, 1, true)).toEqual({
-      missing: false,
+      missing: true,
       message: (oracle({ name: "draft2020-12", allErrors: true }, unknownKey.schema, 1) as { message: string }).message,
     })
   })

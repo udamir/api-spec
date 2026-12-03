@@ -7,7 +7,7 @@ import type { Ajv, AnySchema, ErrorObject, Options, ValidateFunction } from "ajv
 import { errorMessage, FastLintError, isObject, itemAt } from "@fast-lint/core"
 import { FORMAT_NAMES, NUMBER_FORMATS, STRING_FORMATS } from "./formats.ts"
 import { INSTANCES } from "./meta-schemas.ts"
-import type { AjvError, CheckResult } from "./types.ts"
+import type { AjvError, CheckResult, CompileIssue } from "./types.ts"
 
 type AjvCore = Ajv
 type AjvClass = new (options: Options) => AjvCore
@@ -19,7 +19,7 @@ interface Modules {
 
 let modules: Modules | null = null
 const instances = new WeakMap<object, Map<string, AjvCore>>()
-const compiled = new WeakMap<FallbackTarget, Map<boolean, ValidateFunction | string>>()
+const compiled = new WeakMap<FallbackTarget, Map<boolean, ValidateFunction | CompileIssue>>()
 
 /** A schema for the fallback: the object Ajv compiles, the instance Spectral would use and who owns it. */
 export interface FallbackTarget {
@@ -133,29 +133,28 @@ const compileAgain = (ajv: AjvCore, schema: AnySchema): ValidateFunction => {
   }
 }
 
-/** Spectral's `ajv.getSchema($id) ?? ajv.compile(schema)`. */
-const compile = (loaded: Modules, target: FallbackTarget, allErrors: boolean): ValidateFunction | string => {
+/** Spectral's `ajv.getSchema($id) ?? ajv.compile(schema)`; a `MissingRefError` is a missing reference. */
+const compile = (loaded: Modules, target: FallbackTarget, allErrors: boolean): ValidateFunction | CompileIssue => {
   try {
     const ajv = instance(loaded, target, allErrors)
     const id = isObject(target.schema) ? target.schema["$id"] : undefined
     return (typeof id === "string" ? ajv.getSchema(id) : undefined) ?? compileAgain(ajv, asSchema(target.schema))
   } catch (error) {
-    return errorMessage(error)
+    return { missing: isObject(error) && typeof error["missingRef"] === "string", message: errorMessage(error) }
   }
 }
 
 /** Validates a declined schema with Ajv. Throws when `loadFallback()` was not awaited. */
 export const fallbackErrors = (target: FallbackTarget, value: unknown, allErrors: boolean): CheckResult => {
   if (modules === null) throw new FastLintError("internal", "await loadFallback() before validating this schema")
-  const byMode = compiled.get(target) ?? new Map<boolean, ValidateFunction | string>()
+  const byMode = compiled.get(target) ?? new Map<boolean, ValidateFunction | CompileIssue>()
   compiled.set(target, byMode)
   let validate = byMode.get(allErrors)
   if (validate === undefined) {
     validate = compile(modules, target, allErrors)
     byMode.set(allErrors, validate)
   }
-  if (typeof validate === "string") return { missing: false, message: validate }
-  return run(validate, value)
+  return typeof validate === "function" ? run(validate, value) : validate
 }
 
 /** Runs Ajv's function; a stack overflow (endless dynamic references) becomes the message Spectral reports. */

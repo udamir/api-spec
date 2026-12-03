@@ -4,6 +4,7 @@
 
 import { escapePointerToken, type Segment } from "@fast-lint/core"
 import { SCOPE_NONE } from "./constants.ts"
+import type { PropsProgram } from "./eval-props.ts"
 import type { NodeSource, SNode } from "./node.ts"
 import type { AjvError } from "./types.ts"
 
@@ -15,7 +16,30 @@ export class State {
   errors: AjvError[] = []
   /** An error ended the current Ajv function (`returnErrors`): nothing more is reported until a call returns. */
   returned = false
+  /**
+   * ajv-errors' `errorMessage` removes errors, and Ajv's allErrors code takes a subschema as valid when the error
+   * count did not change, so schemas with `errorMessage` validate in one error pass where validity is that count.
+   */
+  counted = false
+  /**
+   * A valid verdict pass is Ajv's verdict. Not with ajv-errors' child messages (`properties`, `items`), which take
+   * errors by data path from anywhere in the function, nor where the replay of evaluated properties changes a
+   * callee's static object: then one error pass decides, as Ajv's single run does.
+   */
+  verdictFirst = true
+  /** Evaluated properties are replayed at run time (eval-props.ts): the programs of the schema's nodes. */
+  programs: ReadonlyMap<SNode, PropsProgram> | null = null
+  /** The program of the node being validated, the code location, Ajv's `var props` of the current function. */
+  prog: PropsProgram | null = null
+  loc = ""
+  slots = new Map<string, unknown>()
+  /** `validate.evaluated.props` of the last function called. */
+  callee: unknown = undefined
   readonly dpath: Segment[] = []
+  /** Per data path segment: Ajv's code builds it from a run-time key (see kw-error-message.ts). */
+  readonly dynamic: boolean[] = []
+  /** Length of `dpath` when the current Ajv function was called (its `instancePath` argument). */
+  fnDepth = 0
   spath: string[] = ["#"]
   scope = SCOPE_NONE
   nullableMessage = false
@@ -34,6 +58,7 @@ export class State {
   /** Prepares a verdict pass. */
   reset(allErrors: boolean, root: SNode): void {
     this.allErrors = allErrors
+    this.frame()
     this.collect = false
     this.composite = 0
     this.propertyName = undefined
@@ -41,13 +66,24 @@ export class State {
     if (this.anchors.size > 0) this.anchors.clear()
   }
 
+  /** A fresh call of the root function: no variables, no location. */
+  private frame(): void {
+    if (this.programs === null) return
+    this.slots = new Map()
+    this.loc = ""
+    this.prog = null
+  }
+
   /** Prepares the error pass after an invalid verdict. */
   startErrors(root: SNode): void {
+    this.frame()
     this.collect = true
     this.composite = 0
     this.errors = []
     this.returned = false
     this.dpath.length = 0
+    this.dynamic.length = 0
+    this.fnDepth = 0
     this.spath = ["#"]
     this.propertyName = undefined
     this.env = root

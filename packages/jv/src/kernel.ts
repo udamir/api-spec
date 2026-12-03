@@ -18,12 +18,35 @@ export const kernel: Kernel = { validate: unset }
 export const sub = (node: SNode, data: unknown, st: State, step: Step): boolean => {
   if (node.kind === K_TRUE) return true
   if (!step.scoped && st.scope !== SCOPE_NONE) return unscoped(node, data, st, step)
+  if (st.programs !== null) return located(node, data, st, step)
+  return pathed(node, data, st, step)
+}
+
+/**
+ * Validates a subschema at its code location below the current one, when evaluated properties are replayed: a step
+ * (its segment; paths move as usual) or a plain segment (`not`, `if`, `$ref`, `->`: same data, no path).
+ */
+export const located = (node: SNode, data: unknown, st: State, at: Step | string): boolean => {
+  const loc = st.loc
+  st.loc = `${loc}/${typeof at === "string" ? at : at.seg}`
+  const valid = typeof at === "string" ? kernel.validate(node, data, st) : pathed(node, data, st, at)
+  st.loc = loc
+  return valid
+}
+
+const pathed = (node: SNode, data: unknown, st: State, step: Step): boolean => {
   if (!st.collect) return kernel.validate(node, data, st)
   st.spath.push(step.seg)
   const key = step.key
-  if (key !== null) st.dpath.push(key)
+  if (key !== null) {
+    st.dpath.push(key)
+    st.dynamic.push(step.dynamic)
+  }
   const ok = kernel.validate(node, data, st)
-  if (key !== null) st.dpath.pop()
+  if (key !== null) {
+    st.dpath.pop()
+    st.dynamic.pop()
+  }
   st.spath.pop()
   return ok
 }

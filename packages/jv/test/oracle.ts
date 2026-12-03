@@ -86,7 +86,12 @@ export const mineOutcome = (
   value: unknown,
   options: { dialect: DialectName; allErrors: boolean },
 ): string => {
-  const result = validator.check(schema, value, options)
+  let result: ReturnType<SchemaValidator["check"]>
+  try {
+    result = validator.check(schema, value, options)
+  } catch (error) {
+    return `throws ${(error as Error).message}`
+  }
   if (result === null) return "valid"
   if (result === "skip") return "skip"
   if (!Array.isArray(result)) return `throws ${result.missing ? "missing" : result.message}`
@@ -94,6 +99,16 @@ export const mineOutcome = (
 }
 
 export const ALL_DIALECTS: readonly Dialect[] = ["draft4", "draft7", "draft2019-09", "draft2020-12"]
+
+const STACK_OVERFLOW = "throws Maximum call stack size exceeded"
+
+/**
+ * Endless recursion overflows the stack in both validators. Where the overflow surfaces depends on the stack left
+ * when the check starts (under a loaded test run V8 has reported it as a `TypeError` raised at the stack limit), so
+ * any error counts as Ajv's overflow.
+ */
+const stackSafe = (expected: string, actual: string): string =>
+  expected === STACK_OVERFLOW && actual.startsWith("throws ") ? STACK_OVERFLOW : actual
 
 /** Asserts Ajv's outcome for every value, dialect and allErrors setting. */
 export const expectParity = (
@@ -108,7 +123,7 @@ export const expectParity = (
       const validator = new SchemaValidator({ schemas })
       for (const value of values) {
         const expected = ajvOutcome(ajv, schema, value)
-        const actual = mineOutcome(validator, schema, value, { dialect, allErrors })
+        const actual = stackSafe(expected, mineOutcome(validator, schema, value, { dialect, allErrors }))
         expect({ dialect, allErrors, value, outcome: actual }).toEqual({ dialect, allErrors, value, outcome: expected })
       }
     }

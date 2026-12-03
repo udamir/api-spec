@@ -11,11 +11,11 @@ export const IF_STEP = new Step("if", null)
 export const THEN_STEP = new Step("then", null)
 export const ELSE_STEP = new Step("else", null)
 export const PROPERTY_NAMES_STEP = new Step("propertyNames", null)
-export const ADDITIONAL_PROPERTIES_STEP = new Step("additionalProperties", "")
-export const UNEVALUATED_PROPERTIES_STEP = new Step("unevaluatedProperties", "", false)
-export const ADDITIONAL_ITEMS_STEP = new Step("additionalItems", 0)
-export const CONTAINS_STEP = new Step("contains", 0)
-export const UNEVALUATED_ITEMS_STEP = new Step("unevaluatedItems", 0, false)
+export const ADDITIONAL_PROPERTIES_STEP = new Step("additionalProperties", "", true, true)
+export const UNEVALUATED_PROPERTIES_STEP = new Step("unevaluatedProperties", "", false, true)
+export const ADDITIONAL_ITEMS_STEP = new Step("additionalItems", 0, true, true)
+export const CONTAINS_STEP = new Step("contains", 0, true, true)
+export const UNEVALUATED_ITEMS_STEP = new Step("unevaluatedItems", 0, false, true)
 
 /** Ajv's `escapeFragment` of a schema path segment. */
 export const escapeFragment = (segment: Segment): string =>

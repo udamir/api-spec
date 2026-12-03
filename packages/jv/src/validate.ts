@@ -8,6 +8,7 @@ import { K_FALSE, K_NORMAL, K_REF, T_ARRAY, T_NUMBER, T_OBJECT, T_STRING } from 
 import { typeError, typeOk } from "./datatype.ts"
 import { kernel } from "./kernel.ts"
 import { anyGroup } from "./kw-any.ts"
+import { applyErrorMessage } from "./kw-error-message.ts"
 import { arrayGroup } from "./kw-array.ts"
 import { objectGroup } from "./kw-object.ts"
 import { validateRef } from "./kw-ref.ts"
@@ -69,7 +70,7 @@ const afterTypeError = (node: SNode, data: unknown, st: State): false => {
   return false
 }
 
-const validateNode = (node: SNode, data: unknown, st: State): boolean => {
+const keywordsOk = (node: SNode, data: unknown, st: State): boolean => {
   const typed = upfrontOk(node, data, st)
   if (st.collect && st.allErrors) return allStages(node, data, st, typed)
   if (!typed) return afterTypeError(node, data, st)
@@ -82,8 +83,36 @@ const validateNode = (node: SNode, data: unknown, st: State): boolean => {
   )
 }
 
-/** Validates `data` against `node`. */
+/** The keywords, then ajv-errors' `errorMessage` (a post keyword) in the error pass. */
+const validateNode = (node: SNode, data: unknown, st: State): boolean => {
+  const valid = keywordsOk(node, data, st)
+  if (node.em !== null && st.collect) applyErrorMessage(node.em, data, st)
+  return valid
+}
+
+/** Validates `data` against `node`; in a counted error pass, valid means no new error (Ajv's `_errs === errors`). */
 export const validate = (node: SNode, data: unknown, st: State): boolean => {
+  if (st.programs !== null) return withProgram(node, data, st, st.programs)
+  return counted(node, data, st)
+}
+
+/** Validates with the node's evaluated-properties program current (eval-props.ts). */
+const withProgram = (node: SNode, data: unknown, st: State, programs: State["programs"] & object): boolean => {
+  const outer = st.prog
+  st.prog = programs.get(node) ?? null
+  const valid = counted(node, data, st)
+  st.prog = outer
+  return valid
+}
+
+const counted = (node: SNode, data: unknown, st: State): boolean => {
+  if (!st.counted || !st.collect) return validateKind(node, data, st)
+  const before = st.errors.length
+  validateKind(node, data, st)
+  return st.errors.length === before
+}
+
+const validateKind = (node: SNode, data: unknown, st: State): boolean => {
   const kind = node.kind
   if (kind === K_NORMAL) return validateNode(node, data, st)
   if (kind === K_REF) return validateRef(node, data, st)

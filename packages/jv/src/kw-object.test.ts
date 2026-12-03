@@ -43,6 +43,15 @@ describe("object keywords", () => {
     expectParity({ anyOf: [{ patternProperties: { "^[bcd]$": { type: "string" } } }, { type: "array" }] }, objects)
   })
 
+  it("finds the present properties of many from the object's keys, and looks up every name otherwise", () => {
+    const names = ["a", "b", "c", "d", "e", "f", "g", "h", "i"]
+    const many = { properties: Object.fromEntries(names.map((n) => [n, { type: "string" }])) }
+    const inherited = Object.create({ a: 1 }) as object
+    Object.assign(inherited, { b: 2 })
+    expectParity(many, [...objects, { i: 1, a: 2, e: "x" }, Object.assign(Object.create(null), { c: 1 }), inherited])
+    expectParity({ properties: { ...many.properties, constructor: { type: "string" } } }, [{}, { a: 1 }])
+  })
+
   it("checks dependencies", () => {
     expectParity({ dependencies: { a: ["b", "c"], b: ["d"], c: [] } }, objects)
     expectParity(

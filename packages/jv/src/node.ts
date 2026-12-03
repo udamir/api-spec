@@ -6,6 +6,7 @@
 import type { Segment } from "@fast-lint/core"
 import type { CompileIssue } from "./types.ts"
 import type { FormatChecker, FormatLimit } from "./formats.ts"
+import type { ErrorMessageKw } from "./error-message.ts"
 
 /** A raw JSON object as read from a schema. */
 export type Raw = Readonly<Record<string, unknown>>
@@ -25,10 +26,13 @@ export class Step {
   key: Segment | null
   /** False for keywords json-schema-traverse does not visit, so oasExample's readOnly/writeOnly relaxing stops. */
   readonly scoped: boolean
-  constructor(seg: string, key: Segment | null, scoped = true) {
+  /** The data key is a run-time value in Ajv's code (a shared step), not a constant (`properties`, tuple items). */
+  readonly dynamic: boolean
+  constructor(seg: string, key: Segment | null, scoped = true, dynamic = false) {
     this.seg = seg
     this.key = key
     this.scoped = scoped
+    this.dynamic = dynamic
   }
 }
 
@@ -57,7 +61,7 @@ export class DependentSchema {
 }
 
 /** Shared step of keywords whose data key changes per item; `key` is set before each use. */
-export const ITEMS_STEP = new Step("items", 0)
+export const ITEMS_STEP = new Step("items", 0, true, true)
 
 export class AnyKw {
   hasConst = false
@@ -143,6 +147,11 @@ export class ObjKw {
   propNodes: readonly SNode[] = NO_NODES
   propSteps: readonly Step[] = NO_STEPS
   propsRaw: Raw | null = null
+  /**
+   * Index of each `properties` name, when there are many and none is an `Object.prototype` member: the present ones
+   * are then found from the object's own keys instead of one lookup per name (same results for plain objects).
+   */
+  propIndex: ReadonlyMap<string, number> | null = null
   patterns: readonly RegExp[] = []
   patternSrcs: readonly string[] = NO_STRINGS
   patternNodes: readonly SNode[] = NO_NODES
@@ -187,8 +196,10 @@ export class SNode {
   issues: Map<string, CompileIssue> | null = null
   /** Memo of `compileIssue`: `undefined` = not computed. */
   issue: CompileIssue | null | undefined = undefined
-  /** The node has `errorMessage` (ajv-errors), which the interpreter does not implement. */
+  /** The node has `errorMessage` (ajv-errors). */
   errorMessage = false
+  /** The prepared `errorMessage` on an instance with ajv-errors, `null` when absent or left to the Ajv fallback. */
+  em: ErrorMessageKw | null = null
   constructor(kind: number, raw: unknown) {
     this.kind = kind
     this.raw = raw

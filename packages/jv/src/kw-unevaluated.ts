@@ -1,6 +1,7 @@
 // `unevaluatedProperties` (last in the object group) and `unevaluatedItems` (last in the array group).
 
 import { K_FALSE, K_TRUE } from "./constants.ts"
+import { evaluatedKey } from "./eval-run.ts"
 import { Evaluated, evaluatedInto } from "./evaluated.ts"
 import { sub } from "./kernel.ts"
 import type { ArrKw, ObjKw, SNode } from "./node.ts"
@@ -30,13 +31,25 @@ export const unevaluatedPropertiesOk = (
 ): boolean => {
   const schema = k.unevaluated
   if (schema === null || schema.kind === K_TRUE) return true
+  const replayed = st.prog
+  if (replayed !== null) return keysOk(schema, data, st, (key) => evaluatedKey(replayed.uneval, st, key))
   const evaluated = new Evaluated()
   evaluatedInto(node, data, st, evaluated)
   if (evaluated.allProps) return true
+  return keysOk(schema, data, st, (key) => evaluated.props.has(key))
+}
+
+/** Validates every key that is not evaluated against `schema`. */
+const keysOk = (
+  schema: SNode,
+  data: Readonly<Record<string, unknown>>,
+  st: State,
+  evaluated: (key: string) => boolean,
+): boolean => {
   const all = st.collect && st.allErrors
   let valid = true
   for (const key in data) {
-    if (evaluated.props.has(key) || unevaluatedPropertyOk(schema, data, key, st)) continue
+    if (evaluated(key) || unevaluatedPropertyOk(schema, data, key, st)) continue
     if (!all) return false
     valid = false
   }

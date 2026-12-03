@@ -5,6 +5,8 @@
 import { errorMessage, getProp, isObject } from "@fast-lint/core"
 import { K_FALSE, K_MISSING, K_NORMAL, K_REF, K_TRUE, knownKeywords, REF_KEYWORDS, type Vocab } from "./constants.ts"
 import type { Factory } from "./factory.ts"
+import type { PropsProgram } from "./eval-props.ts"
+import { prepareErrorMessage } from "./error-message.ts"
 import { addIssue, SNode, type NodeSource, type Raw } from "./node.ts"
 import { prepareAny } from "./prepare-any.ts"
 import { prepareArray } from "./prepare-array.ts"
@@ -24,6 +26,8 @@ export interface CompilerOptions {
   readonly assertFormats?: boolean
   /** Compile `pattern`/`patternProperties` with the `u` flag (Ajv's `unicodeRegExp`; Spectral turns it off). */
   readonly unicodeRegExp?: boolean
+  /** ajv-errors is registered (Spectral's allErrors instances): `errorMessage` is a keyword. */
+  readonly errorMessages?: boolean
   /** Prepares targets found in the parent resources (the instance's meta-schemas, compiled as Ajv compiled them). */
   readonly parent?: ParentSource
 }
@@ -52,6 +56,9 @@ export class Compiler implements Factory, NodeSource {
   readonly applyRefSiblings: boolean
   readonly assertFormats: boolean
   readonly unicodeRegExp: boolean
+  readonly errorMessages: boolean
+  /** Replayed evaluated properties of the schema (eval-props.ts), set once prepared. */
+  programs: ReadonlyMap<SNode, PropsProgram> | null = null
   readonly trueNode = new SNode(K_TRUE, true)
   readonly falseNode = new SNode(K_FALSE, false)
   private readonly parent: ParentSource | null
@@ -68,7 +75,9 @@ export class Compiler implements Factory, NodeSource {
     this.oas2 = options.oas2 ?? false
     this.applyRefSiblings = options.applyRefSiblings ?? false
     this.assertFormats = options.assertFormats ?? true
-    this.known = knownKeywords(options.vocab)
+    this.errorMessages = options.errorMessages ?? false
+    const known = knownKeywords(options.vocab)
+    this.known = this.errorMessages ? new Set([...known, "errorMessage"]) : known
     this.unicodeRegExp = options.unicodeRegExp ?? false
     this.flags = this.unicodeRegExp ? "u" : ""
     this.parent = options.parent ?? null
@@ -174,6 +183,7 @@ export class Compiler implements Factory, NodeSource {
     node.arr = prepareArray(this, raw)
     node.obj = prepareObject(this, raw, node)
     node.errorMessage = raw["errorMessage"] !== undefined
+    if (node.errorMessage && this.errorMessages) node.em = prepareErrorMessage(raw["errorMessage"])
     placeTypeCheck(node)
     return node
   }

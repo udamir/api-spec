@@ -4,7 +4,7 @@
 import { isObject, isString, type JsonObject } from "@fast-lint/core"
 import { VOCAB_2019 } from "./constants.ts"
 import { hasAny, numberAt, type Factory } from "./factory.ts"
-import { addIssue, DependentSchema, ObjKw, type Raw, type SNode } from "./node.ts"
+import { addIssue, DependentSchema, ObjKw, Step, type Raw, type SNode } from "./node.ts"
 import { childStep } from "./steps.ts"
 
 const KEYWORDS_7 = [
@@ -32,7 +32,12 @@ const prepareProperties = (f: Factory, raw: Raw, k: ObjKw): void => {
   k.propKeys = names
   k.propNodes = names.map((name) => f.node(properties[name]))
   k.propSteps = names.map((name) => childStep("properties", name, name))
+  if (names.length >= INDEXED && !names.some((name) => name in Object.prototype))
+    k.propIndex = new Map(names.map((name, i) => [name, i]))
 }
+
+/** From this many `properties` names on, present properties are looked up from the object's keys. */
+const INDEXED = 8
 
 const preparePatterns = (f: Factory, raw: Raw, node: SNode, k: ObjKw): void => {
   const patterns = raw["patternProperties"]
@@ -40,7 +45,7 @@ const preparePatterns = (f: Factory, raw: Raw, node: SNode, k: ObjKw): void => {
   const sources = propertyNames(patterns)
   k.patternSrcs = sources
   k.patternNodes = sources.map((source) => f.node(patterns[source]))
-  k.patternSteps = sources.map((source) => childStep("patternProperties", source, ""))
+  k.patternSteps = sources.map((source) => new Step(childStep("patternProperties", source, null).seg, "", true, true))
   k.patterns = sources.map((source) => {
     const re = f.regex(source)
     if (typeof re !== "string") return re

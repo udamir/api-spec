@@ -4,10 +4,11 @@
 
 import { itemAt } from "@fast-lint/core"
 import { K_FALSE, K_TRUE } from "./constants.ts"
+import { markKey, runOps } from "./eval-run.ts"
 import { sub } from "./kernel.ts"
 import { dependenciesOk, dependentRequiredOk, dependentSchemasOk } from "./kw-dependencies.ts"
 import { unevaluatedPropertiesOk } from "./kw-unevaluated.ts"
-import type { ObjKw, SNode } from "./node.ts"
+import type { ObjKw, SNode, Step } from "./node.ts"
 import { requiredFor } from "./relax.ts"
 import { allPass, append, fail, type Check, type State } from "./state.ts"
 import { ADDITIONAL_PROPERTIES_STEP, PROPERTY_NAMES_STEP } from "./steps.ts"
@@ -73,7 +74,8 @@ const isAdditional = (k: ObjKw, key: string): boolean => {
   if (names.length > 8) {
     if (k.propsRaw !== null && Object.prototype.hasOwnProperty.call(k.propsRaw, key)) return false
   } else if (names.includes(key)) return false
-  return !k.patterns.some((re) => re.test(key))
+  for (const re of k.patterns) if (re.test(key)) return false
+  return true
 }
 
 const additionalPropertyOk = (schema: SNode, data: Data, key: string, st: State): boolean => {
@@ -98,40 +100,78 @@ const additionalPropertiesOk = (k: ObjKw, data: Data, st: State): boolean => {
   return valid
 }
 
+/** The indexes of the `properties` names a plain object has, in schema order (`null`: look every name up). */
+const presentIndexes = (k: ObjKw, data: Data): readonly number[] | null => {
+  const index = k.propIndex
+  if (index === null) return null
+  const proto: unknown = Object.getPrototypeOf(data)
+  if (proto !== Object.prototype && proto !== null) return null
+  const present: number[] = []
+  for (const key of Object.keys(data)) {
+    const i = index.get(key)
+    if (i !== undefined) present.push(i)
+  }
+  return present.sort((a, b) => a - b)
+}
+
 const propertiesOk = (k: ObjKw, data: Data, st: State): boolean => {
-  const names = k.propKeys
+  if (st.prog !== null) runOps(st.prog.props, st)
+  const present = presentIndexes(k, data)
+  const count = present?.length ?? k.propKeys.length
   const all = st.collect && st.allErrors
   let valid = true
-  for (let i = 0; i < names.length; i++) {
-    const schema = itemAt(k.propNodes, i)
-    if (schema.kind === K_TRUE) continue
-    const value = member(data, itemAt(names, i))
-    if (value === undefined || sub(schema, value, st, itemAt(k.propSteps, i))) continue
+  for (let n = 0; n < count; n++) {
+    if (propertyOk(k, data, st, present === null ? n : itemAt(present, n))) continue
     if (!all) return false
     valid = false
   }
   return valid
 }
 
+/** The `properties` schema at index `i`, for a defined value. */
+const propertyOk = (k: ObjKw, data: Data, st: State, i: number): boolean => {
+  const schema = itemAt(k.propNodes, i)
+  if (schema.kind === K_TRUE) return true
+  const value = member(data, itemAt(k.propKeys, i))
+  return value === undefined || sub(schema, value, st, itemAt(k.propSteps, i))
+}
+
+/** Ajv marks the keys a pattern matches as evaluated (replayed, eval-props.ts), also for always-valid patterns. */
+const markPattern = (k: ObjKw, data: Data, st: State, i: number): boolean => {
+  const slot = st.prog?.patternSlot
+  if (slot === null || slot === undefined) return true
+  const re = itemAt(k.patterns, i)
+  for (const key in data) if (re.test(key)) markKey(st, slot, key)
+  return true
+}
+
 /** One pattern of `patternProperties`; from 2019-09 Ajv keeps validating the other keys after a failure. */
 const patternOk = (k: ObjKw, data: Data, st: State, i: number): boolean => {
   const schema = itemAt(k.patternNodes, i)
-  if (schema.kind === K_TRUE) return true
+  if (schema.kind === K_TRUE) return markPattern(k, data, st, i)
   const re = itemAt(k.patterns, i)
   const step = itemAt(k.patternSteps, i)
   const keepGoing = st.collect && (st.allErrors || k.patternsNoBreak)
   let valid = true
   for (const key in data) {
-    if (!re.test(key)) continue
-    step.key = key
-    if (sub(schema, member(data, key), st, step)) continue
+    if (!re.test(key) || patternKeyOk(schema, data, st, [step, key])) continue
     if (!keepGoing || st.returned) return false
     valid = false
   }
   return valid
 }
 
+/** One key matching a pattern: validated, then marked as evaluated where Ajv marks it (replay). */
+const patternKeyOk = (schema: SNode, data: Data, st: State, [step, key]: readonly [Step, string]): boolean => {
+  step.key = key
+  const ok = sub(schema, member(data, key), st, step)
+  const slot = st.prog?.patternSlot ?? null
+  if (slot !== null) markKey(st, slot, key)
+  return ok
+}
+
 const patternPropertiesOk = (k: ObjKw, data: Data, st: State): boolean => {
+  if (st.prog !== null) runOps(st.prog.pattern, st)
   const patterns = k.patterns
   const all = st.collect && st.allErrors
   let valid = true

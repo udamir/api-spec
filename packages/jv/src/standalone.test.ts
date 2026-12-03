@@ -161,7 +161,7 @@ const CASES: readonly Case[] = [
 describe("before loadFallback()", () => {
   it("tells that a declined schema needs the fallback", () => {
     const validator = new SchemaValidator()
-    const schema = { type: "string", errorMessage: "must be text" }
+    const schema = { type: "string", errorMessage: "${0} must be text" }
     expect(validator.needsFallback(schema, { allErrors: true })).toBe(true)
     expect(validator.needsFallback(schema, { allErrors: false })).toBe(false)
     expect(validator.needsFallback({ type: "string" }, { allErrors: true })).toBe(false)

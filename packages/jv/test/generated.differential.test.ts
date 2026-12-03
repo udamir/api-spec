@@ -183,6 +183,141 @@ const { schema: schemaArb } = fc.letrec((tie) => ({
   ),
 }))
 
+const MESSAGES = ["m1", "m2"]
+const errorMessageArb = fc.oneof(
+  fc.constantFrom(...MESSAGES, ""),
+  fc.dictionary(
+    fc.constantFrom("_", "type", "required", "minimum", "enum", "additionalProperties", "anyOf", "pattern", "minItems"),
+    fc.constantFrom(...MESSAGES),
+    { maxKeys: 3 },
+  ),
+  fc.record(
+    {
+      properties: fc.dictionary(fc.constantFrom(...NAMES, "0", "null"), fc.constantFrom(...MESSAGES), { maxKeys: 3 }),
+      items: fc.array(fc.constantFrom(...MESSAGES), { maxLength: 3 }),
+      required: fc.oneof(
+        fc.constantFrom(...MESSAGES),
+        fc.dictionary(fc.constantFrom(...NAMES), fc.constantFrom(...MESSAGES), { maxKeys: 2 }),
+      ),
+      dependencies: fc.dictionary(fc.constantFrom(...NAMES), fc.constantFrom(...MESSAGES), { maxKeys: 2 }),
+      type: fc.constantFrom(...MESSAGES),
+      _: fc.constantFrom(...MESSAGES),
+    },
+    { requiredKeys: [] },
+  ),
+  // Values ajv-errors' meta-schema rejects (Ajv reports them as compile errors).
+  fc.constantFrom(1, { properties: "x" }, { items: [1] }, { minimum: {} }),
+)
+
+/** Schemas with ajv-errors' `errorMessage` at any level. */
+const { emSchema: emSchemaArb } = fc.letrec((tie) => ({
+  emSchema: fc.oneof({ depthSize: "small" }, leaf, tie("withMessage"), tie("withMessage"), tie("emApplicator")),
+  withMessage: fc
+    .tuple(fc.oneof(leaf, tie("emApplicator")), errorMessageArb)
+    .map(([schema, errorMessage]) =>
+      typeof schema === "object" && schema !== null ? { ...schema, errorMessage } : { allOf: [schema], errorMessage },
+    ),
+  emApplicator: fc.oneof(
+    fc.record(
+      {
+        properties: fc.dictionary(fc.constantFrom(...NAMES, "0", "null"), tie("emSchema"), { maxKeys: 3 }),
+        additionalProperties: tie("emSchema"),
+        required: fc.uniqueArray(fc.constantFrom(...NAMES), { maxLength: 2 }),
+        type: fc.constant("object"),
+      },
+      { requiredKeys: ["properties"] },
+    ),
+    fc.record(
+      { items: fc.oneof(tie("emSchema"), fc.array(tie("emSchema"), { maxLength: 2 })), contains: tie("emSchema") },
+      { requiredKeys: [] },
+    ),
+    fc.record({ anyOf: fc.array(tie("emSchema"), { minLength: 1, maxLength: 3 }) }),
+    fc.record({ oneOf: fc.array(tie("emSchema"), { minLength: 1, maxLength: 2 }) }),
+    fc.record({ allOf: fc.array(tie("emSchema"), { minLength: 1, maxLength: 2 }) }),
+    fc.record({ not: tie("emSchema") }),
+    fc.record({ if: tie("emSchema"), then: tie("emSchema"), else: tie("emSchema") }, { requiredKeys: ["if"] }),
+    fc.record({ propertyNames: tie("emSchema"), minProperties: fc.nat(2) }, { requiredKeys: [] }),
+    fc.record({
+      dependencies: fc.dictionary(
+        fc.constantFrom(...NAMES),
+        fc.oneof(fc.uniqueArray(fc.constantFrom(...NAMES), { maxLength: 2 }), tie("emSchema")),
+        { maxKeys: 2 },
+      ),
+    }),
+    fc.record({ $ref: fc.constant("#/definitions/d"), errorMessage: errorMessageArb }),
+  ),
+}))
+
+const emRootArb = fc
+  .record({ schema: emSchemaArb, definition: emSchemaArb, errorMessage: fc.option(errorMessageArb) })
+  .map(({ schema, definition, errorMessage }) => {
+    const root = typeof schema === "object" && schema !== null ? { ...schema } : { allOf: [schema] }
+    return errorMessage === null
+      ? { ...root, definitions: { d: definition } }
+      : { ...root, errorMessage, definitions: { d: definition } }
+  })
+
+/** Schemas whose evaluated properties Ajv merges at run time (replayed by eval-props.ts). */
+const PROPS = ["a", "b", "c", "x-y"]
+const { evSchema: evSchemaArb } = fc.letrec((tie) => ({
+  evSchema: fc.oneof(
+    { depthSize: "small" },
+    fc.constantFrom({}, true, false, { type: "object" }, { required: ["a"] }, { minProperties: 2 }),
+    fc.constantFrom({ $ref: "#/$defs/d" }, { $ref: "#/$defs/e" }, { $ref: "#" }, { $dynamicRef: "#meta" }),
+    tie("evApplicator"),
+    tie("evApplicator"),
+    tie("evApplicator"),
+  ),
+  evApplicator: fc.record(
+    {
+      properties: fc.dictionary(fc.constantFrom(...PROPS), tie("evSchema"), { maxKeys: 2 }),
+      patternProperties: fc.dictionary(fc.constantFrom("^a", "^x-", "c$"), tie("evSchema"), { maxKeys: 2 }),
+      additionalProperties: tie("evSchema"),
+      anyOf: fc.array(tie("evSchema"), { minLength: 1, maxLength: 3 }),
+      oneOf: fc.array(tie("evSchema"), { minLength: 1, maxLength: 3 }),
+      allOf: fc.array(tie("evSchema"), { minLength: 1, maxLength: 2 }),
+      if: tie("evSchema"),
+      then: tie("evSchema"),
+      else: tie("evSchema"),
+      not: tie("evSchema"),
+      dependentSchemas: fc.dictionary(fc.constantFrom(...PROPS), tie("evSchema"), { maxKeys: 2 }),
+      items: tie("evSchema"),
+      $ref: fc.constantFrom("#/$defs/d", "#/$defs/e", "#"),
+      unevaluatedProperties: fc.oneof(fc.constant(false), tie("evSchema")),
+      required: fc.constantFrom(["a"], ["b"]),
+      errorMessage: fc.constantFrom("m1", { properties: { a: "m2" } }),
+    },
+    { requiredKeys: [] },
+  ),
+}))
+
+const evRootArb = fc
+  .record({
+    schema: evSchemaArb,
+    d: evSchemaArb,
+    e: evSchemaArb,
+    unevaluated: fc.oneof(fc.constant(false), fc.constant({ type: "string" }), evSchemaArb),
+    anchor: fc.boolean(),
+  })
+  .map(({ schema, d, e, unevaluated, anchor }) => ({
+    ...(typeof schema === "object" ? schema : { allOf: [schema] }),
+    ...(anchor ? { $dynamicAnchor: "meta" } : {}),
+    unevaluatedProperties: unevaluated,
+    $defs: { d, e: typeof e === "object" ? { ...e, $dynamicAnchor: "meta" } : e },
+  }))
+
+const evValueArb = fc.oneof(
+  fc.dictionary(
+    fc.constantFrom(...PROPS, "z"),
+    fc.oneof(
+      fc.constantFrom("a", 1, null, true),
+      fc.dictionary(fc.constantFrom(...PROPS, "z"), fc.constantFrom("a", 1, {}), { maxKeys: 3 }),
+    ),
+    { maxKeys: 4 },
+  ),
+  fc.array(fc.dictionary(fc.constantFrom(...PROPS), fc.constantFrom("a", 1, {}), { maxKeys: 3 }), { maxLength: 3 }),
+)
+
 const rootArb = fc
   .record({ schema: schemaArb, definition: schemaArb })
   .map(({ schema, definition }) =>
@@ -235,7 +370,12 @@ const mineOutcome = (
   value: unknown,
   options: { dialect: DialectName; allErrors: boolean },
 ): string => {
-  const result = validator.check(schema, value, options)
+  let result: ReturnType<SchemaValidator["check"]>
+  try {
+    result = validator.check(schema, value, options)
+  } catch (error) {
+    return `throws ${(error as Error).message}`
+  }
   if (result === null) return "valid"
   if (result === "skip") return "skip"
   if (!Array.isArray(result)) return `throws ${result.missing ? "missing" : result.message}`
@@ -271,6 +411,60 @@ describe("generated schemas against Ajv and Spectral's schema function", () => {
       { numRuns: RUNS, seed: 20261203 },
     )
     console.log(`generated differential (Ajv): ${checks} checks`)
+  })
+
+  it("matches Ajv with ajv-errors' errorMessage (allErrors)", () => {
+    let checks = 0
+    let messages = 0
+    fc.assert(
+      fc.property(
+        emRootArb,
+        fc.array(valueArb, { minLength: 1, maxLength: 4 }),
+        fc.constantFrom(...DIALECTS),
+        (schema, values, dialect) => {
+          const ajv = ajvFor(dialect, true)
+          const validator = new SchemaValidator()
+          for (const value of values) {
+            checks++
+            const expected = ajvOutcome(ajv, schema, value)
+            // Endless recursion (`not: { $ref }` inside its own target): where the stack runs out depends on the runner.
+            if (expected.startsWith("throws Maximum call stack")) break
+            if (expected.includes('"k":"errorMessage"')) messages++
+            expect(mineOutcome(validator, schema, value, { dialect, allErrors: true })).toBe(expected)
+            if (expected.startsWith("throws") && !expected.startsWith("throws schema is invalid")) break
+          }
+        },
+      ),
+      { numRuns: RUNS, seed: 20261205 },
+    )
+    console.log(`generated differential (errorMessage): ${checks} checks, ${messages} with errorMessage errors`)
+  })
+
+  it("matches Ajv where it merges evaluated properties at run time (2019-09, 2020-12)", () => {
+    let checks = 0
+    let unevaluated = 0
+    fc.assert(
+      fc.property(
+        evRootArb,
+        fc.array(evValueArb, { minLength: 1, maxLength: 4 }),
+        fc.constantFrom<DialectName>("draft2019-09", "draft2020-12"),
+        fc.boolean(),
+        (schema, values, dialect, allErrors) => {
+          const ajv = ajvFor(dialect, allErrors)
+          const validator = new SchemaValidator()
+          for (const value of values) {
+            checks++
+            const expected = ajvOutcome(ajv, schema, value)
+            if (expected.startsWith("throws Maximum call stack")) break
+            if (expected.includes('"k":"unevaluatedProperties"')) unevaluated++
+            expect(mineOutcome(validator, schema, value, { dialect, allErrors })).toBe(expected)
+            if (expected.startsWith("throws") && !expected.startsWith("throws schema is invalid")) break
+          }
+        },
+      ),
+      { numRuns: Math.ceil(RUNS / 10), seed: 20261206 },
+    )
+    console.log(`generated differential (run-time evaluated properties): ${checks} checks, ${unevaluated} with errors`)
   })
 
   it("matches the results of Spectral's schema function", () => {

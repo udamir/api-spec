@@ -4,7 +4,9 @@
 import { itemAt } from "@fast-lint/core"
 import { K_TRUE, SCOPE_NONE } from "./constants.ts"
 import { equal } from "./equal.ts"
-import { kernel, sub } from "./kernel.ts"
+import { runOps } from "./eval-run.ts"
+import type { Op } from "./eval-props.ts"
+import { kernel, located, sub } from "./kernel.ts"
 import { dynamicRefsOk, registerAnchors } from "./kw-ref.ts"
 import type { AnyKw, SNode, Step } from "./node.ts"
 import { allPass, append, fail, type Check, type State } from "./state.ts"
@@ -37,7 +39,7 @@ const notOk = (a: AnyKw, data: unknown, st: State): boolean => {
     st.collect = false
     st.allErrors = false
     st.scope = SCOPE_NONE
-    valid = kernel.validate(schema, data, st)
+    valid = st.programs === null ? kernel.validate(schema, data, st) : located(schema, data, st, "not")
     st.collect = collect
     st.allErrors = allErrors
     st.scope = scope
@@ -47,14 +49,30 @@ const notOk = (a: AnyKw, data: unknown, st: State): boolean => {
   return false
 }
 
+/** Runs the evaluated-properties operations of a keyword point (eval-props.ts), when they are replayed. */
+const replay = (st: State, list: readonly (readonly Op[])[] | undefined, i: number): void => {
+  const ops = list?.[i]
+  if (ops !== undefined) runOps(ops, st)
+}
+
+/** The `anyOf` branches: all of them from 2019-09, else up to the first that passes. */
+const anyBranchOk = (a: AnyKw, branches: readonly SNode[], data: unknown, st: State): boolean => {
+  let valid = false
+  const merges = st.prog?.anyOf
+  for (let i = 0; i < branches.length && (a.anyOfAll || !valid); i++) {
+    if (!sub(itemAt(branches, i), data, st, itemAt(a.anyOfSteps, i))) continue
+    valid = true
+    replay(st, merges, i)
+  }
+  return valid
+}
+
 const anyOfOk = (a: AnyKw, data: unknown, st: State): boolean => {
   const branches = a.anyOf
   if (branches === null || a.anyOfSkip) return true
   const before = st.errors.length
   st.composite++
-  let valid = false
-  for (let i = 0; i < branches.length && (a.anyOfAll || !valid); i++)
-    if (sub(itemAt(branches, i), data, st, itemAt(a.anyOfSteps, i))) valid = true
+  const valid = anyBranchOk(a, branches, data, st)
   st.composite--
   if (valid) {
     if (st.collect) st.errors.length = before
@@ -66,10 +84,12 @@ const anyOfOk = (a: AnyKw, data: unknown, st: State): boolean => {
 
 /** The first two passing `oneOf` branches (-1 when none). */
 const passingPair = (a: AnyKw, branches: readonly SNode[], data: unknown, st: State): readonly [number, number] => {
+  const prog = st.prog
   let first = -1
   for (let i = 0; i < branches.length; i++) {
     if (!sub(itemAt(branches, i), data, st, itemAt(a.oneOfSteps, i))) continue
     if (first >= 0) return [first, i]
+    replay(st, prog?.oneOf, i)
     first = i
   }
   return [first, -1]
@@ -98,11 +118,13 @@ const allOfOk = (a: AnyKw, data: unknown, st: State): boolean => {
   const branches = a.allOf
   if (branches === null) return true
   const all = st.collect && st.allErrors
+  const prog = st.prog
   let valid = true
   for (let i = 0; i < branches.length; i++) {
-    if (sub(itemAt(branches, i), data, st, itemAt(a.allOfSteps, i))) continue
-    if (!all) return false
-    valid = false
+    const ok = sub(itemAt(branches, i), data, st, itemAt(a.allOfSteps, i))
+    if (!ok && !all) return false
+    replay(st, prog?.allOf, i)
+    if (!ok) valid = false
   }
   return valid
 }
@@ -112,7 +134,7 @@ const conditionHolds = (schema: SNode, data: unknown, st: State): boolean => {
   st.collect = false
   st.allErrors = false
   st.composite++
-  const valid = kernel.validate(schema, data, st)
+  const valid = st.programs === null ? kernel.validate(schema, data, st) : located(schema, data, st, "if")
   st.composite--
   st.collect = collect
   st.allErrors = allErrors
@@ -128,11 +150,21 @@ const ifOk = (a: AnyKw, data: unknown, st: State): boolean => {
   const thenS = clause(a.thenS)
   const elseS = clause(a.elseS)
   if (thenS === null && elseS === null) return true
+  const prog = st.prog
   const holds = conditionHolds(condition, data, st)
+  if (prog !== null) runOps(prog.ifOps, st)
   const schema = holds ? thenS : elseS
-  if (schema === null) return true
+  return schema === null || clauseOk(schema, data, st, holds)
+}
+
+/** The `then` (condition holds) or `else` clause; a passing clause merges its evaluated properties (replay). */
+const clauseOk = (schema: SNode, data: unknown, st: State, holds: boolean): boolean => {
+  const prog = st.prog
   const step: Step = holds ? THEN_STEP : ELSE_STEP
-  if (sub(schema, data, st, step)) return true
+  if (sub(schema, data, st, step)) {
+    if (prog !== null) runOps(holds ? prog.thenOps : prog.elseOps, st)
+    return true
+  }
   if (st.collect && !st.returned) append(st, "if", { failingKeyword: step.seg }, `must match "${step.seg}" schema`)
   return false
 }
@@ -140,7 +172,12 @@ const ifOk = (a: AnyKw, data: unknown, st: State): boolean => {
 const refsOk = (node: SNode, a: AnyKw, data: unknown, st: State): boolean => {
   if (a.anchors !== null) registerAnchors(a.anchors, node, st)
   if (!dynamicRefsOk(a, data, st)) return false
-  return a.ref === null || kernel.validate(a.ref, data, st)
+  if (a.ref === null) return true
+  if (st.programs === null) return kernel.validate(a.ref, data, st)
+  const prog = st.prog
+  const valid = located(a.ref, data, st, "$ref")
+  if (prog !== null && (valid || a.ref.inline)) runOps(prog.ref, st)
+  return valid
 }
 
 const valueOk = (a: AnyKw, data: unknown, st: State): boolean =>

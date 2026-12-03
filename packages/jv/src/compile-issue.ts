@@ -7,11 +7,14 @@ import { isObject, itemAt } from "@fast-lint/core"
 import { K_FALSE, K_MISSING, K_NORMAL, K_REF, K_TRUE, VOCAB_2019, VOCAB_2020, type Vocab } from "./constants.ts"
 import { containsEvaluates, containsRuns, evaluatesAll } from "./evaluated.ts"
 import { keywordOrder, schemaTypes, validSchemaType } from "./keywords.ts"
+import type { PropsProgram } from "./eval-props.ts"
 import type { ArrKw, NodeSource, SNode } from "./node.ts"
 import type { CompileIssue } from "./types.ts"
 
 export interface IssueSource extends NodeSource {
   readonly vocab: Vocab
+  /** Replayed evaluated properties (eval-props.ts): the state `unevaluatedProperties` compiles with. */
+  readonly programs: ReadonlyMap<SNode, PropsProgram> | null
   /** OpenAPI 2.0: oasExample drops a boolean `required` (a parameter's) before Ajv sees the schema. */
   readonly oas2: boolean
 }
@@ -120,7 +123,9 @@ const unevaluatedItemsIssue: Handler = (c, node) => {
 
 const unevaluatedPropertiesIssue: Handler = (c, node) => {
   const k = present(node.obj)
-  return evaluatesAll(c, node, true) || k.addProps !== null ? null : child(c, k.unevaluated)
+  const replayed = c.programs?.get(node)
+  const all = replayed === undefined ? evaluatesAll(c, node, true) || k.addProps !== null : replayed.uneval === true
+  return all ? null : child(c, k.unevaluated)
 }
 
 const ID_ISSUE: CompileIssue = { missing: false, message: 'NOT SUPPORTED: keyword "id", use "$id" for schema ID' }

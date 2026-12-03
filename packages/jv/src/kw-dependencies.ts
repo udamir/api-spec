@@ -1,7 +1,10 @@
 // `dependencies` (property lists first, then schemas, as Ajv splits them), `dependentRequired` and
 // `dependentSchemas`.
 
+import type { Op } from "./eval-props.ts"
+import { runOps } from "./eval-run.ts"
 import { sub } from "./kernel.ts"
+import { itemAt } from "@fast-lint/core"
 import type { DependentSchema, ObjKw } from "./node.ts"
 import { fail, type State } from "./state.ts"
 
@@ -45,11 +48,23 @@ const propertyDepsOk = (keyword: string, list: PropertyDeps | null, data: Data, 
   return valid
 }
 
-const schemaDepsOk = (list: readonly DependentSchema[] | null, data: Data, st: State): boolean => {
+/** Schema dependencies; a passing one merges its evaluated properties (`ops`, replayed: eval-props.ts). */
+const schemaDepsOk = (
+  list: readonly DependentSchema[] | null,
+  data: Data,
+  st: State,
+  ops: readonly (readonly Op[])[] | undefined,
+): boolean => {
   if (list === null) return true
   let valid = true
-  for (const dep of list) {
-    if (!present(data, dep.prop) || sub(dep.node, data, st, dep.step)) continue
+  for (let i = 0; i < list.length; i++) {
+    const dep = itemAt(list, i)
+    if (!present(data, dep.prop)) continue
+    if (sub(dep.node, data, st, dep.step)) {
+      const merge = ops?.[i]
+      if (merge !== undefined) runOps(merge, st)
+      continue
+    }
     if (!st.collect || !st.allErrors) return false
     valid = false
   }
@@ -58,12 +73,13 @@ const schemaDepsOk = (list: readonly DependentSchema[] | null, data: Data, st: S
 
 export const dependenciesOk = (k: ObjKw, data: Data, st: State): boolean => {
   if (!st.collect || !st.allErrors)
-    return propertyDepsOk("dependencies", k.depsProp, data, st) && schemaDepsOk(k.depsSchema, data, st)
+    return propertyDepsOk("dependencies", k.depsProp, data, st) && schemaDepsOk(k.depsSchema, data, st, st.prog?.deps)
   const a = propertyDepsOk("dependencies", k.depsProp, data, st)
-  return schemaDepsOk(k.depsSchema, data, st) && a
+  return schemaDepsOk(k.depsSchema, data, st, st.prog?.deps) && a
 }
 
 export const dependentRequiredOk = (k: ObjKw, data: Data, st: State): boolean =>
   propertyDepsOk("dependentRequired", k.depReq, data, st)
 
-export const dependentSchemasOk = (k: ObjKw, data: Data, st: State): boolean => schemaDepsOk(k.depSchemas, data, st)
+export const dependentSchemasOk = (k: ObjKw, data: Data, st: State): boolean =>
+  schemaDepsOk(k.depSchemas, data, st, st.prog?.depSchemas)
