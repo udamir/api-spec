@@ -146,7 +146,7 @@ describe('captureTree', () => {
       { renames: ['GET /orders/{orderId}=GET /purchases/{orderId}'] },
     );
     expect(rulesOf(inPlace)).toEqual([]);
-    const none = capture(expected, {}, { renames: ['a.yaml=b.yaml', 'GET /a=GET /b', 'x'] });
+    const none = capture(expected, { [SCHEDULE]: null }, { renames: ['a.yaml=b.yaml', 'GET /a=GET /b', 'x'] });
     expect(rulesOf(none)).toEqual(['MN-004 malformed', 'MN-004 unmatched', 'MN-004 unmatched']);
   });
 

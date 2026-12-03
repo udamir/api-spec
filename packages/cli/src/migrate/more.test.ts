@@ -10,7 +10,7 @@ import { runCli, type CliRun } from '../../test/support/runCli.ts';
 import { tempDir } from '../../test/support/tempDir.ts';
 import { DEFAULT_LAYOUT, defaultManifest } from '../layout/index.ts';
 import { MemoryStore } from '../store/index.ts';
-import { editValue } from './edits.ts';
+import { applyTreeEdits, editValue } from './edits.ts';
 import { cachedExpected, EXPECTED_CACHE, expectedKey } from './expected.ts';
 import { initCommit } from './stages.ts';
 import { treeDifferences } from './verify.ts';
@@ -37,7 +37,7 @@ describe('stages on the target branch and --verify-history', () => {
     await repo.commit('inventory without a migration');
     expect(rules(await runCli(['check', '--report', 'json'], repo.dir))).toContain('RV-005 inventory');
     await repo.write({
-      'migrations/LB-8.yaml': migrationText('LB-8', repo.base, [{ file: ORDER, remove: [{ path: '/nope' }] }]),
+      'migrations/LB-8.yaml': migrationText('LB-8', 'f'.repeat(40), [{ file: ORDER, remove: [{ path: '/nope' }] }]),
       'migrations.yaml': INVENTORY(['LB-7', 'LB-8']),
     });
     await repo.commit('a migration that does not apply');
@@ -79,14 +79,23 @@ describe('stages on the target branch and --verify-history', () => {
     const repo = await ordersRepo();
     await repo.write({
       'migrations/LB-1.yaml': migrationText('LB-1', repo.base, []),
-      'migrations.yaml': INVENTORY(['LB-1']),
+      'migrations/LB-2.yaml': migrationText('LB-2', repo.base, []),
+      'migrations.yaml': INVENTORY(['LB-1', 'LB-2']),
     });
-    const base = await repo.commit('LB-1 merged');
+    const base = await repo.commit('LB-1 and LB-2 merged');
     await repo.git(['branch', '-f', 'main', 'HEAD']);
     await rm(join(repo.dir, 'migrations/LB-1.yaml'));
     const created = [
       { file: 'types/Code.yaml', new: true as const, content: { type: 'string', enum: ['a'] } },
       { file: 'types/Code.yaml', remove: [{ path: '/enum' }], add: [{ path: '/format', value: 'x' }] },
+      { file: ORDER, add: [{ path: '/properties/x', value: { type: 'string' } }] },
+      { file: ORDER, remove: [{ path: '/properties/x' }], add: [{ path: '/properties/y', value: { type: 'string' } }] },
+      {
+        file: 'schemas/Schedule.yaml',
+        remove: [{ path: '/properties/endTs' }],
+        add: [{ path: '/properties/z', value: { type: 'integer' } }],
+      },
+      { file: ORDER, remove: [{ path: '/properties/note/examples' }] },
     ];
     await writeFile(join(repo.dir, FILE), migrationText('LB-3101', base, created));
     expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
@@ -128,6 +137,11 @@ describe('apply by path and several open migrations', () => {
 });
 
 describe('small pieces', () => {
+  it('refuses edits of a file that does not parse', () => {
+    const files = new Map([['a.yaml', new TextEncoder().encode('a: [\n')]]);
+    expect(applyTreeEdits(files, [{ file: 'a.yaml', pointer: '/a', op: 'remove' }])).toBeUndefined();
+  });
+
   it('edits nested nodes and refuses pointers through scalars or missing nodes', () => {
     expect(editValue({ a: [{ b: 1 }] }, { file: 'f', pointer: '/a/0/b', op: 'replace', value: 2 })).toEqual({
       a: [{ b: 2 }],
@@ -194,12 +208,12 @@ describe('small pieces', () => {
     await writeFile(join(repo.dir, FILE), migrationText('LB-3101', repo.base, []));
     const watching = runCli(['migration', 'apply', '--watch', '--report', 'json'], repo.dir);
     await new Promise((resolve) => setTimeout(resolve, 600));
+    await writeFile(join(repo.dir, FILE), 'migration: [\n');
+    await new Promise((resolve) => setTimeout(resolve, 600));
     await writeFile(
       join(repo.dir, FILE),
       migrationText('LB-3101', repo.base, [{ file: ORDER, remove: [{ path: '/nope' }] }]),
     );
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    await writeFile(join(repo.dir, FILE), 'migration: [\n');
     await new Promise((resolve) => setTimeout(resolve, 600));
     await writeFile(join(repo.dir, ORDER), 'edited: true\n');
     const stopped = await watching;

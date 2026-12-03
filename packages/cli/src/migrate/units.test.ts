@@ -187,7 +187,7 @@ describe('the gate', () => {
       const expected = await appliedOk([{ file: 'api/old/getOld.yaml', delete: true }], base);
       expect((await migrationGate({ expected, layout: DEFAULT_LAYOUT, tag: 'LB-1' })).blocking).toEqual([]);
     }
-    const base = await ordersBase({ 'api/old/getOld.yaml': plain });
+    const base = await ordersBase({ 'api/old/getOld.yaml': plain, 'schemas/Broken.yaml': 'a: [\n' });
     const refused = await migrationGate({
       expected: await appliedOk([{ file: 'api/old/getOld.yaml', delete: true }], base),
       layout: DEFAULT_LAYOUT,
@@ -209,10 +209,12 @@ describe('the gate', () => {
       change: { migration: 'X', group: 9, list: 'add', index: 0 },
     });
     const bare = createFinding(CORE_REGISTRY.require('RT-001'), { template: 'exception' });
-    const [one, two, three] = withChanges([located, kept, bare], expected);
+    const whole = createFinding(CORE_REGISTRY.require('RT-001'), { template: 'exception', file: 'types/Code.yaml' });
+    const [one, two, three, four] = withChanges([located, kept, bare, whole], expected);
     expect(one?.location.change).toMatchObject({ group: 0, list: 'add' });
     expect(two?.location.change?.group).toBe(9);
     expect(three).toBe(bare);
+    expect(four).toBe(whole);
     expect(changeAt(expected.applied.origins, { file: 'schemas/Order.yaml', pointer: '/type' })).toBeUndefined();
     const versions = new Set(['v1.0', 'v1.1']);
     expect(stableKey(located, versions)).toBe(

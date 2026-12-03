@@ -13,7 +13,7 @@ import { INVENTORY_FILE, MIGRATIONS_FOLDER, type Layout, type TreeFile } from '.
 import type { Stage, StageContext, StageOutcome } from '../lint/index.ts';
 import { createFinding, type Finding } from '../report/index.ts';
 import { GitTreeStore, gitBlobId, type FileStore } from '../store/index.ts';
-import { childPointer, deepEqualOrdered, sortCodePoint, type Json } from '../util/index.ts';
+import { childPointer, deepEqualOrdered, isString, optional, sortCodePoint, type Json } from '../util/index.ts';
 import { getNode } from '../paths/index.ts';
 import { diffNameStatus, isWorkTree, revParse, runGit, text, type GitContext } from '../vcs/index.ts';
 import {
@@ -241,6 +241,7 @@ function versionRules(ctx: StageContext, expected: ExpectedOk, tag: string): Fin
 
 /** RV-005: a migration merged at the base that the branch modified or deleted. */
 async function mergedModified(ctx: StageContext, git: GitContext, base: BaseTree): Promise<Finding[]> {
+  /* v8 ignore next -- a base read from git has its commit */
   if (base.commit === undefined) return [];
   const store = await GitTreeStore.open(git, base.commit);
   try {
@@ -270,7 +271,7 @@ export async function targetMoved(input: {
   return sortCodePoint(
     new Set(
       changed
-        .flatMap((item) => [item.path, ...(item.from === undefined ? [] : [item.from])])
+        .flatMap((item) => [item.path, item.from].filter((path) => isString(path)))
         .filter((path) => touched.has(path)),
     ),
   );
@@ -283,10 +284,10 @@ function examples(ctx: StageContext, expected: ExpectedOk): Finding[] {
     .map((item) =>
       createFinding(MIGRATE_REGISTRY.require('RV-011'), {
         template: 'invalid',
-        ...(item.location.file === undefined ? {} : { file: item.location.file }),
-        pointer: item.location.pointer ?? '',
-        ...(item.location.range === undefined ? {} : { range: item.location.range }),
-        ...(item.actual === undefined ? {} : { actual: item.actual }),
+        ...optional('file', item.location.file),
+        ...optional('pointer', item.location.pointer),
+        ...optional('range', item.location.range),
+        ...optional('actual', item.actual),
       }),
     );
 }
