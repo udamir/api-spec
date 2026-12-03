@@ -1,7 +1,9 @@
 /**
  * The inventory's history (AD §13.2): for each migration, the main-line commit that appended its inventory line (a
- * first-parent log of `migrations.yaml`; on a main line of merges, the merge commit that brought the MR in). The
- * commit's first parent and the commit are the two sides of that migration's change.
+ * first-parent log of `migrations.yaml`; on a main line of merges, the merge commit that brought the MR in). A
+ * migration's change spans from that commit's first parent to the commit before the next migration's listing commit
+ * (migrations-006): its first apply lists it, and the commits after that (on a branch, after a fast-forward or rebase
+ * merge) carry the rest of its change.
  */
 import { INVENTORY_FILE } from '../layout/index.ts';
 import { parseInventory } from '../migrate/index.ts';
@@ -13,6 +15,8 @@ export interface InventoryCommit {
   readonly parent?: string;
   /** The tags this commit appended, in inventory order */
   readonly tags: readonly string[];
+  /** The last commit of the change: the first parent of the next commit that appended a tag (`undefined`: the end of the range) */
+  readonly end?: string;
 }
 
 function tagsOf(bytes: Uint8Array | undefined): readonly string[] {
@@ -28,21 +32,33 @@ export async function inventoryAt(git: GitContext, revision: string): Promise<re
 export async function inventoryCommits(git: GitContext, revision: string): Promise<Map<string, InventoryCommit>> {
   const log = await firstParentLog(git, revision, INVENTORY_FILE);
   const reader = openCatFile(git);
-  const out = new Map<string, InventoryCommit>();
+  const records: InventoryCommit[] = [];
   try {
     let known: ReadonlySet<string> = new Set();
     for (const entry of log) {
       const tags = tagsOf(await reader.read(`${entry.commit}:${INVENTORY_FILE}`));
-      const record: InventoryCommit = {
-        commit: entry.commit,
-        ...(entry.parents[0] === undefined ? {} : { parent: entry.parents[0] }),
-        tags: tags.filter((tag) => !known.has(tag)),
-      };
-      record.tags.filter((tag) => !out.has(tag)).forEach((tag) => out.set(tag, record));
+      const appended = tags.filter((tag) => !known.has(tag));
+      if (appended.length > 0)
+        records.push({
+          commit: entry.commit,
+          ...(entry.parents[0] === undefined ? {} : { parent: entry.parents[0] }),
+          tags: appended,
+        });
       known = new Set(tags);
     }
   } finally {
     await reader.close();
   }
+  return byTag(records);
+}
+
+/** Each tag's first listing record, ending where the next listing begins. */
+function byTag(records: readonly InventoryCommit[]): Map<string, InventoryCommit> {
+  const out = new Map<string, InventoryCommit>();
+  records.forEach((record, index) => {
+    const end = records[index + 1]?.parent;
+    const ranged: InventoryCommit = end === undefined ? record : { ...record, end };
+    for (const tag of record.tags) if (!out.has(tag)) out.set(tag, ranged);
+  });
   return out;
 }
