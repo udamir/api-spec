@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vite-plus/test';
+import { brief, checkFiles, endpointFile, modelFile, stageFindings, withFiles } from '../../../test/support/lint.ts';
+import { buildTree, memoryStore, ordersFiles } from '../../../test/support/tree.ts';
+import { assemble } from '../../assemble/index.ts';
+import { buildGraph } from '../../graph/index.ts';
+import { defaultManifest } from '../../layout/index.ts';
+import { ENGINE_MAP, BY_REDOCLY_ID } from '../engineRules.ts';
+import { engineRuleConfig, lintAssembled, pointerOf } from '../redocly.ts';
+import { ENGINE_STAGE } from './engine.ts';
+import { REFERENCES_STAGE } from './references.ts';
+
+const shared = ordersFiles('shared');
+const GET = 'api/orders/getOrder.yaml';
+
+describe('engine stage', () => {
+  it('passes the orders trees', async () => {
+    expect(await stageFindings(ENGINE_STAGE, shared)).toEqual([]);
+    expect(await stageFindings(ENGINE_STAGE, ordersFiles('isolated'))).toEqual([]);
+  });
+
+  it('maps Redocly problems to aspec rules at the tree file, pointer and line', async () => {
+    const files = withFiles(shared, {
+      [GET]: (shared[GET] ?? '').replace('summary: Get an order\n', '').replace('  - name: orderId', '  - name: id'),
+      'types/OrderStatus.yaml': modelFile({ type: 'string', enum: ['new', 1] }),
+    });
+    const findings = await stageFindings(ENGINE_STAGE, files);
+    expect(brief(findings)).toEqual([
+      `OA-004 engine ${GET} /parameters`,
+      `OA-004 engine ${GET} /parameters/0/name`,
+      `OA-011 engine ${GET} /summary`,
+      'SC-003 engine types/OrderStatus.yaml /v1.0/enum/1',
+    ]);
+    const summary = findings.find((finding) => finding.rule === 'OA-011');
+    expect(summary?.message.text).toBe('The assembled document breaks the OpenAPI rule operation-summary.');
+    expect(summary?.level).toBe('W');
+    expect(summary?.location.range?.startLine).toBe(2);
+    expect(summary?.context?.endpoint).toBe('getOrder');
+  });
+
+  it('is blocked while a reference does not resolve', async () => {
+    const files = withFiles(shared, { [GET]: (shared[GET] ?? '').replace('OrderId.yaml', 'Nope.yaml') });
+    const result = await checkFiles(files, { stages: [REFERENCES_STAGE, ENGINE_STAGE] });
+    const engine = result.stages.find((stage) => stage.id === 'engine');
+    expect(engine).toMatchObject({ state: 'blocked', reason: 'blocked by resolved-references (RF-002)' });
+  });
+
+  it('reports structure problems of a tree without openapi.yaml without a file', async () => {
+    const files = withFiles(shared, { 'openapi.yaml': null });
+    const findings = await stageFindings(ENGINE_STAGE, files);
+    expect(findings.some((finding) => finding.rule === 'OA-001' && finding.location.file === undefined)).toBe(true);
+  });
+
+  it('drops problems of rules it does not map', async () => {
+    const tree = await buildTree(
+      withFiles(shared, { 'api/x/getX.yaml': endpointFile('GET /x', { responses: { '200': { description: 'x' } } }) }),
+    );
+    const real = assemble(tree);
+    const document = {
+      ...real.document,
+      info: { title: 'x', version: '1', 'x-y': { $ref: 'https://example.invalid/a.yaml' } },
+    };
+    const paths = { '/a': { $ref: 'https://example.invalid/b.yaml' } };
+    const problems = await lintAssembled({ ...document, paths });
+    expect(problems.some((problem) => BY_REDOCLY_ID.get(problem.code) === undefined)).toBe(true);
+    const outcome = await ENGINE_STAGE.run({
+      tree,
+      manifest: defaultManifest(),
+      store: memoryStore({}),
+      referenceDate: '2026-01-01T00:00:00.000Z',
+      graph: () => buildGraph(tree),
+      assembled: () => ({ ...real, document: { ...document, paths } }),
+      earlier: [],
+    });
+    expect(outcome.findings.every((finding) => finding.rule.startsWith('OA-'))).toBe(true);
+  });
+
+  it('configures every mapped Redocly rule and reads problem pointers', () => {
+    expect(Object.keys(engineRuleConfig())).toHaveLength(ENGINE_MAP.flatMap((rule) => rule.redocly).length + 1);
+    expect(pointerOf({ pointer: '#/paths/~1a' })).toBe('/paths/~1a');
+    expect(pointerOf({ pointer: '/x' })).toBe('/x');
+    expect(pointerOf({})).toBe('');
+    expect(pointerOf(undefined)).toBe('');
+  });
+});

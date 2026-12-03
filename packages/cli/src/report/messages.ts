@@ -81,6 +81,7 @@ export const CORE_RULES: readonly RuleDef[] = [
       'invalid-revision': 'The git revision name is malformed.',
       'needs-repository': 'The option needs a git repository.',
       'invalid-manifest': 'The manifest does not match its schema.',
+      'not-available': 'The option is not available yet: it needs migration capture, which is not part of this build.',
     },
   }),
   defineRule({

@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vite-plus/test';
+import { brief, endpointFile, modelFile, stageFindings, withFiles } from '../../../test/support/lint.ts';
+import { ordersFiles } from '../../../test/support/tree.ts';
+import { VERSIONS_STAGE } from './versions.ts';
+
+const shared = ordersFiles('shared');
+const ok = { responses: { '200': { description: 'ok' } } };
+
+describe('versions stage', () => {
+  it('passes the orders trees', async () => {
+    expect(await stageFindings(VERSIONS_STAGE, shared)).toEqual([]);
+    expect(await stageFindings(VERSIONS_STAGE, ordersFiles('isolated'))).toEqual([]);
+  });
+
+  it('reports a schemas/ file with one user (RV-008), except error models, recursive and public models', async () => {
+    const files = withFiles(shared, {
+      'schemas/Order.yaml': (shared['schemas/Order.yaml'] ?? '').replace(
+        '    note:\n',
+        '    extra:\n      $ref: ./Extra.yaml#/v1.0\n    self:\n      $ref: ./Tree.yaml#/v1.0\n    oops:\n      $ref: ./errors/Oops.yaml#/v1.0\n    note:\n',
+      ),
+      'schemas/Extra.yaml': modelFile({ type: 'string' }),
+      'schemas/Tree.yaml': modelFile({ type: 'object', properties: { child: { $ref: './Tree.yaml#/v1.0' } } }),
+      'schemas/errors/Oops.yaml': modelFile({ type: 'object' }),
+      'schemas/Public.yaml': modelFile({ type: 'object' }),
+    });
+    const findings = await stageFindings(VERSIONS_STAGE, files);
+    expect(brief(findings)).toEqual(['RV-008 single-use schemas/Extra.yaml ']);
+    expect(findings[0]?.related).toEqual([{ file: 'schemas/Order.yaml', role: 'user' }]);
+    expect(findings[0]?.level).toBe('W');
+  });
+
+  it('accepts two-sided supersede links with a deprecated predecessor, by operationId or route', async () => {
+    const files = withFiles(shared, {
+      'api/v/getV1.yaml': endpointFile('GET /v1', { deprecated: true, 'x-aspec-superseded-by': 'getV2', ...ok }),
+      'api/v/getV2.yaml': endpointFile('GET /v2', { 'x-aspec-supersedes': 'GET /v1', ...ok }),
+    });
+    expect(await stageFindings(VERSIONS_STAGE, files)).toEqual([]);
+  });
+
+  it('reports missing, one-sided and dangling links and a predecessor not deprecated (RV-010)', async () => {
+    const files = withFiles(shared, {
+      'api/v/getV1.yaml': endpointFile('GET /v1', { 'x-aspec-superseded-by': 'getV2', ...ok }),
+      'api/v/getV2.yaml': endpointFile('GET /v2', { ...ok }),
+      'api/v/getV3.yaml': endpointFile('GET /v3', { 'x-aspec-supersedes': 'nothing', ...ok }),
+      'api/v/getV4.yaml': endpointFile('GET /v4', { 'x-aspec-supersedes': 4, ...ok }),
+      'api/v/%ZZ.yaml': endpointFile('GET /v5', { 'x-aspec-supersedes': 'getV6', ...ok }),
+      'api/v/getV6.yaml': endpointFile('bad route', { 'x-aspec-superseded-by': 'GET /v5', deprecated: true, ...ok }),
+    });
+    expect(brief(await stageFindings(VERSIONS_STAGE, files))).toEqual([
+      'RV-010 links api/v/getV1.yaml /x-aspec-superseded-by',
+      'RV-010 links api/v/getV3.yaml /x-aspec-supersedes',
+      'RV-010 links api/v/getV4.yaml /x-aspec-supersedes',
+      'RV-010 not-deprecated api/v/getV1.yaml ',
+    ]);
+  });
+});

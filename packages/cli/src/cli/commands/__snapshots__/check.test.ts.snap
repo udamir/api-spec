@@ -1,0 +1,763 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`aspec check > renders stable reports in every format > gitlab-codequality 1`] = `
+"[
+  {
+    "description": "IS-011: OpenAPI ignores this header parameter.",
+    "check_name": "IS-011",
+    "fingerprint": "7ed1f75774d2ba20",
+    "severity": "minor",
+    "location": {
+      "path": "api/orders/listOrders.yaml",
+      "lines": {
+        "begin": 9
+      }
+    }
+  },
+  {
+    "description": "TR-003: The file or folder name is not in canonical encoding.",
+    "check_name": "TR-003",
+    "fingerprint": "7ef45fda599cc987",
+    "severity": "major",
+    "location": {
+      "path": "schemas/Order Item.yaml",
+      "lines": {
+        "begin": 2
+      }
+    }
+  },
+  {
+    "description": "OA-001: The assembled document breaks the OpenAPI rule spec-components-invalid-map-name.",
+    "check_name": "OA-001",
+    "fingerprint": "4e3b3324726218dc",
+    "severity": "major",
+    "location": {
+      "path": "schemas/Order Item.yaml",
+      "lines": {
+        "begin": 3
+      }
+    }
+  },
+  {
+    "description": "SC-013: The default value is not valid against its schema.",
+    "check_name": "SC-013",
+    "fingerprint": "e5cbf67f5465d803",
+    "severity": "major",
+    "location": {
+      "path": "types/OrderId.yaml",
+      "lines": {
+        "begin": 5
+      }
+    }
+  }
+]
+"
+`;
+
+exports[`aspec check > renders stable reports in every format > json 1`] = `
+"{
+  "schemaVersion": "1",
+  "command": "check",
+  "arguments": [
+    "check",
+    "--report",
+    "json"
+  ],
+  "aspecVersion": "1.0.0-rc.0",
+  "manifestDigest": "7447d0a73b706a8548d80513345b8441b34908d830423b9826312ac79da44969",
+  "sourceDigest": "f3a10ce4c3523dbb41c40f9f010d5219721718568aa4bf526d4908b66d4e1b35",
+  "referenceDate": {
+    "date": "2026-06-01T00:00:00.000Z",
+    "source": "clock"
+  },
+  "status": "failed",
+  "exit": {
+    "code": 1,
+    "condition": "findings"
+  },
+  "counts": {
+    "total": 4,
+    "byLevel": {
+      "E": 2,
+      "N": 1,
+      "W": 1,
+      "I": 0
+    },
+    "byRule": {
+      "IS-011": 1,
+      "OA-001": 1,
+      "SC-013": 1,
+      "TR-003": 1
+    }
+  },
+  "summary": {
+    "rootCauses": [
+      "7ed1f75774d2ba20",
+      "7ef45fda599cc987",
+      "4e3b3324726218dc",
+      "e5cbf67f5465d803"
+    ]
+  },
+  "coverage": [
+    {
+      "stage": "composition",
+      "state": "unsupported",
+      "mandatory": false,
+      "reason": "composition analysis needs the compose adapter"
+    },
+    {
+      "stage": "copies",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "engine",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "history",
+      "state": "unsupported",
+      "mandatory": false,
+      "reason": "history verification needs the migration apply engine"
+    },
+    {
+      "stage": "migration-files",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "migration-rules",
+      "state": "unsupported",
+      "mandatory": false,
+      "reason": "migration rules need the migration apply engine"
+    },
+    {
+      "stage": "names",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "parse",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "projections",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "recorded-changes",
+      "state": "unsupported",
+      "mandatory": false,
+      "reason": "recorded-change verification needs the migration apply engine"
+    },
+    {
+      "stage": "references",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "schemas",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "sharing",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "type-files",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "values",
+      "state": "completed",
+      "mandatory": true
+    },
+    {
+      "stage": "versions",
+      "state": "completed",
+      "mandatory": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "7ed1f75774d2ba20",
+      "rule": "IS-011",
+      "ruleVersion": 1,
+      "level": "W",
+      "category": "IS",
+      "message": {
+        "template": "ignored",
+        "text": "OpenAPI ignores this header parameter."
+      },
+      "location": {
+        "file": "api/orders/listOrders.yaml",
+        "pointer": "/parameters/0/name",
+        "range": {
+          "startLine": 9,
+          "startColumn": 11,
+          "endLine": 9,
+          "endColumn": 17
+        }
+      },
+      "context": {
+        "endpoint": "listOrders",
+        "route": "GET /orders"
+      },
+      "actual": "Accept",
+      "remediation": {
+        "fixability": "manual",
+        "action": "Use a security scheme or media types in the migration."
+      }
+    },
+    {
+      "id": "7ef45fda599cc987",
+      "rule": "TR-003",
+      "ruleVersion": 1,
+      "level": "N",
+      "category": "TR",
+      "message": {
+        "template": "name-encoding",
+        "text": "The file or folder name is not in canonical encoding."
+      },
+      "location": {
+        "file": "schemas/Order Item.yaml",
+        "pointer": "",
+        "range": {
+          "startLine": 2,
+          "startColumn": 1,
+          "endLine": 8,
+          "endColumn": 1
+        }
+      },
+      "actual": "schemas/Order Item.yaml",
+      "expected": "schemas/Order%20Item.yaml",
+      "remediation": {
+        "fixability": "safe",
+        "action": "Rename the file with a root rename in the migration (aspec fix --write)."
+      }
+    },
+    {
+      "id": "4e3b3324726218dc",
+      "rule": "OA-001",
+      "ruleVersion": 1,
+      "level": "E",
+      "category": "OA",
+      "message": {
+        "template": "engine",
+        "text": "The assembled document breaks the OpenAPI rule spec-components-invalid-map-name."
+      },
+      "location": {
+        "file": "schemas/Order Item.yaml",
+        "pointer": "/v1.0",
+        "range": {
+          "startLine": 3,
+          "startColumn": 3,
+          "endLine": 4,
+          "endColumn": 1
+        }
+      },
+      "actual": {
+        "engineRule": "spec-components-invalid-map-name",
+        "message": "The map key in schemas \\"Order Item\\" does not match the regular expression \\"^[a-zA-Z0-9\\\\.\\\\-_]+$\\"",
+        "pointer": "/components/schemas/Order Item"
+      },
+      "remediation": {
+        "fixability": "manual",
+        "action": "Correct the node in the migration."
+      }
+    },
+    {
+      "id": "e5cbf67f5465d803",
+      "rule": "SC-013",
+      "ruleVersion": 1,
+      "level": "E",
+      "category": "SC",
+      "message": {
+        "template": "default-invalid",
+        "text": "The default value is not valid against its schema."
+      },
+      "location": {
+        "file": "types/OrderId.yaml",
+        "pointer": "/v1.0/default",
+        "range": {
+          "startLine": 5,
+          "startColumn": 12,
+          "endLine": 5,
+          "endColumn": 13
+        }
+      },
+      "related": [
+        {
+          "file": "types/OrderId.yaml",
+          "pointer": "/v1.0",
+          "range": {
+            "startLine": 3,
+            "startColumn": 3,
+            "endLine": 6,
+            "endColumn": 1
+          },
+          "role": "schema"
+        }
+      ],
+      "actual": {
+        "value": 1,
+        "violations": [
+          {
+            "pointer": "",
+            "keyword": "type"
+          }
+        ]
+      },
+      "remediation": {
+        "fixability": "manual",
+        "action": "Correct or remove the default in the migration."
+      }
+    }
+  ],
+  "data": {
+    "stages": [
+      {
+        "id": "parse",
+        "state": "completed",
+        "rules": [
+          "IN-001",
+          "IN-002",
+          "IN-003",
+          "IN-004",
+          "RV-002",
+          "RV-007",
+          "RV-014",
+          "TR-005"
+        ],
+        "findings": 0
+      },
+      {
+        "id": "migration-files",
+        "state": "completed",
+        "rules": [
+          "RV-004",
+          "RV-005",
+          "RV-013"
+        ],
+        "findings": 0
+      },
+      {
+        "id": "recorded-changes",
+        "state": "unsupported",
+        "rules": [
+          "RV-016"
+        ],
+        "findings": 0
+      },
+      {
+        "id": "references",
+        "state": "completed",
+        "rules": [
+          "RF-001",
+          "RF-002",
+          "RF-004",
+          "RV-001",
+          "RV-015"
+        ],
+        "findings": 0
+      },
+      {
+        "id": "versions",
+        "state": "completed",
+        "rules": [
+          "RV-008",
+          "RV-010"
+        ],
+        "findings": 0
+      },
+      {
+        "id": "sharing",
+        "state": "completed",
+        "rules": [
+          "IS-002",
+          "IS-009",
+          "IS-011"
+        ],
+        "findings": 1
+      },
+      {
+        "id": "copies",
+        "state": "completed",
+        "rules": [
+          "IS-012",
+          "IS-015",
+          "RV-008"
+        ],
+        "findings": 0
+      },
+      {
+        "id": "type-files",
+        "state": "completed",
+        "rules": [
+          "IS-003",
+          "IS-010"
+        ],
+        "findings": 0
+      },
+      {
+        "id": "schemas",
+        "state": "completed",
+        "rules": [
+          "SC-010",
+          "SC-011",
+          "SC-012"
+        ],
+        "findings": 0
+      },
+      {
+        "id": "projections",
+        "state": "completed",
+        "rules": [
+          "ME-004",
+          "ME-007",
+          "ME-009",
+          "ME-010",
+          "ME-011"
+        ],
+        "findings": 0
+      },
+      {
+        "id": "names",
+        "state": "completed",
+        "rules": [
+          "TR-003",
+          "TR-004",
+          "TR-010",
+          "TR-013",
+          "TR-015",
+          "TR-016"
+        ],
+        "findings": 1
+      },
+      {
+        "id": "engine",
+        "state": "completed",
+        "rules": [
+          "OA-001",
+          "OA-002",
+          "OA-003",
+          "OA-004",
+          "OA-005",
+          "OA-007",
+          "OA-009",
+          "OA-011",
+          "OA-012",
+          "OA-013",
+          "OA-015",
+          "SC-001",
+          "SC-002",
+          "SC-003",
+          "SC-004",
+          "SC-007",
+          "EX-003"
+        ],
+        "findings": 1
+      },
+      {
+        "id": "values",
+        "state": "completed",
+        "rules": [
+          "SC-013",
+          "EX-005"
+        ],
+        "findings": 1
+      },
+      {
+        "id": "composition",
+        "state": "unsupported",
+        "rules": [],
+        "findings": 0
+      },
+      {
+        "id": "migration-rules",
+        "state": "unsupported",
+        "rules": [
+          "RV-002",
+          "RV-003",
+          "RV-005",
+          "RV-006",
+          "RV-009",
+          "RV-011",
+          "RV-013",
+          "RV-018",
+          "RV-019",
+          "RV-020"
+        ],
+        "findings": 0
+      },
+      {
+        "id": "history",
+        "state": "unsupported",
+        "rules": [
+          "RV-017"
+        ],
+        "findings": 0
+      }
+    ],
+    "suppressed": 0,
+    "outOfScope": 0
+  }
+}
+"
+`;
+
+exports[`aspec check > renders stable reports in every format > md 1`] = `
+"### aspec check: failed
+
+4 findings: E 2, N 1, W 1, I 0. Exit 1 (findings).
+
+- **W** IS\\-011 \`api/orders/listOrders.yaml\` line 9: OpenAPI ignores this header parameter. Fix (manual): Use a security scheme or media types in the migration.
+  - pointer \`/parameters/0/name\`
+  - endpoint \`listOrders\`
+  - actual \`Accept\`
+- **N** TR\\-003 \`schemas/Order Item.yaml\` line 2: The file or folder name is not in canonical encoding. Fix (safe): Rename the file with a root rename in the migration \\(aspec fix \\-\\-write\\).
+  - pointer \`\`
+  - actual \`schemas/Order Item.yaml\`
+  - expected \`schemas/Order%20Item.yaml\`
+- **E** OA\\-001 \`schemas/Order Item.yaml\` line 3: The assembled document breaks the OpenAPI rule spec\\-components\\-invalid\\-map\\-name. Fix (manual): Correct the node in the migration.
+  - pointer \`/v1.0\`
+  - actual:
+
+    ~~~
+    {
+      "engineRule": "spec-components-invalid-map-name",
+      "message": "The map key in schemas \\"Order Item\\" does not match the regular expression \\"^[a-zA-Z0-9\\\\.\\\\-_]+$\\"",
+      "pointer": "/components/schemas/Order Item"
+    }
+    ~~~
+
+- **E** SC\\-013 \`types/OrderId.yaml\` line 5: The default value is not valid against its schema. Fix (manual): Correct or remove the default in the migration.
+  - pointer \`/v1.0/default\`
+  - actual \`{"value":1,"violations":[{"pointer":"","keyword":"type"}]}\`
+"
+`;
+
+exports[`aspec check > renders stable reports in every format > sarif 1`] = `
+"{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aspec",
+          "version": "1.0.0-rc.0",
+          "rules": [
+            {
+              "id": "IS-011",
+              "name": "header-parameter",
+              "shortDescription": {
+                "text": "A header parameter OpenAPI ignores (Accept, Content-Type, Authorization) or one that carries credentials (lint.credentialHeaderPatterns)."
+              },
+              "helpUri": "aspec:rules/IS-011"
+            },
+            {
+              "id": "OA-001",
+              "name": "structure",
+              "shortDescription": {
+                "text": "The assembled document is not a structurally valid OpenAPI 3.1 document. Reported by the lint engine on the assembled document, mapped back to the tree file and line."
+              },
+              "helpUri": "aspec:rules/OA-001"
+            },
+            {
+              "id": "SC-013",
+              "name": "default-invalid",
+              "shortDescription": {
+                "text": "A default value is not valid against its schema (JSON Schema 2020-12)."
+              },
+              "helpUri": "aspec:rules/SC-013"
+            },
+            {
+              "id": "TR-003",
+              "name": "name-encoding",
+              "shortDescription": {
+                "text": "A file or folder name is not in canonical encoding (AD §11.3 Names)."
+              },
+              "helpUri": "aspec:rules/TR-003"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "IS-011",
+          "level": "warning",
+          "message": {
+            "text": "OpenAPI ignores this header parameter."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "api/orders/listOrders.yaml"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 11,
+                  "endLine": 9,
+                  "endColumn": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "aspec/v1": "7ed1f75774d2ba20"
+          },
+          "properties": {
+            "fixability": "manual",
+            "actual": "Accept"
+          }
+        },
+        {
+          "ruleId": "TR-003",
+          "level": "error",
+          "message": {
+            "text": "The file or folder name is not in canonical encoding."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "schemas/Order Item.yaml"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1,
+                  "endLine": 8,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "aspec/v1": "7ef45fda599cc987"
+          },
+          "properties": {
+            "fixability": "safe",
+            "actual": "schemas/Order Item.yaml",
+            "expected": "schemas/Order%20Item.yaml"
+          }
+        },
+        {
+          "ruleId": "OA-001",
+          "level": "error",
+          "message": {
+            "text": "The assembled document breaks the OpenAPI rule spec-components-invalid-map-name."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "schemas/Order Item.yaml"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 3,
+                  "endLine": 4,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "aspec/v1": "4e3b3324726218dc"
+          },
+          "properties": {
+            "fixability": "manual",
+            "actual": "{\\"engineRule\\":\\"spec-components-invalid-map-name\\",\\"message\\":\\"The map key in schemas \\\\\\"Order Item\\\\\\" does not match the regular expression \\\\\\"^[a-zA-Z0-9\\\\\\\\.\\\\\\\\-_]+$\\\\\\"\\",\\"pointer\\":\\"/components/schemas/Order Item\\"}"
+          }
+        },
+        {
+          "ruleId": "SC-013",
+          "level": "error",
+          "message": {
+            "text": "The default value is not valid against its schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "types/OrderId.yaml"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 12,
+                  "endLine": 5,
+                  "endColumn": 13
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 0,
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "types/OrderId.yaml"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 3,
+                  "endLine": 6,
+                  "endColumn": 1
+                }
+              },
+              "message": {
+                "text": "schema"
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "aspec/v1": "e5cbf67f5465d803"
+          },
+          "properties": {
+            "fixability": "manual",
+            "actual": "{\\"value\\":1,\\"violations\\":[{\\"pointer\\":\\"\\",\\"keyword\\":\\"type\\"}]}"
+          }
+        }
+      ]
+    }
+  ]
+}
+"
+`;
+
+exports[`aspec check > renders stable reports in every format > text 1`] = `
+"aspec check: failed (exit 1, findings)
+reference date: 2026-06-01T00:00:00.000Z (clock)
+W IS-011 api/orders/listOrders.yaml:9:11 /parameters/0/name
+  OpenAPI ignores this header parameter.
+  actual: Accept
+  fix (manual): Use a security scheme or media types in the migration.
+N TR-003 schemas/Order Item.yaml:2:1
+  The file or folder name is not in canonical encoding.
+  actual: schemas/Order Item.yaml
+  expected: schemas/Order%20Item.yaml
+  fix (safe): Rename the file with a root rename in the migration (aspec fix --write).
+E OA-001 schemas/Order Item.yaml:3:3 /v1.0
+  The assembled document breaks the OpenAPI rule spec-components-invalid-map-name.
+  actual: {"engineRule":"spec-components-invalid-map-name","message":"The map key in schemas \\"Order Item\\" does not match the regular expression \\"^[a-zA-Z0-9\\\\.\\\\-_]+$\\"","pointer":"/components/schemas/Order Item"}
+  fix (manual): Correct the node in the migration.
+E SC-013 types/OrderId.yaml:5:12 /v1.0/default
+  The default value is not valid against its schema.
+  actual: {"value":1,"violations":[{"pointer":"","keyword":"type"}]}
+  schema: types/OrderId.yaml:3:3 /v1.0
+  fix (manual): Correct or remove the default in the migration.
+findings: 4 (E 2, N 1, W 1, I 0)
+coverage composition: unsupported: composition analysis needs the compose adapter
+coverage history: unsupported: history verification needs the migration apply engine
+coverage migration-rules: unsupported: migration rules need the migration apply engine
+coverage recorded-changes: unsupported: recorded-change verification needs the migration apply engine
+"
+`;

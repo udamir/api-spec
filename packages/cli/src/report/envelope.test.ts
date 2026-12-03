@@ -103,6 +103,17 @@ describe('buildReport', () => {
     expect(buildReport({ ...base, filter: { levels: [], files: [] } }).summary.truncated).toBeUndefined();
   });
 
+  it('filters by endpoint (operationId or route) without changing pass or fail', () => {
+    const inEndpoint = { ...fixtureFinding({ file: 'api/a.yaml' }), context: { endpoint: 'getA', route: 'GET /a' } };
+    const elsewhere = fixtureFinding({ file: 'schemas/b.yaml', n: 2 });
+    const base = { command: 'check', rules: FIXTURE_RULES, findings: [inEndpoint, elsewhere] };
+    expect(buildReport({ ...base, filter: { endpoints: ['getA'] } }).findings).toEqual([inEndpoint]);
+    expect(buildReport({ ...base, filter: { endpoints: ['GET /a'] } }).findings).toEqual([inEndpoint]);
+    const none = buildReport({ ...base, filter: { endpoints: ['other'] } });
+    expect(none.findings).toEqual([]);
+    expect(none.exit.code).toBe(1);
+  });
+
   it('matches related locations in the file filter', () => {
     const report = fixtureReport({ filter: { files: ['schemas/A.yaml'] } });
     expect(report.findings).toHaveLength(1);
