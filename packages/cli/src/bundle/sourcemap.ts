@@ -48,8 +48,14 @@ export interface Lineage {
   readonly origins: OriginIndex;
 }
 
-/** Pre-document pointers an output node comes from, the first one winning. */
-type Candidates = readonly string[];
+/** A pre-document node: its pointer and its value (carried along so no node is looked up from the root again). */
+interface Candidate {
+  readonly pointer: string;
+  readonly value: Json | undefined;
+}
+
+/** Pre-document nodes an output node comes from, the first one winning. */
+type Candidates = readonly Candidate[];
 
 const MAX_CANDIDATES = 32;
 
@@ -65,38 +71,45 @@ function targetOf(ref: Json | undefined): string | undefined {
 }
 
 /** A node and, transitively, its `allOf` members and `$ref` target. */
-function expand(pre: JsonObject, pointer: string, into: string[]): void {
-  if (into.includes(pointer) || into.length >= MAX_CANDIDATES) return;
-  into.push(pointer);
-  const value = getAtPointer(pre, pointer);
+function expand(pre: JsonObject, candidate: Candidate, into: Candidate[]): void {
+  if (into.some((item) => item.pointer === candidate.pointer) || into.length >= MAX_CANDIDATES) return;
+  into.push(candidate);
+  const { value, pointer } = candidate;
   if (!isJsonObject(value)) return;
   const members = getProp(value, 'allOf');
   if (isJsonArray(members))
-    for (const index of members.keys()) expand(pre, childPointer(childPointer(pointer, 'allOf'), index), into);
+    for (const [index, member] of members.entries())
+      expand(pre, { pointer: childPointer(childPointer(pointer, 'allOf'), index), value: member }, into);
   const target = targetOf(getProp(value, '$ref'));
-  if (target !== undefined) expand(pre, target, into);
+  if (target !== undefined) expand(pre, { pointer: target, value: getAtPointer(pre, target) }, into);
 }
 
 function step(lineage: Lineage, candidates: Candidates, key: string): Candidates {
-  const expanded: string[] = [];
-  for (const pointer of candidates) expand(lineage.pre, pointer, expanded);
-  return expanded.flatMap((pointer) => {
-    const value = getAtPointer(lineage.pre, pointer);
-    return (isJsonObject(value) || isJsonArray(value)) && Object.hasOwn(value, key) ? [childPointer(pointer, key)] : [];
-  });
+  const expanded: Candidate[] = [];
+  for (const candidate of candidates) expand(lineage.pre, candidate, expanded);
+  return expanded.flatMap(({ pointer, value }) =>
+    (isJsonObject(value) || isJsonArray(value)) && Object.hasOwn(value, key)
+      ? [{ pointer: childPointer(pointer, key), value: isJsonArray(value) ? value[Number(key)] : getProp(value, key) }]
+      : [],
+  );
 }
 
 /** A projection the generator form wrapped: `{ $ref, …siblings }` without `allOf` in the pre document. */
-function isWrapped(lineage: Lineage, candidates: Candidates): boolean {
-  const value = candidates[0] === undefined ? undefined : getAtPointer(lineage.pre, candidates[0]);
+function isWrapped(candidates: Candidates): boolean {
+  const value = candidates[0]?.value;
   return isJsonObject(value) && !Object.hasOwn(value, 'allOf') && getProp(value, '$ref') !== undefined;
 }
 
+const SCHEMAS = '/components/schemas';
+
 /** The candidates of an output member: renamed components, the generator's `allOf` wrapper, then `step`. */
 function next(lineage: Lineage, candidates: Candidates, key: string, parentKey: string): Candidates {
-  const original = candidates[0] === '/components/schemas' ? lineage.renamed.get(key) : undefined;
-  if (original !== undefined) return [childPointer('/components/schemas', original)];
-  if ((key === 'allOf' || parentKey === 'allOf') && isWrapped(lineage, candidates)) return candidates;
+  const original = candidates[0]?.pointer === SCHEMAS ? lineage.renamed.get(key) : undefined;
+  if (original !== undefined) {
+    const pointer = childPointer(SCHEMAS, original);
+    return [{ pointer, value: getAtPointer(lineage.pre, pointer) }];
+  }
+  if ((key === 'allOf' || parentKey === 'allOf') && isWrapped(candidates)) return candidates;
   return step(lineage, candidates, key);
 }
 
@@ -135,7 +148,7 @@ function membersOf(value: Json): [string, Json][] {
 
 function originOf(walk: Walk, candidates: Candidates): Origin | undefined {
   const [first] = candidates;
-  return first === undefined ? undefined : walk.lineage.origins.lookup(relocate(walk.lineage, first));
+  return first === undefined ? undefined : walk.lineage.origins.lookup(relocate(walk.lineage, first.pointer));
 }
 
 function extended(origin: Origin | undefined, member: string): Origin | undefined {
@@ -164,7 +177,13 @@ export function sourceMap(input: {
   const walk: Walk = { lineage: input.lineage, mappings: {} };
   const root = input.lineage.origins.lookup('');
   if (root !== undefined) walk.mappings[''] = entryOf(root);
-  visit(walk, { value: input.output, pointer: '', key: '', candidates: [''], origin: root });
+  visit(walk, {
+    value: input.output,
+    pointer: '',
+    key: '',
+    candidates: [{ pointer: '', value: input.lineage.pre }],
+    origin: root,
+  });
   return { version: 1, output: input.file, sourceDigest: `sha256:${input.sourceDigest}`, mappings: walk.mappings };
 }
 
