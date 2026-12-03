@@ -1,2 +1,13 @@
-// Public API of this package: filled in by its implementation wave (see STATUS.md).
-export type Placeholder = never
+// Public API: text → ParsedDocument for JSON and YAML (Spectral-identical), `.proto` modules and buf images.
+
+export type * from "./types.ts"
+export { parseDocument, spectralParserFor, type ParseDocumentOptions } from "./document.ts"
+export { parseJson } from "./json.ts"
+export { parseYaml } from "./yaml.ts"
+export { readBufWorkYaml, readBufYaml, readLintConfig } from "./proto/buf-config.ts"
+export type { BufConfigVersion, BufLintConfig, BufModuleConfig } from "./proto/buf-config.ts"
+export type { ProtoDocument } from "./proto/document.ts"
+export { loadBufImage, type BufImageInput } from "./proto/image.ts"
+export { memoryProtoIO, nodeProtoIO, type DirEntry, type ProtoIO } from "./proto/io.ts"
+export { loadProtoModule, loadProtoModules, type LoadProtoOptions } from "./proto/module.ts"
+export { findProtoModules, type ProtoModule } from "./proto/modules.ts"
