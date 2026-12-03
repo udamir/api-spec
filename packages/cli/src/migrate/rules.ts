@@ -1,5 +1,5 @@
 /**
- * The findings the `migration` command adds (MCD §11): MN-001..MN-009. Templates hold CLI-authored words only; files,
+ * The findings the `migration` command adds (MCD §11): MN-001..MN-011. Templates hold CLI-authored words only; files,
  * paths and values go in typed fields. The RV family stays in `revision`.
  */
 import { createRuleRegistry, defineRule, type RuleDef } from '../report/index.ts';
@@ -104,11 +104,16 @@ export const MN_RULES: readonly RuleDef[] = [
     id: 'MN-009',
     level: 'E',
     title: 'base-missing',
-    description: 'The base commit of the migration is not available locally.',
+    description:
+      'The commit recorded-change verification compares with is not available locally: the base commit of the open migration, or the parent commit on the target branch in a shallow clone. Verification never passes without it.',
     fixability: 'manual',
-    action: 'Fetch it: git fetch.',
+    action:
+      'Fetch the history: git fetch (a shallow clone: git fetch --unshallow; in CI check out with fetch-depth: 0).',
     condition: 'missing',
-    templates: { 'base-missing': 'The base commit of the migration is not available.' },
+    templates: {
+      'base-missing': 'The base commit of the migration is not available.',
+      shallow: 'The repository is a shallow clone: the parent commit to verify against is not available.',
+    },
   }),
   defineRule({
     id: 'MN-010',
@@ -119,6 +124,17 @@ export const MN_RULES: readonly RuleDef[] = [
     fixability: 'manual',
     action: 'Run the interrupted command again (aspec migration apply), then capture.',
     templates: { 'rolled-back': 'An interrupted transaction was rolled back; capture recorded nothing.' },
+  }),
+  defineRule({
+    id: 'MN-011',
+    level: 'E',
+    title: 'base-without-tree',
+    description:
+      'The base commit of the migration holds no tree (no aspec.yaml): it precedes aspec init, so applying the migration on it would delete the whole tree.',
+    fixability: 'manual',
+    action: 'Base the migration on a commit after aspec init: aspec migration new <tag> "<title>" --target <ref>.',
+    condition: 'missing',
+    templates: { 'base-without-tree': 'The base commit holds no aspec tree; nothing was written.' },
   }),
 ];
 

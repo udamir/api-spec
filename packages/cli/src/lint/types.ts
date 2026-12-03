@@ -36,14 +36,18 @@ export interface StageContext {
   readonly earlier: readonly Finding[];
 }
 
-/** A stage's own verdict on its coverage; `blocked` and `failed` are decided by the runner. */
-export type StageState = Extract<CoverageState, 'completed' | 'unsupported'>;
+/**
+ * A stage's own verdict on its coverage; `blocked` is decided by the runner, and so is `failed` for a stage that
+ * throws. A stage reports `failed` itself when a prerequisite it names in its findings stops it (a mandatory one: the
+ * analysis is incomplete, exit 6, never a pass); `unsupported` only where there is nothing to analyse.
+ */
+export type StageState = Extract<CoverageState, 'completed' | 'unsupported' | 'failed'>;
 
 export interface StageOutcome {
   readonly findings: readonly Finding[];
   /** Default `completed` */
   readonly state?: StageState;
-  /** CLI-authored reason for an `unsupported` state */
+  /** CLI-authored reason for an `unsupported` or `failed` state */
   readonly reason?: string;
 }
 

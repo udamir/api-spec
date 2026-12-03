@@ -113,18 +113,25 @@ function baseMissing(commit: string | undefined, cause?: unknown): AspecError {
   );
 }
 
+/** MN-011: the base commit precedes `aspec init` (no `aspec.yaml`); applying on it would delete the whole tree. */
+function baseWithoutTree(commit: string): AspecError {
+  return new AspecError('missing', { rule: 'MN-011', template: 'base-without-tree', actual: commit });
+}
+
 /**
  * The layout of a commit: its own manifest's, else the given one. A base is read with the layout it was written in, so
  * an endpoint folder changed on the branch without moving the endpoint files (AD §5: that is a migration of root
  * renames) shows as removed endpoints (RV-006) instead of a base without endpoints.
  */
-async function committedLayout(store: FileStore, layout: Layout): Promise<Layout> {
-  const bytes = await store.read(MANIFEST_FILE);
-  const manifest = bytes === undefined ? undefined : parseManifest(bytes).manifest;
+function committedLayout(bytes: Uint8Array, layout: Layout): Layout {
+  const manifest = parseManifest(bytes).manifest;
   return manifest === undefined ? layout : layoutOf(manifest);
 }
 
-/** The base tree read from git at `commit` (MN-009, exit 3, when the commit is not available). */
+/**
+ * The base tree read from git at `commit`: MN-009 (exit 3) when the commit is not available, MN-011 (exit 3) when it
+ * holds no tree (a commit before `aspec init`).
+ */
 export async function readBase(git: GitContext, commit: string | undefined, layout: Layout): Promise<BaseTree> {
   if (commit === undefined) throw baseMissing(commit);
   const store = await GitTreeStore.open(git, commit).catch((error: unknown) => {
@@ -134,7 +141,9 @@ export async function readBase(git: GitContext, commit: string | undefined, layo
     throw error;
   });
   try {
-    return await baseOfStore(store, await committedLayout(store, layout), store.commit);
+    const manifest = await store.read(MANIFEST_FILE);
+    if (manifest === undefined) throw baseWithoutTree(store.commit);
+    return await baseOfStore(store, committedLayout(manifest, layout), store.commit);
   } finally {
     await store.close();
   }

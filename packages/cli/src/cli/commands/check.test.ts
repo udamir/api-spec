@@ -180,9 +180,10 @@ describe('aspec check', () => {
       'README.md': 'not in the tree',
     });
     const all = await runCli(['check', '--report', 'json'], repo.dir);
-    expect(filesOf(all)).toEqual(['schemas/Money.yaml', 'types/OrderId.yaml']);
+    // the uncommitted edit of the init commit's tree is also unrecorded (RV-016)
+    expect(filesOf(all)).toEqual(['schemas/Money.yaml', 'types/OrderId.yaml', 'types/OrderId.yaml']);
     const scoped = await runCli(['check', '--changed-since', 'HEAD', '--report', 'json'], repo.dir);
-    expect(filesOf(scoped)).toEqual(['types/OrderId.yaml']);
+    expect(filesOf(scoped)).toEqual(['types/OrderId.yaml', 'types/OrderId.yaml']);
     expect(dataOf(scoped)).toMatchObject({ changed: ['types/OrderId.yaml'], outOfScope: 1 });
     await repo.remove(['types/OrderId.yaml']);
     const removed = await runCli(['check', '--changed-since', 'HEAD', '--report', 'json'], repo.dir);

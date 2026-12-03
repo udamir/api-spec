@@ -3,7 +3,7 @@
  * (MCD §9). Each writes through a transaction; capture writes the migration first and then applies it (so a gate
  * refusal of the apply never loses the captured edits), discarding only the captured paths.
  */
-import type { Manifest } from '../layout/index.ts';
+import { MANIFEST_FILE, type Manifest } from '../layout/index.ts';
 import { createFinding, type Finding, type PlannedOperation } from '../report/index.ts';
 import { FsStore } from '../store/index.ts';
 import { runTransaction, type TransactionResult } from '../txn/index.ts';
@@ -115,6 +115,10 @@ export async function runNew(input: NewInput): Promise<NewOutcome> {
     return refusal([createFinding(MIGRATE_REGISTRY.require('RV-004'), { template: problem, actual: tag })]);
   const targets = await targetOf(input.git, input.target);
   const target = targets.base;
+  if ((await readFileAt(input.git, target.commit, MANIFEST_FILE)) === undefined)
+    return refusal([
+      createFinding(MIGRATE_REGISTRY.require('MN-011'), { template: 'base-without-tree', actual: target.commit }),
+    ]);
   const refused = await tagRefusal(input, tag, targets);
   if (refused !== undefined) return refused;
   const file = migrationPath(tag);

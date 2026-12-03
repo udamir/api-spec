@@ -5,7 +5,8 @@
 import { readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
-import { gitSandbox } from '../../test/support/gitSandbox.ts';
+import { gitSandbox, type GitSandbox } from '../../test/support/gitSandbox.ts';
+import { tempDir } from '../../test/support/tempDir.ts';
 import { json, object } from '../../test/support/json.ts';
 import { migrationText, ordersRepo, readText, SCHEDULE } from '../../test/support/migrate.ts';
 import { runCli, type CliRun } from '../../test/support/runCli.ts';
@@ -151,7 +152,7 @@ describe('recorded-changes (RV-016)', () => {
     expect(stage(committed, 'recorded-changes')).toMatchObject({ state: 'completed' });
   });
 
-  it('reports unsupported without a repository, without the base, and with an open migration that does not parse', async () => {
+  it('reports unsupported only without a repository; an open migration that does not parse fails both stages', async () => {
     const outside = await runCli(
       ['check', '--verify-history', '--report', 'json'],
       await treeDir(fixtureFiles('orders/shared')),
@@ -165,14 +166,13 @@ describe('recorded-changes (RV-016)', () => {
     expect(stage(await runCli(['check', '--report', 'json'], repo.dir), 'history')).toMatchObject({
       state: 'unsupported',
     });
-    await writeFile(join(repo.dir, FILE), migrationText('LB-3101', 'f'.repeat(40), []));
-    expect(stage(await runCli(['check', '--report', 'json'], repo.dir), 'recorded-changes')).toMatchObject({
-      state: 'unsupported',
-    });
     await writeFile(join(repo.dir, FILE), 'nope: [\n');
-    expect(stage(await runCli(['check', '--report', 'json'], repo.dir), 'migration-rules')).toMatchObject({
-      state: 'unsupported',
+    const unparsable = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(stage(unparsable, 'migration-rules')).toMatchObject({
+      state: 'failed',
+      reason: 'the open migration does not parse',
     });
+    expect(unparsable.exitCode).toBe(6);
     await writeFile(
       join(repo.dir, FILE),
       migrationText('LB-3101', repo.base, [{ file: ORDER, remove: [{ path: '/nope' }] }]),
@@ -182,6 +182,132 @@ describe('recorded-changes (RV-016)', () => {
     expect(found(failing, 'RV-019')).toEqual(['RV-019 missing migrations/LB-3101.yaml /changes/0/remove/0']);
   });
 });
+
+const HAND_EDIT = (text: string): string => text.replace('Buyer of the order', 'Hand edited');
+
+/** The applied and committed branch with an unrecorded hand edit (RV-016 when verified). */
+async function handEdited(): Promise<Awaited<ReturnType<typeof applied>>> {
+  const repo = await applied([DESCRIBE]);
+  await repo.commit('LB-3101');
+  await writeFile(join(repo.dir, ORDER), HAND_EDIT(await readText(repo.dir, ORDER)));
+  expect(found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-016')).toHaveLength(1);
+  return repo;
+}
+
+describe('recorded-change verification never passes what it could not verify', () => {
+  it('fails with RV-005 at each open migration when a second migration is open (issues-01)', async () => {
+    const repo = await handEdited();
+    await writeFile(join(repo.dir, 'migrations/LB-3102.yaml'), migrationText('LB-3102', repo.base, []));
+    for (const args of [['check'], ['check', '--strict', '--rules', 'RV'], ['check', '--target', 'main']]) {
+      const check = await runCli([...args, '--report', 'json'], repo.dir);
+      expect(check.exitCode, args.join(' ')).toBe(6);
+      expect(found(check, 'RV-005')).toEqual([
+        'RV-005 several-open migrations/LB-3101.yaml ',
+        'RV-005 several-open migrations/LB-3102.yaml ',
+      ]);
+      expect(stage(check, 'recorded-changes')).toMatchObject({
+        state: 'failed',
+        mandatory: true,
+        reason: 'more than one migration is open (RV-005)',
+      });
+      expect(stage(check, 'migration-rules')).toMatchObject({ state: 'failed' });
+    }
+    const bundle = await runCli(['bundle', '--out-dir', 'out', '--report', 'json'], repo.dir);
+    expect(bundle.exitCode).toBe(6);
+    expect(bundle.report?.data).toMatchObject({ written: [] });
+  });
+
+  it('stops with MN-009 (exit 3, git fetch) when the base commit is not available (issues-02, code-001)', async () => {
+    const repo = await handEdited();
+    const text = await readText(repo.dir, FILE);
+    await writeFile(join(repo.dir, FILE), text.replace(repo.base, 'abcdef'.repeat(6) + 'abcd'));
+    for (const args of [['check'], ['check', '--strict', '--target', 'main']]) {
+      const check = await runCli([...args, '--report', 'json'], repo.dir);
+      expect(check.exitCode, args.join(' ')).toBe(3);
+      const finding = check.report?.findings.find((item) => item.rule === 'MN-009');
+      expect(finding).toMatchObject({ message: { template: 'base-missing' }, actual: 'abcdef'.repeat(6) + 'abcd' });
+      expect(check.report?.findings.find((item) => item.rule === 'MN-009')?.remediation.command).toBe('git fetch');
+      expect(stage(check, 'recorded-changes')).toMatchObject({
+        state: 'failed',
+        reason: 'the base commit of the migration is not available (git fetch)',
+      });
+    }
+    expect((await runCli(['bundle', '--out-dir', 'out'], repo.dir)).exitCode).toBe(3);
+    // the migration committed with the base: the branch is not taken for the target branch either
+    await repo.commit('unfetched base');
+    expect((await runCli(['check'], repo.dir)).exitCode).toBe(3);
+  });
+
+  it('stops with MN-009 for a migration without a base, and keeps the exit of any other failure to read it', async () => {
+    const fresh = await ordersRepo();
+    const unapplied = migrationText('LB-3101', fresh.base, [DESCRIBE]).replace(/^base: .*\n/m, '');
+    await writeFile(join(fresh.dir, FILE), unapplied);
+    const unset = await runCli(['check', '--report', 'json'], fresh.dir);
+    expect(unset.exitCode).toBe(3);
+    expect(unset.report?.findings.find((item) => item.rule === 'MN-009')).toMatchObject({ actual: null });
+    const repo = await handEdited();
+    // the base's manifest blob is gone from the object store: a git failure, not a missing base
+    const blob = (await repo.git(['rev-parse', `${repo.base}:aspec.yaml`])).stdout.toString().trim();
+    await rm(join(repo.dir, '.git', 'objects', blob.slice(0, 2), blob.slice(2)));
+    const broken = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(broken.exitCode).not.toBe(0);
+    expect(found(broken, 'MN-009')).toEqual([]);
+  });
+
+  it('stops with MN-009 in a shallow clone of a ticket branch or of the target branch (issues-02)', async () => {
+    const repo = await handEdited();
+    await repo.commit('hand edit');
+    const ticket = await shallowClone(repo, 'feature');
+    const check = await runCli(['check', '--report', 'json'], ticket);
+    expect(check.exitCode).toBe(3);
+    expect(found(check, 'MN-009')).toEqual(['MN-009 base-missing  ']);
+    await repo.checkout('main');
+    await repo.write({ [ORDER]: HAND_EDIT(await readText(repo.dir, ORDER)) });
+    await repo.commit('stray edit on main');
+    const main = await shallowClone(repo, 'main');
+    const target = await runCli(['check', '--report', 'json'], main);
+    expect(target.exitCode).toBe(3);
+    expect(found(target, 'MN-009')).toEqual(['MN-009 shallow  ']);
+    expect(target.report?.findings.find((item) => item.rule === 'MN-009')?.remediation.command).toBe(
+      'git fetch --unshallow',
+    );
+    expect(stage(target, 'recorded-changes')).toMatchObject({ state: 'failed' });
+  });
+
+  it('fails the target-branch verification when the added migrations do not replay on the parent', async () => {
+    const repo = await applied([DESCRIBE]);
+    await repo.commit('LB-3101');
+    await repo.checkout('main');
+    await repo.merge('feature');
+    await writeFile(
+      join(repo.dir, FILE),
+      migrationText('LB-3101', repo.base, [{ file: ORDER, remove: [{ path: '/nope' }] }]),
+    );
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(stage(check, 'recorded-changes')).toMatchObject({
+      state: 'failed',
+      reason: 'the added migrations do not apply',
+    });
+    expect(check.exitCode).toBe(6);
+  });
+
+  it('verifies uncommitted edits on the init commit against the init commit (issues-09)', async () => {
+    const repo = await gitSandbox();
+    await repo.write({ ...fixtureFiles('orders/shared'), 'schemas/Schedule.yaml': SCHEDULE });
+    await repo.commit('init');
+    await writeFile(join(repo.dir, ORDER), HAND_EDIT(await readText(repo.dir, ORDER)));
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(found(check, 'RV-016')).toEqual(['RV-016 changed schemas/Order.yaml /v1.0/properties/customer/description']);
+    expect(stage(check, 'recorded-changes')).toMatchObject({ state: 'completed' });
+  });
+});
+
+/** A depth-1 clone of one branch of a repository. */
+async function shallowClone(repo: GitSandbox, branch: string): Promise<string> {
+  const target = join((await tempDir('aspec-shallow-')).path, 'clone');
+  await repo.git(['clone', '--quiet', '--depth', '1', '--branch', branch, `file://${repo.dir}`, target]);
+  return target;
+}
 
 describe('migration-rules', () => {
   it('reports version mismatches (RV-002), entries that do not replay (RV-003) and ineffective changes (RV-018)', async () => {
@@ -213,7 +339,6 @@ describe('migration-rules', () => {
     });
     const base = await repo.commit('LB-1 merged');
     await repo.git(['branch', '-f', 'main', 'HEAD']);
-    await repo.write({ 'migrations/LB-1.yaml': migrationText('LB-1', repo.base, [], 'Edited') });
     const pair: ChangeGroup = {
       file: 'schemas/Schedule.yaml',
       remove: [{ path: '/properties/endTs' }],
@@ -221,6 +346,8 @@ describe('migration-rules', () => {
     };
     await writeFile(join(repo.dir, FILE), migrationText('LB-3101', base, [pair]));
     expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    // apply refuses a modified merged migration (RV-005); one modified afterwards is check's to report
+    await repo.write({ 'migrations/LB-1.yaml': migrationText('LB-1', repo.base, [], 'Edited') });
     await repo.commit('LB-3101 applied');
     const check = await runCli(['check', '--report', 'json'], repo.dir);
     expect(found(check, 'RV-018')).toEqual(['RV-018 remove-add migrations/LB-3101.yaml /changes/0/remove/0']);

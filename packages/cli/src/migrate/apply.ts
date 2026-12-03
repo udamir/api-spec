@@ -1,5 +1,6 @@
 /**
- * `aspec migration apply` (AD §9.3, MCD §8.1) as one transaction: refuse uncaptured edits (RV-016) unless discarded,
+ * `aspec migration apply` (AD §9.3, MCD §8.1) as one transaction: refuse a tag check refuses (RV-004) and a merged
+ * migration the branch modified or deleted (RV-005 `merged-modified`), refuse uncaptured edits (RV-016) unless discarded,
  * build the expected tree from the base and the migration, gate it (RV-006, then `check`), and write it through the
  * journal with the applied record under `.aspec/applied.json` (base, migration digest and the hash of every file the
  * apply produced). The next apply and `status` compare the working tree with that record to find uncaptured edits.
@@ -26,6 +27,7 @@ import { revParse, type GitContext } from '../vcs/index.ts';
 import { compareFile, isContentEdit } from './capture.ts';
 import { computeExpected, layoutOf, sameBytes, type ExpectedOk } from './expected.ts';
 import { migrationGate, type GateCheck, type GateResult } from './gate.ts';
+import { mergedModified, openTagFindings } from './merged.ts';
 import type { OpenMigration } from './open.ts';
 import { MIGRATE_REGISTRY } from './rules.ts';
 import { isExpectedPath } from './state.ts';
@@ -300,10 +302,14 @@ async function edits(
 /** Runs apply. */
 export async function runApply(input: ApplyInput): Promise<ApplyOutcome> {
   const { open } = input;
+  const tags = openTagFindings(open, input.manifest.change.tagPattern);
+  if (tags.length > 0) return refused(tags);
   const expected =
     input.expected ??
     (await computeExpected({ git: input.git, migration: open.migration, file: open.file, manifest: input.manifest }));
   if (!expected.ok) return refused(expected.findings);
+  const merged = await mergedModified(new FsStore(input.root), input.git, expected.base);
+  if (merged.length > 0) return refused(merged, { expected });
   const { kept, discarded } = await edits(input, expected);
   if (kept.length > 0) return refused(uncapturedRefusal(kept, expected), { expected });
   const layout = layoutOf(input.manifest);

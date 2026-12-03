@@ -20,10 +20,11 @@ import {
   type StageOutcome,
 } from '../lint/index.ts';
 import { createFinding, type ChangeRef, type Finding } from '../report/index.ts';
-import { GitTreeStore, gitBlobId, type FileStore } from '../store/index.ts';
+import { GitTreeStore, type FileStore } from '../store/index.ts';
 import {
   childPointer,
   deepEqualOrdered,
+  isAspecError,
   isString,
   optional,
   parsePointer,
@@ -42,6 +43,7 @@ import {
   type ExpectedOk,
 } from './expected.ts';
 import { migrationGate } from './gate.ts';
+import { mergedModified } from './merged.ts';
 import { openMigration, resolveTarget, type OpenMigration } from './open.ts';
 import { replayLists, sameContent } from './replay.ts';
 import { MIGRATE_REGISTRY } from './rules.ts';
@@ -91,10 +93,26 @@ interface TargetBranch {
   readonly expected?: Expected | { readonly ok: true; readonly files: ReadonlyMap<string, Uint8Array> };
 }
 
-type Situation = Branch | TargetBranch | { readonly kind: 'none'; readonly reason: string };
+/**
+ * Recorded-change verification cannot run, and the findings say why: several open migrations (RV-005), an open
+ * migration that does not parse, a base that is not available (MN-009) or holds no tree (MN-011). Both mandatory
+ * stages then fail (exit 6 at least), so the check never passes an edit it did not verify.
+ */
+interface Stopped {
+  readonly kind: 'stopped';
+  readonly reason: string;
+  readonly findings: readonly Finding[];
+}
+
+type Situation = Branch | TargetBranch | Stopped | { readonly kind: 'none'; readonly reason: string };
 
 function unsupported(reason: string): StageOutcome {
   return { findings: [], state: 'unsupported', reason };
+}
+
+/** A stopped situation's outcome: the first stage reports the findings, both fail. */
+function stopped(situation: Stopped, own: boolean): StageOutcome {
+  return { findings: own ? situation.findings : [], state: 'failed', reason: situation.reason };
 }
 
 async function addedMigrations(
@@ -124,16 +142,79 @@ async function hasTree(git: GitContext, commit: string): Promise<boolean> {
   }
 }
 
+async function isShallow(git: GitContext): Promise<boolean> {
+  return text(await runGit(git, ['rev-parse', '--is-shallow-repository'])).trim() === 'true';
+}
+
+/** A commit with a tree plus the migrations the checked store adds to its inventory. */
+async function replayOn(
+  ctx: StageContext,
+  input: { git: GitContext; commit: string; layout: Layout },
+): Promise<TargetBranch> {
+  const base = await readBase(input.git, input.commit, input.layout);
+  const migrations = await addedMigrations(ctx.store, base.inventory);
+  return { kind: 'target', expected: await replay({ base, migrations, layout: input.layout }) };
+}
+
+const STOP_REASONS: Readonly<Record<string, string>> = {
+  shallow: 'the parent commit is not available in a shallow clone (git fetch --unshallow)',
+  'base-missing': 'the base commit of the migration is not available (git fetch)',
+  'base-without-tree': 'the base commit of the migration holds no tree',
+};
+
+function stoppedBy(seed: { rule: string; template: string; command?: string; actual?: Json }): Stopped {
+  const finding = createFinding(MIGRATE_REGISTRY.require(seed.rule), {
+    template: seed.template,
+    ...optional('command', seed.command),
+    ...optional('actual', seed.actual),
+  });
+  /* v8 ignore next -- every template of MN-009 and MN-011 has a reason */
+  return { kind: 'stopped', reason: STOP_REASONS[seed.template] ?? seed.template, findings: [finding] };
+}
+
 /**
- * Target-branch mode: the parent commit's tree plus the migrations this commit adds (AD §11.2 step 2). The init
- * commit (no parent, or a parent without a tree) imported the tree: there is nothing to verify against.
+ * Target-branch mode: the parent commit's tree plus the migrations this commit adds (AD §11.2 step 2). In a shallow
+ * clone without the parent the check stops (MN-009). The init commit (no parent, or a parent without a tree) imported
+ * the tree: the working tree is verified against the init commit itself (its uncommitted edits), the index against
+ * nothing.
  */
 async function targetSituation(ctx: StageContext, git: GitContext, layout: Layout): Promise<Situation> {
-  const parent = await revParse(git, ctx.store.kind === 'git-index' ? 'HEAD' : 'HEAD^1');
-  if (parent === undefined || !(await hasTree(git, parent))) return { kind: 'target' };
-  const base = await readBase(git, parent, layout);
-  const migrations = await addedMigrations(ctx.store, base.inventory);
-  return { kind: 'target', expected: await replay({ base, migrations, layout }) };
+  if (ctx.store.kind !== 'git-index') return workingTargetSituation(ctx, git, layout);
+  const head = await treeCommit(git, 'HEAD');
+  return head === undefined ? { kind: 'target' } : replayOn(ctx, { git, commit: head, layout });
+}
+
+/** A revision's commit when it exists and holds a tree. */
+async function treeCommit(git: GitContext, revision: string): Promise<string | undefined> {
+  const commit = await revParse(git, revision);
+  return commit !== undefined && (await hasTree(git, commit)) ? commit : undefined;
+}
+
+async function workingTargetSituation(ctx: StageContext, git: GitContext, layout: Layout): Promise<Situation> {
+  const parent = await revParse(git, 'HEAD^1');
+  if (parent !== undefined && (await hasTree(git, parent))) return replayOn(ctx, { git, commit: parent, layout });
+  if (parent === undefined && (await isShallow(git)))
+    return stoppedBy({ rule: 'MN-009', template: 'shallow', command: 'git fetch --unshallow' });
+  const head = await treeCommit(git, 'HEAD');
+  return head === undefined ? { kind: 'target' } : replayOn(ctx, { git, commit: head, layout });
+}
+
+/** The base of the open migration, or the stop when it is not available (MN-009) or holds no tree (MN-011). */
+async function baseOrStop(git: GitContext, open: OpenMigration, layout: Layout): Promise<BaseTree | Stopped> {
+  try {
+    return await readBase(git, open.migration.base, layout);
+  } catch (error) {
+    // only the base's own refusals stop the stages; any other failure (git, a refused path) keeps its exit condition
+    const seed = isAspecError(error) ? error.seed : undefined;
+    if (seed?.rule !== 'MN-009' && seed?.rule !== 'MN-011') throw error;
+    return stoppedBy({ ...seed, actual: open.migration.base ?? null });
+  }
+}
+
+function notOpen(findings: readonly Finding[]): Stopped {
+  const several = findings.some((item) => item.rule === 'RV-005');
+  const reason = several ? 'more than one migration is open (RV-005)' : 'the open migration does not parse';
+  return { kind: 'stopped', reason, findings };
 }
 
 async function situationOf(ctx: StageContext, options: MigrationStageOptions): Promise<Situation> {
@@ -145,13 +226,10 @@ async function situationOf(ctx: StageContext, options: MigrationStageOptions): P
   const layout = layoutOf(ctx.manifest);
   if (!open.ok) {
     const none = open.findings.every((item) => item.rule === 'MN-002' && item.message.template === 'no-migration');
-    return none
-      ? targetSituation(ctx, git, layout)
-      : { kind: 'none', reason: 'the open migration does not parse or is not unique' };
+    return none ? targetSituation(ctx, git, layout) : notOpen(open.findings);
   }
-  const base = await readBase(git, open.migration.base, layout).catch(() => undefined);
-  if (base === undefined)
-    return { kind: 'none', reason: 'the base commit of the migration is not available (git fetch)' };
+  const base = await baseOrStop(git, open, layout);
+  if ('kind' in base) return base;
   let computed: Expected | undefined;
   const expected = async (): Promise<Expected> => {
     computed ??= applyToBase({ base, migration: open.migration, file: open.file, layout });
@@ -177,7 +255,9 @@ const NOT_APPLYING = 'the migration does not apply; see migration-rules';
 async function targetChanges(ctx: StageContext, situation: TargetBranch): Promise<StageOutcome> {
   const expected = situation.expected;
   if (expected === undefined) return { findings: [] };
-  if (!expected.ok) return unsupported(NOT_APPLYING);
+  // a merged migration that does not replay on the parent: there is nothing to verify the commit against
+  if (!expected.ok)
+    return { findings: expected.findings, state: 'failed', reason: 'the added migrations do not apply' };
   const layout = layoutOf(ctx.manifest);
   return { findings: await treeDifferences({ files: expected.files, store: ctx.store, layout }) };
 }
@@ -201,6 +281,7 @@ async function recordedChanges(
   options: MigrationStageOptions,
 ): Promise<StageOutcome> {
   if (situation.kind === 'none') return unsupported(situation.reason);
+  if (situation.kind === 'stopped') return stopped(situation, true);
   return situation.kind === 'target' ? targetChanges(ctx, situation) : branchChanges(ctx, situation, options.cache);
 }
 
@@ -272,25 +353,6 @@ function versionRules(ctx: StageContext, expected: ExpectedOk, tag: string): Fin
       ];
     return replayFinding(expected, { path, checked, tag });
   });
-}
-
-/** RV-005: a migration merged at the base that the branch modified or deleted. */
-async function mergedModified(ctx: StageContext, git: GitContext, base: BaseTree): Promise<Finding[]> {
-  /* v8 ignore next -- a base read from git has its commit */
-  if (base.commit === undefined) return [];
-  const store = await GitTreeStore.open(git, base.commit);
-  try {
-    const findings: Finding[] = [];
-    for (const tag of base.inventory) {
-      const file = migrationPath(tag);
-      const bytes = await ctx.store.read(file);
-      if (bytes === undefined || gitBlobId(bytes) !== store.blobId(file))
-        findings.push(rv('RV-005', { template: 'merged-modified', file }));
-    }
-    return findings;
-  } finally {
-    await store.close();
-  }
 }
 
 /**
@@ -386,6 +448,7 @@ async function migrationRules(
   options: MigrationStageOptions,
 ): Promise<StageOutcome> {
   if (situation.kind === 'none') return unsupported(situation.reason);
+  if (situation.kind === 'stopped') return stopped(situation, false);
   if (situation.kind === 'target') return { findings: [] };
   const { open, git } = situation;
   const expected = await situation.expected();
@@ -398,7 +461,7 @@ async function migrationRules(
       ...gate.blocking,
       ...ineffective(open, expected),
       ...versionRules(ctx, expected, open.migration.tag),
-      ...(await mergedModified(ctx, git, expected.base)),
+      ...(await mergedModified(ctx.store, git, expected.base)),
       ...moved.map((file) => rv('RV-009', { template: 'target-changed', file })),
       ...examples(ctx, expected),
       ...fieldExamples(ctx, open, expected),
