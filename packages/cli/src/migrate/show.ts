@@ -88,7 +88,7 @@ function dereference(node: Json, document: Json, path: readonly string[]): Json 
 }
 
 async function resolvedDocument(expected: ExpectedOk, path: string, layout: Layout): Promise<string | undefined> {
-  const tree = await treeOfFiles(expected.files, layout);
+  const tree = await treeOfFiles(expected.files, layout, expected.base.parses);
   const assembled = assemble(tree);
   const operation = [...assembled.operations.values()].find((item) => item.file === path);
   const node = operation === undefined ? undefined : getAtPointer(assembled.document, operation.pointer);

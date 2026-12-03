@@ -44,6 +44,11 @@ export interface BaseTree {
   readonly files: ReadonlyMap<string, Uint8Array>;
   /** Tags of the inventory at the base */
   readonly inventory: readonly string[];
+  /**
+   * Parse results of the base files: a tree loaded from expected files with this cache parses only the files whose
+   * bytes differ from the base (the gate and `show` load the result tree; a capture of 20,000 files parsed them twice)
+   */
+  readonly parses: ParseCache;
 }
 
 export interface ExpectedOk {
@@ -80,13 +85,15 @@ export async function baseOfStore(
   commit?: string,
   cache?: ParseCache,
 ): Promise<BaseTree> {
-  const tree = await loadTree(store, { layout, ...(cache === undefined ? {} : { cache }) });
+  const parses = cache ?? new Map();
+  const tree = await loadTree(store, { layout, cache: parses });
   const files = new Map<string, Uint8Array>();
   for (const [path, file] of tree.files) files.set(path, file.bytes);
   const inventory = await store.read(INVENTORY_FILE);
   if (inventory !== undefined) files.set(INVENTORY_FILE, inventory);
   const tags = inventory === undefined ? [] : parseInventory(inventory).tags;
-  return { ...(commit === undefined ? {} : { commit }), tree, state: stateOfTree(tree), files, inventory: tags };
+  const state = stateOfTree(tree);
+  return { ...(commit === undefined ? {} : { commit }), tree, state, files, inventory: tags, parses };
 }
 
 function baseMissing(commit: string | undefined, cause?: unknown): AspecError {
