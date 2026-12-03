@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { tempDir } from '../../test/support/tempDir.ts';
 import { CRASH_CHANGES, NEW_TREE, OLD_TREE, folders, readTree, writeTree } from '../../test/support/txnFixture.ts';
-import { CRASHPOINT_ENV, CRASHPOINT_MODE_ENV, CrashpointError, configureCrashpoints } from '../util/index.ts';
+import { CRASHPOINT_ENV, CRASHPOINT_MODE_ENV, CrashpointError, configureCrashpoints, sha256 } from '../util/index.ts';
 import {
   ATOMIC_BATCH,
   JOURNAL_FILE,
@@ -162,6 +162,58 @@ describe('recoverTransactions', () => {
       ['partial', 'unknown', 'rolled-back', ['new.yaml']],
     ]);
     expect(await readTree(root)).toEqual(OLD_TREE);
+  });
+
+  it('never touches a path outside the root, in .git or in .aspec named by a planted journal', async () => {
+    const parent = (await tempDir()).path;
+    const root = join(parent, 'repo');
+    await writeTree(root, OLD_TREE);
+    await mkdir(join(parent, 'victim'), { recursive: true });
+    await writeFile(join(parent, 'victim', 'keep.txt'), 'precious');
+    await mkdir(join(root, '.git', 'info'), { recursive: true });
+    await writeFile(join(root, '.git', 'info', 'exclude'), 'mine');
+    const plant = async (id: string, path: string): Promise<void> => {
+      const folder = join(root, ...TXN_FOLDER.split('/'), id);
+      await mkdir(join(folder, 'backup'), { recursive: true });
+      await writeFile(join(folder, 'backup', '1'), 'PWNED');
+      const operations = [
+        { index: 0, path, before: null, after: null },
+        { index: 1, path: '../victim/written.txt', before: sha256(new TextEncoder().encode('PWNED')), after: null },
+      ];
+      await writeFile(
+        join(folder, JOURNAL_FILE),
+        JSON.stringify({ format: 'aspec-txn/1', id, command: 'x', state: 'applying', operations, done: [] }),
+      );
+    };
+    await plant('evil', '../victim/keep.txt');
+    await plant('git', '.git/info/exclude');
+    await plant('self', '.aspec/txn/other/journal.json');
+    const listless = join(root, ...TXN_FOLDER.split('/'), 'listless');
+    await mkdir(listless, { recursive: true });
+    await writeFile(
+      join(listless, JOURNAL_FILE),
+      JSON.stringify({ format: 'aspec-txn/1', state: 'applying', operations: '../victim/keep.txt' }),
+    );
+    const recovered = await recoverTransactions(root);
+    expect(recovered.map((item) => [item.id, item.action, item.files])).toEqual([
+      ['evil', 'discarded', []],
+      ['git', 'discarded', []],
+      ['listless', 'discarded', []],
+      ['self', 'discarded', []],
+    ]);
+    expect(await readFile(join(parent, 'victim', 'keep.txt'), 'utf8')).toBe('precious');
+    await expect(readFile(join(parent, 'victim', 'written.txt'))).rejects.toThrow();
+    expect(await readFile(join(root, '.git', 'info', 'exclude'), 'utf8')).toBe('mine');
+  });
+
+  it('refuses to roll back through a folder link out of the root (RT-004)', async () => {
+    const root = await interrupted('txn-op-0');
+    const outside = (await tempDir()).path;
+    await rm(join(root, 'api'), { recursive: true, force: true });
+    await symlink(outside, join(root, 'api'));
+    await expect(recoverTransactions(root)).rejects.toMatchObject({
+      seed: { rule: 'RT-004', template: 'symlink-outside-root' },
+    });
   });
 
   it('refuses to roll back over a tampered backup', async () => {

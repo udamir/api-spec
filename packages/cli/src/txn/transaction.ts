@@ -3,12 +3,11 @@
  * staged result (mode as a typed parameter), check idempotence (planning again changes nothing), check that no input
  * changed since it was read (content hashes), then write through the journal with rollback. Plan mode stops before writing and reports the planned operations.
  */
-import { realpath } from 'node:fs/promises';
-import { dirname, join, sep } from 'node:path';
 import { createFinding, createRuleRegistry, type Finding } from '../report/index.ts';
 import { FsStore, type FileStore } from '../store/index.ts';
-import { AspecError, canonicalJson, sha256, type Sha256 } from '../util/index.ts';
+import { canonicalJson, sha256, type Sha256 } from '../util/index.ts';
 import type { GateHook, GateInput, GateMode } from './gate.ts';
+import { assertAllInside } from './inside.ts';
 import { ATOMIC_WRITE_THRESHOLD, commitJournaled, recoverTransactions, type Recovered } from './journal.ts';
 import { OverlayStore, type PlannedFile } from './overlay.ts';
 import { TXN_RULES } from './rules.ts';
@@ -51,34 +50,6 @@ export interface TransactionResult {
   readonly recovered: readonly Recovered[];
   /** The transaction id (journal folder) */
   readonly id: string;
-}
-
-/** Refuses a target whose nearest existing folder leads out of the root through a symbolic link (RT-004). */
-async function assertInside(
-  root: { readonly path: string; readonly real: string },
-  path: string,
-  realOf: (folder: string) => Promise<string | undefined>,
-): Promise<void> {
-  let folder = dirname(join(root.path, ...path.split('/')));
-  let real: string | undefined;
-  while (real === undefined) {
-    real = await realOf(folder);
-    folder = dirname(folder);
-  }
-  if (real === root.real || real.startsWith(`${root.real}${sep}`)) return;
-  throw new AspecError('config', { rule: 'RT-004', template: 'symlink-outside-root', actual: path });
-}
-
-/** RT-004 for every target; each folder is resolved once (a new tree of 20,000 files shares a few thousand folders). */
-async function assertAllInside(root: string, changes: readonly { readonly path: string }[]): Promise<void> {
-  const real = await realpath(root);
-  const known = new Map<string, Promise<string | undefined>>();
-  const realOf = (folder: string): Promise<string | undefined> => {
-    const found = known.get(folder) ?? realpath(folder).catch(() => undefined);
-    known.set(folder, found);
-    return found;
-  };
-  for (const change of changes) await assertInside({ path: root, real }, change.path, realOf);
 }
 
 async function staleInputs(base: FileStore, inputs: ReadonlyMap<string, Sha256 | null>): Promise<readonly string[]> {

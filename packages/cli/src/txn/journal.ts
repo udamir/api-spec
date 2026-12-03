@@ -23,6 +23,7 @@ import {
   sortCodePoint,
   type Sha256,
 } from '../util/index.ts';
+import { assertAllInside, isWritablePath } from './inside.ts';
 import type { StagedChange } from './overlay.ts';
 
 export const TXN_FOLDER = '.aspec/txn';
@@ -155,6 +156,7 @@ async function rollbackOne(root: string, folder: string, operation: JournalOpera
 }
 
 async function rollback(root: string, folder: string, journal: Journal): Promise<readonly string[]> {
+  await assertAllInside(root, journal.operations);
   for (const operation of journal.operations.toReversed()) await rollbackOne(root, folder, operation);
   return journal.operations.map((operation) => operation.path);
 }
@@ -331,13 +333,20 @@ function operationOf(operation: unknown): JournalOperation[] {
     : [];
 }
 
+/** A journal is untrusted input (it may come with a cloned repository): one unsafe path discards all of it. */
+function safeOperations(operations: unknown): JournalOperation[] | undefined {
+  if (!Array.isArray(operations)) return undefined;
+  const parsed = operations.flatMap(operationOf);
+  return parsed.every((operation) => isWritablePath(operation.path)) ? parsed : undefined;
+}
+
 const STATES: readonly JournalState[] = ['prepared', 'applying', 'committed'];
 
 function journalOf(value: unknown): Journal | undefined {
   if (!isJson(value) || !isJsonObject(value) || value['format'] !== 'aspec-txn/1') return undefined;
   const state = STATES.find((item) => item === value['state']);
-  const operations = value['operations'];
-  if (state === undefined || !Array.isArray(operations)) return undefined;
+  const operations = safeOperations(value['operations']);
+  if (state === undefined || operations === undefined) return undefined;
   const command = value['command'];
   const id = value['id'];
   return {
@@ -345,7 +354,7 @@ function journalOf(value: unknown): Journal | undefined {
     id: typeof id === 'string' ? id : '',
     command: typeof command === 'string' ? command : 'unknown',
     state,
-    operations: operations.flatMap(operationOf),
+    operations,
     done: [],
   };
 }
