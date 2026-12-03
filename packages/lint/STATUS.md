@@ -10,12 +10,12 @@ Work is planned in waves; each wave ends with `pnpm verify` green and a local co
 | 1 | `query`, `validator`, `adapters`, `resolver`, `model`, `reporters`; integration (fixed `.mjs` build output, linear line index in core, dependency cleanup, NOTICE, D-06 to D-25) | done (`pnpm verify` green: 91 files, 1262 tests, 100 % coverage) |
 | 2 | `functions` (Spectral's 38 functions, buf lint functions), `engine`; integration (core contract: typed `parser`/`isOwnSource`, `memoKey`, rule `enabled`, `pathToPointer`, `FunctionOptionsErrorShape`; dependency cleanup, NOTICE, D-26 to D-32) | done (`pnpm verify` green: 132 files, 1592 tests, 100 % coverage) |
 | 3 | `rulesets` (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`), `loader`, `compat`; integration (loader and compat import `@fast-lint/rulesets` by name, `compileBuiltinRuleset` renamed apart from the loader's `compileRuleset`, adapters and query fixes, D-33 to D-40) | done (`pnpm verify` green: 160 files, 4,831 tests passed and 49 skipped, 100 % coverage) |
-| 4 | `fast-lint` library, `cli`, converted third-party suites, corpus differential | not started |
+| 4 | `fast-lint` library, `cli`, converted third-party suites, corpus differential; integration (parity fixes in query, resolver, engine, loader, functions; Azure fixtures re-recorded; `--ignore-references`; D-41 to D-45) | done (`pnpm verify` green: 178 files, 5,065 tests passed and 50 skipped, 100 % coverage) |
 | 5 | result cache, worker pool, performance budgets, benchmark (`BENCHMARK.md`) | not started |
 
 ## Converters started early
 
-Every suite below has a runner since wave 3 (in the package that holds its fixtures, the third-party and OpenLint suites in `packages/loader/test`) except the CLI harness (wave 4). Converters: `scripts/convert/spectral-*` → `packages/rulesets/test/fixtures/spectral-rulesets/`, `packages/functions/test/fixtures/spectral-functions/`, `packages/cli/test/fixtures/spectral-harness/`; `scripts/convert/openlint-*`, `rulesets-*` → `packages/fast-lint/test/fixtures/{openlint,rulesets-<name>}/`; `scripts/convert/parser-js-*` → `packages/rulesets/test/fixtures/parser-js/`; buf testdata → `packages/functions/test/proto/fixtures/buf/`.
+Every suite below has a runner (in the package that holds its fixtures, the third-party and OpenLint suites in `packages/loader/test`, the CLI harness in `packages/cli/test` since wave 4). Converters: `scripts/convert/spectral-*` → `packages/rulesets/test/fixtures/spectral-rulesets/`, `packages/functions/test/fixtures/spectral-functions/`, `packages/cli/test/fixtures/spectral-harness/`; `scripts/convert/openlint-*`, `rulesets-*` → `packages/fast-lint/test/fixtures/{openlint,rulesets-<name>}/`; `scripts/convert/parser-js-*` → `packages/rulesets/test/fixtures/parser-js/`; buf testdata → `packages/functions/test/proto/fixtures/buf/`.
 
 ## Wave 2 results
 
@@ -29,33 +29,60 @@ Every suite below has a runner since wave 3 (in the package that holds its fixtu
 - `@fast-lint/loader`: Spectral rulesets (YAML, JSON, JS, TS) into the IR with spectral-core's `Ruleset`/`Rule` semantics, the migrator, Spectral's validation without Ajv, `forSource` overrides with exact `LocationOverride` sources, scoped aliases as exclusive targets (D-34), remote rulesets refused unless allowed (D-33), `buf.yaml` through `protoapiRulesetFor` with the module's own files; declarative `fast-lint.yaml` rules are a next step. It imports `@fast-lint/rulesets` and `@fast-lint/compat` only through `import()`. `@fast-lint/compat`: the seven facades (`@stoplight/spectral-rulesets` built from `builtinRulesets`), `createRulesetFunction` over `@fast-lint/validator`, the module hook (`registerHooks`, fallback `register`) with the TypeScript transform (D-35), the importer.
 - IBM fixtures re-recorded with `inflected`, `validator`, `jsonschema` as root dev dependencies (0 incomplete, 68 cases now recorded); the converter records each rule's severity and JSON function options at lint time (`state`), since upstream tests change exported rules in place.
 - Fixes in other packages: `@fast-lint/adapters` ends an empty root collection of the JSON fast path where yaml-ast-parser does (`{}\n` ranges to the end of the text); `@fast-lint/query` reads a `then.field` like `$ref` as the member, as jsonpath-plus does.
+- Parity fixes after wave 3 (resolver, query, engine, loader, functions): `$ref: '#/'` is the member `''`; the file of an external reference with an invalid pointer is read before the pointer is parsed; `graph.overallOrder()` lists the last target of a reference chain and names a source-less entry `root`; `graph.nodes[entry].refMap` and `document.parserResult` exist; `BundleOptions.references: "ignore"` (a resolver that finds no reference); jsonpath-plus-only syntax runs on a port of jsonpath-plus 10.4.0's trace; fallback paths go through `toPathString` and lodash's `toPath`; `@parent` in jsonpath-plus filters is the parent of the filtered container; result path segments go through `String`; the document is frozen as Spectral freezes it, and nimma's traversal zones stop at objects json-ref-resolver's dereference freezes (never on the resolved tree); scoped aliases are `GivenTarget.picks` (D-34 generates no format); buf functions carry their export names. The converters' `recordRun` stores a copy of each run's data (upstream tests sort the results array in place); the Azure fixtures are re-recorded with it.
 
-### Parity after integration (real built-in rulesets behind the loader)
+## Wave 4: `fast-lint` library and `@fast-lint/cli`
 
-| Suite | Result | Change vs. the package authors' runs |
+- **Library** (`packages/fast-lint`, README): `lint(input, options)` and `createLinter(options)` over a JSON/YAML file, `.proto` files, `buf.yaml`, a directory of protobuf modules, `{ proto: paths }`, text or a parsed document; ruleset from `options.ruleset` (file, built-in name, compiled ruleset), else the discovered `.spectral.*` file (JSON/YAML) or the module's `buf.yaml` (protobuf), else the built-in ruleset of the format (`defaults: false` turns that off); every unit bundled first (`references: "ignore"`: `$ref`s are plain data, as with Spectral's no-op resolver), results at their origin file and path, plus `pointer`. In-process ruleset cache keyed by SHA-256 of the package version, loader options and every file's contents (`loadRuleset`, `clearRulesetCache`). Embedding API (`fast-lint/embed`, no file system): `lintDocument(host data)` with results by pointer and `summarize` (document, per entry (default: per operation), outside), `lintOperation` (results under an operation and the definitions it references; a full lint or the host's results, never a slice), `resultsUnder`, `operationEntries`, `referencedPointers`. `fast-lint` does not depend on `@fast-lint/compat` and `@fast-lint/reporters`, and has no bin (D-44).
+- **CLI** (`packages/cli`, bin `fast-lint`): Spectral CLI 6.17.1's `lint` with yargs-compatible parsing (strict, camel case, dotted outputs, short clusters), every reporter, several `--format`/`--output.<format>` pairs, `--fail-severity`, `-D`, `--ignore-unknown-format`, `--fail-on-unmatched-globs`, `--show-documentation-url`, stdin and `--stdin-filepath`, `-v`, `-q`; globs with fast-glob's semantics (dot files, links followed, cycle-safe); `.proto`/`buf.yaml` targets linted as modules; exit 0 / 1 / 2 (usage errors 2, Spectral 1: D-41); JSON and YAML documents need a ruleset as in Spectral (D-42). `--resolver` is refused (exit 2); `--ignore-references` gives what Spectral gives with a no-op resolver (D-45). Node's compile cache (`<cache>/<version>/compile`; `--no-cache`, `--cache-dir`, `FAST_LINT_CACHE_DIR`, `FAST_LINT_CACHE=0`; D-43). Runs from source (`pnpm fast-lint`, `node --conditions=source packages/cli/src/main.ts`) or from `dist`.
+- **Startup** (Apple silicon, Node 26.13, `dist`, 10-line OpenAPI document, median of 20 runs after 3 warm-up runs):
+
+  | Run | Compile cache warm | `--no-cache` |
+  |---|---|---|
+  | `node -e 0` (Node alone) | 34 ms | |
+  | project YAML ruleset (one rule) | 64 ms | 74 ms |
+  | `extends: spectral:oas` | 125 ms | 135 ms |
+  | `extends: [[spectral:oas, all]]` | 129 ms | 137 ms |
+
+  About 55 ms of `spectral:oas` is Ajv loading and compiling the OpenAPI schema for `oas3-schema` (D-13, D-31); without it `spectral:oas` starts in about 69 ms. Nothing of compat, Ajv, nimma or lodash loads for YAML rulesets without `oas3-schema`. Module-level setup of `@fast-lint/reporters` (about 7 ms) and `@fast-lint/core` (about 5 ms, the `en` collators) is the largest fixed cost.
+- **Coverage**: 100 % of `packages/fast-lint/src` and `packages/cli/src` (except `main.ts`).
+- **Needs owner confirmation**: D-41 (usage errors exit 2), D-42 (CLI keeps Spectral's "no ruleset" error for JSON/YAML), D-43 (cross-process cache is Node's compile cache, no serialized IR), D-44 (CLI in `@fast-lint/cli`, `fast-lint` has no bin).
+
+## Parity after wave 4 integration
+
+Every suite runs through the real built-in rulesets behind the loader (`pnpm test`; counts printed by the runners with `--reporter=verbose`).
+
+| Suite | Result | Change since the wave 3 integration |
 |---|---|---|
 | OpenLint conformance (254) | 254/254 equal to Spectral 6.17.1; rejection messages 48/50 identical | none |
 | Spectral core-function cases needing the loader | 56/56 option validation (1 as a rule error, D-07), 2/2 JS rulesets | none |
 | Ruleset validation | 124/124 identical to spectral-core `assertValidRuleset` | none |
-| OWASP (121) | 117/121 | none |
-| APIs You Won't Hate (51) | 44/51 | none |
+| OWASP (121) | 121/121 | was 117 (jsonpath-plus syntax) |
+| APIs You Won't Hate (51) | 51/51 | was 44 (jsonpath-plus syntax) |
 | Baloise (101) | 101/101 | none |
-| IBM (991) | 868/991 | none |
-| Azure (453) | 394/453 | none |
-| Spectral rule scenarios (600) | 592 identical, 8 known differences | none |
+| IBM (991) | 973/991; 18 runs are fixture limits | was 868 (`parserResult`, `graph.nodes`, frozen-tree zones, fallback paths) |
+| Azure (453) | 453/453 | was 394 (jsonpath-plus syntax, array path segments, `references: "ignore"`, `parserResult`; 6 fixture order artefacts removed by re-recording) |
+| Spectral rule scenarios (600) | 597 identical, 3 known differences (D-06) | none |
 | parser-js on `spectral:asyncapi` (168) | 166 identical, 2 rule errors where Spectral throws (D-07); 49 parser-js-only cases pending | none |
 | buf lint testdata (57 fixtures, 573 annotations) | 555 at buf's rule, file and line; 311 also at buf's column, 260 with buf's span; 1 extra | none |
+| Spectral CLI harness (69) | 55 of the 68 recordable scenarios identical (stdout, stderr, exit status); 13 known differences | new |
 | Reference corpus sample (7 documents) | 1,219 results; 5 documents identical; differences only from D-06 (6) and D-20 (14) | none (full run, 81 documents: see the rulesets README) |
 
-Every third-party difference is listed with its cause in `packages/loader/test/third-party.known.ts`, the scenario differences in the rulesets README.
+Every third-party difference is listed with its cause in `packages/loader/test/third-party.known.ts`, the scenario differences in the rulesets README, the CLI harness differences in `KNOWN` of `packages/cli/test/harness.test.ts`.
 
-### Open differences by package
+### Open differences
 
-- **resolver**: `$ref: "#/"` read as the root where json-ref-resolver reads the member `''` (3 scenarios); a pointer such as `'$'#@!!!' What?'` reported invalid before the file is read (2 scenarios); the target of a reference chain back into the entry missing from the graph order, so a used definition is reported unused (2 scenarios; a third scenario differs by D-06); a noop resolver mode (`resolver: none` of Azure's harness, 7 cases with D-06 roots).
-- **query**: jsonpath-plus syntax Spectral accepts: `^` followed by more steps (`…]^.schema`), unquoted bracket members (`$.paths[/health]`), a trailing `.` (40 third-party cases).
-- **engine**: Spectral internals custom functions read, `context.document.parserResult.data` and `context.documentInventory.graph.nodes[source].refMap` (IBM, 103 cases); a result path segment that is an array, which Spectral stringifies (`decodeSegmentFragment`) and the engine reports as a rule error (Azure, 15); an "exclusive target group" in `GivenTarget`, which would let D-34 drop its generated formats; result order and match paths on source-less documents with `$ref` paths (10).
-- **functions**: the buf rule functions are all named `run` (`bufFunction` wraps each check in a local `run`), so every `fast-lint:protoapi` `then` clause has `functionName: "run"`; each should carry its export name (`bufFieldLowerSnakeCase`).
-- 17 third-party cases differ because the upstream test changes the rule or module state in ways the fixture does not record (fixture limits, not package requests).
+- **D-06** (source-less entries resolve file references against the root, Spectral against the working directory): 3 rule scenarios (`oas2-unused-definition#1`, `oas3-unused-component#1`, `oas3-schema#0`).
+- **Fixture limits** (`packages/loader/test/third-party.known.ts`): 17 IBM cases (18 runs) whose upstream test changes the rule or module state in ways the fixture does not record.
+- **resolver**: `graph.nodes` fills the entry's `refMap` only (json-ref-resolver also records the references inside each referenced document); a whole-document external `$ref` at the root, which immer replaces without freezing anything, is treated as freezing the entry.
+- **CLI harness** (13): html report without a date and SARIF tool name (D-25, 4); usage errors print fast-lint's help and exit 2 (D-41, 5); a throwing function is a `rule-error` result (D-07, 1); `https:` function modules not run (D-33, 1); remote reference not fetched and `PROXY` not read (D-06, 1); `--resolver` with a json-ref-resolver instance (1). `help-no-document` needs util-linux `script(1)` and is not recorded on macOS.
+
+## Requests for the next wave
+
+- **validator** (and `oasDocumentSchema` in functions): interpret ajv-errors' `errorMessage` natively (or ship a precompiled OpenAPI schema validator), so `oas3-schema` no longer loads Ajv at startup (about 55 ms of the 125 ms for `spectral:oas`, D-13, D-31).
+- **resolver**: no `node:path` in the bundle path, so `fast-lint/embed` runs in browsers without a polyfill.
+- **reporters and core**: lazy module-level setup (the `pretty` emoji expression, the `en` collators): about 12 ms of every start.
+- **protoapi** (for full buf parity): name-token spans, the leading comment separate from `description`, explicit default-valued options.
 
 ## Converted suites committed
 
@@ -79,8 +106,7 @@ YAML rulesets through the migrator path (relative `extends` in string/array/tupl
 - **Validator.** A per-call option to skip meta-schema validation; native ajv-errors `errorMessage` (then `oasDocumentSchema` no longer needs the Ajv fallback, D-13, D-31).
 - **IBM suite.** Needs `inflected`, `validator` and `jsonschema` as root dev dependencies to record its remaining 68 cases (done in wave 3).
 
-The loader items are met in wave 3 (`enabled: false`, exclusive targets, exact override sources, the buf `files` option); the compat item is met by compat's `createRulesetFunction` over `@fast-lint/validator`; the validator and protoapi items remain open.
-- **protoapi** (for full buf parity): name-token spans, the leading comment separate from `description`, explicit default-valued options.
+The loader items are met in wave 3 (`enabled: false`, exclusive targets, exact override sources, the buf `files` option); the compat item is met by compat's `createRulesetFunction` over `@fast-lint/validator`; the validator and protoapi items remain open (see "Requests for the next wave").
 
 ## Known gaps
 

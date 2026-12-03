@@ -18,14 +18,14 @@ fast-lint is a pnpm workspace of small packages, one per responsibility, followi
 | `@fast-lint/loader` | ruleset loading: Spectral rulesets (YAML, JSON, JS, TS; `extends`, `aliases`, `overrides`, `except`, `functionsDir`, custom functions through compat's module hook), Spectral's validation without Ajv, `buf.yaml`; declarative rules and the TypeScript rule API (`defineRule`) are a next step | core, functions, model, adapters, validator; rulesets and compat through `import()` |
 | `@fast-lint/reporters` | output formats: Spectral's (`stylish`, `json`, `junit`, `sarif`, `github-actions`, `code-climate`/`gitlab`, `markdown`, `teamcity`, `text`, `html`, `pretty`) | core |
 | `@fast-lint/compat` | `@stoplight/spectral-core`, `-functions`, `-formats`, `-rulesets`, `-parsers`, `-runtime` and `@stoplight/types` facades, the module hook that maps a ruleset's imports and requires of them to the facades (and strips TypeScript), the module importer the loader uses | core, functions, rulesets, model, adapters, validator |
-| `fast-lint` | the library API: `lint` over files (discovery, parse, bundle, lint, cache, workers), `lintDocument` for hosts that parsed the document, `summarize`, `resultsUnder` | the packages above |
-| `@fast-lint/cli` | the `fast-lint lint` command: flags, exit codes 0/1/2, reporters | fast-lint, reporters |
+| `fast-lint` | the library API, no bin (D-44): `lint` and `createLinter` over files, `.proto` modules, text and parsed documents (ruleset discovery or the built-in ruleset per format, parse, bundle, lint, results at their origin with `pointer`, in-process ruleset cache); `fast-lint/embed` (no file system) with `lintDocument`, `lintOperation`, `summarize`, `resultsUnder`, `operationEntries`, `referencedPointers` for hosts that parsed the document | core, adapters, resolver, model, engine, loader; rulesets through `import()` |
+| `@fast-lint/cli` | the `fast-lint` bin: Spectral CLI 6.17.1's `lint` command (yargs-compatible flags, globs, stdin, several formats and outputs), exit status 0/1/2 (D-41), Node's compile cache as the cross-process cache (D-43); no `"."` export | fast-lint, reporters, core |
 
 ## Dependency graph
 
 ```text
 cli ──► fast-lint, reporters, core
-fast-lint ──► compat, loader, engine, rulesets, reporters, adapters, resolver, model, core
+fast-lint ──► loader, engine, rulesets (lazy import()), adapters, resolver, model, core
 compat ──► rulesets, functions, adapters, validator, model, core
 loader ──► functions, adapters, validator, model, core (rulesets, compat: lazy import())
 rulesets ──► functions, model, core (@asyncapi/specs: lazy import())
@@ -36,7 +36,7 @@ model, query ──► core
 adapters, validator, reporters ──► core
 ```
 
-Test-only workspace links are `devDependencies` (`engine` tests parse with `adapters`); they are not part of the graph. The graph is acyclic and checked by `pnpm check:arch`, which also checks that every workspace import is declared and that no `src` file imports Spectral, nimma or lodash (Ajv, protoapi and `@bufbuild/protobuf` only through dynamic `import()`). The loader imports `compat` and `rulesets` only through `import()` (statically it imports `rulesets`' types only), when a ruleset needs JavaScript, extends a built-in ruleset or is a `buf.yaml`; this replaces the earlier rule that `fast-lint` injects the compat module into the loader; compat does not depend on the loader, and a host can inject its own module importer (`LoadOptions.io.importModule`).
+`fast-lint` composes the pipeline (it gives the resolver its file reader and the fetch of allowed remote references); the CLI adds argument parsing, target listing, output and the compile cache on top of it and imports neither the engine, the loader nor the resolver; `fast-lint/embed` imports no Node API itself (the resolver still imports `node:path`, see STATUS). Test-only workspace links are `devDependencies` (`engine` tests parse with `adapters`); they are not part of the graph. The graph is acyclic and checked by `pnpm check:arch`, which also checks that every workspace import is declared and that no `src` file imports Spectral, nimma or lodash (Ajv, protoapi and `@bufbuild/protobuf` only through dynamic `import()`). The loader imports `compat` and `rulesets` only through `import()` (statically it imports `rulesets`' types only), when a ruleset needs JavaScript, extends a built-in ruleset or is a `buf.yaml`; this replaces the earlier rule that `fast-lint` injects the compat module into the loader; compat does not depend on the loader, and a host can inject its own module importer (`LoadOptions.io.importModule`).
 
 ## Data flow of one lint
 
@@ -51,6 +51,13 @@ files ─► adapters.parse ─► resolver.bundle (multi-file → one document 
       ─► reporters.format ─► exit code
 ```
 
+The CLI (`@fast-lint/cli`) enables the compile cache, parses the arguments, lists the targets and hands each document (or every `.proto` target at once) to a `fast-lint` linter, which loads the ruleset once (`loader`, discovery), reads and parses the document (`adapters`), bundles it (`resolver`; `--ignore-references`: no reference is read) and lints it (`engine`); the results go to `reporters`.
+
+```text
+cli ─► fast-lint.createLinter ─► loader (once) ─► per target: adapters ─► resolver ─► engine ─► results
+    ─► reporters.format per --format/--output ─► exit status 0/1/2
+```
+
 ## Public APIs
 
-Every package's `README.md` lists its exports with their semantics. The stable entry points are `fast-lint` (`lint`, `lintDocument`, `loadRuleset`, `summarize`, `resultsUnder`) and the `fast-lint` command.
+Every package's `README.md` lists its exports with their semantics. The stable entry points are `fast-lint` (`lint`, `createLinter`, `loadRuleset`, `lintDocument`, `lintOperation`, `summarize`, `resultsUnder`), `fast-lint/embed` (the embedding subset) and the `fast-lint` command of `@fast-lint/cli`.
