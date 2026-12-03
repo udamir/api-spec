@@ -9,7 +9,7 @@ import { createFinding, createRuleRegistry, type Finding } from '../report/index
 import { FsStore, type FileStore } from '../store/index.ts';
 import { AspecError, canonicalJson, sha256, type Sha256 } from '../util/index.ts';
 import type { GateHook, GateInput, GateMode } from './gate.ts';
-import { commitJournaled, recoverTransactions, type Recovered } from './journal.ts';
+import { ATOMIC_WRITE_THRESHOLD, commitJournaled, recoverTransactions, type Recovered } from './journal.ts';
 import { OverlayStore, type PlannedFile } from './overlay.ts';
 import { TXN_RULES } from './rules.ts';
 
@@ -35,6 +35,11 @@ export interface TransactionInput {
   readonly write: boolean;
   /** The store the transaction reads (default: the file system at `root`) */
   readonly base?: FileStore;
+  /**
+   * AD §8.3 step 11: a commit of more than `ATOMIC_WRITE_THRESHOLD` files uses per-file atomic writes (`atomic`
+   * durability) instead of an fsync per file; for `init` of a large tree
+   */
+  readonly atomicLargeTrees?: boolean;
 }
 
 export interface TransactionResult {
@@ -49,16 +54,31 @@ export interface TransactionResult {
 }
 
 /** Refuses a target whose nearest existing folder leads out of the root through a symbolic link (RT-004). */
-async function assertInside(root: string, path: string): Promise<void> {
-  const realRoot = await realpath(root);
-  let folder = dirname(join(root, ...path.split('/')));
+async function assertInside(
+  root: { readonly path: string; readonly real: string },
+  path: string,
+  realOf: (folder: string) => Promise<string | undefined>,
+): Promise<void> {
+  let folder = dirname(join(root.path, ...path.split('/')));
   let real: string | undefined;
   while (real === undefined) {
-    real = await realpath(folder).catch(() => undefined);
+    real = await realOf(folder);
     folder = dirname(folder);
   }
-  if (real === realRoot || real.startsWith(`${realRoot}${sep}`)) return;
+  if (real === root.real || real.startsWith(`${root.real}${sep}`)) return;
   throw new AspecError('config', { rule: 'RT-004', template: 'symlink-outside-root', actual: path });
+}
+
+/** RT-004 for every target; each folder is resolved once (a new tree of 20,000 files shares a few thousand folders). */
+async function assertAllInside(root: string, changes: readonly { readonly path: string }[]): Promise<void> {
+  const real = await realpath(root);
+  const known = new Map<string, Promise<string | undefined>>();
+  const realOf = (folder: string): Promise<string | undefined> => {
+    const found = known.get(folder) ?? realpath(folder).catch(() => undefined);
+    known.set(folder, found);
+    return found;
+  };
+  for (const change of changes) await assertInside({ path: root, real }, change.path, realOf);
 }
 
 async function staleInputs(base: FileStore, inputs: ReadonlyMap<string, Sha256 | null>): Promise<readonly string[]> {
@@ -116,7 +136,9 @@ export async function runTransaction(input: TransactionInput): Promise<Transacti
   const refusal = await refusalOf(input, { base, overlay, changes });
   if (refusal.length > 0) return { ...result, status: 'refused', findings: [...result.findings, ...refusal] };
   if (!input.write) return { ...result, status: 'planned' };
-  for (const change of changes) await assertInside(input.root, change.path);
-  await commitJournaled({ root: input.root, id, command: input.command, changes });
+  await assertAllInside(input.root, changes);
+  const durability =
+    input.atomicLargeTrees === true && changes.length > ATOMIC_WRITE_THRESHOLD ? 'atomic' : 'journaled';
+  await commitJournaled({ root: input.root, id, command: input.command, changes, durability });
   return { ...result, status: 'committed' };
 }

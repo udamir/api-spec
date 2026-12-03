@@ -41,11 +41,22 @@ function extraEntry(path: string, bytes: Uint8Array): SideFile {
   return { bytes, kind: extraKind(path), ...(parsed.ok ? { value: parsed.value } : {}) };
 }
 
-/** Every file of a side the diff compares, by path. */
-export function sideFiles(side: Side): ReadonlyMap<string, SideFile> {
-  const out = new Map<string, SideFile>();
-  for (const file of side.tree?.files.values() ?? []) out.set(file.path, treeEntry(file));
-  for (const [path, bytes] of side.extra) out.set(path, extraEntry(path, bytes));
+/** A file of a side: its bytes now, its entry (with the parsed value) when it differs from the other side. */
+interface LazyFile {
+  readonly bytes: Uint8Array;
+  readonly entry: () => SideFile;
+}
+
+/**
+ * Every file of a side the diff compares, by path. Extra files (every migration file) are parsed only when they
+ * differ: a changelog diffs every merged commit with its parent, and parsing every migration file of both sides each
+ * time was quadratic in the number of migrations.
+ */
+function sideFiles(side: Side): ReadonlyMap<string, LazyFile> {
+  const out = new Map<string, LazyFile>();
+  for (const file of side.tree?.files.values() ?? [])
+    out.set(file.path, { bytes: file.bytes, entry: () => treeEntry(file) });
+  for (const [path, bytes] of side.extra) out.set(path, { bytes, entry: () => extraEntry(path, bytes) });
   return out;
 }
 
@@ -60,15 +71,19 @@ function formattingOnly(before: SideFile | undefined, after: SideFile | undefine
   return left !== undefined && right !== undefined && deepEqual(left, right);
 }
 
+function sameFile(left: LazyFile | undefined, right: LazyFile | undefined): boolean {
+  return left !== undefined && right !== undefined && Buffer.compare(left.bytes, right.bytes) === 0;
+}
+
 /** The files that differ between the two sides, in path order. */
 export function changedFiles(base: Side, head: Side): ChangedFile[] {
   const before = sideFiles(base);
   const after = sideFiles(head);
   const paths = [...new Set([...before.keys(), ...after.keys()])].sort(codePointCompare);
   return paths.flatMap((path) => {
-    const left = before.get(path);
-    const right = after.get(path);
-    if (left !== undefined && right !== undefined && Buffer.compare(left.bytes, right.bytes) === 0) return [];
+    if (sameFile(before.get(path), after.get(path))) return [];
+    const left = before.get(path)?.entry();
+    const right = after.get(path)?.entry();
     /* v8 ignore next -- the path comes from one of the two sides */
     const kind = (right ?? left)?.kind ?? 'unknown';
     return [

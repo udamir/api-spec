@@ -6,6 +6,7 @@
 import { isMap, isNode, isSeq, LineCounter, parseDocument } from 'yaml';
 import { ROOT_CONTEXTS, type RootKind } from '../oas/index.ts';
 import { zip, type Json } from '../util/index.ts';
+import { readCanonical, type LineNode } from './canonical.ts';
 import { childVisits, rootPlace, type Visit } from './places.ts';
 
 /** 0-based, inclusive line indexes. */
@@ -14,13 +15,17 @@ export interface Block {
   readonly end: number;
 }
 
+/** The block of an identity path (a `Map` satisfies it). */
+export interface BlockLookup {
+  get(path: string): Block | undefined;
+  has(path: string): boolean;
+}
+
 export interface BlockMap {
   readonly lines: readonly string[];
   /** The body: every line after the generated-file header */
   readonly body: Block;
-  readonly blocks: ReadonlyMap<string, Block>;
-  /** Parent identity path of each block */
-  readonly parents: ReadonlyMap<string, string>;
+  readonly blocks: BlockLookup;
 }
 
 interface Start {
@@ -34,7 +39,6 @@ interface Builder {
   readonly counter: LineCounter;
   /** Children of each path in document order */
   readonly children: Map<string, Start[]>;
-  readonly parents: Map<string, string>;
 }
 
 /** The line at an index, `''` outside the text. */
@@ -64,11 +68,9 @@ function isCommentLine(line: string, indent: number): boolean {
 }
 
 function note(builder: Builder, visit: Visit, node: unknown, parent: string): void {
-  const path = visit.place.path;
   const siblings = builder.children.get(parent) ?? [];
-  siblings.push({ path, start: entryStart(builder, node) });
+  siblings.push({ path: visit.place.path, start: entryStart(builder, node) });
   builder.children.set(parent, siblings);
-  builder.parents.set(path, parent);
 }
 
 function walk(builder: Builder, node: unknown, visit: Visit): void {
@@ -95,17 +97,82 @@ function assignEnds(builder: Builder, parent: string, end: number, out: Map<stri
   }
 }
 
-/** The blocks of a canonical text of `value` (`header`: the text starts with the generated-file header line). */
+/** One node on the way down a path: its recorded lines, its visit and the last line of its block. */
+interface Level {
+  readonly node: LineNode;
+  readonly visit: Visit;
+  readonly end: number;
+}
+
+interface Descent {
+  /** Line index of the body's first line (the header line comes before it) */
+  readonly offset: number;
+  readonly visitsOf: (visit: Visit) => readonly Visit[];
+}
+
+/** The child of a level that is `path` or an ancestor of it, with its block; `undefined` when there is none. */
+function childOnPath(level: Level, path: string, descent: Descent): (Level & { readonly block: Block }) | undefined {
+  const visits = descent.visitsOf(level.visit);
+  const index = visits.findIndex((child) => path === child.place.path || path.startsWith(`${child.place.path}/`));
+  const node = level.node.items[index];
+  const visit = visits[index];
+  if (node === undefined || visit === undefined) return undefined;
+  const next = level.node.items[index + 1];
+  const start = node.line + descent.offset;
+  const end = Math.max(start, next === undefined ? level.end : next.line + descent.offset - 1);
+  return { node, visit, end, block: { start, end } };
+}
+
+function locate(top: Level, path: string, descent: Descent): Block | undefined {
+  let level: Level | undefined = top;
+  while (level !== undefined) {
+    const child = childOnPath(level, path, descent);
+    if (child?.visit.place.path === path) return child.block;
+    level = child;
+  }
+  return undefined;
+}
+
+/**
+ * The blocks of a canonical text, found on demand: rendering asks for a few conflicts and their ancestors, so only the
+ * nodes on those paths get their children's identity paths computed (once each), never the whole tree.
+ */
+function canonicalBlocks(top: Level, offset: number): BlockLookup {
+  const found = new Map<string, Block | undefined>();
+  const children = new Map<string, readonly Visit[]>();
+  const visitsOf = (visit: Visit): readonly Visit[] => {
+    const known = children.get(visit.place.path) ?? childVisits(visit);
+    children.set(visit.place.path, known);
+    return known;
+  };
+  const get = (path: string): Block | undefined => {
+    if (!found.has(path)) found.set(path, locate(top, path, { offset, visitsOf }));
+    return found.get(path);
+  };
+  return { get, has: (path) => get(path) !== undefined };
+}
+
+/**
+ * The blocks of a canonical text of `value` (`header`: the text starts with the generated-file header line). A text
+ * without comments is read by the linear canonical reader and its blocks found on demand; one with comments is parsed
+ * by the library, for the comment lines above entries.
+ */
 export function blockMap(text: string, value: Json, root: RootKind, header: boolean): BlockMap {
   const lines = text.split('\n');
   if (lines.at(-1) === '') lines.pop();
   const offset = header ? 1 : 0;
-  const counter = new LineCounter();
-  const document = parseDocument(lines.slice(offset).join('\n'), { version: '1.2', lineCounter: counter });
-  const builder: Builder = { lines, offset, counter, children: new Map(), parents: new Map() };
-  walk(builder, document.contents, { place: rootPlace(root), context: ROOT_CONTEXTS[root], value });
-  const blocks = new Map<string, Block>();
+  const source = lines.slice(offset).join('\n');
+  const visit = { place: rootPlace(root), context: ROOT_CONTEXTS[root], value };
   const body = { start: offset, end: lines.length - 1 };
+  const canonical = readCanonical(source);
+  if (canonical !== undefined)
+    return { lines, body, blocks: canonicalBlocks({ node: canonical.root, visit, end: body.end }, offset) };
+  const counter = new LineCounter();
+  const builder: Builder = { lines, offset, counter, children: new Map() };
+  // the text was parsed strictly before: the library's repeated-key check (quadratic per map) adds nothing
+  const document = parseDocument(source, { version: '1.2', lineCounter: counter, uniqueKeys: false });
+  walk(builder, document.contents, visit);
+  const blocks = new Map<string, Block>();
   assignEnds(builder, '', body.end, blocks);
-  return { lines, body, blocks, parents: builder.parents };
+  return { lines, body, blocks };
 }

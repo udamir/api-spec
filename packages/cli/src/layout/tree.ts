@@ -56,8 +56,25 @@ export interface Tree {
   readonly findings: readonly Finding[];
 }
 
+/**
+ * Parse results by path and content hash, shared by the loads of one operation that reads many similar trees (a
+ * replay of every migration, a changelog over every merged commit): an unchanged file is parsed once.
+ */
+export type ParseCache = Map<string, ParsedYaml>;
+
 export interface LoadOptions {
   readonly layout?: Layout;
+  /** Reuse and record parse results (default: every file is parsed) */
+  readonly cache?: ParseCache;
+}
+
+function parseCached(input: { path: string; bytes: Uint8Array }, cache: ParseCache | undefined): ParsedYaml {
+  const key = cache === undefined ? '' : `${input.path}\n${sha256(input.bytes)}`;
+  const known = cache?.get(key);
+  if (known !== undefined) return known;
+  const parsed = parseYamlBytes(input.bytes, { file: input.path });
+  cache?.set(key, parsed);
+  return parsed;
 }
 
 const REGISTRY = createRuleRegistry([...RV_RULES, ...LAYOUT_RULES]);
@@ -161,7 +178,7 @@ export async function loadTree(store: FileStore, options: LoadOptions = {}): Pro
   const files = new Map<string, TreeFile>();
   for (const { path, folder, bytes } of read) {
     if (bytes === undefined) continue;
-    const parsed = parseYamlBytes(bytes, { file: path });
+    const parsed = parseCached({ path, bytes }, options.cache);
     files.set(path, buildFile({ path, folder, bytes }, parsed, findings));
   }
   return { layout, files, findings };

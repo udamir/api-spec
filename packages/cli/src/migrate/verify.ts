@@ -4,7 +4,7 @@
  * changed header with equal content is its own template. The inventory is RV-005 (`inventory`), not RV-016. Also the
  * sequential replay used on the target branch and by `--verify-history`.
  */
-import { INVENTORY_FILE, type Layout } from '../layout/index.ts';
+import { INVENTORY_FILE, type Layout, type ParseCache } from '../layout/index.ts';
 import { createFinding, type Finding } from '../report/index.ts';
 import type { FileStore } from '../store/index.ts';
 import {
@@ -157,8 +157,8 @@ export function locatedChanges(findings: readonly Finding[], expected: ExpectedO
 }
 
 /** The base the next migration of a replay starts from: the result of the previous one. */
-export async function baseOfExpected(expected: ExpectedOk, layout: Layout): Promise<BaseTree> {
-  return baseOfStore(storeOfFiles(expected.files), layout);
+export async function baseOfExpected(expected: ExpectedOk, layout: Layout, cache?: ParseCache): Promise<BaseTree> {
+  return baseOfStore(storeOfFiles(expected.files), layout, undefined, cache);
 }
 
 /** Applies migrations in sequence from a base (the target branch's check, `--verify-history`). */
@@ -169,11 +169,13 @@ export async function replay(input: {
 }): Promise<Expected | { readonly ok: true; readonly files: ReadonlyMap<string, Uint8Array>; readonly empty: true }> {
   let base = input.base;
   let last: Expected | undefined;
+  // each step changes a few files: the others are parsed once for the whole replay (it reloaded every file per step)
+  const cache: ParseCache = new Map();
   for (const { file, migration } of input.migrations) {
     last = applyToBase({ base, migration, file, layout: input.layout });
     /* v8 ignore next -- merged migrations applied when they merged; a failure is reported as it is */
     if (!last.ok) return last;
-    base = await baseOfExpected(last, input.layout);
+    base = await baseOfExpected(last, input.layout, cache);
   }
   return last ?? { ok: true, files: base.files, empty: true };
 }

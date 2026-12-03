@@ -7,7 +7,7 @@
  */
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { INVENTORY_FILE, loadTree, type Layout, type Manifest, type Tree } from '../layout/index.ts';
+import { INVENTORY_FILE, loadTree, type Layout, type Manifest, type ParseCache, type Tree } from '../layout/index.ts';
 import { ASPEC_VERSION, createFinding, type Finding } from '../report/index.ts';
 import { isModelShape } from '../revision/index.ts';
 import { GitTreeStore, type FileStore } from '../store/index.ts';
@@ -73,9 +73,14 @@ export function layoutOf(manifest: Manifest): Layout {
   return { apiFolder: manifest.apiFolder, stripApiPathPrefix: manifest.stripApiPathPrefix };
 }
 
-/** The base loaded from any store (a commit, the index, a test tree). */
-export async function baseOfStore(store: FileStore, layout: Layout, commit?: string): Promise<BaseTree> {
-  const tree = await loadTree(store, { layout });
+/** The base loaded from any store (a commit, the index, a test tree); `cache` shares parse results between loads. */
+export async function baseOfStore(
+  store: FileStore,
+  layout: Layout,
+  commit?: string,
+  cache?: ParseCache,
+): Promise<BaseTree> {
+  const tree = await loadTree(store, { layout, ...(cache === undefined ? {} : { cache }) });
   const files = new Map<string, Uint8Array>();
   for (const [path, file] of tree.files) files.set(path, file.bytes);
   const inventory = await store.read(INVENTORY_FILE);

@@ -115,6 +115,7 @@ async function transaction(
     mode: 'planned',
     base,
     write: !options.dryRun,
+    atomicLargeTrees: true,
     stage: async (overlay: OverlayStore) => {
       for (const [path, text] of [
         ...staged.tree,

@@ -19,14 +19,14 @@ import { renderReport } from '../report/render/index.ts';
 import { AspecError, isAspecError, optional } from '../util/index.ts';
 import { SCHEMAS, cliRegistry, type SchemaCatalog } from './catalog.ts';
 import type { CliContext, CommandBody, CommandEnv, CommandModule, CommandResult } from './context.ts';
-import { discoverCommands } from './discover.ts';
+import { commandOf, discoverCommands } from './discover.ts';
 import type { CliIo } from './io.ts';
 import { parseReportTargets, type ReportTarget } from './reportTargets.ts';
 
 export interface RunOptions {
   /** Clock for the reference date's last fallback (default: the system clock) */
   readonly clock?: () => Date;
-  /** Command modules (default: discovered from `src/cli/commands/`) */
+  /** Command modules (default: discovered from `src/cli/commands/`, only the one named in argv when there is one) */
   readonly commands?: readonly CommandModule[];
   /** Rule sets (default: the catalog's) */
   readonly ruleSets?: readonly (readonly RuleDef[])[];
@@ -187,7 +187,8 @@ export async function run(argv: readonly string[], io: CliIo, options: RunOption
     },
   };
   const program = buildProgram(io);
-  for (const module of options.commands ?? (await discoverCommands())) module.register(program, ctx);
+  const modules = options.commands ?? (await discoverCommands({ command: commandOf(argv) }));
+  for (const module of modules) module.register(program, ctx);
   const failure = await parse(program, argv);
   if (failure !== undefined) return parseFailure(session, failure.thrown);
   if (pending === undefined) return usageFailure(session, undefined);
