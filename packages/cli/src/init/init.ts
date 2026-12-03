@@ -4,6 +4,7 @@
  * and report the planned changes, the placement and the statistics. Without an input, an empty tree (AD §8.8).
  */
 import { mkdir } from 'node:fs/promises';
+import { relative, resolve, sep } from 'node:path';
 import type { PlannedChange } from '../compare/index.ts';
 import {
   DEFAULT_LAYOUT,
@@ -228,9 +229,15 @@ export async function runInit(options: InitOptions): Promise<InitResult> {
   return recovered.length === 0 ? result : { ...result, findings: [...recovered, ...result.findings] };
 }
 
+/** The input's path relative to the output folder (`/`-separated), when it is a local file. */
+function inputPath(options: InitOptions): string | undefined {
+  if (options.input === undefined) return undefined;
+  return relative(options.out, resolve(options.cwd, options.input)).split(sep).join('/');
+}
+
 async function initSteps(options: InitOptions): Promise<InitResult> {
   try {
-    const exists = await treeExistsFindings(new FsStore(options.out), layoutOf(options).apiFolder);
+    const exists = await treeExistsFindings(new FsStore(options.out), layoutOf(options).apiFolder, inputPath(options));
     stopOnErrors(exists);
     return options.input === undefined ? await emptyTree(options) : await importInput(options, options.input);
   } catch (error) {

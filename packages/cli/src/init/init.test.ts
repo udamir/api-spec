@@ -77,6 +77,21 @@ describe('init on the AD §8.5 orders example', () => {
     expect(result.findings.map((finding) => finding.rule)).toEqual(['IT-006']);
     expect(result.data).toEqual({ status: 'refused' });
   });
+
+  it('tells an input at openapi.yaml in the root apart from an existing tree (IT-006 input-at-root)', async () => {
+    const dir = await withInput('orders/source.openapi.yaml', 'openapi.yaml');
+    const atRoot = await runInit(options(dir, { input: 'openapi.yaml' }));
+    expect(atRoot.findings.map((finding) => `${finding.rule} ${finding.message.template}`)).toEqual([
+      'IT-006 input-at-root',
+    ]);
+    await writeFile(join(dir, 'aspec.yaml'), 'format: 1\nname: x\n');
+    const tree = await runInit(options(dir, { input: 'openapi.yaml' }));
+    expect(tree.findings.map((finding) => finding.message.template)).toEqual(['exists']);
+    const other = await withInput('orders/source.openapi.yaml', 'in/orders.yaml');
+    await writeFile(join(other, 'openapi.yaml'), 'openapi: 3.1.0\n');
+    const notInput = await runInit(options(other, { input: 'in/orders.yaml' }));
+    expect(notInput.findings.map((finding) => finding.message.template)).toEqual(['exists']);
+  });
 });
 
 describe('init on a 3.0.3 input', () => {

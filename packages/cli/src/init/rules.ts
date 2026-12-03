@@ -134,6 +134,10 @@ export const INIT_RULES: readonly RuleDef[] = [
     action:
       'Make changes through migrations; to redo an unmerged init, delete its files first. An interrupted init needs nothing: running init again rolls it back from its journal in .aspec/txn/ before it looks for a tree.',
     condition: 'config',
-    templates: { exists: 'The repository already has an aspec tree.' },
+    templates: {
+      exists: 'The repository already has an aspec tree.',
+      'input-at-root':
+        'The input contract is openapi.yaml at the repository root, the root file init writes; move the input (for example to in/openapi.yaml) and run init on the moved file.',
+    },
   }),
 ];
