@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
+import * as proto from "./index.ts"
 import { lint, protoDoc } from "../../test/proto/helpers.ts"
 import { bufFunction, dirOf, quote, report, resolveOptions, validateBufOptions } from "./rule.ts"
 
@@ -31,7 +32,13 @@ describe("validateBufOptions", () => {
   })
 
   it("is the validator of every function", () => {
-    expect(bufFunction(() => undefined).validator).toBe(validateBufOptions)
+    expect(bufFunction("bufTest", () => undefined).validator).toBe(validateBufOptions)
+  })
+
+  it("names every exported rule function by its export name (the IR's `functionName`)", () => {
+    const functions = Object.entries(proto).filter(([key]) => key.startsWith("buf") && key !== "bufLintRules")
+    expect(functions.length).toBeGreaterThan(40)
+    for (const [key, value] of functions) expect([key, (value as { name?: unknown }).name]).toEqual([key, key])
   })
 })
 
@@ -55,7 +62,7 @@ describe("resolveOptions", () => {
 
 describe("bufFunction", () => {
   const doc = protoDoc({ files: { "a.proto": {}, "b.proto": { bundled: true }, "c.proto": {} } })
-  const files = bufFunction((scope) => {
+  const files = bufFunction("bufFiles", (scope) => {
     for (const name of scope.own) report(scope, ["files", name], name)
   })
 

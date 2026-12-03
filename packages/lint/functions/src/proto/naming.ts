@@ -11,8 +11,8 @@ import type { RuleScope } from "./rule.ts"
 type Select = (index: ProtoIndex) => readonly ProtoElement[]
 
 /** A rule reporting every element whose name differs from its conversion. */
-const casingRule = (select: Select, convert: (name: string) => string, label: string): RuleFunction =>
-  bufFunction((scope: RuleScope) => {
+const casingRule = (name: string, select: Select, convert: (text: string) => string, label: string): RuleFunction =>
+  bufFunction(name, (scope: RuleScope) => {
     for (const element of owned(scope, select(scope.index))) {
       const expected = convert(element.name)
       if (element.name !== expected)
@@ -22,6 +22,7 @@ const casingRule = (select: Select, convert: (name: string) => string, label: st
 
 /** ENUM_PASCAL_CASE */
 export const bufEnumPascalCase = casingRule(
+  "bufEnumPascalCase",
   (index) => index.enums,
   toPascalCase,
   "Enum name %q should be PascalCase, such as",
@@ -29,6 +30,7 @@ export const bufEnumPascalCase = casingRule(
 
 /** MESSAGE_PASCAL_CASE */
 export const bufMessagePascalCase = casingRule(
+  "bufMessagePascalCase",
   (index) => index.messages,
   toPascalCase,
   "Message name %q should be PascalCase, such as",
@@ -36,6 +38,7 @@ export const bufMessagePascalCase = casingRule(
 
 /** SERVICE_PASCAL_CASE */
 export const bufServicePascalCase = casingRule(
+  "bufServicePascalCase",
   (index) => index.services,
   toPascalCase,
   "Service name %q should be PascalCase, such as",
@@ -43,6 +46,7 @@ export const bufServicePascalCase = casingRule(
 
 /** RPC_PASCAL_CASE */
 export const bufRpcPascalCase = casingRule(
+  "bufRpcPascalCase",
   (index) => index.methods,
   toPascalCase,
   "RPC name %q should be PascalCase, such as",
@@ -50,6 +54,7 @@ export const bufRpcPascalCase = casingRule(
 
 /** FIELD_LOWER_SNAKE_CASE (fields and extensions) */
 export const bufFieldLowerSnakeCase = casingRule(
+  "bufFieldLowerSnakeCase",
   (index) => index.fields,
   toLowerSnakeCase,
   "Field name %q should be lower_snake_case, such as",
@@ -57,6 +62,7 @@ export const bufFieldLowerSnakeCase = casingRule(
 
 /** ONEOF_LOWER_SNAKE_CASE (ProtoAPI has no synthetic oneofs of proto3 `optional`) */
 export const bufOneofLowerSnakeCase = casingRule(
+  "bufOneofLowerSnakeCase",
   (index) => index.oneofs,
   toLowerSnakeCase,
   "Oneof name %q should be lower_snake_case, such as",
@@ -64,13 +70,14 @@ export const bufOneofLowerSnakeCase = casingRule(
 
 /** ENUM_VALUE_UPPER_SNAKE_CASE */
 export const bufEnumValueUpperSnakeCase = casingRule(
+  "bufEnumValueUpperSnakeCase",
   (index) => index.values,
   toUpperSnakeCase,
   "Enum value name %q should be UPPER_SNAKE_CASE, such as",
 )
 
 /** ENUM_VALUE_PREFIX */
-export const bufEnumValuePrefix = bufFunction((scope) => {
+export const bufEnumValuePrefix = bufFunction("bufEnumValuePrefix", (scope) => {
   for (const value of owned(scope, scope.index.values)) {
     const prefix = `${toUpperSnakeCase(value.enumName)}_`
     if (!value.name.startsWith(prefix))
@@ -79,7 +86,7 @@ export const bufEnumValuePrefix = bufFunction((scope) => {
 })
 
 /** ENUM_ZERO_VALUE_SUFFIX (option `enumZeroValueSuffix`) */
-export const bufEnumZeroValueSuffix = bufFunction((scope) => {
+export const bufEnumZeroValueSuffix = bufFunction("bufEnumZeroValueSuffix", (scope) => {
   const suffix = scope.options.enumZeroValueSuffix
   for (const value of owned(scope, scope.index.values)) {
     if (value.number === 0 && !value.name.endsWith(suffix))
@@ -88,7 +95,7 @@ export const bufEnumZeroValueSuffix = bufFunction((scope) => {
 })
 
 /** SERVICE_SUFFIX (option `serviceSuffix`) */
-export const bufServiceSuffix = bufFunction((scope) => {
+export const bufServiceSuffix = bufFunction("bufServiceSuffix", (scope) => {
   const suffix = scope.options.serviceSuffix
   for (const service of owned(scope, scope.index.services)) {
     if (!service.name.endsWith(suffix))
@@ -99,7 +106,7 @@ export const bufServiceSuffix = bufFunction((scope) => {
 const trimUnderscores = (name: string): string => name.replace(/^_+|_+$/g, "")
 
 /** FIELD_NO_DESCRIPTOR (v1beta1 only) */
-export const bufFieldNoDescriptor = bufFunction((scope) => {
+export const bufFieldNoDescriptor = bufFunction("bufFieldNoDescriptor", (scope) => {
   for (const field of owned(scope, scope.index.fields)) {
     if (trimUnderscores(field.name).toLowerCase() === "descriptor")
       report(

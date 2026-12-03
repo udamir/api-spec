@@ -62,6 +62,7 @@ const viewWith = (located: readonly string[]): DocumentView => ({
   source: null,
   data: doc,
   diagnostics: [],
+  parserResult: { data: doc, diagnostics: [] },
   getRangeForJsonPath: (path: JsonPath, closest?: boolean) =>
     closest !== true && located.includes(path.join("/"))
       ? { start: { line: 0, character: 0 }, end: { line: 0, character: 1 } }

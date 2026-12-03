@@ -6,7 +6,7 @@ import { getObject } from "@fast-lint/core"
 import { bufFunction, owned, quote, report } from "./rule.ts"
 
 /** ENUM_FIRST_VALUE_ZERO */
-export const bufEnumFirstValueZero = bufFunction((scope) => {
+export const bufEnumFirstValueZero = bufFunction("bufEnumFirstValueZero", (scope) => {
   const seen = new Set<string>()
   for (const value of owned(scope, scope.index.values)) {
     const enumKey = String(value.path[2])
@@ -18,7 +18,7 @@ export const bufEnumFirstValueZero = bufFunction((scope) => {
 })
 
 /** ENUM_NO_ALLOW_ALIAS */
-export const bufEnumNoAllowAlias = bufFunction((scope) => {
+export const bufEnumNoAllowAlias = bufFunction("bufEnumNoAllowAlias", (scope) => {
   for (const enumeration of owned(scope, scope.index.enums)) {
     if (getObject(enumeration.value, "options")?.["allow_alias"] === true)
       report(
@@ -30,7 +30,7 @@ export const bufEnumNoAllowAlias = bufFunction((scope) => {
 })
 
 /** FIELD_NOT_REQUIRED */
-export const bufFieldNotRequired = bufFunction((scope) => {
+export const bufFieldNotRequired = bufFunction("bufFieldNotRequired", (scope) => {
   for (const field of owned(scope, scope.index.fields)) {
     if (field.value["presence"] === "required")
       report(scope, field.path, `Field named ${quote(field.name)} should not be required.`)

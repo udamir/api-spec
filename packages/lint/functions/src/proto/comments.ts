@@ -16,8 +16,8 @@ export const validComment = (excludes: readonly string[], comment: string): bool
 
 type Select = (index: ProtoIndex) => readonly ProtoElement[]
 
-const commentRule = (select: Select, label: string): RuleFunction =>
-  bufFunction((scope) => {
+const commentRule = (name: string, select: Select, label: string): RuleFunction =>
+  bufFunction(name, (scope) => {
     for (const element of owned(scope, select(scope.index))) {
       if (!validComment(scope.options.commentExcludes, getString(element.value, "description") ?? ""))
         report(
@@ -29,19 +29,20 @@ const commentRule = (select: Select, label: string): RuleFunction =>
   })
 
 /** COMMENT_ENUM */
-export const bufCommentEnum = commentRule((index) => index.enums, "Enum")
+export const bufCommentEnum = commentRule("bufCommentEnum", (index) => index.enums, "Enum")
 /** COMMENT_ENUM_VALUE */
-export const bufCommentEnumValue = commentRule((index) => index.values, "Enum value")
+export const bufCommentEnumValue = commentRule("bufCommentEnumValue", (index) => index.values, "Enum value")
 /** COMMENT_FIELD (group and delimited fields are skipped: their comment belongs to the message) */
 export const bufCommentField = commentRule(
+  "bufCommentField",
   (index) => index.fields.filter((field) => field.value["delimited"] !== true),
   "Field",
 )
 /** COMMENT_MESSAGE */
-export const bufCommentMessage = commentRule((index) => index.messages, "Message")
+export const bufCommentMessage = commentRule("bufCommentMessage", (index) => index.messages, "Message")
 /** COMMENT_ONEOF */
-export const bufCommentOneof = commentRule((index) => index.oneofs, "Oneof")
+export const bufCommentOneof = commentRule("bufCommentOneof", (index) => index.oneofs, "Oneof")
 /** COMMENT_RPC */
-export const bufCommentRpc = commentRule((index) => index.methods, "RPC")
+export const bufCommentRpc = commentRule("bufCommentRpc", (index) => index.methods, "RPC")
 /** COMMENT_SERVICE */
-export const bufCommentService = commentRule((index) => index.services, "Service")
+export const bufCommentService = commentRule("bufCommentService", (index) => index.services, "Service")

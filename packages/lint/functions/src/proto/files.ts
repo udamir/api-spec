@@ -12,14 +12,14 @@ import { packageVersion } from "./version.ts"
 const packagePath = (file: ProtoFile): JsonPath => [...file.path, "package"]
 
 /** PACKAGE_DEFINED */
-export const bufPackageDefined = bufFunction((scope) => {
+export const bufPackageDefined = bufFunction("bufPackageDefined", (scope) => {
   for (const file of ownFileList(scope)) {
     if (file.package === "") report(scope, file.path, "Files must have a package defined.")
   }
 })
 
 /** PACKAGE_DIRECTORY_MATCH */
-export const bufPackageDirectoryMatch = bufFunction((scope) => {
+export const bufPackageDirectoryMatch = bufFunction("bufPackageDirectoryMatch", (scope) => {
   for (const file of ownFileList(scope)) {
     if (file.package === "") continue
     const expected = file.package.replaceAll(".", "/")
@@ -34,7 +34,7 @@ export const bufPackageDirectoryMatch = bufFunction((scope) => {
 })
 
 /** PACKAGE_LOWER_SNAKE_CASE */
-export const bufPackageLowerSnakeCase = bufFunction((scope) => {
+export const bufPackageLowerSnakeCase = bufFunction("bufPackageLowerSnakeCase", (scope) => {
   for (const file of ownFileList(scope)) {
     if (file.package === "") continue
     const expected = file.package.split(".").map(toLowerSnakeCase).join(".")
@@ -48,7 +48,7 @@ export const bufPackageLowerSnakeCase = bufFunction((scope) => {
 })
 
 /** PACKAGE_VERSION_SUFFIX */
-export const bufPackageVersionSuffix = bufFunction((scope) => {
+export const bufPackageVersionSuffix = bufFunction("bufPackageVersionSuffix", (scope) => {
   for (const file of ownFileList(scope)) {
     if (file.package === "" || packageVersion(file.package) !== undefined) continue
     report(
@@ -66,7 +66,7 @@ const extOf = (base: string): string => {
 }
 
 /** FILE_LOWER_SNAKE_CASE */
-export const bufFileLowerSnakeCase = bufFunction((scope) => {
+export const bufFileLowerSnakeCase = bufFunction("bufFileLowerSnakeCase", (scope) => {
   for (const file of ownFileList(scope)) {
     const base = file.name.slice(file.name.lastIndexOf("/") + 1)
     const ext = extOf(base)
@@ -89,7 +89,7 @@ const hasSyntax = (scope: RuleScope, file: ProtoFile): boolean => {
 }
 
 /** SYNTAX_SPECIFIED */
-export const bufSyntaxSpecified = bufFunction((scope) => {
+export const bufSyntaxSpecified = bufFunction("bufSyntaxSpecified", (scope) => {
   for (const file of ownFileList(scope)) {
     if (!hasSyntax(scope, file))
       report(

@@ -100,8 +100,8 @@ const ownFiles = (index: ProtoIndex, options: unknown): Set<string> => {
   return new Set(index.files.filter((file) => !file.bundled).map((file) => file.name))
 }
 
-/** Wraps a check as a rule function (Spectral's contract) over the ProtoAPI document root. */
-export const bufFunction = (check: ProtoCheck): RuleFunction => {
+/** Wraps a check as a rule function (Spectral's contract) over the ProtoAPI document root, named `name`. */
+export const bufFunction = (name: string, check: ProtoCheck): RuleFunction => {
   const run = (input: unknown, options: unknown, context?: FunctionContext): FunctionResult[] => {
     const index = protoIndex(input)
     const results: FunctionResult[] = []
@@ -115,6 +115,8 @@ export const bufFunction = (check: ProtoCheck): RuleFunction => {
     })
     return results
   }
+  // the export name, which the IR's `functionName` and rule-error messages show
+  Object.defineProperty(run, "name", { value: name })
   return Object.assign(run, { validator: validateBufOptions })
 }
 

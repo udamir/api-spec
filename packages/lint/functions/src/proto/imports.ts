@@ -91,7 +91,7 @@ const importsUsedBy = (context: ImportContext, file: ProtoFile, name: string): s
 }
 
 /** IMPORT_USED */
-export const bufImportUsed = bufFunction((scope) => {
+export const bufImportUsed = bufFunction("bufImportUsed", (scope) => {
   const context: ImportContext = {
     index: scope.index,
     byName: new Map(scope.index.files.map((file) => [file.name, file])),
@@ -109,7 +109,7 @@ export const bufImportUsed = bufFunction((scope) => {
 })
 
 /** IMPORT_NO_PUBLIC */
-export const bufImportNoPublic = bufFunction((scope) => {
+export const bufImportNoPublic = bufFunction("bufImportNoPublic", (scope) => {
   for (const file of ownFileList(scope)) {
     file.imports.forEach((path, i) => {
       if (file.flags[path] === "public")
@@ -119,10 +119,10 @@ export const bufImportNoPublic = bufFunction((scope) => {
 })
 
 /** IMPORT_NO_WEAK: deprecated in buf, its check does nothing. */
-export const bufImportNoWeak = bufFunction(() => undefined)
+export const bufImportNoWeak = bufFunction("bufImportNoWeak", () => undefined)
 
 /** STABLE_PACKAGE_NO_IMPORT_UNSTABLE (imports of linted files only, as buf) */
-export const bufStablePackageNoImportUnstable = bufFunction((scope) => {
+export const bufStablePackageNoImportUnstable = bufFunction("bufStablePackageNoImportUnstable", (scope) => {
   const own = new Map(ownFileList(scope).map((file) => [file.name, file]))
   for (const file of own.values()) {
     if (packageVersion(file.package) !== "stable") continue

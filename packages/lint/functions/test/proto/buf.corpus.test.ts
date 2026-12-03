@@ -68,6 +68,7 @@ const view = (fixture: Fixture): DocumentView => ({
   source: null,
   data: fixture.protoapi.document,
   diagnostics: [],
+  parserResult: { data: fixture.protoapi.document, diagnostics: [] },
   getRangeForJsonPath(path: JsonPath, closest?: boolean): Range | undefined {
     const span = entry(fixture, path, closest === true)
     return span === undefined

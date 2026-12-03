@@ -15,14 +15,14 @@ const streams = (method: ProtoMethod, side: "request" | "response"): boolean =>
   getObject(method.value, side)?.["stream"] === true
 
 /** RPC_NO_CLIENT_STREAMING */
-export const bufRpcNoClientStreaming = bufFunction((scope) => {
+export const bufRpcNoClientStreaming = bufFunction("bufRpcNoClientStreaming", (scope) => {
   for (const method of owned(scope, scope.index.methods)) {
     if (streams(method, "request")) report(scope, method.path, `RPC ${quote(method.name)} is client streaming.`)
   }
 })
 
 /** RPC_NO_SERVER_STREAMING */
-export const bufRpcNoServerStreaming = bufFunction((scope) => {
+export const bufRpcNoServerStreaming = bufFunction("bufRpcNoServerStreaming", (scope) => {
   for (const method of owned(scope, scope.index.methods)) {
     if (streams(method, "response")) report(scope, method.path, `RPC ${quote(method.name)} is server streaming.`)
   }
@@ -66,7 +66,7 @@ const reportEmpty = (scope: RuleScope, users: ReadonlySet<ProtoMethod>): void =>
 }
 
 /** RPC_REQUEST_RESPONSE_UNIQUE (options `rpcAllowSameRequestResponse`, `rpcAllowGoogleProtobufEmpty*`) */
-export const bufRpcRequestResponseUnique = bufFunction((scope) => {
+export const bufRpcRequestResponseUnique = bufFunction("bufRpcRequestResponseUnique", (scope) => {
   const methods = owned(scope, scope.index.methods)
   const { rpcAllowGoogleProtobufEmptyRequests: requests, rpcAllowGoogleProtobufEmptyResponses: responses } =
     scope.options
@@ -82,9 +82,9 @@ export const bufRpcRequestResponseUnique = bufFunction((scope) => {
   }
 })
 
-const standardName = (side: "request" | "response"): RuleFunction => {
+const standardName = (functionName: string, side: "request" | "response"): RuleFunction => {
   const suffix = side === "request" ? "Request" : "Response"
-  return bufFunction((scope) => {
+  return bufFunction(functionName, (scope) => {
     const allowEmpty =
       side === "request"
         ? scope.options.rpcAllowGoogleProtobufEmptyRequests
@@ -106,7 +106,7 @@ const standardName = (side: "request" | "response"): RuleFunction => {
 }
 
 /** RPC_REQUEST_STANDARD_NAME (option `rpcAllowGoogleProtobufEmptyRequests`) */
-export const bufRpcRequestStandardName = standardName("request")
+export const bufRpcRequestStandardName = standardName("bufRpcRequestStandardName", "request")
 
 /** RPC_RESPONSE_STANDARD_NAME (option `rpcAllowGoogleProtobufEmptyResponses`) */
-export const bufRpcResponseStandardName = standardName("response")
+export const bufRpcResponseStandardName = standardName("bufRpcResponseStandardName", "response")

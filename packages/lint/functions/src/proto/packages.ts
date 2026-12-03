@@ -31,7 +31,7 @@ const samePackagePrefix = (packages: Set<string>): string => {
 }
 
 /** DIRECTORY_SAME_PACKAGE */
-export const bufDirectorySamePackage = bufFunction((scope) => {
+export const bufDirectorySamePackage = bufFunction("bufDirectorySamePackage", (scope) => {
   for (const [directory, files] of groupBy(ownFileList(scope), (file) => dirOf(file.name))) {
     const packages = new Set(files.map((file) => file.package))
     if (packages.size < 2) continue
@@ -41,7 +41,7 @@ export const bufDirectorySamePackage = bufFunction((scope) => {
 })
 
 /** PACKAGE_SAME_DIRECTORY */
-export const bufPackageSameDirectory = bufFunction((scope) => {
+export const bufPackageSameDirectory = bufFunction("bufPackageSameDirectory", (scope) => {
   for (const [pkg, files] of groupBy(ownFileList(scope), (file) => file.package)) {
     const directories = new Set(files.map((file) => dirOf(file.name)))
     if (directories.size < 2) continue
@@ -74,22 +74,23 @@ const checkSameOption = (scope: RuleScope, option: string): void => {
   }
 }
 
-const sameOption = (option: string): RuleFunction => bufFunction((scope) => checkSameOption(scope, option))
+const sameOption = (name: string, option: string): RuleFunction =>
+  bufFunction(name, (scope) => checkSameOption(scope, option))
 
 /** PACKAGE_SAME_CSHARP_NAMESPACE */
-export const bufPackageSameCsharpNamespace = sameOption("csharp_namespace")
+export const bufPackageSameCsharpNamespace = sameOption("bufPackageSameCsharpNamespace", "csharp_namespace")
 /** PACKAGE_SAME_GO_PACKAGE */
-export const bufPackageSameGoPackage = sameOption("go_package")
+export const bufPackageSameGoPackage = sameOption("bufPackageSameGoPackage", "go_package")
 /** PACKAGE_SAME_JAVA_MULTIPLE_FILES (ProtoAPI does not record `java_multiple_files = false`) */
-export const bufPackageSameJavaMultipleFiles = sameOption("java_multiple_files")
+export const bufPackageSameJavaMultipleFiles = sameOption("bufPackageSameJavaMultipleFiles", "java_multiple_files")
 /** PACKAGE_SAME_JAVA_PACKAGE */
-export const bufPackageSameJavaPackage = sameOption("java_package")
+export const bufPackageSameJavaPackage = sameOption("bufPackageSameJavaPackage", "java_package")
 /** PACKAGE_SAME_PHP_NAMESPACE */
-export const bufPackageSamePhpNamespace = sameOption("php_namespace")
+export const bufPackageSamePhpNamespace = sameOption("bufPackageSamePhpNamespace", "php_namespace")
 /** PACKAGE_SAME_RUBY_PACKAGE */
-export const bufPackageSameRubyPackage = sameOption("ruby_package")
+export const bufPackageSameRubyPackage = sameOption("bufPackageSameRubyPackage", "ruby_package")
 /** PACKAGE_SAME_SWIFT_PREFIX */
-export const bufPackageSameSwiftPrefix = sameOption("swift_prefix")
+export const bufPackageSameSwiftPrefix = sameOption("bufPackageSameSwiftPrefix", "swift_prefix")
 
 interface FileImport {
   readonly file: ProtoFile
@@ -133,7 +134,7 @@ const findCycle = (graph: Graph, pkg: string, path: readonly string[], onPath: S
 }
 
 /** PACKAGE_NO_IMPORT_CYCLE (cycles through every file, reported on imports of linted files) */
-export const bufPackageNoImportCycle = bufFunction((scope) => {
+export const bufPackageNoImportCycle = bufFunction("bufPackageNoImportCycle", (scope) => {
   const graph = packageGraph(scope.index.files)
   for (const [pkg, edges] of graph) {
     if (pkg === "") continue
