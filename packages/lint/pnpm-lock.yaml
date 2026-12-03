@@ -185,6 +185,18 @@ importers:
 
   .:
     devDependencies:
+      '@asyncapi/specs':
+        specifier: 6.11.1
+        version: 6.11.1
+      '@stoplight/better-ajv-errors':
+        specifier: 1.0.3
+        version: 1.0.3(ajv@8.20.0)
+      '@stoplight/json':
+        specifier: 3.21.7
+        version: 3.21.7
+      '@stoplight/json-ref-resolver':
+        specifier: 3.1.6
+        version: 3.1.6
       '@stoplight/spectral-cli':
         specifier: 6.17.1
         version: 6.17.1
@@ -194,6 +206,9 @@ importers:
       '@stoplight/spectral-formats':
         specifier: 1.9.0
         version: 1.9.0
+      '@stoplight/spectral-formatters':
+        specifier: 1.6.0
+        version: 1.6.0
       '@stoplight/spectral-functions':
         specifier: 1.11.1
         version: 1.11.1
@@ -209,6 +224,12 @@ importers:
       '@stoplight/spectral-rulesets':
         specifier: 1.23.1
         version: 1.23.1
+      '@stoplight/spectral-runtime':
+        specifier: 1.1.6
+        version: 1.1.6
+      '@stoplight/yaml':
+        specifier: 4.3.0
+        version: 4.3.0
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -218,6 +239,15 @@ importers:
       ajv:
         specifier: 8.20.0
         version: 8.20.0
+      ajv-draft-04:
+        specifier: 1.0.0
+        version: 1.0.0(ajv@8.20.0)
+      ajv-errors:
+        specifier: 3.0.0
+        version: 3.0.0(ajv@8.20.0)
+      ajv-formats:
+        specifier: 2.1.1
+        version: 2.1.1(ajv@8.20.0)
       fast-check:
         specifier: 4.11.0
         version: 4.11.0
@@ -244,7 +274,11 @@ importers:
         version: 0.0.50
       protoapi:
         specifier: 0.1.0
-        version: 0.1.0
+        version: 0.1.0(@bufbuild/protobuf@2.17.0)
+    optionalDependencies:
+      '@bufbuild/protobuf':
+        specifier: 2.17.0
+        version: 2.17.0
 
   packages/cli:
     dependencies:
@@ -453,6 +487,9 @@ packages:
 
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
+
+  '@bufbuild/protobuf@2.17.0':
+    resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
 
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
@@ -2609,6 +2646,9 @@ snapshots:
 
   '@blazediff/core@1.10.0': {}
 
+  '@bufbuild/protobuf@2.17.0':
+    optional: true
+
   '@jridgewell/resolve-uri@3.1.3': {}
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
@@ -4231,7 +4271,9 @@ snapshots:
 
   printable-characters@1.0.42: {}
 
-  protoapi@0.1.0: {}
+  protoapi@0.1.0(@bufbuild/protobuf@2.17.0):
+    optionalDependencies:
+      '@bufbuild/protobuf': 2.17.0
 
   pure-rand@8.4.2: {}
 

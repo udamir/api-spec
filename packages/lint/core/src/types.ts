@@ -59,6 +59,17 @@ export interface DocumentIndex {
   readonly hasRefs: boolean
 }
 
+/**
+ * An inline suppression written in a source (a `// buf:lint:ignore RULE` comment, an `x-fast-lint-ignore` member):
+ * results of `rules` (every rule when empty) at `path`, and below it when `cascade`, are suppressed. Rule names may
+ * be aliases (buf rule IDs).
+ */
+export interface SuppressionDirective {
+  readonly path: JsonPath
+  readonly rules: readonly string[]
+  readonly cascade: boolean
+}
+
 /** A parsed input document, as every adapter returns it. */
 export interface ParsedDocument {
   readonly source: string | null
@@ -70,6 +81,8 @@ export interface ParsedDocument {
   locate(path: JsonPath, closest: boolean): Location | undefined
   /** Object keys at `path` in source order, when the parser knows it (Spectral's `alphabetical` needs it). */
   keyOrder?(path: JsonPath): readonly string[] | undefined
+  /** Suppressions written in comments, which the data does not carry. */
+  readonly directives?: readonly SuppressionDirective[]
 }
 
 /** Reads the text of a file or URL that another document references. */
