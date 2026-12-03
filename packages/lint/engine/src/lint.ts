@@ -11,6 +11,7 @@ import {
   type Ruleset,
 } from "@fast-lint/core"
 import { buildModel, detectFormats } from "@fast-lint/model"
+import type { RunOptions } from "@fast-lint/query"
 import { createInventory, documentView, type Bundle, type Inventory } from "@fast-lint/resolver"
 import { Memo, runGroup, type CompatEnv } from "./compat.ts"
 import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
@@ -75,6 +76,16 @@ const checkpoint = async (signal: AbortSignal | undefined): Promise<void> => {
   if (signal.aborted) throw new FastLintError("aborted", "The lint was aborted", { cause: signal.reason })
 }
 
+const FROZEN = (): boolean => true
+
+/** Spectral walks the entry after json-ref-resolver's dereference froze most of it; nimma's zones stop there. */
+const unresolvedOptions = (run: Run): RunOptions => {
+  const group = run.plan.unresolved
+  if (!run.dereferenced || group.expressions.length === 0 || !group.plan.zoned) return {}
+  const { frozen } = run.inventory.entryDereference
+  return { frozen: (node) => frozen.has(node) }
+}
+
 const runCompat = (run: Run): void => {
   const { plan, entry } = run
   for (const invalid of plan.invalid)
@@ -85,11 +96,12 @@ const runCompat = (run: Run): void => {
     const data = run.resolvedTree()
     const replay = run.options.replay !== false && data !== entry.data
     const shared = replay ? sharedNodes(data) : undefined
-    const options =
-      shared === undefined ? { circular: true } : { circular: true, shared: (node: object) => shared.has(node) }
+    // json-ref-resolver's dereference returns a frozen tree, so nimma walks it without traversal zones
+    const base = { circular: true, frozen: FROZEN }
+    const options = shared === undefined ? base : { ...base, shared: (node: object) => shared.has(node) }
     runGroup(plan.resolved, { data, tree: "resolved", options }, env)
   }
-  runGroup(plan.unresolved, { data: entry.data, tree: "unresolved", options: {} }, env)
+  runGroup(plan.unresolved, { data: entry.data, tree: "unresolved", options: unresolvedOptions(run) }, env)
 }
 
 const runModels = (run: Run): void => {

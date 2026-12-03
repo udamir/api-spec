@@ -1,7 +1,7 @@
 // What rules report during a run, before the results pipeline: raw results with the tree their path belongs to,
 // pending promises of async functions, and the rule errors of D-07.
 
-import { errorMessage, getArray, getProp, isObject, type JsonPath, type Rule } from "@fast-lint/core"
+import { errorMessage, getArray, getProp, isObject, type JsonPath, type Rule, type Segment } from "@fast-lint/core"
 
 /** The tree a raw path belongs to: the compat trees, or a model crawled over the raw or the resolved tree. */
 export type Tree = "resolved" | "unresolved" | "model-raw" | "model-resolved"
@@ -40,6 +40,19 @@ export const threwMessage = (functionName: string, error: unknown): string =>
 export const failedMessage = (functionName: string, error: unknown): string =>
   `Function "${functionName}" failed: ${errorMessage(error)}`
 
+/**
+ * A path segment as Spectral reads it (`decodeSegmentFragment` turns anything but a string into `String(segment)`, so
+ * an array `["paths"]` is `"paths"`); `undefined` for a value `String` throws on (Spectral's lint would fail).
+ */
+const toSegment = (value: unknown): Segment | undefined => {
+  if (typeof value === "string" || typeof value === "number") return value
+  try {
+    return String(value)
+  } catch {
+    return undefined
+  }
+}
+
 /** A function result Spectral can process: an object with a string `message` and an optional array `path`. */
 export const resultParts = (result: unknown): { message: string; path: JsonPath | undefined } | undefined => {
   if (!isObject(result)) return undefined
@@ -47,9 +60,7 @@ export const resultParts = (result: unknown): { message: string; path: JsonPath 
   const path = getProp(result, "path")
   if (typeof message !== "string") return undefined
   if (path === undefined) return { message, path: undefined }
-  const list = getArray(result, "path")
-  if (list === undefined || !list.every(isSegment)) return undefined
-  return { message, path: list }
+  const segments = getArray(result, "path")?.map(toSegment)
+  if (segments === undefined || !segments.every((segment) => segment !== undefined)) return undefined
+  return { message, path: segments }
 }
-
-const isSegment = (value: unknown): value is string | number => typeof value === "string" || typeof value === "number"

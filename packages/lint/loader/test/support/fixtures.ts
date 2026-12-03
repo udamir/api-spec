@@ -138,13 +138,15 @@ export const lintText = async (
   ruleset: LoadedRuleset,
   text: string,
   source: string | null,
-  root?: string,
+  options: { readonly root?: string; readonly references?: "follow" | "ignore" } = {},
 ): Promise<LintResult[]> => {
+  const { root, references = "follow" } = options
   const entry = parseDocument(text, source)
   const bundled = await bundle(entry, {
     readFile: readText,
     parse: (content, uri) => parseDocument(content, uri, { referenced: true }),
     ...(root === undefined ? {} : { root }),
+    references,
   })
   const referenced = [...bundled.sources.keys()].filter((key) => key !== source)
   return lint(bundled, ruleset.forSource(source, referenced))

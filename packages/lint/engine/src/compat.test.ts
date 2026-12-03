@@ -68,7 +68,8 @@ describe("compat rules", () => {
     const rejects = fn("rejects", () => Promise.reject(new Error("no")))
     const notArray = fn("notArray", () => "text" as never)
     const badItem = fn("badItem", () => [{ message: 1 }] as never)
-    const badPath = fn("badPath", () => [{ message: "m", path: [{}] }] as never)
+    // `String` throws on an object without a prototype, so Spectral's `decodeSegmentFragment` would fail the lint
+    const badPath = fn("badPath", () => [{ message: "m", path: [Object.create(null)] }] as never)
     const results = await run({ a: 1 }, [
       spectralRule("a-throws", "$", [thenClause(throws), thenClause(throws)]),
       spectralRule("b-throws", "$", [thenClause(throwsValue)]),
@@ -87,6 +88,14 @@ describe("compat rules", () => {
       `rule-error 0  Rule "f-bad-path": Function "badPath" failed: invalid result @${SOURCE}`,
       `rule-error 0  Rule "c-rejects": Function "rejects" failed: no @${SOURCE}`,
     ])
+  })
+
+  it("reads every result path segment as Spectral's decodeSegmentFragment does: anything but a string through String", async () => {
+    const nested = fn("nested", (_input, _options, context) => [
+      { message: "m", path: [context.path, "a", 0, null, true] as never },
+    ])
+    const results = await run({ a: { a: [{ null: { true: 1 } }] } }, [spectralRule("r", "$.a", [thenClause(nested)])])
+    expect(results.map((result) => result.path)).toEqual([["a", "a", "0", "null", "true"]])
   })
 
   it("passes Spectral's context: document, inventory, rule, path, options default null", async () => {

@@ -31,22 +31,13 @@ const scenarios: Scenario[] = ["oas", "asyncapi"].flatMap((family) =>
     .flatMap((file) => JSON.parse(readFileSync(join(FIXTURES, family, file), "utf8")) as Scenario[]),
 )
 
-const ROOT_POINTER =
-  "resolver: `$ref: '#/'` is read as a reference to the root; json-ref-resolver reads the member named '' and reports \"'#/' does not exist\" (request to @fast-lint/resolver)"
-const POINTER_FIRST =
-  "resolver: a reference `'$'#@!!!' What?'` is reported as an invalid JSON pointer; json-ref-resolver first tries to read the file `'$'` and reports ENOENT (request to @fast-lint/resolver)"
-const REF_CHAIN =
-  "resolver: `graph.overallOrder()` misses the target of a reference reached through a chain back into the entry (`x-hook` → indirect.2 `ExtHooked` → indirect.1 `#/definitions/Hooked`), so `Hooked` is reported unused (request to @fast-lint/resolver)"
+const SOURCE_LESS_FILE =
+  "D-06: the source-less entry's file references resolve against the root (Spectral: the working directory), so the ENOENT message names another path"
 
 /** Scenario id → why fast-lint's results differ from Spectral's (DECISIONS.md, requests to other packages). */
 const KNOWN: Readonly<Record<string, string>> = {
-  "spectral-rulesets/oas/array-items#2": ROOT_POINTER,
-  "spectral-rulesets/oas/array-items#5": ROOT_POINTER,
-  "spectral-rulesets/oas/no-$ref-siblings#1": ROOT_POINTER,
-  "spectral-rulesets/oas/oas2-unused-definition#1": POINTER_FIRST,
-  "spectral-rulesets/oas/oas3-unused-component#1": POINTER_FIRST,
-  "spectral-rulesets/oas/oas2-unused-definition#6": REF_CHAIN,
-  "spectral-rulesets/oas/oas3-unused-component#6": REF_CHAIN,
+  "spectral-rulesets/oas/oas2-unused-definition#1": SOURCE_LESS_FILE,
+  "spectral-rulesets/oas/oas3-unused-component#1": SOURCE_LESS_FILE,
   "spectral-rulesets/oas/oas3-schema#0":
     "D-06: the source-less entry's file references resolve against the root (Spectral: the working directory), and `../common/models/error.yaml` is outside it",
 }

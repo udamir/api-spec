@@ -88,6 +88,28 @@ describe("lint", () => {
     expect(brief(await lint(bundled, set))).toEqual(first)
   })
 
+  it("applies the given targets of scoped aliases whose alias targets Spectral picks: the last one detected", async () => {
+    const yes = format("Yes", () => true)
+    const also = format("Also", () => true)
+    const no = format("No", () => false)
+    const targets = [[yes], [also, no], [no]]
+    const rule = spectralRule("picked", "$.x", [thenClause(always)], {
+      given: [
+        { formats: null, expressions: ["$.a"], picks: [{ targets, index: 0 }] },
+        { formats: null, expressions: ["$.b"], picks: [{ targets, index: 1 }] },
+        { formats: null, expressions: ["$.c"], picks: [{ targets, index: 2 }] },
+        { formats: [yes], expressions: ["$.d"], picks: [] },
+      ],
+    })
+    const bundled = await memoryBundle(memoryDocument(SOURCE, { a: 1, b: 2, c: 3, d: 4 }))
+    expect(brief(await lint(bundled, ruleset([rule], { formats: [yes, also, no] })))).toEqual([
+      `picked 1 b at b @${SOURCE}`,
+      `picked 1 d at d @${SOURCE}`,
+    ])
+    expect(await lint(bundled, ruleset([rule], { formats: [no] }), { ignoreUnknownFormat: true })).toEqual([])
+    expect(brief(await lint(bundled, ruleset([rule], { formats: [no] })))[0]).toContain("unrecognized-format")
+  })
+
   it("detects formats on the resolved tree when the root is a reference", async () => {
     const isApi = format("Api", (data) => typeof data === "object" && data !== null && "api" in data)
     const entry = memoryDocument(SOURCE, { $ref: "#/defs/root", defs: { root: { api: 1 } } })

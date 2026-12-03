@@ -260,6 +260,40 @@ components:
     )
   })
 
+  it("walks without nimma's traversal zones where json-ref-resolver's dereference froze the document", async () => {
+    const content = { content: { "application/json": { description: "no schema" } } }
+    const parameters = (name: string) => [{ name, in: "header", ...content }]
+    const document = (refs: boolean): string =>
+      JSON.stringify({
+        openapi: "3.0.3",
+        paths: {
+          "/books": {
+            post: { parameters: parameters("a") },
+            put: {
+              parameters: parameters("b"),
+              requestBody: refs ? { $ref: "#/components/requestBodies/B" } : content,
+            },
+            get: { responses: { 200: { description: "ok", ...content } } },
+          },
+          "/other": { patch: { parameters: parameters("c") } },
+        },
+        components: { requestBodies: { B: content } },
+      })
+    const given = [
+      "$.paths[*][post,put,patch].requestBody.content[*]",
+      "$.paths[*][get,post,put,patch,delete][parameters,responses][*].content[*]",
+    ]
+    for (const resolved of [true, false])
+      for (const refs of [true, false]) {
+        const definition = {
+          formats: [formats.oas3],
+          rules: { "content-schema": { given, resolved, then: { field: "schema", function: fns.truthy } } },
+        }
+        const results = await compare(definition, { "openapi.json": document(refs) }, "openapi.json")
+        expect(results.length).toBeGreaterThan(2)
+      }
+  })
+
   it("expands scoped aliases for the detected formats", async () => {
     await compare(
       {

@@ -85,7 +85,7 @@ export const toIR = (compiled: CompiledRuleset, locationOverrides: readonly Loca
   for (const rule of Object.values(compiled.rules)) setOwn(rules, rule.name, toRule(rule, given))
   return {
     rules,
-    formats: [...compiled.formats, ...given.generated],
+    formats: [...compiled.formats],
     parserOptions: parserOptionsOf(compiled.definition),
     locationOverrides,
   }

@@ -129,7 +129,9 @@ const run = async (fixture: Fixture, bases: Readonly<Record<string, unknown>>): 
   const ruleset = await rulesetOf(fixture)
   const text = documentText(fixture.documents[fixture.entry], bases)
   const root = join(CORPUS, fixture.cwd ?? "")
-  const results = await lintText(ruleset, text, fixture.anonymous === true ? null : fixture.entry, root)
+  // `resolver: "none"`: the harness's Spectral has a resolver that finds no reference (Azure's `noopResolver`)
+  const references = fixture.resolver === "none" ? "ignore" : "follow"
+  const results = await lintText(ruleset, text, fixture.anonymous === true ? null : fixture.entry, { root, references })
   return difference(comparable(results, root), recorded)
 }
 

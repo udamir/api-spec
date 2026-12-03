@@ -67,10 +67,17 @@ const DOCUMENTS: readonly unknown[] = [
   { other: true },
 ]
 
-/** The expressions a rule's IR targets give for the formats detected on `document`. */
+/** The expressions a rule's IR targets give for the formats detected on `document` (the engine's `givenFor`). */
 const givenFor = (given: readonly GivenTarget[], formats: ReadonlySet<Format>): string[] =>
   given.flatMap((target) =>
-    target.formats === null || target.formats.some((format) => formats.has(format)) ? [...target.expressions] : [],
+    (target.formats === null || target.formats.some((format) => formats.has(format))) &&
+    (target.picks ?? []).every(
+      (pick) =>
+        formats.size > 0 &&
+        pick.targets.findLastIndex((list) => list.some((format) => formats.has(format))) === pick.index,
+    )
+      ? [...target.expressions]
+      : [],
   )
 
 describe("scoped aliases as exclusive given targets (differential with getGivenForFormats)", () => {
@@ -89,24 +96,24 @@ describe("scoped aliases as exclusive given targets (differential with getGivenF
     }
   })
 
-  it("uses formats as they are when the targets exclude each other, and generated formats otherwise", () => {
+  it("gives each target the alias targets Spectral must pick, and adds no format to the ruleset", () => {
     const disjoint = ruleset.rules["disjoint"] as SpectralRule
-    expect(disjoint.given.map((target) => target.formats)).toEqual([[oas3_0], [oas3_1]])
+    expect(disjoint.given).toEqual([
+      { formats: null, expressions: ["$.v30.x"], picks: [{ targets: [[oas3_0], [oas3_1]], index: 0 }] },
+      { formats: null, expressions: ["$.v31.x"], picks: [{ targets: [[oas3_0], [oas3_1]], index: 1 }] },
+    ])
     const scoped = ruleset.rules["scoped"] as SpectralRule
-    expect(scoped.given[0]?.formats?.[0]?.displayName).toBe("scoped alias Scoped#0")
-    expect(ruleset.formats.length).toBeGreaterThan(6)
+    expect(scoped.given.at(-1)).toEqual({ formats: null, expressions: ["$.always"] })
+    expect(ruleset.formats).toHaveLength(6)
   })
 })
 
 describe("GivenCompiler edge cases", () => {
   it("never applies a target when the ruleset has no formats or the target's formats are unknown", () => {
     const targets = [{ formats: [oas2], given: ["$.a"] }]
-    expect(new GivenCompiler(new Set()).formatsFor([{ alias: "A", index: 0, targets }])).toBeUndefined()
-    expect(new GivenCompiler(new Set([oas3])).formatsFor([{ alias: "A", index: 0, targets }])).toBeUndefined()
-    expect(new GivenCompiler(new Set([oas3])).formatsFor([])).toBeNull()
-    const compiler = new GivenCompiler(new Set([oas2, oas3]))
-    const conditions = [{ alias: "A", index: 0, targets: [...targets, { formats: new Set([oas3]), given: ["$.b"] }] }]
-    expect(compiler.formatsFor(conditions)?.[0]).toBe(compiler.formatsFor(conditions)?.[0])
+    expect(new GivenCompiler(new Set()).picksFor([{ alias: "A", index: 0, targets }])).toBeUndefined()
+    expect(new GivenCompiler(new Set([oas3])).picksFor([{ alias: "A", index: 0, targets }])).toBeUndefined()
+    expect(new GivenCompiler(new Set([oas3])).picksFor([])).toEqual([])
   })
 })
 

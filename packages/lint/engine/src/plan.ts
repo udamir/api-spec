@@ -3,8 +3,10 @@
 // and format set.
 
 import type {
+  AliasPick,
   Format,
   FormatFamily,
+  GivenTarget,
   NativeRule,
   Rule,
   RuleView,
@@ -89,9 +91,17 @@ export const ruleView = (rule: Rule, resolved: boolean): RuleView => ({
   formats: rule.formats,
 })
 
+/** Spectral's `resolveAliasForFormats`: the last target of a scoped alias with a detected format, else -1. */
+const pickedTarget = (pick: AliasPick, formats: Formats): number =>
+  formats === null ? -1 : pick.targets.findLastIndex((target) => target.some((format) => formats.has(format)))
+
+const applies = (target: GivenTarget, formats: Formats): boolean =>
+  matchesFormat(target.formats, formats) &&
+  (target.picks ?? []).every((pick) => pickedTarget(pick, formats) === pick.index)
+
 /** The `given` expressions of a rule for the formats (Spectral's `getGivenForFormats`). */
 export const givenFor = (rule: SpectralRule, formats: Formats): string[] =>
-  rule.given.flatMap((target) => (matchesFormat(target.formats, formats) ? target.expressions : []))
+  rule.given.flatMap((target) => (applies(target, formats) ? target.expressions : []))
 
 interface Builder {
   readonly resolved: CompatGroup

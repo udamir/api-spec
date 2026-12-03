@@ -43,7 +43,7 @@ const run = async (fixture: Fixture): Promise<string | undefined> => {
     const source = join(base, fixture.entry)
     let results
     try {
-      results = await lintText(loaded, readFileSync(source, "utf8"), source, base)
+      results = await lintText(loaded, readFileSync(source, "utf8"), source, { root: base })
     } catch (error) {
       return fixture.spectral.results === undefined ? undefined : `lint failed: ${(error as Error).message}`
     }
