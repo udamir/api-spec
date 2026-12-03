@@ -1,6 +1,8 @@
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
+import { FORMAT_NAMES } from "@fast-lint/reporters"
 import { VERSION } from "fast-lint"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import type { CliIO } from "./io.ts"
@@ -60,7 +62,14 @@ interface Recorded {
   files: Record<string, string>
 }
 
-const execute = async (argv: string[], options: { stdin?: string; cwd?: string; color?: boolean } = {}) => {
+interface ExecuteOptions {
+  readonly stdin?: string
+  readonly cwd?: string
+  readonly color?: boolean
+  readonly env?: Readonly<Record<string, string>>
+}
+
+const execute = async (argv: string[], options: ExecuteOptions = {}) => {
   const recorded: Recorded = { status: -1, out: "", err: "", files: {} }
   const io: CliIO = {
     cwd: options.cwd ?? base,
@@ -68,6 +77,7 @@ const execute = async (argv: string[], options: { stdin?: string; cwd?: string; 
     color: options.color ?? false,
     errorColor: false,
     width: undefined,
+    env: options.env ?? { FAST_LINT_CACHE_DIR: join(base, ".cache") },
     stdout: (text) => {
       recorded.out += text
       return Promise.resolve()
@@ -215,6 +225,59 @@ describe("run: lint", () => {
     const result = await execute(["lint", "bad.yaml", "-r", "rules.yaml", "-o", "report.txt", "-f", "text"])
     expect(result.out).toBe("")
     expect(Object.keys(result.files)).toEqual([join(base, "report.txt")])
+  })
+})
+
+const entries = (directory: string): string[] => {
+  try {
+    return readdirSync(join(directory, VERSION, "results"))
+  } catch {
+    return []
+  }
+}
+
+describe("run: result cache and workers", () => {
+  const LINTED = ["bad.yaml", "hint.yaml", "ref.yaml", "good.yaml"]
+
+  it("gives byte-identical output from the cache in every format", async () => {
+    const cache = join(base, "format-cache")
+    const env = { FAST_LINT_CACHE_DIR: cache }
+    for (const format of FORMAT_NAMES) {
+      const argv = ["lint", ...LINTED, "-r", "rules.yaml", "-f", format]
+      const fresh = await execute([...argv, "--no-cache"], { env })
+      expect(entries(cache)).toEqual([])
+      const miss = await execute(argv, { env })
+      expect(entries(cache)).toHaveLength(LINTED.length)
+      const hit = await execute(argv, { env })
+      expect([miss, hit]).toEqual([fresh, fresh])
+      rmSync(cache, { recursive: true, force: true })
+    }
+  })
+
+  it("answers unchanged documents from the cache, in the cache directory the options name", async () => {
+    const argv = ["lint", "bad.yaml", "-r", "rules.yaml", "-f", "json"]
+    await execute([...argv, "--cache-location", "located"])
+    const directory = join(base, "located", VERSION, "results")
+    const [entry = ""] = readdirSync(directory)
+    const text = readFileSync(join(directory, entry), "utf8")
+    const body = '{"results":[],"rules":[]}'
+    const header = JSON.parse(text.slice(0, text.indexOf("\n"))) as Record<string, unknown>
+    const digest = createHash("sha256").update(body).digest("hex")
+    writeFileSync(join(directory, entry), `${JSON.stringify({ ...header, body: digest })}\n${body}`)
+    expect((await execute([...argv, "--cache-dir", "located"])).out).toBe(
+      "[]No results with a severity of 'error' found!\n",
+    )
+    expect((await execute([...argv, "--cache-dir", "located", "--no-cache"])).out).toContain("title-required")
+    expect((await execute(argv, { env: { FAST_LINT_CACHE: "0", FAST_LINT_CACHE_DIR: "located" } })).status).toBe(1)
+    expect(entries(join(base, "located"))).toHaveLength(1)
+  })
+
+  it("gives the output of one thread with workers, verbose lines included", async () => {
+    const argv = ["lint", ...LINTED, "proto/**/*.proto", "-r", "rules.yaml", "-v", "--no-cache"]
+    const single = await execute([...argv, "--workers", "1"])
+    expect(single.out.match(/^Linting /gm)).toHaveLength(LINTED.length + 1)
+    expect(await execute([...argv, "--workers", "3"])).toEqual(single)
+    expect(await execute([...argv, "-f", "json", "--workers", "2"])).toEqual(await execute([...argv, "-f", "json"]))
   })
 })
 

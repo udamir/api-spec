@@ -105,8 +105,16 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
   {
     name: "cache",
     type: "boolean",
-    description: "keep compiled code of fast-lint and of JavaScript rulesets in the compile cache (--no-cache: off)",
+    description:
+      "reuse the results of unchanged documents and the compiled code of fast-lint and JavaScript rulesets (--no-cache: off)",
     default: true,
   },
-  { name: "cache-dir", type: "string", description: "directory of the compile cache" },
+  { name: "cache-dir", type: "string", description: "directory of the result and compile caches" },
+  { name: "cache-location", type: "string", description: "same as --cache-dir" },
+  {
+    name: "workers",
+    type: "string",
+    description: "worker threads for many documents: a number, or auto (by document count and CPUs)",
+    default: "auto",
+  },
 ]

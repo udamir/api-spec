@@ -3,8 +3,9 @@
 
 import { stat } from "node:fs/promises"
 import { isAbsolute, resolve } from "node:path"
-import type { LintResult } from "@fast-lint/core"
+import { itemAt, type LintResult } from "@fast-lint/core"
 import { createLinter, VERSION, type Linter } from "fast-lint"
+import { resultCacheBase } from "./cache-dir.ts"
 import { commandOf, type LintSettings } from "./command.ts"
 import { CliError, EXIT_ERROR, fail } from "./failure.ts"
 import type { CliIO } from "./io.ts"
@@ -68,19 +69,26 @@ const verboseLine = async (settings: LintSettings, io: CliIO, target: string): P
   if (settings.verbose) await io.stdout(`Linting ${target}\n`)
 }
 
-/** Lints the targets in order; the protobuf modules of every `.proto` target together, at the first one's place. */
+/**
+ * Lints the targets in order (the protobuf modules of every `.proto` target together, at the first one's place),
+ * through `lintFiles`: cache hits first, the rest in worker threads when there are enough; results in target order.
+ */
 const lintFiles = async (
   linter: Linter,
   files: readonly string[],
   settings: LintSettings,
   io: CliIO,
 ): Promise<LintResult[]> => {
-  const results: LintResult[] = []
   const proto = files.filter((file) => PROTO.test(file))
-  for (const file of files) {
-    if (PROTO.test(file) && file !== proto[0]) continue
-    await verboseLine(settings, io, file)
-    results.push(...(await linter.lint(PROTO.test(file) ? { proto } : file)))
+  const targets = files.filter((file) => !PROTO.test(file) || file === proto[0])
+  const each = linter.lintFiles(targets.map((file) => (PROTO.test(file) ? { proto } : file)))
+  const results: LintResult[] = []
+  let index = 0
+  await verboseLine(settings, io, itemAt(targets, index))
+  for await (const found of each) {
+    results.push(...found)
+    const next = targets[++index]
+    if (next !== undefined) await verboseLine(settings, io, next)
   }
   return results
 }
@@ -93,6 +101,7 @@ const lintStdin = async (linter: Linter, settings: LintSettings, io: CliIO): Pro
 
 const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome> => {
   if (settings.resolver !== undefined) await refuseResolver(settings.resolver, io.cwd)
+  const cache = resultCacheBase(settings, io.env, io.cwd)
   const linter = createLinter({
     ...(settings.ruleset === undefined ? {} : { ruleset: settings.ruleset }),
     cwd: io.cwd,
@@ -100,6 +109,8 @@ const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome> => {
     ignoreUnknownFormat: settings.ignoreUnknownFormat,
     encoding: settings.encoding,
     ...(settings.ignoreReferences ? { references: "ignore" as const } : {}),
+    ...(cache === undefined ? {} : { cache }),
+    workers: settings.workers,
   })
   const files = await targetsOf(settings, io, await loadBase(linter, settings, io))
   const results = settings.stdin ? await lintStdin(linter, settings, io) : await lintFiles(linter, files, settings, io)

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Readable } from "node:stream"
 import { describe, expect, it } from "vite-plus/test"
-import { compileCacheDirectory } from "./cache-dir.ts"
+import { compileCacheDirectory, resultCacheBase } from "./cache-dir.ts"
 import { CliError, fail } from "./failure.ts"
 import { processIO, type CliIO } from "./io.ts"
 
@@ -65,6 +65,15 @@ describe("processIO", () => {
   })
 })
 
+describe("resultCacheBase", () => {
+  it("is the cache directory unless the cache is off", () => {
+    expect(resultCacheBase({ cache: true, cacheDir: "c" }, {}, "/w")).toBe("/w/c")
+    expect(resultCacheBase({ cache: true, cacheDir: undefined }, { FAST_LINT_CACHE_DIR: "/e" }, "/w")).toBe("/e")
+    expect(resultCacheBase({ cache: false, cacheDir: "c" }, {}, "/w")).toBeUndefined()
+    expect(resultCacheBase({ cache: true, cacheDir: "c" }, { FAST_LINT_CACHE: "0" }, "/w")).toBeUndefined()
+  })
+})
+
 describe("compileCacheDirectory", () => {
   it("is off with --no-cache or FAST_LINT_CACHE=0", () => {
     expect(compileCacheDirectory(["--no-cache"], {}, "/w", "1.0.0")).toBeUndefined()
@@ -76,6 +85,8 @@ describe("compileCacheDirectory", () => {
     expect(compileCacheDirectory(["--cache-dir", "c"], {}, "/w", "1.0.0")).toBe("/w/c/1.0.0/compile")
     expect(compileCacheDirectory(["--cache-dir=/c"], {}, "/w", "1.0.0")).toBe("/c/1.0.0/compile")
     expect(compileCacheDirectory(["--cacheDir", "/d"], {}, "/w", "1.0.0")).toBe("/d/1.0.0/compile")
+    expect(compileCacheDirectory(["--cache-location", "/l"], {}, "/w", "1.0.0")).toBe("/l/1.0.0/compile")
+    expect(compileCacheDirectory(["--cacheLocation=l"], {}, "/w", "1.0.0")).toBe("/w/l/1.0.0/compile")
     expect(compileCacheDirectory(["--cache-dir"], { FAST_LINT_CACHE_DIR: "/e" }, "/w", "2.0.0")).toBe(
       "/e/2.0.0/compile",
     )
@@ -94,6 +105,7 @@ const recorder = (errorColor = false): CliIO & { err: string[] } => {
     color: false,
     errorColor,
     width: undefined,
+    env: {},
     stdout: () => Promise.resolve(),
     stderr: (text) => {
       err.push(text)

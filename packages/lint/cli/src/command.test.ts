@@ -43,6 +43,9 @@ describe("commandOf", () => {
       showDocumentationUrl: false,
       verbose: false,
       quiet: false,
+      cache: true,
+      cacheDir: undefined,
+      workers: "auto",
     })
   })
 
@@ -50,6 +53,7 @@ describe("commandOf", () => {
     const argv = ["lint", "a.yaml", "b.yaml", "-e", "latin1", "-f", "json", "-o", "out.json", "--stdin-filepath", "s"]
     argv.push("--resolver", "r.js", "-r", "rules.yaml", "-F", "warn", "-D", "--ignore-unknown-format")
     argv.push("--fail-on-unmatched-globs", "--show-documentation-url", "-v", "-q", "--ignore-references")
+    argv.push("--no-cache", "--cache-dir", "c", "--workers", "3")
     expect(settings(argv)).toEqual({
       documents: ["a.yaml", "b.yaml"],
       stdin: false,
@@ -66,7 +70,25 @@ describe("commandOf", () => {
       showDocumentationUrl: true,
       verbose: true,
       quiet: true,
+      cache: false,
+      cacheDir: "c",
+      workers: 3,
     })
+  })
+
+  it("cache and workers options", () => {
+    expect(settings(["lint", "a", "--cache-location", "d", "--workers=auto"])).toMatchObject({
+      cache: true,
+      cacheDir: "d",
+      workers: "auto",
+    })
+    expect(settings(["lint", "a", "--cache-dir", "c", "--cache-location", "d"]).cacheDir).toBe("c")
+    expect(usage(["lint", "a", "--workers", "0"])).toBe(
+      'Invalid values:\n  Argument: workers, Given: "0", Choices: "auto", 1, 2, …',
+    )
+    expect(usage(["lint", "a", "--workers", "x", "-f", "xml"])).toMatch(
+      /format, Given: "xml".*\n.*workers, Given: "x"/s,
+    )
   })
 
   it("stdin without documents unless it is a terminal", () => {

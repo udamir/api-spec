@@ -26,6 +26,12 @@ export interface LintSettings {
   readonly showDocumentationUrl: boolean
   readonly verbose: boolean
   readonly quiet: boolean
+  /** `--cache` (default) / `--no-cache`: the result cache and the compile cache. */
+  readonly cache: boolean
+  /** `--cache-dir` or `--cache-location`. */
+  readonly cacheDir: string | undefined
+  /** `--workers`: a count, or `auto`. */
+  readonly workers: number | "auto"
 }
 
 export type Command =
@@ -104,7 +110,24 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     showDocumentationUrl: flag(values, "show-documentation-url"),
     verbose: flag(values, "verbose"),
     quiet: flag(values, "quiet"),
+    cache: values.get("cache") !== false,
+    cacheDir: text(values, "cache-dir") ?? text(values, "cache-location"),
+    workers: workersOf(text(values, "workers")),
   }
+}
+
+const WORKERS = /^(?:auto|[1-9]\d*)$/
+
+/** A checked `--workers` value: a count, else `auto`. */
+const workersOf = (value: string | undefined): number | "auto" =>
+  value === undefined || value === "auto" ? "auto" : Number(value)
+
+/** `--workers` must be `auto` or a positive integer. */
+const workersError = (values: ReadonlyMap<string, Value>): string[] => {
+  const value = text(values, "workers")
+  return value === undefined || WORKERS.test(value)
+    ? []
+    : [`Argument: workers, Given: "${value}", Choices: "auto", 1, 2, …`]
 }
 
 const unknownMessage = (unknown: readonly string[]): string =>
@@ -114,7 +137,7 @@ const usage = (message: string): Command => ({ kind: "usage", help: lintHelp(), 
 
 const lintCommand = (args: ParsedArgs, stdinIsTTY: boolean): Command => {
   if (args.unknown.length > 0) return usage(unknownMessage(args.unknown))
-  const invalid = invalidChoices(args, LINT_OPTIONS)
+  const invalid = [...invalidChoices(args, LINT_OPTIONS), ...workersError(args.values)]
   if (invalid.length > 0) return usage(`Invalid values:\n  ${invalid.join("\n  ")}`)
   const stdin = args.positionals.length === 1 && !stdinIsTTY
   if (args.positionals.length === 1 && !stdin) return usage("No documents provided.")

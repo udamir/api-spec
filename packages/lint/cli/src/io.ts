@@ -12,6 +12,8 @@ export interface CliIO {
   readonly errorColor: boolean
   /** Terminal width of stdout, when it is a terminal. */
   readonly width: number | undefined
+  /** Environment variables (`FAST_LINT_CACHE`, `FAST_LINT_CACHE_DIR`). */
+  readonly env: Readonly<Record<string, string | undefined>>
   stdout(text: string): Promise<void>
   stderr(text: string): Promise<void>
   readStdin(encoding: BufferEncoding): Promise<string>
@@ -46,6 +48,7 @@ export const processIO = (proc: NodeJS.Process): CliIO => ({
   color: colors(proc.stdout, proc.env),
   errorColor: colors(proc.stderr, proc.env),
   width: isTerminal(proc.stdout) ? proc.stdout.columns : undefined,
+  env: proc.env,
   stdout: (text) => write(proc.stdout, text),
   stderr: (text) => write(proc.stderr, text),
   readStdin: (encoding) => readAll(proc.stdin, encoding),

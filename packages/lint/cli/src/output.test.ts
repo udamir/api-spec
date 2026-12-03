@@ -19,6 +19,9 @@ const settings: LintSettings = {
   showDocumentationUrl: true,
   verbose: false,
   quiet: false,
+  cache: false,
+  cacheDir: undefined,
+  workers: 1,
 }
 
 describe("report", () => {
@@ -30,6 +33,7 @@ describe("report", () => {
       color: false,
       errorColor: false,
       width: undefined,
+      env: {},
       stdout: (text) => {
         out += text
         return Promise.resolve()
