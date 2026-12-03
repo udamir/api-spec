@@ -13,6 +13,15 @@ Work is planned in waves; each wave ends with `pnpm verify` green and a local co
 | 4 | `fast-lint` library, `cli`, converted third-party suites, corpus differential | not started |
 | 5 | result cache, worker pool, performance budgets, benchmark (`BENCHMARK.md`) | not started |
 
+## In progress (uncommitted work in the tree)
+
+- `packages/functions` (Spectral core, OAS, AsyncAPI functions) and `packages/functions/src/proto/` (buf lint functions, exported from `src/proto/index.ts`; still to be re-exported from the package index and its README merged), `packages/engine`.
+- Converters started early (wave 4 data, no runner yet): `scripts/convert/spectral-*` → `packages/rulesets/test/fixtures/spectral-rulesets/`, `packages/functions/test/fixtures/spectral-functions/`, `packages/cli/test/fixtures/spectral-harness/`; `scripts/convert/openlint-*`, `rulesets-*` → `packages/fast-lint/test/fixtures/{openlint,rulesets-<name>}/`; `scripts/convert/parser-js-*` → `packages/rulesets/test/fixtures/parser-js/`; buf testdata → `packages/functions/test/proto/fixtures/buf/`.
+
+## Converted suites committed
+
+- parser-js (commit b257fc6): 217 cases in `packages/rulesets/test/fixtures/parser-js/` (`node scripts/convert/parser-js-rules.ts`); 168 map to `spectral:asyncapi` (124 agree with upstream, 44 diverge, listed in `DIVERGENCES.md`; 2 make Spectral throw, `match: "error"`, see D-07), 49 are parser-js-only rules (run as pending until a parser-js ruleset port exists). Runner: lint `entry` from `documents`; `exact` = full result equality in Spectral order; `subset` = filter by `code === rule`, same count and order, listed fields contained.
+
 ## Engine-facing notes from wave 1
 
 Build one `QueryPlan` per Spectral runner group (resolved / unresolved givens) and use `selectField` for `then.field`; use `bundle.isEntryOrigin(path)` for the compat unresolved-tree restriction; apply `parserOptions` only to the entry's parser diagnostics (duplicate-key and incompatible-value severities); call `locate(path, doc.parser === "json")` and use 0:0 when undefined for Spectral parity; drop proto results whose source fails `isOwnSource`; `asyncApi2MessageExamplesValidation` must apply `mergeTraits` before validating; `oasDocumentSchema` with ajv-errors `errorMessage` + allErrors falls back to Ajv.
