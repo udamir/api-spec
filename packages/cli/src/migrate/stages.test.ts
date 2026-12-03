@@ -14,6 +14,7 @@ import type { ChangeGroup } from './types.ts';
 
 const FILE = 'migrations/LB-3101.yaml';
 const ORDER = 'schemas/Order.yaml';
+const MONEY = 'schemas/Money.yaml';
 
 function found(run: CliRun, rule?: string): string[] {
   return (run.report?.findings ?? [])
@@ -194,6 +195,55 @@ describe('migration-rules', () => {
     await repo.checkout('feature');
     const target = await runCli(['check', '--target', 'main', '--report', 'json'], repo.dir);
     expect(found(target, 'RV-009')).toEqual(['RV-009 target-changed schemas/Schedule.yaml ']);
+  });
+
+  it('warns about an added field its object has examples for, none showing it (RV-011 field-without-example)', async () => {
+    const money = (await readText(join(process.cwd(), 'test/fixtures/orders/shared'), MONEY)).replace(
+      '      maxLength: 3\n',
+      '      maxLength: 3\n  examples:\n    - amount: 1\n      currency: EUR\n',
+    );
+    const scale = { path: '/properties/scale', value: { type: 'integer' } };
+    expect(money).toContain('currency: EUR');
+    const repo = await ordersRepo({ [MONEY]: money });
+    await writeFile(join(repo.dir, FILE), migrationText('LB-3101', repo.base, [{ file: MONEY, add: [scale] }]));
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(found(check, 'RV-011')).toEqual(['RV-011 field-without-example schemas/Money.yaml /v1.1/properties/scale']);
+    const finding = check.report?.findings.find((item) => item.rule === 'RV-011');
+    expect(finding?.level).toBe('W');
+    expect(finding?.location.change).toMatchObject({ group: 0, list: 'add', index: 0 });
+    expect(check.exitCode).toBe(0);
+    expect((await runCli(['check', '--strict'], repo.dir)).exitCode).toBe(1);
+    const shown = { path: '/examples', value: [{ amount: 1, currency: 'EUR', scale: 2 }] };
+    const both = [{ file: MONEY, update: [shown], add: [scale] }];
+    await writeFile(join(repo.dir, FILE), migrationText('LB-3101', repo.base, both));
+    const again = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(again.exitCode, JSON.stringify(found(again))).toBe(0);
+    expect(found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-011')).toEqual([]);
+  });
+
+  it('completes the migration rules on a tree that does not parse or resolve', async () => {
+    const repo = await applied([
+      { file: 'schemas/Money.yaml', add: [{ path: '/properties/scale', value: { type: 'integer' } }] },
+    ]);
+    await writeFile(join(repo.dir, ORDER), 'v1.0: [\n');
+    await writeFile(
+      join(repo.dir, 'api/orders/getOrder.yaml'),
+      (await readText(repo.dir, 'api/orders/getOrder.yaml')).replaceAll('Order.yaml', 'Nope.yaml'),
+    );
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(stage(check, 'migration-rules')).toMatchObject({ state: 'completed' });
+    expect(found(check, 'RV-011')).toEqual([]);
+  });
+
+  it('reports a change that constrains a value a type file owns (RV-012 wrong-layer)', async () => {
+    const repo = await ordersRepo();
+    const bound = { file: ORDER, add: [{ path: '/properties/status/maxLength', value: 8 }] };
+    await writeFile(join(repo.dir, FILE), migrationText('LB-3101', repo.base, [DESCRIBE, bound]));
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(found(check, 'RV-012')).toEqual([`RV-012 wrong-layer ${FILE} /changes/1/add/0`]);
+    const finding = check.report?.findings.find((item) => item.rule === 'RV-012');
+    expect(finding?.related).toEqual([expect.objectContaining({ file: 'types/OrderStatus.yaml', role: 'owner' })]);
   });
 
   it('reports examples that no longer validate in files the migration wrote (RV-011)', async () => {

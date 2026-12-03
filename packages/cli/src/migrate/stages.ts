@@ -5,15 +5,31 @@
  *   expected tree of the open migration; on the target branch (no open migration) against the first parent with the
  *   migrations the commit added;
  * - `migration-rules`: RV-002 (version mismatch), RV-003 (history replay), RV-005 (merged migration modified), RV-006,
- *   RV-009 (with a target), RV-011 (examples invalid in files the migration wrote), RV-012, RV-013 (derived values),
- *   RV-018, RV-019, RV-020;
+ *   RV-009 (with a target), RV-011 (examples invalid in files the migration wrote; `field-without-example`, W: a field
+ *   the migration added that examples of its object exist for but none shows), RV-012 (engine failures; `wrong-layer`:
+ *   a change that constrains a value a type file owns), RV-013 (derived values), RV-018, RV-019, RV-020;
  * - `history` (`--verify-history`, RV-017): the inventory replayed from the init commit.
  */
 import { INVENTORY_FILE, MANIFEST_FILE, MIGRATIONS_FOLDER, type Layout, type TreeFile } from '../layout/index.ts';
-import type { Stage, StageContext, StageOutcome } from '../lint/index.ts';
-import { createFinding, type Finding } from '../report/index.ts';
+import {
+  fieldsWithoutExample,
+  wrongLayer,
+  type FieldAt,
+  type Stage,
+  type StageContext,
+  type StageOutcome,
+} from '../lint/index.ts';
+import { createFinding, type ChangeRef, type Finding } from '../report/index.ts';
 import { GitTreeStore, gitBlobId, type FileStore } from '../store/index.ts';
-import { childPointer, deepEqualOrdered, isString, optional, sortCodePoint, type Json } from '../util/index.ts';
+import {
+  childPointer,
+  deepEqualOrdered,
+  isString,
+  optional,
+  parsePointer,
+  sortCodePoint,
+  type Json,
+} from '../util/index.ts';
 import { getNode } from '../paths/index.ts';
 import { diffNameStatus, isWorkTree, revParse, runGit, text, type GitContext } from '../vcs/index.ts';
 import {
@@ -308,6 +324,56 @@ function examples(ctx: StageContext, expected: ExpectedOk): Finding[] {
     );
 }
 
+/** The file pointer of a node a change wrote (content pointer under the model file's current version). */
+function writtenAt(ctx: StageContext, origin: { file: string; pointer: string }): FieldAt {
+  const file = ctx.tree.files.get(origin.file);
+  return { file: origin.file, pointer: `${file?.contentPointer ?? ''}${origin.pointer}` };
+}
+
+function changePointer(change: ChangeRef): string {
+  return `/changes/${change.group}/${change.list}/${change.index}`;
+}
+
+/** RV-011 `field-without-example` (W): fields the migration added whose object has examples, none showing them. */
+function fieldExamples(ctx: StageContext, open: OpenMigration, expected: ExpectedOk): Finding[] {
+  const added = expected.applied.origins.filter(
+    (origin) => origin.change.list === 'add' && parsePointer(origin.pointer)?.at(-2) === 'properties',
+  );
+  const fields = added.map((origin) => ({ ...writtenAt(ctx, origin), change: origin.change }));
+  const uncovered = new Set(fieldsWithoutExample(ctx.assembled(), fields).map((field) => field.pointer + field.file));
+  return fields
+    .filter((field) => uncovered.has(field.pointer + field.file))
+    .map((field) =>
+      createFinding(MIGRATE_REGISTRY.require('RV-011'), {
+        template: 'field-without-example',
+        level: 'W',
+        file: field.file,
+        pointer: field.pointer,
+        change: field.change,
+        related: [{ file: open.file, pointer: changePointer(field.change), role: 'change' }],
+      }),
+    );
+}
+
+/** RV-012 `wrong-layer`: changes that constrain a value a type file owns. */
+function layers(ctx: StageContext, open: OpenMigration, expected: ExpectedOk): Finding[] {
+  return expected.applied.origins
+    .filter((origin) => origin.change.list === 'add' || origin.change.list === 'update')
+    .flatMap((origin) => {
+      const owner = wrongLayer(ctx.tree, writtenAt(ctx, origin));
+      if (owner === undefined) return [];
+      return [
+        createFinding(MIGRATE_REGISTRY.require('RV-012'), {
+          template: 'wrong-layer',
+          file: open.file,
+          pointer: changePointer(origin.change),
+          change: origin.change,
+          related: [{ file: owner, role: 'owner' }],
+        }),
+      ];
+    });
+}
+
 async function migrationRules(
   ctx: StageContext,
   situation: Situation,
@@ -329,6 +395,8 @@ async function migrationRules(
       ...(await mergedModified(ctx, git, expected.base)),
       ...moved.map((file) => rv('RV-009', { template: 'target-changed', file })),
       ...examples(ctx, expected),
+      ...fieldExamples(ctx, open, expected),
+      ...layers(ctx, open, expected),
     ],
   };
 }
