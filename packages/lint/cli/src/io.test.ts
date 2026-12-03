@@ -1,0 +1,154 @@
+import { mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { Readable } from "node:stream"
+import { describe, expect, it } from "vite-plus/test"
+import { compileCacheDirectory } from "./cache-dir.ts"
+import { CliError, fail } from "./failure.ts"
+import { processIO, type CliIO } from "./io.ts"
+
+const stream = (isTTY: boolean, error?: Error) => {
+  const written: string[] = []
+  return {
+    written,
+    isTTY,
+    columns: 120,
+    write: (text: string, done: (error?: Error | null) => void) => {
+      written.push(text)
+      done(error ?? null)
+    },
+  }
+}
+
+const fakeProcess = (options: { tty: boolean; env?: Record<string, string>; error?: Error }) => {
+  const stdin = Object.assign(Readable.from(["a", "b"]), { isTTY: options.tty ? true : undefined })
+  return {
+    cwd: () => "/work",
+    env: options.env ?? {},
+    stdin,
+    stdout: stream(options.tty, options.error),
+    stderr: stream(options.tty),
+  } as unknown as NodeJS.Process & { stdout: { written: string[] } }
+}
+
+describe("processIO", () => {
+  it("writes to the streams and reads stdin", async () => {
+    const proc = fakeProcess({ tty: false })
+    const io = processIO(proc)
+    expect([io.cwd, io.stdinIsTTY, io.color, io.errorColor, io.width]).toEqual([
+      "/work",
+      false,
+      false,
+      false,
+      undefined,
+    ])
+    await io.stdout("out")
+    await io.stderr("err")
+    expect(proc.stdout.written).toEqual(["out"])
+    expect(await io.readStdin("utf8")).toBe("ab")
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-io-")))
+    await io.writeFile(join(dir, "f.txt"), "text")
+    expect(readFileSync(join(dir, "f.txt"), "utf8")).toBe("text")
+    rmSync(dir, { recursive: true, force: true })
+  })
+
+  it("colours terminals unless NO_COLOR or a dumb terminal", () => {
+    expect(processIO(fakeProcess({ tty: true })).color).toBe(true)
+    expect(processIO(fakeProcess({ tty: true })).width).toBe(120)
+    expect(processIO(fakeProcess({ tty: true })).stdinIsTTY).toBe(true)
+    expect(processIO(fakeProcess({ tty: true, env: { NO_COLOR: "1" } })).color).toBe(false)
+    expect(processIO(fakeProcess({ tty: true, env: { TERM: "dumb" } })).errorColor).toBe(false)
+  })
+
+  it("rejects a failed write", async () => {
+    await expect(processIO(fakeProcess({ tty: false, error: new Error("EPIPE") })).stdout("x")).rejects.toThrow("EPIPE")
+  })
+})
+
+describe("compileCacheDirectory", () => {
+  it("is off with --no-cache or FAST_LINT_CACHE=0", () => {
+    expect(compileCacheDirectory(["--no-cache"], {}, "/w", "1.0.0")).toBeUndefined()
+    expect(compileCacheDirectory(["--cache=false"], {}, "/w", "1.0.0")).toBeUndefined()
+    expect(compileCacheDirectory([], { FAST_LINT_CACHE: "0" }, "/w", "1.0.0")).toBeUndefined()
+  })
+
+  it("lives in the option's, the environment's, node_modules' or the temporary directory, per version", () => {
+    expect(compileCacheDirectory(["--cache-dir", "c"], {}, "/w", "1.0.0")).toBe("/w/c/1.0.0/compile")
+    expect(compileCacheDirectory(["--cache-dir=/c"], {}, "/w", "1.0.0")).toBe("/c/1.0.0/compile")
+    expect(compileCacheDirectory(["--cacheDir", "/d"], {}, "/w", "1.0.0")).toBe("/d/1.0.0/compile")
+    expect(compileCacheDirectory(["--cache-dir"], { FAST_LINT_CACHE_DIR: "/e" }, "/w", "2.0.0")).toBe(
+      "/e/2.0.0/compile",
+    )
+    const here = join(import.meta.dirname, "../../..")
+    expect(compileCacheDirectory([], {}, here, "1.0.0")).toBe(join(here, "node_modules/.cache/fast-lint/1.0.0/compile"))
+    expect(compileCacheDirectory([], {}, "/no-such-dir", "1.0.0")).toBe(join(tmpdir(), "fast-lint/1.0.0/compile"))
+  })
+})
+
+const recorder = (errorColor = false): CliIO & { err: string[] } => {
+  const err: string[] = []
+  return {
+    err,
+    cwd: "/",
+    stdinIsTTY: true,
+    color: false,
+    errorColor,
+    width: undefined,
+    stdout: () => Promise.resolve(),
+    stderr: (text) => {
+      err.push(text)
+      return Promise.resolve()
+    },
+    readStdin: () => Promise.resolve(""),
+    writeFile: () => Promise.resolve(),
+  }
+}
+
+describe("fail", () => {
+  it("prints a CliError as its message, in red on a terminal", async () => {
+    const io = recorder(true)
+    expect(await fail(new CliError("bad"), false, io)).toBe(2)
+    expect(io.err).toEqual(["\u001b[31mbad\u001b[39m"])
+  })
+
+  it("prints errors with their location and cause, as Spectral does", async () => {
+    const io = recorder()
+    const located = Object.assign(new Error("invalid rule"), {
+      source: "/r.yaml",
+      range: { start: { line: 1, character: 2 } },
+    })
+    const sourceOnly = Object.assign(new Error("no range"), { source: "/r.yaml", range: { start: { line: "x" } } })
+    const wrapped = new Error("outer", { cause: new Error("inner") })
+    const error = new AggregateError([
+      located,
+      sourceOnly,
+      wrapped,
+      "text",
+      Object.assign(new Error("n"), { source: 1 }),
+    ])
+    expect(await fail(error, false, io)).toBe(2)
+    expect(io.err.join("")).toBe(
+      [
+        "Error running fast-lint!",
+        "Use --verbose flag to print the error stack.",
+        "Error #1: /r.yaml:2:3 — invalid rule",
+        "Error #2: /r.yaml — no range",
+        "Error #3: inner",
+        "Error #4: text",
+        "Error #5: n",
+        "",
+      ].join("\n"),
+    )
+  })
+
+  it("prints the stack with --verbose", async () => {
+    const io = recorder()
+    await fail(new Error("boom"), true, io)
+    expect(io.err.join("")).toMatch(/^Error running fast-lint!\nError #1: boom\n {10}at /)
+    const bare = recorder()
+    const error = new Error("no stack")
+    delete error.stack
+    await fail(error, true, bare)
+    expect(bare.err.join("")).toBe("Error running fast-lint!\nError #1: no stack\n")
+  })
+})

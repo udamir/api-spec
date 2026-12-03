@@ -1,5 +1,26 @@
 # @fast-lint/cli
 
-fast-lint command line.
+The `fast-lint` command: Spectral CLI 6.17.1's `lint` command over the `fast-lint` library, for OpenAPI, AsyncAPI and protobuf modules. Options, exit status, the compile cache and startup times are documented in the [fast-lint README](../fast-lint/README.md#command-line).
 
-The public API is documented when the package is implemented (see STATUS.md).
+```bash
+fast-lint lint "specs/**/*.yaml" --ruleset .spectral.yaml --format stylish --format sarif --output.sarif report.sarif
+fast-lint lint proto/**/*.proto                       # protobuf modules with their buf.yaml (fast-lint:protoapi)
+cat api.yaml | fast-lint lint -r spectral:oas --stdin-filepath api.yaml
+```
+
+The package has no `"."` export: its modules are the command's (`src/main.ts` the bin, `src/run.ts` the command over a `CliIO`, `src/args.ts` and `src/command.ts` the yargs-compatible parsing and Spectral's checks, `src/targets.ts` and `src/glob.ts` the document listing, `src/output.ts` the reporters and the exit status, `src/failure.ts` Spectral's error printing, `src/cache-dir.ts` the compile cache directory).
+
+## Differences from Spectral CLI
+
+- Usage errors exit with status 2 (Spectral: 1) and print fast-lint's help (D-41).
+- Errors print `Error running fast-lint!`; SARIF names fast-lint and the html report has no date (D-25).
+- A rule function that throws is a `rule-error` result (exit 1), not an aborted run (exit 2) (D-07).
+- `--resolver` is refused (exit 2); `--ignore-references` gives what Spectral gives with a no-op resolver (D-45); remote documents are refused, remote references are read only from allowed hosts (D-06), remote ruleset code is never run (D-33); the `PROXY` variable is not read.
+- JSON and YAML documents need a ruleset (`--ruleset` or a `.spectral.*` file) as in Spectral, while the library defaults to the built-in ruleset of the format (D-42).
+- `.proto` files and `buf.yaml` files are linted as protobuf modules; `--no-cache` and `--cache-dir` control the compile cache (D-43).
+- Documents are listed and sorted with the pinned `en` collator (D-04) and ruleset discovery takes the first file in code-point order (D-36).
+
+## Verification
+
+- `src/*.test.ts`: the parser, Spectral's checks, glob matching, the command in process over a recording `CliIO` (100 % coverage except `main.ts`).
+- `test/harness.test.ts`: Spectral's CLI harness (69 scenarios), 55 of the 68 recordable ones identical to Spectral 6.17.1; the 13 others are listed with their causes in the test.

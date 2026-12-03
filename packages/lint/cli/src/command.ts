@@ -1,0 +1,136 @@
+// From parsed arguments to what to do: help, version, a usage error, or a lint with its settings. The checks of
+// Spectral CLI's `lint` command (documents, formats and outputs) are reproduced with its messages.
+
+import { itemAt } from "@fast-lint/core"
+import { isFormatName, type FormatName } from "@fast-lint/reporters"
+import { invalidChoices, parseArgs, type ParsedArgs, type Value } from "./args.ts"
+import { GLOBAL_OPTIONS, isEncoding, isFailSeverity, LINT_OPTIONS, type FailSeverity } from "./options.ts"
+import { lintHelp, mainHelp } from "./usage.ts"
+
+export interface LintSettings {
+  /** Documents and globs; empty when stdin is read. */
+  readonly documents: readonly string[]
+  readonly stdin: boolean
+  readonly encoding: BufferEncoding
+  /** Each format with where it goes (`<stdout>` or a file). */
+  readonly outputs: readonly (readonly [FormatName, string])[]
+  readonly stdinFilepath: string | undefined
+  readonly resolver: string | undefined
+  /** `--ignore-references`: `$ref`s are plain data (Spectral with a no-op `--resolver`). */
+  readonly ignoreReferences: boolean
+  readonly ruleset: string | undefined
+  readonly failSeverity: FailSeverity
+  readonly displayOnlyFailures: boolean
+  readonly ignoreUnknownFormat: boolean
+  readonly failOnUnmatchedGlobs: boolean
+  readonly showDocumentationUrl: boolean
+  readonly verbose: boolean
+  readonly quiet: boolean
+}
+
+export type Command =
+  | { readonly kind: "help"; readonly text: string }
+  | { readonly kind: "version" }
+  | { readonly kind: "usage"; readonly help: string; readonly message: string }
+  | { readonly kind: "lint"; readonly settings: LintSettings }
+
+const STDOUT = "<stdout>"
+
+const text = (values: ReadonlyMap<string, Value>, name: string): string | undefined => {
+  const value = values.get(name)
+  return typeof value === "string" ? value : undefined
+}
+
+/** A value the parser checked against the option's choices, or the default. */
+const choice = <T extends string>(
+  values: ReadonlyMap<string, Value>,
+  name: string,
+  guard: (value: string) => value is T,
+  fallback: T,
+): T => {
+  const value = text(values, name)
+  return value !== undefined && guard(value) ? value : fallback
+}
+
+const flag = (values: ReadonlyMap<string, Value>, name: string): boolean => values.get(name) === true
+
+/** Spectral's middleware: a missing output is stdout for the first format, a string output belongs to it. */
+const outputMap = (args: ParsedArgs, formats: readonly string[]): Record<string, string> => {
+  const first = itemAt(formats, 0)
+  const outputs = Object.fromEntries(Object.entries(args.outputs).filter(([format]) => isFormatName(format)))
+  if (Object.keys(args.outputs).length === 0) return { [first]: text(args.values, "output") ?? STDOUT }
+  if (Object.keys(outputs).length >= formats.length) return outputs
+  const missing = formats.find((format) => !Object.hasOwn(outputs, format))
+  if (missing !== undefined) outputs[missing] = STDOUT
+  return outputs
+}
+
+/** Spectral's check of formats against outputs; the message of the first failure. */
+const outputError = (formats: readonly string[], outputs: Record<string, string>): string | undefined => {
+  const keys = Object.keys(outputs)
+  if (formats.length === 1) {
+    return keys.length === 1
+      ? undefined
+      : "Output must be either string or unspecified when a single format is specified"
+  }
+  if (formats.length !== keys.length) return "The number of outputs must match the number of formats"
+  const missing = formats.filter((format) => !keys.includes(format))
+  return missing.length === 0 ? undefined : `Missing outputs for the following formats: ${missing.join(", ")}`
+}
+
+const formatsOf = (values: ReadonlyMap<string, Value>): FormatName[] => {
+  const value = values.get("format")
+  return Array.isArray(value) ? value.filter(isFormatName) : ["stylish"]
+}
+
+const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, string>): LintSettings => {
+  const values = args.values
+  const formats = formatsOf(values)
+  return {
+    documents: args.positionals.slice(1),
+    stdin,
+    encoding: choice(values, "encoding", isEncoding, "utf8"),
+    // the checks gave every format an output
+    /* v8 ignore next */
+    outputs: formats.map((format) => [format, outputs[format] ?? STDOUT] as const),
+    stdinFilepath: text(values, "stdin-filepath"),
+    resolver: text(values, "resolver"),
+    ignoreReferences: flag(values, "ignore-references"),
+    ruleset: text(values, "ruleset"),
+    failSeverity: choice(values, "fail-severity", isFailSeverity, "error"),
+    displayOnlyFailures: flag(values, "display-only-failures"),
+    ignoreUnknownFormat: flag(values, "ignore-unknown-format"),
+    failOnUnmatchedGlobs: flag(values, "fail-on-unmatched-globs"),
+    showDocumentationUrl: flag(values, "show-documentation-url"),
+    verbose: flag(values, "verbose"),
+    quiet: flag(values, "quiet"),
+  }
+}
+
+const unknownMessage = (unknown: readonly string[]): string =>
+  `Unknown argument${unknown.length === 1 ? "" : "s"}: ${unknown.join(", ")}`
+
+const usage = (message: string): Command => ({ kind: "usage", help: lintHelp(), message })
+
+const lintCommand = (args: ParsedArgs, stdinIsTTY: boolean): Command => {
+  if (args.unknown.length > 0) return usage(unknownMessage(args.unknown))
+  const invalid = invalidChoices(args, LINT_OPTIONS)
+  if (invalid.length > 0) return usage(`Invalid values:\n  ${invalid.join("\n  ")}`)
+  const stdin = args.positionals.length === 1 && !stdinIsTTY
+  if (args.positionals.length === 1 && !stdin) return usage("No documents provided.")
+  const formats = formatsOf(args.values)
+  const outputs = outputMap(args, formats)
+  const error = outputError(formats, outputs)
+  return error === undefined ? { kind: "lint", settings: settingsOf(args, stdin, outputs) } : usage(error)
+}
+
+/** What the arguments ask for. `stdinIsTTY`: without documents, stdin is read unless it is a terminal. */
+export const commandOf = (argv: readonly string[], stdinIsTTY: boolean): Command => {
+  const args = parseArgs(argv, [...GLOBAL_OPTIONS, ...LINT_OPTIONS])
+  const command = args.positionals[0]
+  if (args.values.get("version") === true) return { kind: "version" }
+  if (args.values.get("help") === true) return { kind: "help", text: command === "lint" ? lintHelp() : mainHelp() }
+  if (command === undefined) return { kind: "usage", help: mainHelp(), message: "" }
+  if (command !== "lint") return { kind: "usage", help: mainHelp(), message: `Unknown command: ${command}` }
+  return lintCommand(args, stdinIsTTY)
+}

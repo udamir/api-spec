@@ -1,0 +1,53 @@
+// The process the command runs in: standard streams, files, terminal detection. The only module (besides `main.ts`)
+// that touches `process`'s streams; tests pass their own `CliIO`.
+
+import { writeFile } from "node:fs/promises"
+
+export interface CliIO {
+  readonly cwd: string
+  readonly stdinIsTTY: boolean
+  /** ANSI colours on stdout (a terminal, `NO_COLOR` unset). */
+  readonly color: boolean
+  /** ANSI colours on stderr. */
+  readonly errorColor: boolean
+  /** Terminal width of stdout, when it is a terminal. */
+  readonly width: number | undefined
+  stdout(text: string): Promise<void>
+  stderr(text: string): Promise<void>
+  readStdin(encoding: BufferEncoding): Promise<string>
+  writeFile(path: string, text: string): Promise<void>
+}
+
+const write = (stream: NodeJS.WriteStream, text: string): Promise<void> =>
+  new Promise((resolve, reject) => {
+    stream.write(text, (error) => {
+      if (error) reject(error)
+      else resolve()
+    })
+  })
+
+const readAll = async (stream: NodeJS.ReadStream, encoding: BufferEncoding): Promise<string> => {
+  stream.setEncoding(encoding)
+  let text = ""
+  for await (const chunk of stream) text += String(chunk)
+  return text
+}
+
+/** Node leaves `isTTY` undefined (not false) on a stream that is not a terminal, whatever its type says. */
+const isTerminal = (stream: { readonly isTTY?: boolean }): boolean => stream.isTTY === true
+
+const colors = (stream: NodeJS.WriteStream, env: NodeJS.ProcessEnv): boolean =>
+  isTerminal(stream) && env["NO_COLOR"] === undefined && env["TERM"] !== "dumb"
+
+/** The command's IO over `process`. */
+export const processIO = (proc: NodeJS.Process): CliIO => ({
+  cwd: proc.cwd(),
+  stdinIsTTY: isTerminal(proc.stdin),
+  color: colors(proc.stdout, proc.env),
+  errorColor: colors(proc.stderr, proc.env),
+  width: isTerminal(proc.stdout) ? proc.stdout.columns : undefined,
+  stdout: (text) => write(proc.stdout, text),
+  stderr: (text) => write(proc.stderr, text),
+  readStdin: (encoding) => readAll(proc.stdin, encoding),
+  writeFile: (path, text) => writeFile(path, text),
+})

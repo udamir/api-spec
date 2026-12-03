@@ -1,0 +1,112 @@
+// The options of `fast-lint lint`: Spectral CLI's (same names, aliases, choices and defaults) plus the cache options.
+
+import { FORMAT_NAMES } from "@fast-lint/reporters"
+
+export type OptionType = "string" | "boolean" | "array"
+
+export interface OptionSpec {
+  readonly name: string
+  readonly alias?: string
+  readonly type: OptionType
+  readonly description: string
+  readonly choices?: readonly string[]
+  readonly default?: string | boolean
+}
+
+export const ENCODINGS: readonly BufferEncoding[] = [
+  "utf8",
+  "ascii",
+  "utf-8",
+  "utf16le",
+  "ucs2",
+  "ucs-2",
+  "base64",
+  "latin1",
+]
+
+export const FAIL_SEVERITIES = ["error", "warn", "info", "hint"] as const
+
+export type FailSeverity = (typeof FAIL_SEVERITIES)[number]
+
+export const isEncoding = (value: string): value is BufferEncoding => ENCODINGS.some((encoding) => encoding === value)
+
+export const isFailSeverity = (value: string): value is FailSeverity =>
+  FAIL_SEVERITIES.some((severity) => severity === value)
+
+/** `--version` and `--help`, which every command has. */
+export const GLOBAL_OPTIONS: readonly OptionSpec[] = [
+  { name: "version", type: "boolean", description: "Show version number" },
+  { name: "help", type: "boolean", description: "Show help" },
+]
+
+/** The options of `lint`, in the order of the help text. */
+export const LINT_OPTIONS: readonly OptionSpec[] = [
+  {
+    name: "encoding",
+    alias: "e",
+    type: "string",
+    description: "text encoding to use",
+    choices: ENCODINGS,
+    default: "utf8",
+  },
+  {
+    name: "format",
+    alias: "f",
+    type: "array",
+    description: "formatters to use for outputting results, more than one can be provided by using multiple flags",
+    choices: FORMAT_NAMES,
+    default: "stylish",
+  },
+  {
+    name: "output",
+    alias: "o",
+    type: "string",
+    description: `where to output results, can be a single file name, multiple "output.<format>" or missing to print to stdout`,
+  },
+  { name: "stdin-filepath", type: "string", description: "path to a file to pretend that stdin comes from" },
+  { name: "resolver", type: "string", description: "path to custom json-ref-resolver instance (not supported)" },
+  {
+    name: "ignore-references",
+    type: "boolean",
+    description: "do not read or dereference $refs (what a no-op --resolver does in Spectral)",
+    default: false,
+  },
+  { name: "ruleset", alias: "r", type: "string", description: "path/URL to a ruleset file" },
+  {
+    name: "fail-severity",
+    alias: "F",
+    type: "string",
+    description: "results of this level or above will trigger a failure exit code",
+    choices: FAIL_SEVERITIES,
+    default: "error",
+  },
+  {
+    name: "display-only-failures",
+    alias: "D",
+    type: "boolean",
+    description: "only output results equal to or greater than --fail-severity",
+    default: false,
+  },
+  {
+    name: "ignore-unknown-format",
+    type: "boolean",
+    description: "do not warn about unmatched formats",
+    default: false,
+  },
+  { name: "fail-on-unmatched-globs", type: "boolean", description: "fail on unmatched glob patterns", default: false },
+  {
+    name: "show-documentation-url",
+    type: "boolean",
+    description: "show documentation url in output result",
+    default: false,
+  },
+  { name: "verbose", alias: "v", type: "boolean", description: "increase verbosity" },
+  { name: "quiet", alias: "q", type: "boolean", description: "no logging - output only" },
+  {
+    name: "cache",
+    type: "boolean",
+    description: "keep compiled code of fast-lint and of JavaScript rulesets in the compile cache (--no-cache: off)",
+    default: true,
+  },
+  { name: "cache-dir", type: "string", description: "directory of the compile cache" },
+]

@@ -1,7 +1,7 @@
 {
   "name": "@fast-lint/cli",
   "version": "0.1.0",
-  "description": "fast-lint command line",
+  "description": "fast-lint command line: Spectral CLI's lint command for OpenAPI, AsyncAPI and protobuf modules",
   "license": "MIT",
   "type": "module",
   "files": [
