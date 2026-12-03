@@ -87,6 +87,7 @@ export { foldGroups, foldLists, groupHead, type ContextOf } from './fold.ts';
 export {
   changeAt,
   migrationGate,
+  stableKey,
   storeOfFiles,
   treeOfFiles,
   withChanges,
