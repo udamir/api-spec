@@ -1,0 +1,148 @@
+// One lint of one bundle (design 02 §2.7, §2.9): formats, rule plan, the resolved tree only when a rule needs it,
+// Spectral's runner groups, kind subscriptions, then the results pipeline.
+
+import {
+  FastLintError,
+  getProp,
+  isObject,
+  type DocumentView,
+  type LintResult,
+  type ParsedDocument,
+  type Ruleset,
+} from "@fast-lint/core"
+import { buildModel, detectFormats } from "@fast-lint/model"
+import { createInventory, documentView, type Bundle, type Inventory } from "@fast-lint/resolver"
+import { Memo, runGroup, type CompatEnv } from "./compat.ts"
+import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
+import { runNative } from "./native.ts"
+import { planFor, type Formats, type RulePlan } from "./plan.ts"
+import { prepareResults } from "./prepare.ts"
+import { toResult, type ReportEnv } from "./report.ts"
+import { sharedNodes } from "./shared.ts"
+import { Sink } from "./sink.ts"
+import { resultFilter } from "./suppress.ts"
+import type { LintOptions, LintStats } from "./types.ts"
+import { compatInventory } from "./view.ts"
+
+/** The state of one run. */
+interface Run {
+  readonly bundle: Bundle
+  readonly entry: ParsedDocument
+  readonly inventory: Inventory
+  readonly ruleset: Ruleset
+  readonly options: LintOptions
+  readonly formats: Formats
+  readonly plan: RulePlan
+  readonly dereferenced: boolean
+  readonly sink: Sink
+  readonly stats: LintStats
+  readonly document: DocumentView
+  readonly resolvedTree: () => unknown
+}
+
+const newStats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, modelNodes: 0, resolved: false })
+
+/** Spectral detects formats on the resolved tree; `null` when none matches (unless unknown formats are ignored). */
+const detect = (data: unknown, run: { ruleset: Ruleset; entry: ParsedDocument; options: LintOptions }): Formats => {
+  const found = detectFormats(data, run.ruleset.formats, run.entry.source)
+  return found.size === 0 && run.options.ignoreUnknownFormat !== true ? null : found
+}
+
+/** The raw root is a reference, so formats can only be detected on the resolved tree. */
+const rootIsRef = (data: unknown): boolean => isObject(data) && typeof getProp(data, "$ref") === "string"
+
+const start = (bundle: Bundle, ruleset: Ruleset, options: LintOptions): Run => {
+  const entry = bundle.entry
+  const inventory = createInventory(bundle)
+  const base = { ruleset, entry, options }
+  let formats = detect(entry.data, base)
+  let plan = planFor(ruleset, formats)
+  const dereferenced = plan.family !== "protoapi"
+  if (dereferenced && (plan.needsResolved || rootIsRef(entry.data))) {
+    formats = detect(inventory.resolved, base)
+    plan = planFor(ruleset, formats)
+  }
+  const resolvedTree = (): unknown => (dereferenced ? inventory.resolved : entry.data)
+  const document = documentView(entry, { formats })
+  const stats = options.stats ?? newStats()
+  return { ...base, bundle, inventory, formats, plan, dereferenced, sink: new Sink(), stats, document, resolvedTree }
+}
+
+/** Between stages: stop an aborted run, and give the host's event loop a turn. */
+const checkpoint = async (signal: AbortSignal | undefined): Promise<void> => {
+  if (signal === undefined) return
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  if (signal.aborted) throw new FastLintError("aborted", "The lint was aborted", { cause: signal.reason })
+}
+
+const runCompat = (run: Run): void => {
+  const { plan, entry } = run
+  for (const invalid of plan.invalid)
+    run.sink.fail(invalid.rule, "unresolved", [], `Invalid given "${invalid.expression}": ${invalid.reason}`)
+  const inventory = compatInventory(run)
+  const env: CompatEnv = { document: run.document, inventory, sink: run.sink, memo: new Memo(), stats: run.stats }
+  if (plan.resolved.expressions.length > 0) {
+    const data = run.resolvedTree()
+    const replay = run.options.replay !== false && data !== entry.data
+    const shared = replay ? sharedNodes(data) : undefined
+    const options =
+      shared === undefined ? { circular: true } : { circular: true, shared: (node: object) => shared.has(node) }
+    runGroup(plan.resolved, { data, tree: "resolved", options }, env)
+  }
+  runGroup(plan.unresolved, { data: entry.data, tree: "unresolved", options: {} }, env)
+}
+
+const runModels = (run: Run): void => {
+  const { native } = run.plan
+  if (native.length === 0) return
+  const raw = run.bundle.document.data
+  const resolved = native.some((rule) => rule.needs === "resolved") ? run.resolvedTree() : raw
+  const formats = run.formats ?? new Set()
+  const env = { document: run.document, sink: run.sink, stats: run.stats }
+  const crawl = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void =>
+    runNative(rules, { ...env, tree, model: buildModel(data, formats, run.options.model ?? {}) })
+  if (resolved === raw) crawl(raw, "model-raw", native)
+  else {
+    crawl(
+      raw,
+      "model-raw",
+      native.filter((rule) => rule.needs !== "resolved"),
+    )
+    crawl(
+      resolved,
+      "model-resolved",
+      native.filter((rule) => rule.needs === "resolved"),
+    )
+  }
+}
+
+const ruleResults = (run: Run): LintResult[] => {
+  const env: ReportEnv = { ...run, overrides: run.ruleset.locationOverrides }
+  const filter = resultFilter(run.entry)
+  const out: LintResult[] = []
+  for (const raw of run.sink.results) {
+    const mapped = toResult(raw, env)
+    if (mapped !== undefined && filter.keep(raw.rule, mapped.result, mapped.document === run.entry))
+      out.push(mapped.result)
+  }
+  return out
+}
+
+/**
+ * Lints one bundled document with a compiled ruleset and returns Spectral's results: diagnostics, rule results mapped
+ * to the files and nodes where they are written, suppressions applied, de-duplicated and sorted.
+ */
+export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOptions = {}): Promise<LintResult[]> => {
+  const run = start(bundle, ruleset, options)
+  const results = bundleDiagnostics(bundle, ruleset.parserOptions)
+  if (run.formats === null && ruleset.formats.length > 0) results.push(unrecognizedFormat(run.entry, ruleset.formats))
+  await checkpoint(options.signal)
+  runCompat(run)
+  await checkpoint(options.signal)
+  runModels(run)
+  if (run.sink.promises.length > 0) await Promise.all(run.sink.promises)
+  await checkpoint(options.signal)
+  run.stats.resolved = run.inventory.isResolved
+  results.push(...ruleResults(run))
+  return prepareResults(results)
+}

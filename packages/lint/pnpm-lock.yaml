@@ -323,9 +323,10 @@ importers:
       '@fast-lint/resolver':
         specifier: workspace:*
         version: link:../resolver
-      '@fast-lint/validator':
+    devDependencies:
+      '@fast-lint/adapters':
         specifier: workspace:*
-        version: link:../validator
+        version: link:../adapters
 
   packages/fast-lint:
     dependencies:

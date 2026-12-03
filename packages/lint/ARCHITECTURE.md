@@ -12,8 +12,8 @@ fast-lint is a pnpm workspace of small packages, one per responsibility, followi
 | `@fast-lint/adapters` | text → `ParsedDocument`: JSON (native parse + structural scan), YAML (`@stoplight/yaml-ast-parser`, Spectral-identical diagnostics and ranges), `.proto` modules and buf images (protoapi, lazy) | @stoplight/yaml-ast-parser, protoapi (lazy) |
 | `@fast-lint/resolver` | bundling of multi-file APIs into one document with a bundle source map, cut-mode dereference (Spectral's resolved tree), two-phase origin mapping, Spectral-shaped inventory views | api-ref-bundler |
 | `@fast-lint/model` | format detection (OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, ProtoAPI), kind trees, scope and canonical kinds, the model crawl that follows references | none |
-| `@fast-lint/engine` | runs a compiled ruleset on one document: rule plan per format, compat givens through the query automaton, kind subscriptions through the model crawl, collectors and finalizers, messages, result pipeline (origin mapping, locations, suppressions, dedupe, deterministic sort); `lintDocument` for embedding | core, query, model, resolver, validator |
-| `@fast-lint/functions` | Spectral's core functions and the OpenAPI/AsyncAPI rule functions, written natively | core, query, validator |
+| `@fast-lint/engine` | runs a compiled ruleset on one document: rule plan per format, compat givens through the query automaton, kind subscriptions through the model crawl, collectors and finalizers, messages, result pipeline (origin mapping, locations, suppressions, dedupe, deterministic sort); `lintDocument` for embedding | core, query, model, resolver |
+| `@fast-lint/functions` | Spectral's core functions, the OpenAPI/AsyncAPI rule functions and buf lint's rule functions over ProtoAPI, written natively | core, model, validator |
 | `@fast-lint/rulesets` | built-in rulesets: `spectral:oas`, `spectral:asyncapi` (Spectral-identical) and `fast-lint:protoapi` (buf lint rules, categories and IDs); the document schemas | core, functions, model, validator |
 | `@fast-lint/loader` | ruleset loading: Spectral rulesets (YAML, JSON, JS, TS; `extends`, `aliases`, `overrides`, `except`, `functionsDir`, custom functions through a module hook), declarative rules, the TypeScript rule API (`defineRule`), `buf.yaml` | core, functions, rulesets, model, adapters, query |
 | `@fast-lint/reporters` | output formats: Spectral's (`stylish`, `json`, `junit`, `sarif`, `github-actions`, `code-climate`/`gitlab`, `markdown`, `teamcity`, `text`, `html`, `pretty`) | core |
@@ -29,14 +29,14 @@ fast-lint ──► compat, loader, engine, rulesets, reporters, adapters, resol
 compat ──► rulesets, functions, model, core
 loader ──► rulesets, functions, adapters, model, query, core
 rulesets ──► functions, model, validator, core
-engine ──► resolver, model, query, validator, core
-functions ──► query, validator, core
+engine ──► resolver, model, query, core
+functions ──► model, validator, core
 resolver ──► core (+ api-ref-bundler)
 model, query ──► core
 adapters, validator, reporters ──► core
 ```
 
-The graph is acyclic and checked by `pnpm check:arch`, which also checks that every workspace import is declared and that no `src` file imports Spectral, nimma or lodash (Ajv, protoapi and `@bufbuild/protobuf` only through dynamic `import()`). The loader never imports `compat`: `fast-lint` passes the compat module URLs to the loader's module hook (dependency injection), so custom functions that import `@stoplight/spectral-*` get the facades.
+Test-only workspace links are `devDependencies` (`engine` tests parse with `adapters`); they are not part of the graph. The graph is acyclic and checked by `pnpm check:arch`, which also checks that every workspace import is declared and that no `src` file imports Spectral, nimma or lodash (Ajv, protoapi and `@bufbuild/protobuf` only through dynamic `import()`). The loader never imports `compat`: `fast-lint` passes the compat module URLs to the loader's module hook (dependency injection), so custom functions that import `@stoplight/spectral-*` get the facades.
 
 ## Data flow of one lint
 

@@ -1,2 +1,7 @@
-// Public API of this package: filled in by its implementation wave (see STATUS.md).
-export type Placeholder = never
+// Public API of @fast-lint/engine: runs a compiled ruleset on one bundled document and returns Spectral's results.
+
+export { lint } from "./lint.ts"
+export { lintDocument, parsedDocument } from "./embed.ts"
+export { compareResults, fingerprint, prepareResults } from "./prepare.ts"
+export { renderTemplate, type MessageVars } from "./template.ts"
+export type { DocumentInput, DocumentOptions, LintOptions, LintStats } from "./types.ts"
