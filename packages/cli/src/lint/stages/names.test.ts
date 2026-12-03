@@ -93,6 +93,9 @@ describe('names stage', () => {
       { paths: { '/orders/{orderId}': { get: { $ref: 'api/orders/getOrder.yaml' } } } },
     ]);
     expect(await stageFindings(NAMES_STAGE, withFiles(shared, { 'openapi.yaml': null }))).toEqual([]);
+    // issues-20: an endpoint file that does not parse has no route to derive; its index entry is not drift
+    const broken = withFiles(shared, { 'api/orders/getOrder.yaml': 'x-aspec-endpoint: [\n' });
+    expect(await stageFindings(NAMES_STAGE, broken)).toEqual([]);
     const malformed = withFiles(shared, { 'api/x/getX.yaml': endpointFile('get x', ok) });
     expect(brief(await stageFindings(NAMES_STAGE, malformed))).toEqual([]);
   });
