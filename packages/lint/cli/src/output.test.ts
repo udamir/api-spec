@@ -8,6 +8,7 @@ const settings: LintSettings = {
   stdin: false,
   encoding: "utf8",
   outputs: [["json", "<stdout>"]],
+  spectralCompat: false,
   stdinFilepath: undefined,
   resolver: undefined,
   ignoreReferences: false,

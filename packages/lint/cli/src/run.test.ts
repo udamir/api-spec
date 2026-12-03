@@ -163,12 +163,24 @@ describe("run: lint", () => {
     expect(named.out).toContain("named.yaml\n")
   })
 
-  it("discovers the ruleset of the working directory, and needs one for JSON and YAML documents", async () => {
+  it("discovers the ruleset of the working directory, else lints with the built-in ruleset and says so", async () => {
     expect((await execute(["lint", "doc.yaml"], { cwd: join(base, "discover") })).status).toBe(1)
-    const none = await execute(["lint", "good.yaml"])
-    expect(none.status).toBe(2)
-    expect(none.err).toMatch(/^No ruleset has been found\. Please provide a ruleset/)
-    expect((await execute(["lint", "-q"], { stdin: "a: 1" })).err).toMatch(/^No ruleset has been found/)
+    const none = await execute(["lint", "good.yaml", "-f", "json"])
+    expect(none.err).toBe(
+      "No --ruleset and no .spectral.* file found: linting with the built-in ruleset of each document's format (spectral:oas, spectral:asyncapi)\n",
+    )
+    expect(none.out).toContain('"code": "')
+    const quiet = await execute(["lint", "-q", "-f", "json"], { stdin: "openapi: 3.0.3\ninfo: {}\n" })
+    expect(quiet.err).toBe("")
+    expect(quiet.out).toContain('"code": "info-contact"')
+    expect((await execute(["lint", "proto/**/*.proto", "-f", "json"])).err).toBe("")
+  })
+
+  it("writes the formats as Spectral does with --spectral-compat", async () => {
+    const junit = await execute(["lint", "bad.yaml", "-r", "rules.yaml", "-f", "junit"])
+    expect(junit.out).toContain('package="fast-lint"')
+    const compat = await execute(["lint", "bad.yaml", "-r", "rules.yaml", "-f", "junit", "--spectral-compat"])
+    expect(compat.out).toContain('package="org.spectral"')
   })
 
   it("lints protobuf modules with their buf configuration, once per module", async () => {

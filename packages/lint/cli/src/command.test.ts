@@ -32,6 +32,7 @@ describe("commandOf", () => {
       stdin: false,
       encoding: "utf8",
       outputs: [["stylish", "<stdout>"]],
+      spectralCompat: false,
       stdinFilepath: undefined,
       resolver: undefined,
       ignoreReferences: false,
@@ -53,12 +54,13 @@ describe("commandOf", () => {
     const argv = ["lint", "a.yaml", "b.yaml", "-e", "latin1", "-f", "json", "-o", "out.json", "--stdin-filepath", "s"]
     argv.push("--resolver", "r.js", "-r", "rules.yaml", "-F", "warn", "-D", "--ignore-unknown-format")
     argv.push("--fail-on-unmatched-globs", "--show-documentation-url", "-v", "-q", "--ignore-references")
-    argv.push("--no-cache", "--cache-dir", "c", "--workers", "3")
+    argv.push("--no-cache", "--cache-dir", "c", "--workers", "3", "--spectral-compat")
     expect(settings(argv)).toEqual({
       documents: ["a.yaml", "b.yaml"],
       stdin: false,
       encoding: "latin1",
       outputs: [["json", "out.json"]],
+      spectralCompat: true,
       stdinFilepath: "s",
       resolver: "r.js",
       ignoreReferences: true,

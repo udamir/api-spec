@@ -50,6 +50,7 @@ const formatOptions = (outcome: Outcome, settings: LintSettings, io: CliIO, toSt
   width: toStdout ? io.width : undefined,
   rules: ruleMetas(outcome.rules),
   toolVersion: outcome.version,
+  spectralCompat: settings.spectralCompat,
 })
 
 /** Writes every format to its output and returns the exit status (Spectral's `severeEnoughToFail`). */

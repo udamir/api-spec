@@ -14,6 +14,8 @@ export interface LintSettings {
   readonly encoding: BufferEncoding
   /** Each format with where it goes (`<stdout>` or a file). */
   readonly outputs: readonly (readonly [FormatName, string])[]
+  /** `--spectral-compat`: the formats byte-identical to Spectral 6.17.1's, quirks included (D-11). */
+  readonly spectralCompat: boolean
   readonly stdinFilepath: string | undefined
   readonly resolver: string | undefined
   /** `--ignore-references`: `$ref`s are plain data (Spectral with a no-op `--resolver`). */
@@ -99,6 +101,7 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     // the checks gave every format an output
     /* v8 ignore next */
     outputs: formats.map((format) => [format, outputs[format] ?? STDOUT] as const),
+    spectralCompat: flag(values, "spectral-compat"),
     stdinFilepath: text(values, "stdin-filepath"),
     resolver: text(values, "resolver"),
     ignoreReferences: flag(values, "ignore-references"),

@@ -125,8 +125,9 @@ fast-lint lint [documents..] [options]
 
 | Option | Semantics |
 |---|---|
-| `-r, --ruleset <file>` | the ruleset for every document: a file, a built-in name (`spectral:oas`, …) or a `buf.yaml`. Without it JSON and YAML documents use the `.spectral.*` file of the working directory (none: exit 2, "No ruleset has been found…"); protobuf modules use their `buf.yaml` |
+| `-r, --ruleset <file>` | the ruleset for every document: a file, a built-in name (`spectral:oas`, …) or a `buf.yaml`. Without it JSON and YAML documents use the `.spectral.*` file of the working directory, else the built-in ruleset of their format (`spectral:oas`, `spectral:asyncapi`) with a one-line note on stderr (not with `--quiet`; D-42); protobuf modules use their `buf.yaml` |
 | `-f, --format <name>` | `json`, `stylish` (default), `junit`, `html`, `text`, `teamcity`, `pretty`, `github-actions`, `sarif`, `code-climate`, `gitlab`, `markdown`; repeatable |
+| `--spectral-compat` | every format byte-identical to Spectral 6.17.1's formatters, quirks included (unescaped sources in `junit` and `teamcity`, `org.spectral` and "Spectral Report", partial workflow-command escaping, the `stylish` digit rewrite, `markdown`'s padding); without it the output is correct (valid XML, full escaping, fast-lint's names; D-11, reporters README) |
 | `-o, --output <file>`, `--output.<format> <file>` | where the first format goes, or one file per format (`--format json --format junit --output.junit r.xml`: json to stdout); formats and outputs must pair up as in Spectral |
 | `-F, --fail-severity <level>` | `error` (default), `warn`, `info`, `hint`: results at or above it give exit status 1 |
 | `-D, --display-only-failures` | output only results at or above the fail severity |
@@ -150,7 +151,7 @@ Options are parsed as Spectral's yargs configuration parses them: `--name=value`
 |---|---|
 | 0 | no result at or above the fail severity (`No results with a severity of 'error' found!` when there is no result at all, unless `--quiet`) |
 | 1 | at least one result at or above the fail severity |
-| 2 | usage error (help and the message on stderr), no ruleset, a ruleset that does not load or validate, an unreadable document, unmatched globs with `--fail-on-unmatched-globs`, no file to lint, `--resolver` |
+| 2 | usage error (help and the message on stderr), a ruleset that does not load or validate, an unreadable document, unmatched globs with `--fail-on-unmatched-globs`, no file to lint, `--resolver` |
 
 A rule function that throws is a `rule-error` result of severity error (D-07), so it gives status 1, not 2.
 

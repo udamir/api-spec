@@ -63,6 +63,13 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
     type: "string",
     description: `where to output results, can be a single file name, multiple "output.<format>" or missing to print to stdout`,
   },
+  {
+    name: "spectral-compat",
+    type: "boolean",
+    description:
+      "write the formats byte for byte as Spectral 6.17.1 does, quirks included (unescaped XML, Spectral's names)",
+    default: false,
+  },
   { name: "stdin-filepath", type: "string", description: "path to a file to pretend that stdin comes from" },
   { name: "resolver", type: "string", description: "path to custom json-ref-resolver instance (not supported)" },
   {

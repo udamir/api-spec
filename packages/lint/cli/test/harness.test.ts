@@ -1,6 +1,6 @@
 // Spectral's CLI harness (test/fixtures/spectral-harness, 69 scenarios converted from Spectral 6.17.1) run against the
 // `fast-lint` command from source: each scenario's assets are written to a fresh directory, its command runs there
-// through a shell with `{fast-lint}` replaced by the command, and stdout and stderr (line breaks removed, as upstream's
+// through a shell with `{fast-lint}` replaced by the command (with `--spectral-compat`), and stdout and stderr (line breaks removed, as upstream's
 // suite compares them) and the exit status are compared with what the Spectral 6.17.1 CLI printed. Every scenario that
 // differs is listed in KNOWN with its cause.
 
@@ -21,7 +21,8 @@ import { afterAll, describe, expect, it } from "vite-plus/test"
 
 const FIXTURES = join(import.meta.dirname, "fixtures/spectral-harness")
 const MAIN = join(import.meta.dirname, "../src/main.ts")
-const COMMAND = `'${process.execPath}' --conditions=source '${MAIN}'`
+/** The reporters' Spectral compatibility mode (D-11): the harness compares output with Spectral's byte for byte. */
+const COMMAND = `'${process.execPath}' --conditions=source '${MAIN}' --spectral-compat`
 const CACHE = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-harness-cache-")))
 
 interface Fixture {
@@ -57,6 +58,8 @@ const KNOWN: Readonly<Record<string, string>> = {
   "spectral-harness/https-custom-functions": "remote modules imported by a ruleset are never run (D-33, out of scope)",
   "spectral-harness/proxy-agent": "remote references are not fetched (D-06) and PROXY is not read (out of scope)",
   "spectral-harness/runtime-errors": D07,
+  "spectral-harness/no-ruleset":
+    "D-42: without a ruleset, documents are linted with the built-in ruleset of their format (a note on stderr); Spectral fails with exit 2",
 }
 
 const listFixtures = (directory: string): Fixture[] =>

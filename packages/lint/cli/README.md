@@ -17,11 +17,12 @@ The package has no `"."` export: its modules are the command's (`src/main.ts` th
 - Errors print `Error running fast-lint!`; SARIF names fast-lint and the html report has no date (D-25).
 - A rule function that throws is a `rule-error` result (exit 1), not an aborted run (exit 2) (D-07).
 - `--resolver` is refused (exit 2); `--ignore-references` gives what Spectral gives with a no-op resolver (D-45); remote documents are refused, remote references are read only from allowed hosts (D-06), remote ruleset code is never run (D-33); the `PROXY` variable is not read.
-- JSON and YAML documents need a ruleset (`--ruleset` or a `.spectral.*` file) as in Spectral, while the library defaults to the built-in ruleset of the format (D-42).
+- Without `--ruleset` and without a `.spectral.*` file, JSON and YAML documents are linted with the built-in ruleset of their format and a one-line note goes to stderr (not with `--quiet`); Spectral fails with "No ruleset has been found" (D-42).
+- The formats are correct by default (valid XML in `junit`, full escaping in `teamcity` and `github-actions`, fast-lint's names, no `stylish` digit rewrite, `markdown` padded by column); `--spectral-compat` writes them byte for byte as Spectral 6.17.1 does (D-11).
 - `.proto` files and `buf.yaml` files are linted as protobuf modules; `--no-cache` and `--cache-dir` (alias `--cache-location`) control the result cache and the compile cache (D-43, D-46); `--workers <n|auto>` lints many documents in worker threads, with the output of one thread (D-48).
 - Documents are listed and sorted with the pinned `en` collator (D-04) and ruleset discovery takes the first file in code-point order (D-36).
 
 ## Verification
 
 - `src/*.test.ts`: the parser, Spectral's checks, glob matching, the command in process over a recording `CliIO` (100 % coverage except `main.ts`).
-- `test/harness.test.ts`: Spectral's CLI harness (69 scenarios), 55 of the 68 recordable ones identical to Spectral 6.17.1; the 13 others are listed with their causes in the test.
+- `test/harness.test.ts`: Spectral's CLI harness (69 scenarios, run with `--spectral-compat`), 54 of the 68 recordable ones identical to Spectral 6.17.1; the 14 others are listed with their causes in the test.

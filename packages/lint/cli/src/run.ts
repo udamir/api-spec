@@ -12,8 +12,8 @@ import type { CliIO } from "./io.ts"
 import { report, type Outcome } from "./output.ts"
 import { listTargets } from "./targets.ts"
 
-const NO_RULESET =
-  "No ruleset has been found. Please provide a ruleset using the --ruleset CLI argument, or make sure your ruleset file matches .?spectral.(js|ya?ml|json)"
+const BUILTIN_NOTE =
+  "No --ruleset and no .spectral.* file found: linting with the built-in ruleset of each document's format (spectral:oas, spectral:asyncapi)\n"
 
 const PROTO = /(?:\.proto|(?:^|[\\/])buf(?:\.work)?\.yaml)$/
 
@@ -51,18 +51,25 @@ const loadBase = async (linter: Linter, settings: LintSettings, io: CliIO): Prom
   return base !== undefined || settings.ruleset !== undefined
 }
 
-const targetsOf = async (settings: LintSettings, io: CliIO, hasRuleset: boolean): Promise<readonly string[]> => {
+const targetsOf = async (settings: LintSettings, io: CliIO): Promise<readonly string[]> => {
   const { files, unmatched } = settings.stdin
     ? { files: [], unmatched: [] }
     : await listTargets(settings.documents, settings.failOnUnmatchedGlobs, io.cwd)
-  const needsRuleset = settings.stdin || files.length === 0 || files.some((file) => !PROTO.test(file))
-  if (!hasRuleset && needsRuleset) throw new CliError(NO_RULESET)
   if (unmatched.length > 0) throw new CliError(`Unmatched glob patterns: \`${unmatched.join(",")}\``)
   if (files.length === 0 && !settings.stdin)
     throw new CliError("No files found to lint. Please check your file path and extension and try again")
   const remote = files.find((file) => /^https?:\/\//.test(file))
   if (remote !== undefined) throw new CliError(`Remote documents are not read: ${remote}`)
   return files
+}
+
+/**
+ * Without a ruleset, JSON and YAML documents are linted with the built-in ruleset of their format (D-42); a note on
+ * stderr says so, unless `--quiet`. Protobuf modules use their `buf.yaml` either way.
+ */
+const noteDefaults = async (settings: LintSettings, io: CliIO, files: readonly string[]): Promise<void> => {
+  const documents = settings.stdin || files.some((file) => !PROTO.test(file))
+  if (documents && !settings.quiet) await io.stderr(BUILTIN_NOTE)
 }
 
 const verboseLine = async (settings: LintSettings, io: CliIO, target: string): Promise<void> => {
@@ -105,14 +112,15 @@ const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome> => {
   const linter = createLinter({
     ...(settings.ruleset === undefined ? {} : { ruleset: settings.ruleset }),
     cwd: io.cwd,
-    defaults: false,
     ignoreUnknownFormat: settings.ignoreUnknownFormat,
     encoding: settings.encoding,
     ...(settings.ignoreReferences ? { references: "ignore" as const } : {}),
     ...(cache === undefined ? {} : { cache }),
     workers: settings.workers,
   })
-  const files = await targetsOf(settings, io, await loadBase(linter, settings, io))
+  const hasRuleset = await loadBase(linter, settings, io)
+  const files = await targetsOf(settings, io)
+  if (!hasRuleset) await noteDefaults(settings, io, files)
   const results = settings.stdin ? await lintStdin(linter, settings, io) : await lintFiles(linter, files, settings, io)
   return { results, rules: linter.rules(), version: VERSION }
 }
