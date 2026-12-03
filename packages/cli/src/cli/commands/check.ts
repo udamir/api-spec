@@ -5,7 +5,16 @@
  * never the verdict; `--strict` makes warnings blocking. `runCheckCommand` is shared with `aspec fix`.
  */
 import type { Command } from 'commander';
-import { DEFAULT_STAGES, runCheck, withStages, type CheckResult, type Stage } from '../../lint/index.ts';
+import { compositionFindings } from '../../bundle/index.ts';
+import {
+  DEFAULT_STAGES,
+  PARSED_TREE,
+  RESOLVED_REFERENCES,
+  runCheck,
+  withStages,
+  type CheckResult,
+  type Stage,
+} from '../../lint/index.ts';
 import {
   MANIFEST_FILE,
   INVENTORY_FILE,
@@ -22,6 +31,7 @@ import {
   CORE_REGISTRY,
   buildReport,
   createFinding,
+  type CoverageEntry,
   type Finding,
   type Level,
   type ReferenceDate,
@@ -173,8 +183,20 @@ export const MIGRATION_FILES_CHECK: Stage = {
   run: async (ctx) => ({ findings: await migrationFindings(ctx.store, ctx.manifest) }),
 };
 
-/** The stages `check` runs: the lint defaults with the migration format stage plugged in. */
-export const CHECK_STAGES: readonly Stage[] = withStages(DEFAULT_STAGES, [MIGRATION_FILES_CHECK]);
+/**
+ * Composition analysis (AD §11.2 step 6, BD-001..BD-003): the render bundle's allOf and projection merge, in memory,
+ * through the bundle module (`lint` sits beside `bundle`, so the CLI plugs it into the lint slot).
+ */
+export const COMPOSITION_CHECK: Stage = {
+  id: 'composition',
+  rules: ['BD-001', 'BD-002', 'BD-003'],
+  needs: [PARSED_TREE, RESOLVED_REFERENCES],
+  mandatory: false,
+  run: (ctx) => ({ findings: compositionFindings(ctx.tree, ctx.manifest.bundle.stripExtensions) }),
+};
+
+/** The stages `check` runs: the lint defaults with the migration format and composition stages plugged in. */
+export const CHECK_STAGES: readonly Stage[] = withStages(DEFAULT_STAGES, [MIGRATION_FILES_CHECK, COMPOSITION_CHECK]);
 
 export interface CheckRun {
   readonly findings: readonly Finding[];
@@ -262,18 +284,44 @@ export function checkData(run: CheckRun): JsonObject {
   };
 }
 
+/** The coverage entries of a check run's stages. */
+export function stageCoverage(result: CheckResult | undefined, prefix = ''): CoverageEntry[] {
+  return (result?.stages ?? []).map((stage) => ({
+    stage: `${prefix}${stage.id}`,
+    state: stage.state,
+    mandatory: stage.mandatory,
+    ...optional('reason', stage.reason),
+  }));
+}
+
+/** What the check stage of `bundle` hands back: the findings that may stop it and the coverage of every stage. */
+export interface TreeCheck {
+  readonly findings: readonly Finding[];
+  readonly coverage: readonly CoverageEntry[];
+}
+
+/**
+ * `bundle`'s check stage (AD §14.2 step 1): the full `check` of the loaded tree (no filters, no changed-file scope) at
+ * the reference date. Coverage stage ids are prefixed `check/`. `stages` defaults to `CHECK_STAGES`.
+ */
+export async function checkLoadedTree(
+  env: CommandEnv,
+  loaded: { readonly tree: Tree; readonly manifest: Manifest; readonly store: FileStore },
+  stages: readonly Stage[] = CHECK_STAGES,
+): Promise<TreeCheck> {
+  const referenceDate = await resolveReferenceDate({ git: { cwd: env.cwd }, clock: env.clock });
+  const { tree, manifest, store } = loaded;
+  const result = await runCheck({ tree, manifest, store, referenceDate: referenceDate.date, stages, rules: env.rules });
+  return { findings: [...result.policyFindings, ...result.findings], coverage: stageCoverage(result, 'check/') };
+}
+
 /** The report envelope of a check run. */
 export function checkReport(
   env: CommandEnv,
   run: CheckRun,
   input: { command: string; flags: CheckFlags; data: Json },
 ): Report {
-  const coverage = (run.result?.stages ?? []).map((stage) => ({
-    stage: stage.id,
-    state: stage.state,
-    mandatory: stage.mandatory,
-    ...optional('reason', stage.reason),
-  }));
+  const coverage = stageCoverage(run.result);
   return buildReport({
     command: input.command,
     arguments: env.arguments,

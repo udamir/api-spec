@@ -15,6 +15,7 @@ export {
 export {
   builtinCheck,
   bundleTree,
+  compositionFindings,
   mapFile,
   outputFile,
   sourceDigestOf,

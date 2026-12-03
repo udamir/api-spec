@@ -46,7 +46,10 @@ export interface BundleOptions {
   readonly stripExtensions: readonly string[];
 }
 
-/** The check stage `bundle` runs first (AD §14.2 step 1): the CLI wires `check` here; its errors stop the bundle. */
+/**
+ * The check stage `bundle` runs first (AD §14.2 step 1): the CLI wires `check` here, in place of `builtinCheck`; its
+ * errors stop the bundle.
+ */
 export type PreCheck = (tree: Tree) => Promise<readonly Finding[]>;
 
 export interface BundledOutput {
@@ -107,7 +110,7 @@ interface Prepared {
   readonly infoVersion: string;
 }
 
-function prepare(tree: Tree, options: BundleOptions): Prepared {
+function prepare(tree: Tree, stripExtensions: readonly string[]): Prepared {
   const components = bundleComponents(tree);
   const assembled = assemble(tree, { components });
   const hoisted = hoistMarkers({
@@ -119,7 +122,7 @@ function prepare(tree: Tree, options: BundleOptions): Prepared {
   const info = getProp(assembled.document, 'info');
   const version = isJsonObject(info) ? getProp(info, 'version') : undefined;
   return {
-    clean: stripTreeOnly(hoisted.document, options.stripExtensions),
+    clean: stripTreeOnly(hoisted.document, stripExtensions),
     lineage: { pre: hoisted.document, relocations: hoisted.relocations, origins: assembled.origins },
     variants: hoisted.variants,
     infoVersion: isString(version) ? version : '',
@@ -140,14 +143,27 @@ interface Normalized {
   readonly findings: readonly Finding[];
 }
 
-function renderForm(prepared: Prepared): Normalized {
-  const merged = mergeDocument(prepared.clean);
+function merged(prepared: Prepared): { readonly document: JsonObject; readonly findings: Finding[] } {
+  const result = mergeDocument(prepared.clean);
   const findings = composeFindings({
-    issues: merged.issues,
+    issues: result.issues,
     hierarchies: flattenedHierarchies(prepared.clean),
     locate: (pointer) => preOrigin(prepared.lineage, pointer),
   });
-  const positions = filterByPosition(dropExclusions(merged.document));
+  return { document: result.document, findings };
+}
+
+/**
+ * `check`'s composition stage (AD §11.2 step 6): the BD-001..BD-003 findings the render bundle reports, from the same
+ * assembly and merge, located at the same tree places (so `bundle` can drop the ones its check stage already reported).
+ */
+export function compositionFindings(tree: Tree, stripExtensions: readonly string[]): Finding[] {
+  return merged(prepare(tree, stripExtensions)).findings;
+}
+
+function renderForm(prepared: Prepared): Normalized {
+  const { document, findings } = merged(prepared);
+  const positions = filterByPosition(dropExclusions(document));
   return { document: positions.document, renamed: renamedComponents(positions.splits), findings };
 }
 
@@ -233,10 +249,16 @@ function bundleOutput(
   return { output: { kind, file, text: serialize(document, options.format), document, map }, findings };
 }
 
+/** The wired check replaces the built-in stage (it reports load errors and missing files itself). */
 async function checkStage(input: BundleInput): Promise<readonly Finding[]> {
   if (input.options.skipCheck) return [];
-  const hooked = input.preCheck === undefined ? [] : await input.preCheck(input.tree);
-  return [...builtinCheck(input.tree), ...hooked];
+  return input.preCheck === undefined ? builtinCheck(input.tree) : await input.preCheck(input.tree);
+}
+
+/** The bundle's own findings, without those its check stage already reported at the same place. */
+function unreported(findings: readonly Finding[], checks: readonly Finding[]): Finding[] {
+  const reported = new Set(checks.map((finding) => finding.id));
+  return findings.filter((finding) => !reported.has(finding.id));
 }
 
 function isError(finding: Finding): boolean {
@@ -250,9 +272,10 @@ export async function bundleTree(input: BundleInput): Promise<BundleResult> {
   const checked = !input.options.skipCheck;
   if (checks.some(isError))
     return { outputs: [], findings: checks, sourceDigest: digest, infoVersion: '', checked, blocked: true };
-  const prepared = prepare(input.tree, input.options);
+  const prepared = prepare(input.tree, input.options.stripExtensions);
   const results = input.options.outputs.map((kind) => bundleOutput(prepared, kind, { options: input.options, digest }));
-  const findings = [...checks, ...variantFindings(prepared), ...results.flatMap((result) => result.findings)];
+  const own = [...variantFindings(prepared), ...results.flatMap((result) => result.findings)];
+  const findings = [...checks, ...unreported(own, checks)];
   return {
     outputs: results.map((result) => result.output),
     findings,

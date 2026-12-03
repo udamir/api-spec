@@ -101,9 +101,8 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
   "coverage": [
     {
       "stage": "composition",
-      "state": "unsupported",
-      "mandatory": false,
-      "reason": "composition analysis needs the compose adapter"
+      "state": "completed",
+      "mandatory": false
     },
     {
       "stage": "copies",
@@ -475,8 +474,12 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
       },
       {
         "id": "composition",
-        "state": "unsupported",
-        "rules": [],
+        "state": "completed",
+        "rules": [
+          "BD-001",
+          "BD-002",
+          "BD-003"
+        ],
         "findings": 0
       },
       {
@@ -755,7 +758,6 @@ E SC-013 types/OrderId.yaml:5:12 /v1.0/default
   schema: types/OrderId.yaml:3:3 /v1.0
   fix (manual): Correct or remove the default in the migration.
 findings: 4 (E 2, N 1, W 1, I 0)
-coverage composition: unsupported: composition analysis needs the compose adapter
 coverage history: unsupported: history verification needs the migration apply engine
 coverage migration-rules: unsupported: migration rules need the migration apply engine
 coverage recorded-changes: unsupported: recorded-change verification needs the migration apply engine

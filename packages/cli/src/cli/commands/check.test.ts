@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+import { CATALOG, model } from '../../../test/support/bundleFixture.ts';
 import { gitSandbox } from '../../../test/support/gitSandbox.ts';
 import { endpointFile, modelFile, treeDir, withFiles } from '../../../test/support/lint.ts';
 import { runCli, type CliRun } from '../../../test/support/runCli.ts';
@@ -89,6 +90,17 @@ describe('aspec check', () => {
     const result = await runCli(['check', '--rules', 'TR-003,IS', '--report', 'json'], dir);
     expect(result.report?.findings.map((f) => f.rule)).toEqual(['IS-011', 'TR-003']);
     expect(result.exitCode).toBe(5);
+  });
+
+  it('analyses composition through the bundle merge (BD-001 at the projection file)', async () => {
+    const conflict = model('  $ref: ./Item.yaml#/v1.0\n  properties:\n    name:\n      type: integer\n');
+    const dir = await treeDir({ ...CATALOG, 'schemas/Item/summary.yaml': conflict });
+    const result = await runCli(['check', '--rules', 'BD', '--report', 'json'], dir);
+    expect(result.exitCode).toBe(1);
+    expect(result.report?.findings.map((f) => [f.rule, f.location.file])).toEqual([
+      ['BD-001', 'schemas/Item/summary.yaml'],
+    ]);
+    expect(result.report?.coverage.find((entry) => entry.stage === 'composition')?.state).toBe('completed');
   });
 
   it('applies the manifest lint policy at the reference date', async () => {

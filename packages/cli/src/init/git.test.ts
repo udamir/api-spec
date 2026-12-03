@@ -1,4 +1,5 @@
-import { access, constants, readFile, stat, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { access, chmod, constants, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../test/support/gitSandbox.ts';
@@ -21,9 +22,24 @@ describe('scripts', () => {
   it('quotes the runtime and the script and falls back to git merge-file', () => {
     const wrapper = wrapperScript({ runtime: "/n o'de", script: '/s.mjs' });
     expect(wrapper).toContain(`ASPEC_RUNTIME='/n o'\\''de'`);
-    expect(wrapper).toContain('exec "$ASPEC_RUNTIME" "$ASPEC_SCRIPT" merge-file "$1" "$2" "$3" "$4"');
+    expect(wrapper).toContain('exec "$ASPEC_RUNTIME" "$ASPEC_SCRIPT" merge-file "$1" "$2" "$3" "$4" $ASPEC_INNER');
     expect(wrapper).toContain('exec git merge-file -L ours -L base -L theirs "$2" "$1" "$3"');
     expect(hookScript({ runtime: '/node', script: '/s.mjs' })).toContain("exec '/node' '/s.mjs' check --staged");
+  });
+});
+
+describe('the wrapper', () => {
+  it('passes --inner to merge-file only when the inner driver runs it', async () => {
+    const dir = (await tempDir()).path;
+    const script = join(dir, 'aspec.mjs');
+    await writeFile(script, 'process.stdout.write(JSON.stringify(process.argv.slice(2)));\n');
+    const wrapper = join(dir, 'driver.sh');
+    await writeFile(wrapper, wrapperScript({ runtime: process.execPath, script }));
+    await chmod(wrapper, 0o755);
+    const run = (env: NodeJS.ProcessEnv): string =>
+      execFileSync(wrapper, ['O', 'A', 'B', 'p.yaml'], { env: { ...process.env, ...env }, encoding: 'utf8' });
+    expect(JSON.parse(run({ ASPEC_MERGE_INNER: '' }))).toEqual(['merge-file', 'O', 'A', 'B', 'p.yaml']);
+    expect(JSON.parse(run({ ASPEC_MERGE_INNER: '1' }))).toEqual(['merge-file', 'O', 'A', 'B', 'p.yaml', '--inner']);
   });
 });
 

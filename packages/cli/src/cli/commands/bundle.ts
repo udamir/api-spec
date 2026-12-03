@@ -5,9 +5,9 @@
  * Writes `dist/<name>.yaml` (render), `dist/<name>.generator.yaml`, with `--sourcemap` their `.map.json`, and
  * `dist/bundle.json` last, atomically; `--out <file>` writes one output (`--output`, default render) to that file;
  * `--refs keep-files` writes the multi-file entry document (AD §14.4). Nothing is written when an error stops the
- * bundle. Step 1 "check first": the built-in check stage blocks on load errors and missing referenced files; the full
- * `check` runs through the `PreCheck` hook given to `bundleModule` (until the check command is wired in, the report's
- * coverage lists the `check` stage as unsupported and `--skip-check` only marks the outputs `x-aspec-unchecked`).
+ * bundle. Step 1 "check first": the full `check` of the loaded tree (`checkLoadedTree`) runs before anything is
+ * bundled; an error or a failed mandatory check stage stops the bundle, and its stages are listed in the coverage as
+ * `check/<stage>`. `--skip-check` skips it (previews) and marks the outputs `x-aspec-unchecked`.
  */
 import { dirname, posix, relative, resolve, sep } from 'node:path';
 import { Option, type Command } from 'commander';
@@ -27,7 +27,6 @@ import {
   type OutputFile,
   type OutputFormat,
   type OutputKind,
-  type PreCheck,
 } from '../../bundle/index.ts';
 import {
   MANIFEST_FILE,
@@ -38,10 +37,11 @@ import {
   type Tree,
 } from '../../layout/index.ts';
 import { buildReport, type CoverageEntry, type Finding } from '../../report/index.ts';
-import { FsStore } from '../../store/index.ts';
+import { FsStore, type FileStore } from '../../store/index.ts';
 import { AspecError, type Json } from '../../util/index.ts';
 import { serializeYaml } from '../../yaml/index.ts';
 import type { CliContext, CommandEnv, CommandModule, CommandResult } from '../context.ts';
+import { checkLoadedTree, type TreeCheck } from './check.ts';
 
 export interface BundleFlags {
   readonly outDir?: string;
@@ -57,11 +57,15 @@ export interface BundleFlags {
 
 const DEFAULT_DIR = 'dist';
 
-interface Loaded {
+export interface Loaded {
   readonly tree: Tree;
   readonly manifest: Manifest;
+  readonly store: FileStore;
   readonly bytes: Uint8Array;
 }
+
+/** The check stage of the bundle: `checkLoadedTree` in the CLI; tests inject their own. */
+export type CheckHook = (env: CommandEnv, loaded: Loaded) => Promise<TreeCheck>;
 
 /** The manifest and the tree, or the findings that stop the command. */
 async function load(cwd: string): Promise<Loaded | readonly Finding[]> {
@@ -73,7 +77,7 @@ async function load(cwd: string): Promise<Loaded | readonly Finding[]> {
   const tree = await loadTree(store, {
     layout: { apiFolder: layout.apiFolder.value, stripApiPathPrefix: layout.stripApiPathPrefix.value },
   });
-  return { tree, manifest, bytes };
+  return { tree, manifest, store, bytes };
 }
 
 function bundleOptions(flags: BundleFlags, manifest: Manifest): BundleOptions {
@@ -89,10 +93,13 @@ function bundleOptions(flags: BundleFlags, manifest: Manifest): BundleOptions {
   };
 }
 
-function coverage(flags: BundleFlags, preCheck: PreCheck | undefined): CoverageEntry[] {
-  if (flags.skipCheck) return [{ stage: 'check', state: 'blocked', mandatory: false, reason: 'skip-check' }];
-  if (preCheck === undefined) return [{ stage: 'check', state: 'unsupported', mandatory: false, reason: 'not-wired' }];
-  return [{ stage: 'check', state: 'completed', mandatory: false }];
+function coverage(check: TreeCheck | undefined): readonly CoverageEntry[] {
+  return check?.coverage ?? [{ stage: 'check', state: 'blocked', mandatory: false, reason: 'skip-check' }];
+}
+
+/** A mandatory check stage that failed leaves the analysis incomplete (exit 6): nothing is published. */
+function incomplete(check: TreeCheck | undefined): boolean {
+  return (check?.coverage ?? []).some((entry) => entry.mandatory && entry.state === 'failed');
 }
 
 function mapName(out: string): string {
@@ -143,28 +150,24 @@ function data(result: BundleResult, written: readonly string[]): Json {
   };
 }
 
-async function bundleRun(
-  env: CommandEnv,
-  flags: BundleFlags,
-  loaded: Loaded,
-  preCheck?: PreCheck,
-): Promise<CommandResult> {
+async function bundleRun(env: CommandEnv, flags: BundleFlags, loaded: Loaded, hook: CheckHook): Promise<CommandResult> {
+  const check = flags.skipCheck ? undefined : await hook(env, loaded);
   const input = {
     tree: loaded.tree,
     manifest: { path: MANIFEST_FILE, bytes: loaded.bytes },
     options: bundleOptions(flags, loaded.manifest),
-    ...(preCheck === undefined ? {} : { preCheck }),
+    ...(check === undefined ? {} : { preCheck: () => Promise.resolve(check.findings) }),
   };
   const result = await bundleTree(input);
-  const verified = flags.verify && !result.blocked ? await verifyBundle(input, result) : [];
+  const blocked = result.blocked || incomplete(check);
+  const verified = flags.verify && !blocked ? await verifyBundle(input, result) : [];
   const findings = [...result.findings, ...verified];
-  const written =
-    result.blocked || verified.length > 0 ? [] : await write(env, flags, { result, manifest: loaded.manifest });
+  const written = blocked || verified.length > 0 ? [] : await write(env, flags, { result, manifest: loaded.manifest });
   const report = buildReport({
     command: 'bundle',
     arguments: env.arguments,
     findings,
-    coverage: coverage(flags, preCheck),
+    coverage: [...coverage(check)],
     sourceDigest: result.sourceDigest,
     rules: env.rules,
     data: data(result, written),
@@ -183,7 +186,11 @@ async function entryRun(env: CommandEnv, flags: BundleFlags, loaded: Loaded): Pr
 }
 
 /** The `bundle` command body. */
-export async function bundleCommand(env: CommandEnv, flags: BundleFlags, preCheck?: PreCheck): Promise<CommandResult> {
+export async function bundleCommand(
+  env: CommandEnv,
+  flags: BundleFlags,
+  hook: CheckHook = checkLoadedTree,
+): Promise<CommandResult> {
   if (flags.out !== undefined && flags.outDir !== undefined)
     throw new AspecError('config', { rule: 'IN-006', template: 'conflicting-options', actual: ['--out', '--out-dir'] });
   const loaded = await load(env.cwd);
@@ -191,7 +198,7 @@ export async function bundleCommand(env: CommandEnv, flags: BundleFlags, preChec
     const report = buildReport({ command: 'bundle', arguments: env.arguments, findings: loaded, rules: env.rules });
     return { report };
   }
-  return flags.refs === 'keep-files' ? entryRun(env, flags, loaded) : bundleRun(env, flags, loaded, preCheck);
+  return flags.refs === 'keep-files' ? entryRun(env, flags, loaded) : bundleRun(env, flags, loaded, hook);
 }
 
 interface RawFlags {
@@ -220,8 +227,8 @@ function flagsOf(raw: RawFlags): BundleFlags {
   };
 }
 
-/** The command module with a check stage hook (the integrator passes `check` here). */
-export function bundleModule(preCheck?: PreCheck): CommandModule {
+/** The command module with its check stage (`checkLoadedTree` unless a test injects another). */
+export function bundleModule(hook: CheckHook = checkLoadedTree): CommandModule {
   return {
     register(program: Command, ctx: CliContext): void {
       program
@@ -245,11 +252,11 @@ export function bundleModule(preCheck?: PreCheck): CommandModule {
         .option('--skip-check', 'bundle without the check stage (previews only; marked x-aspec-unchecked)')
         .option('--verify', 'bundle twice and compare the bytes (BD-005)')
         .action((raw: RawFlags) => {
-          ctx.action('bundle', (env) => bundleCommand(env, flagsOf(raw), preCheck));
+          ctx.action('bundle', (env) => bundleCommand(env, flagsOf(raw), hook));
         });
     },
   };
 }
 
-/** Until the check command exists, `bundle` runs its built-in check stage only. */
+/** `bundle` with the full `check` as its first stage. */
 export const register = bundleModule().register;

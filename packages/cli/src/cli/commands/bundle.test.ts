@@ -6,15 +6,30 @@ import { runCli } from '../../../test/support/runCli.ts';
 import { tempDir } from '../../../test/support/tempDir.ts';
 import { ordersFiles, type FileMap } from '../../../test/support/tree.ts';
 import { writeTree } from '../../../test/support/txnFixture.ts';
-import { createFinding, CORE_REGISTRY } from '../../report/index.ts';
+import { createFinding, CORE_REGISTRY, type CoverageEntry, type Finding } from '../../report/index.ts';
 import { isJsonObject, sha256 } from '../../util/index.ts';
 import { parseYaml } from '../../yaml/index.ts';
 import { bundleModule, register } from './bundle.ts';
+import { CHECK_STAGES, checkLoadedTree, type TreeCheck } from './check.ts';
+
+/** `bundle` whose check leaves out the lint engine: the catalog fixture has no servers, security or summaries. */
+const NO_ENGINE = bundleModule((env, loaded) =>
+  checkLoadedTree(
+    env,
+    loaded,
+    CHECK_STAGES.filter((stage) => stage.id !== 'engine'),
+  ),
+);
 
 async function repository(files: FileMap): Promise<string> {
   const dir = await tempDir();
   await writeTree(dir.path, files);
   return dir.path;
+}
+
+/** A check stage that hands back fixed findings and coverage. */
+function hook(findings: Finding[], coverage: CoverageEntry[]): () => Promise<TreeCheck> {
+  return () => Promise.resolve({ findings, coverage });
 }
 
 function parsedJson(text: string): unknown {
@@ -45,9 +60,10 @@ describe('aspec bundle', () => {
       ],
       package: {},
     });
-    expect(run.report?.coverage).toEqual([
-      { stage: 'check', state: 'unsupported', mandatory: false, reason: 'not-wired' },
-    ]);
+    const stages = run.report?.coverage ?? [];
+    expect(stages.every((entry) => entry.stage.startsWith('check/') && entry.state !== 'failed')).toBe(true);
+    expect(stages.find((entry) => entry.stage === 'check/composition')?.state).toBe('completed');
+    expect(stages.find((entry) => entry.stage === 'check/engine')?.state).toBe('completed');
     expect(run.report?.data).toEqual({
       checked: true,
       written: ['orders.yaml', 'orders.map.json', 'orders.generator.yaml', 'orders.generator.map.json', 'bundle.json'],
@@ -64,6 +80,7 @@ describe('aspec bundle', () => {
     const run = await runCli(
       ['bundle', '--out', 'out/api.json', '--format', 'json', '--output', 'generator', '--sourcemap', '--verify'],
       cwd,
+      { commands: [NO_ENGINE] },
     );
     expect(run.exitCode).toBe(0);
     expect((await readdir(join(cwd, 'out'))).sort()).toEqual(['api.json', 'api.map.json']);
@@ -98,7 +115,9 @@ describe('aspec bundle', () => {
     const cwd = await repository(files);
     const run = await runCli(['bundle'], cwd);
     expect(run.exitCode).toBe(1);
-    expect(run.report?.findings.map((finding) => finding.rule)).toEqual(['BD-001']);
+    const rules = run.report?.findings.map((finding) => finding.rule) ?? [];
+    expect(rules.filter((rule) => rule === 'BD-001')).toHaveLength(1);
+    expect(rules).toEqual(expect.arrayContaining(['ME-004', 'OA-007']));
     expect(await readdir(cwd)).not.toContain('dist');
   });
 
@@ -115,14 +134,19 @@ describe('aspec bundle', () => {
     expect((await runCli(['bundle'], invalid)).exitCode).toBe(2);
   });
 
-  it('runs a wired check hook first', async () => {
+  it('runs the check stage first and stops on its errors or an incomplete analysis', async () => {
     const cwd = await repository(CATALOG);
     const error = createFinding(CORE_REGISTRY.require('RT-002'), { template: 'file-missing', file: 'x.yaml' });
-    const blocked = await runCli(['bundle'], cwd, { commands: [bundleModule(() => Promise.resolve([error]))] });
+    const blocked = await runCli(['bundle'], cwd, { commands: [bundleModule(hook([error], []))] });
     expect(blocked.exitCode).toBe(3);
     expect(await readdir(cwd)).not.toContain('dist');
-    const passing = await runCli(['bundle'], cwd, { commands: [bundleModule(() => Promise.resolve([]))] });
-    expect([passing.exitCode, passing.report?.coverage[0]?.state]).toEqual([0, 'completed']);
+    const failed: CoverageEntry = { stage: 'check/engine', state: 'failed', mandatory: true };
+    const incomplete = await runCli(['bundle'], cwd, { commands: [bundleModule(hook([], [failed]))] });
+    expect([incomplete.exitCode, incomplete.report?.coverage]).toEqual([6, [failed]]);
+    expect(await readdir(cwd)).not.toContain('dist');
+    const optional: CoverageEntry = { stage: 'check/history', state: 'failed', mandatory: false };
+    const passing = await runCli(['bundle'], cwd, { commands: [bundleModule(hook([], [optional]))] });
+    expect([passing.exitCode, passing.report?.coverage]).toEqual([0, [optional]]);
     expect(typeof register).toBe('function');
   });
 });
