@@ -53,12 +53,17 @@ export function mapRefs(
   context: Context,
   rewrite: (site: RefSite) => string,
 ): Json {
-  let content = file.content;
-  for (const site of refSites(file, context)) {
+  return mapSites(file.content, refSites(file, context), rewrite);
+}
+
+/** `mapRefs` over sites already found (in document order) in `content`. */
+export function mapSites(content: Json, sites: readonly RefSite[], rewrite: (site: RefSite) => string): Json {
+  let result = content;
+  for (const site of sites) {
     const next = rewrite(site);
-    if (next !== site.ref) content = setAtPointer(content, site.pointer, next);
+    if (next !== site.ref) result = setAtPointer(result, site.pointer, next);
   }
-  return content;
+  return result;
 }
 
 /** The file a reference written in `from` names, or `undefined` when it does not resolve to a file. */
