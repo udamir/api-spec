@@ -196,7 +196,7 @@
             "keyword": "properties",
             "to": "postalCode",
             "request": "breaking",
-            "response": "non-breaking"
+            "response": "breaking"
           }
         ],
         "recorded": [
