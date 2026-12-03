@@ -63,7 +63,7 @@ function singleUse(ctx: StageContext): Finding[] {
   const exempt = new Set([
     ...errorModels(tree, graph),
     ...recursiveFiles(tree, graph),
-    ...mappingTargets(graph),
+    ...mappingTargets(tree, graph),
     ...copies,
   ]);
   return filesOfKind(tree, 'schema-model').flatMap((file) => {

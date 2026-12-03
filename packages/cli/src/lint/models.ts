@@ -5,6 +5,9 @@
  */
 import { fileCycles, reach, type RefGraph, type UseContext } from '../graph/index.ts';
 import { pascalCase, type Tree, type TreeFile } from '../layout/index.ts';
+import { resolveReference } from '../revision/index.ts';
+import { getProp, isJsonArray, isJsonObject, isString, type Json, type JsonObject } from '../util/index.ts';
+import { treeSchemaNodes } from './nodes.ts';
 
 const ERROR_FOLDER = 'schemas/errors/';
 const ERROR_STATUS = /^(?:[45]|default$)/i;
@@ -32,9 +35,37 @@ export function recursiveFiles(tree: Tree, graph: RefGraph): ReadonlySet<string>
   return new Set([...selfReferencing, ...fileCycles(tree, graph).flat()]);
 }
 
-/** Files a discriminator mapping names: a mapping value must name a file (AD §5.5), so they are never inlined. */
-export function mappingTargets(graph: RefGraph): ReadonlySet<string> {
-  return new Set(graph.edges.flatMap((edge) => (edge.kind === 'mapping' && edge.target ? [edge.target.file] : [])));
+function memberRef(member: Json): string[] {
+  const ref = isJsonObject(member) ? getProp(member, '$ref') : undefined;
+  return isString(ref) ? [ref] : [];
+}
+
+/** The references of a schema's `oneOf` and `anyOf` members: what a discriminator selects. */
+export function selectableRefs(schema: JsonObject): readonly string[] {
+  return ['oneOf', 'anyOf'].flatMap((key) => {
+    const members = getProp(schema, key);
+    return isJsonArray(members) ? members.flatMap(memberRef) : [];
+  });
+}
+
+/** The files the `oneOf`/`anyOf` members of discriminated schemas name (an implicit mapping selects them by name). */
+function discriminatedMembers(tree: Tree): string[] {
+  return treeSchemaNodes(tree).flatMap((node) => {
+    if (getProp(node.value, 'discriminator') === undefined) return [];
+    return selectableRefs(node.value).flatMap((ref) => {
+      const resolved = resolveReference(node.file.path, ref);
+      return resolved.ok ? [resolved.file] : [];
+    });
+  });
+}
+
+/**
+ * Files a discriminator selects: those its mapping names, and the `oneOf`/`anyOf` members of a discriminated schema
+ * (an implicit mapping names them by their component name). Either must be a file (AD §5.5), so they are never inlined.
+ */
+export function mappingTargets(tree: Tree, graph: RefGraph): ReadonlySet<string> {
+  const mapped = graph.edges.flatMap((edge) => (edge.kind === 'mapping' && edge.target ? [edge.target.file] : []));
+  return new Set([...mapped, ...discriminatedMembers(tree)]);
 }
 
 /**

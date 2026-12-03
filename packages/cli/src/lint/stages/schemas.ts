@@ -11,7 +11,6 @@ import {
   childPointer,
   getObject,
   getProp,
-  isJsonArray,
   isJsonObject,
   isString,
   objectFromEntries,
@@ -19,7 +18,7 @@ import {
   type JsonObject,
 } from '../../util/index.ts';
 import { treeFinding } from '../finding.ts';
-import { errorModels } from '../models.ts';
+import { errorModels, selectableRefs } from '../models.ts';
 import { treeSchemaNodes, type SchemaNode } from '../nodes.ts';
 import type { Stage, StageContext } from '../types.ts';
 
@@ -79,18 +78,6 @@ function sameTarget(from: string, a: string, b: string): boolean {
   const left = resolveReference(from, a);
   const right = resolveReference(from, b);
   return left.ok && right.ok && left.file === right.file && left.pointer === right.pointer;
-}
-
-function memberRef(member: Json): string[] {
-  const ref = isJsonObject(member) ? getProp(member, '$ref') : undefined;
-  return isString(ref) ? [ref] : [];
-}
-
-function selectableRefs(schema: JsonObject): readonly string[] {
-  return ['oneOf', 'anyOf'].flatMap((key) => {
-    const members = getProp(schema, key);
-    return isJsonArray(members) ? members.flatMap(memberRef) : [];
-  });
 }
 
 /** The implicit mapping entries a discriminator lacks: component name → reference. */
