@@ -90,6 +90,11 @@ describe('applyGroups: item preconditions and paths (RV-019, RV-012)', () => {
         base: { type: ['string', 'null'], examples: ['Leave at the door'] },
       },
     });
+    expect(await failure([{ file: ORDER, update: [{ path: '/required/[=id]', value: 'status' }] }])).toMatchObject({
+      rule: 'RV-019',
+      template: 'exists',
+      pointer: '/changes/0/update/0',
+    });
     expect(await failure([{ file: ORDER, remove: [{ path: '/properties/none' }] }])).toMatchObject({
       template: 'missing',
       actual: { file: ORDER, path: '/properties/none' },

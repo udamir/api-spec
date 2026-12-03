@@ -155,10 +155,24 @@ export function removeNode(target: PathTarget): Applied {
   return applied(target.root, at, () => undefined, at.pointer);
 }
 
+/**
+ * Whether the element an update replaces would get the identity of another element of its set or keyed array (an
+ * element of an index-addressed array has none): a selector must name exactly one element (AD §6.3), as for `add`.
+ */
+function siblingTwin(target: PathTarget, at: Located, value: Json): boolean {
+  if (target.path === '') return false;
+  const { parent } = resolveParent(target.root, target.context, target.path);
+  if (!parent.ok || !isJsonArray(parent.value)) return false;
+  const index = at.segments.at(-1);
+  const siblings = parent.value.filter((_, position) => position !== index);
+  return hasIdentityTwin(siblings, parent.context, value);
+}
+
 /** `update`: replaces the value of the node, which must exist (the root included). */
 export function updateNode(target: PathTarget, value: Json): Applied {
   const at = getNode(target);
   if (!at.ok) return at;
+  if (siblingTwin(target, at, value)) return fail('exists', at.pointer);
   return applied(target.root, at, () => value, at.pointer);
 }
 

@@ -181,6 +181,20 @@ describe('removeNode, updateNode, renameNode', () => {
     expect(updateNode(target('/x'), 1)).toEqual({ ok: false, reason: 'missing', at: '' });
   });
 
+  it('refuses an update that gives a set or keyed-array element the identity of a sibling (exists)', () => {
+    expect(updateNode(target('/required/[=id]'), 'name')).toEqual({ ok: false, reason: 'exists', at: '/required/0' });
+    expect(updateNode(target('/enum/[=x]'), 1)).toMatchObject({ ok: false, reason: 'exists' });
+    const twin = { root: operation, context: ENDPOINT, path: '/parameters/[in=path,name=id]' };
+    expect(updateNode(twin, { name: 'limit', in: 'query' })).toMatchObject({ ok: false, reason: 'exists' });
+    expect(getAtPointer(value(updateNode(target('/required/[=id]'), 'id')), '/required')).toEqual(['id', 'name']);
+    expect(getAtPointer(value(updateNode(target('/required/[=id]'), 'key')), '/required')).toEqual(['key', 'name']);
+    expect(getAtPointer(value(updateNode(target('/allOf/1'), { $ref: './A.yaml' })), '/allOf/1')).toEqual({
+      $ref: './A.yaml',
+    });
+    const updated = updateNode({ ...twin, path: '/parameters/[in=path,name=id]/name' }, 'limit');
+    expect(getAtPointer(value(updated), '/parameters/1/name')).toBe('limit');
+  });
+
   it('renames in place', () => {
     const result = renameNode(target('/properties/id'), 'key');
     expect(result).toMatchObject({ ok: true, pointer: '/properties/key' });
