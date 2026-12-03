@@ -9,7 +9,7 @@ import { NodeFactory, childOf, type ModelNode } from './node.ts';
 import { schemaGraph, schemaRefs } from './refs.ts';
 import { object } from '../oas/index.ts';
 import { SchemaBuilder } from './schema.ts';
-import { lensOf, newSchemaWalk, schemaChanges, type SchemaWalk } from './classifySchema.ts';
+import { flattenRels, lensOf, newSchemaWalk, schemaChanges, type SchemaWalk } from './classifySchema.ts';
 import { nodeValue, operationFields, operationSite, type OperationScope } from './classifyOperation.ts';
 import { ANNOTATION, BREAKING, NON_BREAKING, sideOf, worstClass, type Side, type Verdict } from './classifyRules.ts';
 import { schemeChangesOf, schemeVerdict } from './classifySecurity.ts';
@@ -34,7 +34,7 @@ function schemaNode(nodes: NodeFactory, value: Json): ModelNode {
 export function classifySchemaChange(before: Json, after: Json, position: Position): ClassifiedChange[] {
   const nodes = new NodeFactory();
   const pair = { before: schemaNode(nodes, before), after: schemaNode(nodes, after) };
-  return schemaChanges(newSchemaWalk(), pair, lensOf(sideOf(position))).map((item) => ({
+  return flattenRels(schemaChanges(newSchemaWalk(), pair, lensOf(sideOf(position)))).map((item) => ({
     class: item.class,
     action: item.action,
     keyword: item.keyword,

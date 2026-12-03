@@ -192,14 +192,13 @@ describe('budgets', () => {
       expect(budget.wallMs).toBe(Math.min(ceiling.wallMs, wall));
       expect(budget.rssMb).toBe(Math.min(ceiling.rssMb, Math.ceil(rssMb * HEADROOM)));
     }
-    // every step a profile runs was measured at both scales, but the reference-graph profiles': their budgets are targets
-    // (deep-allof still fails on performance-007 and tests-01)
-    const unmeasured = new Set(['cyclic-allof', 'deep-allof']);
+    // every step a profile runs was measured at both scales, but cyclic-allof's: its budgets are targets
+    const unmeasured = new Set(['cyclic-allof']);
     for (const profile of Object.values(PROFILES).filter((item) => !unmeasured.has(item.name)))
       for (const step of profile.steps ?? DEFAULT_STEPS)
         for (const scale of SCALES) expect(MEASURED[scale][profile.name][step], `${scale} ${step}`).toBeDefined();
     expect(budgetOf('smoke', 'cyclic-allof', 'check')).toMatchObject({ wallMs: 10_000, rssMb: 512 });
-    expect(budgetOf('full', 'deep-allof', 'bundle').source).toMatch(/AD §17\.5/);
+    expect(budgetOf('full', 'deep-allof', 'bundle').source).toMatch(/^measured .*AD §17\.5/);
   });
 
   it('hold when time and memory are within', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { ordersSource } from '../../test/support/tree.ts';
 import { patched } from '../../test/support/patch.ts';
 import type { JsonObject } from '../util/index.ts';
-import { classifyDocument, classifyEndpoints, fileVersionMove, worstChange } from './classify.ts';
+import { classifyDocument, classifyEndpoints, classifySchemaChange, fileVersionMove, worstChange } from './classify.ts';
 import { buildModel } from './model.ts';
 
 function doc(operation: JsonObject, extra: JsonObject = {}): JsonObject {
@@ -1151,6 +1151,100 @@ describe('discriminator mappings', () => {
         (row) => row[1],
       ),
     ).toContain('discriminator');
+  });
+});
+
+/**
+ * An acyclic reference DAG of `n` schemas as the `deep-allof` load profile builds it: `next` → i+1, `skip` → i+2, every
+ * fifth schema `allOf` over i+3 with its own edges; schema `i` is the request and response body of `POST /n<i>`. The
+ * number of reference paths from `N0` to the last schema grows like the Fibonacci numbers.
+ */
+const nodeRef = (target: number): JsonObject => ({ $ref: `#/components/schemas/N${target}` });
+const defRef = (target: number): JsonObject => ({ $ref: `#/$defs/N${target}` });
+
+/** `Order` references `Address` from two properties; `extra` goes on `Address`'s `zip`. */
+const twoAddresses = (extra: JsonObject = {}): JsonObject =>
+  doc(body({ $ref: '#/components/schemas/Order' }), {
+    components: {
+      schemas: {
+        Address: { type: 'object', properties: { zip: { type: 'string', ...extra } } },
+        Order: {
+          type: 'object',
+          properties: {
+            billing: { $ref: '#/components/schemas/Address' },
+            shipping: { $ref: '#/components/schemas/Address' },
+          },
+        },
+      },
+    },
+  });
+
+function dagDocument(n: number, last: JsonObject = {}): JsonObject {
+  const edges = (i: number): JsonObject => ({
+    ...(i + 1 < n ? { next: nodeRef(i + 1) } : {}),
+    ...(i + 2 < n ? { skip: nodeRef(i + 2) } : {}),
+  });
+  const node = (i: number): JsonObject => {
+    const own: JsonObject = { type: 'object', properties: { v: { type: 'string' }, ...edges(i) } };
+    if (i === n - 1) return { ...own, properties: { v: { type: 'string' }, ...last } };
+    return i % 5 === 4 && i + 3 < n ? { allOf: [nodeRef(i + 3), own] } : own;
+  };
+  const schemas = Object.fromEntries(Array.from({ length: n }, (_, i) => [`N${i}`, node(i)]));
+  const paths = Object.fromEntries(
+    Array.from({ length: n }, (_, i) => [
+      `/n${i}`,
+      {
+        post: {
+          operationId: `post${i}`,
+          requestBody: { content: { 'application/json': { schema: nodeRef(i) } } },
+          responses: { '200': { description: 'ok', content: { 'application/json': { schema: nodeRef(i) } } } },
+        },
+      },
+    ]),
+  );
+  return { openapi: '3.1.0', info: { title: 't', version: '1' }, paths, components: { schemas } };
+}
+
+describe('shared schemas (tests-01, performance-007)', () => {
+  it('reports a change of a schema shared through many reference paths once per position, not once per path', () => {
+    const n = 60;
+    const result = endpoint(dagDocument(n), dagDocument(n, { note: { type: 'string' } }));
+    expect(result).toHaveLength(n);
+    const first = result.find((item) => item.route === 'POST /n0');
+    expect(first?.changes.map((change) => [change.context.direction, change.class, change.context.schemaPath])).toEqual(
+      [
+        ['request', 'non-breaking', expect.stringMatching(/\/properties\/note$/)],
+        ['response', 'non-breaking', expect.stringMatching(/\/properties\/note$/)],
+      ],
+    );
+    expect(result.every((item) => item.changes.length === 2)).toBe(true);
+  });
+
+  it('names the change by the first path the walk reaches the shared schema on', () => {
+    expect(rows(twoAddresses(), twoAddresses({ maxLength: 5 }))).toEqual([
+      [
+        '/requestBody/content/application~1json/schema/properties/billing/properties/zip/maxLength',
+        'max-bound',
+        'breaking',
+      ],
+    ]);
+  });
+
+  it('classifies a raw schema with a deep fragment reference DAG in linear size', () => {
+    const n = 60;
+    const raw = (last: JsonObject): JsonObject => {
+      const defs = Object.fromEntries(
+        Array.from({ length: n }, (_, i) => [
+          `N${i}`,
+          i === n - 1
+            ? { type: 'object', properties: last }
+            : { type: 'object', properties: { next: defRef(i + 1), ...(i + 2 < n ? { skip: defRef(i + 2) } : {}) } },
+        ]),
+      );
+      return { $defs: defs, ...defRef(0) };
+    };
+    const changes = classifySchemaChange(raw({}), raw({ note: { type: 'string' } }), 'response');
+    expect(changes.map((change) => [change.rule, change.class])).toEqual([['property', 'non-breaking']]);
   });
 });
 

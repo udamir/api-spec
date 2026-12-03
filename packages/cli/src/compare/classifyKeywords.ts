@@ -45,10 +45,11 @@ import {
   unionKeys,
   type KeywordSite,
   type Lens,
+  type SchemaItem,
   type SchemaRel,
 } from './classifyWalk.ts';
 
-export type Handler = (at: KeywordSite) => SchemaRel[];
+export type Handler = (at: KeywordSite) => readonly SchemaItem[];
 
 const B = BREAKING;
 const N = NON_BREAKING;
@@ -402,7 +403,7 @@ interface PropertyEntry {
  * property, an exclusion lifted its addition; an exclusion of a name the other side never declared changes nothing
  * the data carries (non-breaking). Properties hidden at this side are not compared.
  */
-function propertyChanges(at: KeywordSite, entry: PropertyEntry): readonly SchemaRel[] {
+function propertyChanges(at: KeywordSite, entry: PropertyEntry): readonly SchemaItem[] {
   const { name, before, after } = entry;
   if (before?.hash === after?.hash) return [];
   const path = childPointer(at.path, name);
@@ -503,19 +504,19 @@ function propertyOrder(at: KeywordSite): SchemaRel[] {
 }
 
 /** `properties`: names added or removed, common ones compared, and the order of the common names. */
-export function properties(at: KeywordSite): SchemaRel[] {
+export function properties(at: KeywordSite): SchemaItem[] {
   const before = new Map(entriesOf(at.pair.before));
   const after = new Map(entriesOf(at.pair.after));
-  const out: SchemaRel[] = [];
-  for (const name of unionKeys(before, after))
-    out.push(...propertyChanges(at, { name, before: before.get(name), after: after.get(name) }));
-  return [...out, ...propertyOrder(at)];
+  const changes = unionKeys(before, after).flatMap((name) =>
+    propertyChanges(at, { name, before: before.get(name), after: after.get(name) }),
+  );
+  return [...changes, ...propertyOrder(at)];
 }
 
 // ---- named schema maps ----------------------------------------------------------------------------------------------
 
 /** `patternProperties`, `dependentSchemas`: entries added tighten, removed loosen, common ones recurse. */
-export function schemaMap(at: KeywordSite): SchemaRel[] {
+export function schemaMap(at: KeywordSite): SchemaItem[] {
   if (at.pair.before === undefined || at.pair.after === undefined)
     return [rel(at.path, at.keyword, at.pair, presence(at, 'dependent'))];
   const before = new Map(entriesOf(at.pair.before));
@@ -591,7 +592,7 @@ function branchRemoved(at: KeywordSite, item: ModelNode, list: readonly ModelNod
 function compositionMembers(
   at: KeywordSite,
   sides: { before: readonly ModelNode[]; after: readonly ModelNode[] },
-): SchemaRel[] {
+): SchemaItem[] {
   const afterHashes = new Set(sides.after.map((item) => item.hash));
   const beforeHashes = new Set(sides.before.map((item) => item.hash));
   const onlyBefore = sides.before.filter((item) => !afterHashes.has(item.hash));
@@ -618,7 +619,7 @@ function compositionMembers(
 }
 
 /** `oneOf`, `anyOf`, `allOf`: identical members match; the others pair in order and recurse; the rest are added or removed. */
-export function composition(at: KeywordSite): SchemaRel[] {
+export function composition(at: KeywordSite): SchemaItem[] {
   const rule = at.keyword === 'allOf' ? 'all-of-member' : 'composition-member';
   if (at.pair.before === undefined || at.pair.after === undefined)
     return [rel(at.path, at.keyword, at.pair, presence(at, rule))];
@@ -650,7 +651,7 @@ function itemsGovern(schema: ModelNode | undefined): boolean {
  * `prefixItems`: the tuple added narrows a request; a position added or removed changes what is valid there unless
  * `items` was unconstrained (asd `prefixItemsKeywordRule`, `tupleEntryClassifyRule`).
  */
-export function prefixItems(at: KeywordSite): SchemaRel[] {
+export function prefixItems(at: KeywordSite): SchemaItem[] {
   const govern = (which: 'before' | 'after'): ChangeClass => (itemsGovern(at.parents[which]) ? B : N);
   if (at.pair.before === undefined || at.pair.after === undefined) {
     const added = at.pair.before === undefined;
@@ -676,7 +677,7 @@ function validatesArrays(schema: ModelNode): boolean {
 }
 
 /** `items` (asd `itemsSchemaClassifyRule`): added to an array that was unconstrained narrows a request. */
-export function items(at: KeywordSite): SchemaRel[] {
+export function items(at: KeywordSite): SchemaItem[] {
   const { before, after } = at.pair;
   if (before === undefined || after === undefined) {
     const validates = validatesArrays(at.parents.before);
@@ -700,7 +701,7 @@ const PERMISSIVE: RuleSpec = directional('permissiveness', [B, N, N]);
  * `additionalProperties`, `additionalItems`, `unevaluatedProperties`, `unevaluatedItems`: becoming less permissive
  * breaks writers; two schemas with keywords are compared keyword by keyword.
  */
-export function permissive(at: KeywordSite): SchemaRel[] {
+export function permissive(at: KeywordSite): SchemaItem[] {
   const { before, after } = at.pair;
   if (before === undefined || after === undefined) return [ruleRel(at, PERMISSIVE)];
   if (bothSchemas(before, after)) return prefixed(at.recurse({ before, after }, nested(at.lens)), at.path);
@@ -715,7 +716,7 @@ function bothSchemas(before: ModelNode, after: ModelNode): boolean {
 }
 
 /** Schema-valued keywords (`contains`, `propertyNames`, `then`, `else`, `contentSchema`, `$ref`): asd `onlyAddBreaking`. */
-export function schemaValued(at: KeywordSite): SchemaRel[] {
+export function schemaValued(at: KeywordSite): SchemaItem[] {
   const { before, after } = at.pair;
   if (before === undefined || after === undefined)
     return [rel(at.path, at.keyword, at.pair, presence(at, 'schema-keyword'))];
@@ -725,7 +726,7 @@ export function schemaValued(at: KeywordSite): SchemaRel[] {
 const NOT_KEYWORD: RuleSpec = sided('not', [B, N, B], [N, B, B]);
 
 /** `not`: its inner changes have the opposite effect, and risky ones break (asd `invertScope`, `negated`). */
-export function not(at: KeywordSite): SchemaRel[] {
+export function not(at: KeywordSite): SchemaItem[] {
   const { before, after } = at.pair;
   if (before === undefined || after === undefined) return [ruleRel(at, NOT_KEYWORD)];
   const lens = { ...nested(at.lens), side: invertSide(at.lens.side), negated: !at.lens.negated };

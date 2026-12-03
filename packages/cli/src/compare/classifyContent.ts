@@ -85,14 +85,14 @@ const mediaSchema: FieldHandler = (scope, site, pair) => {
     return;
   }
   const lens = lensOf(site.side, { root: true, xml: isXml(site.context.mediaType) });
-  scope.out.push(...schemaAt(scope, { site, lens }, pair));
+  for (const change of schemaAt(scope, { site, lens }, pair)) scope.out.push(change);
 };
 
 /** The schema of a header: a subschema read at the header's side. */
 const headerSchema: FieldHandler = (scope, site, pair) => {
   if (pair.before === undefined || pair.after === undefined)
     emit(scope, site, { keyword: 'schema', pair, verdict: schemaPresence(site, pair) });
-  else scope.out.push(...schemaAt(scope, { site, lens: lensOf(site.side) }, pair));
+  else for (const change of schemaAt(scope, { site, lens: lensOf(site.side) }, pair)) scope.out.push(change);
 };
 
 /** A field with fixed classes for add, remove and replace (asd `fixed`). */

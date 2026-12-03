@@ -122,7 +122,8 @@ export const CEILINGS: Readonly<Record<Scale, Readonly<Record<ProfileName, StepB
  * the larger of two runs (the same laptop, other work running). Update after a change that moves them on purpose.
  * `bundle` is the larger of that run and the wave-5 integration run, which added the lint engine's OA rules on every
  * output (BD-004 `lint`); `many-operations` `init` RSS is the larger of the two runs (garbage the collector had not
- * reached: the step itself did not change).
+ * reached: the step itself did not change). `deep-allof` was measured after its change lists stopped growing with the
+ * reference paths of the DAG (tests-01, performance-007); `cyclic-allof` is not measured yet (its budgets are targets).
  */
 export const MEASURED: Readonly<Record<Scale, Measured>> = {
   smoke: {
@@ -204,7 +205,16 @@ export const MEASURED: Readonly<Record<Scale, Measured>> = {
       'merge-file': [82, 64],
     },
     'cyclic-allof': {},
-    'deep-allof': {},
+    'deep-allof': {
+      init: [992, 108],
+      'migration-apply': [1035, 167],
+      check: [685, 165],
+      'fix-plan': [730, 162],
+      bundle: [776, 165],
+      diff: [517, 114],
+      changelog: [503, 110],
+      'merge-file': [149, 62],
+    },
   },
   full: {
     'many-operations': {
@@ -285,7 +295,16 @@ export const MEASURED: Readonly<Record<Scale, Measured>> = {
       'merge-file': [85, 66],
     },
     'cyclic-allof': {},
-    'deep-allof': {},
+    'deep-allof': {
+      init: [1027, 147],
+      'migration-apply': [1834, 207],
+      check: [794, 192],
+      'fix-plan': [734, 187],
+      bundle: [712, 186],
+      diff: [506, 167],
+      changelog: [509, 158],
+      'merge-file': [107, 65],
+    },
   },
 };
 
