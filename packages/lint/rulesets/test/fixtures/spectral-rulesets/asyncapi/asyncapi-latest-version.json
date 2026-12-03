@@ -1,0 +1,127 @@
+[
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-latest-version#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-latest-version.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-latest-version",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-latest-version": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.1.0\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-latest-version"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-latest-version#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-latest-version.test.ts",
+   "case": "invalid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-latest-version",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-latest-version": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-latest-version"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "The latest version is not used. You should update to the \"3.1.0\" version.",
+     "path": [
+      "asyncapi"
+     ],
+     "severity": 2
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-latest-version",
+     "message": "The latest version is not used. You should update to the \"3.1.0\" version.",
+     "path": [
+      "asyncapi"
+     ],
+     "severity": 2,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 12
+      },
+      "end": {
+       "line": 0,
+       "character": 19
+      }
+     }
+    }
+   ]
+  }
+ }
+]

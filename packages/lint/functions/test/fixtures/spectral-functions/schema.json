@@ -1,0 +1,3685 @@
+[
+ {
+  "id": "spectral-functions/schema#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > explains oneOf failures"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "oneOf": [
+         {
+          "type": "object",
+          "required": [
+           "url"
+          ]
+         },
+         {
+          "type": "object",
+          "required": [
+           "id"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"slug\":\"a\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toContainEqual",
+     "expected": {
+      "message": "Object must match exactly one schema in oneOf. None of the schemas matched, see the other errors reported for this value",
+      "path": []
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Object must have required property \"url\"",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 11
+      }
+     }
+    },
+    {
+     "code": "my-rule",
+     "message": "Object must have required property \"id\"",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 11
+      }
+     }
+    },
+    {
+     "code": "my-rule",
+     "message": "Object must match exactly one schema in oneOf. None of the schemas matched, see the other errors reported for this value",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 11
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > describes array items by index rather than as properties"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "a"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[{\"a\":1},{}]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toStrictEqual",
+     "expected": [
+      {
+       "message": "Item at index 1 must have required property \"a\"",
+       "path": [
+        "1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Item at index 1 must have required property \"a\"",
+     "path": [
+      "1"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 9
+      },
+      "end": {
+       "line": 0,
+       "character": 11
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validates draft 4"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-04/schema#",
+        "type": "number",
+        "maximum": 2,
+        "exclusiveMaximum": true
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toStrictEqual",
+     "expected": [
+      {
+       "message": "Number must be < 2",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Number must be < 2",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validates draft 4"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-04/schema#",
+        "type": "number",
+        "maximum": 2,
+        "exclusiveMaximum": true
+       },
+       "dialect": "auto"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toStrictEqual",
+     "expected": [
+      {
+       "path": [],
+       "message": "Number must be < 2"
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Number must be < 2",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validates draft 6"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-06/schema#",
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Value type must be string",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be string",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validates draft 6"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-06/schema#",
+        "type": "string"
+       },
+       "dialect": "auto"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toStrictEqual",
+     "expected": [
+      {
+       "path": [],
+       "message": "Value type must be string"
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be string",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > allows redundant escapes"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "string",
+        "pattern": "[\\-_]"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Value type must be string",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be string",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > allows redundant escapes"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-06/schema#",
+        "type": "string",
+        "pattern": "[\\_-]"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Value type must be string",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be string",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > outputs Ajv runtime errors"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "string",
+        "pattern": "?"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Invalid regular expression: /?/: Nothing to repeat",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Invalid regular expression: /?/: Nothing to repeat",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#9",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > outputs Ajv runtime errors"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "allOf": null
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "schema is invalid: data/allOf must be array",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "schema is invalid: data/allOf must be array",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#10",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > outputs Ajv runtime errors"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "schema is invalid: data/type must be equal to one of the allowed values, data/type must be array, data/type must match a schema in anyOf",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "schema is invalid: data/type must be equal to one of the allowed values, data/type must be array, data/type must match a schema in anyOf",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#11",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validates falsy values such as > empty string"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "number"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Value type must be number",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be number",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 2
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#12",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validates falsy values such as > zero"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "0"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Value type must be string",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be string",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#13",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validates falsy values such as > false"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "false"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Value type must be string",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be string",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 5
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#14",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validates falsy values such as > null"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "null"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Value type must be string",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be string",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 4
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#15",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines unknown format > does not log a warning in the console"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "string",
+        "format": "ISO-3166-1 alpha-2"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"some string\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    },
+    {
+     "matcher": "not.toHaveBeenCalled",
+     "subject": "console.warn"
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#16",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines a simple array > errors with totally invalid input"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"foo\":\"bar\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Value type must be array",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be array",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 12
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#17",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines a simple array > errors with subtly invalid input"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[\"1\",\"2\"]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Object must not have more than 1 items",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Object must not have more than 1 items",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 8
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#18",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines a nested object > reports correct paths"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "foo": {
+          "type": "object",
+          "properties": {
+           "bar": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"abc\":\"string\",\"foo\":{\"bar\":0}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "\"bar\" property type must be string",
+       "path": [
+        "foo",
+        "bar"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "\"bar\" property type must be string",
+     "path": [
+      "foo",
+      "bar"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 29
+      },
+      "end": {
+       "line": 0,
+       "character": 30
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#19",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines a nested object > reports correct paths"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "foo": {
+          "type": "object",
+          "properties": {
+           "bar": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"abc\":\"string\",\"foo\":{\"baz\":\"test\"}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Property \"baz\" is not expected to be here",
+       "path": [
+        "foo"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Property \"baz\" is not expected to be here",
+     "path": [
+      "foo"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 22
+      },
+      "end": {
+       "line": 0,
+       "character": 35
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#20",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines common formats > errors for not emails"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "string",
+        "format": "email"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"not an email\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "String must match format \"email\"",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "String must match format \"email\"",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 14
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#21",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines common formats > considers emails valid"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "string",
+        "format": "email"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"email@example.com\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#22",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines OpenAPI specific formats > accepts a number of any format"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "number",
+        "format": "int32"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "123"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#23",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines OpenAPI specific formats > reports invalid usage of byte format"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": [
+         "string",
+         "number"
+        ],
+        "format": "byte"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"3\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "path": [],
+       "message": {
+        "$stringMatching": "^(Number|String|Value) must match format \"byte\"$"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "String must match format \"byte\"",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 3
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#24",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines OpenAPI specific formats > reports invalid usage of int32 format"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": [
+         "string",
+         "number"
+        ],
+        "format": "int32"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "1099511627776"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "path": [],
+       "message": {
+        "$stringMatching": "^(Number|String|Value) must match format \"int32\"$"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Number must match format \"int32\"",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 13
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#25",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines OpenAPI specific formats > does not report valid usage of byte format"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": [
+         "string",
+         "number"
+        ],
+        "format": "byte"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"MIT3\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#26",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines OpenAPI specific formats > does not report valid usage of int32 format"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": [
+         "string",
+         "number"
+        ],
+        "format": "int32"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "1073741824"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#27",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema defines OpenAPI specific formats > does not report valid usage of int64 format"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": [
+         "string",
+         "number"
+        ],
+        "format": "int64"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "1099511627776"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#28",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > given a primitive value > and an enum consisting of string values > reports pretty enum errors for a string"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "string",
+        "enum": [
+         "foo",
+         "bar"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"baz\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "String must be equal to one of the allowed values: \"foo\", \"bar\". Did you mean \"bar\"?",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "String must be equal to one of the allowed values: \"foo\", \"bar\". Did you mean \"bar\"?",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 5
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#29",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > given a primitive value > and an enum consisting of string values > reports pretty enum errors for a number"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "string",
+        "enum": [
+         "foo",
+         "bar"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Value type must be string",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be string",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#30",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > given a primitive value > and an enum consisting of integer values > reports pretty enum errors for a string"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "integer",
+        "enum": [
+         1,
+         3,
+         5,
+         10,
+         12
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"baz\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Value type must be integer",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be integer",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 5
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#31",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > given a primitive value > and an enum consisting of integer values > reports pretty enum errors for a number"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "integer",
+        "enum": [
+         1,
+         3,
+         5,
+         10,
+         12
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Number must be equal to one of the allowed values: 1, 3, 5, 10, 12",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Number must be equal to one of the allowed values: 1, 3, 5, 10, 12",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#32",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > given a primitive value > and an enum contains a null > reports pretty enum errors for a string"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "enum": [
+         1,
+         null
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"baz\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "String must be equal to one of the allowed values: 1, null",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "String must be equal to one of the allowed values: 1, null",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 5
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#33",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > given a primitive value > and an enum contains a null > reports pretty enum errors for a number"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "enum": [
+         1,
+         null
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "2"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Number must be equal to one of the allowed values: 1, null",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Number must be equal to one of the allowed values: 1, null",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#34",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > reports slightly less pretty enum errors for primitive values that are not similar to any values in enum"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "string",
+        "enum": [
+         "foo",
+         "bar"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"three\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "String must be equal to one of the allowed values: \"foo\", \"bar\"",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "String must be equal to one of the allowed values: \"foo\", \"bar\"",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 7
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#35",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > pretty-prints path-less property"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "additionalProperties": false
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"foo\":true}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Property \"foo\" is not expected to be here",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Property \"foo\" is not expected to be here",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 11
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#36",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema has a $ref left > given unresolved context, reports an error"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "resolved": false,
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$ref": "#/foo"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "can't resolve reference #/foo from id #",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "can't resolve reference #/foo from id #",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 2
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#37",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > when schema has a $ref left > given resolved context, ignores"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "resolved": true,
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "$ref": "#/bar"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#38",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given valid {\"schema\":{\"type\":\"object\"}} options, should not throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toBeInstanceOf",
+     "expected": {
+      "$function": "Array",
+      "source": "function Array() { [native code] }"
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Value type must be object",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 2
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/schema#39",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given valid {\"schema\":{\"type\":\"string\"},\"dialect\":\"auto\"} options, should not throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "string"
+       },
+       "dialect": "auto"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toBeInstanceOf",
+     "expected": {
+      "$function": "Array",
+      "source": "function Array() { [native code] }"
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#40",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given valid {\"schema\":{\"type\":\"string\"},\"allErrors\":true} options, should not throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "string"
+       },
+       "allErrors": true
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toBeInstanceOf",
+     "expected": {
+      "$function": "Array",
+      "source": "function Array() { [native code] }"
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#41",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given valid {\"schema\":{\"type\":\"string\"},\"dialect\":\"draft2019-09\",\"allErrors\":false} options, should not throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "string"
+       },
+       "dialect": "draft2019-09",
+       "allErrors": false
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toBeInstanceOf",
+     "expected": {
+      "$function": "Array",
+      "source": "function Array() { [native code] }"
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#42",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given valid {\"schema\":{\"type\":\"string\"},\"dialect\":\"draft2019-09\"} options, should not throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "string"
+       },
+       "dialect": "draft2019-09",
+       "prepareResults": {
+        "$function": "prepareResults",
+        "source": "prepareResults() {\n          /* no-op */\n        }"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "requires": [
+   "js-ruleset"
+  ],
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toBeInstanceOf",
+     "expected": {
+      "$function": "Array",
+      "source": "function Array() { [native code] }"
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/schema#43",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given invalid 2 options, should throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": 2
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"schema\" function has invalid options specified. Example valid options: { \"schema\": { /* any JSON Schema can be defined here */ } , { \"schema\": { \"type\": \"object\" }, \"dialect\": \"auto\" }",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"schema\" function has invalid options specified. Example valid options: { \"schema\": { /* any JSON Schema can be defined here */ } , { \"schema\": { \"type\": \"object\" }, \"dialect\": \"auto\" }",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/schema#44",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given invalid {\"schema\":{\"type\":\"object\"},\"foo\":true} options, should throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "object"
+       },
+       "foo": true
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"schema\" function does not support \"foo\" option",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "foo"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"schema\" function does not support \"foo\" option",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "foo"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/schema#45",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given invalid {\"schema\":{\"type\":\"object\"},\"oasVersion\":1} options, should throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "object"
+       },
+       "oasVersion": 1
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"schema\" function does not support \"oasVersion\" option",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "oasVersion"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"schema\" function does not support \"oasVersion\" option",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "oasVersion"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/schema#46",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given invalid {\"schema\":{\"type\":\"object\"},\"dialect\":\"foo\"} options, should throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "object"
+       },
+       "dialect": "foo"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"schema\" function and its \"dialect\" option accepts only the following values: \"auto\", \"draft4\", \"draft6\", \"draft7\", \"draft2019-09\", \"draft2020-12\"",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "dialect"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"schema\" function and its \"dialect\" option accepts only the following values: \"auto\", \"draft4\", \"draft6\", \"draft7\", \"draft2019-09\", \"draft2020-12\"",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "dialect"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/schema#47",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given invalid {\"schema\":{\"type\":\"object\"},\"allErrors\":null} options, should throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": {
+        "type": "object"
+       },
+       "allErrors": null
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"schema\" function and its \"allErrors\" option accepts only the following types: boolean",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "allErrors"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"schema\" function and its \"allErrors\" option accepts only the following types: boolean",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "allErrors"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/schema#48",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/schema.test.ts",
+   "case": "Core Functions / Schema > validation > given invalid {\"schema\":null,\"allErrors\":null} options, should throw"
+  },
+  "type": "lint",
+  "function": "schema",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "schema",
+      "functionOptions": {
+       "schema": null,
+       "allErrors": null
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"schema\" function and its \"schema\" option accepts only the following types: object",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "schema"
+        ]
+       },
+       {
+        "$error": "Error",
+        "message": "\"schema\" function and its \"allErrors\" option accepts only the following types: boolean",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "allErrors"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"schema\" function and its \"schema\" option accepts only the following types: object",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "schema"
+      ]
+     },
+     {
+      "$error": "Error",
+      "message": "\"schema\" function and its \"allErrors\" option accepts only the following types: boolean",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "allErrors"
+      ]
+     }
+    ]
+   }
+  }
+ }
+]

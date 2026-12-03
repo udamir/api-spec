@@ -1,0 +1,131 @@
+[
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-server-not-example-com#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-server-not-example-com.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-server-not-example-com",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-server-not-example-com": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"servers\":{\"production\":{\"host\":\"stoplight.io\",\"protocol\":\"https\"}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-server-not-example-com"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-server-not-example-com#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-server-not-example-com.test.ts",
+   "case": "{server}.host property is set to `example.com`"
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-server-not-example-com",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-server-not-example-com": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"servers\":{\"production\":{\"host\":\"example.com\",\"protocol\":\"https\"}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-server-not-example-com"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Server host must not point at example.com.",
+     "path": [
+      "servers",
+      "production",
+      "host"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-3-server-not-example-com",
+     "message": "Server host must not point at example.com.",
+     "path": [
+      "servers",
+      "production",
+      "host"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 52
+      },
+      "end": {
+       "line": 0,
+       "character": 65
+      }
+     }
+    }
+   ]
+  }
+ }
+]

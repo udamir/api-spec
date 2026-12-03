@@ -1,0 +1,28 @@
+{
+ "id": "spectral-harness/formats/results-default-format-json-quiet",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/formats/results-default-format-json-quiet.scenario",
+  "case": "Invalid document outputs results --format=json and hides text with --quiet"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint --ruleset \"{asset:ruleset.json}\" --quiet {document} --format=json",
+ "assets": {
+  "ruleset.json": "{\n  \"rules\": {\n    \"api-servers\": {\n      \"description\": \"\\\"servers\\\" must be present and non-empty array.\",\n      \"recommended\": true,\n      \"given\": \"$\",\n      \"then\": {\n        \"field\": \"servers\",\n        \"function\": \"schema\",\n        \"functionOptions\": {\n          \"dialect\": \"draft7\",\n          \"schema\": {\n            \"items\": {\n              \"type\": \"object\",\n            },\n            \"minItems\": 1,\n            \"type\": \"array\"\n          }\n        }\n      }\n    },\n    \"info-contact\": {\n      \"description\": \"Info object must have a \\\"contact\\\" object.\",\n      \"recommended\": true,\n      \"type\": \"style\",\n      \"given\": \"$\",\n      \"then\": {\n        \"field\": \"info.contact\",\n        \"function\": \"truthy\",\n      }\n    },\n    \"info-description\": {\n      \"description\": \"Info \\\"description\\\" must be present and non-empty string.\",\n      \"recommended\": true,\n      \"type\": \"style\",\n      \"given\": \"$\",\n      \"then\": {\n        \"field\": \"info.description\",\n        \"function\": \"truthy\"\n      }\n    }\n  }\n}",
+  "document": "---\ninfo:\n  version: 1.0.0\n  title: Stoplight"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": "[\n\t{\n\t\t\"code\": \"api-servers\",\n\t\t\"path\": [],\n\t\t\"message\": \"\\\"servers\\\" must be present and non-empty array.\",\n\t\t\"severity\": 1,\n\t\t\"range\": {\n\t\t\t\"start\": {\n\t\t\t\t\"line\": 0,\n\t\t\t\t\"character\": 0\n\t\t\t},\n\t\t\t\"end\": {\n\t\t\t\t\"line\": 3,\n\t\t\t\t\"character\": 18\n\t\t\t}\n\t\t},\n\t\t\"source\": \"{document}\"\n\t},\n\t{\n\t\t\"code\": \"info-contact\",\n\t\t\"path\": [\n\t\t\t\"info\"\n\t\t],\n\t\t\"message\": \"Info object must have a \\\"contact\\\" object.\",\n\t\t\"severity\": 1,\n\t\t\"range\": {\n\t\t\t\"start\": {\n\t\t\t\t\"line\": 1,\n\t\t\t\t\"character\": 5\n\t\t\t},\n\t\t\t\"end\": {\n\t\t\t\t\"line\": 3,\n\t\t\t\t\"character\": 18\n\t\t\t}\n\t\t},\n\t\t\"source\": \"{document}\"\n\t},\n\t{\n\t\t\"code\": \"info-description\",\n\t\t\"path\": [\n\t\t\t\"info\"\n\t\t],\n\t\t\"message\": \"Info \\\"description\\\" must be present and non-empty string.\",\n\t\t\"severity\": 1,\n\t\t\"range\": {\n\t\t\t\"start\": {\n\t\t\t\t\"line\": 1,\n\t\t\t\t\"character\": 5\n\t\t\t},\n\t\t\t\"end\": {\n\t\t\t\t\"line\": 3,\n\t\t\t\t\"character\": 18\n\t\t\t}\n\t\t},\n\t\t\"source\": \"{document}\"\n\t}\n]",
+  "stderr": null,
+  "status": null
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "[\n\t{\n\t\t\"code\": \"api-servers\",\n\t\t\"path\": [],\n\t\t\"message\": \"\\\"servers\\\" must be present and non-empty array.\",\n\t\t\"severity\": 1,\n\t\t\"range\": {\n\t\t\t\"start\": {\n\t\t\t\t\"line\": 0,\n\t\t\t\t\"character\": 0\n\t\t\t},\n\t\t\t\"end\": {\n\t\t\t\t\"line\": 3,\n\t\t\t\t\"character\": 18\n\t\t\t}\n\t\t},\n\t\t\"source\": \"{document}\"\n\t},\n\t{\n\t\t\"code\": \"info-contact\",\n\t\t\"path\": [\n\t\t\t\"info\"\n\t\t],\n\t\t\"message\": \"Info object must have a \\\"contact\\\" object.\",\n\t\t\"severity\": 1,\n\t\t\"range\": {\n\t\t\t\"start\": {\n\t\t\t\t\"line\": 1,\n\t\t\t\t\"character\": 5\n\t\t\t},\n\t\t\t\"end\": {\n\t\t\t\t\"line\": 3,\n\t\t\t\t\"character\": 18\n\t\t\t}\n\t\t},\n\t\t\"source\": \"{document}\"\n\t},\n\t{\n\t\t\"code\": \"info-description\",\n\t\t\"path\": [\n\t\t\t\"info\"\n\t\t],\n\t\t\"message\": \"Info \\\"description\\\" must be present and non-empty string.\",\n\t\t\"severity\": 1,\n\t\t\"range\": {\n\t\t\t\"start\": {\n\t\t\t\t\"line\": 1,\n\t\t\t\t\"character\": 5\n\t\t\t},\n\t\t\t\"end\": {\n\t\t\t\t\"line\": 3,\n\t\t\t\t\"character\": 18\n\t\t\t}\n\t\t},\n\t\t\"source\": \"{document}\"\n\t}\n]",
+  "stderr": "",
+  "status": 0
+ }
+}

@@ -1,0 +1,584 @@
+[
+ {
+  "id": "spectral-rulesets/oas/array-items#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/array-items.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "array-items",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "array-items": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"securityDefinitions\":{\"apikey\":{}},\"paths\":{\"/path\":{\"get\":{\"security\":[{\"apikey\":[]}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "array-items"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/array-items#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/array-items.test.ts",
+   "case": "array items sibling is present in a oas2 document"
+  },
+  "type": "lint",
+  "rule": "array-items",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "array-items": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"securityDefinitions\":{\"apikey\":{},\"$ref\":\"#/securityDefinitions/apikey\"},\"paths\":{\"$ref\":\"#/securityDefinitions/apikey\",\"/path\":{\"get\":{\"200\":{\"schema\":{\"type\":\"array\",\"items\":{}}}},\"post\":{\"201\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "array-items"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/array-items#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/array-items.test.ts",
+   "case": "array items sibling is present in oas3 document"
+  },
+  "type": "lint",
+  "rule": "array-items",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "array-items": true
+   }
+  },
+  "documents": {
+   "document": "{\"$ref\":\"#/\",\"responses\":{\"200\":{\"type\":\"array\",\"items\":{}},\"201\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{}}}},\"openapi\":\"3.0.0\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "array-items"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "invalid-ref",
+     "message": "'#/' does not exist",
+     "path": [
+      "$ref"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 8
+      },
+      "end": {
+       "line": 0,
+       "character": 12
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/array-items#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/array-items.test.ts",
+   "case": "array items sibling is present in oas3.1 document"
+  },
+  "type": "lint",
+  "rule": "array-items",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "array-items": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.1.0\",\"paths\":{\"/path\":{\"get\":{\"responses\":{\"200\":{\"type\":\"array\",\"items\":{}}}},\"post\":{\"responses\":{\"201\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{}}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "array-items"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/array-items#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/array-items.test.ts",
+   "case": "array items sibling is missing in a oas2 document"
+  },
+  "type": "lint",
+  "rule": "array-items",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "array-items": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"securityDefinitions\":{\"apikey\":{},\"$ref\":\"#/securityDefinitions/apikey\"},\"paths\":{\"$ref\":\"#/securityDefinitions/apikey\",\"/path\":{\"get\":{\"200\":{\"schema\":{\"type\":\"array\"}}},\"post\":{\"201\":{\"type\":\"array\",\"items\":{\"type\":\"array\"}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "array-items"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "200",
+      "schema"
+     ],
+     "severity": 0
+    },
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "paths",
+      "/path",
+      "post",
+      "201",
+      "items"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "200",
+      "schema"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 170
+      },
+      "end": {
+       "line": 0,
+       "character": 185
+      }
+     }
+    },
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "paths",
+      "/path",
+      "post",
+      "201",
+      "items"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 227
+      },
+      "end": {
+       "line": 0,
+       "character": 242
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/array-items#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/array-items.test.ts",
+   "case": "array items sibling is missing in oas3 document"
+  },
+  "type": "lint",
+  "rule": "array-items",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "array-items": true
+   }
+  },
+  "documents": {
+   "document": "{\"$ref\":\"#/\",\"responses\":{\"200\":{\"type\":\"array\"},\"201\":{\"type\":\"array\",\"items\":{\"type\":\"array\"}}},\"openapi\":\"3.0.0\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "array-items"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "responses",
+      "200"
+     ],
+     "severity": 0
+    },
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "responses",
+      "201",
+      "items"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "invalid-ref",
+     "message": "'#/' does not exist",
+     "path": [
+      "$ref"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 8
+      },
+      "end": {
+       "line": 0,
+       "character": 12
+      }
+     }
+    },
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "responses",
+      "200"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 32
+      },
+      "end": {
+       "line": 0,
+       "character": 47
+      }
+     }
+    },
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "responses",
+      "201",
+      "items"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 79
+      },
+      "end": {
+       "line": 0,
+       "character": 94
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/array-items#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/array-items.test.ts",
+   "case": "array items sibling is missing in oas3.1 document"
+  },
+  "type": "lint",
+  "rule": "array-items",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "array-items": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.1.0\",\"paths\":{\"/path\":{\"get\":{\"responses\":{\"200\":{\"type\":\"array\"}}},\"post\":{\"responses\":{\"201\":{\"type\":\"array\",\"items\":{\"type\":\"array\"}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "array-items"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "responses",
+      "200"
+     ],
+     "severity": 0
+    },
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "paths",
+      "/path",
+      "post",
+      "responses",
+      "201",
+      "items"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "responses",
+      "200"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 63
+      },
+      "end": {
+       "line": 0,
+       "character": 78
+      }
+     }
+    },
+    {
+     "code": "array-items",
+     "message": "Schemas with \"type: array\", require a sibling \"items\" field",
+     "path": [
+      "paths",
+      "/path",
+      "post",
+      "responses",
+      "201",
+      "items"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 133
+      },
+      "end": {
+       "line": 0,
+       "character": 148
+      }
+     }
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,731 @@
+[
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-headers-schema-type-object#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-headers-schema-type-object.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-headers-schema-type-object",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-headers-schema-type-object": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\",\"messages\":{\"SomeMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}},\"SomeChannel2\":{\"address\":\"users/{userId}/loggedIn\",\"messages\":{\"SomeMessage\":{\"traits\":[{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}]}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}},\"messages\":{\"aMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-headers-schema-type-object"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-headers-schema-type-object#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-headers-schema-type-object.test.ts",
+   "case": "components.messages.{message}.headers is not of type \"object\""
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-headers-schema-type-object",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-headers-schema-type-object": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\",\"messages\":{\"SomeMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}},\"SomeChannel2\":{\"address\":\"users/{userId}/loggedIn\",\"messages\":{\"SomeMessage\":{\"traits\":[{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}]}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}},\"messages\":{\"aMessage\":{\"headers\":{\"type\":\"integer\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-headers-schema-type-object"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Headers schema type must be \"object\" (\"type\" property must be equal to one of the allowed values: \"object\". Did you mean \"object\"?).",
+     "path": [
+      "components",
+      "messages",
+      "aMessage",
+      "headers",
+      "type"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-3-headers-schema-type-object",
+     "message": "Headers schema type must be \"object\" (\"type\" property must be equal to one of the allowed values: \"object\". Did you mean \"object\"?).",
+     "path": [
+      "components",
+      "messages",
+      "aMessage",
+      "headers",
+      "type"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 519
+      },
+      "end": {
+       "line": 0,
+       "character": 528
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-headers-schema-type-object#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-headers-schema-type-object.test.ts",
+   "case": "components.messages.{message}.headers lacks \"type\" property"
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-headers-schema-type-object",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-headers-schema-type-object": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\",\"messages\":{\"SomeMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}},\"SomeChannel2\":{\"address\":\"users/{userId}/loggedIn\",\"messages\":{\"SomeMessage\":{\"traits\":[{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}]}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}},\"messages\":{\"aMessage\":{\"headers\":{\"const\":\"Hello World!\"}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-headers-schema-type-object"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Headers schema type must be \"object\" (\"headers\" property must have required property \"type\").",
+     "path": [
+      "components",
+      "messages",
+      "aMessage",
+      "headers"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-3-headers-schema-type-object",
+     "message": "Headers schema type must be \"object\" (\"headers\" property must have required property \"type\").",
+     "path": [
+      "components",
+      "messages",
+      "aMessage",
+      "headers"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 511
+      },
+      "end": {
+       "line": 0,
+       "character": 534
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-headers-schema-type-object#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-headers-schema-type-object.test.ts",
+   "case": "components.messageTraits.{trait}.headers is not of type \"object\""
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-headers-schema-type-object",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-headers-schema-type-object": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\",\"messages\":{\"SomeMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}},\"SomeChannel2\":{\"address\":\"users/{userId}/loggedIn\",\"messages\":{\"SomeMessage\":{\"traits\":[{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}]}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"headers\":{\"type\":\"integer\"}}},\"messages\":{\"aMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-headers-schema-type-object"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Headers schema type must be \"object\" (\"type\" property must be equal to one of the allowed values: \"object\". Did you mean \"object\"?).",
+     "path": [
+      "components",
+      "messageTraits",
+      "aTrait",
+      "headers",
+      "type"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-3-headers-schema-type-object",
+     "message": "Headers schema type must be \"object\" (\"type\" property must be equal to one of the allowed values: \"object\". Did you mean \"object\"?).",
+     "path": [
+      "components",
+      "messageTraits",
+      "aTrait",
+      "headers",
+      "type"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 418
+      },
+      "end": {
+       "line": 0,
+       "character": 427
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-headers-schema-type-object#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-headers-schema-type-object.test.ts",
+   "case": "components.messageTraits.{trait}.headers lacks \"type\" property"
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-headers-schema-type-object",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-headers-schema-type-object": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\",\"messages\":{\"SomeMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}},\"SomeChannel2\":{\"address\":\"users/{userId}/loggedIn\",\"messages\":{\"SomeMessage\":{\"traits\":[{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}]}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"headers\":{\"const\":\"Hello World!\"}}},\"messages\":{\"aMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-headers-schema-type-object"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Headers schema type must be \"object\" (\"headers\" property must have required property \"type\").",
+     "path": [
+      "components",
+      "messageTraits",
+      "aTrait",
+      "headers"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-3-headers-schema-type-object",
+     "message": "Headers schema type must be \"object\" (\"headers\" property must have required property \"type\").",
+     "path": [
+      "components",
+      "messageTraits",
+      "aTrait",
+      "headers"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 410
+      },
+      "end": {
+       "line": 0,
+       "character": 433
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-headers-schema-type-object#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-headers-schema-type-object.test.ts",
+   "case": "channels.SomeChannel.messages.SomeMessage.headers lacks \"type\" property"
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-headers-schema-type-object",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-headers-schema-type-object": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\",\"messages\":{\"SomeMessage\":{\"headers\":{\"const\":\"Hello World!\"}}}},\"SomeChannel2\":{\"address\":\"users/{userId}/loggedIn\",\"messages\":{\"SomeMessage\":{\"traits\":[{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}]}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}},\"messages\":{\"aMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-headers-schema-type-object"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Headers schema type must be \"object\" (\"headers\" property must have required property \"type\").",
+     "path": [
+      "channels",
+      "SomeChannel",
+      "messages",
+      "SomeMessage",
+      "headers"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-3-headers-schema-type-object",
+     "message": "Headers schema type must be \"object\" (\"headers\" property must have required property \"type\").",
+     "path": [
+      "channels",
+      "SomeChannel",
+      "messages",
+      "SomeMessage",
+      "headers"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 120
+      },
+      "end": {
+       "line": 0,
+       "character": 143
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-headers-schema-type-object#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-headers-schema-type-object.test.ts",
+   "case": "channels.SomeChannel.messages.SomeMessage.headers is not of type \"object\""
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-headers-schema-type-object",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-headers-schema-type-object": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\",\"messages\":{\"SomeMessage\":{\"headers\":{\"type\":\"integer\"}}}},\"SomeChannel2\":{\"address\":\"users/{userId}/loggedIn\",\"messages\":{\"SomeMessage\":{\"traits\":[{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}]}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}},\"messages\":{\"aMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-headers-schema-type-object"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Headers schema type must be \"object\" (\"type\" property must be equal to one of the allowed values: \"object\". Did you mean \"object\"?).",
+     "path": [
+      "channels",
+      "SomeChannel",
+      "messages",
+      "SomeMessage",
+      "headers",
+      "type"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-3-headers-schema-type-object",
+     "message": "Headers schema type must be \"object\" (\"type\" property must be equal to one of the allowed values: \"object\". Did you mean \"object\"?).",
+     "path": [
+      "channels",
+      "SomeChannel",
+      "messages",
+      "SomeMessage",
+      "headers",
+      "type"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 128
+      },
+      "end": {
+       "line": 0,
+       "character": 137
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-headers-schema-type-object#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-headers-schema-type-object.test.ts",
+   "case": "channels.SomeChannel2.messages.SomeMessage.traits.[*].headers lacks \"type\" property"
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-headers-schema-type-object",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-headers-schema-type-object": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\",\"messages\":{\"SomeMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}},\"SomeChannel2\":{\"address\":\"users/{userId}/loggedIn\",\"messages\":{\"SomeMessage\":{\"traits\":[{\"headers\":{\"const\":\"Hello World!\"}}]}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}},\"messages\":{\"aMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-headers-schema-type-object"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Headers schema type must be \"object\" (\"headers\" property must have required property \"type\").",
+     "path": [
+      "channels",
+      "SomeChannel2",
+      "messages",
+      "SomeMessage",
+      "traits",
+      "0",
+      "headers"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-3-headers-schema-type-object",
+     "message": "Headers schema type must be \"object\" (\"headers\" property must have required property \"type\").",
+     "path": [
+      "channels",
+      "SomeChannel2",
+      "messages",
+      "SomeMessage",
+      "traits",
+      "0",
+      "headers"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 288
+      },
+      "end": {
+       "line": 0,
+       "character": 311
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-headers-schema-type-object#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-headers-schema-type-object.test.ts",
+   "case": "channels.SomeChannel2.messages.SomeMessage.traits.[*].headers is not of type \"object\""
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-headers-schema-type-object",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-headers-schema-type-object": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\",\"messages\":{\"SomeMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}},\"SomeChannel2\":{\"address\":\"users/{userId}/loggedIn\",\"messages\":{\"SomeMessage\":{\"traits\":[{\"headers\":{\"type\":\"integer\"}}]}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}},\"messages\":{\"aMessage\":{\"headers\":{\"type\":\"object\",\"properties\":{\"some-header\":{\"type\":\"string\"}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-headers-schema-type-object"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Headers schema type must be \"object\" (\"type\" property must be equal to one of the allowed values: \"object\". Did you mean \"object\"?).",
+     "path": [
+      "channels",
+      "SomeChannel2",
+      "messages",
+      "SomeMessage",
+      "traits",
+      "0",
+      "headers",
+      "type"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-3-headers-schema-type-object",
+     "message": "Headers schema type must be \"object\" (\"type\" property must be equal to one of the allowed values: \"object\". Did you mean \"object\"?).",
+     "path": [
+      "channels",
+      "SomeChannel2",
+      "messages",
+      "SomeMessage",
+      "traits",
+      "0",
+      "headers",
+      "type"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 296
+      },
+      "end": {
+       "line": 0,
+       "character": 305
+      }
+     }
+    }
+   ]
+  }
+ }
+]

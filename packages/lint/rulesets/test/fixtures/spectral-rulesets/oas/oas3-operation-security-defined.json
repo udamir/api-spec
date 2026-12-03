@@ -1,0 +1,548 @@
+[
+ {
+  "id": "spectral-rulesets/oas/oas3-operation-security-defined#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-operation-security-defined.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "oas3-operation-security-defined",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-operation-security-defined": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"securitySchemes\":{\"apikey\":{\"type\":\"apiKey\",\"name\":\"api_key\",\"in\":\"header\"}}},\"security\":[{\"apikey\":[]}],\"paths\":{\"/path\":{\"get\":{\"security\":[{\"apikey\":[]}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-operation-security-defined"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-operation-security-defined#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-operation-security-defined.test.ts",
+   "case": "valid and invalid object"
+  },
+  "type": "lint",
+  "rule": "oas3-operation-security-defined",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-operation-security-defined": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"securitySchemes\":{\"apikey\":{\"type\":\"apiKey\",\"name\":\"api_key\",\"in\":\"header\"},\"oauth2\":{\"type\":\"oauth2\",\"flows\":{\"authorizationCode\":{\"authorizationUrl\":\"https://example.com/api/oauth/dialog\",\"tokenUrl\":\"https://example.com/api/oauth/token\",\"scopes\":{\"write:pets\":\"modify pets in your account\",\"read:pets\":\"read your pets\"}}}}}},\"security\":[{\"apikey\":[],\"basic\":[],\"oauth2\":[\"write:pets\"]},{},{\"oauth2\":[\"write:users\",\"read:users\"]}],\"paths\":{\"/users\":{\"get\":{\"security\":[{\"bearer\":[],\"oauth2\":[]}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-operation-security-defined"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "API \"security\" values must match a scheme defined in the \"components.securitySchemes\" object.",
+     "path": [
+      "security",
+      "0",
+      "basic"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "\"write:users\" must be listed among scopes.",
+     "path": [
+      "security",
+      "2",
+      "oauth2",
+      "0"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "\"read:users\" must be listed among scopes.",
+     "path": [
+      "security",
+      "2",
+      "oauth2",
+      "1"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Operation \"security\" values must match a scheme defined in the \"components.securitySchemes\" object.",
+     "path": [
+      "paths",
+      "/users",
+      "get",
+      "security",
+      "0",
+      "bearer"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-operation-security-defined",
+     "message": "API \"security\" values must match a scheme defined in the \"components.securitySchemes\" object.",
+     "path": [
+      "security",
+      "0",
+      "basic"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 394
+      },
+      "end": {
+       "line": 0,
+       "character": 396
+      }
+     }
+    },
+    {
+     "code": "oas3-operation-security-defined",
+     "message": "\"write:users\" must be listed among scopes.",
+     "path": [
+      "security",
+      "2",
+      "oauth2",
+      "0"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 436
+      },
+      "end": {
+       "line": 0,
+       "character": 449
+      }
+     }
+    },
+    {
+     "code": "oas3-operation-security-defined",
+     "message": "\"read:users\" must be listed among scopes.",
+     "path": [
+      "security",
+      "2",
+      "oauth2",
+      "1"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 450
+      },
+      "end": {
+       "line": 0,
+       "character": 462
+      }
+     }
+    },
+    {
+     "code": "oas3-operation-security-defined",
+     "message": "Operation \"security\" values must match a scheme defined in the \"components.securitySchemes\" object.",
+     "path": [
+      "paths",
+      "/users",
+      "get",
+      "security",
+      "0",
+      "bearer"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 514
+      },
+      "end": {
+       "line": 0,
+       "character": 516
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-operation-security-defined#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-operation-security-defined.test.ts",
+   "case": "missing securitySchemes"
+  },
+  "type": "lint",
+  "rule": "oas3-operation-security-defined",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-operation-security-defined": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.1.0\",\"paths\":{\"/path\":{\"get\":{\"security\":[{\"apikey\":[],\"basic\":[]},{}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-operation-security-defined"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Operation \"security\" values must match a scheme defined in the \"components.securitySchemes\" object.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "0",
+      "apikey"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Operation \"security\" values must match a scheme defined in the \"components.securitySchemes\" object.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "0",
+      "basic"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-operation-security-defined",
+     "message": "Operation \"security\" values must match a scheme defined in the \"components.securitySchemes\" object.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "0",
+      "apikey"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 66
+      },
+      "end": {
+       "line": 0,
+       "character": 68
+      }
+     }
+    },
+    {
+     "code": "oas3-operation-security-defined",
+     "message": "Operation \"security\" values must match a scheme defined in the \"components.securitySchemes\" object.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "0",
+      "basic"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 77
+      },
+      "end": {
+       "line": 0,
+       "character": 79
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-operation-security-defined#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-operation-security-defined.test.ts",
+   "case": "invalid scopes in Security Scheme object"
+  },
+  "type": "lint",
+  "rule": "oas3-operation-security-defined",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-operation-security-defined": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.1.0\",\"components\":{\"securitySchemes\":{\"authorizationCode\":{\"type\":\"oauth2\",\"flows\":{\"authorizationCode\":{\"authorizationUrl\":\"https://example.com/api/oauth/dialog\",\"tokenUrl\":\"https://example.com/api/oauth/token\",\"scopes\":null}}},\"noFlows\":{\"type\":\"oauth2\"},\"client\":{\"type\":\"oauth2\",\"flows\":{\"clientCredentials\":null}},\"broken\":null}},\"paths\":{\"/path\":{\"get\":{\"security\":[{\"noFlows\":[\"read:users\"],\"authorizationCode\":[\"write:users\"],\"broken\":[\"delete:users\"]},{\"noFlows\":[],\"client\":[\"read:users\"]}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-operation-security-defined"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"read:users\" must be listed among scopes.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "0",
+      "noFlows",
+      "0"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "\"write:users\" must be listed among scopes.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "0",
+      "authorizationCode",
+      "0"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "\"delete:users\" must be listed among scopes.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "0",
+      "broken",
+      "0"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "\"read:users\" must be listed among scopes.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "1",
+      "client",
+      "0"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-operation-security-defined",
+     "message": "\"read:users\" must be listed among scopes.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "0",
+      "noFlows",
+      "0"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 398
+      },
+      "end": {
+       "line": 0,
+       "character": 410
+      }
+     }
+    },
+    {
+     "code": "oas3-operation-security-defined",
+     "message": "\"write:users\" must be listed among scopes.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "0",
+      "authorizationCode",
+      "0"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 433
+      },
+      "end": {
+       "line": 0,
+       "character": 446
+      }
+     }
+    },
+    {
+     "code": "oas3-operation-security-defined",
+     "message": "\"delete:users\" must be listed among scopes.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "0",
+      "broken",
+      "0"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 458
+      },
+      "end": {
+       "line": 0,
+       "character": 472
+      }
+     }
+    },
+    {
+     "code": "oas3-operation-security-defined",
+     "message": "\"read:users\" must be listed among scopes.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "security",
+      "1",
+      "client",
+      "0"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 499
+      },
+      "end": {
+       "line": 0,
+       "character": 511
+      }
+     }
+    }
+   ]
+  }
+ }
+]

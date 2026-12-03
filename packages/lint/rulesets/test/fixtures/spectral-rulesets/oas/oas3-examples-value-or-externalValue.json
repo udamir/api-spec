@@ -1,0 +1,876 @@
+[
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "just externalValue"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"examples\":{\"first\":{\"externalValue\":\"value\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "just value"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"examples\":{\"first\":{\"value\":\"value\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "example on top level"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"examples\":{\"first\":{\"value\":\"value\",\"externalValue\":\"value\"}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "examples properties in examples"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"examples\":{\"first\":{\"value\":{\"examples\":{\"a\":\"b\"}}},\"second\":{\"value\":{\"components\":{\"examples\":{\"value\":\"value\",\"externalValue\":\"value\"}}}},\"third\":{\"value\":{\"examples\":{\"a\":\"b\"}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "properties in schemas that are literally named example or examples"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"schemas\":{\"pet\":{\"properties\":{\"examples\":{\"type\":\"array\"},\"example\":{\"type\":\"integer\"}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "multiple examples - validate all value or externalValue"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"examples\":{\"first\":{\"value\":\"value1\"},\"second\":{\"externalValue\":\"external-value2\"},\"third\":{\"value\":\"value3\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "externalValue and value"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"examples\":{\"first\":{}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "examples",
+      "first"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-examples-value-or-externalValue",
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "examples",
+      "first"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 53
+      },
+      "end": {
+       "line": 0,
+       "character": 55
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "multiple examples - missing externalValue and value in one"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"examples\":{\"first\":{\"value\":\"value1\"},\"second\":{\"externalValue\":\"external-value2\"},\"third\":{}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "examples",
+      "third"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-examples-value-or-externalValue",
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "examples",
+      "third"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 125
+      },
+      "end": {
+       "line": 0,
+       "character": 127
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "multiple examples - both externalValue and value"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"examples\":{\"first\":{\"externalValue\":\"externalValue\",\"value\":\"value\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "examples",
+      "first"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-examples-value-or-externalValue",
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "examples",
+      "first"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 53
+      },
+      "end": {
+       "line": 0,
+       "character": 101
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#9",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "multiple examples - both externalValue and value in one (in components)"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"examples\":{\"first\":{\"value\":\"value1\"},\"second\":{\"externalValue\":\"external-value2\",\"value\":\"value2\"},\"third\":{\"externalValue\":\"external-value3\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "examples",
+      "second"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-examples-value-or-externalValue",
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "examples",
+      "second"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 81
+      },
+      "end": {
+       "line": 0,
+       "character": 132
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#10",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "headers containing multiple examples - both externalValue and value in one"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"headers\":{\"headerName\":{\"examples\":{\"first\":{\"value\":\"value1\"},\"second\":{\"externalValue\":\"external-value2\",\"value\":\"value2\"},\"third\":{\"externalValue\":\"external-value3\"}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "headers",
+      "headerName",
+      "examples",
+      "second"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-examples-value-or-externalValue",
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "headers",
+      "headerName",
+      "examples",
+      "second"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 106
+      },
+      "end": {
+       "line": 0,
+       "character": 157
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#11",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "multiple examples - both externalValue and value in one (in parameters)"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"parameters\":{\"parameterName\":{\"examples\":{\"first\":{\"value\":\"value1\"},\"second\":{\"externalValue\":\"external-value2\",\"value\":\"value2\"},\"third\":{\"externalValue\":\"external-value3\"}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "parameters",
+      "parameterName",
+      "examples",
+      "second"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-examples-value-or-externalValue",
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "components",
+      "parameters",
+      "parameterName",
+      "examples",
+      "second"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 112
+      },
+      "end": {
+       "line": 0,
+       "character": 163
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-examples-value-or-externalValue#12",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-examples-value-or-externalValue.test.ts",
+   "case": "multiple examples - both externalValue and value in one (in content)"
+  },
+  "type": "lint",
+  "rule": "oas3-examples-value-or-externalValue",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-examples-value-or-externalValue": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"paths\":{\"/path\":{\"get\":{\"responses\":{\"200\":{\"content\":{\"application/json\":{\"examples\":{\"first\":{\"value\":\"value1\"},\"second\":{\"externalValue\":\"external-value2\",\"value\":\"value2\"},\"third\":{\"externalValue\":\"external-value3\"}}}}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-examples-value-or-externalValue"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "responses",
+      "200",
+      "content",
+      "application/json",
+      "examples",
+      "second"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-examples-value-or-externalValue",
+     "message": "Examples must have either \"value\" or \"externalValue\" field.",
+     "path": [
+      "paths",
+      "/path",
+      "get",
+      "responses",
+      "200",
+      "content",
+      "application/json",
+      "examples",
+      "second"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 143
+      },
+      "end": {
+       "line": 0,
+       "character": 194
+      }
+     }
+    }
+   ]
+  }
+ }
+]

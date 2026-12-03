@@ -1,0 +1,123 @@
+[
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-tags#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-tags.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-tags",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-tags": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"tags\":[{\"name\":\"one\"},{\"name\":\"another\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-tags"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-tags#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-tags.test.ts",
+   "case": "tags property is missing"
+  },
+  "type": "lint",
+  "rule": "asyncapi-tags",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-tags": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-tags"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "AsyncAPI object must have non-empty \"tags\" array.",
+     "path": [],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-tags",
+     "message": "AsyncAPI object must have non-empty \"tags\" array.",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 19
+      }
+     }
+    }
+   ]
+  }
+ }
+]

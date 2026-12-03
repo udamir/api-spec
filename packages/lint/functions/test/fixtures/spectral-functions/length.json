@@ -1,0 +1,1455 @@
+[
+ {
+  "id": "spectral-functions/length#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given a string, number, array, or object greater than max, should return an error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "max": 2
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"123\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "The document must be shorter than 2",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "The document must be shorter than 2",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 5
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/length#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given a string, number, array, or object greater than max, should return an error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "max": 2
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "3"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "The document must be shorter than 2",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "The document must be shorter than 2",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/length#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given a string, number, array, or object greater than max, should return an error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "max": 2
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[1,2,3]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "The document must be shorter than 2",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "The document must be shorter than 2",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 6
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/length#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given a string, number, array, or object greater than max, should return an error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "max": 2
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"one\":1,\"two\":2,\"three\":3}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "The document must be shorter than 2",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "The document must be shorter than 2",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 26
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/length#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given a string, number, array, or object smaller than min, should return an error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 4
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"123\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "The document must be longer than 4",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "The document must be longer than 4",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 5
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/length#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given a string, number, array, or object smaller than min, should return an error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 4
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "3"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "The document must be longer than 4",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "The document must be longer than 4",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 1
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/length#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given a string, number, array, or object smaller than min, should return an error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 4
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[1,2,3]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "The document must be longer than 4",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "The document must be longer than 4",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 6
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/length#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given a string, number, array, or object smaller than min, should return an error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 4
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"one\":1,\"two\":2,\"three\":3}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "The document must be longer than 4",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "The document must be longer than 4",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 26
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/length#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given string, number, array, or object in between min and max, should return no error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 3,
+       "max": 3
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"123\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/length#9",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given string, number, array, or object in between min and max, should return no error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 3,
+       "max": 3
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "3"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/length#10",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given string, number, array, or object in between min and max, should return no error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 3,
+       "max": 3
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[1,2,3]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/length#11",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > given string, number, array, or object in between min and max, should return no error message"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 3,
+       "max": 3
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"one\":1,\"two\":2,\"three\":3}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/length#12",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > validation > given valid {\"min\":2} options, should not throw"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 2
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"foo\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/length#13",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > validation > given valid {\"max\":4} options, should not throw"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "max": 4
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"foo\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/length#14",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > validation > given valid {\"min\":2,\"max\":4} options, should not throw"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 2,
+       "max": 4
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"foo\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/length#15",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > validation > given invalid null options, should throw"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": null
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"foo\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"length\" function has invalid options specified. Example valid options: { \"min\": 2 }, { \"max\": 5 }, { \"min\": 0, \"max\": 10 }",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"length\" function has invalid options specified. Example valid options: { \"min\": 2 }, { \"max\": 5 }, { \"min\": 0, \"max\": 10 }",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/length#16",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > validation > given invalid 2 options, should throw"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": 2
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"foo\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"length\" function has invalid options specified. Example valid options: { \"min\": 2 }, { \"max\": 5 }, { \"min\": 0, \"max\": 10 }",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"length\" function has invalid options specified. Example valid options: { \"min\": 2 }, { \"max\": 5 }, { \"min\": 0, \"max\": 10 }",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/length#17",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > validation > given invalid {\"min\":2,\"foo\":true} options, should throw"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": 2,
+       "foo": true
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"foo\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"length\" function does not support \"foo\" option",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "foo"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"length\" function does not support \"foo\" option",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "foo"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/length#18",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > validation > given invalid {\"min\":\"2\"} options, should throw"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": "2"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"foo\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"length\" function and its \"min\" option accepts only the following types: number",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "min"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"length\" function and its \"min\" option accepts only the following types: number",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "min"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/length#19",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > validation > given invalid {\"max\":\"2\"} options, should throw"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "max": "2"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"foo\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"length\" function and its \"max\" option accepts only the following types: number",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "max"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"length\" function and its \"max\" option accepts only the following types: number",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "max"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/length#20",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/length.test.ts",
+   "case": "Core Functions / Length > validation > given invalid {\"min\":\"4\",\"max\":\"2\"} options, should throw"
+  },
+  "type": "lint",
+  "function": "length",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "length",
+      "functionOptions": {
+       "min": "4",
+       "max": "2"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"foo\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"length\" function and its \"min\" option accepts only the following types: number",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "min"
+        ]
+       },
+       {
+        "$error": "Error",
+        "message": "\"length\" function and its \"max\" option accepts only the following types: number",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "max"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"length\" function and its \"min\" option accepts only the following types: number",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "min"
+      ]
+     },
+     {
+      "$error": "Error",
+      "message": "\"length\" function and its \"max\" option accepts only the following types: number",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "max"
+      ]
+     }
+    ]
+   }
+  }
+ }
+]

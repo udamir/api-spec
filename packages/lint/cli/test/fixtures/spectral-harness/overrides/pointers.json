@@ -1,0 +1,34 @@
+{
+ "id": "spectral-harness/overrides/pointers",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/overrides/pointers.scenario",
+  "case": "Respect overrides with pointers"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint **/*.json --ruleset {asset:spectral.js} --fail-on-unmatched-globs",
+ "assets": {
+  "base.js": "const { DiagnosticSeverity } = require('@stoplight/types');\nconst { schema } = require('@stoplight/spectral-functions');\n\nmodule.exports = {\n  rules: {\n    'description-matches-stoplight': {\n      message: 'Description must contain Stoplight',\n      given: '$..description',\n      recommended: true,\n      severity: DiagnosticSeverity.Error,\n      then: {\n        function: schema,\n        functionOptions: {\n          schema: {\n            type: 'string',\n            pattern: '^Stoplight$',\n          },\n        },\n      },\n    },\n    'title-matches-stoplight': {\n      message: 'Title must contain Stoplight',\n      given: '$..title',\n      then: {\n        function: schema,\n        functionOptions: {\n          schema: {\n            type: 'string',\n            pattern: '^Stoplight$',\n          },\n        },\n      },\n    },\n  },\n}",
+  "spectral.js": "const base = require('{asset:base.js}')\n\nmodule.exports = {\n  extends: base,\n  overrides: [\n    {\n      files: [`legacy/**/*.json`],\n      rules: {\n        'description-matches-stoplight': 'error',\n        'title-matches-stoplight': 'warn',\n      },\n    },\n    {\n      files: [`v2/**/*.json#/address`],\n      rules: {\n        'title-matches-stoplight': 'error'\n      },\n    },\n    {\n      files: [`v2/**/*.json`],\n      rules: {\n        'description-matches-stoplight': 'info',\n        'title-matches-stoplight': 'hint',\n      },\n    },\n    {\n      files: [`v2/**/*.json#/address/street`, `v2/**/*.json#/address/city`],\n      rules: {\n        'title-matches-stoplight': 'warn'\n      },\n    },\n   {\n      files: [`**/*.json#/info/title`],\n      rules: {\n        'title-matches-stoplight': 'info'\n      },\n    },\n  ],\n};",
+  "v2/document.json": "{\n  \"info\": {\n    \"description\": \"\",\n    \"title\": \"\"\n  },\n  \"address\": {\n    \"title\": \"\",\n    \"street\": {\n      \"title\": \"Stoplight\"\n    },\n    \"city\": {\n      \"title\": \"\"\n    }\n  }\n}",
+  "legacy/document.json": "{\n  \"info\": {\n    \"description\": \"\",\n    \"title\": \"\"\n  }\n}"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": "{asset:legacy/document.json}\n 3:20        error  description-matches-stoplight  Description must contain Stoplight  info.description\n 4:14  information  title-matches-stoplight        Title must contain Stoplight        info.title\n\n{asset:v2/document.json}\n  3:20  information  description-matches-stoplight  Description must contain Stoplight  info.description\n  4:14  information  title-matches-stoplight        Title must contain Stoplight        info.title\n  7:14        error  title-matches-stoplight        Title must contain Stoplight        address.title\n 12:16      warning  title-matches-stoplight        Title must contain Stoplight        address.city.title\n\n✖ 6 problems (2 errors, 1 warning, 3 infos, 0 hints)",
+  "stderr": null,
+  "status": null
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "{asset:legacy/document.json}\n 3:20        error  description-matches-stoplight  Description must contain Stoplight  info.description\n 4:14  information  title-matches-stoplight        Title must contain Stoplight        info.title\n\n{asset:v2/document.json}\n  3:20  information  description-matches-stoplight  Description must contain Stoplight  info.description\n  4:14  information  title-matches-stoplight        Title must contain Stoplight        info.title\n  7:14        error  title-matches-stoplight        Title must contain Stoplight        address.title\n 12:16      warning  title-matches-stoplight        Title must contain Stoplight        address.city.title\n\n✖ 6 problems (2 errors, 1 warning, 3 infos, 0 hints)",
+  "stderr": "",
+  "status": 1
+ },
+ "features": [
+  "js-ruleset",
+  "glob"
+ ]
+}

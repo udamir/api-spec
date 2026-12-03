@@ -1,0 +1,377 @@
+[
+ {
+  "id": "spectral-functions/defined#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/defined.test.ts",
+   "case": "Core Functions / Defined > given defined input, should return no error message"
+  },
+  "type": "lint",
+  "function": "defined",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "defined",
+      "functionOptions": null
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "true"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/defined#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/defined.test.ts",
+   "case": "Core Functions / Defined > given defined input, should return no error message"
+  },
+  "type": "lint",
+  "function": "defined",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "defined",
+      "functionOptions": null
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "0"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/defined#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/defined.test.ts",
+   "case": "Core Functions / Defined > given defined input, should return no error message"
+  },
+  "type": "lint",
+  "function": "defined",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "defined",
+      "functionOptions": null
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "null"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/defined#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/defined.test.ts",
+   "case": "Core Functions / Defined > given undefined input, should return an error message"
+  },
+  "type": "lint",
+  "function": "defined",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "field": "foo",
+      "function": "defined",
+      "functionOptions": null
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "\"foo\" property must be defined",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "\"foo\" property must be defined",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 2
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/defined#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/defined.test.ts",
+   "case": "Core Functions / Defined > validation > given invalid {} options, should throw"
+  },
+  "type": "lint",
+  "function": "defined",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "defined",
+      "functionOptions": {}
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"defined\" function does not accept any options",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"defined\" function does not accept any options",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/defined#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/defined.test.ts",
+   "case": "Core Functions / Defined > validation > given invalid 2 options, should throw"
+  },
+  "type": "lint",
+  "function": "defined",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "defined",
+      "functionOptions": 2
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"defined\" function does not accept any options",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"defined\" function does not accept any options",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions"
+      ]
+     }
+    ]
+   }
+  }
+ }
+]

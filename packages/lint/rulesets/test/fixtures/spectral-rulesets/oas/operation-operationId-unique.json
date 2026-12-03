@@ -1,0 +1,215 @@
+[
+ {
+  "id": "spectral-rulesets/oas/operation-operationId-unique#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-operationId-unique.test.ts",
+   "case": "validate a correct object"
+  },
+  "type": "lint",
+  "rule": "operation-operationId-unique",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-operationId-unique": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/path1\":{\"get\":{\"operationId\":\"id1\"}},\"/path2\":{\"get\":{\"operationId\":\"id2\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-operationId-unique"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/operation-operationId-unique#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-operationId-unique.test.ts",
+   "case": "return errors on different path operations same id"
+  },
+  "type": "lint",
+  "rule": "operation-operationId-unique",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-operationId-unique": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/path1\":{\"get\":{\"operationId\":\"id1\"}},\"/path2\":{\"get\":{\"operationId\":\"id1\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-operationId-unique"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Every operation must have unique \"operationId\".",
+     "path": [
+      "paths",
+      "/path2",
+      "get",
+      "operationId"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "operation-operationId-unique",
+     "message": "Every operation must have unique \"operationId\".",
+     "path": [
+      "paths",
+      "/path2",
+      "get",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 96
+      },
+      "end": {
+       "line": 0,
+       "character": 101
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/operation-operationId-unique#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-operationId-unique.test.ts",
+   "case": "return errors on same path operations same id"
+  },
+  "type": "lint",
+  "rule": "operation-operationId-unique",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-operationId-unique": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/path1\":{\"get\":{\"operationId\":\"id1\"},\"post\":{\"operationId\":\"id1\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-operationId-unique"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Every operation must have unique \"operationId\".",
+     "path": [
+      "paths",
+      "/path1",
+      "post",
+      "operationId"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "operation-operationId-unique",
+     "message": "Every operation must have unique \"operationId\".",
+     "path": [
+      "paths",
+      "/path1",
+      "post",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 86
+      },
+      "end": {
+       "line": 0,
+       "character": 91
+      }
+     }
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,127 @@
+[
+ {
+  "id": "spectral-rulesets/oas/openapi-tags-alphabetical#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/openapi-tags-alphabetical.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "openapi-tags-alphabetical",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "openapi-tags-alphabetical": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{},\"tags\":[{\"name\":\"a-tag\"},{\"name\":\"b-tag\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "openapi-tags-alphabetical"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/openapi-tags-alphabetical#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/openapi-tags-alphabetical.test.ts",
+   "case": "tags is not in alphabetical order"
+  },
+  "type": "lint",
+  "rule": "openapi-tags-alphabetical",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "openapi-tags-alphabetical": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{},\"tags\":[{\"name\":\"b-tag\"},{\"name\":\"a-tag\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "openapi-tags-alphabetical"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "OpenAPI object must have alphabetical \"tags\".",
+     "path": [
+      "tags"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "openapi-tags-alphabetical",
+     "message": "OpenAPI object must have alphabetical \"tags\".",
+     "path": [
+      "tags"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 35
+      },
+      "end": {
+       "line": 0,
+       "character": 68
+      }
+     }
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,31 @@
+{
+ "id": "spectral-harness/duplicated-entry-in-enum.oas",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/duplicated-entry-in-enum.oas.scenario",
+  "case": "Identify enum values that does not respect the specified type"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint {document} --ruleset \"{asset:ruleset}\"",
+ "assets": {
+  "ruleset": "const { oas } = require('@stoplight/spectral-rulesets');\n\nmodule.exports = {\n  'extends': [[oas, 'off']],\n  rules: {\n    'duplicated-entry-in-enum': 'error'\n  }\n}",
+  "document": "openapi: 3.0.2\ncomponents:\n  schemas:\n    a_model:\n      type: object\n      properties:\n        id:\n          type: integer\n          description: Unique asset identifier\n          enum:\n            - 1\n            - 2\n            - 3\n            - 4\n            - 5\n            - 2"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": "{document}\n 10:16  error  duplicated-entry-in-enum  \"enum\" property must not have duplicate items (items ## 1 and 5 are identical)  components.schemas.a_model.properties.id.enum\n\n✖ 1 problem (1 error, 0 warnings, 0 infos, 0 hints)",
+  "stderr": null,
+  "status": null
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "{document}\n 10:16  error  duplicated-entry-in-enum  \"enum\" property must not have duplicate items (items ## 1 and 5 are identical)  components.schemas.a_model.properties.id.enum\n\n✖ 1 problem (1 error, 0 warnings, 0 infos, 0 hints)",
+  "stderr": "",
+  "status": 1
+ },
+ "features": [
+  "js-ruleset"
+ ]
+}

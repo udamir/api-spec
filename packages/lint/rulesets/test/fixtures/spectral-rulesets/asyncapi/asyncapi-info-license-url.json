@@ -1,0 +1,256 @@
+[
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-info-license-url#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-info-license-url.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-info-license-url",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-info-license-url": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"info\":{\"license\":{\"url\":\"https://github.com/stoplightio/spectral/blob/develop/LICENSE\"}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-info-license-url"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-info-license-url#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-info-license-url.test.ts",
+   "case": "valid v3 case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-info-license-url",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-info-license-url": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"info\":{\"license\":{\"url\":\"https://github.com/stoplightio/spectral/blob/develop/LICENSE\"}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-info-license-url"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-info-license-url#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-info-license-url.test.ts",
+   "case": "url property is missing"
+  },
+  "type": "lint",
+  "rule": "asyncapi-info-license-url",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-info-license-url": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"info\":{\"license\":{}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-info-license-url"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "License object must include \"url\".",
+     "path": [
+      "info",
+      "license"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-info-license-url",
+     "message": "License object must include \"url\".",
+     "path": [
+      "info",
+      "license"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 38
+      },
+      "end": {
+       "line": 0,
+       "character": 40
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-info-license-url#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-info-license-url.test.ts",
+   "case": "v3 url property is missing"
+  },
+  "type": "lint",
+  "rule": "asyncapi-info-license-url",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-info-license-url": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"info\":{\"license\":{}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-info-license-url"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "License object must include \"url\".",
+     "path": [
+      "info",
+      "license"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-info-license-url",
+     "message": "License object must include \"url\".",
+     "path": [
+      "info",
+      "license"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 38
+      },
+      "end": {
+       "line": 0,
+       "character": 40
+      }
+     }
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,753 @@
+[
+ {
+  "id": "spectral-rulesets/oas/oas3-unused-component#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-unused-component.test.ts",
+   "case": "empty object"
+  },
+  "type": "lint",
+  "rule": "oas3-unused-component",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-unused-component": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-unused-component"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-unused-component#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-unused-component.test.ts",
+   "case": "meeting an invalid json pointer"
+  },
+  "type": "lint",
+  "rule": "oas3-unused-component",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-unused-component": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"x-hook\":{\"$ref\":\"'$#@!!!' What?\"},\"paths\":{},\"components\":{\"schemas\":{\"NotHooked\":{\"type\":\"object\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-unused-component"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "NotHooked"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "invalid-ref",
+     "message": "ENOENT: no such file or directory, open ''$'",
+     "path": [
+      "x-hook",
+      "$ref"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 36
+      },
+      "end": {
+       "line": 0,
+       "character": 52
+      }
+     }
+    },
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "NotHooked"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 102
+      },
+      "end": {
+       "line": 0,
+       "character": 118
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-unused-component#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-unused-component.test.ts",
+   "case": "all components are referenced"
+  },
+  "type": "lint",
+  "rule": "oas3-unused-component",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-unused-component": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"info\":{\"version\":\"1.0.0\",\"title\":\"Used Components\",\"description\":\"Negative test of unused components\",\"contact\":{\"email\":\"anywho@widgetco.com\"}},\"servers\":[{\"url\":\"http://petstore.swagger.io/v2\"}],\"tags\":[{\"name\":\"pets\"}],\"paths\":{\"/pet\":{\"post\":{\"description\":\"Add a new pet to the store\",\"summary\":\"Add pet\",\"operationId\":\"add_pet\",\"tags\":[\"pets\"],\"parameters\":[{\"name\":\"param1\",\"in\":\"query\",\"schema\":{\"$ref\":\"#/components/schemas/SomeSchema\"}},{\"$ref\":\"#/components/parameters/SomeParameter\"}],\"requestBody\":{\"$ref\":\"#/components/requestBodies/SomeBody\"},\"responses\":{\"200\":{\"description\":\"Success\",\"headers\":{\"Some-Header\":{\"$ref\":\"#/components/headers/SomeHeader\"}},\"content\":{\"application/json\":{\"examples\":{\"AnExample\":{\"$ref\":\"#/components/examples/SomeExample\"}}}},\"links\":{\"TheLink\":{\"$ref\":\"#/components/links/SomeLink\"}}},\"default\":{\"$ref\":\"#/components/responses/SomeResponse\"}},\"callbacks\":{\"TheCallback\":{\"$ref\":\"#/components/callbacks/SomeCallback\"}}}}},\"components\":{\"schemas\":{\"SomeSchema\":{\"description\":\"Used schema\",\"type\":\"string\"}},\"parameters\":{\"SomeParameter\":{\"description\":\"Used parameter\",\"name\":\"foo\",\"in\":\"query\",\"schema\":{\"type\":\"string\"}}},\"requestBodies\":{\"SomeBody\":{\"description\":\"Used request body\",\"required\":true,\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\"}}}}},\"callbacks\":{\"SomeCallback\":{\"{$request.query.queryUrl}\":{\"post\":{\"requestBody\":{\"description\":\"Callback payload\",\"content\":{\"application/json\":{\"schema\":{\"type\":\"string\"}}}},\"responses\":{\"200\":{\"description\":\"Success\"}}}}}},\"examples\":{\"SomeExample\":{\"description\":\"Used example\",\"value\":\"foo\"}},\"headers\":{\"SomeHeader\":{\"description\":\"Used header\",\"schema\":{\"type\":\"string\"}}},\"links\":{\"SomeLink\":{\"description\":\"Used link\",\"operationId\":\"add_pet\",\"parameters\":{\"pet_id\":\"$response.body#/id\"}}},\"responses\":{\"SomeResponse\":{\"description\":\"Used response\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-unused-component"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-unused-component#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-unused-component.test.ts",
+   "case": "orphaned components"
+  },
+  "type": "lint",
+  "rule": "oas3-unused-component",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-unused-component": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"info\":{\"version\":\"1.0.0\",\"title\":\"Used Components\",\"description\":\"Negative test of unused components\",\"contact\":{\"email\":\"anywho@widgetco.com\"}},\"servers\":[{\"url\":\"http://petstore.swagger.io/v2\"}],\"tags\":[{\"name\":\"pets\"}],\"paths\":{\"/pet\":{\"post\":{\"description\":\"Add a new pet to the store\",\"summary\":\"Add pet\",\"operationId\":\"add_pet\",\"tags\":[\"pets\"],\"parameters\":[{\"name\":\"param1\",\"in\":\"query\",\"schema\":{\"type\":\"string\"}}],\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\"}}}},\"responses\":{\"200\":{\"description\":\"Success\"},\"default\":{\"description\":\"Not success\"}}}}},\"components\":{\"schemas\":{\"SomeSchema\":{\"description\":\"Used schema\",\"type\":\"string\"}},\"parameters\":{\"SomeParameter\":{\"description\":\"Used parameter\",\"name\":\"foo\",\"in\":\"query\",\"schema\":{\"type\":\"string\"}}},\"requestBodies\":{\"SomeBody\":{\"description\":\"Used request body\",\"required\":true,\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\"}}}}},\"callbacks\":{\"SomeCallback\":{\"{$request.query.queryUrl}\":{\"post\":{\"requestBody\":{\"description\":\"Callback payload\",\"content\":{\"application/json\":{\"schema\":{\"type\":\"string\"}}}},\"responses\":{\"200\":{\"description\":\"Success\"}}}}}},\"examples\":{\"SomeExample\":{\"description\":\"Used example\",\"value\":\"foo\"}},\"headers\":{\"SomeHeader\":{\"description\":\"Used header\",\"schema\":{\"type\":\"string\"}}},\"links\":{\"SomeLink\":{\"description\":\"Used link\",\"operationId\":\"add_pet\",\"parameters\":{\"pet_id\":\"$response.body#/id\"}}},\"responses\":{\"SomeResponse\":{\"description\":\"Used response\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-unused-component"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "SomeSchema"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "parameters",
+      "SomeParameter"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "requestBodies",
+      "SomeBody"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "callbacks",
+      "SomeCallback"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "examples",
+      "SomeExample"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "headers",
+      "SomeHeader"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "links",
+      "SomeLink"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "responses",
+      "SomeResponse"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "SomeSchema"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 662
+      },
+      "end": {
+       "line": 0,
+       "character": 706
+      }
+     }
+    },
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "parameters",
+      "SomeParameter"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 739
+      },
+      "end": {
+       "line": 0,
+       "character": 822
+      }
+     }
+    },
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "requestBodies",
+      "SomeBody"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 854
+      },
+      "end": {
+       "line": 0,
+       "character": 961
+      }
+     }
+    },
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "callbacks",
+      "SomeCallback"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 995
+      },
+      "end": {
+       "line": 0,
+       "character": 1185
+      }
+     }
+    },
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "examples",
+      "SomeExample"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 1218
+      },
+      "end": {
+       "line": 0,
+       "character": 1261
+      }
+     }
+    },
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "headers",
+      "SomeHeader"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 1288
+      },
+      "end": {
+       "line": 0,
+       "character": 1342
+      }
+     }
+    },
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "links",
+      "SomeLink"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 1366
+      },
+      "end": {
+       "line": 0,
+       "character": 1460
+      }
+     }
+    },
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "responses",
+      "SomeResponse"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 1492
+      },
+      "end": {
+       "line": 0,
+       "character": 1522
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-unused-component#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-unused-component.test.ts",
+   "case": "unreferenced components when analyzing an in-memory document"
+  },
+  "type": "lint",
+  "rule": "oas3-unused-component",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-unused-component": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"x-hook\":{\"$ref\":\"#/components/schemas/Hooked\"},\"x-also-hook\":{\"$ref\":\"#/components/schemas/Hooked\"},\"paths\":{\"/path\":{\"post\":{\"parameters\":[{\"$ref\":\"#/components/schemas/HookedAsWell\"},{\"$ref\":\"/__fixture__/oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.definition.json#/components/schemas/ExternalFs\"},{\"$ref\":\"https://oas3.library.com/defs.json#/components/schemas/ExternalHttp\"}]}}},\"components\":{\"schemas\":{\"Hooked\":{\"type\":\"object\"},\"HookedAsWell\":{\"name\":\"value\",\"in\":\"query\",\"type\":\"number\"},\"Unhooked\":{\"type\":\"object\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "files": {
+   "oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.definition.json": "{\"openapi\":\"3.0.0\",\"components\":{\"schemas\":{\"ExternalFs\":{\"type\":\"number\"}}}}"
+  },
+  "remote": {
+   "https://oas3.library.com/defs.json": "{\"components\":{\"schemas\":{\"ExternalHttp\":{\"type\":\"number\"}}}}"
+  },
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-unused-component"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "Unhooked"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "Unhooked"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 546
+      },
+      "end": {
+       "line": 0,
+       "character": 562
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-unused-component#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-unused-component.test.ts",
+   "case": "a directly self-referencing document from the filesystem"
+  },
+  "type": "lint",
+  "rule": "oas3-unused-component",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-unused-component": true
+   }
+  },
+  "documents": {
+   "oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.remoteLocal.json": "{\"openapi\":\"3.0.0\",\"x-hook\":{\"$ref\":\"./unusedComponentsSchema.remoteLocal.json#/components/schemas/RemoteLocal\"},\"x-also-hook\":{\"$ref\":\"#/components/schemas/PureLocal\"},\"components\":{\"schemas\":{\"RemoteLocal\":{\"type\":\"string\"},\"PureLocal\":{\"type\":\"string\"}}}}"
+  },
+  "entry": "oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.remoteLocal.json",
+  "parser": "json",
+  "files": {
+   "oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.remoteLocal.json": "{\"openapi\":\"3.0.0\",\"x-hook\":{\"$ref\":\"./unusedComponentsSchema.remoteLocal.json#/components/schemas/RemoteLocal\"},\"x-also-hook\":{\"$ref\":\"#/components/schemas/PureLocal\"},\"components\":{\"schemas\":{\"RemoteLocal\":{\"type\":\"string\"},\"PureLocal\":{\"type\":\"string\"}}}}"
+  },
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-unused-component"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-unused-component#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-unused-component.test.ts",
+   "case": "an indirectly self-referencing document from the filesystem"
+  },
+  "type": "lint",
+  "rule": "oas3-unused-component",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-unused-component": true
+   }
+  },
+  "documents": {
+   "oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.indirect.1.json": "{\"openapi\":\"3.0.0\",\"x-hook\":{\"$ref\":\"./unusedComponentsSchema.indirect.2.json#/components/schemas/ExtHooked\"},\"components\":{\"schemas\":{\"Hooked\":{\"type\":\"object\"},\"Unhooked\":{\"type\":\"object\"}}}}"
+  },
+  "entry": "oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.indirect.1.json",
+  "parser": "json",
+  "files": {
+   "oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.indirect.1.json": "{\"openapi\":\"3.0.0\",\"x-hook\":{\"$ref\":\"./unusedComponentsSchema.indirect.2.json#/components/schemas/ExtHooked\"},\"components\":{\"schemas\":{\"Hooked\":{\"type\":\"object\"},\"Unhooked\":{\"type\":\"object\"}}}}",
+   "oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.indirect.2.json": "{\"components\":{\"schemas\":{\"ExtHooked\":{\"$ref\":\"./unusedComponentsSchema.indirect.1.json#/components/schemas/Hooked\"},\"ExtUnhookedOne\":{\"$ref\":\"./unusedComponentsSchema.indirect.1.json#/components/schemas/Hooked\"},\"ExtUnhookedTwo\":{\"type\":\"number\"}}}}"
+  },
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-unused-component"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "Unhooked"
+     ],
+     "severity": 1,
+     "source": "oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.indirect.1.json"
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-unused-component",
+     "message": "Potentially unused component has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "Unhooked"
+     ],
+     "severity": 1,
+     "source": "oas/__tests__/__fixtures__/unusedShared/unusedComponentsSchema.indirect.1.json",
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 173
+      },
+      "end": {
+       "line": 0,
+       "character": 190
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-unused-component#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-unused-component.test.ts",
+   "case": "all components are referenced with percent-encoded refs"
+  },
+  "type": "lint",
+  "rule": "oas3-unused-component",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-unused-component": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"paths\":{\"/path\":{\"get\":{\"parameters\":[{\"$ref\":\"#/components/parameters/%24top\"}],\"responses\":{\"200\":{\"description\":\"Success\",\"content\":{\"application/json\":{\"$ref\":\"#/components/schemas/$resource\"}}},\"default\":{\"$ref\":\"#/components/responses/%24default\"}}}}},\"components\":{\"parameters\":{\"$top\":{\"name\":\"$top\",\"in\":\"query\",\"type\":\"integer\"}},\"responses\":{\"$default\":{\"description\":\"Ruh Roh\"}},\"schemas\":{\"$resource\":{\"type\":\"string\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-unused-component"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ }
+]

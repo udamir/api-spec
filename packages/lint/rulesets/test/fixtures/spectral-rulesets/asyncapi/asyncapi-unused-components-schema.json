@@ -1,0 +1,260 @@
+[
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-unused-components-schema#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-unused-components-schema.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-components-schema",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"users/signedUp\":{\"subscribe\":{\"message\":{\"payload\":{\"$ref\":\"#/components/schemas/externallyDefinedUser\"}}}}},\"components\":{\"schemas\":{\"externallyDefinedUser\":{\"type\":\"string\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-unused-components-schema"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-unused-components-schema#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-unused-components-schema.test.ts",
+   "case": "valid v3 case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-components-schema",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/signedUp\",\"messages\":[{\"payload\":{\"$ref\":\"#/components/schemas/externallyDefinedUser\"}}]}},\"components\":{\"schemas\":{\"externallyDefinedUser\":{\"type\":\"string\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-unused-components-schema"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-unused-components-schema#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-unused-components-schema.test.ts",
+   "case": "v3 components.schemas contains unreferenced objects"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-components-schema",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"messages\":[{\"payload\":{\"type\":\"string\"}}]}},\"components\":{\"schemas\":{\"externallyDefinedUser\":{\"type\":\"string\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-unused-components-schema"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Potentially unused components schema has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "externallyDefinedUser"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-unused-components-schema",
+     "message": "Potentially unused components schema has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "externallyDefinedUser"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 141
+      },
+      "end": {
+       "line": 0,
+       "character": 157
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-unused-components-schema#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-unused-components-schema.test.ts",
+   "case": "components.schemas contains unreferenced objects"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-components-schema",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-schema": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"users/signedOut\":{\"subscribe\":{\"message\":{\"payload\":{\"type\":\"string\"}}}}},\"components\":{\"schemas\":{\"externallyDefinedUser\":{\"type\":\"string\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-unused-components-schema"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Potentially unused components schema has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "externallyDefinedUser"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-unused-components-schema",
+     "message": "Potentially unused components schema has been detected.",
+     "path": [
+      "components",
+      "schemas",
+      "externallyDefinedUser"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 156
+      },
+      "end": {
+       "line": 0,
+       "character": 172
+      }
+     }
+    }
+   ]
+  }
+ }
+]

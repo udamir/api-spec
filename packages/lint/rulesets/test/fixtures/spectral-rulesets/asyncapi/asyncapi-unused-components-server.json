@@ -1,0 +1,260 @@
+[
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-unused-components-server#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-unused-components-server.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-components-server",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"servers\":{\"test\":{\"$ref\":\"#/components/servers/externallyDefinedServer\"}},\"channels\":{},\"components\":{\"servers\":{\"externallyDefinedServer\":{}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-unused-components-server"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-unused-components-server#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-unused-components-server.test.ts",
+   "case": "valid v3 case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-components-server",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"servers\":{\"test\":{\"$ref\":\"#/components/servers/externallyDefinedServer\"}},\"channels\":{},\"components\":{\"servers\":{\"externallyDefinedServer\":{}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-unused-components-server"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-unused-components-server#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-unused-components-server.test.ts",
+   "case": "v3 components.servers contains unreferenced objects"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-components-server",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"servers\":{},\"channels\":{},\"components\":{\"servers\":{\"externallyDefinedServer\":{}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-unused-components-server"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Potentially unused components server has been detected.",
+     "path": [
+      "components",
+      "servers",
+      "externallyDefinedServer"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-unused-components-server",
+     "message": "Potentially unused components server has been detected.",
+     "path": [
+      "components",
+      "servers",
+      "externallyDefinedServer"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 98
+      },
+      "end": {
+       "line": 0,
+       "character": 100
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-unused-components-server#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-unused-components-server.test.ts",
+   "case": "components.servers contains unreferenced objects"
+  },
+  "type": "lint",
+  "rule": "asyncapi-unused-components-server",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-unused-components-server": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"servers\":{},\"channels\":{},\"components\":{\"servers\":{\"externallyDefinedServer\":{}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-unused-components-server"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Potentially unused components server has been detected.",
+     "path": [
+      "components",
+      "servers",
+      "externallyDefinedServer"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-unused-components-server",
+     "message": "Potentially unused components server has been detected.",
+     "path": [
+      "components",
+      "servers",
+      "externallyDefinedServer"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 98
+      },
+      "end": {
+       "line": 0,
+       "character": 100
+      }
+     }
+    }
+   ]
+  }
+ }
+]

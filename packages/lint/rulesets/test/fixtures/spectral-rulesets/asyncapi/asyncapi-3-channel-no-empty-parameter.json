@@ -1,0 +1,131 @@
+[
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-channel-no-empty-parameter#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-channel-no-empty-parameter.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-channel-no-empty-parameter",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-channel-no-empty-parameter": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\"}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-channel-no-empty-parameter"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-3-channel-no-empty-parameter#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-3-channel-no-empty-parameter.test.ts",
+   "case": "channels.{channel} contains empty parameter substitution pattern"
+  },
+  "type": "lint",
+  "rule": "asyncapi-3-channel-no-empty-parameter",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-3-channel-no-empty-parameter": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"3.0.0\",\"channels\":{\"SomeChannel\":{\"address\":\"users/{userId}/signedUp\"},\"SomeChannel1\":{\"address\":\"users/{}/signedOut\"}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-3-channel-no-empty-parameter"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Channel address must not have empty parameter substitution pattern.",
+     "path": [
+      "channels",
+      "SomeChannel1",
+      "address"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-3-channel-no-empty-parameter",
+     "message": "Channel address must not have empty parameter substitution pattern.",
+     "path": [
+      "channels",
+      "SomeChannel1",
+      "address"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 110
+      },
+      "end": {
+       "line": 0,
+       "character": 130
+      }
+     }
+    }
+   ]
+  }
+ }
+]
