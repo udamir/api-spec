@@ -82,6 +82,12 @@ async function drivenSandbox(): Promise<GitSandbox> {
 
 const ORDER = 'schemas/Order.yaml';
 
+/** An edit of the Order model: a maximum length for the customer name. */
+function maxLength(value: number): (text: string) => string {
+  const name = '        name:\n          type: string\n';
+  return (yaml) => yaml.replace(name, `${name}          maxLength: ${value}\n`);
+}
+
 async function edit(sandbox: GitSandbox, path: string, change: (text: string) => string): Promise<void> {
   const before = await readFile(join(sandbox.dir, path), 'utf8');
   const after = change(before);
@@ -133,5 +139,25 @@ describe('git merge with the aspec driver (end to end)', () => {
     );
     const status = text(await sandbox.git(['status', '--porcelain']));
     expect(status).toContain(`UU ${ORDER}`);
+  });
+
+  it('labels the replayed commit as current during a rebase', async () => {
+    const sandbox = await drivenSandbox();
+    await sandbox.branch('feature');
+    await edit(sandbox, ORDER, maxLength(64));
+    await sandbox.commit('feature');
+    await sandbox.checkout('main');
+    await edit(sandbox, ORDER, maxLength(32));
+    await sandbox.commit('main');
+    await sandbox.checkout('feature');
+    const rebase = await sandbox.git(['rebase', 'main'], [1]);
+    expect(rebase.exitCode).toBe(1);
+    const merged = await readFile(join(sandbox.dir, ORDER), 'utf8');
+    expect(merged).toContain(
+      '<<<<<<< current\n          maxLength: 64\n||||||| base\n=======\n          maxLength: 32\n>>>>>>> incoming\n',
+    );
+    const state = await readFile(join(sandbox.dir, '.git', 'aspec', 'merge-state.json'), 'utf8');
+    expect(state).toContain('"kind": "rebase"');
+    await sandbox.git(['rebase', '--abort']);
   });
 });
