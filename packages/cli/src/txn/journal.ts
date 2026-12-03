@@ -424,6 +424,37 @@ async function recoveryAction(
   return { action: 'rolled-back', files: await rollback(root, folder, journal) };
 }
 
+/** A transaction interrupted while it was writing (`applying`): the working tree may be half-written. */
+export interface PendingTransaction {
+  readonly id: string;
+  readonly command: string;
+  readonly files: readonly string[];
+}
+
+async function pendingOne(root: string, id: string): Promise<PendingTransaction[]> {
+  const text = await readOrMissing(join(root, ...TXN_FOLDER.split('/'), id, JOURNAL_FILE));
+  let journal: Journal | undefined;
+  try {
+    journal = text === undefined ? undefined : journalOf(JSON.parse(new TextDecoder().decode(text)));
+  } catch {
+    journal = undefined;
+  }
+  if (journal?.state !== 'applying') return [];
+  return [{ id, command: journal.command, files: journal.operations.map((operation) => operation.path) }];
+}
+
+/**
+ * The interrupted transactions under the root that left the working tree half-written, read without touching anything
+ * (AD §11.4, D4): read-only commands report them; only writing commands recover. A `prepared` journal (nothing written
+ * yet), a `committed` one (everything written) and one that does not parse leave the tree whole.
+ */
+export async function pendingTransactions(root: string): Promise<readonly PendingTransaction[]> {
+  const ids = await readdir(join(root, ...TXN_FOLDER.split('/'))).catch((): string[] => []);
+  const pending: PendingTransaction[] = [];
+  for (const id of sortCodePoint(ids)) pending.push(...(await pendingOne(root, id)));
+  return pending;
+}
+
 /** Recovers every interrupted transaction under the root (run first by every writing command). */
 export async function recoverTransactions(root: string): Promise<readonly Recovered[]> {
   const base = join(root, ...TXN_FOLDER.split('/'));

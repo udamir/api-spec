@@ -233,6 +233,6 @@ export function register(program: Command, ctx: CliContext): void {
       .option('--only <sel,...>', 'fix only these rules; includes their conditional fixes', collect),
   );
   command.action((flags: FixFlags) => {
-    ctx.action('fix', (env) => fixCommand(env, flags));
+    ctx.action('fix', (env) => fixCommand(env, flags), { writes: flags.write === true });
   });
 }

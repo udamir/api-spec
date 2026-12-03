@@ -34,11 +34,18 @@ export interface CommandResult {
 
 export type CommandBody = (env: CommandEnv) => Promise<CommandResult>;
 
+export interface ActionOptions {
+  readonly writes?: boolean;
+}
+
 export interface CliContext {
   readonly rules: RuleRegistry;
   readonly schemas: SchemaCatalog;
-  /** Declares what the parsed command does; called from a commander action. */
-  action(command: string, body: CommandBody): void;
+  /**
+   * Declares what the parsed command does; called from a commander action. `writes` marks a run that writes although
+   * its command is read-only otherwise (`fix --write`): it recovers interrupted transactions first.
+   */
+  action(command: string, body: CommandBody, options?: ActionOptions): void;
 }
 
 export type RegisterCommand = (program: Command, ctx: CliContext) => void;

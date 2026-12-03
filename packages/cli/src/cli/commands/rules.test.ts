@@ -27,7 +27,7 @@ describe('aspec rules', () => {
     expect(one.stdout).toContain('- alias: The file uses a YAML alias.');
     expect(one.stdout).toContain(AGENT_NOTICE);
     const family = await runCli(['rules', 'RT'], dir.path);
-    expect(family.stdout.split('\n').filter((line) => line.startsWith('RT-'))).toHaveLength(7);
+    expect(family.stdout.split('\n').filter((line) => line.startsWith('RT-'))).toHaveLength(8);
     const wildcard = await runCli(['rules', 'IN-*'], dir.path);
     expect(wildcard.stdout).toContain('IN-006');
     expect(wildcard.stdout).not.toContain('RT-001');

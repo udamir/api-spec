@@ -19,7 +19,7 @@ import {
   type RuleRegistry,
 } from '../report/index.ts';
 import { renderReport } from '../report/render/index.ts';
-import { recoverTransactions, recoveryFindings } from '../txn/index.ts';
+import { pendingFindings, pendingTransactions, recoverTransactions, recoveryFindings } from '../txn/index.ts';
 import { AspecError, isAspecError, optional, sortCodePoint } from '../util/index.ts';
 import { SCHEMAS, cliRegistry, type SchemaCatalog } from './catalog.ts';
 import type { CliContext, CommandBody, CommandEnv, CommandModule, CommandResult } from './context.ts';
@@ -53,6 +53,8 @@ interface GlobalOptions {
 interface Pending {
   readonly command: string;
   readonly body: CommandBody;
+  /** The run writes (`fix --write`) although the command does not always */
+  readonly writes: boolean;
 }
 
 interface Session {
@@ -151,13 +153,11 @@ async function emit(session: Session, result: CommandResult, targets?: readonly 
 }
 
 /**
- * Commands that write the tree or the migration, or read it to decide what to write. Each first recovers an
- * interrupted transaction (AD §11.4: the next command recovers), before any of its own checks compares the working
- * tree: a half-written tree is never captured, refused as uncaptured edits (RV-016), or taken for an existing tree.
+ * Commands that write the tree or the migration (and `fix --write`). Each first recovers an interrupted transaction
+ * (AD §11.4: the next writing command recovers), before any of its own checks compares the working tree: a
+ * half-written tree is never captured, refused as uncaptured edits (RV-016), or taken for an existing tree.
  */
 const RECOVERING: ReadonlySet<string> = new Set([
-  'check',
-  'fix',
   'init',
   'migration apply',
   'migration capture',
@@ -167,6 +167,13 @@ const RECOVERING: ReadonlySet<string> = new Set([
   'rebase',
   'resolve',
 ]);
+
+/**
+ * Read-only commands that read the working tree (D4): they never recover (a read-only command does not write), and a
+ * transaction interrupted while writing stops them with RT-008 and the command that recovers it, before they read a
+ * half-written tree (bundle would publish it).
+ */
+const REPORTING: ReadonlySet<string> = new Set(['bundle', 'check', 'fix']);
 
 /**
  * Commands that stop after a rollback: capture would compare the restored tree with the migration and record the
@@ -181,14 +188,25 @@ const STOP_AFTER_ROLLBACK: Readonly<Record<string, string>> = { 'migration captu
  */
 const AT_REPOSITORY_ROOT: ReadonlySet<string> = new Set([
   ...[...RECOVERING].filter((command) => command !== 'init'),
+  'check',
+  'fix',
   'conflicts',
   'migration show',
   'migration status',
 ]);
 
+/** RT-008 for transactions interrupted while writing, in a read-only command that reports them (it never recovers). */
+async function interruptedFindings(pending: Pending, root: string, recovering: boolean): Promise<readonly Finding[]> {
+  if (recovering || !REPORTING.has(pending.command)) return [];
+  return pendingFindings(await pendingTransactions(root));
+}
+
 async function runRecovered(session: Session, pending: Pending, env: CommandEnv): Promise<CommandResult> {
   if (AT_REPOSITORY_ROOT.has(pending.command)) await requireRepositoryRoot(env.cwd);
-  const recovered = RECOVERING.has(pending.command) ? await recoverTransactions(env.cwd) : [];
+  const recovering = pending.writes || RECOVERING.has(pending.command);
+  const interrupted = await interruptedFindings(pending, env.cwd, recovering);
+  if (interrupted.length > 0) return { report: report(session, pending.command, interrupted) };
+  const recovered = recovering ? await recoverTransactions(env.cwd) : [];
   const findings = recoveryFindings(recovered);
   const stop = STOP_AFTER_ROLLBACK[pending.command];
   if (stop !== undefined && recovered.some((item) => item.action === 'rolled-back')) {
@@ -260,8 +278,8 @@ export async function run(argv: readonly string[], io: CliIo, options: RunOption
   const ctx: CliContext = {
     rules: session.rules,
     schemas: session.schemas,
-    action: (command, body) => {
-      pending = { command, body };
+    action: (command, body, declared) => {
+      pending = { command, body, writes: declared?.writes === true };
     },
   };
   const program = buildProgram(io);

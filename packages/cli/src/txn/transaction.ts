@@ -8,7 +8,13 @@ import { FsStore, type FileStore } from '../store/index.ts';
 import { canonicalJson, sha256, type Sha256 } from '../util/index.ts';
 import type { GateHook, GateInput, GateMode } from './gate.ts';
 import { assertAllInside } from './inside.ts';
-import { ATOMIC_WRITE_THRESHOLD, commitJournaled, recoverTransactions, type Recovered } from './journal.ts';
+import {
+  ATOMIC_WRITE_THRESHOLD,
+  commitJournaled,
+  recoverTransactions,
+  type PendingTransaction,
+  type Recovered,
+} from './journal.ts';
 import { OverlayStore, type PlannedFile } from './overlay.ts';
 import { TXN_RULES } from './rules.ts';
 
@@ -70,6 +76,27 @@ export function recoveryFindings(recovered: readonly Recovered[]): Finding[] {
     }),
   );
 }
+
+/** RT-008 for each transaction interrupted while writing, with the command that recovers it. */
+export function pendingFindings(pending: readonly PendingTransaction[]): Finding[] {
+  return pending.map((item) =>
+    createFinding(RULES.require('RT-008'), {
+      template: 'pending',
+      actual: { id: item.id, command: item.command, files: [...item.files] },
+      command: `aspec ${RECOVERING_COMMANDS.has(item.command) ? item.command : 'migration apply'}`,
+    }),
+  );
+}
+
+/** Journal commands that recover when run again without arguments. */
+const RECOVERING_COMMANDS: ReadonlySet<string> = new Set([
+  'migration apply',
+  'migration capture',
+  'migration tidy',
+  'prepare',
+  'rebase',
+  'resolve',
+]);
 
 /** Gate and stale-input findings that refuse the write (empty when it may proceed). */
 async function refusalOf(
