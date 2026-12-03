@@ -61,11 +61,19 @@ function absolute(root: string, path: string): string {
   return join(root, ...path.split('/'));
 }
 
+/** Error codes of a file that is not there (its folder may be missing, or be a file). */
+const MISSING_CODES: ReadonlySet<unknown> = new Set(['ENOENT', 'ENOTDIR']);
+
+/**
+ * The file's bytes, or `undefined` when it does not exist. Any other failure (a file that cannot be read) is rethrown:
+ * taken for a missing file, it would be journaled as created and removed by a rollback (code-005).
+ */
 async function readOrMissing(path: string): Promise<Uint8Array | undefined> {
   try {
     return await readFile(path);
-  } catch {
-    return undefined;
+  } catch (error) {
+    if (MISSING_CODES.has(Reflect.get(Object(error), 'code'))) return undefined;
+    throw error;
   }
 }
 
