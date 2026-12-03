@@ -172,7 +172,8 @@ function changedPaths(base: BaseTree, files: ReadonlyMap<string, Uint8Array>): s
 }
 
 export function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
-  return a.length === b.length && a.every((byte, index) => byte === b[index]);
+  // Buffer views over the same memory: a native comparison (a per-byte callback dominated capture of 20,000 files)
+  return a.length === b.length && Buffer.from(a.buffer, a.byteOffset, a.length).equals(b);
 }
 
 /** Applies a migration to a base in memory and derives every derived value. */
