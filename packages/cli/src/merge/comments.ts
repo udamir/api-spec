@@ -8,7 +8,7 @@
 import { Document, isMap, isNode, isScalar, isSeq, parseDocument } from 'yaml';
 import { ROOT_CONTEXTS, type RootKind } from '../oas/index.ts';
 import { optional, zip, type Json } from '../util/index.ts';
-import { stripHeader } from '../yaml/index.ts';
+import { NODE_OPTIONS, stripHeader } from '../yaml/index.ts';
 import { childVisits, rootPlace, type Visit } from './places.ts';
 import { mergeText } from './text.ts';
 
@@ -126,9 +126,12 @@ function attach(node: unknown, visit: Visit, comments: CommentMap): void {
   attachSeq(node, visit, comments);
 }
 
-/** A document of `value` with the comments placed on their nodes (members in the value's order). */
+/**
+ * A document of `value` with the comments placed on their nodes (members in the value's order). Built with the
+ * serializer's node options: a node the value holds twice is written twice, never as an anchor and alias.
+ */
 export function commentedDocument(value: Json, root: RootKind, comments: CommentMap): Document {
-  const document = new Document(value, { version: '1.2' });
+  const document = new Document(value, { version: '1.2', ...NODE_OPTIONS });
   const contents = commented(document.contents);
   const slots = comments.get('') ?? {};
   contents.commentBefore = slots.before ?? null;
