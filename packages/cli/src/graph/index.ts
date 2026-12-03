@@ -1,5 +1,6 @@
 export { closures, fileCycles, reach, stronglyConnected } from './analysis.ts';
 export { directionFindings } from './direction.ts';
+export { referenceLoops, type ReferenceLoop } from './loops.ts';
 export {
   buildGraph,
   endpointUse,

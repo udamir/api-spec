@@ -14,7 +14,7 @@ import {
   mergeDocument,
   BD_RULES,
 } from '../compose/index.ts';
-import { buildGraph } from '../graph/index.ts';
+import { buildGraph, referenceLoops } from '../graph/index.ts';
 import type { Tree } from '../layout/index.ts';
 import { order } from '../normalize/index.ts';
 import { CORE_REGISTRY, createFinding, createRuleRegistry, type Finding } from '../report/index.ts';
@@ -102,7 +102,23 @@ export interface BundleInput {
 
 const BD = createRuleRegistry(BD_RULES);
 
-/** The check stage built into `bundle`: load errors of the tree and references to files that do not exist. */
+/**
+ * RF-002 `loop` for every chain of `$ref`-only nodes that leads back to itself: the bundle cannot resolve it, so it is
+ * reported even with `--skip-check` (the wired check reports the same finding from its references stage).
+ */
+export function loopFindings(tree: Tree): Finding[] {
+  return referenceLoops(buildGraph(tree)).map((loop) =>
+    createFinding(CORE_REGISTRY.require('RF-002'), {
+      template: 'loop',
+      file: loop.first.from,
+      pointer: loop.first.pointer,
+      actual: loop.first.ref,
+      related: loop.edges.slice(1).map((edge) => ({ file: edge.from, pointer: edge.pointer, role: 'loop-member' })),
+    }),
+  );
+}
+
+/** The check stage built into `bundle`: load errors of the tree, references to missing files and reference loops. */
 export function builtinCheck(tree: Tree): Finding[] {
   const missing = buildGraph(tree)
     .edges.filter((edge) => edge.problem === 'missing-file')
@@ -114,7 +130,7 @@ export function builtinCheck(tree: Tree): Finding[] {
         actual: edge.ref,
       }),
     );
-  return [...tree.findings.filter((finding) => finding.level === 'E'), ...missing];
+  return [...tree.findings.filter((finding) => finding.level === 'E'), ...missing, ...loopFindings(tree)];
 }
 
 /** The source digest (AD §14.2): every tree file plus the manifest. */
@@ -291,9 +307,12 @@ async function lintFindings(
   return findings;
 }
 
-/** The wired check replaces the built-in stage (it reports load errors and missing files itself). */
+/**
+ * The wired check replaces the built-in stage (it reports load errors, missing files and reference loops itself);
+ * `--skip-check` still stops at a reference loop, which no output can hold.
+ */
 async function checkStage(input: BundleInput): Promise<readonly Finding[]> {
-  if (input.options.skipCheck) return [];
+  if (input.options.skipCheck) return loopFindings(input.tree);
   return input.preCheck === undefined ? builtinCheck(input.tree) : await input.preCheck(input.tree);
 }
 

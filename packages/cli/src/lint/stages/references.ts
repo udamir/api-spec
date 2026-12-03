@@ -2,9 +2,10 @@
  * Reference rules (AD §5.5, §11.2 step 4): every `$ref` and discriminator mapping is a relative file reference with a
  * JSON Pointer fragment that exists in its target (RF-001, RF-002, RF-004); a reference into a model file names its
  * current version (RV-001); references follow the direction `api → schemas → types` without cycles (RV-015); no
- * `$defs` and no link `operationRef` (RF-004).
+ * `$defs` and no link `operationRef` (RF-004); no chain of `$ref`-only nodes leads back to itself (RF-002 `loop`: it has
+ * no content, and the lint engine's resolver and the bundle cannot follow it).
  */
-import { directionFindings, type Edge, type ResolvedEdge } from '../../graph/index.ts';
+import { directionFindings, referenceLoops, type Edge, type RefGraph, type ResolvedEdge } from '../../graph/index.ts';
 import type { Tree, TreeFile } from '../../layout/index.ts';
 import type { Finding, FindingInput } from '../../report/index.ts';
 import { splitReference } from '../../revision/index.ts';
@@ -103,6 +104,18 @@ function formFindings(tree: Tree, file: TreeFile): Finding[] {
   return [...defs, ...links];
 }
 
+/** RF-002 `loop` once per reference loop, at its smallest member, the other members related. */
+function loopFindings(tree: Tree, graph: RefGraph): Finding[] {
+  return referenceLoops(graph).map((loop) =>
+    edgeFinding(
+      tree,
+      loop.first,
+      { rule: 'RF-002', template: 'loop' },
+      { related: loop.edges.slice(1).map((edge) => ({ file: edge.from, pointer: edge.pointer, role: 'loop-member' })) },
+    ),
+  );
+}
+
 export const REFERENCES_STAGE: Stage = {
   id: 'references',
   rules: ['RF-001', 'RF-002', 'RF-004', 'RV-001', 'RV-015'],
@@ -113,6 +126,7 @@ export const REFERENCES_STAGE: Stage = {
     const graph = ctx.graph();
     const findings = [
       ...graph.edges.flatMap((edge) => referenceFindings(tree, edge)),
+      ...loopFindings(tree, graph),
       ...parsedFiles(tree).flatMap((file) => formFindings(tree, file)),
       ...directionFindings(tree, graph),
     ];

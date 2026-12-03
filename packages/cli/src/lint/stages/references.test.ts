@@ -33,6 +33,24 @@ describe('references stage', () => {
     expect(finding?.context).toEqual({ endpoint: 'getOrder', route: 'GET /orders/{orderId}' });
   });
 
+  it('reports a reference loop once, at its smallest member (RF-002 loop)', async () => {
+    const files = withFiles(shared, {
+      'schemas/Money.yaml': modelFile({ $ref: './Money.yaml#/v1.0' }),
+      'schemas/A.yaml': modelFile({ $ref: './B.yaml#/v1.0' }),
+      'schemas/B.yaml': modelFile({ $ref: './A.yaml#/v1.0' }),
+    });
+    const findings = (await stageFindings(REFERENCES_STAGE, files)).filter((finding) => finding.rule === 'RF-002');
+    expect(brief(findings)).toEqual([
+      'RF-002 loop schemas/A.yaml /v1.0/$ref',
+      'RF-002 loop schemas/Money.yaml /v1.0/$ref',
+    ]);
+    expect(findings.map((finding) => finding.related)).toEqual([
+      [{ file: 'schemas/B.yaml', pointer: '/v1.0/$ref', role: 'loop-member' }],
+      [],
+    ]);
+    expect(findings[1]?.actual).toBe('./Money.yaml#/v1.0');
+  });
+
   it('reports a missing pointer in a plain target file', async () => {
     const files = withFiles(shared, {
       'api/orders/_examples/getOrder.yaml': endpointFile('GET /x').replace(

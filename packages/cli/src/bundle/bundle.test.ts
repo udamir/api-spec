@@ -302,6 +302,20 @@ describe('the check stage', () => {
     expect(skipped.blocked).toBe(true);
   });
 
+  it('stops at a reference loop, even with --skip-check (RF-002 loop, never an exception)', async () => {
+    const looped = { ...CATALOG, 'schemas/Item/summary.yaml': model('  $ref: ./summary.yaml#/v1.0\n') };
+    for (const skipCheck of [false, true]) {
+      const result = await bundled(looped, { skipCheck });
+      expect([result.blocked, result.outputs.length]).toEqual([true, 0]);
+      expect(result.findings.map((finding) => [finding.rule, finding.message.template, finding.location.file])).toEqual(
+        [['RF-002', 'loop', 'schemas/Item/summary.yaml']],
+      );
+      expect((await bundleState({ tree: await buildTree(looped), options: { ...OPTIONS, skipCheck } })).blocked).toBe(
+        true,
+      );
+    }
+  });
+
   it('runs the injected check hook first', async () => {
     const tree = await buildTree(CATALOG);
     const warning = createFinding(CORE_REGISTRY.require('RT-002'), { template: 'file-missing', file: 'x.yaml' });

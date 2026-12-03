@@ -7,6 +7,7 @@ import {
   endpointUse,
   fileCycles,
   reach,
+  referenceLoops,
   stronglyConnected,
   targetsOf,
   usersOf,
@@ -249,5 +250,31 @@ describe('direction and cycles (RV-015)', () => {
       ['e'],
       ['f'],
     ]);
+  });
+});
+
+describe('reference loops (RF-002 loop)', () => {
+  it('finds chains of $ref-only nodes that come back to themselves, once each, smallest member first', async () => {
+    const tree = await buildTree({
+      'schemas/Self.yaml': MODEL('  $ref: ./Self.yaml#/v1.0'),
+      'schemas/B.yaml': MODEL('  $ref: ./A.yaml#/v1.0'),
+      'schemas/A.yaml': MODEL('  $ref: ./B.yaml#/v1.0'),
+      'schemas/0Into.yaml': MODEL('  $ref: ./B.yaml#/v1.0'),
+      'schemas/Rec.yaml': MODEL(
+        '  discriminator: { propertyName: k, mapping: { a: ./Alias.yaml } }\n  properties: { me: { $ref: ./Rec.yaml#/v1.0 }, at: { $ref: ./Rec.yaml#/v1.0/properties/me } }',
+      ),
+      'schemas/Alias.yaml': MODEL('  $ref: ./Rec.yaml#/v1.0'),
+      'schemas/Missing.yaml': MODEL('  $ref: ./Nowhere.yaml#/v1.0'),
+    });
+    const loops = referenceLoops(buildGraph(tree));
+    expect(loops.map((loop) => loop.edges.map((edge) => [edge.from, edge.pointer]))).toEqual([
+      [
+        ['schemas/A.yaml', '/v1.0/$ref'],
+        ['schemas/B.yaml', '/v1.0/$ref'],
+      ],
+      [['schemas/Self.yaml', '/v1.0/$ref']],
+    ]);
+    expect(loops.map((loop) => loop.first.from)).toEqual(['schemas/A.yaml', 'schemas/Self.yaml']);
+    expect(referenceLoops(buildGraph(await ordersTree('shared')))).toEqual([]);
   });
 });
