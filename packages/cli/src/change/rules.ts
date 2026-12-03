@@ -63,10 +63,14 @@ export const CHANGE_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'dirty-tree',
     description:
-      'The working tree has changes the rebase would overwrite: modified files outside the tree and the migration, or untracked files where the target has files.',
+      'The working tree has changes the rebase would overwrite: modified files outside the tree and the migration, or untracked files where the target has files; or the branch committed changes to files outside the tree that the target changed as well.',
     fixability: 'manual',
-    action: 'Commit or remove the changes, then run aspec rebase again.',
-    templates: { dirty: 'The working tree has changes the rebase would overwrite.' },
+    action:
+      'Commit or remove the changes, then run aspec rebase again. For files both sides changed: take the target version on the branch (git checkout <target> -- <file>), redo your edits, commit, then run aspec rebase again.',
+    templates: {
+      dirty: 'The working tree has changes the rebase would overwrite.',
+      committed: 'The branch and the target both changed files outside the tree; the rebase keeps only one side.',
+    },
   }),
   defineRule({
     id: 'RB-005',

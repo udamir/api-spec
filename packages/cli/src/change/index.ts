@@ -23,6 +23,7 @@ export {
   resolveCommand,
 } from './findings.ts';
 export { ruleConflicts, type RuleConflictInput, type RuleConflicts } from './gate.ts';
+export { branchFiles, type BranchFiles, type BranchFilesInput } from './carry.ts';
 export { headRef, moveBranch, rebaseCommit, rebaseIdentity, treeWith, type CommitInput } from './git.ts';
 export { CONFLICT_ID_LENGTH, conflictId } from './ids.ts';
 export { rebaseRefs, same, withoutFragments } from './nodes.ts';

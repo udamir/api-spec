@@ -96,14 +96,56 @@ describe('rebase: strategies and git', () => {
     expect(dataOf(again)['status']).toBe('up-to-date');
   });
 
-  it('carries only the migration over: branch files outside the tree are replaced by the target', async () => {
-    const repo = await rebaseRepo({ feature: MINE, target: [ELSEWHERE] });
-    await writeFile(join(repo.dir, 'README.md'), 'branch notes\n');
+  it('keeps the branch files outside the tree with both strategies, and the target ones', async () => {
+    for (const strategy of ['rebase', 'merge']) {
+      const repo = await rebaseRepo({ feature: MINE, target: [ELSEWHERE], extra: { 'docs/gone.md': 'old\n' } });
+      await writeFile(join(repo.dir, 'NOTES.md'), 'branch notes\n');
+      await repo.remove(['docs/gone.md']);
+      await repo.commit('notes');
+      await repo.checkout('main');
+      await writeFile(join(repo.dir, 'README.md'), 'target readme\n');
+      await repo.commit('readme');
+      await repo.checkout('feature');
+      const old = await repo.rev();
+      const run = await aspec(repo, ['rebase', '--target', 'main', '--strategy', strategy]);
+      expect(run.exitCode).toBe(0);
+      const listed = (await repo.git(['ls-tree', '-r', '--name-only', 'HEAD'])).stdout.toString().split('\n');
+      expect(listed).toContain('NOTES.md');
+      expect(listed).toContain('README.md');
+      expect(listed).not.toContain('docs/gone.md');
+      expect(await readText(repo.dir, 'NOTES.md')).toBe('branch notes\n');
+      expect(await readText(repo.dir, 'README.md')).toBe('target readme\n');
+      expect((await repo.git(['diff', '--name-only', old, 'HEAD', '--', 'NOTES.md'])).stdout.toString()).toBe('');
+      expect((await repo.git(['status', '--porcelain'])).stdout.toString()).toBe('');
+    }
+  });
+
+  it('refuses before writing anything when the branch and the target changed a file outside the tree', async () => {
+    const repo = await rebaseRepo({ feature: MINE, target: [ELSEWHERE], extra: { 'NOTES.md': 'notes\n' } });
+    await writeFile(join(repo.dir, 'NOTES.md'), 'branch notes\n');
     await repo.commit('notes');
+    await repo.checkout('main');
+    await writeFile(join(repo.dir, 'NOTES.md'), 'target notes\n');
+    await repo.commit('notes');
+    await repo.checkout('feature');
+    const head = await repo.rev();
+    const run = await aspec(repo, ['rebase', '--target', 'main']);
+    expect(run.exitCode).toBe(1);
+    expect(rulesOf(run)).toEqual(['RB-004 committed']);
+    expect(run.report?.findings[0]?.actual).toEqual(['NOTES.md']);
+    expect(await repo.rev()).toBe(head);
+    expect(await readState(repo.dir)).toBeUndefined();
+    expect((await repo.git(['status', '--porcelain'])).stdout.toString()).toBe('');
+  });
+
+  it('measures the branch files from the migration base when the branch and the target share no history', async () => {
+    const repo = await rebaseRepo({ feature: MINE, target: [ELSEWHERE] });
+    await repo.git(['checkout', '--quiet', '--orphan', 'loose']);
+    await writeFile(join(repo.dir, 'NOTES.md'), 'loose notes\n');
+    await repo.commit('loose copy');
     const run = await aspec(repo, ['rebase', '--target', 'main']);
     expect(run.exitCode).toBe(0);
-    expect((await repo.git(['ls-tree', '--name-only', 'HEAD'])).stdout.toString()).not.toContain('README.md');
-    expect((await repo.git(['status', '--porcelain'])).stdout.toString()).toBe('');
+    expect(await readText(repo.dir, 'NOTES.md')).toBe('loose notes\n');
   });
 });
 
