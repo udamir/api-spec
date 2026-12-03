@@ -137,8 +137,15 @@ function cycleTarget(walk: SchemaWalk, before: ModelNode, after: ModelNode): Sch
   return paired ? [] : [rel('', '$ref', { before, after }, { class: BREAKING, rule: 'cycle-member' })];
 }
 
-function memberPath(index: number): string {
-  return `/$cycle/${index}`;
+const COMPONENT_SCHEMA = /^\/components\/schemas\/([^/]+)$/;
+
+/**
+ * The path of a non-root member of a reference cycle: `/$cycle/<model name>` (the component it was built from), so
+ * reports name the model; its canonical index for a member that is not a component schema.
+ */
+function memberPath(member: ModelNode, index: number): string {
+  const name = COMPONENT_SCHEMA.exec(member.src)?.[1];
+  return `/$cycle/${name ?? String(index)}`;
 }
 
 /** Both nodes are members of reference cycles: the members are compared pairwise under the pairing. */
@@ -155,13 +162,13 @@ function cycleChanges(walk: SchemaWalk, before: ModelNode, after: ModelNode, sid
     const paired = map.get(index);
     const other = paired === undefined ? undefined : right.members[paired];
     if (paired !== undefined) seen.add(paired);
-    const path = index === left.index ? '' : memberPath(index);
+    const path = index === left.index ? '' : memberPath(member, index);
     if (other === undefined) out.push(rel(path, '$ref', { before: member }, { class: BREAKING, rule: 'cycle-member' }));
     else out.push(...prefixed(schemaChanges(walk, { before: member, after: other }, side), path));
   });
   right.members.forEach((member, index) => {
     if (!seen.has(index))
-      out.push(rel(memberPath(index), '$ref', { after: member }, { class: BREAKING, rule: 'cycle-member' }));
+      out.push(rel(memberPath(member, index), '$ref', { after: member }, { class: BREAKING, rule: 'cycle-member' }));
   });
   walk.cycle = saved;
   return out;
