@@ -175,6 +175,30 @@ describe('captureTree', () => {
     expect(kept.groups.map((group) => group.file)).toEqual(['schemas/Money.yaml', ORDER, 'schemas/Remote.yaml']);
   });
 
+  it('records a git mv to another folder depth as one root rename, with or without --rename (migrations-005)', async () => {
+    const expected = await start();
+    const order = fileText(expected, ORDER);
+    expect(order).toContain('../types/OrderId.yaml');
+    // the bytes moved unchanged: the moved file's references and its referrers' references still name the old places
+    const to = 'schemas/sales/Order.yaml';
+    const moved = { [ORDER]: null, [to]: order };
+    const rename = [{ file: ORDER, rename: [{ path: '', to }] }];
+    expect(capture(expected, moved).groups).toEqual(rename);
+    const named = capture(expected, moved, { renames: [`${ORDER}=${to}`] });
+    expect(named.groups).toEqual(rename);
+    expect(named.findings).toEqual([]);
+    // an edit made after the move is still captured, on the new path
+    const changed = { ...moved, [to]: order.replace('Buyer of the order', 'The buyer') };
+    const both = capture(expected, changed, { renames: [`${ORDER}=${to}`] });
+    expect(both.groups).toEqual([
+      {
+        file: ORDER,
+        rename: [{ path: '', to }],
+        update: [{ path: '/properties/customer/description', value: 'The buyer' }],
+      },
+    ]);
+  });
+
   it('pairs files and endpoints named by --rename, with the edits made after the move', async () => {
     const expected = await start();
     const money = fileText(expected, 'schemas/Money.yaml').replace('minLength: 3', 'minLength: 2');

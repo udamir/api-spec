@@ -262,6 +262,8 @@ function warn(
 }
 
 interface Pending {
+  /** Paths of the working tree (a reference that resolves to none of them is broken there) */
+  readonly present: ReadonlySet<string>;
   readonly changed: Map<string, { expected: Captured; working: Captured }>;
   readonly added: Map<string, Captured>;
   readonly deleted: Map<string, Captured>;
@@ -277,7 +279,8 @@ function compareAll(input: CaptureInput): Pending & { scope: string[] } {
   const scope = sortCodePoint(
     [...paths].filter((path) => isExpectedPath(path, input.layout) && inScope(path, input.paths)),
   );
-  const pending: Pending = { changed: new Map(), added: new Map(), deleted: new Map(), findings: [] };
+  const present = new Set(input.working.keys());
+  const pending: Pending = { present, changed: new Map(), added: new Map(), deleted: new Map(), findings: [] };
   for (const path of scope) {
     const result = compareFile(path, input.working.get(path), input);
     if (result.status === 'unparsable') pending.findings.push(unparsableFinding(path, result.template));
@@ -370,10 +373,11 @@ function changedGroup(
   return unmatched;
 }
 
-function moveGroup(from: string, to: string, pair: { expected: Captured; working: Captured }, built: Built): void {
+function moveGroup(move: Move, pair: { expected: Captured; working: Captured }, built: Built): void {
+  const { from, to } = move;
   const diff = diffContent(
     rebasedContent(pair.expected, from, to),
-    pair.working.content,
+    followMove(pair.working, move),
     contentContext(pair.working.file),
     CAPTURED,
   );
@@ -402,7 +406,7 @@ function forcedMove(spec: RenameSpec, pending: Pending, built: Built): boolean {
   if (expected === undefined || working === undefined) return false;
   pending.deleted.delete(from);
   pending.added.delete(to);
-  moveGroup(from, to, { expected, working }, built);
+  moveGroup({ from, to, present: pending.present }, { expected, working }, built);
   return true;
 }
 
@@ -413,11 +417,35 @@ function sameFileRoute(spec: Extract<RenameSpec, { kind: 'route' }>, pending: Pe
   );
 }
 
-/** Files deleted and added with equal content (references re-based): root renames. */
+/**
+ * A moved file's working content with each reference that resolves only from the old path (a `git mv` without editing
+ * the file: the target is missing next to the new path but present next to the old one) re-based to the new path, as
+ * apply re-bases it. A reference the author re-based by hand, or one broken at both places, is kept as written.
+ */
+function followMove(item: Captured, move: Move): Json {
+  const file = { ...item.file, content: item.content };
+  return mapRefs(file, contentContext(file), (site) => {
+    const now = refTarget(move.to, site.ref);
+    const before = refTarget(move.from, site.ref);
+    const stale = now !== undefined && !move.present.has(now) && before !== undefined && move.present.has(before);
+    return stale ? pointRef(move.to, before, site.ref) : site.ref;
+  });
+}
+
+interface Move {
+  readonly from: string;
+  readonly to: string;
+  readonly present: ReadonlySet<string>;
+}
+
+/**
+ * Files deleted and added with equal content (references re-based, by hand or not at all: a `git mv` to another folder
+ * depth moves the bytes unchanged): root renames.
+ */
 function contentMoves(pending: Pending, built: Built): void {
   for (const [to, working] of new Map(pending.added)) {
     const match = [...pending.deleted].find(([from, expected]) =>
-      sameContent(rebasedContent(expected, from, to), working.content, {
+      sameContent(rebasedContent(expected, from, to), followMove(working, { from, to, present: pending.present }), {
         kind: working.file.kind,
         model: working.file.model !== undefined,
       }),
@@ -428,6 +456,21 @@ function contentMoves(pending: Pending, built: Built): void {
     built.groups.set(match[0], { file: match[0], rename: [{ path: '', to }] });
     built.moves.set(match[0], to);
   }
+}
+
+/**
+ * A referrer's working content with each reference that still names a moved file's old path re-pointed to the new one:
+ * the author moved the file without editing its referrers, and apply re-points them from the root rename.
+ */
+function followMoves(item: Captured, path: string, moves: ReadonlyMap<string, string>): Captured {
+  if (moves.size === 0) return item;
+  const file = { ...item.file, content: item.content };
+  const content = mapRefs(file, contentContext(file), (site) => {
+    const target = refTarget(path, site.ref);
+    const to = target === undefined ? undefined : moves.get(target);
+    return to === undefined ? site.ref : pointRef(path, to, site.ref);
+  });
+  return content === item.content ? item : { ...item, content };
 }
 
 /**
@@ -461,7 +504,10 @@ export function captureTree(input: CaptureInput): CaptureResult {
   const keys = specs.filter((spec): spec is KeySpec => spec.kind === 'key');
   const moves = built.moves;
   for (const [path, changed] of pending.changed) {
-    const pair = { ...changed, expected: repointed(changed.expected, path, moves) };
+    const pair = {
+      expected: repointed(changed.expected, path, moves),
+      working: followMoves(changed.working, path, moves),
+    };
     if (!sameCaptured(pair)) changedWithRenames(input, { path, pair, keys }, built);
   }
   for (const path of new Set(keys.map((spec) => spec.file).filter((file) => !pending.changed.has(file))))

@@ -2,7 +2,7 @@
  * The `migration` subcommands through the CLI: refusals and exit codes (MCD §4, §11), plan mode, `--migration`,
  * `show`, `status`, `capture --no-apply`, `tidy`, `apply --watch`, and `fix --write`.
  */
-import { rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../test/support/gitSandbox.ts';
@@ -357,6 +357,22 @@ describe('migration capture, tidy, show, status', () => {
     const order = await readText(repo.dir, ORDER);
     expect(order.indexOf('region:')).toBeGreaterThan(order.indexOf('note:'));
     expect((await runCli(['check'], repo.dir)).exitCode).toBe(0);
+  });
+
+  it('captures a git mv to another folder depth as one root rename and re-bases its references (migrations-005)', async () => {
+    for (const renames of [[], ['--rename', `${ORDER}=schemas/sales/Order.yaml`]]) {
+      const repo = await started();
+      await mkdir(join(repo.dir, 'schemas/sales'));
+      await repo.git(['mv', ORDER, 'schemas/sales/Order.yaml']);
+      const captured = await runCli(['migration', 'capture', ...renames, '--report', 'json'], repo.dir);
+      expect(captured.exitCode, JSON.stringify(rules(captured))).toBe(0);
+      expect(await readText(repo.dir, FILE)).toContain('to: schemas/sales/Order.yaml');
+      expect(await readText(repo.dir, FILE)).not.toContain('update:');
+      expect(await readText(repo.dir, 'schemas/sales/Order.yaml')).toContain('../../types/OrderId.yaml');
+      expect(await readText(repo.dir, 'api/orders/getOrder.yaml')).toContain('schemas/sales/Order.yaml');
+      const check = await runCli(['check', '--report', 'json'], repo.dir);
+      expect(check.exitCode, JSON.stringify(rules(check))).toBe(0);
+    }
   });
 
   it('shows a file, an endpoint resolved, a diff and the base', async () => {
