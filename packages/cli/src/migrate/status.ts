@@ -2,18 +2,23 @@
  * `aspec migration status` (MCD §10): where the branch stands, in one report: the migration (file, tag, title, base,
  * groups and changes), the tree against it (up to date, stale, uncaptured edits with their files, or not applicable),
  * the base against the target (RV-009 when the target changed files the migration or its cascade touches), open
- * conflict blocks, and the next command to run: `aspec resolve` while conflict blocks are open, `aspec rebase --continue`
- * while a rebase is in progress (`.aspec/rebase.json`), `aspec rebase --target <ref>` on RV-009, `aspec prepare --target
- * <ref>` when everything is clean and the branch is not prepared, `merge` once it is prepared (AD §9.5, §9.7, §10.1).
+ * conflict blocks, and the next command to run: `aspec resolve` while conflict blocks are open, `aspec rebase --target
+ * <ref>` on RV-009, `aspec prepare --target <ref>` when everything is clean and the branch is not prepared, `merge` once
+ * it is prepared (AD §9.5, §9.7, §10.1).
+ *
+ * While a rebase is in progress (`.aspec/rebase.json`) only the rebase state is reported: the migration then holds the
+ * replayed changes (written against the target, still on the old base), so neither the tree against the old base nor
+ * RV-009 means anything. The findings are the open blocks (RV-020, exit 7) and `next` is `aspec conflicts` while any is
+ * open, else `aspec rebase --continue`.
  */
 import type { Manifest } from '../layout/index.ts';
 import { createFinding, type Finding } from '../report/index.ts';
 import { CHANGE_LISTS } from '../revision/index.ts';
-import { FsStore } from '../store/index.ts';
+import { FsStore, type FileStore } from '../store/index.ts';
 import { optional, type JsonObject } from '../util/index.ts';
 import type { GitContext } from '../vcs/index.ts';
 import { readRecord, uncapturedFiles } from './apply.ts';
-import { computeExpected, layoutOf, sameBytes, type ExpectedOk } from './expected.ts';
+import { computeExpected, conflictFindings, layoutOf, sameBytes, type ExpectedOk } from './expected.ts';
 import { openMigration, resolveTarget, type OpenMigration, type Target } from './open.ts';
 import { isPrepared } from './prepared.ts';
 import { MIGRATE_REGISTRY } from './rules.ts';
@@ -23,7 +28,12 @@ import { isExpectedPath } from './state.ts';
 /** The state file of a rebase in progress (written and owned by `aspec rebase`; status only asks whether it exists) */
 export const REBASE_STATE_FILE = '.aspec/rebase.json';
 
-export type TreeState = 'no-migration' | 'invalid' | 'failing' | 'up-to-date' | 'stale' | 'uncaptured';
+export type TreeState = 'no-migration' | 'invalid' | 'failing' | 'up-to-date' | 'stale' | 'uncaptured' | 'rebasing';
+
+/** Whether `aspec rebase` is in progress in the working tree (its state file exists). */
+export async function rebaseInProgress(store: FileStore): Promise<boolean> {
+  return (await store.read(REBASE_STATE_FILE)) !== undefined;
+}
 
 export interface StatusOutcome {
   readonly findings: readonly Finding[];
@@ -120,13 +130,10 @@ function stateCommand(view: TreeView, open: OpenMigration): string | undefined {
 interface NextInput {
   readonly ref: string;
   readonly prepared: boolean;
-  /** A rebase is in progress: the tree is the old base's until `--continue` */
-  readonly rebasing: boolean;
 }
 
 function nextCommand(view: TreeView, open: OpenMigration, target: NextInput): string {
   if ((open.migration.conflict ?? []).length > 0) return 'aspec resolve';
-  if (target.rebasing) return 'aspec rebase --continue';
   if (view.moved.length > 0) return `aspec rebase --target ${target.ref}`;
   const state = stateCommand(view, open);
   if (state !== undefined) return state;
@@ -145,7 +152,17 @@ async function preparedFor(input: StatusInput, open: OpenMigration, view: TreeVi
   });
 }
 
+/** The view while a rebase is in progress: nothing of the tree is computed. */
+const REBASING: TreeView = { state: 'rebasing', uncaptured: [], moved: [], findings: [] };
+
 function textLines(open: OpenMigration, view: TreeView, data: { next: string; target?: Target }): string[] {
+  const conflicts = (open.migration.conflict ?? []).length;
+  if (view.state === 'rebasing')
+    return [
+      `migration: ${open.file} (${open.migration.tag}: ${open.migration.title})`,
+      `rebase: in progress, ${conflicts} open conflict${conflicts === 1 ? '' : 's'}`,
+      `next: ${data.next}`,
+    ];
   /* v8 ignore next -- the expected tree was computed, so the migration has a base */
   const base = open.migration.base ?? '';
   const lines = [
@@ -198,6 +215,19 @@ async function statusData(
   };
 }
 
+/** The status while `aspec rebase` is in progress: the open blocks and the command that moves the rebase on. */
+async function rebaseStatus(
+  input: StatusInput,
+  open: OpenMigration,
+  target: Target | undefined,
+): Promise<StatusOutcome> {
+  const findings = conflictFindings(open.migration, open.file);
+  const next = findings.length > 0 ? 'aspec conflicts' : 'aspec rebase --continue';
+  const view = { tree: REBASING, next, target, prepared: false, rebasing: true };
+  const data = await statusData(input, open, view);
+  return { findings, data, lines: textLines(open, REBASING, { next, ...optional('target', target) }) };
+}
+
 /** The status of the branch. */
 export async function runStatus(input: StatusInput): Promise<StatusOutcome> {
   const target = await resolveTarget(input.git, input.target);
@@ -209,10 +239,10 @@ export async function runStatus(input: StatusInput): Promise<StatusOutcome> {
     ...optional('file', input.file),
   });
   if (!open.ok) return noMigration(open.findings);
+  if (await rebaseInProgress(store)) return rebaseStatus(input, open, target);
   const tree = await treeView(input, open, target);
   const prepared = await preparedFor(input, open, tree, target);
-  const rebasing = (await store.read(REBASE_STATE_FILE)) !== undefined;
-  const next = nextCommand(tree, open, { ref: target?.ref ?? '<ref>', prepared, rebasing });
-  const data = await statusData(input, open, { tree, next, target, prepared, rebasing });
+  const next = nextCommand(tree, open, { ref: target?.ref ?? '<ref>', prepared });
+  const data = await statusData(input, open, { tree, next, target, prepared, rebasing: false });
   return { findings: tree.findings, data, lines: textLines(open, tree, { next, ...optional('target', target) }) };
 }
