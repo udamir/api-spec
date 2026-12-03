@@ -25,13 +25,15 @@ const languageTable = (): ReadonlyMap<string, string> => {
 type PrototypeLanguage = Record<string, never>
 
 /**
- * node-sarif-builder's `EXTENSIONS_LANGUAGES[ext] || 'unknown'`. The other `Object.prototype` members are functions,
+ * node-sarif-builder's `EXTENSIONS_LANGUAGES[ext] || 'unknown'`. With `compat`, an extension named like an
+ * `Object.prototype` member reads that member as node-sarif-builder does: `{}` for `__proto__`, and the functions,
  * which `JSON.stringify` leaves out (undefined here).
  */
-const sourceLanguage = (uri: string): string | PrototypeLanguage | undefined => {
+const sourceLanguage = (uri: string, compat: boolean): string | PrototypeLanguage | undefined => {
   const extension = posixExtname(uri).replace(".", "")
   const language = languageTable().get(extension)
   if (language !== undefined) return language
+  if (!compat) return "unknown"
   if (extension === "__proto__") return {}
   return extension in Object.prototype ? undefined : "unknown"
 }
@@ -94,7 +96,7 @@ export const sarif = (results: readonly LintResult[], options: FormatOptions): s
   const context: Context = { options, ruleIndexes, artifacts: new Map() }
   const sarifResults = results.map((result) => sarifResult(result, context))
   const artifacts = [...context.artifacts.keys()].map((uri) => ({
-    sourceLanguage: sourceLanguage(uri),
+    sourceLanguage: sourceLanguage(uri, options.spectralCompat === true),
     location: { uri },
   }))
   const log = {

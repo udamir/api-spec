@@ -44,4 +44,10 @@ export interface FormatOptions {
   readonly toolVersion?: string | undefined
   /** SARIF `tool.driver.informationUri`; omitted when absent. */
   readonly toolInformationUri?: string | undefined
+  /**
+   * Byte parity with Spectral 6.17.1's formatters (`@stoplight/spectral-formatters` 1.6.0), quirks included: unescaped
+   * sources in `junit` and `teamcity`, Spectral's names, partial workflow-command escaping, the `stylish` digit rewrite,
+   * `markdown`'s padding (README "Spectral compatibility mode"). Default false: correct output.
+   */
+  readonly spectralCompat?: boolean | undefined
 }

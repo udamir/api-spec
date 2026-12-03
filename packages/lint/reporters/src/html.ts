@@ -13,6 +13,7 @@ import {
   type SourceGroup,
 } from "./group.ts"
 import { PAGE_HEAD, PAGE_TAIL } from "./html-page.ts"
+import type { FormatOptions } from "./types.ts"
 
 /** lodash `escape` (the `<%- %>` delimiter). */
 const escapeHtml = (value: string): string =>
@@ -51,15 +52,17 @@ const groupRows = ({ source, results }: SourceGroup, index: number): string => {
 }
 
 /**
- * Spectral's `html`: a page with a summary and a foldable table per source. Spectral also prints
- * ` - Generated on <date>` after the summary; fast-lint leaves the date out so that the output is deterministic.
+ * Spectral's `html`: a page with a summary and a foldable table per source, titled "fast-lint Report" ("Spectral
+ * Report" with `spectralCompat`). Spectral also prints ` - Generated on <date>` after the summary; fast-lint leaves
+ * the date out so that the output is deterministic.
  */
-export const html = (results: readonly LintResult[]): string => {
+export const html = (results: readonly LintResult[], options: FormatOptions): string => {
+  const title = options.spectralCompat === true ? "Spectral Report" : "fast-lint Report"
   const color = results.length === 0 ? "success" : SEVERITY_NAMES[highestSeverity(results)]
   const groups = groupBySource(results)
   return (
-    `${PAGE_HEAD}<div id="overview" class="bg-${color}">\n` +
-    `    <h1>Spectral Report</h1>\n` +
+    `${PAGE_HEAD.replace("{{title}}", title)}<div id="overview" class="bg-${color}">\n` +
+    `    <h1>${title}</h1>\n` +
     `    <div>\n` +
     `        <span>${summary(groups) ?? ""}</span>\n` +
     `    </div>\n` +

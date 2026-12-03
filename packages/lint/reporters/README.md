@@ -1,6 +1,6 @@
 # @fast-lint/reporters
 
-Output formats for lint results. The formats have Spectral CLI's names and write the same bytes as `@stoplight/spectral-formatters` 1.6.0 (the version Spectral CLI 6.17.1 uses), except for the deviations listed below. The package has no runtime dependency besides `@fast-lint/core` and no Node API: it runs in browsers (the `pretty` width measurement needs the RegExp `v` flag: Node 20+, current browsers; that expression is compiled on first use, as it takes about 7 ms).
+Output formats for lint results. The formats have Spectral CLI's names and Spectral's layouts; by default their output is correct (valid XML, full escaping, fast-lint's names: "Correct output" below), and with `spectralCompat: true` they write the same bytes as `@stoplight/spectral-formatters` 1.6.0 (the version Spectral CLI 6.17.1 uses), quirks included, except for the deviations listed below. The package has no runtime dependency besides `@fast-lint/core` and no Node API: it runs in browsers (the `pretty` width measurement needs the RegExp `v` flag: Node 20+, current browsers; that expression is compiled on first use, as it takes about 7 ms).
 
 ## Exports
 
@@ -24,6 +24,7 @@ Output formats for lint results. The formats have Spectral CLI's names and write
 | `rules?: readonly RuleMeta[]` | `sarif`, `markdown`, `github-actions` | The ruleset's rules in ruleset order: SARIF `tool.driver.rules` (`shortDescription`, `helpUri`) and `ruleIndex`; documentation links of `markdown` and `github-actions` (the rule's `documentationUrl`, else `<rulesetDocumentationUrl>#<name>`). |
 | `toolVersion?: string` | `sarif` | `tool.driver.version`; omitted when absent. |
 | `toolInformationUri?: string` | `sarif` | `tool.driver.informationUri`; omitted when absent. |
+| `spectralCompat?: boolean` | `junit`, `teamcity`, `github-actions`, `stylish`, `markdown`, `html`, `sarif` | Spectral compatibility mode: byte parity with spectral-formatters 1.6.0, its quirks included (below). Default `false`. The command line's `--spectral-compat` sets it. |
 
 ## Formats
 
@@ -51,7 +52,23 @@ Verified byte for byte against `@stoplight/spectral-formatters` 1.6.0 (colour of
 - results that Spectral 6.17.1 produces with `spectral:oas` and `spectral:asyncapi` on corpus documents (`test/spectral-results.corpus.test.ts`: a sample of 8 documents by default, all 79 documents and 8648 results with `FAST_LINT_FULL=1`);
 - the ported helpers against their originals: `@stoplight/path` `relative` and `extname`, Node's `path.posix.extname`, `printPath(EscapedPointer)`, chalk 4, strip-ansi 6, string-width 4 (every code point), wrap-ansi 7, cliui 7 and text-table 0.2.
 
-Spectral behaviour kept for byte parity, although it is questionable: `junit` and `teamcity` write the source (and `junit` the rule code) unescaped, so a path with `&` or `"` gives invalid XML; `junit` splits only the first `]]>` of a message in CDATA; `junit` and `html` keep Spectral's names (`org.spectral`, "Spectral Report"); `github-actions` escapes only line breaks in messages (not `%`, `\r`, or `,` and `:` in properties); `stylish` rewrites the first `<digits><white space><digits>` of each table line as `<digits>:<digits>`; `markdown` pads a cell to the width of the first column of its row that has the same text; SARIF `sourceLanguage` comes from node-sarif-builder's extension table (`https://example.com` is "DIGITAL Command Language"; an extension named like an `Object.prototype` member gives `{}` or no language).
+All of these checks run in Spectral compatibility mode (`spectralCompat: true`).
+
+## Correct output and Spectral compatibility mode
+
+Spectral's formatters have quirks that make some output invalid or misleading (D-11). By default fast-lint writes correct output; `spectralCompat: true` (command line: `--spectral-compat`) keeps every quirk for byte parity:
+
+| Format | Default | `spectralCompat: true` (Spectral 6.17.1) |
+|---|---|---|
+| `junit` | valid XML 1.0: the source, the class name and the rule code escaped like every other value, every `]]>` of the CDATA text split, characters XML cannot hold (C0 controls other than tab and line breaks, U+FFFE, U+FFFF, lone surrogates) written as U+FFFD; `package="fast-lint"`, test case names `fast-lint.<code>(<path>)` | the source and the rule code unescaped (a path with `&` or `"` gives invalid XML), only the first `]]>` of the message and of the path split, controls and lone surrogates as character references XML forbids; `org.spectral` |
+| `teamcity` | the file escaped like the other values | the file unescaped |
+| `github-actions` | `@actions/core`'s escaping: `%`, `\r`, `\n` in the message and the documentation link, and also `,` and `:` in the `title` and `file` properties | only `\n` in the message |
+| `stylish` | the table as text-table writes it | the first `<digits><white space><digits>` of each table line rewritten as `<digits>:<digits>` (ESLint's code for its `line column` cells, which Spectral's `line:column` cells never match: it changes digits in messages and paths) |
+| `markdown` | every cell padded to the width of its column | a cell padded to the width of the first column of its row that has the same text |
+| `html` | "fast-lint Report" | "Spectral Report" |
+| `sarif` | `sourceLanguage` from node-sarif-builder's extension table, else `unknown` | an extension named like an `Object.prototype` member gives `{}` (`__proto__`) or no language |
+
+Both modes take the language table as it is (`https://example.com` is "DIGITAL Command Language"). `src/correct.test.ts` checks the default: `junit` output of every hand-written case parses as XML (a strict well-formedness check in `test/xml.ts`) and its attributes and CDATA decode to the results, workflow commands and TeamCity values unescape to the results.
 
 ## Deviations from Spectral
 

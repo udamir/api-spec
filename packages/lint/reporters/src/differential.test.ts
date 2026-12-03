@@ -7,7 +7,12 @@ import { spectralFormat, TOOL_URI, TOOL_VERSION } from "../test/oracle.ts"
 import { FORMAT_NAMES, formatResults } from "./index.ts"
 import type { FormatName, FormatOptions } from "./types.ts"
 
-const base: FormatOptions = { cwd: process.cwd(), toolVersion: TOOL_VERSION, toolInformationUri: TOOL_URI }
+const base: FormatOptions = {
+  cwd: process.cwd(),
+  toolVersion: TOOL_VERSION,
+  toolInformationUri: TOOL_URI,
+  spectralCompat: true,
+}
 
 const variants = (format: FormatName): FormatOptions[] => {
   const out: FormatOptions[] = [base, { ...base, rules: RULES }]
@@ -19,7 +24,7 @@ const variants = (format: FormatName): FormatOptions[] => {
   return out
 }
 
-describe("byte-identical to Spectral 6.17.1 on hand-written cases", () => {
+describe("byte-identical to Spectral 6.17.1 on hand-written cases (spectralCompat)", () => {
   for (const format of FORMAT_NAMES) {
     describe(format, () => {
       for (const [name, results] of Object.entries(CASES)) {

@@ -65,29 +65,41 @@ const lint = async (name: string): Promise<{ results: LintResult[]; rules: RuleM
 
 const DOCUMENTS = documents()
 
-describe.skipIf(DOCUMENTS.length === 0)("byte-identical to Spectral 6.17.1 on Spectral's own results", () => {
-  for (const name of DOCUMENTS) {
-    it(name, async () => {
-      const { results, rules } = await lint(name)
-      const base: FormatOptions = { cwd: process.cwd(), rules, toolVersion: TOOL_VERSION, toolInformationUri: TOOL_URI }
-      const withDocs = results.map((result) => ({ ...result, documentationUrl: `https://example.com/${result.code}` }))
-      for (const format of FORMAT_NAMES) {
-        const variants: FormatOptions[] = [
-          base,
-          { ...base, failSeverity: 3 },
-          { ...base, color: true, width: 160 },
-          { ...base, width: 100 },
-        ]
-        for (const options of variants) {
-          expect(
-            formatResults(results, format, options),
-            `${format} ${JSON.stringify({ ...options, rules: undefined })}`,
-          ).toBe(spectralFormat(results, format, options))
+describe.skipIf(DOCUMENTS.length === 0)(
+  "byte-identical to Spectral 6.17.1 on Spectral's own results (spectralCompat)",
+  () => {
+    for (const name of DOCUMENTS) {
+      it(name, async () => {
+        const { results, rules } = await lint(name)
+        const base: FormatOptions = {
+          cwd: process.cwd(),
+          rules,
+          toolVersion: TOOL_VERSION,
+          toolInformationUri: TOOL_URI,
+          spectralCompat: true,
         }
-        expect(formatResults(withDocs, format, base), `${format} with documentation URLs`).toBe(
-          spectralFormat(withDocs, format, base),
-        )
-      }
-    })
-  }
-})
+        const withDocs = results.map((result) => ({
+          ...result,
+          documentationUrl: `https://example.com/${result.code}`,
+        }))
+        for (const format of FORMAT_NAMES) {
+          const variants: FormatOptions[] = [
+            base,
+            { ...base, failSeverity: 3 },
+            { ...base, color: true, width: 160 },
+            { ...base, width: 100 },
+          ]
+          for (const options of variants) {
+            expect(
+              formatResults(results, format, options),
+              `${format} ${JSON.stringify({ ...options, rules: undefined })}`,
+            ).toBe(spectralFormat(results, format, options))
+          }
+          expect(formatResults(withDocs, format, base), `${format} with documentation URLs`).toBe(
+            spectralFormat(withDocs, format, base),
+          )
+        }
+      })
+    }
+  },
+)

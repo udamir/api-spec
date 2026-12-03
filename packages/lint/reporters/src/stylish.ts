@@ -20,11 +20,15 @@ const stylishRow = (result: LintResult, color: boolean): string[] => [
   result.documentationUrl ?? "",
 ]
 
-/** Spectral rewrites the first `<digits><space><digits>` of each table line as a dimmed `<digits>:<digits>`. */
+/**
+ * Spectral rewrites the first `<digits><space><digits>` of each table line as a dimmed `<digits>:<digits>` (ESLint's
+ * stylish code for its `line column` cells, which Spectral's `line:column` cells never match: it changes digits in
+ * messages and paths). Only with `spectralCompat`.
+ */
 const dimNumbers = (line: string, color: boolean): string =>
   line.replace(/(\d+)\s+(\d+)/u, (_match, first: string, second: string) => paint(`${first}:${second}`, ["dim"], color))
 
-/** Spectral's `stylish`: a table per source, then a summary; empty when no result has a source. */
+/** `stylish` (Spectral's): a table per source, then a summary; empty when no result has a source. */
 export const stylish = (results: readonly LintResult[], options: FormatOptions): string => {
   const color = options.color === true
   const groups = groupBySource(results)
@@ -37,10 +41,8 @@ export const stylish = (results: readonly LintResult[], options: FormatOptions):
       group.results.map((result) => stylishRow(result, color)),
       ["c", "r", "l", "l", "l", "l"],
     )
-    output += `${table
-      .split("\n")
-      .map((line) => dimNumbers(line, color))
-      .join("\n")}\n\n`
+    const lines = options.spectralCompat === true ? table.split("\n").map((line) => dimNumbers(line, color)) : [table]
+    output += `${lines.join("\n")}\n\n`
   }
   const summaryColor = SEVERITY_COLORS[highestSeverity(results)]
   return output + paint(`\u2716 ${text}\n`, [summaryColor, "bold"], color)

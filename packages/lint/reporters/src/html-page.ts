@@ -1,6 +1,6 @@
 // The page of Spectral's `html` format (spectral-formatters 1.6.0 `html-template-page.html`), split around its fields.
 
-/** Everything before the overview: doctype, styles, title. */
+/** Everything before the overview: doctype, styles, title (`{{title}}`). */
 export const PAGE_HEAD = `<!DOCTYPE html>
 <html>
 <head>
@@ -91,7 +91,7 @@ export const PAGE_HEAD = `<!DOCTYPE html>
             color:#5a5a5a
         }
     </style>
-    <title>Spectral Report</title>
+    <title>{{title}}</title>
 </head>
 <body>
 `

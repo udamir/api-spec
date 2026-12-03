@@ -1,4 +1,5 @@
-// Spectral's `json`, `code-climate` / `gitlab`, `text`, `teamcity` and `github-actions` formats.
+// The `json`, `code-climate` / `gitlab`, `text`, `teamcity` and `github-actions` formats (Spectral's, escaped fully
+// unless `spectralCompat`).
 
 import type { LintResult } from "@fast-lint/core"
 
@@ -87,34 +88,55 @@ const escapeTeamcity = (value: string): string =>
     .replace(/\[/g, "|[")
     .replace(/\]/g, "|]")
 
-const teamcityResult = (result: LintResult, source: string): string => {
+const teamcityResult = (result: LintResult, source: string, options: FormatOptions): string => {
+  const file = options.spectralCompat === true ? source : escapeTeamcity(source)
   const code = escapeTeamcity(result.code)
   const severity = SEVERITY_NAMES[result.severity]
   const message = escapeTeamcity(result.message)
   const documentation = result.documentationUrl ? ` -- ${escapeTeamcity(result.documentationUrl)}` : ""
   return (
     `##teamcity[inspectionType category='openapi' id='${code}' name='${code}' description='${severity} -- ${message}${documentation}']\n` +
-    `##teamcity[inspection typeId='${code}' file='${source}' line='${startLine(result)}' message='${severity} -- ${message}']`
+    `##teamcity[inspection typeId='${code}' file='${file}' line='${startLine(result)}' message='${severity} -- ${message}']`
   )
 }
 
-/** Spectral's `teamcity`: an inspection type and an inspection per result with a source (the file is not escaped). */
-export const teamcity = (results: readonly LintResult[]): string =>
+/**
+ * `teamcity`: an inspection type and an inspection per result with a source. Every value is escaped; with
+ * `spectralCompat` the file is not, as in Spectral.
+ */
+export const teamcity = (results: readonly LintResult[], options: FormatOptions): string =>
   groupBySource(results)
-    .flatMap(({ source, results: list }) => list.map((result) => teamcityResult(result, source)))
+    .flatMap(({ source, results: list }) => list.map((result) => teamcityResult(result, source, options)))
     .join("\n")
 
 const ANNOTATION_TYPES = ["error", "warning", "notice", "notice"] as const
 
-/** Spectral's `github-actions`: workflow commands; only line breaks in the message are escaped. */
-export const githubActions = (results: readonly LintResult[], options: FormatOptions): string =>
-  results
+/** Workflow-command data escaping (`@actions/core` `escapeData`). */
+const escapeData = (value: string): string => value.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")
+
+/** Workflow-command property escaping (`@actions/core` `escapeProperty`). */
+const escapeProperty = (value: string): string => escapeData(value).replace(/:/g, "%3A").replace(/,/g, "%2C")
+
+/** Spectral escapes only line feeds of the message, and no property. */
+const SPECTRAL_ESCAPING = { data: (value: string) => value.replace(/\n/g, "%0A"), property: (value: string) => value }
+const FULL_ESCAPING = { data: escapeData, property: escapeProperty }
+
+/**
+ * `github-actions`: workflow commands with `@actions/core`'s escaping of properties and data. With `spectralCompat`,
+ * Spectral's escaping: line feeds of the message only (the documentation link and the properties as they are).
+ */
+export const githubActions = (results: readonly LintResult[], options: FormatOptions): string => {
+  const compat = options.spectralCompat === true
+  const escape = compat ? SPECTRAL_ESCAPING : FULL_ESCAPING
+  return results
     .map((result) => {
       const params =
-        `title=${result.code},file=${relativeSource(result, options)},col=${startColumn(result)},` +
-        `endColumn=${result.range.end.character + 1},line=${startLine(result)},endLine=${result.range.end.line + 1}`
+        `title=${escape.property(result.code)},file=${escape.property(relativeSource(result, options))},` +
+        `col=${startColumn(result)},endColumn=${result.range.end.character + 1},line=${startLine(result)},` +
+        `endLine=${result.range.end.line + 1}`
       const link = documentationLink(result.code, options)
-      const documentation = link ? `%0ADocumentation: ${link}` : ""
-      return `::${ANNOTATION_TYPES[result.severity]} ${params}::${result.message.replace(/\n/g, "%0A")}${documentation}`
+      const documentation = link ? `%0ADocumentation: ${compat ? link : escapeData(link)}` : ""
+      return `::${ANNOTATION_TYPES[result.severity]} ${params}::${escape.data(result.message)}${documentation}`
     })
     .join("\n")
+}
