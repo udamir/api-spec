@@ -27,6 +27,7 @@ import {
   writeOutputSet,
   writeSingle,
   type BundleOptions,
+  type BundleInput,
   type BundleResult,
   type OutputFile,
   type OutputFormat,
@@ -176,11 +177,43 @@ function mapName(out: string): string {
 }
 
 /** The files of the output directory: outputs, source maps, then `bundle.json` (renamed last). */
-function outputSet(result: BundleResult, manifest: Manifest, sourcemap: boolean): OutputFile[] {
+/** An output as the command writes it: its text and, with `--sourcemap`, the text of its source map. */
+interface TextOutput {
+  readonly kind: OutputKind;
+  readonly file: string;
+  readonly text: string;
+  readonly digest: string;
+  readonly mapText?: string;
+}
+
+/** A bundle result holding only what the command writes and reports. */
+interface Bundled extends Omit<BundleResult, 'outputs' | 'assembled'> {
+  readonly outputs: readonly TextOutput[];
+}
+
+/**
+ * Bundles and keeps only texts: the output documents, the source map objects and the assembled document are released
+ * before `--verify` bundles again, so the two runs do not hold two results at once (performance-005).
+ */
+async function bundledTexts(input: BundleInput, sourcemap: boolean): Promise<Bundled> {
+  const { outputs, assembled: _assembled, ...rest } = await bundleTree(input);
+  return {
+    ...rest,
+    outputs: outputs.map((output) => ({
+      kind: output.kind,
+      file: output.file,
+      text: output.text,
+      digest: output.digest,
+      ...(sourcemap ? { mapText: jsonText(output.map) } : {}),
+    })),
+  };
+}
+
+function outputSet(result: Bundled, manifest: Manifest): OutputFile[] {
   const files: OutputFile[] = [];
   for (const output of result.outputs) {
     files.push({ name: output.file, text: output.text });
-    if (sourcemap) files.push({ name: mapFile(manifest.name, output.kind), text: jsonText(output.map) });
+    if (output.mapText !== undefined) files.push({ name: mapFile(manifest.name, output.kind), text: output.mapText });
   }
   const listing = {
     name: manifest.name,
@@ -195,22 +228,22 @@ function outputSet(result: BundleResult, manifest: Manifest, sourcemap: boolean)
 async function write(
   env: CommandEnv,
   flags: BundleFlags,
-  bundled: { result: BundleResult; manifest: Manifest },
+  bundled: { result: Bundled; manifest: Manifest },
 ): Promise<string[]> {
   const { result, manifest } = bundled;
   const [first] = result.outputs;
   if (flags.out !== undefined && first !== undefined) {
     const path = resolve(env.cwd, flags.out);
     await writeSingle(path, first.text);
-    if (flags.sourcemap) await writeSingle(mapName(path), jsonText(first.map));
+    if (first.mapText !== undefined) await writeSingle(mapName(path), first.mapText);
     return [flags.out];
   }
-  const files = outputSet(result, manifest, flags.sourcemap);
+  const files = outputSet(result, manifest);
   await writeOutputSet(resolve(env.cwd, flags.outDir ?? DEFAULT_DIR), files);
   return files.map((file) => file.name);
 }
 
-function data(result: BundleResult, written: readonly string[]): Json {
+function data(result: Bundled, written: readonly string[]): Json {
   return {
     checked: result.checked,
     written: [...written],
@@ -232,7 +265,7 @@ async function bundleRun(
     outputLint: hooks.lint,
     ...(check === undefined ? {} : { preCheck: () => Promise.resolve(check.findings) }),
   };
-  const result = await bundleTree(input);
+  const result = await bundledTexts(input, flags.sourcemap);
   const blocked = result.blocked || incomplete(check);
   const verified = flags.verify && !blocked ? await verifyBundle(input, result) : [];
   const findings = [...result.findings, ...verified];

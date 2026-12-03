@@ -19,7 +19,7 @@ import type { Tree } from '../layout/index.ts';
 import { order } from '../normalize/index.ts';
 import { CORE_REGISTRY, createFinding, createRuleRegistry, type Finding } from '../report/index.ts';
 import { digestFiles, type FileEntry } from '../store/index.ts';
-import { getProp, isJsonObject, isString, type Json, type JsonObject } from '../util/index.ts';
+import { getProp, isJsonObject, isString, sha256, type Json, type JsonObject } from '../util/index.ts';
 import { serializeYaml } from '../yaml/index.ts';
 import { hoistMarkers, type MarkerVariants } from './hoist.ts';
 import { bundleComponents } from './names.ts';
@@ -71,6 +71,11 @@ export interface BundledOutput {
   readonly text: string;
   readonly document: JsonObject;
   readonly map: SourceMap;
+  /**
+   * SHA-256 of the document's JSON text (member order kept): the serialized text is a function of it, so `--verify`
+   * compares this digest instead of serializing the second run's output again
+   */
+  readonly digest: string;
 }
 
 export interface BundleResult {
@@ -144,6 +149,13 @@ interface Prepared {
   readonly lineage: Omit<Lineage, 'renamed'>;
   readonly variants: readonly MarkerVariants[];
   readonly infoVersion: string;
+  /** The render merge of `clean`, once computed */
+  readonly memo: { merged?: Merged };
+}
+
+interface Merged {
+  readonly document: JsonObject;
+  readonly findings: Finding[];
 }
 
 function prepare(tree: Tree, stripExtensions: readonly string[]): Prepared {
@@ -162,7 +174,21 @@ function prepare(tree: Tree, stripExtensions: readonly string[]): Prepared {
     lineage: { pre: hoisted.document, relocations: hoisted.relocations, origins: assembled.origins },
     variants: hoisted.variants,
     infoVersion: isString(version) ? version : '',
+    memo: {},
   };
+}
+
+/**
+ * The preparation and render merge `check`'s composition stage made of a tree, handed once to the bundle of the same
+ * tree (`bundle` checks first), so a bundle prepares and merges once instead of twice (performance-005). `--verify`
+ * never takes it: its second run prepares and merges anew.
+ */
+const PREPARED = new WeakMap<Tree, { readonly strip: string; readonly prepared: Prepared }>();
+
+function takePrepared(tree: Tree, stripExtensions: readonly string[]): Prepared {
+  const known = PREPARED.get(tree);
+  PREPARED.delete(tree);
+  return known?.strip === JSON.stringify(stripExtensions) ? known.prepared : prepare(tree, stripExtensions);
 }
 
 /** The origin of a pointer of the prepared document. */
@@ -179,7 +205,12 @@ interface Normalized {
   readonly findings: readonly Finding[];
 }
 
-function merged(prepared: Prepared): { readonly document: JsonObject; readonly findings: Finding[] } {
+function merged(prepared: Prepared): Merged {
+  prepared.memo.merged ??= merge(prepared);
+  return prepared.memo.merged;
+}
+
+function merge(prepared: Prepared): Merged {
   const result = mergeDocument(prepared.clean);
   const findings = composeFindings({
     issues: result.issues,
@@ -194,7 +225,9 @@ function merged(prepared: Prepared): { readonly document: JsonObject; readonly f
  * assembly and merge, located at the same tree places (so `bundle` can drop the ones its check stage already reported).
  */
 export function compositionFindings(tree: Tree, stripExtensions: readonly string[]): Finding[] {
-  return merged(prepare(tree, stripExtensions)).findings;
+  const prepared = prepare(tree, stripExtensions);
+  PREPARED.set(tree, { strip: JSON.stringify(stripExtensions), prepared });
+  return merged(prepared).findings;
 }
 
 function renderForm(prepared: Prepared): Normalized {
@@ -246,12 +279,12 @@ function located(origin: { readonly file: string; readonly pointer: string } | u
   return origin === undefined ? { pointer } : { file: origin.file, pointer: origin.pointer };
 }
 
-function outputFindings(document: JsonObject, map: SourceMap): Finding[] {
+function outputFindings(document: JsonObject, mapOf: () => SourceMap): Finding[] {
   return validateOutput(document).map((problem) =>
     createFinding(BD.require('BD-004'), {
       template: problem.template,
-      ...located(lookupSourceMap(map, problem.pointer), problem.pointer),
-      actual: { output: map.output, pointer: problem.pointer },
+      ...located(lookupSourceMap(mapOf(), problem.pointer), problem.pointer),
+      actual: { output: mapOf().output, pointer: problem.pointer },
     }),
   );
 }
@@ -266,6 +299,21 @@ function variantFindings(prepared: Prepared): Finding[] {
   );
 }
 
+interface OutputContext {
+  readonly options: BundleOptions;
+  readonly digest: string;
+}
+
+/** The digest `--verify` compares: SHA-256 of the document's JSON text, member order kept. */
+function documentDigest(document: JsonObject): string {
+  return sha256(JSON.stringify(document));
+}
+
+/** An output document as it is serialized: stamped, in canonical order. */
+function outputDocument(document: JsonObject, context: OutputContext): JsonObject {
+  return canonical(stamped(document, context.options, context.digest));
+}
+
 function bundleOutput(
   prepared: Prepared,
   kind: OutputKind,
@@ -273,16 +321,25 @@ function bundleOutput(
 ): { readonly output: BundledOutput; readonly findings: readonly Finding[] } {
   const { options, digest } = context;
   const normal = normalized(prepared, kind, options);
-  const document = canonical(stamped(normal.document, options, digest));
+  const document = outputDocument(normal.document, context);
   const file = outputFile(options.name, kind, options.format);
-  const map = sourceMap({
-    output: document,
-    lineage: { ...prepared.lineage, renamed: normal.renamed },
+  const lineage = { ...prepared.lineage, renamed: normal.renamed };
+  // built on first use (a located finding or --sourcemap): on a large tree a map holds a pointer for every node
+  let built: SourceMap | undefined;
+  const mapOf = (): SourceMap => (built ??= sourceMap({ output: document, lineage, file, sourceDigest: digest }));
+  const findings = [...normal.findings, ...outputFindings(document, mapOf)];
+  const text = serialize(document, options.format);
+  const output: BundledOutput = {
+    kind,
     file,
-    sourceDigest: digest,
-  });
-  const findings = [...normal.findings, ...outputFindings(document, map)];
-  return { output: { kind, file, text: serialize(document, options.format), document, map }, findings };
+    text,
+    document,
+    digest: documentDigest(document),
+    get map() {
+      return mapOf();
+    },
+  };
+  return { output, findings };
 }
 
 /** BD-004 for the engine problems of each output whose engine rule the assembled document does not break. */
@@ -333,7 +390,7 @@ export async function bundleTree(input: BundleInput): Promise<BundleResult> {
   const checked = !input.options.skipCheck;
   if (checks.some(isError))
     return { outputs: [], findings: checks, sourceDigest: digest, infoVersion: '', checked, blocked: true };
-  const prepared = prepare(input.tree, input.options.stripExtensions);
+  const prepared = takePrepared(input.tree, input.options.stripExtensions);
   const results = input.options.outputs.map((kind) => bundleOutput(prepared, kind, { options: input.options, digest }));
   const outputs = results.map((result) => result.output);
   const linted = await lintFindings(input.outputLint, prepared.clean, outputs);
@@ -357,7 +414,7 @@ function outputLevels(
   context: { readonly options: BundleOptions; readonly digest: string },
 ): Finding[] {
   const normal = normalized(prepared, kind, context.options);
-  const document = canonical(stamped(normal.document, context.options, context.digest));
+  const document = outputDocument(normal.document, context);
   const problems = validateOutput(document).map((problem) =>
     createFinding(BD.require('BD-004'), { template: problem.template, pointer: problem.pointer }),
   );
@@ -378,12 +435,27 @@ export async function bundleState(input: BundleInput): Promise<Pick<BundleResult
   return { blocked: [...variantFindings(prepared), ...own].some(isError), assembled: prepared.clean };
 }
 
-/** `--verify` (BD-005): bundles twice and compares every output byte for byte. */
-export async function verifyBundle(input: BundleInput, first: BundleResult): Promise<Finding[]> {
-  const { outputLint: _validated, ...again } = input;
-  const second = await bundleTree(again);
-  const texts = new Map(second.outputs.map((output) => [output.file, output.text]));
-  return first.outputs
-    .filter((output) => texts.get(output.file) !== output.text)
-    .map((output) => createFinding(BD.require('BD-005'), { template: 'differs', actual: { file: output.file } }));
+/**
+ * `--verify` (BD-005): bundles again and compares every output. The second run repeats every stage that decides the
+ * bytes (source digest, assembly, hoisting, the merge, normalization, stamping, canonical order) one output at a time
+ * and compares the digest of its document's JSON text (member order kept) with the first run's: the pinned serializer
+ * writes equal documents to equal bytes, so this is the byte comparison without serializing again. It builds no source
+ * map and runs neither the check stage (its findings are the first run's) nor validation, which decide no byte
+ * (performance-005: the 20,000-file profile's peak was 1.8-2.1 GB with two whole runs, over the 2 GiB of AD §17.5).
+ */
+export function verifyBundle(
+  input: BundleInput,
+  first: { readonly outputs: readonly Pick<BundledOutput, 'kind' | 'file' | 'digest'>[] },
+): Promise<Finding[]> {
+  const context = { options: input.options, digest: sourceDigestOf(input.tree, input.manifest) };
+  const prepared = prepare(input.tree, input.options.stripExtensions);
+  const differs = first.outputs.filter((output) => {
+    const normal = normalized(prepared, output.kind, input.options);
+    return documentDigest(outputDocument(normal.document, context)) !== output.digest;
+  });
+  return Promise.resolve(
+    differs.map((output) =>
+      createFinding(BD.require('BD-005'), { template: 'differs', actual: { file: output.file } }),
+    ),
+  );
 }

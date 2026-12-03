@@ -13,6 +13,7 @@ import {
   bundleComponents,
   bundleState,
   bundleTree,
+  compositionFindings,
   entryDocument,
   hoistMarkers,
   lookupSourceMap,
@@ -174,12 +175,30 @@ describe('bundleTree on the catalog tree', () => {
     expect(result.outputs[0]?.text.startsWith('{\n  "openapi"')).toBe(true);
   });
 
-  it('is deterministic and verifies byte equality', async () => {
+  it("reuses check's preparation and merge of the same tree once, with the same outputs (performance-005)", async () => {
+    const fresh = await bundleTree({ tree: await buildTree(CATALOG), options: OPTIONS });
+    const tree = await buildTree(CATALOG);
+    const findings = compositionFindings(tree, []);
+    const reused = await bundleTree({ tree, options: OPTIONS });
+    expect(reused.outputs.map((output) => output.text)).toEqual(fresh.outputs.map((output) => output.text));
+    expect(reused.findings.filter((finding) => finding.rule.startsWith('BD-0'))).toEqual(
+      fresh.findings.filter((finding) => finding.rule.startsWith('BD-0')),
+    );
+    expect(findings).toEqual([]);
+    const other = await buildTree(CATALOG);
+    compositionFindings(other, ['x-*']);
+    const again = await bundleTree({ tree: other, options: OPTIONS });
+    expect(again.outputs.map((output) => output.text)).toEqual(fresh.outputs.map((output) => output.text));
+    const [first] = again.outputs;
+    expect(first?.map).toBe(first?.map);
+  });
+
+  it('is deterministic and verifies equality of every output document (its JSON digest)', async () => {
     const tree = await buildTree(CATALOG);
     const input = { tree, options: OPTIONS };
     const first = await bundleTree(input);
     expect(await verifyBundle(input, first)).toEqual([]);
-    const tampered = { ...first, outputs: first.outputs.map((output) => ({ ...output, text: `${output.text}#` })) };
+    const tampered = { ...first, outputs: first.outputs.map((output) => ({ ...output, digest: `${output.digest}#` })) };
     const findings = await verifyBundle(input, tampered);
     expect(findings.map((finding) => [finding.rule, finding.actual])).toEqual([
       ['BD-005', { file: 'catalog.yaml' }],
