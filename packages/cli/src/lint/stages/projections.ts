@@ -1,7 +1,8 @@
 /**
  * Projection shape (AD §5.3, ME rules): a projection is a `$ref` to a schema file with sibling keywords that only narrow
- * it. A sibling may not loosen or retype its target (ME-004); a field is not both required and excluded, and a required
- * field is defined somewhere (ME-007); `false` excludes a property only inside a projection (ME-009); a projection that
+ * it. A sibling may not loosen or retype its target (ME-004); a field is not both required and excluded (by the
+ * projection or by its target, whose `allOf` parts and their references count), and a required field is defined
+ * somewhere (ME-007); `false` excludes a property only inside a projection (ME-009); a projection that
  * adds a scalar field is suspicious (ME-010); a closed projection keeps only fields its target defines (ME-011).
  */
 import type { Tree } from '../../layout/index.ts';
@@ -33,6 +34,8 @@ const COMPOSED = ['allOf', 'anyOf', 'oneOf', '$ref', 'additionalProperties', 'pa
 interface Projection {
   readonly node: SchemaNode;
   readonly target: JsonObject;
+  /** The target's file and file pointer */
+  readonly at: { readonly file: string; readonly pointer: string };
 }
 
 interface Pair {
@@ -48,7 +51,60 @@ function projectionOf(tree: Tree, node: SchemaNode): Projection | undefined {
   if (resolved?.ok !== true || Object.keys(node.value).length < 2) return undefined;
   const model = tree.files.get(resolved.file)?.model;
   const target = model === undefined ? undefined : getAtPointer(model.content, resolved.rest);
-  return isJsonObject(target) ? { node, target } : undefined;
+  return isJsonObject(target) ? { node, target, at: { file: resolved.file, pointer: resolved.pointer } } : undefined;
+}
+
+interface RequiredWalk {
+  readonly tree: Tree;
+  /** Schemas already walked (a reference cycle is followed once) */
+  readonly seen: Set<JsonObject>;
+}
+
+/** The schema a reference written in `file` names, with the file it is in. */
+function referencedSchema(
+  tree: Tree,
+  file: string,
+  ref: Json | undefined,
+): { file: string; schema: JsonObject } | undefined {
+  const resolved = isString(ref) ? resolveReference(file, ref) : undefined;
+  if (resolved?.ok !== true) return undefined;
+  const model = tree.files.get(resolved.file)?.model;
+  const schema = model === undefined ? undefined : getAtPointer(model.content, resolved.rest);
+  return isJsonObject(schema) ? { file: resolved.file, schema } : undefined;
+}
+
+/** The names a schema requires: its own `required`, its `allOf` parts' and those of the schemas they reference. */
+function requiredNames(walk: RequiredWalk, file: string, schema: JsonObject): string[] {
+  if (walk.seen.has(schema)) return [];
+  walk.seen.add(schema);
+  const own = getProp(schema, 'required');
+  const parts = getProp(schema, 'allOf');
+  const referenced = referencedSchema(walk.tree, file, getProp(schema, '$ref'));
+  return [
+    ...(isJsonArray(own) ? own.filter(isString) : []),
+    ...(isJsonArray(parts) ? parts.filter(isJsonObject).flatMap((part) => requiredNames(walk, file, part)) : []),
+    ...(referenced === undefined ? [] : requiredNames(walk, referenced.file, referenced.schema)),
+  ];
+}
+
+/** The projection's exclusions of fields its target requires (the render bundle would drop them from `required`). */
+function targetRequiredFindings(tree: Tree, projection: Projection): Finding[] {
+  const { node, target, at } = projection;
+  const own = getProp(node.value, 'required');
+  const listed = new Set(isJsonArray(own) ? own.filter(isString) : []);
+  const properties = getObject(node.value, 'properties') ?? {};
+  const required = new Set(requiredNames({ tree, seen: new Set() }, at.file, target));
+  return [...required]
+    .filter((name) => getProp(properties, name) === false && !listed.has(name))
+    .map((name) =>
+      treeFinding(tree, 'ME-007', {
+        template: 'target-required-excluded',
+        file: node.file.path,
+        pointer: childPointer(childPointer(node.pointer, 'properties'), name),
+        actual: name,
+        related: [{ file: at.file, pointer: at.pointer, role: 'target' }],
+      }),
+    );
 }
 
 function boundLoosens(key: string, sibling: Json, target: Json): boolean {
@@ -164,6 +220,7 @@ function nodeFindings(tree: Tree, node: SchemaNode): Finding[] {
   return [
     ...pairs(projection).flatMap((pair) => pairFindings(tree, node.file.path, pair)),
     ...requiredFindings(tree, projection),
+    ...targetRequiredFindings(tree, projection),
     ...addedFindings(tree, projection),
   ];
 }

@@ -96,11 +96,12 @@ const PROJECTION_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'projection-required',
     description:
-      'A projection requires a field it excludes (false), or a field neither the target nor the projection defines.',
+      'A projection requires a field it excludes (false), excludes a field its target requires, or requires a field neither the target nor the projection defines.',
     fixability: 'manual',
     action: EDIT,
     templates: {
       'required-excluded': 'A field is required and excluded in the same projection.',
+      'target-required-excluded': 'A projection excludes a field its target requires.',
       'required-undefined': 'A required field is defined neither by the target nor by the projection.',
     },
   }),

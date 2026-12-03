@@ -68,6 +68,33 @@ describe('projections stage', () => {
     expect(await project({ $ref: REF, required: ['ghost'] }, open)).toEqual([]);
   });
 
+  it('reports an exclusion of a field the target requires (ME-007, issues-05)', async () => {
+    const required = {
+      ...BASE,
+      required: ['id'],
+      allOf: [{ required: ['name'] }, { $ref: './Part.yaml#/v1.0' }, { $ref: './Part.yaml#/v1.0' }, { $ref: 'x:' }],
+    };
+    const files = withFiles(shared, {
+      'schemas/Base.yaml': modelFile(required),
+      'schemas/Part.yaml': modelFile({ required: ['other'], allOf: [{ $ref: './Base.yaml#/v1.0' }] }),
+      'schemas/View.yaml': modelFile({
+        properties: {
+          v: { $ref: REF, required: ['id'], properties: { id: false, name: false, other: false, more: false } },
+        },
+      }),
+    });
+    const findings = await stageFindings(PROJECTIONS_STAGE, files);
+    expect(brief(findings)).toEqual([
+      `ME-007 required-excluded ${AT}/required`,
+      `ME-007 target-required-excluded ${AT}/properties/name`,
+      `ME-007 target-required-excluded ${AT}/properties/other`,
+    ]);
+    expect(findings[1]?.actual).toBe('name');
+    expect(findings[1]?.related).toEqual([
+      expect.objectContaining({ file: 'schemas/Base.yaml', pointer: '/v1.0', role: 'target' }),
+    ]);
+  });
+
   it('reports false outside a projection (ME-009)', async () => {
     expect(await project({ type: 'object', properties: { a: false, b: { type: 'string' } } })).toEqual([
       `ME-009 false-outside ${AT}/properties/a`,
