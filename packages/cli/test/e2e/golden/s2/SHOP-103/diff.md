@@ -27,7 +27,7 @@ None.
 #### `schemas/Order.yaml`
 
 - `customer` → `loyaltyTier`: added (non-breaking)
-- `note` → `description`: documentation (documentation)
+- `note` → `description`: changed from `Note from the customer` to `Delivery instructions` (documentation)
 - Recorded by `SHOP-103` (`v1.2`): `update /properties/note/description`, `add /properties/customer/properties/loyaltyTier`
 - Reaches 4: `createOrder`, `getOrder`, `listOrders`, `updateOrder`
 - Cascade: 4 endpoint files moved their reference: `api/orders/createOrder.yaml`, `api/orders/getOrder.yaml`, `api/orders/listOrders.yaml`, `api/orders/updateOrder.yaml`

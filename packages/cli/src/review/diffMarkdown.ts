@@ -5,7 +5,7 @@
 import type { Finding } from '../report/index.ts';
 import { canonicalJson, type Json } from '../util/index.ts';
 import { capped, cell, changeMd, classMd, code, listMd, partMd, shortCommit, shownChanges, valueMd } from './md.ts';
-import { quietFiles, schemaPlace } from './text.ts';
+import { inlineValues, quietFiles, schemaPlace } from './text.ts';
 import type {
   DecisionItem,
   DiffReport,
@@ -114,10 +114,25 @@ function fieldClasses(field: FieldChange): string {
     : ` (request ${classMd(request)}, response ${classMd(response)})`;
 }
 
+/** What a field change did: the kind, except a documentation change, which says what happened (its class says the rest). */
+function fieldVerb(field: FieldChange): string {
+  if (field.kind !== 'documentation') return field.kind;
+  if (field.before === undefined) return 'added';
+  return field.after === undefined ? 'removed' : 'changed';
+}
+
+/** ` from `a` to `b`` when both values are scalars. */
+function fieldValues(field: FieldChange): string {
+  const { before, after } = field;
+  const values =
+    before === undefined || after === undefined ? undefined : inlineValues({ action: 'replace', before, after });
+  return values === undefined ? '' : ` from ${code(values.before)} to ${code(values.after)}`;
+}
+
 function fieldLine(field: FieldChange): string {
   const { place, subject } = schemaPlace(field.pointer);
   const what = subject === undefined ? '' : `${partMd(subject)} `;
-  return `- ${place.map(partMd).join(' → ')}: ${what}${field.kind}${fieldClasses(field)}`;
+  return `- ${place.map(partMd).join(' → ')}: ${what}${fieldVerb(field)}${fieldValues(field)}${fieldClasses(field)}`;
 }
 
 function modelDetails(item: ModelItem): string[] {

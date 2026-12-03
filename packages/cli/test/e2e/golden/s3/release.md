@@ -33,7 +33,7 @@ None.
 #### `schemas/Order.yaml`
 
 - `customer` → `loyaltyTier`: added (non-breaking)
-- `note` → `description`: documentation (documentation)
+- `note` → `description`: changed from `Note from the customer` to `Delivery instructions` (documentation)
 - `trackingNumber`: added (non-breaking)
 - Recorded by `SHOP-101` (`v1.1`): `add /properties/trackingNumber`
 - Recorded by `SHOP-103` (`v1.2`): `update /properties/note/description`, `add /properties/customer/properties/loyaltyTier`
