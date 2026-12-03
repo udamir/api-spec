@@ -11,11 +11,11 @@ const context = toContext(spectralContext({ formats: ["aas2", "aas2_6"], path: [
 describe("asyncApiPayloadValidation", () => {
   it("waits for the Ajv fallback when the schema needs it", async () => {
     const fn = createAsyncApiPayloadValidation({
-      "2.6.0": { definitions: { [id]: { $id: id, type: "string", errorMessage: "text please" } } },
+      "2.6.0": { definitions: { [id]: { $id: id, type: "string", errorMessage: "text please, not ${0}" } } },
     })
     const results = fn(1, null, context)
     expect(results).toBeInstanceOf(Promise)
-    expect(await results).toEqual([{ message: "text please", path: ["payload"] }])
+    expect(await results).toEqual([{ message: "text please, not 1", path: ["payload"] }])
   })
 
   it("reports a schema that does not compile", () => {

@@ -1,9 +1,10 @@
 // spectral-rulesets' `oasDocumentSchema`: the document validated against the OpenAPI schema of its version (Ajv
-// 2020 with allErrors and ajv-errors), errors worded as Spectral words them. The schemas come from the caller.
+// 2020 with allErrors and ajv-errors in Spectral; natively here), errors worded as Spectral words them. The schemas
+// come from the caller.
 
 import { isPlainObject, itemAt, type FunctionContext, type FunctionResult, type RuleFunction } from "@fast-lint/core"
 import { oas2, oas3_1, oas3_2 } from "@fast-lint/model"
-import { loadFallback, SchemaValidator, type AjvError } from "@fast-lint/validator"
+import { SchemaValidator, type AjvError } from "@fast-lint/validator"
 import { ANY_INPUT, defineFunction } from "../define/define.ts"
 import { resolveInlineRef } from "./inline-ref.ts"
 import { leven } from "./leven.ts"
@@ -83,10 +84,8 @@ export const createOasDocumentSchema = (schemas: OasDocumentSchemas): RuleFuncti
     (input, _options, context: FunctionContext) => {
       const formats = context.document.formats
       if (formats === null || formats === undefined) return undefined
-      const schema = schemaOf(schemas, formats)
-      return validator.needsFallback(schema, { allErrors: true })
-        ? loadFallback().then(() => run(input, schema))
-        : run(input, schema)
+      // The OpenAPI schemas run natively (ajv-errors' errorMessage, run-time evaluated properties): no Ajv fallback.
+      return run(input, schemaOf(schemas, formats))
     },
   )
 }

@@ -350,8 +350,8 @@ describe("oasSchema", () => {
 
   it("loads the Ajv fallback when a schema needs it", async () => {
     const context = toContext(spectralContext({ formats: ["oas3", "oas3_1"] }))
-    const schema = { unevaluatedProperties: false, anyOf: [{ properties: { a: {} } }, { properties: { b: {} } }] }
-    const result = oasSchema({ a: 1, c: 2 }, { schema }, context)
+    const schema = { unevaluatedItems: false, anyOf: [{ prefixItems: [{}] }, { prefixItems: [{}, {}] }] }
+    const result = oasSchema([1, 2, 3], { schema }, context)
     expect(result).toBeInstanceOf(Promise)
     expect(await result).toHaveLength(1)
   })
