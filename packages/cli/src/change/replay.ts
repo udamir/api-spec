@@ -23,7 +23,7 @@ import { renamedPath, replayItem } from './classify.ts';
 import { buildChanges, emptyLists, headOf, type BlockSeed, type Draft, type GroupHead, type Item } from './draft.ts';
 import { causedBy, followFile, followPath } from './events.ts';
 import { conflictId } from './ids.ts';
-import { nodeOf, rebaseRefs, same } from './nodes.ts';
+import { nodeOf, rebaseRefs, same, sameAuthored } from './nodes.ts';
 import type { PendingConflict, Replayed, ReplayNote, TargetEvent } from './types.ts';
 
 export interface ReplayInput {
@@ -312,10 +312,13 @@ interface Existing {
   readonly final: StateFile;
 }
 
-/** A `new` group meeting an existing file: the same file is R3 (dropped), an endpoint route K3, another file K1. */
+/**
+ * A `new` group meeting an existing file: the same file (apart from derived values) is R3 (dropped), an endpoint route
+ * K3, another file K1.
+ */
 function existingFile(run: Run, at: Existing): false {
   const { draft, names, file, final } = at;
-  if (at.path === names.theirs && same(file.content, final.content)) {
+  if (at.path === names.theirs && sameAuthored(file.content, final.content)) {
     run.drafts.splice(run.drafts.indexOf(draft), 1);
     run.note({ case: 'R3', file: names.theirs, path: '', list: 'new' });
     return false;

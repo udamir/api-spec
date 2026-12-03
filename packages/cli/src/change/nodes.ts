@@ -5,7 +5,14 @@
  */
 import { contentContext, type StateFile } from '../migrate/index.ts';
 import { getNode } from '../paths/index.ts';
-import { relativeReference, resolveReference, splitReference, stripVersionFragment } from '../revision/index.ts';
+import {
+  HISTORY_KEY,
+  VERSIONS_KEY,
+  relativeReference,
+  resolveReference,
+  splitReference,
+  stripVersionFragment,
+} from '../revision/index.ts';
 import { deepEqual, isJsonArray, isJsonObject, isString, objectFromEntries, type Json } from '../util/index.ts';
 
 /** The value with every `$ref` string's version fragment removed (what a migration may write). */
@@ -24,6 +31,24 @@ export function withoutFragments(value: Json): Json {
 export function same(a: Json | undefined, b: Json | undefined): boolean {
   if (a === undefined || b === undefined) return a === b;
   return deepEqual(withoutFragments(a), withoutFragments(b));
+}
+
+/** The root keys apply derives from the migrations (AD §12.2 step 5): a version map or a history, never authored. */
+const DERIVED_ROOT_KEYS: ReadonlySet<string> = new Set([HISTORY_KEY, VERSIONS_KEY]);
+
+/** A file's content without the root keys apply derives. */
+function authored(content: Json): Json {
+  if (!isJsonObject(content)) return content;
+  return objectFromEntries(Object.entries(content).filter(([key]) => !DERIVED_ROOT_KEYS.has(key)));
+}
+
+/**
+ * Whether two files' contents are the same apart from member order, reference versions and the root keys apply derives
+ * (an endpoint's `x-aspec-versions`, a model's `migrations` history): a file another migration created on the target
+ * carries its own derived values, the file a migration creates does not (merge-orders-03).
+ */
+export function sameAuthored(a: Json, b: Json): boolean {
+  return same(authored(a), authored(b));
 }
 
 /** The node at a change path of a file, or `undefined` when the file or the node is absent. */

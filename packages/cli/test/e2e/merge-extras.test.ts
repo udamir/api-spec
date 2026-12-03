@@ -5,8 +5,8 @@
  * tickets adding the same property (equal and different values), and the imported-warning gate on the original S0.
  * `MERGE_ORDERS_OUT=<dir>` writes each case's steps to `<dir>/extras/<name>.json`.
  *
- * Known defect, marked `it.fails` until it is fixed: merge-orders-03 (two tickets creating the identical endpoint file
- * stop on a K3 that needs a person instead of being dropped as R3).
+ * A case for a product defect sets `knownDefect` (it then runs as `it.fails`); none is open. `K3-same-file-same-content`
+ * covers merge-orders-03: two tickets creating the identical endpoint file give R3 (the second group dropped).
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -342,7 +342,6 @@ const weightIs =
 const PAIRS: PairCase[] = [
   {
     name: 'K3-same-file-same-content',
-    knownDefect: 'merge-orders-03',
     a: async (log, repo) =>
       writeFilesAndCapture(log, repo, 'SHOP-201', {
         'api/stock/movements/listStockMovements.yaml': MOVEMENTS('List stock movements'),

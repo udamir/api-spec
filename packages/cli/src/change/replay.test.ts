@@ -428,6 +428,15 @@ describe('replay: conflicts', () => {
     expect(kinds(same)).toEqual(['K3 new api/orders/getOrderV2.yaml ']);
   });
 
+  it('R3 for an endpoint file the target created with the same content: its derived versions map is not compared', async () => {
+    // merge-orders-03: the target's file carries `x-aspec-versions` written by its own apply (TG-1), the migration's
+    // created file does not, so the two must compare equal apart from what apply derives
+    const result = await replay([copy('api/orders/getOrderV2.yaml')], [[copy('api/orders/getOrderV2.yaml')]]);
+    expect(result.conflicts).toEqual([]);
+    expect(result.migration.changes).toEqual([]);
+    expect(cases(result)).toEqual(['R3 new api/orders/getOrderV2.yaml ']);
+  });
+
   it('K1 for a key the target renamed to another name; K2 for a root rename of a file the target deleted', async () => {
     const feature: ChangeGroup[] = [
       { file: SCHEDULE, rename: [{ path: '/properties/startTs', to: 'begin' }] },

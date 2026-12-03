@@ -192,8 +192,8 @@ describe('budgets', () => {
       expect(budget.wallMs).toBe(Math.min(ceiling.wallMs, wall));
       expect(budget.rssMb).toBe(Math.min(ceiling.rssMb, Math.ceil(rssMb * HEADROOM)));
     }
-    // every step a profile runs was measured at both scales, but the reference-graph profiles': their steps fail today
-    // (performance-001, -007, tests-01), so their budgets are targets until a fixed CLI is measured
+    // every step a profile runs was measured at both scales, but the reference-graph profiles': their budgets are targets
+    // (deep-allof still fails on performance-007 and tests-01)
     const unmeasured = new Set(['cyclic-allof', 'deep-allof']);
     for (const profile of Object.values(PROFILES).filter((item) => !unmeasured.has(item.name)))
       for (const step of profile.steps ?? DEFAULT_STEPS)

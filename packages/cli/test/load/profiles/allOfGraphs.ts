@@ -141,15 +141,6 @@ export const CYCLIC_ALLOF: Profile = {
   history: 'branch',
   steps: STEPS,
   exits: EXITS,
-  knownDefects: {
-    smoke: {
-      'migration-apply': 'performance-001',
-      check: 'performance-001',
-      'fix-plan': 'performance-001',
-      bundle: 'performance-001',
-    },
-    full: { 'migration-apply': 'performance-001' },
-  },
   pending: [],
   sweep: {
     unit: 'schemas',
@@ -166,9 +157,11 @@ export const DEEP_ALLOF: Profile = {
   steps: STEPS,
   exits: EXITS,
   knownDefects: {
+    // performance-007: the reports list a shared model's change once per reference path (175 to 200 MB, about 2 GB RSS)
     smoke: { diff: 'performance-007', changelog: 'performance-007' },
-    // tests-01: apply and changelog overflow the stack in compare (schemaChanges through the compositions) at 50
-    // nodes; check, fix --plan and bundle then see the unapplied migration (RV-016, exit 6)
+    // tests-01, the same root cause in compare: a change list holds one change per reference path, so it grows with the
+    // paths of the DAG; at 50 nodes `properties` spreads one into `push` past V8's argument limit (RangeError, exit 4)
+    // in apply and changelog; check, fix --plan and bundle then see the unapplied migration (RV-016, exit 6)
     full: {
       'migration-apply': 'tests-01',
       check: 'tests-01',

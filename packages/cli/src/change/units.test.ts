@@ -11,7 +11,7 @@ import { noteFindings } from './findings.ts';
 import { causedBy, followFile, followPath, targetEvents, targetMigrations, type TargetMigration } from './events.ts';
 import type { ChangeGroup } from '../migrate/index.ts';
 import { conflictId } from './ids.ts';
-import { nodeOf, rebaseRefs, same, withoutFragments } from './nodes.ts';
+import { nodeOf, rebaseRefs, same, sameAuthored, withoutFragments } from './nodes.ts';
 import { parseState, stateJson } from './state.ts';
 import type { RebaseState, TargetEvent } from './types.ts';
 
@@ -27,6 +27,17 @@ describe('nodes', () => {
     expect(same(undefined, undefined)).toBe(true);
     expect(same(undefined, 1)).toBe(false);
     expect(same(1, undefined)).toBe(false);
+  });
+
+  it('compares file contents without the root keys apply derives (merge-orders-03)', () => {
+    const created = { summary: 'S', schema: { $ref: './A.yaml' } };
+    const applied = { 'x-aspec-versions': { 'v1.0': 'TG-1' }, summary: 'S', schema: { $ref: './A.yaml#/v1.0' } };
+    expect(sameAuthored(applied, created)).toBe(true);
+    expect(sameAuthored({ migrations: [{ version: 'v1.0' }], type: 'string' }, { type: 'string' })).toBe(true);
+    // a derived key below the root is content
+    expect(sameAuthored({ a: { 'x-aspec-versions': {} } }, { a: {} })).toBe(false);
+    expect(sameAuthored({ ...created, summary: 'T' }, created)).toBe(false);
+    expect(sameAuthored('raw', 'raw')).toBe(true);
   });
 
   it('reads no node from a raw file or a missing one', () => {
