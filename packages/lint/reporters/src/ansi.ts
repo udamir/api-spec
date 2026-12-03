@@ -60,15 +60,18 @@ export const stripAnsi = (text: string): string => text.replace(ANSI, "")
 
 /**
  * Emoji as emoji-regex 8.0.0 (Unicode 12) matches them: the runtime's RGI emoji, minus the code points assigned after
- * Unicode 12 in the emoji blocks, plus the single code points that emoji-regex 8 matches but RGI does not.
+ * Unicode 12 in the emoji blocks, plus the single code points that emoji-regex 8 matches but RGI does not. Compiling
+ * the `v`-flag expression takes about 7 ms, so it is built on first use (only `pretty` measures widths).
  */
-const EMOJI = new RegExp(
-  String.raw`(?![\u{1F6D6}-\u{1F6DF}\u{1F6FB}-\u{1F6FF}\u{1F7F0}-\u{1F7FF}\u{1F90C}\u{1F972}\u{1F977}-\u{1F979}` +
-    String.raw`\u{1F9A3}\u{1F9A4}\u{1F9AB}-\u{1F9AD}\u{1F9CB}\u{1F9CC}\u{1FA74}-\u{1FA77}\u{1FA7B}-\u{1FA7F}` +
-    String.raw`\u{1FA83}-\u{1FA8F}\u{1FA96}-\u{1FAFF}])\p{RGI_Emoji}` +
-    String.raw`|[\u261D\u26F9\u270C\u270D\u{1F1E6}-\u{1F1FF}\u{1F3CB}\u{1F3CC}\u{1F574}\u{1F575}\u{1F590}]`,
-  "gv",
-)
+let emoji: RegExp | undefined
+const emojiExpression = (): RegExp =>
+  (emoji ??= new RegExp(
+    String.raw`(?![\u{1F6D6}-\u{1F6DF}\u{1F6FB}-\u{1F6FF}\u{1F7F0}-\u{1F7FF}\u{1F90C}\u{1F972}\u{1F977}-\u{1F979}` +
+      String.raw`\u{1F9A3}\u{1F9A4}\u{1F9AB}-\u{1F9AD}\u{1F9CB}\u{1F9CC}\u{1FA74}-\u{1FA77}\u{1FA7B}-\u{1FA7F}` +
+      String.raw`\u{1FA83}-\u{1FA8F}\u{1FA96}-\u{1FAFF}])\p{RGI_Emoji}` +
+      String.raw`|[\u261D\u26F9\u270C\u270D\u{1F1E6}-\u{1F1FF}\u{1F3CB}\u{1F3CC}\u{1F574}\u{1F575}\u{1F590}]`,
+    "gv",
+  ))
 
 /** is-fullwidth-code-point 3: East Asian wide and fullwidth ranges. */
 const FULLWIDTH: readonly (readonly [number, number])[] = [
@@ -101,7 +104,7 @@ const PRINTABLE_ASCII = /^[ -~]*$/
 /** string-width 4.2.3: columns of `text` in a terminal. */
 export const stringWidth = (text: string): number => {
   if (PRINTABLE_ASCII.test(text)) return text.length
-  const plain = stripAnsi(text).replace(EMOJI, "  ")
+  const plain = stripAnsi(text).replace(emojiExpression(), "  ")
   let width = 0
   for (const char of plain) {
     // `for…of` yields whole code points, so `codePointAt(0)` is defined.

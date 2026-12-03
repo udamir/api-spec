@@ -1,6 +1,14 @@
 // spectral-core `prepareResults`: de-duplication by fingerprint, then the deterministic sort (D-04).
 
-import { numericCollator, sign, textCollator, type LintResult, type Position, type Range } from "@fast-lint/core"
+import {
+  numericCollator,
+  sign,
+  textCollator,
+  type Collator,
+  type LintResult,
+  type Position,
+  type Range,
+} from "@fast-lint/core"
 
 const rangeText = ({ start, end }: Range): string =>
   `{"start":{"line":${start.line},"character":${start.character}},"end":{"line":${end.line},"character":${end.character}}}`
@@ -12,7 +20,7 @@ export const fingerprint = (result: LintResult): string => {
   return id + result.message
 }
 
-const compareOptional = (left: string | undefined, right: string | undefined, collator: Intl.Collator): number => {
+const compareOptional = (left: string | undefined, right: string | undefined, collator: Collator): number => {
   if (left === undefined) return right === undefined ? 0 : -1
   if (right === undefined) return 1
   return sign(collator.compare(left, right))

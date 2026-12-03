@@ -1,6 +1,6 @@
 # @fast-lint/reporters
 
-Output formats for lint results. The formats have Spectral CLI's names and write the same bytes as `@stoplight/spectral-formatters` 1.6.0 (the version Spectral CLI 6.17.1 uses), except for the deviations listed below. The package has no runtime dependency besides `@fast-lint/core` and no Node API: it runs in browsers (the `pretty` width measurement needs the RegExp `v` flag: Node 20+, current browsers).
+Output formats for lint results. The formats have Spectral CLI's names and write the same bytes as `@stoplight/spectral-formatters` 1.6.0 (the version Spectral CLI 6.17.1 uses), except for the deviations listed below. The package has no runtime dependency besides `@fast-lint/core` and no Node API: it runs in browsers (the `pretty` width measurement needs the RegExp `v` flag: Node 20+, current browsers; that expression is compiled on first use, as it takes about 7 ms).
 
 ## Exports
 

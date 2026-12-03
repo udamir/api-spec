@@ -16,7 +16,7 @@ export {
   setOwn,
   type JsonObject,
 } from "./json.ts"
-export { codePointCompare, compareRanges, numericCollator, sign, textCollator } from "./order.ts"
+export { codePointCompare, compareRanges, numericCollator, sign, textCollator, type Collator } from "./order.ts"
 export {
   escapePointerToken,
   fromPointer,
