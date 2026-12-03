@@ -126,6 +126,22 @@ describe('differences and replays', () => {
 });
 
 describe('the expected tree', () => {
+  it('reads a base with its own manifest layout, else with the given one', async () => {
+    const repo = await gitSandbox();
+    await repo.write({
+      'endpoints/x/getX.yaml': endpointFile('GET /x'),
+      'aspec.yaml': 'format: 1\nname: a\napiFolder: /endpoints\n',
+    });
+    const own = await repo.commit('own layout');
+    expect((await readBase({ cwd: repo.dir }, own, DEFAULT_LAYOUT)).state.has('endpoints/x/getX.yaml')).toBe(true);
+    await repo.write({ 'aspec.yaml': 'format: [\n' });
+    const broken = await repo.commit('broken manifest');
+    expect((await readBase({ cwd: repo.dir }, broken, DEFAULT_LAYOUT)).state.has('endpoints/x/getX.yaml')).toBe(false);
+    await repo.remove(['aspec.yaml']);
+    const none = await repo.commit('no manifest');
+    expect((await readBase({ cwd: repo.dir }, none, DEFAULT_LAYOUT)).state.has('endpoints/x/getX.yaml')).toBe(false);
+  });
+
   it('needs a base commit (MN-009) and refuses model-shaped content of new model files (RV-013)', async () => {
     await expect(readBase({ cwd: '.' }, undefined, DEFAULT_LAYOUT)).rejects.toMatchObject({
       seed: { rule: 'MN-009', actual: null },
