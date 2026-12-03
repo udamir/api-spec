@@ -40,7 +40,7 @@ import {
   ROOT_FILE,
   effectiveLayout,
   loadTree,
-  treeFolderOf,
+  FIXED_FOLDERS,
   readManifest,
   type Manifest,
   type Tree,
@@ -53,7 +53,7 @@ import {
   type Finding,
   type Report,
 } from '../../report/index.ts';
-import { FsStore, type FileStore } from '../../store/index.ts';
+import { FsStore, asciiFold, type FileStore } from '../../store/index.ts';
 import { AspecError, type Json } from '../../util/index.ts';
 import { serializeYaml } from '../../yaml/index.ts';
 import type { CliContext, CommandEnv, CommandModule, CommandResult } from '../context.ts';
@@ -91,14 +91,20 @@ export interface BundleHooks {
 
 const HOOKS: BundleHooks = { check: checkLoadedTree, lint: engineErrors };
 
-/** The tree's own files a bundle may never write (the endpoint folder and the fixed folders are checked by layout). */
-const TREE_FILES: ReadonlySet<string> = new Set([ROOT_FILE, MANIFEST_FILE, INVENTORY_FILE]);
+/** The tree's own files a bundle may never write. */
+const TREE_FILES: readonly string[] = [ROOT_FILE, MANIFEST_FILE, INVENTORY_FILE];
 
-/** Whether a repository path (relative, `/`-separated) is a tree folder or file, or inside one. */
+/**
+ * Whether a repository path (relative, `/`-separated) is a tree folder or file, or inside one, compared after ASCII
+ * case folding: on a case-insensitive file system (macOS, Windows) `Schemas/` is `schemas/`.
+ */
 function inTree(path: string, apiFolder: string): boolean {
-  const layout = { apiFolder, stripApiPathPrefix: '' };
-  const migrations = path === MIGRATIONS_FOLDER || path.startsWith(`${MIGRATIONS_FOLDER}/`);
-  return TREE_FILES.has(path) || migrations || treeFolderOf(`${path}/-`, layout) !== undefined;
+  const folded = asciiFold(path);
+  const folders = [apiFolder, ...Object.values(FIXED_FOLDERS), MIGRATIONS_FOLDER].map(asciiFold);
+  return (
+    TREE_FILES.some((file) => asciiFold(file) === folded) ||
+    folders.some((folder) => folded === folder || folded.startsWith(`${folder}/`))
+  );
 }
 
 /**
