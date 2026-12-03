@@ -61,8 +61,8 @@ function absolute(root: string, path: string): string {
   return join(root, ...path.split('/'));
 }
 
-/** Error codes of a file that is not there (its folder may be missing, or be a file). */
-const MISSING_CODES: ReadonlySet<unknown> = new Set(['ENOENT', 'ENOTDIR']);
+/** Error codes of a path that holds no file (missing, below a file, or a folder: writing there fails and rolls back). */
+const MISSING_CODES: ReadonlySet<unknown> = new Set(['EISDIR', 'ENOENT', 'ENOTDIR']);
 
 /**
  * The file's bytes, or `undefined` when it does not exist. Any other failure (a file that cannot be read) is rethrown:
