@@ -251,12 +251,21 @@ importers:
       fast-check:
         specifier: 4.11.0
         version: 4.11.0
+      inflected:
+        specifier: 2.1.0
+        version: 2.1.0
+      jsonschema:
+        specifier: 1.5.0
+        version: 1.5.0
       nimma:
         specifier: 0.2.3
         version: 0.2.3
       typescript:
         specifier: 7.0.2
         version: 7.0.2
+      validator:
+        specifier: 13.15.35
+        version: 13.15.35
       vite-plus:
         specifier: 1.9.0
         version: 1.9.0(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.0.2)
@@ -294,6 +303,9 @@ importers:
 
   packages/compat:
     dependencies:
+      '@fast-lint/adapters':
+        specifier: workspace:*
+        version: link:../adapters
       '@fast-lint/core':
         specifier: workspace:*
         version: link:../core
@@ -306,6 +318,9 @@ importers:
       '@fast-lint/rulesets':
         specifier: workspace:*
         version: link:../rulesets
+      '@fast-lint/validator':
+        specifier: workspace:*
+        version: link:../validator
 
   packages/core: {}
 
@@ -375,6 +390,9 @@ importers:
       '@fast-lint/adapters':
         specifier: workspace:*
         version: link:../adapters
+      '@fast-lint/compat':
+        specifier: workspace:*
+        version: link:../compat
       '@fast-lint/core':
         specifier: workspace:*
         version: link:../core
@@ -384,12 +402,19 @@ importers:
       '@fast-lint/model':
         specifier: workspace:*
         version: link:../model
-      '@fast-lint/query':
-        specifier: workspace:*
-        version: link:../query
       '@fast-lint/rulesets':
         specifier: workspace:*
         version: link:../rulesets
+      '@fast-lint/validator':
+        specifier: workspace:*
+        version: link:../validator
+    devDependencies:
+      '@fast-lint/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@fast-lint/resolver':
+        specifier: workspace:*
+        version: link:../resolver
 
   packages/model:
     dependencies:
@@ -420,6 +445,9 @@ importers:
 
   packages/rulesets:
     dependencies:
+      '@asyncapi/specs':
+        specifier: 6.11.1
+        version: 6.11.1
       '@fast-lint/core':
         specifier: workspace:*
         version: link:../core
@@ -429,9 +457,16 @@ importers:
       '@fast-lint/model':
         specifier: workspace:*
         version: link:../model
-      '@fast-lint/validator':
+    devDependencies:
+      '@fast-lint/adapters':
         specifier: workspace:*
-        version: link:../validator
+        version: link:../adapters
+      '@fast-lint/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@fast-lint/resolver':
+        specifier: workspace:*
+        version: link:../resolver
 
   packages/validator:
     dependencies:
@@ -1802,6 +1837,9 @@ packages:
   immer@9.0.21:
     resolution: {integrity: sha512-bc4NBHqOqSfRW7POMkHd51LvClaeMXpm8dx0e8oE2GORbq5aRK7Bxl4FyzVLdGtLmvLKL7BTDBG5ACQm4HWjTA==}
 
+  inflected@2.1.0:
+    resolution: {integrity: sha512-hAEKNxvHf2Iq3H60oMBHkB4wl5jn3TPF3+fXek/sRwAB5gP9xWs4r7aweSF95f99HFoz69pnZTcu8f0SIHV18w==}
+
   inflight@1.0.6:
     resolution: {integrity: sha512-k92I/b08q4wvFscXCLvqfsHCrjrF7yiXsQuIVvVE7N82W3+aqpzuUdBbfhWcy/FZR3/4IgflMgKLOsvPDrGCJA==}
     deprecated: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
@@ -1958,6 +1996,9 @@ packages:
   jsonpointer@5.0.1:
     resolution: {integrity: sha512-p/nXbhSEcu3pZRdkW1OfJhpsVtW1gd4Wa1fnQc9YLiTfAjn0312eMKimbdIQzuZl9aa9xUGaRlP9T/CJE/ditQ==}
     engines: {node: '>=0.10.0'}
+
+  jsonschema@1.5.0:
+    resolution: {integrity: sha512-K+A9hhqbn0f3pJX17Q/7H6yQfD/5OXgdrR5UE12gMXCiN9D5Xq2o5mddV2QEcX/bjla99ASsAAQUyMCCRWAEhw==}
 
   leven@3.1.0:
     resolution: {integrity: sha512-qsda+H8jTaUaN/x5vzW2rzc+8Rw4TAQ/4KjB46IwK5VH+IlVeeeje/EoZRpiXvIqjFgK84QffqPztGI3VBLG1A==}
@@ -2445,6 +2486,10 @@ packages:
 
   validate-npm-package-name@3.0.0:
     resolution: {integrity: sha512-M6w37eVCMMouJ9V/sdPGnC5H4uDr73/+xdq0FBLO3TFFX1+7wiUY6Es328NN+y43tmY+doUdN9g9J21vqB7iLw==}
+
+  validator@13.15.35:
+    resolution: {integrity: sha512-TQ5pAGhd5whStmqWvYF4OjQROlmv9SMFVt37qoCBdqRffuuklWYQlCNnEs2ZaIBD1kZRNnikiZOS1eqgkar0iw==}
+    engines: {node: '>= 0.10'}
 
   vite-plus@1.9.0:
     resolution: {integrity: sha512-HgGvgE2G2HjnkaFkWPnUSCsBgDkXu0GiD9vKzACG64Wiu9Xoh6P5D34dIepPpTr6XJwnB0inYzz1WNnejUdfpQ==}
@@ -3892,6 +3937,8 @@ snapshots:
 
   immer@9.0.21: {}
 
+  inflected@2.1.0: {}
+
   inflight@1.0.6:
     dependencies:
       once: 1.4.0
@@ -4050,6 +4097,8 @@ snapshots:
       jsep: 1.6.0
 
   jsonpointer@5.0.1: {}
+
+  jsonschema@1.5.0: {}
 
   leven@3.1.0: {}
 
@@ -4590,6 +4639,8 @@ snapshots:
   validate-npm-package-name@3.0.0:
     dependencies:
       builtins: 1.0.3
+
+  validator@13.15.35: {}
 
   vite-plus@1.9.0(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.0.2):
     dependencies:
