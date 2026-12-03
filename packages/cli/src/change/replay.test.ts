@@ -396,6 +396,23 @@ describe('replay: conflicts', () => {
     expect(result.conflicts[0]).toMatchObject({ target: { type: 'integer' }, migration: { type: 'string' } });
   });
 
+  it('moves a new file kept whole by its root rename on the old-base side, so later groups see it there', async () => {
+    const feature: ChangeGroup[] = [
+      {
+        file: 'schemas/Extra.yaml',
+        new: true,
+        content: { type: 'object', properties: { a: { type: 'string' } } },
+        rename: [{ path: '', to: 'schemas/Moved.yaml' }],
+      },
+      { file: 'schemas/Moved.yaml', update: [{ path: '/properties/a/type', value: 'integer' }] },
+    ];
+    const target: ChangeGroup[] = [{ file: 'schemas/Extra.yaml', new: true, content: { type: 'integer' } }];
+    const result = await replay(feature, [target]);
+    expect(kinds(result)[0]).toBe('K1 new schemas/Extra.yaml ');
+    expect(result.migration.changes[0]?.rename).toEqual([{ path: '', to: 'schemas/Moved.yaml' }]);
+    expect(result.conflicts[1]).toMatchObject({ file: 'schemas/Moved.yaml', base: 'string', migration: 'integer' });
+  });
+
   it('K3: the endpoint version to create exists on the target, at its path or under another name', async () => {
     const result = await replay([copy('api/orders/getOrderV2.yaml')], [[copy('api/orders/getOrderNext.yaml')]]);
     expect(kinds(result)).toEqual(['K3 new api/orders/getOrderV2.yaml ']);

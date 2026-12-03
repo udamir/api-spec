@@ -128,7 +128,7 @@ function advanceOurs(run: Run, names: Names, change: { list: ChangeListName; ite
   /* v8 ignore next -- the migration applies on its old base, so the file of every change exists there */
   if (file === undefined) return before;
   const result = applyChange(file.content, contentContext(file), change);
-  /* v8 ignore next -- the change applied on the old base; only a root rename of a group kept whole fails here */
+  /* v8 ignore next -- the migration applies on its old base in this order (root renames move the file instead) */
   if (result.ok) setContent(run.ours, names.ours, result.value);
   return before;
 }
@@ -250,12 +250,24 @@ function replayGroupLists(run: Run, group: ChangeGroup, at: { draft: Draft; name
     for (const original of group[list] ?? []) replayChange(run, at.names, { draft: at.draft, list, original });
 }
 
+/** Advances the old-base side by an item of a group kept whole: a root rename moves the file there. */
+function advanceWhole(run: Run, names: Names, change: { list: ChangeListName; item: Item }): void {
+  if (change.list !== 'rename' || change.item.path !== '') {
+    advanceOurs(run, names, change);
+    return;
+  }
+  /* v8 ignore next -- rename items have a new name */
+  const to = change.item.to ?? '';
+  moveFile(run.ours, names.ours, to);
+  names.ours = to;
+}
+
 /** A group whose file is decided as a whole (a conflict on `new`, or R3): its items advance only the old-base side. */
 function keepWhole(run: Run, group: ChangeGroup, at: { draft: Draft; names: Names }): void {
   for (const list of CHANGE_LISTS)
     for (const original of group[list] ?? []) {
       const { item } = rewritten(run, at.names, original);
-      advanceOurs(run, at.names, { list, item: original });
+      advanceWhole(run, at.names, { list, item: original });
       at.draft.lists[list].push({ item });
     }
 }
