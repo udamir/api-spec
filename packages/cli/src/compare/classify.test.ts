@@ -612,6 +612,9 @@ describe('classifyEndpoints', () => {
     expect(same([{ a: [] }, {}], [{ a: [] }])).toEqual([['/security', 'security', 'breaking']]);
     expect(same([{}], [{ a: [] }, {}])).toEqual([['/security', 'security', 'non-breaking']]);
     expect(same([{ a: [] }], undefined)).toEqual([['/security', 'security', 'non-breaking']]);
+    expect(same([{ a: ['x'] }], [{ a: [] }])).toEqual([['/security', 'security', 'non-breaking']]);
+    const malformed = doc({ responses: {}, security: ['odd'] }, scheme);
+    expect(rows(secured([{ a: [] }]), malformed)).toEqual([['/security', 'security', 'breaking']]);
   });
 
   it('classifies callbacks with swapped sides', () => {
