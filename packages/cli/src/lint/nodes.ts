@@ -4,7 +4,7 @@
  */
 import { rootKindOf, stripRootIndex, type Tree, type TreeFile } from '../layout/index.ts';
 import { ROOT_CONTEXTS, isSchemaContext, walkContexts, type ContextNode } from '../oas/index.ts';
-import { resolveReference } from '../revision/index.ts';
+import { resolveReference, splitVersionPointer } from '../revision/index.ts';
 import { isJsonArray, isJsonObject, isString, objectFromEntries, type Json, type JsonObject } from '../util/index.ts';
 
 /** The parsed files of a tree, in path order. */
@@ -38,19 +38,41 @@ export function treeSchemaNodes(tree: Tree): readonly SchemaNode[] {
   return parsedFiles(tree).flatMap(schemaNodes);
 }
 
-function resolvedRef(from: string, ref: string): string {
+/** A stand-in for a referenced file in comparable shapes (the content of an endpoint copy file), or `undefined`. */
+export type RefAlias = (file: string) => string | undefined;
+
+function resolvedRef(from: string, ref: string, alias?: RefAlias): string {
   const resolved = resolveReference(from, ref);
-  return resolved.ok ? `${resolved.file}#${resolved.pointer}` : ref;
+  if (!resolved.ok) return ref;
+  const stand = alias?.(resolved.file);
+  return stand === undefined
+    ? `${resolved.file}#${resolved.pointer}`
+    : `${stand}#${splitVersionPointer(resolved.pointer).rest}`;
 }
 
-/** A value with every `$ref` rewritten to `<repository path>#<pointer>`, so copies in different folders compare. */
-export function normalizeRefs(value: Json, from: string): Json {
-  if (isJsonArray(value)) return value.map((item) => normalizeRefs(item, from));
+/** A discriminator with its mapping values normalized like references. */
+function normalizeDiscriminator(discriminator: Json, from: string, alias?: RefAlias): Json {
+  if (!isJsonObject(discriminator)) return discriminator;
+  const mapping = discriminator['mapping'];
+  if (!isJsonObject(mapping)) return discriminator;
+  const normalized = objectFromEntries(
+    Object.entries(mapping).map(([key, ref]) => [key, isString(ref) ? resolvedRef(from, ref, alias) : ref]),
+  );
+  return { ...discriminator, mapping: normalized };
+}
+
+/**
+ * A value with every `$ref` and discriminator mapping value rewritten to `<repository path>#<pointer>`, so copies in
+ * different folders compare; with `alias`, a file it names is written as its stand-in (the version segment dropped).
+ */
+export function normalizeRefs(value: Json, from: string, alias?: RefAlias): Json {
+  if (isJsonArray(value)) return value.map((item) => normalizeRefs(item, from, alias));
   if (!isJsonObject(value)) return value;
   return objectFromEntries(
-    Object.entries(value).map(([key, item]) => [
-      key,
-      key === '$ref' && isString(item) ? resolvedRef(from, item) : normalizeRefs(item, from),
-    ]),
+    Object.entries(value).map(([key, item]) => {
+      if (key === '$ref' && isString(item)) return [key, resolvedRef(from, item, alias)];
+      if (key === 'discriminator') return [key, normalizeDiscriminator(item, from, alias)];
+      return [key, normalizeRefs(item, from, alias)];
+    }),
   );
 }

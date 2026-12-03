@@ -1,0 +1,970 @@
+# The baseline contract of the e2e scenario (test/e2e/SCENARIO.md, "Fixture"): a small web shop with orders,
+# customers, products and stock, written in OpenAPI 3.0.3 so that `aspec init` converts it to 3.1.
+#
+# Deliberate features, each exercised by a scenario step:
+# - info.title `Shop` names the API `shop` (aspec.yaml, dist/shop.yaml); 20 operations over 4 resources.
+# - Order is shared by 4 endpoints (listOrders through OrderPage, createOrder, getOrder, updateOrder) and becomes
+#   schemas/Order.yaml in shared mode; Customer and OrderLine have one user (Order) and are inlined into it.
+# - Order.note carries a base maxLength and a description that tasks T3 and T4 both change (the K1 conflict);
+#   Order.customerEmail is optional (T5 makes it required in POST /api/v1/orders, a breaking change); the request
+#   of POST /api/v1/orders references Order with a sibling, the projection T1 excludes trackingNumber from.
+# - Money is used by Order, Product, CardPayment and BankPayment; Currency and OrderStatus are enums, OrderId and Sku
+#   simple types (types/).
+# - Error is used only by 4xx responses (schemas/errors/); BadRequest is a shared response with an example.
+# - nullable fields (C30-02), a boolean exclusiveMinimum (Money.amount, C30-06), schema examples (C30-07), path-level
+#   parameters, components/parameters reused by every list endpoint (Limit, Cursor).
+# - Payment is a discriminator over CardPayment and BankPayment with implicit mapping (wire values are the
+#   component names).
+# - Warehouse is a public model no endpoint reaches (schemas/Warehouse.yaml); T4 renames its `zip` to `postalCode`.
+# - Two lint-level problems that import as warnings and T1 fixes through a migration:
+#   1. DELETE /api/v1/products/{sku} has no summary (OA-011);
+#   2. Product lists `category` in `required` but does not define it (SC-004).
+openapi: 3.0.3
+info:
+  title: Shop
+  version: 1.0.0
+  description: |
+    The public API of the shop: customers place orders for products, pay them by card or bank transfer, and the
+    warehouse keeps the stock levels the catalogue shows.
+
+    All amounts are in the major unit of their currency. Lists are paginated with an opaque cursor.
+  contact:
+    name: Shop API team
+    email: api-team@shop.example.com
+servers:
+  - url: https://shop.example.com
+    description: Production
+  - url: https://sandbox.shop.example.com
+    description: Sandbox with test data, reset every night
+tags:
+  - name: orders
+    description: Orders placed by customers, and their payments
+  - name: customers
+    description: Customer accounts
+  - name: products
+    description: The product catalogue
+  - name: stock
+    description: Stock levels per product and warehouse
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/orders:
+    get:
+      operationId: listOrders
+      summary: List orders
+      description: Lists orders, most recent first. Filter by status or by customer.
+      tags:
+        - orders
+      parameters:
+        - name: status
+          in: query
+          description: Only orders in this status
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - name: customerId
+          in: query
+          description: Only orders placed by this customer account
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      operationId: createOrder
+      summary: Place an order
+      description: Places an order for the customer. The server assigns the id, the status and the prices.
+      tags:
+        - orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+              description: The order to place; read-only fields are ignored
+      responses:
+        '201':
+          description: The order was placed
+          headers:
+            Location:
+              description: URL of the new order
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/orders/{orderId}:
+    parameters:
+      - name: orderId
+        in: path
+        required: true
+        description: The order
+        schema:
+          $ref: '#/components/schemas/OrderId'
+    get:
+      operationId: getOrder
+      summary: Get an order
+      tags:
+        - orders
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: No order with this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: updateOrder
+      summary: Update an order
+      description: Changes the note of an order that has not been shipped yet.
+      tags:
+        - orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderUpdate'
+      responses:
+        '200':
+          description: The updated order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: No order with this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/orders/{orderId}/cancel:
+    post:
+      operationId: cancelOrder
+      summary: Cancel an order
+      description: Cancels an order that has not been shipped yet. Payments are refunded.
+      tags:
+        - orders
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          description: The order
+          schema:
+            $ref: '#/components/schemas/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+      responses:
+        '204':
+          description: The order was cancelled
+        '404':
+          description: No order with this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: The order has already been shipped
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/orders/{orderId}/payments:
+    parameters:
+      - name: orderId
+        in: path
+        required: true
+        description: The order
+        schema:
+          $ref: '#/components/schemas/OrderId'
+    get:
+      operationId: listOrderPayments
+      summary: List the payments of an order
+      tags:
+        - orders
+      responses:
+        '200':
+          description: The payments, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+        '404':
+          description: No order with this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createOrderPayment
+      summary: Pay an order
+      description: Records a card or bank-transfer payment for the order.
+      tags:
+        - orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Payment'
+      responses:
+        '201':
+          description: The payment was recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: No order with this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/customers:
+    get:
+      operationId: listCustomers
+      summary: List customer accounts
+      tags:
+        - customers
+      parameters:
+        - name: email
+          in: query
+          description: Only the account with this e-mail address
+          schema:
+            type: string
+            format: email
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of customer accounts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      operationId: createCustomer
+      summary: Create a customer account
+      tags:
+        - customers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerAccount'
+      responses:
+        '201':
+          description: The account was created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerAccount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/customers/{customerId}:
+    parameters:
+      - name: customerId
+        in: path
+        required: true
+        description: The customer account
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getCustomer
+      summary: Get a customer account
+      tags:
+        - customers
+      responses:
+        '200':
+          description: The customer account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerAccount'
+        '404':
+          description: No customer account with this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: updateCustomer
+      summary: Replace a customer account
+      tags:
+        - customers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerAccount'
+      responses:
+        '200':
+          description: The updated customer account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerAccount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: No customer account with this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteCustomer
+      summary: Delete a customer account
+      description: Deletes the account. Orders keep the customer data they were placed with.
+      tags:
+        - customers
+      responses:
+        '204':
+          description: The account was deleted
+        '404':
+          description: No customer account with this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/products:
+    get:
+      operationId: listProducts
+      summary: List products
+      tags:
+        - products
+      parameters:
+        - name: active
+          in: query
+          description: Only products that can (true) or cannot (false) be ordered
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of products
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      operationId: createProduct
+      summary: Add a product to the catalogue
+      tags:
+        - products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '201':
+          description: The product was added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/products/{sku}:
+    parameters:
+      - name: sku
+        in: path
+        required: true
+        description: The product
+        schema:
+          $ref: '#/components/schemas/Sku'
+    get:
+      operationId: getProduct
+      summary: Get a product
+      tags:
+        - products
+      responses:
+        '200':
+          description: The product
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: No product with this SKU
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: updateProduct
+      summary: Replace a product
+      tags:
+        - products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '200':
+          description: The updated product
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: No product with this SKU
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteProduct
+      # Deliberate lint problem 1 (OA-011): no summary.
+      description: Removes the product from the catalogue. Existing orders keep their lines.
+      tags:
+        - products
+      responses:
+        '204':
+          description: The product was removed
+        '404':
+          description: No product with this SKU
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/stock:
+    get:
+      operationId: listStockLevels
+      summary: List stock levels
+      tags:
+        - stock
+      parameters:
+        - name: warehouseCode
+          in: query
+          description: Only the stock of this warehouse
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Stock levels, by SKU
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StockLevel'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/stock/{sku}:
+    parameters:
+      - name: sku
+        in: path
+        required: true
+        description: The product
+        schema:
+          $ref: '#/components/schemas/Sku'
+    get:
+      operationId: getStockLevel
+      summary: Get the stock level of a product
+      tags:
+        - stock
+      responses:
+        '200':
+          description: The stock level
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockLevel'
+        '404':
+          description: No product with this SKU
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/stock/{sku}/adjustments:
+    parameters:
+      - name: sku
+        in: path
+        required: true
+        description: The product
+        schema:
+          $ref: '#/components/schemas/Sku'
+    post:
+      operationId: adjustStock
+      summary: Adjust the stock of a product
+      description: Adds or removes units, for a delivery, a return or an inventory correction.
+      tags:
+        - stock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAdjustment'
+      responses:
+        '200':
+          description: The stock level after the adjustment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockLevel'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: No product with this SKU
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: Maximum number of items in the page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Cursor:
+      name: cursor
+      in: query
+      description: Opaque cursor of the next page, from the previous page's nextCursor
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: The request is malformed or a field is invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            InvalidField:
+              summary: A field failed validation
+              value:
+                code: invalid-field
+                message: The request has an invalid field.
+                details:
+                  - field: lines[0].quantity
+                    issue: must be at least 1
+  schemas:
+    Error:
+      description: Why a request was refused
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          description: Stable machine-readable error code
+          type: string
+        message:
+          description: Explanation for developers; not localized
+          type: string
+        details:
+          description: The invalid fields, for validation errors
+          type: array
+          items:
+            type: object
+            required:
+              - field
+              - issue
+            properties:
+              field:
+                description: Path of the field in the request body
+                type: string
+              issue:
+                type: string
+    OrderId:
+      description: Identifier of an order, assigned by the server
+      type: string
+      format: uuid
+      example: 3f6c2a9e-8d41-4b7e-9a51-0c2f5e7d1b84
+    Sku:
+      description: Stock keeping unit, the identifier of a product
+      type: string
+      pattern: '^[A-Z]{3}-[0-9]{4}$'
+      example: MUG-0042
+    OrderStatus:
+      description: Where the order is in its life cycle
+      type: string
+      enum:
+        - pending
+        - paid
+        - shipped
+        - delivered
+        - cancelled
+    Currency:
+      description: ISO 4217 currency code
+      type: string
+      enum:
+        - EUR
+        - USD
+        - GBP
+        - CHF
+    Money:
+      description: An amount of money in a currency
+      type: object
+      required:
+        - amount
+        - currency
+      properties:
+        amount:
+          description: Amount in the major unit of the currency
+          type: number
+          format: double
+          minimum: 0
+          exclusiveMinimum: true
+        currency:
+          $ref: '#/components/schemas/Currency'
+      example:
+        amount: 24.9
+        currency: EUR
+    Customer:
+      description: The buyer as recorded on the order; later changes to the customer account do not alter it
+      type: object
+      required:
+        - name
+      properties:
+        customerId:
+          description: The customer account that placed the order, if any (guest orders have none)
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          description: Full name for the delivery
+          type: string
+          maxLength: 120
+        phone:
+          description: Phone number for the courier
+          type: string
+          nullable: true
+    OrderLine:
+      description: One product in an order
+      type: object
+      required:
+        - sku
+        - quantity
+      properties:
+        sku:
+          $ref: '#/components/schemas/Sku'
+        quantity:
+          description: Number of units
+          type: integer
+          minimum: 1
+        unitPrice:
+          $ref: '#/components/schemas/Money'
+    Order:
+      description: An order placed by a customer
+      type: object
+      required:
+        - id
+        - status
+        - customer
+        - lines
+        - total
+        - createdAt
+      properties:
+        id:
+          $ref: '#/components/schemas/OrderId'
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+          readOnly: true
+        customer:
+          $ref: '#/components/schemas/Customer'
+        customerEmail:
+          description: Address for order confirmations; without it they go to the e-mail address of the customer account
+          type: string
+          format: email
+        lines:
+          description: The ordered products
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        total:
+          $ref: '#/components/schemas/Money'
+          description: Sum of the lines, computed by the server
+          readOnly: true
+        note:
+          description: Note from the customer
+          type: string
+          maxLength: 500
+          nullable: true
+          example: Leave the parcel with the concierge.
+        createdAt:
+          description: When the order was placed
+          type: string
+          format: date-time
+          readOnly: true
+    OrderPage:
+      description: A page of orders
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        nextCursor:
+          description: Cursor of the next page; null on the last page
+          type: string
+          nullable: true
+    OrderUpdate:
+      description: The fields of an order that can change before it ships
+      type: object
+      properties:
+        note:
+          description: New note from the customer; null removes it
+          type: string
+          maxLength: 500
+          nullable: true
+    CancelRequest:
+      description: Why the order is cancelled
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+    Payment:
+      description: A payment of an order, by card or by bank transfer
+      oneOf:
+        - $ref: '#/components/schemas/CardPayment'
+        - $ref: '#/components/schemas/BankPayment'
+      discriminator:
+        propertyName: method
+    CardPayment:
+      description: A payment by credit or debit card
+      type: object
+      required:
+        - method
+        - amount
+        - cardBrand
+        - last4
+      properties:
+        method:
+          description: Always CardPayment
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+        cardBrand:
+          type: string
+          enum:
+            - visa
+            - mastercard
+            - amex
+        last4:
+          description: Last four digits of the card number
+          type: string
+          pattern: '^[0-9]{4}$'
+    BankPayment:
+      description: A payment by bank transfer
+      type: object
+      required:
+        - method
+        - amount
+        - iban
+      properties:
+        method:
+          description: Always BankPayment
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+        iban:
+          description: Account the transfer came from
+          type: string
+          maxLength: 34
+        reference:
+          description: Remittance information of the transfer
+          type: string
+          nullable: true
+    CustomerAccount:
+      description: A registered customer
+      type: object
+      required:
+        - id
+        - name
+        - email
+      properties:
+        id:
+          description: Identifier of the account, assigned by the server
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+    CustomerPage:
+      description: A page of customer accounts
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerAccount'
+        nextCursor:
+          type: string
+          nullable: true
+    Product:
+      description: A product of the catalogue
+      type: object
+      # Deliberate lint problem 2 (SC-004): `category` is required but not defined.
+      required:
+        - sku
+        - name
+        - price
+        - category
+      properties:
+        sku:
+          $ref: '#/components/schemas/Sku'
+        name:
+          type: string
+          maxLength: 200
+        description:
+          description: Long description shown on the product page
+          type: string
+          nullable: true
+        price:
+          $ref: '#/components/schemas/Money'
+        active:
+          description: Whether the product can be ordered
+          type: boolean
+          default: true
+    ProductPage:
+      description: A page of products
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        nextCursor:
+          type: string
+          nullable: true
+    StockLevel:
+      description: Units of a product in a warehouse
+      type: object
+      required:
+        - sku
+        - warehouseCode
+        - available
+      properties:
+        sku:
+          $ref: '#/components/schemas/Sku'
+        warehouseCode:
+          type: string
+        available:
+          description: Units that can be sold
+          type: integer
+          minimum: 0
+        reserved:
+          description: Units held for orders not shipped yet
+          type: integer
+          minimum: 0
+    StockAdjustment:
+      description: A change of the stock level
+      type: object
+      required:
+        - delta
+        - reason
+      properties:
+        delta:
+          description: Units added (positive) or removed (negative)
+          type: integer
+        reason:
+          type: string
+          enum:
+            - delivery
+            - return
+            - correction
+        note:
+          type: string
+          nullable: true
+    Warehouse:
+      description: A warehouse; published for partners, not used by any endpoint yet
+      type: object
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        street:
+          type: string
+        city:
+          type: string
+        zip:
+          description: Postal code
+          type: string
+        countryCode:
+          description: ISO 3166-1 alpha-2 country code
+          type: string
+          minLength: 2
+          maxLength: 2
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

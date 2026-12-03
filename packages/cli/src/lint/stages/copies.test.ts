@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { brief, endpointFile, stageFindings, withFiles } from '../../../test/support/lint.ts';
+import { brief, endpointFile, modelFile, stageFindings, withFiles } from '../../../test/support/lint.ts';
 import { ordersFiles } from '../../../test/support/tree.ts';
 import type { Json } from '../../util/index.ts';
 import { COPIES_STAGE } from './copies.ts';
@@ -10,6 +10,18 @@ const CREATE = 'api/orders/createOrder.yaml';
 
 function body(schema: Json): Readonly<Record<string, Json>> {
   return { responses: { '200': { description: 'x', content: { 'application/json': { schema } } } } };
+}
+
+function payment(up: string, op: string): Json {
+  return {
+    'x-aspec-schema': 'Payment',
+    oneOf: [{ $ref: `${up}schemas/${op}Card.yaml#/v1.0` }],
+    discriminator: { propertyName: 'kind', mapping: { Card: `${up}schemas/${op}Card.yaml#/v1.0` } },
+  };
+}
+
+function card(op: string): string {
+  return modelFile({ type: 'object', properties: { m: { $ref: `./${op}Money.yaml#/v1.0` } } });
 }
 
 describe('copies stage', () => {
@@ -31,6 +43,30 @@ describe('copies stage', () => {
     ]);
     expect(findings[0]?.related?.[0]?.role).toBe('reference-member');
     expect(await stageFindings(COPIES_STAGE, withFiles(isolated, { [CREATE]: annotated }))).toEqual([]);
+  });
+
+  it('compares references to endpoint copy files by their content, mapping values included (isolated mode)', async () => {
+    const files = withFiles(isolated, {
+      'api/x/getX.yaml': endpointFile('GET /x', body(payment('../../', 'GetX'))),
+      'api/y/z/getY.yaml': endpointFile('GET /y/z', body(payment('../../../', 'GetY'))),
+      'schemas/GetXCard.yaml': card('GetX'),
+      'schemas/GetYCard.yaml': card('GetY'),
+      'schemas/GetXMoney.yaml': modelFile({ type: 'number', description: 'Money of X' }),
+      'schemas/GetYMoney.yaml': modelFile({ type: 'number', description: 'Money of Y' }),
+    });
+    expect(await stageFindings(COPIES_STAGE, files)).toEqual([]);
+    const drifted = withFiles(files, { 'schemas/GetYMoney.yaml': modelFile({ type: 'string' }) });
+    expect(brief(await stageFindings(COPIES_STAGE, drifted))).toEqual([
+      'IS-012 copy-drift api/y/z/getY.yaml /responses/200/content/application~1json/schema',
+    ]);
+    // shared mode has no endpoint copy files: the files are compared by path
+    const sharedFiles = withFiles(files, {
+      'aspec.yaml': (isolated['aspec.yaml'] ?? '').replace('sharing: isolated', 'sharing: shared'),
+    });
+    const sharedRun = await stageFindings(COPIES_STAGE, sharedFiles);
+    expect(brief(sharedRun.filter((finding) => finding.rule === 'IS-012'))).toEqual([
+      'IS-012 copy-drift api/y/z/getY.yaml /responses/200/content/application~1json/schema',
+    ]);
   });
 
   it('reports a response copy that differs (IS-015, information)', async () => {

@@ -9,10 +9,10 @@ export default defineConfig({
   fmt: {
     singleQuote: true,
     printWidth: 120,
-    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**', 'src/**/__golden__/**'],
+    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**', 'src/**/__golden__/**', 'test/e2e/golden/**'],
   },
   lint: {
-    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**'],
+    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**', 'test/e2e/golden/**'],
     options: { typeAware: true, typeCheck: true },
     categories: { correctness: 'error', suspicious: 'error' },
     rules: {
@@ -57,7 +57,16 @@ export default defineConfig({
     testTimeout: 120_000,
     projects: [
       { extends: true, test: { name: 'unit', include: ['src/**/*.test.ts'] } },
-      { extends: true, test: { name: 'e2e', include: ['test/e2e/**/*.test.ts'], testTimeout: 600_000 } },
+      {
+        extends: true,
+        test: {
+          name: 'e2e',
+          include: ['test/e2e/**/*.test.ts'],
+          testTimeout: 600_000,
+          hookTimeout: 600_000,
+          globalSetup: ['test/e2e/support/build.ts'],
+        },
+      },
       { extends: true, test: { name: 'load', include: ['test/load/**/*.test.ts'], testTimeout: 3_600_000 } },
     ],
     coverage: {

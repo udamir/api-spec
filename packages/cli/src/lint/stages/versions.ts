@@ -1,14 +1,15 @@
 /**
  * Version-link and view rules that need only the tree (AD §11.3): supersede links between endpoint versions are
  * two-sided and name existing endpoints, and a superseded endpoint is deprecated (RV-010); a `schemas/` file is used by
- * two or more files unless it is an error model, a public model (no user) or recursive (RV-008 `single-use`).
+ * two or more files unless it is an error model, a public model (no user), recursive, a discriminator mapping target or,
+ * in isolated mode, an endpoint copy file (RV-008 `single-use`): those cannot be inlined.
  */
 import { usersOf } from '../../graph/index.ts';
 import { filesOfKind, formatRoute, type Tree, type TreeFile } from '../../layout/index.ts';
 import type { Finding } from '../../report/index.ts';
 import { childPointer, getAtPointer, isString, type Json } from '../../util/index.ts';
 import { treeFinding } from '../finding.ts';
-import { errorModels, recursiveFiles } from '../models.ts';
+import { endpointCopyFiles, errorModels, mappingTargets, recursiveFiles } from '../models.ts';
 import type { Stage, StageContext } from '../types.ts';
 
 const SUPERSEDED_BY = 'x-aspec-superseded-by';
@@ -58,7 +59,13 @@ function linkFindings(tree: Tree, file: TreeFile, index: ReadonlyMap<string, Tre
 function singleUse(ctx: StageContext): Finding[] {
   const { tree } = ctx;
   const graph = ctx.graph();
-  const exempt = new Set([...errorModels(tree, graph), ...recursiveFiles(tree, graph)]);
+  const copies = ctx.manifest.sharing === 'isolated' ? [...endpointCopyFiles(tree, graph).keys()] : [];
+  const exempt = new Set([
+    ...errorModels(tree, graph),
+    ...recursiveFiles(tree, graph),
+    ...mappingTargets(graph),
+    ...copies,
+  ]);
   return filesOfKind(tree, 'schema-model').flatMap((file) => {
     const users = usersOf(graph, file.path);
     if (file.folder !== 'schemas' || exempt.has(file.path) || users.length !== 1) return [];

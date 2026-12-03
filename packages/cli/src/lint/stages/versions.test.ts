@@ -29,6 +29,41 @@ describe('versions stage', () => {
     expect(findings[0]?.level).toBe('W');
   });
 
+  it('does not report discriminator mapping targets, which must be files (AD §5.5)', async () => {
+    const card = { type: 'object', properties: { kind: { type: 'string' } } };
+    const files = withFiles(shared, {
+      'schemas/Order.yaml': (shared['schemas/Order.yaml'] ?? '').replace(
+        '    note:\n',
+        '    payment:\n      $ref: ./Payment.yaml#/v1.0\n    note:\n',
+      ),
+      'schemas/Payment.yaml': modelFile({
+        oneOf: [{ $ref: './Card.yaml#/v1.0' }],
+        discriminator: { propertyName: 'kind', mapping: { Card: './Card.yaml#/v1.0' } },
+      }),
+      'schemas/Card.yaml': modelFile(card),
+    });
+    expect(brief(await stageFindings(VERSIONS_STAGE, files))).toEqual(['RV-008 single-use schemas/Payment.yaml ']);
+  });
+
+  it('does not report the endpoint copy files of isolated mode (schemas/<Op><Name>.yaml, one endpoint)', async () => {
+    const isolated = ordersFiles('isolated');
+    const getOrder = isolated['api/orders/getOrder.yaml'] ?? '';
+    const files = withFiles(isolated, {
+      'api/orders/getOrder.yaml': getOrder.replace(
+        '            note:\n',
+        '            tip:\n              $ref: ../../schemas/GetOrderTip.yaml#/v1.0\n            fee:\n              $ref: ../../schemas/Fee.yaml#/v1.0\n            note:\n',
+      ),
+      'schemas/GetOrderTip.yaml': modelFile({
+        type: 'object',
+        properties: { m: { $ref: './GetOrderMoney.yaml#/v1.0' } },
+      }),
+      'schemas/GetOrderMoney.yaml': modelFile({ type: 'number' }),
+      'schemas/Fee.yaml': modelFile({ type: 'number' }),
+    });
+    expect(getOrder).toContain('            note:\n');
+    expect(brief(await stageFindings(VERSIONS_STAGE, files))).toEqual(['RV-008 single-use schemas/Fee.yaml ']);
+  });
+
   it('accepts two-sided supersede links with a deprecated predecessor, by operationId or route', async () => {
     const files = withFiles(shared, {
       'api/v/getV1.yaml': endpointFile('GET /v1', { deprecated: true, 'x-aspec-superseded-by': 'getV2', ...ok }),

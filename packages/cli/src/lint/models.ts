@@ -1,9 +1,10 @@
 /**
  * Roles of schema files the sharing rules need: error models (in `schemas/errors/`, or used by endpoints only from
- * error responses) and recursive files (referencing themselves or in a cycle of files), AD §4.2, §4.5.
+ * error responses), recursive files (referencing themselves or in a cycle of files), AD §4.2, §4.5, discriminator
+ * mapping targets (always files, AD §5.5) and the endpoint copy files of isolated mode (AD §8.4 rule 5).
  */
-import { fileCycles, type RefGraph, type UseContext } from '../graph/index.ts';
-import type { Tree } from '../layout/index.ts';
+import { fileCycles, reach, type RefGraph, type UseContext } from '../graph/index.ts';
+import { pascalCase, type Tree, type TreeFile } from '../layout/index.ts';
 
 const ERROR_FOLDER = 'schemas/errors/';
 const ERROR_STATUS = /^(?:[45]|default$)/i;
@@ -29,4 +30,29 @@ export function errorModels(tree: Tree, graph: RefGraph): ReadonlySet<string> {
 export function recursiveFiles(tree: Tree, graph: RefGraph): ReadonlySet<string> {
   const selfReferencing = graph.edges.flatMap((edge) => (edge.target?.file === edge.from ? [edge.from] : []));
   return new Set([...selfReferencing, ...fileCycles(tree, graph).flat()]);
+}
+
+/** Files a discriminator mapping names: a mapping value must name a file (AD §5.5), so they are never inlined. */
+export function mappingTargets(graph: RefGraph): ReadonlySet<string> {
+  return new Set(graph.edges.flatMap((edge) => (edge.kind === 'mapping' && edge.target ? [edge.target.file] : [])));
+}
+
+/**
+ * Isolated mode: the copy files `init` writes for one endpoint, `schemas/<Op><Name>.yaml` (AD §8.4 rule 5 for recursive
+ * copies; `init` also writes them for discriminator mapping targets and targets of `$ref` siblings): a `schemas/` file
+ * reached by exactly one endpoint whose name starts with that endpoint's operationId in PascalCase. File → endpoint.
+ */
+export function endpointCopyFiles(tree: Tree, graph: RefGraph): ReadonlyMap<string, string> {
+  const out = new Map<string, string>();
+  for (const [path, endpoints] of reach(tree, graph)) {
+    const owner = endpoints.length === 1 ? endpoints[0] : undefined;
+    if (owner !== undefined && isCopyOf(tree.files.get(path), tree.files.get(owner))) out.set(path, owner);
+  }
+  return out;
+}
+
+function isCopyOf(file: TreeFile | undefined, endpoint: TreeFile | undefined): boolean {
+  if (file?.folder !== 'schemas' || file.name === undefined || endpoint?.name === undefined) return false;
+  const prefix = pascalCase(endpoint.name);
+  return file.name.length > prefix.length && file.name.startsWith(prefix);
 }

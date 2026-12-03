@@ -3,6 +3,8 @@
  * positions whose content schemas are inline is lifted before placement. Each inline schema becomes a component named
  * after the response (one per distinct schema; the media type is appended when they differ), which placement then
  * treats as an error model; its Example Objects are marked as standard examples, which go to `examples/<Model>.yaml`.
+ * The examples of a shared error response whose schema references a component are standard examples of that component
+ * (AD §8.4 rule 7), unless an example name of that model is already taken by another value.
  */
 import type { PlannedChange } from '../../compare/index.ts';
 import { pascalCase } from '../../layout/index.ts';
@@ -11,6 +13,7 @@ import {
   canonicalJson,
   formatPointer,
   getObject,
+  getOr,
   isJsonObject,
   objectFromEntries,
   sortCodePoint,
@@ -105,6 +108,27 @@ interface LiftContext {
   readonly taken: Set<string>;
   readonly schemas: [string, Json][];
   readonly lifted: LiftedResponse[];
+  /** Entries of `examples/<Model>.yaml` claimed so far: model → example name → canonical JSON */
+  readonly claims: Map<string, Map<string, string>>;
+}
+
+function exampleObjects(examples: JsonObject): [string, JsonObject][] {
+  return Object.entries(examples).flatMap(([name, example]): [string, JsonObject][] =>
+    isJsonObject(example) ? [[name, example]] : [],
+  );
+}
+
+/** Marks the examples of a media item whose schema references `model`, when no entry clashes with a claimed one. */
+function markReferenced(item: JsonObject, model: string, context: LiftContext): JsonObject {
+  const examples = exampleObjects(getObject(item, 'examples') ?? {});
+  const claimed = getOr(context.claims, model, new Map<string, string>());
+  const clash = examples.some(
+    ([name, example]) => (claimed.get(name) ?? canonicalJson(example)) !== canonicalJson(example),
+  );
+  if (examples.length === 0 || clash) return item;
+  for (const [name, example] of examples) claimed.set(name, canonicalJson(example));
+  context.claims.set(model, claimed);
+  return markExamples(item, model);
 }
 
 interface MediaLift {
@@ -115,7 +139,12 @@ interface MediaLift {
 
 function liftMedia(lift: MediaLift, [media, item]: readonly [string, JsonObject], context: LiftContext): Json {
   const schema = getObject(item, 'schema');
-  if (schema === undefined || refOf(schema) !== undefined) return item;
+  if (schema === undefined) return item;
+  const ref = refOf(schema);
+  if (ref !== undefined) {
+    const component = componentName(ref);
+    return component === undefined ? item : markReferenced(item, component, context);
+  }
   const text = canonicalJson(schema);
   const base = pascalCase(lift.response) + (lift.distinct > 1 ? pascalCase(media) : '');
   const known = lift.byText.get(text);
@@ -147,13 +176,13 @@ export function liftErrorResponses(doc: JsonObject, operations: readonly JsonObj
   const responses = getObject(components, 'responses') ?? {};
   const classes = responseClasses(operations);
   const schemas = getObject(components, 'schemas') ?? {};
-  const context: LiftContext = { taken: new Set(Object.keys(schemas).map(asciiFold)), schemas: [], lifted: [] };
+  const taken = new Set(Object.keys(schemas).map(asciiFold));
+  const context: LiftContext = { taken, schemas: [], lifted: [], claims: new Map() };
   const liftable = (name: string): Liftable | undefined => {
     const response = getObject(responses, name);
     const content = response === undefined ? undefined : getObject(response, 'content');
     const errorsOnly = classes.get(name)?.has('success') === false;
-    if (response === undefined || content === undefined || !errorsOnly) return undefined;
-    return inlineSchemas(content).length > 0 ? { response, content } : undefined;
+    return response === undefined || content === undefined || !errorsOnly ? undefined : { response, content };
   };
   const lifted = sortCodePoint(Object.keys(responses)).flatMap((name): [string, Json][] => {
     const found = liftable(name);

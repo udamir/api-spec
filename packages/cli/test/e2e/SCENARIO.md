@@ -6,18 +6,18 @@ The suite drives the built CLI (`dist/aspec.mjs`, spawned as a child process, ex
 
 `test/fixtures/shop/openapi.yaml`, OpenAPI **3.0.3** (to exercise conversion), about 20 operations over 4 resources (`/api/v1/orders`, `/api/v1/customers`, `/api/v1/products`, `/api/v1/stock`), with:
 
-- a shared `Order` used by 4 endpoints, `Customer` embedded in `Order`, `Money` used by `Order` and `Product`;
+- a shared `Order` used by 4 endpoints, `Customer` embedded in `Order`, `Money` used by `Order` and `Product`; `Order.note` has a base `maxLength` and a `description` (changed by T3 and T4), `Order.customerEmail` is optional (made required by T5), and the request of `POST /api/v1/orders` references `Order` with an annotation sibling (`description`), the projection T1 extends (a 3.0 input cannot carry validation siblings next to `$ref`);
 - enums `OrderStatus`, `Currency`; simple types `OrderId`, `Sku`;
 - an error model `Error` used only by 4xx responses; a shared `BadRequest` response;
 - `nullable` fields, one boolean `exclusiveMinimum`, schema `example`s, a parameter reused through `components/parameters`, a discriminator (`Payment` → `CardPayment`/`BankPayment`) with implicit mapping;
 - an unreached public model `Warehouse` (with a `zip` property), placed as `schemas/Warehouse.yaml`;
-- 2 deliberate lint-level problems that `init --dialect-check warn` imports and the first task fixes through a migration.
+- 2 deliberate lint-level problems that `init --dialect-check warn` imports and the first task fixes through a migration: `DELETE /api/v1/products/{sku}` has no `summary` (OA-011) and `Product.required` names the undefined `category` (SC-004).
 
 ## Steps
 
 ### S0 — baseline on master
 
-1. `git init --bare origin.git`; clone `work`.
+1. `git init --bare origin.git`; clone `work`; commit the contract at `test/fixtures/shop/openapi.yaml` and push it, so the reference date of every later command is a commit date, never the clock. Report files are written to `reports/` next to the clones (`--report json=../reports/s0/init.json`), so they are never committed.
 2. `aspec init test/fixtures/shop/openapi.yaml --mode shared --api-folder /api --strip-api-path-prefix '/api/{version}/' --codeowners @team/api --report json=init.json,md=init.md` → exit 0; the tree matches AD §8.5 conventions (headers, `v1.0` + `BASELINE`, `x-aspec-versions`, `#/v1.0` fragments, `.gitattributes`, empty `migrations/`); the round-trip gate passed (report); `init.md` golden.
 3. `aspec git install`, `aspec git doctor` → exit 0.
 4. `aspec check --report json=check.json` → only the 2 imported lint findings (warnings), no RV/RF errors.
