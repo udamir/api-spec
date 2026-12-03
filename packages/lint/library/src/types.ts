@@ -56,6 +56,17 @@ export interface LintOptions {
   readonly signal?: AbortSignal
   /** Options of `@fast-lint/loader` for ruleset files (remote rulesets, ignored rule properties, IO). */
   readonly loader?: LoadOptions
+  /**
+   * Result cache directory (the command line's cache directory): results of JSON and YAML documents read from files are
+   * kept in `<cache>/<version>/results` and reused while the document, every file its bundle read or probed, the
+   * ruleset, the options, fast-lint and Node are unchanged. Absent: no result cache.
+   */
+  readonly cache?: string
+  /**
+   * Worker threads of `lintFiles` (default 1: every document in this thread). `"auto"`: one per twelve documents to lint,
+   * at most one fewer than the available parallelism; fewer than two means this thread.
+   */
+  readonly workers?: number | "auto"
 }
 
 /** What the reporters and a ruleset overview need to know about one rule. */
@@ -73,6 +84,12 @@ export interface RuleInfo {
 export interface Linter {
   /** Lints every document of the input; results in document order, each document's in Spectral's order. */
   lint(input: LintInput): Promise<Result[]>
+  /**
+   * Lints several inputs, in worker threads when `workers` allows: yields each input's results (as `lint` gives them)
+   * in input order, whatever order the workers finish in; rejects at the first input, in order, whose lint fails.
+   * `Array.fromAsync(linter.lintFiles(inputs))` collects them.
+   */
+  lintFiles(inputs: readonly LintInput[]): AsyncGenerator<Result[], void, undefined>
   /** The ruleset given or discovered (loaded on first call); undefined when there is none. Rejects as the loader does. */
   ruleset(): Promise<LoadedRuleset | undefined>
   /** The rules of every ruleset used so far: the given or discovered one first, then built-in ones in order of use. */

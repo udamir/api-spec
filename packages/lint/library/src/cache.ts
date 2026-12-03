@@ -6,6 +6,7 @@ import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { loadRuleset as load, type LoadedRuleset, type LoadOptions } from "@fast-lint/loader"
+import { recordModules } from "./modules.ts"
 import { VERSION } from "./version.ts"
 
 interface Entry {
@@ -14,6 +15,18 @@ interface Entry {
 }
 
 const entries = new Map<string, Entry>()
+
+/** The module files each loaded ruleset's loading loaded (`modules.ts`). */
+const modules = new WeakMap<LoadedRuleset, readonly string[]>()
+
+/** The module files loaded while `loaded` was loaded by `loadRuleset` (empty for a ruleset loaded elsewhere). */
+export const rulesetModules = (loaded: LoadedRuleset): string[] => [...(modules.get(loaded) ?? [])]
+
+const loadRecorded = async (path: string, options: LoadOptions): Promise<LoadedRuleset> => {
+  const { value, modules: files } = await recordModules(() => load(path, options))
+  modules.set(value, files)
+  return value
+}
 
 const contents = async (file: string): Promise<string> => {
   try {
@@ -45,7 +58,7 @@ export const loadRuleset = async (file: string, options: LoadOptions = {}): Prom
   if (!cacheable(options)) return load(path, options)
   const hit = entries.get(path)
   if (hit !== undefined && (await rulesetKey(hit.loaded.files, options)) === hit.key) return hit.loaded
-  const loaded = await load(path, options)
+  const loaded = await loadRecorded(path, options)
   if (!loaded.files.some(isRemote)) entries.set(path, { key: await rulesetKey(loaded.files, options), loaded })
   return loaded
 }

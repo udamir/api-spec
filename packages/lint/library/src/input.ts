@@ -62,6 +62,18 @@ const readPath = async (path: string, options: LintOptions): Promise<Unit[]> => 
   return [unitOf(parseDocument(await readText(file, options.encoding), file))]
 }
 
+/** The absolute path of an input named by its path (`"file"`, `{ file }`); undefined for any other input. */
+export const inputPath = (input: LintInput, options: LintOptions): string | undefined => {
+  const path = typeof input === "string" ? input : "file" in input ? input.file : undefined
+  return path === undefined ? undefined : resolve(options.cwd ?? process.cwd(), path)
+}
+
+/** The absolute path of an input whose results can be cached: a JSON or YAML document named by its path. */
+export const cachedPath = (input: LintInput, options: LintOptions): string | undefined => {
+  const file = inputPath(input, options)
+  return file === undefined || isProtoPath(file) ? undefined : file
+}
+
 /** The units of an input, in order. */
 export const readInput = (input: LintInput, options: LintOptions): Promise<Unit[]> => {
   if (typeof input === "string") return readPath(input, options)

@@ -10,12 +10,15 @@ import { lint, createLinter } from "fast-lint"
 const results = await lint("specs/openapi.yaml") // discovered .spectral.* file, else spectral:oas
 const linter = createLinter({ ruleset: ".spectral.yaml", cwd: process.cwd() })
 for (const file of files) report(await linter.lint(file)) // the ruleset is loaded once
+
+const many = createLinter({ ruleset: ".spectral.yaml", cache: "node_modules/.cache/fast-lint", workers: "auto" })
+for await (const results of many.lintFiles(files)) report(results) // input order; unchanged files from the cache
 ```
 
 | Export | Semantics |
 |---|---|
 | `lint(input, options?): Promise<Result[]>` | Lints every API unit of the input and returns the results in unit order, each unit's in Spectral's order. |
-| `createLinter(options?): Linter` | A linter that loads its ruleset once: `lint(input)`, `ruleset()` (the given or discovered `LoadedRuleset`, undefined when there is none; rejects as the loader does), `rules()` (the `RuleInfo` of every ruleset used so far, the given or discovered one first). |
+| `createLinter(options?): Linter` | A linter that loads its ruleset once: `lint(input)`, `lintFiles(inputs)` (below), `ruleset()` (the given or discovered `LoadedRuleset`, undefined when there is none; rejects as the loader does), `rules()` (the `RuleInfo` of every ruleset used so far, the given or discovered one first). |
 | `loadRuleset(file, options?)`, `clearRulesetCache()` | `@fast-lint/loader`'s `loadRuleset` with the in-process ruleset cache (below). |
 | `lintDocument`, `lintOperation`, `summarize`, `resultsUnder`, `countResults`, `operationEntries`, `operationMap`, `referencedPointers` | the embedding API (below) |
 | `VERSION` | the package version |
@@ -56,6 +59,8 @@ Spectral's `IRuleResult` (`code`, `message`, `path`, `severity`, `source`, `rang
 | `references` | `"follow"` | `"ignore"`: `$ref`s are plain data and no other file is read (Spectral with a no-op resolver) |
 | `signal` | none | an aborted run rejects with `FastLintError("aborted")` |
 | `loader` | `{}` | `@fast-lint/loader` options for ruleset files (`allowRemote` for remote rulesets, D-33; `ignoreRuleProperties`; `io`) |
+| `cache` | none | cache directory: results of JSON and YAML documents read from files are kept in `<cache>/<version>/results` and reused while nothing they depend on changed ([Result cache](#result-cache)) |
+| `workers` | `1` | worker threads of `lintFiles`: a number, or `"auto"` ([Worker threads](#worker-threads)) |
 
 Protobuf modules without a given ruleset always use their own `buf.yaml` lint section (`fast-lint:protoapi`, buf's v1 defaults without one, D-38); a discovered Spectral ruleset applies to JSON and YAML documents only.
 
@@ -63,9 +68,28 @@ Protobuf modules without a given ruleset always use their own `buf.yaml` lint se
 
 `loadRuleset` (and every `lint` call with a ruleset file) keeps loaded rulesets for the life of the process, keyed by a SHA-256 of the package version, the loader options that change the result and the path and contents of every file the ruleset was built from (`LoadedRuleset.files`: the ruleset, the rulesets it extends, its function modules). A changed file gives a new key, so the ruleset is loaded again; rulesets with remote files or custom `io` are not cached. Loading is cheap (a 300-rule YAML ruleset extending `spectral:oas` loads in about 7 ms), so the cache mainly serves hosts that lint repeatedly (editors, watch modes). Across processes the command line keeps compiled code in Node's compile cache (below).
 
+### Result cache
+
+With `cache` (the command line passes its cache directory unless `--no-cache`), the results of a JSON or YAML document named by its path are stored in `<cache>/<version>/results` (design 02 §2.10, review R-05, D-46, D-47) and returned again, byte for byte, while all of these are unchanged:
+
+| Input | How it is checked |
+|---|---|
+| the document's text | SHA-256, compared on every lookup (the document is read anyway) |
+| every other file its bundle read | the path and SHA-256 of each, stored with the entry and read again on lookup |
+| every file its bundle probed and could not read (a missing `$ref` target) | stored; an entry is stale once one of them can be read |
+| the ruleset | built-in: its name; a file: the path and contents of every file it was built from (`LoadedRuleset.files`: the ruleset, the rulesets it extends, its function modules) and, for a ruleset with code (JavaScript or TypeScript, custom functions), of every module loaded while it loaded (helpers, npm packages) |
+| the options | `cwd`, `encoding`, `ignoreUnknownFormat`, `root`, `allowRemote`, `references`, `discover`, `defaults`, the loader's `allowRemote` and `ignoreRuleProperties` |
+| fast-lint and the runtime | the version (also the directory), and Node's, V8's, ICU's and Unicode's versions; run from source (`.ts`), entries are valid only in the process that wrote them |
+
+There is one entry file per document, ruleset and options (an edit replaces it, so the directory does not grow with edits). Entries are written atomically (a temporary file renamed into place); an entry that does not parse, has another schema, slot or environment, or whose results do not match their SHA-256 or their shape, is a miss and is overwritten. Not cached: protobuf modules, text and parsed documents, compiled `Ruleset` objects, `buf.yaml` rulesets, custom loader `io` or `builtins`, documents whose bundle reads a remote reference and rulesets read from the network. The directory can be deleted at any time; it must be writable only by those trusted to run the linter (an entry is believed as written).
+
+### Worker threads
+
+`linter.lintFiles(inputs)` lints several inputs and yields each input's results, as `lint` gives them, in input order (`for await`, or `Array.fromAsync`); it rejects at the first input, in input order, whose lint fails, with the error `lint` gives. Cache hits are answered first in the calling thread; the other inputs go to `workers` worker threads (`node:worker_threads`, design 02 §2.10, D-48) when there are at least two of them: each worker loads and compiles the ruleset once (JavaScript rulesets through the compat module hook of its own thread), takes whole inputs one at a time, the largest first, and writes the cache entries of its documents. `"auto"`: one worker per twelve inputs to lint, at most the available parallelism minus one. Parsed documents (`{ document }`), compiled ruleset objects and custom loader `io` cannot cross threads: such inputs, and every input with such options, are linted in the calling thread. A worker that fails or exits loses its current input only, which is linted again in the calling thread; `signal` stops the workers. `rules()` afterwards is what a run in one thread gives.
+
 ## Embedding API (design 02 §2.12)
 
-For hosts that have already parsed (and bundled) the document: a viewer in its worker, an editor, a portal. Import `fast-lint/embed` for the embedding API alone: no file system access and no ruleset files (built-in or compiled rulesets only); `@fast-lint/resolver` still imports `node:path` (see STATUS, requests).
+For hosts that have already parsed (and bundled) the document: a viewer in its worker, an editor, a portal. Import `fast-lint/embed` for the embedding API alone: no file system access, no Node built-in on its import path (`pnpm check:arch`), and no ruleset files (built-in or compiled rulesets only). `node scripts/browser-embed.ts` bundles it for the browser and lints a document in headless Chromium.
 
 ```ts
 import { lintDocument, lintOperation } from "fast-lint/embed"
@@ -112,7 +136,8 @@ fast-lint lint [documents..] [options]
 | `-e, --encoding <name>` | text encoding of documents (`utf8`, …) |
 | `--stdin-filepath <path>` | the name of the document read from stdin |
 | `-v, --verbose`, `-q, --quiet` | `Found N rules (M enabled)` and `Linting <file>` lines; no "No results" line |
-| `--no-cache`, `--cache-dir <dir>` | compile cache off; its directory (below) |
+| `--no-cache`, `--cache-dir <dir>` (`--cache-location <dir>`) | result cache and compile cache off; their directory (below) |
+| `--workers <n>` | worker threads for many documents: a positive number, or `auto` (default: one per twelve documents to lint, at most the CPUs minus one; fewer than two workers means one thread); the output is the same either way |
 | `--ignore-references` | `$ref`s are plain data and no other file is read: what Spectral does with a no-op `--resolver` (a json-ref-resolver that finds no reference) |
 | `--resolver <file>` | not supported (a json-ref-resolver instance): exit 2; for the no-op resolver use `--ignore-references` |
 | `--help`, `--version` | |
@@ -129,22 +154,37 @@ Options are parsed as Spectral's yargs configuration parses them: `--name=value`
 
 A rule function that throws is a `rule-error` result of severity error (D-07), so it gives status 1, not 2.
 
-### Compile cache
+### Result cache and compile cache
 
-The command enables Node's compile cache (`module.enableCompileCache`, design 02 §2.11) before it loads anything else, so the compiled code of fast-lint's modules and of JavaScript and TypeScript rulesets and their function modules is reused across runs. Directory: `--cache-dir`, else `FAST_LINT_CACHE_DIR`, else `node_modules/.cache/fast-lint` when the working directory has `node_modules`, else `fast-lint` in the temporary directory; then `<version>/compile`, so another fast-lint version never reads the entries. Node keys every entry by the module's contents (and its own version and V8 flags) and ignores entries that do not match, so an edited ruleset is compiled again; the directory can be deleted at any time. `--no-cache` or `FAST_LINT_CACHE=0` turns it off.
+The command keeps the results of every JSON and YAML document in the library's [result cache](#result-cache), `<cache>/<version>/results`: a run after an edit lints only the documents whose own text, bundled files, ruleset or options changed, and prints exactly what a run without the cache prints, in every format. `<cache>` is `--cache-dir` (or `--cache-location`), else `FAST_LINT_CACHE_DIR`, else `node_modules/.cache/fast-lint` when the working directory has `node_modules`, else `fast-lint` in the temporary directory. In CI, restore and save that directory between runs (keyed by branch, so a pull request's run cannot write entries its base branch reads).
+
+The command also enables Node's compile cache (`module.enableCompileCache`, design 02 §2.11) before it loads anything else, so the compiled code of fast-lint's modules and of JavaScript and TypeScript rulesets and their function modules is reused across runs. Directory: `--cache-dir`, else `FAST_LINT_CACHE_DIR`, else `node_modules/.cache/fast-lint` when the working directory has `node_modules`, else `fast-lint` in the temporary directory; then `<version>/compile`, so another fast-lint version never reads the entries. Node keys every entry by the module's contents (and its own version and V8 flags) and ignores entries that do not match, so an edited ruleset is compiled again; the directory can be deleted at any time. `--no-cache` or `FAST_LINT_CACHE=0` turns both caches off.
+
+### Many documents
+
+The corpus (`speclint-poc/corpus/cache`: 79 documents and 3 multi-file splits, 56 MB, the Stripe split 747 files), `extends: [spectral:oas, spectral:asyncapi]`, `-q -f json` (a 5 MB report, byte-identical in every row), Apple M5 Pro (15 cores), Node 26.13, from `dist`, median of 3 runs; CPU is user + system time:
+
+| Run | `--workers 1` | `2` | `4` | `auto` (6) |
+|---|---|---|---|---|
+| `--no-cache` | 3.71 s, CPU 5.2 s | 2.26 s, CPU 6.9 s | 1.48 s, CPU 8.9 s | 1.33 s, CPU 10.5 s |
+| cold result cache (every document linted and stored) | 3.83 s, CPU 5.4 s | 2.29 s, CPU 6.8 s | 1.55 s, CPU 9.1 s | 1.40 s, CPU 10.7 s |
+| warm (every document a hit) | 0.15 s, CPU 0.21 s | | | 0.15 s, CPU 0.21 s |
+| one document changed (`oas-zoom_us.yaml`) | 0.42 s, CPU 0.73 s | 0.42 s | 0.42 s | 0.42 s |
+
+Each worker costs about 0.85 s of CPU to start (modules, both rulesets, the document schemas), and one unit is never split (the largest, GitHub's 11.6 MB description, bounds the wall time), so 5–6 workers are the best for this corpus (14 workers: 1.79 s, CPU 17 s); `auto` gives 6. With one changed document, or all hits, no worker is started. A single 5-line document: 73 ms with a cold result cache, 70 ms warm (80 ms with `--no-cache`, which also turns the compile cache off).
 
 ### Startup
 
-Measured on Apple silicon, Node 26.13, from `dist`, a 10-line OpenAPI document, median of 20 runs after 3 warm-up runs (`node -e 0`: 34 ms):
+Measured with `node scripts/bench-startup.ts`: Apple M5 Pro, Node 26.13, from `dist`, an 11-line OpenAPI document, median of 20 runs after 3 warm-up runs (`node -e 0`: 34 ms). "Result cache missed" is a run with a warm compile cache whose document is linted; "both caches warm" answers the document from the result cache.
 
-| Run | Compile cache warm | Off |
-|---|---|---|
-| project ruleset (YAML, one rule) | 64 ms | 74 ms |
-| `extends: spectral:oas` without the document-schema rules | 69 ms | |
-| `extends: spectral:oas` | 125 ms | 135 ms |
-| `extends: [[spectral:oas, all]]` | 129 ms | 137 ms |
+| Ruleset | Compile cache warm, result cache missed | Both caches warm | `--no-cache` |
+|---|---|---|---|
+| project ruleset (YAML, one rule) | 56 ms | 53 ms | 64 ms |
+| `extends: spectral:oas` (OpenAPI 3.0) | 74 ms | 57 ms | 81 ms |
+| `extends: [[spectral:oas, all]]` | 74 ms | 56 ms | 82 ms |
+| `extends: spectral:oas` (OpenAPI 3.1) | 74 ms | 55 ms | 82 ms |
 
-Startup to the first document is about 30 ms after Node's own start; `oas3-schema` adds about 55 ms because it loads Ajv and compiles the OpenAPI schema on first use (D-13, D-31: until the validator interprets ajv-errors' `errorMessage` natively). Without a JavaScript ruleset nothing of `@fast-lint/compat`, Ajv, nimma or lodash is loaded at startup.
+Startup to the first document is about 20 ms after Node's own start; the document-schema rules (`oas2-schema`, `oas3-schema`) are checked by the validator's interpreter, including ajv-errors' `errorMessage`, so no built-in rule loads Ajv (D-13, D-31; before: 125 ms warm and 135 ms without the cache for `spectral:oas`). Without a JavaScript ruleset nothing of `@fast-lint/compat`, Ajv, nimma or lodash is loaded at startup. The cross-tool comparison is in [`BENCHMARK.md`](../../BENCHMARK.md).
 
 ## Spectral CLI harness
 

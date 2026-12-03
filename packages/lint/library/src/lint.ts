@@ -1,14 +1,19 @@
 // `lint` and `createLinter`: read the input, bundle each unit (multi-file APIs always become one document first,
 // design 02 §2.3), choose its ruleset, lint it with the engine and map results back to the files they are written in.
+// With a cache directory, the results of JSON and YAML documents read from files go through the result cache.
 
 import { readFile } from "node:fs/promises"
-import type { ParsedDocument, Ruleset } from "@fast-lint/core"
+import { resolve } from "node:path"
+import type { ParsedDocument, ReadFile, Ruleset } from "@fast-lint/core"
 import { parseDocument } from "@fast-lint/adapters"
 import { lint as lintBundle, type LintOptions as EngineOptions } from "@fast-lint/engine"
 import type { LoadedRuleset } from "@fast-lint/loader"
 import { bundle, type BundleOptions } from "@fast-lint/resolver"
 import { ruleInfos } from "./builtin.ts"
-import { readInput, type Unit } from "./input.ts"
+import { lintMany } from "./files.ts"
+import { environmentKey, optionsKey, rulesetFingerprint, sha256 } from "./fingerprint.ts"
+import { cachedPath, readInput, unitOf, type Unit } from "./input.ts"
+import { ResultStore, resultsDirectory, type CacheKeys, type Probe, type Run } from "./result-cache.ts"
 import { withPointers } from "./results.ts"
 import { discoverChoice, loadChoice, rulesetFor, type Choice, type Selection } from "./select.ts"
 import type { Linter, LintInput, LintOptions, Result, RuleInfo } from "./types.ts"
@@ -19,9 +24,29 @@ const fetchText = async (uri: string): Promise<string> => {
   return response.text()
 }
 
+type Trace = Map<string, string | undefined>
+
+/** A reader that records the hash of every text read and every id that could not be read (the cache trace). */
+const tracing = (read: ReadFile, trace: Trace | undefined): ReadFile => {
+  if (trace === undefined) return read
+  return async (uri) => {
+    try {
+      const text = await read(uri)
+      trace.set(uri, sha256(text))
+      return text
+    } catch (error) {
+      trace.set(uri, undefined)
+      throw error
+    }
+  }
+}
+
 /** How a unit's references to other files are read: files with the options' encoding, allowed remote hosts. */
-const bundleOptions = (options: LintOptions): BundleOptions => ({
-  readFile: (uri) => (/^https?:/i.test(uri) ? fetchText(uri) : readFile(uri, options.encoding ?? "utf8")),
+const bundleOptions = (options: LintOptions, trace?: Trace): BundleOptions => ({
+  readFile: tracing(
+    (uri) => (/^https?:/i.test(uri) ? fetchText(uri) : readFile(uri, options.encoding ?? "utf8")),
+    trace,
+  ),
   parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
   ...(options.root === undefined ? {} : { root: options.root }),
   ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
@@ -41,14 +66,24 @@ const engineOptions = (options: LintOptions): EngineOptions => ({
   ...(options.signal === undefined ? {} : { signal: options.signal }),
 })
 
-class FileLinter implements Linter {
-  readonly #options: LintOptions
-  #base: Promise<{ given: Choice | undefined; discovered: Choice | undefined }> | undefined
-  readonly #rules = new Map<string, RuleInfo>()
-  readonly #seen = new WeakSet<Ruleset>()
+interface Choices {
+  readonly given: Choice | undefined
+  readonly discovered: Choice | undefined
+}
 
-  constructor(options: LintOptions) {
-    this.#options = options
+/** The linter; `run`, `store`, `selection` and `remember` serve `lintFiles` and the workers (`serve.ts`). */
+export class FileLinter implements Linter {
+  readonly options: LintOptions
+  readonly #keys: CacheKeys | undefined
+  #base: Promise<Choices> | undefined
+  #store: Promise<ResultStore | undefined> | undefined
+  readonly #rules = new Map<string, RuleInfo>()
+  readonly #infos = new WeakMap<Ruleset, RuleInfo[]>()
+
+  /** `keys`: the cache keys of the main thread (a worker uses them instead of computing its own). */
+  constructor(options: LintOptions, keys?: CacheKeys) {
+    this.options = options
+    this.#keys = keys
   }
 
   async ruleset(): Promise<LoadedRuleset | undefined> {
@@ -62,43 +97,110 @@ class FileLinter implements Linter {
   }
 
   async lint(input: LintInput): Promise<Result[]> {
-    const selection = await this.#selection()
-    const results: Result[] = []
-    for (const unit of await readInput(input, this.#options)) results.push(...(await this.#lintUnit(unit, selection)))
-    return results
+    return (await this.run(input)).results
   }
 
-  #choices(): Promise<{ given: Choice | undefined; discovered: Choice | undefined }> {
+  lintFiles(inputs: readonly LintInput[]): AsyncGenerator<Result[], void, undefined> {
+    return lintMany(this, inputs)
+  }
+
+  /** Lints one input; returns its results with the rules of every ruleset that linted it. */
+  async run(input: LintInput): Promise<Run> {
+    const selection = await this.selection()
+    const store = await this.store()
+    const probe = store === undefined ? undefined : await this.probe(store, input)
+    if (store !== undefined && probe !== undefined) return this.#runCached(probe, store, selection)
+    const used: RuleInfo[] = []
+    const results: Result[] = []
+    for (const unit of await readInput(input, this.options))
+      results.push(...(await this.#lintUnit(unit, selection, used)))
+    return { results, rules: used }
+  }
+
+  /** Reads a JSON or YAML document named by its path for a cache lookup; undefined for any other input. */
+  probe(store: ResultStore, input: LintInput): Promise<Probe | undefined> {
+    const file = cachedPath(input, this.options)
+    return file === undefined ? Promise.resolve(undefined) : store.probe(file)
+  }
+
+  /** The result cache; undefined without a cache directory or when the ruleset cannot be fingerprinted. */
+  store(): Promise<ResultStore | undefined> {
+    this.#store ??= this.#openStore()
+    return this.#store
+  }
+
+  async selection(): Promise<Selection> {
+    return { ...(await this.#choices()), defaults: this.options.defaults !== false }
+  }
+
+  /** Adds the rules a run used to `rules()` (those of a cached run or a worker's included). */
+  remember(infos: readonly RuleInfo[]): void {
+    for (const info of infos) if (!this.#rules.has(info.name)) this.#rules.set(info.name, info)
+  }
+
+  #choices(): Promise<Choices> {
     this.#base ??= this.#loadChoices()
     return this.#base
   }
 
-  async #loadChoices(): Promise<{ given: Choice | undefined; discovered: Choice | undefined }> {
-    const options = this.#options
+  async #loadChoices(): Promise<Choices> {
+    const options = this.options
     const given = options.ruleset === undefined ? undefined : await loadChoice(options.ruleset, options)
     const discovered = given === undefined && options.discover !== false ? await discoverChoice(options) : undefined
     const base = given ?? discovered
-    if (base?.kind === "loaded") this.#remember(base.loaded.ruleset)
+    if (base?.kind === "loaded") this.remember(this.#infosOf(base.loaded.ruleset))
     return { given, discovered }
   }
 
-  async #selection(): Promise<Selection> {
-    return { ...(await this.#choices()), defaults: this.#options.defaults !== false }
+  async #openStore(): Promise<ResultStore | undefined> {
+    const options = this.options
+    if (options.cache === undefined) return undefined
+    const keys = this.#keys ?? (await this.#cacheKeys())
+    if (keys === undefined) return undefined
+    const directory = resultsDirectory(resolve(options.cwd ?? process.cwd(), options.cache))
+    return new ResultStore(directory, keys, options.encoding ?? "utf8")
   }
 
-  #remember(ruleset: Ruleset): void {
-    if (this.#seen.has(ruleset)) return
-    this.#seen.add(ruleset)
-    for (const info of ruleInfos(ruleset)) if (!this.#rules.has(info.name)) this.#rules.set(info.name, info)
+  async #cacheKeys(): Promise<CacheKeys | undefined> {
+    const { given, discovered } = await this.#choices()
+    const ruleset = await rulesetFingerprint(this.options, given ?? discovered)
+    return ruleset === undefined
+      ? undefined
+      : { environment: environmentKey(), ruleset, options: optionsKey(this.options) }
   }
 
-  async #lintUnit(unit: Unit, selection: Selection): Promise<Result[]> {
+  #infosOf(ruleset: Ruleset): RuleInfo[] {
+    const known = this.#infos.get(ruleset)
+    if (known !== undefined) return known
+    const infos = ruleInfos(ruleset)
+    this.#infos.set(ruleset, infos)
+    return infos
+  }
+
+  async #runCached(probe: Probe, store: ResultStore, selection: Selection): Promise<Run> {
+    const hit = await store.read(probe)
+    if (hit !== undefined) {
+      this.remember(hit.rules)
+      return hit
+    }
+    const trace: Trace = new Map()
+    const rules: RuleInfo[] = []
+    const results = await this.#lintUnit(unitOf(parseDocument(probe.text, probe.file)), selection, rules, trace)
+    const run = { results, rules }
+    await store.write(probe, trace, run)
+    return run
+  }
+
+  async #lintUnit(unit: Unit, selection: Selection, used: RuleInfo[], trace?: Trace): Promise<Result[]> {
     const document = unit.document
-    const bundled = await bundle(document, unit.proto === undefined ? bundleOptions(this.#options) : closedBundle)
+    const bundled = await bundle(document, unit.proto === undefined ? bundleOptions(this.options, trace) : closedBundle)
+    if (trace !== undefined) for (const id of bundled.missing) trace.set(id, trace.get(id))
     const referenced = [...bundled.sources.keys()].filter((source) => source !== document.source)
     const ruleset = await rulesetFor(selection, unit, referenced)
-    this.#remember(ruleset)
-    return withPointers(await lintBundle(bundled, ruleset, engineOptions(this.#options)))
+    const infos = this.#infosOf(ruleset)
+    this.remember(infos)
+    used.push(...infos)
+    return withPointers(await lintBundle(bundled, ruleset, engineOptions(this.options)))
   }
 }
 
