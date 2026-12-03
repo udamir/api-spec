@@ -44,7 +44,7 @@ From `v1.0.0` to `HEAD`.
 ### `SHOP-104`: `Customer comment and warehouse postal code` (`<sha:merge:SHOP-104>`)
 
 - Model `schemas/Warehouse.yaml`: `v1.0` → `v2.0` (major)
-- Resolution: `SHOP-104` `454ce909bb84` (K1) `schemas/Order.yaml` `/properties/note/description`: took the target's value (no API change)
+- Resolution: `SHOP-104` `454ce909bb84` (K1) `schemas/Order.yaml` `/properties/note/description`: took the target's value (no API change); the target's change came from `SHOP-103`
 
 ### `SHOP-105`: `Order confirmations need an e-mail address` (`<sha:merge:SHOP-105>`)
 

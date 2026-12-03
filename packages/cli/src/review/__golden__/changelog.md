@@ -31,4 +31,4 @@ From the start to `HEAD`.
   - `operationId`: changed from `getOrder` to `fetchOrder` (**breaking**)
 - Removed: `DELETE /orders/{orderId}`
 - Endpoint revisions without an API change: `listOrders v1.3`
-- Resolution: `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (no API change); note `Kept the wording of the target`
+- Resolution: `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (no API change); the target's change came from `SHOP-2`; note `Kept the wording of the target`

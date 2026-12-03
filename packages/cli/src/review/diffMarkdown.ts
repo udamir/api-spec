@@ -315,7 +315,9 @@ export function decisionLine(item: DecisionItem): string {
   const where = `${code(item.file)} ${code(item.path)}`;
   // 'none': this diff does not change the decided file (the target's value kept); "(none)" read as a missing value
   const effect = item.class === 'none' ? 'no API change' : classMd(item.class);
-  return `- ${code(item.migration)} ${code(item.conflict)} (${item.kind}) ${where}: ${TAKES[item.take]}${value} (${effect})${note}`;
+  const source =
+    item.targetMigration === undefined ? '' : `; the target's change came from ${code(item.targetMigration)}`;
+  return `- ${code(item.migration)} ${code(item.conflict)} (${item.kind}) ${where}: ${TAKES[item.take]}${value} (${effect})${source}${note}`;
 }
 
 function unclassifiedLines(diff: DiffReport): string[] {

@@ -44,7 +44,7 @@ None.
 
 ### 8. Decisions
 
-- `SHOP-104` `454ce909bb84` (K1) `schemas/Order.yaml` `/properties/note/description`: took the target's value (no API change)
+- `SHOP-104` `454ce909bb84` (K1) `schemas/Order.yaml` `/properties/note/description`: took the target's value (no API change); the target's change came from `SHOP-103`
 
 ### 9. Unclassified
 

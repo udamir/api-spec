@@ -209,6 +209,30 @@ describe('renderDiffMarkdown', () => {
   });
 });
 
+describe('decision lines', () => {
+  it('name the target migration whose change the conflict was with', () => {
+    const md = renderDiffMarkdown({
+      ...report,
+      decisions: [
+        {
+          id: 'd',
+          migration: 'T-4',
+          conflict: 'k1',
+          kind: 'K1',
+          file: 'schemas/M.yaml',
+          path: '/x',
+          take: 'target',
+          targetMigration: 'T-3',
+          class: 'none',
+        },
+      ],
+    });
+    expect(md).toContain(
+      "- `T-4` `k1` (K1) `schemas/M.yaml` `/x`: took the target's value (no API change); the target's change came from `T-3`\n",
+    );
+  });
+});
+
 describe('model field lines', () => {
   it('say what a documentation change did and show changed scalar values, never the class twice', () => {
     const md = renderDiffMarkdown({
