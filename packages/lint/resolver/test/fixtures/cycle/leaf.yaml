@@ -1,0 +1,6 @@
+type: object
+properties:
+  parent:
+    $ref: node.yaml
+  weight:
+    $ref: node.yaml#/definitions/Weight

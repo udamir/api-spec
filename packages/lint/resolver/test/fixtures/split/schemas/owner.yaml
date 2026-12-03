@@ -1,0 +1,6 @@
+type: object
+properties:
+  name:
+    type: string
+  error:
+    $ref: ../common/errors.yaml#/Error

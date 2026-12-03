@@ -1,0 +1,198 @@
+// Bundling (design 02 §2.3, P11): one document per API unit, every reference local, with a source map back to the
+// files. One reference graph serves the bundle, the reference diagnostics and, for a single file, the dereference.
+
+import {
+  codePointCompare,
+  getPath,
+  isObject,
+  isObjectLike,
+  FastLintError,
+  type JsonPath,
+  type LintResult,
+  type ParsedDocument,
+} from "@fast-lint/core"
+import { type Bundler, type BundlerOptions, createBundler, type ReferenceGraph } from "api-ref-bundler"
+import { join } from "node:path"
+import { createLoader } from "./loader.ts"
+import { type AccessPolicy, createPolicy } from "./policy.ts"
+import { referenceErrors } from "./ref-errors.ts"
+import { OriginMap } from "./source-map.ts"
+import type { Bundle, BundleOptions, Origin } from "./types.ts"
+
+/** Spectral's resolver semantics: json-ref-resolver cycle cuts, `$ref` resolved everywhere, siblings ignored. */
+export const GRAPH_OPTIONS: BundlerOptions = {
+  cycles: "cut",
+  literals: false,
+  siblingStrategy: "ignore",
+  failedTargets: "raw",
+  parallelCrawl: true,
+}
+
+/** What the inventory needs besides the public bundle. */
+export interface BundleState {
+  readonly entryId: string
+  /** The reference graph over the original files, when the entry has references. */
+  readonly bundler: Bundler | null
+  /** The bundle source map, when content of other files was merged. */
+  readonly originMap: OriginMap | null
+  readonly documents: ReadonlyMap<string, ParsedDocument>
+}
+
+const STATES = new WeakMap<Bundle, BundleState>()
+
+export const bundleState = (bundle: Bundle): BundleState => {
+  const state = STATES.get(bundle)
+  if (state === undefined) throw new FastLintError("internal", "The bundle was not created by bundle()")
+  return state
+}
+
+interface Parts {
+  readonly entry: ParsedDocument
+  readonly entryId: string
+  readonly documents: ReadonlyMap<string, ParsedDocument>
+  readonly missing: readonly string[]
+  readonly errors: readonly LintResult[]
+  readonly bundler: Bundler | null
+}
+
+const ENTRY_NAME = "<entry>"
+
+const entryIdOf = (entry: ParsedDocument, policy: AccessPolicy): string =>
+  entry.source ?? (policy.root === null ? `/${ENTRY_NAME}` : join(policy.root, ENTRY_NAME))
+
+/** The entry first, then the other documents by id. */
+const ordered = (
+  documents: Map<string, ParsedDocument>,
+  entryId: string,
+  entry: ParsedDocument,
+): Map<string, ParsedDocument> => {
+  const others = [...documents].filter(([id]) => id !== entryId).sort(([a], [b]) => codePointCompare(a, b))
+  return new Map([[entryId, entry], ...others])
+}
+
+/** The entry with more diagnostics; methods stay bound to the entry. */
+const withDiagnostics = (entry: ParsedDocument, diagnostics: readonly LintResult[]): ParsedDocument => {
+  const keyOrder = entry.keyOrder?.bind(entry)
+  return {
+    source: entry.source,
+    data: entry.data,
+    diagnostics,
+    index: entry.index,
+    locate: (path, closest) => entry.locate(path, closest),
+    ...(keyOrder === undefined ? {} : { keyOrder }),
+    ...(entry.directives === undefined ? {} : { directives: entry.directives }),
+  }
+}
+
+const allDiagnostics = (parts: Parts): LintResult[] => {
+  const out: LintResult[] = []
+  for (const document of parts.documents.values()) out.push(...document.diagnostics)
+  out.push(...parts.errors)
+  return out
+}
+
+const hasExternalTargets = (graph: ReferenceGraph, entryId: string): boolean =>
+  graph.sites.some((site) => site.target !== undefined && site.target.document !== entryId)
+
+const register = (bundle: Bundle, state: BundleState): Bundle => {
+  STATES.set(bundle, state)
+  return bundle
+}
+
+/** A document without content from other files is its own bundle: no copy, only the diagnostics are added. */
+const ownBundle = (parts: Parts): Bundle => {
+  const { entry } = parts
+  const diagnostics = allDiagnostics(parts)
+  const document = diagnostics.length === entry.diagnostics.length ? entry : withDiagnostics(entry, diagnostics)
+  const origin = (path: JsonPath): Origin => ({ source: entry.source, path })
+  const bundle: Bundle = {
+    entry,
+    document,
+    bundled: false,
+    sources: parts.documents,
+    missing: parts.missing,
+    referenceErrors: parts.errors,
+    origin,
+    isEntryOrigin: () => true,
+  }
+  return register(bundle, {
+    entryId: parts.entryId,
+    bundler: parts.bundler,
+    originMap: null,
+    documents: parts.documents,
+  })
+}
+
+const keyOrderOf =
+  (data: unknown, map: OriginMap, documents: ReadonlyMap<string, ParsedDocument>) =>
+  (path: JsonPath): readonly string[] | undefined => {
+    const origin = map.content(path)
+    const order = documents.get(origin.document)?.keyOrder?.(origin.path)
+    const node = getPath(data, path)
+    if (order === undefined || !isObject(node)) return order
+    const keys = Object.keys(node)
+    if (keys.length === order.length) return order
+    const known = new Set(order)
+    return [...order, ...keys.filter((key) => !known.has(key))]
+  }
+
+const mergedDocument = (parts: Parts, data: unknown, map: OriginMap): ParsedDocument => {
+  const { entry, documents } = parts
+  return {
+    source: entry.source,
+    data,
+    diagnostics: allDiagnostics(parts),
+    index: { hasRefs: true },
+    locate: (path, closest) => {
+      const origin = map.written(path)
+      return documents.get(origin.document)?.locate(origin.path, closest)
+    },
+    keyOrder: keyOrderOf(data, map, documents),
+    ...(entry.directives === undefined ? {} : { directives: entry.directives }),
+  }
+}
+
+const mergedBundle = (parts: Parts, bundler: Bundler): Bundle => {
+  const { entry, documents, entryId } = parts
+  const map = new OriginMap(entryId, bundler.sourceMap, documents)
+  const data: unknown = bundler.bundle({ siblingStrategy: "merge" })
+  const origin = (path: JsonPath): Origin => {
+    const written = map.written(path)
+    return { source: documents.get(written.document)?.source ?? null, path: written.path }
+  }
+  const bundle: Bundle = {
+    entry,
+    document: mergedDocument(parts, data, map),
+    bundled: true,
+    sources: documents,
+    missing: parts.missing,
+    referenceErrors: parts.errors,
+    origin,
+    isEntryOrigin: (path) => map.inEntry(path),
+  }
+  return register(bundle, { entryId, bundler, originMap: map, documents })
+}
+
+/**
+ * Bundles an entry document with every document it references. References that cannot be read (missing, outside
+ * `root`, remote host not allowed) are kept as written and reported as `invalid-ref` diagnostics.
+ */
+export const bundle = async (entry: ParsedDocument, options: BundleOptions): Promise<Bundle> => {
+  const policy = createPolicy(entry.source, options)
+  const entryId = entryIdOf(entry, policy)
+  const data = entry.data
+  const single = { entry, entryId, missing: [], errors: [], bundler: null }
+  if (!entry.index.hasRefs || !isObjectLike(data))
+    return ownBundle({ ...single, documents: new Map([[entryId, entry]]) })
+  const loader = createLoader({ entryId, entry, entryData: data, options, policy })
+  const bundler = await createBundler(entryId, loader.resolver, GRAPH_OPTIONS)
+  const documents = ordered(loader.documents, entryId, entry)
+  const parts: Parts = {
+    ...single,
+    documents,
+    missing: [...loader.missing].sort(codePointCompare),
+    errors: referenceErrors(bundler.graph, documents),
+    bundler,
+  }
+  return hasExternalTargets(bundler.graph, entryId) ? mergedBundle(parts, bundler) : ownBundle(parts)
+}

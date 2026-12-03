@@ -1,0 +1,12 @@
+createPet:
+  summary: Create a pet
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/pet.yaml
+        example:
+          $ref: ../examples/pet.json#/owner
+  responses:
+    '201':
+      description: Created
