@@ -224,6 +224,33 @@ describe('derive: versions and the cascade (AD §7)', () => {
     expect(rows(result)['schemas/Fresh.yaml']).toBe('- v1.0 new');
   });
 
+  it('links a next endpoint version created with content to its deprecated predecessor (MCD S-04)', async () => {
+    const v1 = endpointFile('POST /api/v1/orders', { responses: { '201': { description: 'ok' } } });
+    const base = await ordersBase({ 'api/orders/createThing.yaml': v1 });
+    const content = { 'x-aspec-endpoint': 'POST /api/v2/orders', responses: { '201': { description: 'ok' } } };
+    const result = await appliedOk(
+      [
+        { file: 'api/orders/createThingV2.yaml', new: true, content },
+        { file: 'api/orders/createThing.yaml', add: [{ path: '/deprecated', value: true }] },
+        {
+          file: 'api/orders/other.yaml',
+          new: true,
+          content: { ...content, 'x-aspec-endpoint': 'POST /api/v3/orders' },
+        },
+        { file: 'api/orders/plain.yaml', new: true, content: { ...content, 'x-aspec-endpoint': 'POST /things' } },
+        { file: 'api/orders/odd.yaml', new: true, content: { ...content, 'x-aspec-endpoint': 'nonsense' } },
+        { file: 'schemas/Fresh.yaml', new: true, content: { type: 'string' } },
+      ],
+      base,
+    );
+    expect(valueOf(result, 'api/orders/createThing.yaml', '/x-aspec-superseded-by')).toBe('createThingV2');
+    expect(valueOf(result, 'api/orders/createThingV2.yaml', '/x-aspec-supersedes')).toBe('createThing');
+    expect(fileText(result, 'api/orders/other.yaml')).not.toContain('x-aspec-supersedes');
+    expect(fileText(result, 'api/orders/plain.yaml')).not.toContain('x-aspec-supersedes');
+    const undeprecated = await appliedOk([{ file: 'api/orders/createThingV2.yaml', new: true, content }], base);
+    expect(fileText(undeprecated, 'api/orders/createThingV2.yaml')).not.toContain('x-aspec-supersedes');
+  });
+
   it('drops supersede links that name a missing endpoint and leaves unchanged endpoints alone', async () => {
     const linked = endpointFile('GET /old', {
       'x-aspec-superseded-by': 'gone',

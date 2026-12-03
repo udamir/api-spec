@@ -134,9 +134,42 @@ function dropDangling(state: State): void {
   }
 }
 
-/** Supersede links of `from:` copies of deprecated endpoints; links to endpoints that no longer exist are dropped. */
+const VERSION_SEGMENT = /\/v(\d+)(?=\/|$)/;
+
+/** A route with its first `/v<n>/` segment as a placeholder, and `n` (`undefined` without such a segment). */
+function versionedRoute(file: StateFile): { readonly key: string; readonly version: number } | undefined {
+  const route = endpointRoute(file.content);
+  if (typeof route !== 'object') return undefined;
+  const text = formatRoute(route);
+  const match = VERSION_SEGMENT.exec(text);
+  return match === null ? undefined : { key: text.replace(VERSION_SEGMENT, '/v{n}'), version: Number(match[1]) };
+}
+
+/**
+ * The deprecated endpoint a new endpoint written with `content` is the next version of (MCD S-04, the capture form):
+ * same method and route but the next `/v<n+1>/` segment, not linked to a successor yet.
+ */
+function predecessorOf(state: State, created: StateFile): string | undefined {
+  const next = versionedRoute(created);
+  if (next === undefined) return undefined;
+  return [...state].find(([, file]) => {
+    const open = isEndpoint(file) && member(file, 'deprecated') === true && member(file, SUPERSEDED_BY) === undefined;
+    const route = open ? versionedRoute(file) : undefined;
+    return route?.key === next.key && route.version + 1 === next.version;
+  })?.[0];
+}
+
+/**
+ * Supersede links of new endpoint versions (RV-010): a `from:` copy of a deprecated endpoint, or an endpoint written
+ * with `content` whose route is the next version of a deprecated one; links to endpoints that no longer exist are
+ * dropped.
+ */
 function supersedeLinks(state: State, applied: EngineResult): void {
-  for (const [path, from] of applied.created) if (from !== undefined) linkCopy(state, path, from);
+  for (const [path, from] of applied.created) {
+    const created = state.get(path);
+    const predecessor = from ?? (isEndpoint(created) ? predecessorOf(state, created) : undefined);
+    if (predecessor !== undefined) linkCopy(state, path, predecessor);
+  }
   dropDangling(state);
 }
 
@@ -272,6 +305,7 @@ function versionAfter(base: string, move: FileMove): string {
  * the base's, and a pure move is no change of content.
  */
 function asAtBase(input: DeriveInput, path: string, file: StateFile): StateFile {
+  /* v8 ignore next -- called only for a file with a base, which has an origin */
   const origin = input.applied.origin.get(path) ?? path;
   const content = mapSites(file.content, refSites(file, contentContext(file)), (site) => {
     const target = refTarget(path, site.ref);
