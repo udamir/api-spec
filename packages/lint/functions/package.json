@@ -20,8 +20,8 @@
   },
   "dependencies": {
     "@fast-lint/core": "workspace:*",
-    "@fast-lint/validator": "workspace:*",
-    "@fast-lint/query": "workspace:*"
+    "@fast-lint/model": "workspace:*",
+    "@fast-lint/validator": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

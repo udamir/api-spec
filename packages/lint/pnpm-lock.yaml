@@ -362,9 +362,9 @@ importers:
       '@fast-lint/core':
         specifier: workspace:*
         version: link:../core
-      '@fast-lint/query':
+      '@fast-lint/model':
         specifier: workspace:*
-        version: link:../query
+        version: link:../model
       '@fast-lint/validator':
         specifier: workspace:*
         version: link:../validator
