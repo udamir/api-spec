@@ -1,0 +1,81 @@
+# E2E scenario: baseline, five tasks, merge queue
+
+The suite drives the built CLI (`dist/aspec.mjs`, spawned as a child process, exactly as a user runs it) against real git repositories in temp directories: a bare repository `origin.git` and working clones. No mocks. Every step asserts the exit code, the JSON report (`--report json=<file>`) and the files on disk. Human-readable artefacts (diff, changelog, MR report) are compared with golden files in `test/e2e/golden/` after replacing commit SHAs with stable placeholders (`<sha:base>`, `<sha:T1>` …); `UPDATE_GOLDEN=1` rewrites them.
+
+## Fixture: the baseline API
+
+`test/fixtures/shop/openapi.yaml`, OpenAPI **3.0.3** (to exercise conversion), about 20 operations over 4 resources (`/api/v1/orders`, `/api/v1/customers`, `/api/v1/products`, `/api/v1/stock`), with:
+
+- a shared `Order` used by 4 endpoints, `Customer` embedded in `Order`, `Money` used by `Order` and `Product`;
+- enums `OrderStatus`, `Currency`; simple types `OrderId`, `Sku`;
+- an error model `Error` used only by 4xx responses; a shared `BadRequest` response;
+- `nullable` fields, one boolean `exclusiveMinimum`, schema `example`s, a parameter reused through `components/parameters`, a discriminator (`Payment` → `CardPayment`/`BankPayment`) with implicit mapping;
+- an unreached public model `Warehouse` (with a `zip` property), placed as `schemas/Warehouse.yaml`;
+- 2 deliberate lint-level problems that `init --dialect-check warn` imports and the first task fixes through a migration.
+
+## Steps
+
+### S0 — baseline on master
+
+1. `git init --bare origin.git`; clone `work`.
+2. `aspec init test/fixtures/shop/openapi.yaml --mode shared --api-folder /api --strip-api-path-prefix '/api/{version}/' --codeowners @team/api --report json=init.json,md=init.md` → exit 0; the tree matches AD §8.5 conventions (headers, `v1.0` + `BASELINE`, `x-aspec-versions`, `#/v1.0` fragments, `.gitattributes`, empty `migrations/`); the round-trip gate passed (report); `init.md` golden.
+3. `aspec git install`, `aspec git doctor` → exit 0.
+4. `aspec check --report json=check.json` → only the 2 imported lint findings (warnings), no RV/RF errors.
+5. `aspec bundle --out-dir dist --verify` → exit 0; `dist/shop.yaml` and `dist/shop.generator.yaml` valid OpenAPI 3.1; bundling twice gives identical bytes.
+6. Commit "init" on `master`, push. Tag `v1.0.0`.
+
+### S1 — five tasks branch from the same master commit
+
+All five branches are cut from the S0 commit before any of them merges. Each task writes its migration in a different way.
+
+| Task | Tag | Change | Written by | Expected interaction with earlier tasks |
+| --- | --- | --- | --- | --- |
+| T1 | `SHOP-101` | Add optional `trackingNumber` to `Order` (base schema), exclude it from the create request projection; fix the 2 imported lint findings with `aspec fix --write` | Hand-edited migration + `fix` | First to merge: clean |
+| T2 | `SHOP-102` | New endpoint `GET /api/v1/stock/{sku}/history` (new endpoint file, new type `StockMovementKind`) | Edit the tree (create files) + `migration capture` | **No conflict**: touches no file T1 touches; prepare re-applies on the moved target without RV-009 |
+| T3 | `SHOP-103` | Add optional `loyaltyTier` to `Customer` (inline in `schemas/Order.yaml`) and set the `description` of `Order.note` to "Delivery instructions" | Edit the tree + `capture` | **Conflict auto-resolved**: same files as T1 (`Order.yaml` versions, endpoint `x-aspec-versions`, `$ref` fragments) so `prepare` reports RV-009; `aspec rebase` replays on different nodes (R4) and finishes without a person; versions follow T1's |
+| T4 | `SHOP-104` | Set the `description` of `Order.note` to "Free-text customer comment" and rename `Warehouse.zip` → `postalCode` in the public model `schemas/Warehouse.yaml` (no endpoint reaches it, so the rename is not breaking) with `capture --rename` | Edit the tree + `capture --rename` | **Conflict needing a person**: T3 set the same `description` to a different value (K1) → `rebase` stops (exit 7), `aspec conflicts` lists one conflict with base/target/migration values, `aspec resolve <id> --take target`, `rebase --continue`; the rename replays (R2) |
+| T5 | `SHOP-105` | Make `customerEmail` required in `POST /api/v1/orders` (breaking on a published endpoint) | Hand-edited migration | `migration apply` stops with **RV-006**; the author adds a `new: true, from:` group for `POST /api/v2/orders` and `deprecated` on v1; apply passes; also exercises broken-ref and lint checks (below); rebases after T1–T4 |
+
+Inside T5, before the breaking fix, the scenario also proves the checks:
+
+- **Broken reference:** a captured edit points a `$ref` at `../../schemas/Missing.yaml#/v1.0` → `check` exit 1 with RF-002 at the right file and pointer; the author fixes the migration; `check` clean.
+- **Rule violations:** a captured edit introduces a reference against the direction (a `types/` file referencing `schemas/`, RV-015), an inline schema with `$id` (SC-010) and a Redocly rule violation (operation without a 2xx response) → `check --report json,md,sarif` lists each with rule, file, pointer, line; `fix --plan` shows which are fixable; the author removes them; `check` clean.
+- **Unrecorded change:** editing a generated file without capture → `check` RV-016 (file, pointer, expected, actual) and `migration apply` refuses (exit 1); `migration apply --discard <file>` restores it.
+
+### S2 — merge queue
+
+Tasks merge in order T1, T2, T3, T4, T5. For each task `Tn`:
+
+1. `git fetch`; `aspec migration status --report json` → state and `next`.
+2. `aspec prepare --target origin/master` → either clean (exit 0) or RV-009 (exit 1) with `next: aspec rebase`.
+3. On RV-009: `aspec rebase --target origin/master` → exit 0 (auto) or 7 (conflicts) → `aspec conflicts --report json`, `aspec resolve …`, `aspec rebase --continue` → `aspec prepare` again → exit 0.
+4. `.aspec/mr/diff.md`, `changelog.md`, `check.md`, `mr.md` exist; `diff.md` and `mr.md` match golden files; `diff.json` verdict class is the expected one (T1 non-breaking, T2 non-breaking with 1 endpoint added, T3 breaking-for-model but no breaking endpoint change, T4 per the resolution, T5 1 endpoint added + 1 deprecated).
+5. Merge into master as the MR would: `git merge --no-ff` of the prepared branch (the driver installed) → no textual conflicts; push.
+6. On master: `aspec check --strict` → exit 0 (RV-016 against the previous commit plus the merged migration passes); `aspec bundle --verify` → exit 0.
+7. Before the next merge, **every remaining open branch** runs step 1–3 against the new master (the merge queue): later tasks are rebased up to four times; the test records how many rebases each needed and how many needed a person (expected: only T4, once).
+
+### S3 — after the queue
+
+- `migrations.yaml` lists SHOP-101 … SHOP-105 in merge order.
+- `aspec check --verify-history` → exit 0 (replay from the init commit equals the tree).
+- `aspec diff --base v1.0.0 --report md=release.md,json=release.json` → golden; verdict lists 2 endpoints added, 1 deprecated, no breaking change to an existing endpoint.
+- `aspec changelog --from v1.0.0 --report md` golden; `--by endpoint` and `--by model` golden.
+- A plain `git merge` of a deliberately stale branch (skipping `aspec rebase`) leaves generated-file content that `check` reports as RV-016, proving no merge can silently land a change.
+- Determinism: run the whole scenario twice in two temp dirs with different `TZ` and `LC_ALL`; every generated file, bundle and golden report is byte-identical (SHAs normalized).
+
+## Load profiles
+
+`test/load/` generates synthetic trees and migrations, runs each CLI step as a child process, and records wall time, peak RSS (`/usr/bin/time -l` on macOS, `-v` on Linux, or `process.resourceUsage` of the child) and output size into `test/load/results/<profile>.json` and a Markdown table. `LOAD_SCALE=smoke` (default, runs in minutes, asserts generous budgets) or `full` (the numbers below).
+
+| Profile | Shape (full scale) | What it stresses |
+| --- | --- | --- |
+| `many-operations` | 5,000 endpoints, 600 schemas, shared mode | init, check, bundle, assemble |
+| `many-files` | 20,000 tree files (deep folders, many small types and views) | tree load, store, graph |
+| `huge-operation` | 1 endpoint whose request and response schemas are 50,000 lines, 12 levels deep, 2,000 properties | parse, serializer, effective model, merge driver on one file |
+| `many-changes` | one migration with 5,000 changes over 1,000 files | migration apply, capture, tidy, diff, changelog |
+| `wide-cascade` | one type referenced (through views) by 3,000 endpoints, changed by the migration | cascade, version derivation, diff collapsing |
+| `deep-cascade` | a chain of 40 schemas each referencing the next | cascade depth, history entries |
+| `many-issues` | 3,000 endpoints with 20,000 lint and RV findings | check, report renderers (md, sarif), fix --plan |
+| `long-history` | 500 merged migrations | changelog, check --verify-history, rebase replay |
+
+Steps measured per profile where applicable: `init`, `migration apply`, `migration capture`, `migration tidy`, `check`, `fix --plan`, `bundle`, `diff`, `changelog`, `rebase` (against a target with 20 merged migrations), `merge-file` (driver on the largest file). Each result row: profile, step, scale, wall ms, peak RSS MB, output bytes, exit code. Budgets live in one table in `test/load/budgets.ts`; a smoke run fails if a step exceeds its smoke budget or exits non-zero.
