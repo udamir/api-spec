@@ -157,6 +157,18 @@ describe('classifySchemaChange', () => {
     ]);
   });
 
+  it('classifies schemas that reference themselves without overflowing the stack', () => {
+    const base = { type: 'object', properties: { a: { type: 'string' } } };
+    const selfRef = { ...base, properties: { ...base.properties, self: { $ref: '#/properties/self' } } };
+    expect(classes(base, selfRef, 'response')).toEqual([['/properties/self', 'property', 'non-breaking']]);
+    expect(classes(selfRef, { ...selfRef, description: 'd' })).toEqual([['/description', 'annotation', 'annotation']]);
+    const tree = { type: 'object', properties: { kids: { type: 'array', items: { $ref: '#' } } } };
+    expect(classes(tree, { ...tree, description: 'd' })).toEqual([
+      ['/description', 'annotation', 'annotation'],
+      ['/properties/kids/items/description', 'annotation', 'annotation'],
+    ]);
+  });
+
   it('classifies exclusions with false', () => {
     const view = { $ref: '../Base.yaml#/v1.0', properties: { id: false } };
     expect(classes({ $ref: '../Base.yaml#/v1.0', properties: {} }, view)).toEqual([

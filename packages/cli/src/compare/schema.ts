@@ -128,6 +128,8 @@ export class SchemaBuilder {
   readonly #graph: SchemaGraph;
   readonly #memo = new Map<string, ModelNode>();
   readonly #members = new Map<string, ModelNode>();
+  /** Ids whose schema is being built: a reference back into one is a cycle the graph did not list */
+  readonly #building = new Set<string>();
   #cycle: CycleMode | undefined;
   #pending: PendingFact[] | undefined;
 
@@ -137,17 +139,22 @@ export class SchemaBuilder {
     this.nodes = input.nodes;
   }
 
-  /** The node a schema reference id stands for. */
+  /**
+   * The node a schema reference id stands for. A reference back into a schema still being built, on a cycle the graph
+   * does not list (it was built from other roots), stays an unresolved leaf instead of recursing without end.
+   */
   deref(id: string, src: string): ModelNode {
     this.usedIds.add(id);
     const target = getAtPointer(this.#doc, id);
-    if (target === undefined) return this.nodes.leaf({ $unresolved: `#${id}` }, src);
+    if (target === undefined || this.#building.has(id)) return this.nodes.leaf({ $unresolved: `#${id}` }, src);
     if (this.#graph.cycles.has(id)) return this.#cyclic(id, src);
     const hit = this.#memo.get(id);
     if (hit !== undefined) return hit;
     const saved = this.#cycle;
     this.#cycle = undefined;
+    this.#building.add(id);
     const node = this.schema(target, id);
+    this.#building.delete(id);
     this.#cycle = saved;
     this.#memo.set(id, node);
     return node;

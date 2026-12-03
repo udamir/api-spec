@@ -6,16 +6,24 @@
 import { codePointCompare, deepEqual, getOr, type Json } from '../util/index.ts';
 import type { EffectiveModel, SecurityFact } from './model.ts';
 import { NodeFactory, childOf, type ModelNode } from './node.ts';
-import { schemaGraph } from './refs.ts';
+import { schemaGraph, schemaRefs } from './refs.ts';
+import { object } from '../oas/index.ts';
 import { SchemaBuilder } from './schema.ts';
 import { newSchemaWalk, schemaChanges, type SchemaWalk } from './classifySchema.ts';
 import { nodeValue, operationFields, operationSite, type OperationScope } from './classifyOperation.ts';
 import { ANNOTATION, BREAKING, NON_BREAKING, sideOf, worstClass, type Side, type Verdict } from './classifyRules.ts';
 import type { ChangeClass, ClassifiedChange, EndpointChanges, Position } from './classifyTypes.ts';
 
-/** The schema node of a raw schema value (references stay unresolved leaves, compared by target file). */
+const SCHEMA = object('Schema');
+
+/**
+ * The schema node of a raw schema value: references to other files stay unresolved leaves (compared by target file);
+ * fragment references (`#`, `#/properties/a`) resolve inside the value, their reference cycles found from every one
+ * of them, so a recursive schema is built as a cycle.
+ */
 function schemaNode(nodes: NodeFactory, value: Json): ModelNode {
-  return new SchemaBuilder({ doc: value, graph: schemaGraph(value, []), nodes }).schema(value, '');
+  const graph = schemaGraph(value, schemaRefs(value, SCHEMA));
+  return new SchemaBuilder({ doc: value, graph, nodes }).schema(value, '');
 }
 
 /**
