@@ -24,7 +24,7 @@ import {
 import { parseInventory, parseMigration, tagOfPath, type Migration } from '../migrate/index.ts';
 import { GitTreeStore, type FileStore } from '../store/index.ts';
 import { sha256, type Json } from '../util/index.ts';
-import type { GitContext } from '../vcs/index.ts';
+import { openCatFile, type CatFileReader, type GitContext } from '../vcs/index.ts';
 import { parseYamlBytes } from '../yaml/index.ts';
 import type { SideInfo } from './types.ts';
 
@@ -88,23 +88,50 @@ export interface SideCaches {
   readonly migrations: Map<string, Migration | undefined>;
   /** File bytes by git blob id: a blob unchanged between revisions is read from git once */
   readonly blobs: Map<string, Uint8Array>;
+  /** One `cat-file` process for the blobs of every revision (close it with `closeSideCaches`) */
+  readonly reader: BlobReader;
+}
+
+/** A `cat-file --batch` reader started on the first read. */
+class BlobReader {
+  #reader: CatFileReader | undefined;
+
+  read(git: GitContext, blob: string): Promise<Uint8Array | undefined> {
+    this.#reader ??= openCatFile(git);
+    return this.#reader.read(blob);
+  }
+
+  async close(): Promise<void> {
+    const reader = this.#reader;
+    this.#reader = undefined;
+    await reader?.close();
+  }
 }
 
 export function sideCaches(): SideCaches {
-  return { trees: new Map(), migrations: new Map(), blobs: new Map() };
+  return { trees: new Map(), migrations: new Map(), blobs: new Map(), reader: new BlobReader() };
 }
 
-/** A commit's store whose blobs are read through the shared cache (the same bytes object for the same blob). */
-function cachedBlobs(store: GitTreeStore, blobs: Map<string, Uint8Array>): FileStore {
+/** Ends the shared `cat-file` process of the caches, if one was started. */
+export async function closeSideCaches(caches: SideCaches): Promise<void> {
+  await caches.reader.close();
+}
+
+/**
+ * A commit's store whose blobs are read through the shared cache (the same bytes object for the same blob) and the
+ * shared reader (a store would start its own `cat-file` process for every revision).
+ */
+function cachedBlobs(git: GitContext, store: GitTreeStore, caches: SideCaches): FileStore {
   return {
     kind: store.kind,
     list: (prefix) => store.list(prefix),
     read: async (path) => {
       const id = store.blobId(path);
-      const known = id === undefined ? undefined : blobs.get(id);
+      if (id === undefined) return undefined;
+      const known = caches.blobs.get(id);
       if (known !== undefined) return known;
-      const bytes = await store.read(path);
-      if (id !== undefined && bytes !== undefined) blobs.set(id, bytes);
+      const bytes = await caches.reader.read(git, id);
+      if (bytes !== undefined) caches.blobs.set(id, bytes);
       return bytes;
     },
   };
@@ -176,7 +203,7 @@ export async function loadSide(store: FileStore, label: SideLabel, caches = side
 export async function loadRevision(git: GitContext, rev: string, caches?: SideCaches): Promise<Side> {
   const store = await GitTreeStore.open(git, rev);
   try {
-    const read = caches === undefined ? store : cachedBlobs(store, caches.blobs);
+    const read = caches === undefined ? store : cachedBlobs(git, store, caches);
     return await loadSide(read, { rev, commit: store.commit }, caches);
   } finally {
     await store.close();

@@ -16,7 +16,7 @@ import { supersedeLinks } from './endpoints.ts';
 import { inventoryAt, inventoryCommits, type InventoryCommit } from './history.ts';
 import type { ExpectedTreeProvider } from './hooks.ts';
 import { entryChanges } from './models.ts';
-import { emptySide, loadRevision, loadSide, sideCaches, type Side } from './side.ts';
+import { closeSideCaches, emptySide, loadRevision, loadSide, sideCaches, type Side } from './side.ts';
 import {
   CHANGELOG_SCHEMA,
   type Changelog,
@@ -77,6 +77,11 @@ class SideCache {
 
   constructor(git: GitContext) {
     this.#git = git;
+  }
+
+  /** Ends the shared `cat-file` process. */
+  async close(): Promise<void> {
+    await closeSideCaches(this.#caches);
   }
 
   async get(commit: string | undefined): Promise<Side> {
@@ -333,8 +338,14 @@ export async function buildChangelog(options: ChangelogOptions): Promise<Changel
   const git: GitContext = { cwd: options.cwd };
   const range = await rangeOf(git, options);
   const commits = await inventoryCommits(git, range.revision);
-  const context: Context = { git, options, commits, sides: new SideCache(git) };
-  const list = options.by === 'model' ? [] : await entries(context, range.tags);
+  const sides = new SideCache(git);
+  const context: Context = { git, options, commits, sides };
+  let list: ChangelogEntry[] = [];
+  try {
+    if (options.by !== 'model') list = await entries(context, range.tags);
+  } finally {
+    await sides.close();
+  }
   return {
     schema: CHANGELOG_SCHEMA,
     by: options.by,

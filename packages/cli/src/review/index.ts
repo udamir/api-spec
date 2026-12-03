@@ -12,5 +12,14 @@ export type {
   ReviewHooks,
 } from './hooks.ts';
 export { mrReport, type CheckSummary, type MrReportInput } from './mr.ts';
-export { emptySide, loadRevision, loadSide, sideCaches, type Side, type SideCaches, type SideLabel } from './side.ts';
+export {
+  closeSideCaches,
+  emptySide,
+  loadRevision,
+  loadSide,
+  sideCaches,
+  type Side,
+  type SideCaches,
+  type SideLabel,
+} from './side.ts';
 export * from './types.ts';
