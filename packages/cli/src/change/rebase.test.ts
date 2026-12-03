@@ -274,10 +274,10 @@ describe('rebase: conflicts and resolutions', () => {
     const [block] = recordsOf(run, 'conflicts');
     expect(block).toMatchObject({ kind: 'K4', file: 'schemas/Money.yaml', path: '/properties/plan' });
     const [id = ''] = openIds(run);
-    expect((await aspec(repo, ['resolve', id, '--take', 'migration'])).exitCode).toBe(0);
-    const kept = await aspec(repo, ['rebase', '--continue']);
-    expect(kept.exitCode).toBe(1);
-    expect(dataOf(kept)['status']).toBe('refused');
+    expect(JSON.stringify(block?.['commands'])).not.toContain('--take migration');
+    const kept = await aspec(repo, ['resolve', id, '--take', 'migration']);
+    expect(rulesOf(kept)).toEqual(['RB-005 not-applicable']);
+    expect(openIds(await aspec(repo, ['conflicts']))).toEqual([id]);
     expect((await aspec(repo, ['rebase', '--abort'])).exitCode).toBe(0);
     const again = await aspec(repo, ['rebase', '--target', 'main']);
     expect(openIds(again)).toEqual([id]);

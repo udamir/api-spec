@@ -1,8 +1,9 @@
 /**
  * Resolving a rebase conflict in the migration (AD §9.7 step 4, §12.4): `--take target` and `--drop` drop the change
  * (for K3, `--take target` retargets the group onto the endpoint file that exists), `--take migration` writes the
- * migration's value against the target's node (for K4 and K5 it keeps the change as it is), `--value-file` writes a
- * chosen value. The block leaves `conflict:` and the decision is recorded under `resolutions:` (a repeated id replaces
+ * migration's value against the target's node, `--value-file` writes a chosen value. K4 and K5 do not offer
+ * `--take migration`: they come from blocking findings of the gate, which would refuse the change kept as it is
+ * again on `--continue`. The block leaves `conflict:` and the decision is recorded under `resolutions:` (a repeated id replaces
  * the earlier record), so the diff and the changelog show it.
  */
 import type { ConflictBlock, Migration, Resolution, ResolutionTake } from '../migrate/index.ts';
@@ -18,6 +19,8 @@ export type ResolveOutcome =
   | { readonly ok: false; readonly template: 'unknown-id' | 'not-applicable' };
 
 const ALL: readonly ResolutionTake[] = ['target', 'migration', 'value', 'drop'];
+/** K4/K5 on an item: the change cannot be kept as it is (the gate refuses it), only replaced or dropped */
+const REPLACE_OR_DROP: readonly ResolutionTake[] = ['target', 'value', 'drop'];
 const DROP_ONLY: readonly ResolutionTake[] = ['target', 'drop'];
 
 function groupLevel(block: ConflictBlock): boolean {
@@ -26,7 +29,7 @@ function groupLevel(block: ConflictBlock): boolean {
 
 /** The choices a conflict offers. */
 export function offeredChoices(block: ConflictBlock): readonly ResolutionTake[] {
-  if (block.kind === 'K4' || block.kind === 'K5') return groupLevel(block) ? DROP_ONLY : ALL;
+  if (block.kind === 'K4' || block.kind === 'K5') return groupLevel(block) ? DROP_ONLY : REPLACE_OR_DROP;
   if (block.change.list === 'delete') return ['target', 'migration', 'drop'];
   if (block.change.list === 'new' || (block.change.list === 'rename' && block.path === '')) return DROP_ONLY;
   return ALL;
@@ -50,12 +53,10 @@ function chosenItems(block: ConflictBlock, keyed: KeyedItem, value: Json | undef
   return [...setNode(dest, value, present), ...source];
 }
 
-/** The items that replace a conflicting item: none (dropped), the item itself (K4/K5 kept), or the chosen value's. */
+/** The items that replace a conflicting item: none (dropped), or the chosen value's or the migration's. */
 function replacement(block: ConflictBlock, keyed: KeyedItem, choice: Choice): Made[] {
   if (choice.take === 'target' || choice.take === 'drop') return [];
-  if (choice.take === 'value') return chosenItems(block, keyed, choice.value);
-  if (block.kind === 'K4' || block.kind === 'K5') return [];
-  return chosenItems(block, keyed, block.migration);
+  return chosenItems(block, keyed, choice.take === 'value' ? choice.value : block.migration);
 }
 
 /** Replaces the item a block keys; `false` when the block's location holds no such item. */
@@ -67,8 +68,7 @@ function resolveItem(draft: Draft, block: ConflictBlock, choice: Choice): boolea
   const index = list.findIndex((keyed) => keyed.key === block.id);
   const keyed = list[index];
   if (keyed === undefined) return false;
-  const keep = choice.take === 'migration' && (block.kind === 'K4' || block.kind === 'K5');
-  list.splice(index, 1, ...(keep ? [{ item: keyed.item }] : []));
+  list.splice(index, 1);
   for (const made of replacement(block, keyed, choice)) draft.lists[made.list].push({ item: made.item });
   return true;
 }
