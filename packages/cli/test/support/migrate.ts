@@ -8,11 +8,20 @@
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { writeMigration, type ChangeGroup } from '../../src/migrate/index.ts';
+import { DEFAULT_LAYOUT } from '../../src/layout/index.ts';
+import {
+  applyToBase,
+  baseOfStore,
+  writeMigration,
+  type BaseTree,
+  type ChangeGroup,
+  type Expected,
+  type ExpectedOk,
+} from '../../src/migrate/index.ts';
 import { sortCodePoint } from '../../src/util/index.ts';
 import { gitSandbox, type GitSandbox } from './gitSandbox.ts';
 import { modelFile } from './lint.ts';
-import { fixtureFiles } from './tree.ts';
+import { fixtureFiles, memoryStore } from './tree.ts';
 
 export interface OrdersRepo extends GitSandbox {
   /** The `init` commit on `main` */
@@ -57,6 +66,31 @@ async function walk(root: string, folder: string): Promise<string[]> {
 }
 
 const TREE = /^(openapi\.yaml|migrations\.yaml|(api|schemas|types|examples|securitySchemes)\/.*)$/;
+
+/** The orders tree (with `schemas/Schedule.yaml`) as an in-memory base, its files overridden by `extra`. */
+export async function ordersBase(extra: Readonly<Record<string, string>> = {}): Promise<BaseTree> {
+  const files = { ...fixtureFiles('orders/shared'), 'schemas/Schedule.yaml': SCHEDULE, ...extra };
+  return baseOfStore(memoryStore(files), DEFAULT_LAYOUT, 'base');
+}
+
+/** The orders base with a migration of `changes` applied in memory. */
+export async function applied(changes: readonly ChangeGroup[], base?: BaseTree): Promise<Expected> {
+  const migration = { migration: 'LB-1', tag: 'LB-1', title: 't', base: 'base', changes };
+  const from = base ?? (await ordersBase());
+  return applyToBase({ base: from, migration, file: 'migrations/LB-1.yaml', layout: DEFAULT_LAYOUT });
+}
+
+/** `applied` that must succeed. */
+export async function appliedOk(changes: readonly ChangeGroup[], base?: BaseTree): Promise<ExpectedOk> {
+  const result = await applied(changes, base);
+  if (!result.ok) throw new Error(`migration failed: ${JSON.stringify(result.findings.map((item) => item.rule))}`);
+  return result;
+}
+
+/** The text of an expected file. */
+export function fileText(expected: ExpectedOk, path: string): string {
+  return new TextDecoder().decode(expected.files.get(path));
+}
 
 /** Every tree file and the inventory of a working tree, by path. */
 export async function treeTexts(dir: string): Promise<Record<string, string>> {

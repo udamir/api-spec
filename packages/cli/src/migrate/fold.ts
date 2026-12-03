@@ -196,7 +196,8 @@ function valid(ops: readonly Op[]): boolean {
     paths.set(key, op.list);
   }
   const targets = ops.filter((op) => op.list === 'rename').map((op) => formatPointer(renamedPath(op)));
-  return targets.every((target) => !paths.has(target));
+  const creates = (target: string) => paths.get(target) === 'add' || paths.get(target) === 'remove';
+  return targets.every((target) => !creates(target));
 }
 
 function listsOf(ops: readonly Op[]): ChangeLists {
