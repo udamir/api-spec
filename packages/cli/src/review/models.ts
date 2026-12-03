@@ -1,14 +1,20 @@
 /**
  * Section 4 (AD §13.1): every changed model file with its version move (AD §7.1, `compare`'s `fileVersionMove`), its
- * fields added, removed, tightened and loosened (classified at the request and the response position), the history
+ * fields added, removed, renamed, tightened and loosened (classified at the request and the response position), the history
  * entries the migrations recorded, the endpoints it reaches, and the endpoint files whose only change for it is the
  * reference version (the cascade, collapsed). A major version needs a code owner (AD §13.5).
  */
-import { classifySchemaChange, fileVersionMove, type ClassifiedChange } from '../compare/index.ts';
+import {
+  classifySchemaChange,
+  fileVersionMove,
+  worstClass,
+  type ChangeClass,
+  type ClassifiedChange,
+} from '../compare/index.ts';
 import { buildGraph, reach } from '../graph/index.ts';
 import { filesOfKind, type Tree, type TreeFile } from '../layout/index.ts';
 import { CHANGE_LISTS, type ChangeLists, type ModelFile } from '../revision/index.ts';
-import { optional, sortCodePoint } from '../util/index.ts';
+import { childPointer, optional, sortCodePoint } from '../util/index.ts';
 import type { NodeEntry } from './entries.ts';
 import type { ChangedFile } from './files.ts';
 import { nameOf, type Renames } from './renames.ts';
@@ -154,10 +160,48 @@ interface Sides {
   readonly from?: string;
 }
 
+/** The key renames the range's new history entries recorded: old pointer → new key. */
+export function recordedRenames(before: ModelFile | undefined, after: ModelFile | undefined): Map<string, string> {
+  const known = new Set(before?.history.map((record) => record.version));
+  const renames = (after?.history ?? [])
+    .filter((record) => !known.has(record.version))
+    .flatMap((record) => record.entry.rename ?? [])
+    .filter((item) => item.path !== '');
+  return new Map(renames.map((item) => [item.path, item.to]));
+}
+
+function worstOf(...classes: (ChangeClass | undefined)[]): ChangeClass | undefined {
+  return worstClass(classes.filter((value) => value !== undefined));
+}
+
+/**
+ * A recorded key rename shows as one `renamed` field instead of the removal and the addition the content comparison
+ * sees, with the worse class of the two at each position.
+ */
+export function withRenames(fields: readonly FieldChange[], renames: ReadonlyMap<string, string>): FieldChange[] {
+  let out = [...fields];
+  for (const [from, to] of renames) {
+    const target = childPointer(from.slice(0, from.lastIndexOf('/')), to);
+    const removed = out.find((field) => field.pointer === from && field.kind === 'removed');
+    const added = out.find((field) => field.pointer === target && field.kind === 'added');
+    if (removed === undefined || added === undefined) continue;
+    const merged: FieldChange = {
+      pointer: from,
+      kind: 'renamed',
+      keyword: removed.keyword,
+      to,
+      ...optional('request', worstOf(removed.request, added.request)),
+      ...optional('response', worstOf(removed.response, added.response)),
+    };
+    out = out.flatMap((field) => (field === removed ? [merged] : field === added ? [] : [field]));
+  }
+  return out;
+}
+
 function fieldsOf(file: ChangedFile, sides: Sides): FieldChange[] {
   const { before, after } = sides;
   if (file.formattingOnly || before === undefined || after?.kind !== 'schema-model') return [];
-  return fieldChanges(before, after);
+  return withRenames(fieldChanges(before, after), recordedRenames(before.model, after.model));
 }
 
 /** Name, status and versions of a model item. */

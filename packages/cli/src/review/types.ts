@@ -94,7 +94,15 @@ export type PolicyItem = {
 };
 
 /** How a model field changed, from its classes at the request and the response position. */
-export type FieldKind = 'added' | 'removed' | 'tightened' | 'loosened' | 'documentation' | 'reference' | 'changed';
+export type FieldKind =
+  | 'added'
+  | 'removed'
+  | 'renamed'
+  | 'tightened'
+  | 'loosened'
+  | 'documentation'
+  | 'reference'
+  | 'changed';
 
 export type FieldChange = {
   readonly pointer: string;
@@ -106,6 +114,8 @@ export type FieldChange = {
   readonly response?: ChangeClass;
   readonly before?: Json;
   readonly after?: Json;
+  /** A renamed key's new name (`renamed`: a key rename the range's history entries recorded) */
+  readonly to?: string;
 };
 
 /** One history entry a migration added: its tag and the change items as `<list> <path>`. */
@@ -203,6 +213,8 @@ export type EndpointItem = {
   readonly supersedes?: string;
   /** The endpoint that replaces this one (`x-aspec-superseded-by` written by this change), by operationId */
   readonly supersededBy?: string;
+  /** A new endpoint version: how its contract differs from the endpoint it supersedes, both read at the head */
+  readonly againstSuperseded?: readonly ApiChange[];
   /** Changed copy and response groups the endpoint is a member of */
   readonly groups: readonly string[];
   readonly files: readonly string[];
@@ -211,6 +223,8 @@ export type EndpointItem = {
 export type DocumentItem = {
   readonly changes: readonly ApiChange[];
   readonly files: readonly string[];
+  /** Files whose only change is the derived route index of `openapi.yaml` (the endpoints added, removed or moved) */
+  readonly index?: readonly string[];
 };
 
 export type RenameItem = {
@@ -283,6 +297,8 @@ export type ChangelogEndpoint = {
   readonly versions: readonly string[];
   readonly supersedes?: string;
   readonly supersededBy?: string;
+  /** A new endpoint version against the endpoint it supersedes (`EndpointItem.againstSuperseded`) */
+  readonly againstSuperseded?: readonly ApiChange[];
 };
 
 /** A new endpoint created for a breaking change (AD §9.6): its route and the endpoint it supersedes. */

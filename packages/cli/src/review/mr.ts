@@ -1,7 +1,7 @@
 /**
  * The MR report (AD §13.4), written by `aspec prepare` to `.aspec/mr/mr.md` and posted by CI: the verdict line and the
- * validation status, the migration (title, tag, changes grouped by file), the API diff sections 3 to 8, the changelog
- * entry, and the validation summary with a link to the full report.
+ * validation status, the migration (title, tag, changes grouped by file), the API diff sections 3 to 8 (one heading
+ * level down, under `### API diff`), the changelog entry, and the validation summary with a link to the full report.
  */
 import type { Migration } from '../migrate/index.ts';
 import type { LevelCounts, ReportStatus } from '../report/index.ts';
@@ -55,6 +55,11 @@ function validationLines(summary: CheckSummary): string[] {
   ];
 }
 
+/** A block of the diff one heading level down, so its sections nest under the report's `### API diff`. */
+function nested(block: string): string {
+  return block.replaceAll(/^(#+) /gm, '#$1 ');
+}
+
 function changelogLines(entry: ChangelogEntry | undefined): string[] {
   return ['### Changelog entry', '', ...(entry === undefined ? ['No changelog entry.'] : entryBody(entry))];
 }
@@ -71,7 +76,7 @@ export function mrReport(input: MrReportInput): string {
     head.join('\n'),
     migrationLines(input.migration).join('\n'),
     '### API diff',
-    ...reviewSections(input.diff),
+    ...reviewSections(input.diff).map(nested),
     changelogLines(input.changelogEntry).join('\n'),
     validationLines(checkSummary).join('\n'),
   ];

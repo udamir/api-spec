@@ -209,6 +209,108 @@ describe('renderDiffMarkdown', () => {
   });
 });
 
+describe('decision lines', () => {
+  it('name the target migration whose change the conflict was with', () => {
+    const md = renderDiffMarkdown({
+      ...report,
+      decisions: [
+        {
+          id: 'd',
+          migration: 'T-4',
+          conflict: 'k1',
+          kind: 'K1',
+          file: 'schemas/M.yaml',
+          path: '/x',
+          take: 'target',
+          targetMigration: 'T-3',
+          class: 'none',
+        },
+      ],
+    });
+    expect(md).toContain(
+      "- `T-4` `k1` (K1) `schemas/M.yaml` `/x`: took the target's value (no API change); the target's change came from `T-3`\n",
+    );
+  });
+});
+
+describe('model field lines', () => {
+  it('say what a documentation change did and show changed scalar values, never the class twice', () => {
+    const md = renderDiffMarkdown({
+      ...report,
+      models: [
+        model({
+          fields: [
+            {
+              pointer: '/properties/note/description',
+              kind: 'documentation',
+              keyword: 'description',
+              request: 'annotation',
+              response: 'annotation',
+              before: 'Note from the customer',
+              after: 'Delivery instructions',
+            },
+            {
+              pointer: '/properties/a/description',
+              kind: 'documentation',
+              keyword: 'description',
+              request: 'annotation',
+              response: 'annotation',
+              after: 'An a',
+            },
+            {
+              pointer: '/properties/b/description',
+              kind: 'documentation',
+              keyword: 'description',
+              request: 'annotation',
+              response: 'annotation',
+              before: 'A b',
+            },
+            {
+              pointer: '/properties/n/maxLength',
+              kind: 'tightened',
+              keyword: 'maxLength',
+              request: 'breaking',
+              response: 'non-breaking',
+              before: 500,
+              after: 200,
+            },
+            {
+              pointer: '/properties/zip',
+              kind: 'renamed',
+              keyword: 'properties',
+              to: 'postalCode',
+              request: 'breaking',
+              response: 'non-breaking',
+            },
+            { pointer: '/properties/p', kind: 'renamed', keyword: 'properties', response: 'non-breaking' },
+            {
+              pointer: '/properties/o',
+              kind: 'changed',
+              keyword: 'type',
+              request: 'breaking',
+              response: 'breaking',
+              before: { type: 'string' },
+              after: { type: 'integer' },
+            },
+          ],
+        }),
+      ],
+    });
+    expect(md).toContain(
+      '- `note` → `description`: changed from `Note from the customer` to `Delivery instructions` (documentation)\n',
+    );
+    expect(md).toContain('- `a` → `description`: added (documentation)\n');
+    expect(md).toContain('- `b` → `description`: removed (documentation)\n');
+    expect(md).toContain(
+      '- `n` → `maxLength`: tightened from `500` to `200` (request **breaking**, response non-breaking)\n',
+    );
+    expect(md).toContain('- `o`: changed (**breaking**)\n');
+    expect(md).toContain('- `zip`: renamed to `postalCode` (request **breaking**, response non-breaking)\n');
+    expect(md).toContain('- `p`: renamed (response non-breaking; not in requests)\n');
+    expect(md).not.toContain('documentation (documentation)');
+  });
+});
+
 describe('renderChangelogMarkdown', () => {
   const changelog: Changelog = {
     schema: 'aspec-changelog/1',

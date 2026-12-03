@@ -78,10 +78,12 @@ describe('references', () => {
 
 describe('differences and replays', () => {
   it('finds the first differing node of two values', () => {
+    // equal members in another order: the two key orders, not two objects that read the same
     expect(firstDifference({ a: 1, b: 2 }, { b: 2, a: 1 })).toEqual({
       pointer: '',
-      expected: { a: 1, b: 2 },
-      actual: { b: 2, a: 1 },
+      expected: ['a', 'b'],
+      actual: ['b', 'a'],
+      order: true,
     });
     expect(firstDifference({ a: [1, 2] }, { a: [1, 3] })).toEqual({ pointer: '/a/1', expected: 2, actual: 3 });
     expect(firstDifference({ a: 1 }, { a: 1, b: 2 })).toEqual({ pointer: '/b', actual: 2 });

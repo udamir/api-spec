@@ -72,17 +72,13 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 - Groups: `Money`
 - Revisions: `v1.1` (`SHOP-1`), `v1.2` (`SHOP-2`)
 
-#### Document
-
-- Files: `openapi.yaml`
-
 ### 7. Renames and moves
 
 - operation `getOrder` → `fetchOrder` (`api/orders/getOrder.yaml` → `api/orders/fetchOrder.yaml`): generated clients change a name or path.
 
 ### 8. Decisions
 
-- `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (**breaking**); note `Kept the wording of the target`
+- `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (**breaking**); the target's change came from `SHOP-2`; note `Kept the wording of the target`
 
 ### 9. Unclassified
 

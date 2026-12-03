@@ -173,13 +173,20 @@ describe('small pieces', () => {
     const files = new Map([
       ['schemas/A.yaml', new TextEncoder().encode("a: '1'\n")],
       ['schemas/B.yaml', new TextEncoder().encode('b: 1\n')],
+      ['schemas/C.yaml', new TextEncoder().encode('c:\n  type: string\n  $id: x\n')],
     ]);
-    const store = new MemoryStore({ 'schemas/A.yaml': 'a: "1"\n', 'schemas/B.yaml': 'b: 1\nc: 2\n' });
+    const store = new MemoryStore({
+      'schemas/A.yaml': 'a: "1"\n',
+      'schemas/B.yaml': 'b: 1\nc: 2\n',
+      'schemas/C.yaml': 'c:\n  $id: x\n  type: string\n',
+    });
     const found = await treeDifferences({ files, store, layout: DEFAULT_LAYOUT });
     expect(found.map((item) => [item.message.template, item.location.pointer, item.expected, item.actual])).toEqual([
       ['changed', '', undefined, undefined],
       ['changed', '/c', undefined, 2],
+      ['order', '/c', ['type', '$id'], ['$id', 'type']],
     ]);
+    expect(found[2]?.message.text).toBe('Only the order of the members differs from the tree the migration produces.');
   });
 
   it('ends the watch loop once when edits appear and it is aborted too', async () => {

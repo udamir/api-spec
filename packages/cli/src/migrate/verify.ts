@@ -1,8 +1,9 @@
 /**
  * Recorded-change verification (AD §9.4, §11.2 step 2; RV-016): a tree compared with the tree a migration produces,
- * file by file, with the file, the first differing JSON Pointer and the expected and actual values there; a missing or
- * changed header with equal content is its own template. The inventory is RV-005 (`inventory`), not RV-016. Also the
- * sequential replay used on the target branch and by `--verify-history`.
+ * file by file, with the file, the first differing JSON Pointer and the expected and actual values there; members in
+ * another order (the two key orders) and a missing or changed header with equal content are their own templates. The
+ * inventory is RV-005 (`inventory`), not RV-016. Also the sequential replay used on the target branch and by
+ * `--verify-history`.
  */
 import { INVENTORY_FILE, type Layout, type ParseCache } from '../layout/index.ts';
 import { createFinding, type Finding } from '../report/index.ts';
@@ -28,6 +29,8 @@ export interface Difference {
   readonly pointer: string;
   readonly expected?: Json;
   readonly actual?: Json;
+  /** Only the order of an object's members differs; `expected` and `actual` are the two key orders */
+  readonly order?: true;
 }
 
 function objectDifference(expected: JsonObject, actual: JsonObject, pointer: string): Difference | undefined {
@@ -37,9 +40,8 @@ function objectDifference(expected: JsonObject, actual: JsonObject, pointer: str
     if (found !== undefined) return found;
   }
   /* v8 ignore next -- the objects differ (checked by the caller); with equal members their order does */
-  return Object.keys(expected).join('\u0000') === Object.keys(actual).join('\u0000')
-    ? undefined
-    : { pointer, expected, actual };
+  if (Object.keys(expected).join('\u0000') === Object.keys(actual).join('\u0000')) return undefined;
+  return { pointer, expected: Object.keys(expected), actual: Object.keys(actual), order: true };
 }
 
 function leaf(pointer: string, expected: Json | undefined, actual: Json | undefined): Difference {
@@ -95,7 +97,7 @@ function fileFinding(path: string, bytes: { expected: Uint8Array; actual: Uint8A
   if (difference === undefined)
     return rv(rule, { template: expected.hasHeader === actual.hasHeader ? 'changed' : 'header', file: path });
   return rv(rule, {
-    template: 'changed',
+    template: difference.order === true ? 'order' : 'changed',
     file: path,
     pointer: difference.pointer,
     ...(difference.expected === undefined ? {} : { expected: difference.expected }),

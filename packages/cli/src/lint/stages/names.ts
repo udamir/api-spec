@@ -6,6 +6,7 @@
  */
 import { componentTable } from '../../assemble/index.ts';
 import {
+  INDEX_KEYS,
   ROOT_FILE,
   buildRootIndex,
   filesOfKind,
@@ -18,7 +19,15 @@ import {
 } from '../../layout/index.ts';
 import type { Finding } from '../../report/index.ts';
 import { MAX_NAME_BYTES, asciiFold, byteLength, decodeName, encodeName, isCanonicalName } from '../../store/index.ts';
-import { getProp, isString, sortCodePoint } from '../../util/index.ts';
+import {
+  deepEqual,
+  getObject,
+  getProp,
+  isString,
+  objectFromEntries,
+  sortCodePoint,
+  type JsonObject,
+} from '../../util/index.ts';
 import { treeFinding } from '../finding.ts';
 import { treeSchemaNodes } from '../nodes.ts';
 import type { Stage } from '../types.ts';
@@ -137,6 +146,33 @@ function lengthFindings(tree: Tree, manifest: Manifest): Finding[] {
   });
 }
 
+function section(index: JsonObject, key: string): JsonObject {
+  return getObject(index, key) ?? {};
+}
+
+function sameEntry(actual: JsonObject, expected: JsonObject, route: string): boolean {
+  const left = getProp(actual, route);
+  const right = getProp(expected, route);
+  return left !== undefined && right !== undefined && deepEqual(left, right);
+}
+
+/** The routes of one index section that differ, on each side (a route one side lacks is absent there). */
+function sectionDrift(actual: JsonObject, expected: JsonObject): readonly [JsonObject, JsonObject] {
+  const routes = new Set([...Object.keys(actual), ...Object.keys(expected)]);
+  const drifted = new Set([...routes].filter((route) => !sameEntry(actual, expected, route)));
+  const pick = (side: JsonObject): JsonObject =>
+    objectFromEntries(Object.entries(side).filter(([route]) => drifted.has(route)));
+  return [pick(actual), pick(expected)];
+}
+
+/** The index members that differ: only the routes whose entries are not the derived ones, not the whole index twice. */
+function indexDrift(actual: JsonObject, expected: JsonObject): { actual: JsonObject; expected: JsonObject } {
+  const parts = INDEX_KEYS.map((key) => [key, sectionDrift(section(actual, key), section(expected, key))] as const);
+  const side = (at: 0 | 1): JsonObject =>
+    objectFromEntries(parts.flatMap(([key, pair]) => (Object.keys(pair[at]).length === 0 ? [] : [[key, pair[at]]])));
+  return { actual: side(0), expected: side(1) };
+}
+
 function rootIndexFindings(tree: Tree): Finding[] {
   const root = tree.files.get(ROOT_FILE);
   if (root?.parsed !== true) return [];
@@ -146,7 +182,14 @@ function rootIndexFindings(tree: Tree): Finding[] {
   const expected = buildRootIndex(endpoints);
   const actual = rootIndexOf(root.value);
   if (sameRootIndex(actual, expected)) return [];
-  return [treeFinding(tree, 'TR-016', { template: 'root-index', file: ROOT_FILE, pointer: '', actual, expected })];
+  return [
+    treeFinding(tree, 'TR-016', {
+      template: 'root-index',
+      file: ROOT_FILE,
+      pointer: '',
+      ...indexDrift(actual, expected),
+    }),
+  ];
 }
 
 export const NAMES_STAGE: Stage = {

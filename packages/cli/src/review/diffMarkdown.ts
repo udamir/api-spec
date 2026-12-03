@@ -5,7 +5,7 @@
 import type { Finding } from '../report/index.ts';
 import { canonicalJson, type Json } from '../util/index.ts';
 import { capped, cell, changeMd, classMd, code, listMd, partMd, shortCommit, shownChanges, valueMd } from './md.ts';
-import { quietFiles, schemaPlace } from './text.ts';
+import { inlineValues, quietFiles, schemaPlace } from './text.ts';
 import type {
   DecisionItem,
   DiffReport,
@@ -114,10 +114,26 @@ function fieldClasses(field: FieldChange): string {
     : ` (request ${classMd(request)}, response ${classMd(response)})`;
 }
 
+/** What a field change did: the kind, except a documentation change, which says what happened (its class says the rest). */
+function fieldVerb(field: FieldChange): string {
+  if (field.kind === 'renamed') return field.to === undefined ? 'renamed' : `renamed to ${code(field.to)}`;
+  if (field.kind !== 'documentation') return field.kind;
+  if (field.before === undefined) return 'added';
+  return field.after === undefined ? 'removed' : 'changed';
+}
+
+/** ` from `a` to `b`` when both values are scalars. */
+function fieldValues(field: FieldChange): string {
+  const { before, after } = field;
+  const values =
+    before === undefined || after === undefined ? undefined : inlineValues({ action: 'replace', before, after });
+  return values === undefined ? '' : ` from ${code(values.before)} to ${code(values.after)}`;
+}
+
 function fieldLine(field: FieldChange): string {
   const { place, subject } = schemaPlace(field.pointer);
   const what = subject === undefined ? '' : `${partMd(subject)} `;
-  return `- ${place.map(partMd).join(' → ')}: ${what}${field.kind}${fieldClasses(field)}`;
+  return `- ${place.map(partMd).join(' → ')}: ${what}${fieldVerb(field)}${fieldValues(field)}${fieldClasses(field)}`;
 }
 
 function modelDetails(item: ModelItem): string[] {
@@ -188,9 +204,20 @@ function linkLines(item: EndpointItem, named = false): string[] {
   return lines.map((line) => `- ${name === '' ? line.charAt(0).toUpperCase() + line.slice(1) : `${name}${line}`}`);
 }
 
+/** A new endpoint version's differences from the endpoint it supersedes. */
+export function againstLines(item: Pick<EndpointItem, 'supersedes' | 'againstSuperseded'>, indent = ''): string[] {
+  const changes = item.againstSuperseded ?? [];
+  const name = code(item.supersedes ?? '');
+  return capped(
+    changes.map((change) => `${indent}- Against ${name}: ${changeMd(change)}`),
+    'changes',
+  );
+}
+
 function endpointBody(item: EndpointItem): string[] {
   return [
     ...linkLines(item),
+    ...againstLines(item),
     ...capped(
       shownChanges(item.status, item.changes).map((change) => `- ${changeMd(change)}`),
       'changes',
@@ -257,7 +284,8 @@ function quietLines(diff: DiffReport): string[] {
 
 function documentLines(diff: DiffReport): string[] {
   const { document } = diff;
-  if (document === undefined) return [];
+  // a route index update alone is derived from the endpoints listed above: no document change to show
+  if (document === undefined || (document.changes.length === 0 && document.files.length === 0)) return [];
   return [
     '#### Document',
     '',
@@ -300,7 +328,9 @@ export function decisionLine(item: DecisionItem): string {
   const where = `${code(item.file)} ${code(item.path)}`;
   // 'none': this diff does not change the decided file (the target's value kept); "(none)" read as a missing value
   const effect = item.class === 'none' ? 'no API change' : classMd(item.class);
-  return `- ${code(item.migration)} ${code(item.conflict)} (${item.kind}) ${where}: ${TAKES[item.take]}${value} (${effect})${note}`;
+  const source =
+    item.targetMigration === undefined ? '' : `; the target's change came from ${code(item.targetMigration)}`;
+  return `- ${code(item.migration)} ${code(item.conflict)} (${item.kind}) ${where}: ${TAKES[item.take]}${value} (${effect})${source}${note}`;
 }
 
 function unclassifiedLines(diff: DiffReport): string[] {

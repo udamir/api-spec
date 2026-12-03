@@ -460,7 +460,8 @@
   ],
   "document": {
     "changes": [],
-    "files": [
+    "files": [],
+    "index": [
       "openapi.yaml"
     ]
   },

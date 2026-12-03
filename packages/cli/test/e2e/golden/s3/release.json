@@ -1,0 +1,977 @@
+{
+  "schemaVersion": "1",
+  "command": "diff",
+  "arguments": [
+    "diff",
+    "--base",
+    "v1.0.0",
+    "--report",
+    "md=../reports/s3/release.md,json=../reports/s3/release.json"
+  ],
+  "aspecVersion": "1.0.0-rc.0",
+  "status": "passed",
+  "exit": {
+    "code": 0,
+    "condition": "success"
+  },
+  "counts": {
+    "total": 0,
+    "byLevel": {
+      "E": 0,
+      "N": 0,
+      "W": 0,
+      "I": 0
+    },
+    "byRule": {}
+  },
+  "summary": {
+    "rootCauses": []
+  },
+  "coverage": [],
+  "findings": [],
+  "data": {
+    "schema": "aspec-diff/1",
+    "base": {
+      "rev": "v1.0.0",
+      "commit": "<sha:base>",
+      "state": "tree"
+    },
+    "head": {
+      "rev": "working tree",
+      "state": "tree"
+    },
+    "status": "complete",
+    "verdict": {
+      "text": "Non-breaking: 2 endpoints added, 0 removed, 5 changed (1 deprecated).",
+      "initialImport": false,
+      "partial": false,
+      "highestClass": "non-breaking",
+      "endpoints": {
+        "added": 2,
+        "removed": 0,
+        "changed": 5,
+        "deprecated": 1
+      },
+      "noApiChangeFiles": {
+        "formatting": 0,
+        "treeOnly": 0
+      },
+      "noApiChange": false,
+      "approvalRequired": true,
+      "policyApprovalRequired": false,
+      "codeOwnerRequired": true
+    },
+    "migrations": {
+      "recorded": {
+        "computed": true,
+        "findings": 0
+      },
+      "items": [
+        {
+          "tag": "SHOP-101",
+          "title": "Order tracking number",
+          "file": "migrations/SHOP-101.yaml",
+          "status": "merged"
+        },
+        {
+          "tag": "SHOP-102",
+          "title": "Stock movement history",
+          "file": "migrations/SHOP-102.yaml",
+          "status": "merged"
+        },
+        {
+          "tag": "SHOP-103",
+          "title": "Customer loyalty tier and delivery instructions",
+          "file": "migrations/SHOP-103.yaml",
+          "status": "merged"
+        },
+        {
+          "tag": "SHOP-104",
+          "title": "Customer comment and warehouse postal code",
+          "file": "migrations/SHOP-104.yaml",
+          "status": "merged"
+        },
+        {
+          "tag": "SHOP-105",
+          "title": "Order confirmations need an e-mail address",
+          "file": "migrations/SHOP-105.yaml",
+          "status": "merged"
+        }
+      ],
+      "inventoryChanged": true
+    },
+    "policy": [],
+    "models": [
+      {
+        "id": "model:schemas/Order.yaml",
+        "file": "schemas/Order.yaml",
+        "name": "Order",
+        "status": "modified",
+        "before": "v1.0",
+        "after": "v1.2",
+        "move": "revision",
+        "codeOwner": false,
+        "fields": [
+          {
+            "pointer": "/properties/customer/properties/loyaltyTier",
+            "kind": "added",
+            "keyword": "properties",
+            "request": "non-breaking",
+            "response": "non-breaking",
+            "after": {
+              "description": "Loyalty programme tier of the customer when the order was placed",
+              "enum": [
+                "bronze",
+                "silver",
+                "gold"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "pointer": "/properties/note/description",
+            "kind": "documentation",
+            "keyword": "description",
+            "request": "annotation",
+            "response": "annotation",
+            "before": "Note from the customer",
+            "after": "Delivery instructions"
+          },
+          {
+            "pointer": "/properties/trackingNumber",
+            "kind": "added",
+            "keyword": "properties",
+            "request": "non-breaking",
+            "response": "non-breaking",
+            "after": {
+              "description": "Tracking number of the parcel, set when the order ships",
+              "type": "string"
+            }
+          }
+        ],
+        "recorded": [
+          {
+            "version": "v1.1",
+            "tag": "SHOP-101",
+            "changes": [
+              "add /properties/trackingNumber"
+            ]
+          },
+          {
+            "version": "v1.2",
+            "tag": "SHOP-103",
+            "changes": [
+              "update /properties/note/description",
+              "add /properties/customer/properties/loyaltyTier"
+            ]
+          }
+        ],
+        "endpoints": [
+          "createOrder",
+          "createOrderV2",
+          "getOrder",
+          "listOrders",
+          "updateOrder"
+        ],
+        "cascade": [
+          "api/orders/createOrder.yaml",
+          "api/orders/getOrder.yaml",
+          "api/orders/listOrders.yaml",
+          "api/orders/updateOrder.yaml"
+        ]
+      },
+      {
+        "id": "model:schemas/Warehouse.yaml",
+        "file": "schemas/Warehouse.yaml",
+        "name": "Warehouse",
+        "status": "modified",
+        "before": "v1.0",
+        "after": "v2.0",
+        "move": "major",
+        "codeOwner": true,
+        "fields": [
+          {
+            "pointer": "/properties/zip",
+            "kind": "renamed",
+            "keyword": "properties",
+            "to": "postalCode",
+            "request": "breaking",
+            "response": "non-breaking"
+          }
+        ],
+        "recorded": [
+          {
+            "version": "v2.0",
+            "tag": "SHOP-104",
+            "changes": [
+              "rename /properties/zip to postalCode"
+            ]
+          }
+        ],
+        "endpoints": [],
+        "cascade": []
+      },
+      {
+        "id": "model:types/StockMovementKind.yaml",
+        "file": "types/StockMovementKind.yaml",
+        "name": "StockMovementKind",
+        "status": "added",
+        "after": "v1.0",
+        "move": "new",
+        "codeOwner": false,
+        "fields": [],
+        "recorded": [
+          {
+            "version": "v1.0",
+            "tag": "SHOP-102",
+            "changes": [
+              "new"
+            ]
+          }
+        ],
+        "endpoints": [
+          "getStockHistory"
+        ],
+        "cascade": []
+      }
+    ],
+    "groups": [
+      {
+        "id": "group:response:BadRequest",
+        "kind": "response",
+        "name": "BadRequest",
+        "diverging": [],
+        "notUpdated": [],
+        "added": [
+          {
+            "file": "api/orders/createOrderV2.yaml",
+            "pointer": "/responses/400",
+            "operationId": "createOrderV2"
+          }
+        ],
+        "removed": []
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "endpoint:DELETE /api/v1/products/{}",
+        "route": "DELETE /api/v1/products/{sku}",
+        "routeKey": "DELETE /api/v1/products/{}",
+        "operationId": "deleteProduct",
+        "status": "changed",
+        "class": "annotation",
+        "changes": [
+          {
+            "text": "summary: added (documentation)",
+            "place": [
+              {
+                "value": "summary"
+              }
+            ],
+            "verb": "added",
+            "class": "annotation",
+            "action": "add",
+            "keyword": "summary",
+            "rule": "annotation",
+            "pointer": "/summary",
+            "after": "Remove a product"
+          }
+        ],
+        "versions": [
+          {
+            "version": "v1.1",
+            "tag": "SHOP-101"
+          }
+        ],
+        "groups": [],
+        "files": [
+          "api/products/deleteProduct.yaml"
+        ]
+      },
+      {
+        "id": "endpoint:GET /api/v1/orders",
+        "route": "GET /api/v1/orders",
+        "routeKey": "GET /api/v1/orders",
+        "operationId": "listOrders",
+        "status": "changed",
+        "class": "non-breaking",
+        "changes": [
+          {
+            "text": "response 200 → items[] → customer → loyaltyTier: added (non-breaking)",
+            "place": [
+              {
+                "word": "response",
+                "value": "200"
+              },
+              {
+                "value": "items[]"
+              },
+              {
+                "value": "customer"
+              },
+              {
+                "value": "loyaltyTier"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "properties",
+            "rule": "property",
+            "pointer": "/responses/200/content/application~1json/schema/properties/items/items/properties/customer/properties/loyaltyTier",
+            "after": {
+              "description": "Loyalty programme tier of the customer when the order was placed",
+              "enum": [
+                "bronze",
+                "silver",
+                "gold"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "text": "response 200 → items[] → note → description: changed from Note from the customer to Delivery instructions (documentation)",
+            "place": [
+              {
+                "word": "response",
+                "value": "200"
+              },
+              {
+                "value": "items[]"
+              },
+              {
+                "value": "note"
+              },
+              {
+                "value": "description"
+              }
+            ],
+            "verb": "changed",
+            "class": "annotation",
+            "action": "replace",
+            "keyword": "description",
+            "rule": "annotation",
+            "pointer": "/responses/200/content/application~1json/schema/properties/items/items/properties/note/description",
+            "before": "Note from the customer",
+            "after": "Delivery instructions"
+          },
+          {
+            "text": "response 200 → items[] → trackingNumber: added (non-breaking)",
+            "place": [
+              {
+                "word": "response",
+                "value": "200"
+              },
+              {
+                "value": "items[]"
+              },
+              {
+                "value": "trackingNumber"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "properties",
+            "rule": "property",
+            "pointer": "/responses/200/content/application~1json/schema/properties/items/items/properties/trackingNumber",
+            "after": {
+              "description": "Tracking number of the parcel, set when the order ships",
+              "type": "string"
+            }
+          }
+        ],
+        "versions": [
+          {
+            "version": "v1.1",
+            "tag": "SHOP-101"
+          },
+          {
+            "version": "v1.2",
+            "tag": "SHOP-103"
+          }
+        ],
+        "groups": [],
+        "files": [
+          "api/orders/listOrders.yaml"
+        ]
+      },
+      {
+        "id": "endpoint:GET /api/v1/orders/{}",
+        "route": "GET /api/v1/orders/{orderId}",
+        "routeKey": "GET /api/v1/orders/{}",
+        "operationId": "getOrder",
+        "status": "changed",
+        "class": "non-breaking",
+        "changes": [
+          {
+            "text": "response 200 → customer → loyaltyTier: added (non-breaking)",
+            "place": [
+              {
+                "word": "response",
+                "value": "200"
+              },
+              {
+                "value": "customer"
+              },
+              {
+                "value": "loyaltyTier"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "properties",
+            "rule": "property",
+            "pointer": "/responses/200/content/application~1json/schema/properties/customer/properties/loyaltyTier",
+            "after": {
+              "description": "Loyalty programme tier of the customer when the order was placed",
+              "enum": [
+                "bronze",
+                "silver",
+                "gold"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "text": "response 200 → note → description: changed from Note from the customer to Delivery instructions (documentation)",
+            "place": [
+              {
+                "word": "response",
+                "value": "200"
+              },
+              {
+                "value": "note"
+              },
+              {
+                "value": "description"
+              }
+            ],
+            "verb": "changed",
+            "class": "annotation",
+            "action": "replace",
+            "keyword": "description",
+            "rule": "annotation",
+            "pointer": "/responses/200/content/application~1json/schema/properties/note/description",
+            "before": "Note from the customer",
+            "after": "Delivery instructions"
+          },
+          {
+            "text": "response 200 → trackingNumber: added (non-breaking)",
+            "place": [
+              {
+                "word": "response",
+                "value": "200"
+              },
+              {
+                "value": "trackingNumber"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "properties",
+            "rule": "property",
+            "pointer": "/responses/200/content/application~1json/schema/properties/trackingNumber",
+            "after": {
+              "description": "Tracking number of the parcel, set when the order ships",
+              "type": "string"
+            }
+          }
+        ],
+        "versions": [
+          {
+            "version": "v1.1",
+            "tag": "SHOP-101"
+          },
+          {
+            "version": "v1.2",
+            "tag": "SHOP-103"
+          }
+        ],
+        "groups": [],
+        "files": [
+          "api/orders/getOrder.yaml"
+        ]
+      },
+      {
+        "id": "endpoint:GET /api/v1/stock/{}/history",
+        "route": "GET /api/v1/stock/{sku}/history",
+        "routeKey": "GET /api/v1/stock/{}/history",
+        "operationId": "getStockHistory",
+        "status": "added",
+        "class": "non-breaking",
+        "changes": [
+          {
+            "text": "endpoint: added (non-breaking)",
+            "place": [
+              {
+                "word": "endpoint"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "operation",
+            "rule": "operation",
+            "pointer": ""
+          }
+        ],
+        "versions": [
+          {
+            "version": "v1.0",
+            "tag": "SHOP-102"
+          }
+        ],
+        "groups": [],
+        "files": [
+          "api/stock/history/getStockHistory.yaml"
+        ]
+      },
+      {
+        "id": "endpoint:PATCH /api/v1/orders/{}",
+        "route": "PATCH /api/v1/orders/{orderId}",
+        "routeKey": "PATCH /api/v1/orders/{}",
+        "operationId": "updateOrder",
+        "status": "changed",
+        "class": "non-breaking",
+        "changes": [
+          {
+            "text": "response 200 → customer → loyaltyTier: added (non-breaking)",
+            "place": [
+              {
+                "word": "response",
+                "value": "200"
+              },
+              {
+                "value": "customer"
+              },
+              {
+                "value": "loyaltyTier"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "properties",
+            "rule": "property",
+            "pointer": "/responses/200/content/application~1json/schema/properties/customer/properties/loyaltyTier",
+            "after": {
+              "description": "Loyalty programme tier of the customer when the order was placed",
+              "enum": [
+                "bronze",
+                "silver",
+                "gold"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "text": "response 200 → note → description: changed from Note from the customer to Delivery instructions (documentation)",
+            "place": [
+              {
+                "word": "response",
+                "value": "200"
+              },
+              {
+                "value": "note"
+              },
+              {
+                "value": "description"
+              }
+            ],
+            "verb": "changed",
+            "class": "annotation",
+            "action": "replace",
+            "keyword": "description",
+            "rule": "annotation",
+            "pointer": "/responses/200/content/application~1json/schema/properties/note/description",
+            "before": "Note from the customer",
+            "after": "Delivery instructions"
+          },
+          {
+            "text": "response 200 → trackingNumber: added (non-breaking)",
+            "place": [
+              {
+                "word": "response",
+                "value": "200"
+              },
+              {
+                "value": "trackingNumber"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "properties",
+            "rule": "property",
+            "pointer": "/responses/200/content/application~1json/schema/properties/trackingNumber",
+            "after": {
+              "description": "Tracking number of the parcel, set when the order ships",
+              "type": "string"
+            }
+          }
+        ],
+        "versions": [
+          {
+            "version": "v1.1",
+            "tag": "SHOP-101"
+          },
+          {
+            "version": "v1.2",
+            "tag": "SHOP-103"
+          }
+        ],
+        "groups": [],
+        "files": [
+          "api/orders/updateOrder.yaml"
+        ]
+      },
+      {
+        "id": "endpoint:POST /api/v1/orders",
+        "route": "POST /api/v1/orders",
+        "routeKey": "POST /api/v1/orders",
+        "operationId": "createOrder",
+        "status": "deprecated",
+        "class": "non-breaking",
+        "changes": [
+          {
+            "text": "deprecated: added (documentation)",
+            "place": [
+              {
+                "value": "deprecated"
+              }
+            ],
+            "verb": "added",
+            "class": "annotation",
+            "action": "add",
+            "keyword": "deprecated",
+            "rule": "deprecated",
+            "pointer": "/deprecated",
+            "after": true
+          },
+          {
+            "text": "request → customer → loyaltyTier: added (non-breaking)",
+            "place": [
+              {
+                "word": "request"
+              },
+              {
+                "value": "customer"
+              },
+              {
+                "value": "loyaltyTier"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "properties",
+            "rule": "property",
+            "pointer": "/requestBody/content/application~1json/schema/properties/customer/properties/loyaltyTier",
+            "after": {
+              "description": "Loyalty programme tier of the customer when the order was placed",
+              "enum": [
+                "bronze",
+                "silver",
+                "gold"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "text": "request → note → description: changed from Note from the customer to Delivery instructions (documentation)",
+            "place": [
+              {
+                "word": "request"
+              },
+              {
+                "value": "note"
+              },
+              {
+                "value": "description"
+              }
+            ],
+            "verb": "changed",
+            "class": "annotation",
+            "action": "replace",
+            "keyword": "description",
+            "rule": "annotation",
+            "pointer": "/requestBody/content/application~1json/schema/properties/note/description",
+            "before": "Note from the customer",
+            "after": "Delivery instructions"
+          },
+          {
+            "text": "request → trackingNumber: excluded (non-breaking)",
+            "place": [
+              {
+                "word": "request"
+              },
+              {
+                "value": "trackingNumber"
+              }
+            ],
+            "verb": "excluded",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "properties",
+            "rule": "property-exclusion",
+            "pointer": "/requestBody/content/application~1json/schema/properties/trackingNumber",
+            "after": false
+          },
+          {
+            "text": "response 201 → customer → loyaltyTier: added (non-breaking)",
+            "place": [
+              {
+                "word": "response",
+                "value": "201"
+              },
+              {
+                "value": "customer"
+              },
+              {
+                "value": "loyaltyTier"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "properties",
+            "rule": "property",
+            "pointer": "/responses/201/content/application~1json/schema/properties/customer/properties/loyaltyTier",
+            "after": {
+              "description": "Loyalty programme tier of the customer when the order was placed",
+              "enum": [
+                "bronze",
+                "silver",
+                "gold"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "text": "response 201 → note → description: changed from Note from the customer to Delivery instructions (documentation)",
+            "place": [
+              {
+                "word": "response",
+                "value": "201"
+              },
+              {
+                "value": "note"
+              },
+              {
+                "value": "description"
+              }
+            ],
+            "verb": "changed",
+            "class": "annotation",
+            "action": "replace",
+            "keyword": "description",
+            "rule": "annotation",
+            "pointer": "/responses/201/content/application~1json/schema/properties/note/description",
+            "before": "Note from the customer",
+            "after": "Delivery instructions"
+          },
+          {
+            "text": "response 201 → trackingNumber: added (non-breaking)",
+            "place": [
+              {
+                "word": "response",
+                "value": "201"
+              },
+              {
+                "value": "trackingNumber"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "properties",
+            "rule": "property",
+            "pointer": "/responses/201/content/application~1json/schema/properties/trackingNumber",
+            "after": {
+              "description": "Tracking number of the parcel, set when the order ships",
+              "type": "string"
+            }
+          },
+          {
+            "text": "response 409: added (non-breaking)",
+            "place": [
+              {
+                "word": "response",
+                "value": "409"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "response",
+            "rule": "response",
+            "pointer": "/responses/409",
+            "after": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "description": "Why a request was refused",
+                    "properties": {
+                      "code": {
+                        "description": "Stable machine-readable error code",
+                        "type": "string"
+                      },
+                      "message": {
+                        "description": "Explanation for developers; not localized",
+                        "type": "string"
+                      },
+                      "details": {
+                        "description": "The invalid fields, for validation errors",
+                        "items": {
+                          "properties": {
+                            "field": {
+                              "description": {
+                                "$hash": "d31433999da4cca5baaa73930f6e43ffa686c4b5b78153e866cdf3856e11983b"
+                              },
+                              "type": {
+                                "$hash": "f0c72f4b666794b285a6b27c6e74c8a5d96617b5c087626b4b111ac0e4d986a2"
+                              }
+                            },
+                            "issue": {
+                              "type": {
+                                "$hash": "f0c72f4b666794b285a6b27c6e74c8a5d96617b5c087626b4b111ac0e4d986a2"
+                              }
+                            }
+                          },
+                          "required": [
+                            "issue",
+                            "field"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "message",
+                      "code"
+                    ],
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "An order with the same customer reference was placed already"
+            }
+          }
+        ],
+        "versions": [
+          {
+            "version": "v1.1",
+            "tag": "SHOP-101"
+          },
+          {
+            "version": "v1.2",
+            "tag": "SHOP-103"
+          },
+          {
+            "version": "v1.3",
+            "tag": "SHOP-105"
+          }
+        ],
+        "supersededBy": "createOrderV2",
+        "groups": [],
+        "files": [
+          "api/orders/createOrder.yaml"
+        ]
+      },
+      {
+        "id": "endpoint:POST /api/v2/orders",
+        "route": "POST /api/v2/orders",
+        "routeKey": "POST /api/v2/orders",
+        "operationId": "createOrderV2",
+        "status": "added",
+        "class": "non-breaking",
+        "changes": [
+          {
+            "text": "endpoint: added (non-breaking)",
+            "place": [
+              {
+                "word": "endpoint"
+              }
+            ],
+            "verb": "added",
+            "class": "non-breaking",
+            "action": "add",
+            "keyword": "operation",
+            "rule": "operation",
+            "pointer": ""
+          }
+        ],
+        "versions": [
+          {
+            "version": "v1.0",
+            "tag": "SHOP-105"
+          }
+        ],
+        "supersedes": "createOrder",
+        "againstSuperseded": [
+          {
+            "text": "request: required customerEmail added (breaking)",
+            "place": [
+              {
+                "word": "request"
+              }
+            ],
+            "subject": {
+              "word": "required",
+              "value": "customerEmail"
+            },
+            "verb": "added",
+            "class": "breaking",
+            "action": "add",
+            "keyword": "required",
+            "rule": "required",
+            "pointer": "/requestBody/content/application~1json/schema/required/[=customerEmail]",
+            "after": "customerEmail"
+          }
+        ],
+        "groups": [
+          "BadRequest"
+        ],
+        "files": [
+          "api/orders/createOrderV2.yaml"
+        ]
+      }
+    ],
+    "document": {
+      "changes": [],
+      "files": [],
+      "index": [
+        "openapi.yaml"
+      ]
+    },
+    "renames": [],
+    "decisions": [
+      {
+        "id": "decision:SHOP-104:454ce909bb84",
+        "migration": "SHOP-104",
+        "conflict": "454ce909bb84",
+        "kind": "K1",
+        "file": "schemas/Order.yaml",
+        "path": "/properties/note/description",
+        "take": "target",
+        "targetMigration": "SHOP-103",
+        "class": "non-breaking"
+      }
+    ],
+    "unclassified": [],
+    "ledger": {
+      "files": 17,
+      "nodes": 32,
+      "api": 20,
+      "sections": {
+        "endpoints": 45,
+        "migrations": 6,
+        "models": 18
+      }
+    }
+  }
+}

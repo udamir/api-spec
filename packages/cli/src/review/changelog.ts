@@ -133,6 +133,7 @@ function changelogEndpoint(item: EndpointItem, tag: string): ChangelogEndpoint {
     versions: ownVersions(item, tag),
     ...optional('supersedes', item.supersedes),
     ...optional('supersededBy', item.supersededBy),
+    ...optional('againstSuperseded', item.againstSuperseded),
   };
 }
 

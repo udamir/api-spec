@@ -2,16 +2,23 @@
  * Section 6 (AD §13.1): every endpoint whose resolved contract changed, with each classified change in API context,
  * its new endpoint versions (`x-aspec-versions` lines), deprecation or removal, and the changed groups it belongs to.
  * Endpoint files that changed without a contract change (reference and version lines only) are `tree-only` items
- * (`files-only` when a side does not bundle). Document-level changes (`openapi.yaml`, security schemes) form one item.
+ * (`files-only` when a side does not bundle). Document-level changes (`openapi.yaml`, security schemes) form one item;
+ * an `openapi.yaml` whose only change is the derived route index is listed apart (`index`), as no document change.
  */
-import type { ClassifiedChange, EndpointChanges } from '../compare/index.ts';
+import {
+  classifyEndpoints,
+  type ClassifiedChange,
+  type EffectiveModel,
+  type EndpointChanges,
+  type ModelNode,
+} from '../compare/index.ts';
 import { filesOfKind, formatRoute, nameOfFile, routeKey, type Tree, type TreeFile } from '../layout/index.ts';
 import { getAtPointer, isString, optional, pushTo, sortCodePoint } from '../util/index.ts';
 import type { ChangedFile } from './files.ts';
 import type { Groups } from './groups.ts';
 import type { Side } from './side.ts';
 import { apiChange } from './text.ts';
-import type { DocumentItem, EndpointItem, GroupItem } from './types.ts';
+import type { ApiChange, DocumentItem, EndpointItem, GroupItem } from './types.ts';
 
 export interface EndpointsInput {
   readonly api: readonly EndpointChanges[];
@@ -22,6 +29,8 @@ export interface EndpointsInput {
   readonly groups: Groups;
   /** Both sides bundled: endpoint files without API changes are `tree-only`, otherwise `files-only` */
   readonly bundled: boolean;
+  /** Document files whose only changed nodes are the derived route index */
+  readonly indexOnly: ReadonlySet<string>;
 }
 
 const ENDPOINT_KINDS: ReadonlySet<string> = new Set(['endpoint', 'endpoint-examples']);
@@ -129,9 +138,43 @@ function display(context: Context, key: string): { route: string; operationId?: 
   return { route: file?.route === undefined ? key : formatRoute(file.route), ...optional('operationId', file?.name) };
 }
 
+/** Differences a new version always has against the endpoint it supersedes: its own name and no deprecation. */
+const VERSION_NOISE: ReadonlySet<string> = new Set(['/operationId', '/deprecated']);
+
+/** The operation named `operationId` in a model. */
+function operationNamed(model: EffectiveModel, operationId: string): ModelNode | undefined {
+  const route = [...model.operationIds].find(([, id]) => id === operationId)?.[0];
+  return route === undefined ? undefined : model.operations.get(route);
+}
+
+/** The changes from one operation to another, compared as if both had `route`, without the always-present ones. */
+function operationChanges(model: EffectiveModel, route: string, pair: readonly [ModelNode, ModelNode]): ApiChange[] {
+  const single = (operation: ModelNode): EffectiveModel => ({ ...model, operations: new Map([[route, operation]]) });
+  const found = classifyEndpoints(single(pair[0]), single(pair[1])).flatMap((item) => item.changes);
+  return found.filter((change) => !VERSION_NOISE.has(change.pointer)).map(apiChange);
+}
+
+/**
+ * How a new endpoint version's contract differs from the endpoint it supersedes (AD §9.6), both read at the head, so a
+ * reviewer sees what the new version changes; `undefined` when nothing does.
+ */
+function againstSuperseded(input: EndpointsInput, changes: EndpointChanges, supersedes: string | undefined) {
+  if (changes.status !== 'added' || supersedes === undefined) return undefined;
+  const model = input.head.model;
+  /* v8 ignore next -- endpoint changes are classified only when both sides have a model */
+  if (model === undefined) return undefined;
+  const before = operationNamed(model, supersedes);
+  const after = model.operations.get(changes.route);
+  /* v8 ignore next -- an added endpoint's route is in the head model */
+  if (before === undefined || after === undefined) return undefined;
+  const shown = operationChanges(model, changes.route, [before, after]);
+  return shown.length === 0 ? undefined : shown;
+}
+
 function apiItem(context: Context, changes: EndpointChanges): EndpointItem {
   const files = filesOf(context, changes.route);
   const shown = display(context, changes.route);
+  const links = newLinks(context.before.get(changes.route), context.after.get(changes.route));
   return {
     id: `endpoint:${changes.route}`,
     route: shown.route,
@@ -141,7 +184,8 @@ function apiItem(context: Context, changes: EndpointChanges): EndpointItem {
     class: changes.class,
     changes: changes.changes.map(apiChange),
     versions: newVersions(context.before.get(changes.route), context.after.get(changes.route)),
-    ...newLinks(context.before.get(changes.route), context.after.get(changes.route)),
+    ...links,
+    ...optional('againstSuperseded', againstSuperseded(context.input, changes, links.supersedes)),
     groups: groupNames(context.input.groups.items, files),
     files,
   };
@@ -166,11 +210,13 @@ function fileItem(context: Context, key: string): EndpointItem {
 }
 
 function documentItem(input: EndpointsInput): DocumentItem | undefined {
-  const files = input.files
+  const changed = input.files
     .filter((file) => DOCUMENT_KINDS.has(file.kind) && !file.formattingOnly)
     .map((file) => file.path);
-  if (files.length === 0 && input.document.length === 0) return undefined;
-  return { changes: input.document.map(apiChange), files };
+  if (changed.length === 0 && input.document.length === 0) return undefined;
+  const index = changed.filter((path) => input.indexOnly.has(path));
+  const files = changed.filter((path) => !index.includes(path));
+  return { changes: input.document.map(apiChange), files, ...(index.length === 0 ? {} : { index }) };
 }
 
 /** The endpoint items in route order, and the document item. */

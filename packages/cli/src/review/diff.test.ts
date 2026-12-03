@@ -49,6 +49,18 @@ describe('diff over a migration history', () => {
     );
   });
 
+  it('does not show a derived route index update of openapi.yaml as a document change', async () => {
+    const diff = diffSides({
+      base: await loadRevision(history.repo, history.shop1),
+      head: await loadRevision(history.repo, history.shop2),
+    });
+    expect(diff.document).toEqual({ changes: [], files: [], index: ['openapi.yaml'] });
+    expect(diff.unclassified).toEqual([]);
+    const md = renderDiffMarkdown(diff);
+    expect(md).not.toContain('#### Document');
+    expect(md).not.toContain('- Files: `openapi.yaml`');
+  });
+
   it('assigns every changed file, node and API change to a section (section 9 empty)', async () => {
     const steps = [history.init, history.shop1, history.shop2, history.shop3];
     for (const [index, base] of steps.slice(0, -1).entries()) {
@@ -292,6 +304,8 @@ describe('diff of shared-mode trees', () => {
     const diff = await diffOf(base, head);
     const item = (operationId: string) => diff.endpoints.find((endpoint) => endpoint.operationId === operationId);
     expect(item('createOrderV2')).toMatchObject({ status: 'added', supersedes: 'createOrder' });
+    // the same contract apart from the deprecation of v1: nothing to compare
+    expect(item('createOrderV2')?.againstSuperseded).toBeUndefined();
     expect(item('createOrder')).toMatchObject({ status: 'deprecated', supersededBy: 'createOrderV2' });
     expect(item('getOrder')).toMatchObject({ status: 'tree-only', versions: [{ version: 'v1.1', tag: 'SHOP-9' }] });
     expect(item('getOrder')?.supersedes).toBeUndefined();
@@ -319,6 +333,50 @@ describe('diff of shared-mode trees', () => {
     expect(md).toContain('- New endpoint versions: `POST /v2/orders` (`createOrderV2`) supersedes `createOrder`');
     expect(md).toContain('- Endpoint revisions without an API change: `getOrder v1.1`');
     expect(md).not.toContain('- Added:');
+  });
+
+  it('says how a new endpoint version differs from the endpoint it supersedes', async () => {
+    const created = base['api/orders/createOrder.yaml'] ?? '';
+    const v2 = (route: string, supersedes: string): string =>
+      created
+        .replace('x-aspec-endpoint: POST /orders', `x-aspec-endpoint: POST ${route}`)
+        .replace('  v1.0: BASELINE\n', `  v1.0: SHOP-9\nx-aspec-supersedes: ${supersedes}\n`)
+        .replace('        required:\n          - total\n', '        required:\n          - total\n          - note\n');
+    let head = replaced(
+      base,
+      'api/orders/createOrder.yaml',
+      '  v1.0: BASELINE\n',
+      '  v1.0: BASELINE\n  v1.1: SHOP-9\nx-aspec-superseded-by: createOrderV2\ndeprecated: true\n',
+    );
+    head = {
+      ...head,
+      'api/orders/createOrderV2.yaml': v2('/v2/orders', 'createOrder'),
+      'api/orders/createOrderV3.yaml': v2('/v3/orders', 'placeOrder'),
+    };
+    const diff = await diffOf(base, head);
+    const item = (operationId: string) => diff.endpoints.find((endpoint) => endpoint.operationId === operationId);
+    expect(item('createOrderV2')?.againstSuperseded?.map((change) => change.text)).toEqual([
+      'request: required note added (breaking)',
+    ]);
+    // a supersede link to an endpoint the head does not have: nothing to compare with
+    expect(item('createOrderV3')).toMatchObject({ status: 'added', supersedes: 'placeOrder' });
+    expect(item('createOrderV3')?.againstSuperseded).toBeUndefined();
+    const md = renderDiffMarkdown(diff);
+    expect(md).toContain(
+      '- New version of `createOrder`\n- Against `createOrder`: request: required `note` added (**breaking**)\n',
+    );
+    const entry = entryOf({ tag: 'SHOP-9', diff, single: true });
+    const log = renderChangelogMarkdown({
+      schema: 'aspec-changelog/1',
+      by: 'ticket',
+      to: 'HEAD',
+      entries: [entry],
+      endpoints: [],
+      models: [],
+    });
+    expect(log).toContain(
+      'new version of `createOrder`\n  - Against `createOrder`: request: required `note` added (**breaking**)\n',
+    );
   });
 
   it('reports no API change for formatting and tree-only changes', async () => {
