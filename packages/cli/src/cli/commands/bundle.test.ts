@@ -135,6 +135,51 @@ describe('aspec bundle', () => {
     expect((await runCli(['bundle'], invalid)).exitCode).toBe(2);
   });
 
+  it('refuses an output inside the tree (IN-006 output-in-tree) and writes nothing', async () => {
+    const cwd = await repository(CATALOG);
+    const refused = [
+      ['--out-dir', 'api'],
+      ['--out-dir', 'schemas/out'],
+      ['--out-dir', './examples'],
+      ['--out-dir', 'securitySchemes'],
+      ['--out-dir', 'types/x/..'],
+      ['--out-dir', 'migrations'],
+      ['--out', 'migrations/x.yaml'],
+      ['--out', 'openapi.yaml'],
+      ['--out', 'aspec.yaml'],
+      ['--out', 'migrations.yaml'],
+      ['--out', 'schemas/x.yaml', '--refs', 'keep-files'],
+    ];
+    for (const args of refused) {
+      const run = await runCli(['bundle', ...args], cwd);
+      expect([run.exitCode, run.report?.findings[0]?.message.template], args.join(' ')).toEqual([2, 'output-in-tree']);
+      expect(run.report?.findings[0]?.actual).toEqual(args.slice(0, 2));
+    }
+    expect(await readdir(cwd)).not.toContain('dist');
+    expect((await runCli(['bundle', '--out-dir', 'schemas-out'], cwd, { commands: [NO_ENGINE] })).exitCode).toBe(0);
+    expect((await runCli(['bundle', '--out-dir', 'build/api'], cwd, { commands: [NO_ENGINE] })).exitCode).toBe(0);
+  });
+
+  it('stops with BD-004 (exit 4) when an output breaks an engine rule the tree passes', async () => {
+    const cwd = await repository(CATALOG);
+    let calls = 0;
+    const broken = bundleModule(
+      () => Promise.resolve({ findings: [], coverage: [] }),
+      () => {
+        calls += 1;
+        const problem = { rule: 'OA-001', code: 'struct', pointer: '/paths' };
+        return Promise.resolve(calls === 1 ? [] : [problem]);
+      },
+    );
+    const run = await runCli(['bundle'], cwd, { commands: [broken] });
+    expect(run.exitCode).toBe(4);
+    expect(run.report?.findings.map((finding) => `${finding.rule} ${finding.message.template}`)).toEqual([
+      'BD-004 lint',
+      'BD-004 lint',
+    ]);
+    expect(await readdir(cwd)).not.toContain('dist');
+  });
+
   it('runs the check stage first and stops on its errors or an incomplete analysis', async () => {
     const cwd = await repository(CATALOG);
     const error = createFinding(CORE_REGISTRY.require('RT-002'), { template: 'file-missing', file: 'x.yaml' });

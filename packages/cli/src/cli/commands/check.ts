@@ -8,8 +8,10 @@ import type { Command } from 'commander';
 import { compositionFindings } from '../../bundle/index.ts';
 import {
   DEFAULT_STAGES,
+  NO_CACHE,
   PARSED_TREE,
   RESOLVED_REFERENCES,
+  fileCheckCache,
   runCheck,
   withStages,
   type CheckResult,
@@ -56,6 +58,8 @@ export interface CheckFlags {
   readonly level?: readonly string[];
   readonly maxFindings?: string;
   readonly verifyHistory?: boolean;
+  /** `false` with `--no-cache`: every result is computed, nothing is read from or written to `.aspec/cache` */
+  readonly cache?: boolean;
 }
 
 const LEVELS: readonly Level[] = ['E', 'N', 'W', 'I'];
@@ -246,6 +250,7 @@ async function checkSources(env: CommandEnv, flags: CheckFlags, sources: Sources
     rules: env.rules,
     ...optional('selected', selectRules(env.rules, flags.rules)),
     ...optional('changed', changed),
+    cache: flags.cache === false ? NO_CACHE : fileCheckCache(env.cwd),
   });
   const findings = [...read.findings, ...result.policyFindings, ...result.findings];
   const sourceDigest = digestFiles(tree.files.values());
@@ -332,7 +337,9 @@ export async function checkLoadedTree(
   const stages = given ?? withStages(CHECK_STAGES, migrationStages({ git }));
   const referenceDate = await resolveReferenceDate({ git, clock: env.clock });
   const { tree, manifest, store } = loaded;
-  const result = await runCheck({ tree, manifest, store, referenceDate: referenceDate.date, stages, rules: env.rules });
+  const cache = fileCheckCache(env.cwd);
+  const date = referenceDate.date;
+  const result = await runCheck({ tree, manifest, store, referenceDate: date, stages, rules: env.rules, cache });
   return { findings: [...result.policyFindings, ...result.findings], coverage: stageCoverage(result, 'check/') };
 }
 
@@ -388,7 +395,8 @@ export function addCheckOptions(command: Command): Command {
     .option('--file <glob>', 'report findings in matching files only (repeatable)', collect)
     .option('--endpoint <id>', 'report findings of this endpoint only: operationId or route (repeatable)', collect)
     .option('--level <levels>', 'report findings of these levels only (E,N,W,I)', collect)
-    .option('--max-findings <n>', 'report at most n findings (root causes first)');
+    .option('--max-findings <n>', 'report at most n findings (root causes first)')
+    .option('--no-cache', 'compute every result: neither read nor write .aspec/cache (the report is the same)');
 }
 
 export function register(program: Command, ctx: CliContext): void {

@@ -29,7 +29,7 @@ export const COMPOSITION_STAGE = pending('composition', [], 'composition analysi
 /** Step 7: rules against the migration, history entries, the inventory and the target. */
 export const MIGRATION_RULES_STAGE = pending(
   'migration-rules',
-  ['RV-002', 'RV-003', 'RV-005', 'RV-006', 'RV-009', 'RV-011', 'RV-013', 'RV-018', 'RV-019', 'RV-020'],
+  ['RV-002', 'RV-003', 'RV-005', 'RV-006', 'RV-009', 'RV-011', 'RV-012', 'RV-013', 'RV-018', 'RV-019', 'RV-020'],
   'migration rules need the migration apply engine',
 );
 

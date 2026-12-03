@@ -26,6 +26,7 @@ import {
   writeSingle,
   type BundleOptions,
   type BundleResult,
+  type OutputLint,
 } from './index.ts';
 
 const OPTIONS: BundleOptions = {
@@ -177,6 +178,53 @@ describe('bundleTree on the catalog tree', () => {
       ['BD-005', { file: 'catalog.yaml' }],
       ['BD-005', { file: 'catalog.generator.yaml' }],
     ]);
+  });
+});
+
+describe('output validation with the lint engine (BD-004)', () => {
+  it('reports an engine problem only the outputs have, at the tree location, and skips it when verifying', async () => {
+    const tree = await buildTree(CATALOG);
+    const inTree = { rule: 'OA-007', code: 'security-defined', pointer: '/paths' };
+    const merged = { rule: 'SC-001', code: 'no-schema-type-mismatch', pointer: '/components/schemas/ItemStatus/enum' };
+    // the first call lints the assembled document, the next ones the outputs
+    let calls = 0;
+    const outputLint: OutputLint = () => {
+      calls += 1;
+      return Promise.resolve(calls === 1 ? [inTree] : [inTree, merged]);
+    };
+    const same: OutputLint = () => Promise.resolve([inTree]);
+    const passing = await bundleTree({ tree, options: OPTIONS, outputLint: same });
+    expect(passing.findings).toEqual([]);
+    const input = { tree, options: OPTIONS, outputLint };
+    const failing = await bundleTree(input);
+    expect(failing.blocked).toBe(true);
+    expect(failing.findings.map((finding) => [finding.rule, finding.message.template, finding.actual])).toEqual([
+      [
+        'BD-004',
+        'lint',
+        {
+          output: 'catalog.yaml',
+          pointer: '/components/schemas/ItemStatus/enum',
+          rule: 'SC-001',
+          engineRule: 'no-schema-type-mismatch',
+        },
+      ],
+      [
+        'BD-004',
+        'lint',
+        {
+          output: 'catalog.generator.yaml',
+          pointer: '/components/schemas/ItemStatus/enum',
+          rule: 'SC-001',
+          engineRule: 'no-schema-type-mismatch',
+        },
+      ],
+    ]);
+    expect(failing.findings[0]?.location.file).toBe('types/ItemStatus.yaml');
+    expect(failing.findings[0]?.level).toBe('E');
+    const before = calls;
+    expect(await verifyBundle(input, failing)).toEqual([]);
+    expect(calls).toBe(before);
   });
 });
 

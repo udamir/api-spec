@@ -7,7 +7,17 @@ import type { Assembled } from '../../assemble/index.ts';
 import type { Tree } from '../../layout/index.ts';
 import { ROOT_CONTEXTS, isSchemaContext, walkContexts, type ContextNode } from '../../oas/index.ts';
 import type { Finding } from '../../report/index.ts';
-import { childPointer, getObject, getProp, isJsonArray, isJsonObject, type Json } from '../../util/index.ts';
+import {
+  childPointer,
+  getObject,
+  getProp,
+  isJsonArray,
+  isJsonObject,
+  isString,
+  type Json,
+  type SchemaViolation,
+} from '../../util/index.ts';
+import { cached } from '../cache.ts';
 import { originLocation, treeFinding } from '../finding.ts';
 import { PARSED_TREE, RESOLVED_REFERENCES } from '../requirements.ts';
 import type { Stage } from '../types.ts';
@@ -66,12 +76,44 @@ function checksOf(node: ContextNode): Check[] {
 interface Scope {
   readonly tree: Tree;
   readonly assembled: Assembled;
-  readonly validator: DocumentValidator;
 }
 
-function checkFinding(scope: Scope, check: Check): Finding[] {
-  const violations = scope.validator.validate(check.schema, check.value);
-  if (violations === undefined || violations.length === 0) return [];
+/** The violations of every check: `null` when its schema does not compile. */
+type Outcome = readonly SchemaViolation[] | null;
+
+function violationOf(value: Json): SchemaViolation | undefined {
+  if (!isJsonObject(value)) return undefined;
+  const pointer = getProp(value, 'pointer');
+  const keyword = getProp(value, 'keyword');
+  return isString(pointer) && isString(keyword) ? { pointer, keyword } : undefined;
+}
+
+function outcomeOf(value: Json): Outcome | undefined {
+  if (value === null) return null;
+  if (!isJsonArray(value)) return undefined;
+  const violations = value.flatMap((item) => violationOf(item) ?? []);
+  return violations.length === value.length ? violations : undefined;
+}
+
+function complete(outcomes: readonly (Outcome | undefined)[]): outcomes is readonly Outcome[] {
+  return outcomes.every((outcome) => outcome !== undefined);
+}
+
+/** The cached outcomes, when the entry has one per check. */
+function cachedOutcomes(checks: readonly Check[]): (value: Json) => readonly Outcome[] | undefined {
+  return (value) => {
+    if (!isJsonArray(value) || value.length !== checks.length) return undefined;
+    const outcomes = value.map(outcomeOf);
+    return complete(outcomes) ? outcomes : undefined;
+  };
+}
+
+function validated(validator: DocumentValidator, checks: readonly Check[]): Outcome[] {
+  return checks.map((check) => validator.validate(check.schema, check.value) ?? null);
+}
+
+function checkFinding(scope: Scope, check: Check, violations: Outcome): Finding[] {
+  if (violations === null || violations.length === 0) return [];
   const template = check.rule === 'SC-013' ? 'default-invalid' : 'invalid';
   const related = [{ ...originLocation(scope.assembled, check.schema), role: 'schema' }];
   return [
@@ -89,10 +131,19 @@ export const VALUES_STAGE: Stage = {
   rules: ['SC-013', 'EX-005'],
   needs: [PARSED_TREE, RESOLVED_REFERENCES],
   mandatory: true,
-  run(ctx) {
+  async run(ctx) {
     const assembled = ctx.assembled();
-    const scope: Scope = { tree: ctx.tree, assembled, validator: documentValidator(assembled.document) };
+    const scope: Scope = { tree: ctx.tree, assembled };
     const checks = [...walkContexts(assembled.document, ROOT_CONTEXTS.openapi)].flatMap(checksOf);
-    return { findings: checks.flatMap((check) => checkFinding(scope, check)) };
+    const outcomes = await cached(
+      ctx.cache,
+      { kind: 'values', input: assembled.document },
+      {
+        compute: () => validated(documentValidator(assembled.document), checks),
+        accept: cachedOutcomes(checks),
+        store: (list) => list.map((outcome) => (outcome === null ? null : outcome.map((item) => ({ ...item })))),
+      },
+    );
+    return { findings: checks.flatMap((check, index) => checkFinding(scope, check, outcomes[index] ?? null)) };
   },
 };

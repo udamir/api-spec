@@ -3,7 +3,7 @@
  * with the built CLI in shared mode, checked, bundled, committed, pushed and tagged `v1.0.0`, through a bare origin and
  * a working clone.
  */
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 import { lintAssembled } from '../../src/lint/index.ts';
@@ -250,6 +250,19 @@ describe('S0: baseline on master', () => {
     const report = s0.check.report;
     expect(report?.exit).toEqual({ code: 0, condition: 'success' });
     expect(report === undefined ? [] : findingLines(report)).toEqual(IMPORTED_WARNINGS);
+  });
+
+  it('S0.4 check gives the same report from the cache (.aspec/cache) and with --no-cache (AD §11.2)', async () => {
+    const warm = await ws.aspec(['check'], { reports: { json: 's0/check-warm.json' } });
+    const uncached = await ws.aspec(['check', '--no-cache'], { reports: { json: 's0/check-no-cache.json' } });
+    expect(await readdir(join(ws.work.dir, '.aspec', 'cache'))).toEqual(['engine', 'values']);
+    // the same run but for the arguments: the report file and --no-cache
+    const warmText = (await readFile(ws.reportPath('s0/check-warm.json'), 'utf8')).replace('check-warm.json', '<file>');
+    const uncachedText = (await readFile(ws.reportPath('s0/check-no-cache.json'), 'utf8'))
+      .replace('check-no-cache.json', '<file>')
+      .replace(/,\n\s*"--no-cache"/, '');
+    expect(uncachedText).toBe(warmText);
+    expect([warm.exitCode, uncached.exitCode]).toEqual([0, 0]);
   });
 
   it('S0.5 bundle --verify writes valid OpenAPI 3.1 outputs, byte-identical on a second run', async () => {

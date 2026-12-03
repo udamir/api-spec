@@ -52,6 +52,19 @@ export interface BundleOptions {
  */
 export type PreCheck = (tree: Tree) => Promise<readonly Finding[]>;
 
+/** An error-level problem of the lint engine on a document (`rule`: the aspec rule, `code`: the engine's rule). */
+export interface LintProblem {
+  readonly rule: string;
+  readonly code: string;
+  readonly pointer: string;
+}
+
+/**
+ * The OA rules of the lint engine on a document (AD §14.2 step 8), wired by the CLI (`lint`'s `engineErrors`). An
+ * output problem whose engine rule the assembled document does not break is BD-004: the tree passed, its bundle did not.
+ */
+export type OutputLint = (document: JsonObject) => Promise<readonly LintProblem[]>;
+
 export interface BundledOutput {
   readonly kind: OutputKind;
   readonly file: string;
@@ -83,6 +96,8 @@ export interface BundleInput {
   readonly manifest?: FileEntry;
   readonly options: BundleOptions;
   readonly preCheck?: PreCheck;
+  /** Validation of the outputs with the lint engine's OA rules (structural validation only without it) */
+  readonly outputLint?: OutputLint;
 }
 
 const BD = createRuleRegistry(BD_RULES);
@@ -254,6 +269,28 @@ function bundleOutput(
   return { output: { kind, file, text: serialize(document, options.format), document, map }, findings };
 }
 
+/** BD-004 for the engine problems of each output whose engine rule the assembled document does not break. */
+async function lintFindings(
+  lint: OutputLint | undefined,
+  assembled: JsonObject,
+  outputs: readonly BundledOutput[],
+): Promise<Finding[]> {
+  if (lint === undefined) return [];
+  const known = new Set((await lint(assembled)).map((problem) => problem.code));
+  const findings: Finding[] = [];
+  for (const output of outputs)
+    for (const problem of await lint(output.document))
+      if (!known.has(problem.code))
+        findings.push(
+          createFinding(BD.require('BD-004'), {
+            template: 'lint',
+            ...located(lookupSourceMap(output.map, problem.pointer), problem.pointer),
+            actual: { output: output.file, pointer: problem.pointer, rule: problem.rule, engineRule: problem.code },
+          }),
+        );
+  return findings;
+}
+
 /** The wired check replaces the built-in stage (it reports load errors and missing files itself). */
 async function checkStage(input: BundleInput): Promise<readonly Finding[]> {
   if (input.options.skipCheck) return [];
@@ -279,10 +316,12 @@ export async function bundleTree(input: BundleInput): Promise<BundleResult> {
     return { outputs: [], findings: checks, sourceDigest: digest, infoVersion: '', checked, blocked: true };
   const prepared = prepare(input.tree, input.options.stripExtensions);
   const results = input.options.outputs.map((kind) => bundleOutput(prepared, kind, { options: input.options, digest }));
-  const own = [...variantFindings(prepared), ...results.flatMap((result) => result.findings)];
+  const outputs = results.map((result) => result.output);
+  const linted = await lintFindings(input.outputLint, prepared.clean, outputs);
+  const own = [...variantFindings(prepared), ...results.flatMap((result) => result.findings), ...linted];
   const findings = [...checks, ...unreported(own, checks)];
   return {
-    outputs: results.map((result) => result.output),
+    outputs,
     findings,
     sourceDigest: digest,
     infoVersion: prepared.infoVersion,
@@ -294,7 +333,8 @@ export async function bundleTree(input: BundleInput): Promise<BundleResult> {
 
 /** `--verify` (BD-005): bundles twice and compares every output byte for byte. */
 export async function verifyBundle(input: BundleInput, first: BundleResult): Promise<Finding[]> {
-  const second = await bundleTree(input);
+  const { outputLint: _validated, ...again } = input;
+  const second = await bundleTree(again);
   const texts = new Map(second.outputs.map((output) => [output.file, output.text]));
   return first.outputs
     .filter((output) => texts.get(output.file) !== output.text)

@@ -1,3 +1,4 @@
+export { lostComments, yamlComments, type YamlComment } from './comments.ts';
 export { GENERATED_HEADER, hasHeader, stripHeader, withHeader } from './header.ts';
 export {
   MAX_YAML_DEPTH,

@@ -12,13 +12,18 @@ export const INIT_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'dialect',
     description:
-      'The input version is not supported: Swagger 2.0, a missing or unknown `openapi` field, an untested patch with `--dialect-check strict`, a `jsonSchemaDialect` other than the 3.1 base dialect, or `--no-convert` with an input that is not OpenAPI 3.1.',
+      'The input version is not supported: Swagger 2.0 or 1.x, a missing or unknown `openapi` field, an untested patch with `--dialect-check strict`, a `jsonSchemaDialect` other than the 3.1 base dialect, or `--no-convert` with an input that is not OpenAPI 3.1.',
     fixability: 'manual',
-    action: 'Convert the input first (Swagger 2.0: swagger2openapi), or re-run without --no-convert.',
+    action:
+      'Convert the input to OpenAPI 3.0 or 3.1 first with the tool the finding names in expected (Swagger 2.0: swagger2openapi; Swagger 1.x and other formats: api-spec-converter), or re-run without --no-convert.',
     condition: 'config',
     templates: {
-      'swagger-2': 'Swagger 2.0 input is not supported; convert it to OpenAPI 3.x first.',
-      unknown: 'The input has no supported openapi version.',
+      'swagger-2':
+        'Swagger 2.0 input is not supported; convert it to OpenAPI 3.0 or 3.1 first with the tool in expected.',
+      'swagger-1':
+        'Swagger 1.x input is not supported; convert it to OpenAPI 3.0 or 3.1 first with the tool in expected.',
+      unknown:
+        'The input has no supported openapi version; convert it to OpenAPI 3.0 or 3.1 first, with the tool in expected when one is named.',
       'untested-patch': 'The input uses an untested patch of a supported OpenAPI version.',
       'no-convert': 'The input is not OpenAPI 3.1 and --no-convert refuses conversion.',
       'json-schema-dialect': 'The input sets a jsonSchemaDialect other than the OpenAPI 3.1 base dialect.',

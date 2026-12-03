@@ -61,6 +61,7 @@ export const BD_RULES: readonly RuleDef[] = [
       'external-ref': 'The bundled document still holds a reference to another file.',
       'unresolved-ref': 'A reference of the bundled document does not resolve inside it.',
       'tree-only': 'The bundled document still holds a tree-only x-aspec extension.',
+      lint: 'The bundled document breaks an OpenAPI rule of the lint engine that the tree passes.',
     },
   }),
   defineRule({

@@ -25,7 +25,9 @@ export {
   type BundleResult,
   type BundledOutput,
   type OutputFormat,
+  type LintProblem,
   type OutputKind,
+  type OutputLint,
   type PreCheck,
 } from './pipeline.ts';
 export {

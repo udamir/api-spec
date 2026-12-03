@@ -123,7 +123,7 @@ function finding(rule: string, at: { template: string; file: string; pointer: st
 }
 
 /** RV-020 for open conflict blocks. */
-function conflictFindings(migration: Migration, file: string): Finding[] {
+export function conflictFindings(migration: Migration, file: string): Finding[] {
   return (migration.conflict ?? []).map((block, index) =>
     finding('RV-020', { template: 'open', file, pointer: childPointer('/conflict', index), actual: block.id }),
   );

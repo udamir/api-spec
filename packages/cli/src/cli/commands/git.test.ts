@@ -13,6 +13,8 @@ describe('aspec git install and doctor', () => {
     const install = await runCli(['git', 'install', '--hook', '--report', 'json'], repo.dir);
     expect(install.exitCode).toBe(0);
     expect(install.report?.data).toMatchObject({ hook: 'installed' });
+    const rerere = await runCli(['git', 'install', '--rerere', '--report', 'json'], repo.dir);
+    expect(rerere.report?.data).toMatchObject({ hook: 'not-requested', rerere: 'enabled' });
     await mkdir(join(repo.dir, 'sub'));
     const doctor = await runCli(['git', 'doctor', '--report', 'json'], join(repo.dir, 'sub'));
     expect(doctor.exitCode).toBe(1);

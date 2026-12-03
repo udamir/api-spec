@@ -6,7 +6,16 @@ import { describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../test/support/gitSandbox.ts';
 import { tempDir } from '../../test/support/tempDir.ts';
 import { configGet } from '../vcs/index.ts';
-import { doctorGit, driverTest, hookScript, installGit, wrapperScript, type AspecCommand } from './git.ts';
+import {
+  CUSTOM_DRIVER,
+  DRIVER_DESCRIPTION,
+  doctorGit,
+  driverTest,
+  hookScript,
+  installGit,
+  wrapperScript,
+  type AspecCommand,
+} from './git.ts';
 import { attributeLines } from './setup.ts';
 
 const LAYOUT = { apiFolder: 'api', stripApiPathPrefix: '' };
@@ -59,6 +68,11 @@ describe('git install', () => {
     expect((await stat(join(repo.dir, '.git/hooks/pre-commit'))).mode & 0o111).not.toBe(0);
     const again = await installGit({ cwd: repo.dir, command: await command(), hook: true });
     expect(again['hook']).toBe('installed');
+    expect(again['rerere']).toBeUndefined();
+    expect(await configGet(repo, 'rerere.enabled')).toBeUndefined();
+    const rerere = await installGit({ cwd: repo.dir, command: await command(), hook: false, rerere: true });
+    expect(rerere['rerere']).toBe('enabled');
+    expect(await configGet(repo, 'rerere.enabled')).toBe('true');
   });
 
   it('keeps a foreign pre-commit hook and refuses outside a repository', async () => {
@@ -71,6 +85,32 @@ describe('git install', () => {
     await expect(installGit({ cwd: plain, command: await command(), hook: false })).rejects.toMatchObject({
       seed: { rule: 'RT-002', template: 'not-a-repository' },
     });
+  });
+});
+
+describe('no machine paths in reports (AD §16.4)', () => {
+  it('describes the driver by a stable text in install and doctor data; git config keeps the absolute path', async () => {
+    const repo = await gitSandbox();
+    await writeFile(join(repo.dir, '.gitattributes'), `${attributeLines(LAYOUT, false).join('\n')}\n`);
+    const installed = await installGit({ cwd: repo.dir, command: await command(), hook: false });
+    expect(JSON.stringify(installed)).not.toContain(repo.dir);
+    expect(installed['config']).toMatchObject({
+      'merge.aspec.driver': `${DRIVER_DESCRIPTION} %O %A %B %P`,
+      'merge.aspec-inner.driver': `ASPEC_MERGE_INNER=1 ${DRIVER_DESCRIPTION} %O %A %B %P`,
+    });
+    expect(await configGet(repo, 'merge.aspec.driver')).toContain(repo.dir);
+    const doctor = await doctorGit(repo.dir, layoutOf);
+    expect(JSON.stringify(doctor)).not.toContain(repo.dir);
+    expect(doctor.data['driver']).toBe(`${DRIVER_DESCRIPTION} %O %A %B %P`);
+  });
+
+  it('describes a driver configured by hand as a custom command, also in IN-007', async () => {
+    const repo = await gitSandbox();
+    await repo.git(['config', 'merge.aspec.driver', `'${repo.dir}/merge.sh' %O %A %B %P`]);
+    const doctor = await doctorGit(repo.dir, layoutOf);
+    expect(JSON.stringify(doctor)).not.toContain(repo.dir);
+    expect(doctor.data['driver']).toBe(CUSTOM_DRIVER);
+    expect(doctor.findings.find((finding) => finding.message.template === 'driver-failed')?.actual).toBe(CUSTOM_DRIVER);
   });
 });
 

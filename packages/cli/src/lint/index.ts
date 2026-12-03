@@ -1,11 +1,14 @@
 /** The check pipeline, its stages and rules, and the fix planner (AD §11). */
 export { BY_REDOCLY_ID, ENGINE_MAP, ENGINE_RULES, type EngineRule } from './engineRules.ts';
 export { endpointContext, originLocation, rangeIn, treeFinding } from './finding.ts';
+export { exampleUses, fieldsWithoutExample, type ExampleUse, type FieldAt, type UncoveredField } from './examples.ts';
+export { wrongLayer, type NodeAt } from './layers.ts';
 export { planFixes, withRemediation, type FixOptions } from './fix.ts';
+export { CHECK_CACHE_DIR, NO_CACHE, cacheKey, cached, fileCheckCache, type CheckCache } from './cache.ts';
 export { changeGroup } from './changes.ts';
 export { runCheck } from './pipeline.ts';
 export { applyPolicy, type PolicyInput, type PolicyResult } from './policy.ts';
-export { lintAssembled, type EngineProblem } from './redocly.ts';
+export { engineErrors, lintAssembled, type EngineError, type EngineProblem } from './redocly.ts';
 export { PARSED_TREE, RESOLVED_REFERENCES } from './requirements.ts';
 export { CONFIGURABLE, LINT_RULES } from './rules.ts';
 export { inScope, type ScopeInput } from './scope.ts';

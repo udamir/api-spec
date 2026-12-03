@@ -72,6 +72,37 @@ describe('aspec rules', () => {
     expect(missing.exitCode).toBe(2);
   });
 
+  it('prints the supported input versions and the tree dialect with --dialects (AD §11.1)', async () => {
+    const dir = await tempDir();
+    const result = await runCli(['rules', '--dialects'], dir.path);
+    expect(result.exitCode).toBe(0);
+    const lines = result.stdout.split('\n');
+    expect(lines[0]).toBe('Input versions (aspec init):');
+    expect(lines).toContain('OpenAPI 3.1\t3.1.0, 3.1.1\tnative');
+    expect(lines).toContain('OpenAPI 3.0\t3.0.0, 3.0.1, 3.0.2, 3.0.3, 3.0.4\tconverted to 3.1');
+    expect(lines).toContain('OpenAPI 3.2\t3.2.x\trefused (IT-003)');
+    expect(lines).toContain('Swagger 2.0\t2.0\trefused (IN-005); convert with swagger2openapi first');
+    expect(lines).toContain('Swagger 1.x, other formats\t-\trefused (IN-005); convert with api-spec-converter first');
+    expect(lines).toContain(
+      'Tree dialect: OpenAPI 3.1.0, jsonSchemaDialect https://spec.openapis.org/oas/3.1/dialect/base',
+    );
+    const json = await runCli(['rules', '--dialects', '--report', 'json=r.json'], dir.path);
+    const data = JSON.stringify(json.report?.data);
+    expect(data).toContain(
+      '"tree":{"openapi":"3.1.0","jsonSchemaDialect":"https://spec.openapis.org/oas/3.1/dialect/base"}',
+    );
+    expect(data).toContain(
+      '{"input":"Swagger 2.0","versions":["2.0"],"handling":"refused","finding":"IN-005","tool":"swagger2openapi"}',
+    );
+    for (const args of [
+      ['rules', '--dialects', 'RV-001'],
+      ['rules', '--dialects', '--report-schema'],
+    ]) {
+      const refused = await runCli(args, dir.path);
+      expect([refused.exitCode, refused.report?.findings[0]?.message.template]).toEqual([2, 'conflicting-options']);
+    }
+  });
+
   it('prints the shipped manifest and migration schemas', async () => {
     const dir = await tempDir();
     for (const [flag, schema] of [

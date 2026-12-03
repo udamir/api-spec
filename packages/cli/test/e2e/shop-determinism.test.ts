@@ -20,11 +20,11 @@ async function baselineIn(locale: Locale): Promise<Outcome> {
   const text = (files: ReadonlyMap<string, Buffer>): Map<string, string> =>
     new Map([...files].map(([path, bytes]) => [path, ws.normalizer.apply(bytes.toString('utf8'))]));
   const reports = await snapshotFiles(ws.reportPath('.'));
-  // the driver configuration `init`, `git install` and `git doctor` report is the clone's own wrapper
-  // (`<clone>/.git/aspec/merge-driver.sh`); no other machine path reaches a report
+  // no machine path reaches a report: `init`, `git install` and `git doctor` name the driver wrapper
+  // `<git-dir>/aspec/merge-driver.sh` (AD §16.4); only git config holds its absolute path
   for (const path of reports.keys()) {
     const lines = (await readFile(ws.reportPath(path), 'utf8')).split('\n');
-    const machine = lines.filter((line) => line.includes(ws.root) && !line.includes('/.git/aspec/merge-driver.sh'));
+    const machine = lines.filter((line) => line.includes(ws.root) || line.includes('/.git/aspec/'));
     expect(machine, path).toEqual([]);
   }
   return {

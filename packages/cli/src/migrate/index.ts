@@ -72,6 +72,7 @@ export {
   cachedExpected,
   computeExpected,
   derivedValueFindings,
+  conflictFindings,
   expectedKey,
   layoutOf,
   readBase,
@@ -122,7 +123,7 @@ export {
   type StateFile,
   type TreeState,
 } from './state.ts';
-export { REBASE_STATE_FILE, runStatus, type StatusInput, type StatusOutcome } from './status.ts';
+export { REBASE_STATE_FILE, rebaseInProgress, runStatus, type StatusInput, type StatusOutcome } from './status.ts';
 export {
   PREPARE_TRAILERS,
   changedFromCommit,

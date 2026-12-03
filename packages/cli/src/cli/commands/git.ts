@@ -20,8 +20,11 @@ export async function layoutAt(root: string): Promise<Layout> {
 }
 
 /** The `git install` command body. */
-export async function gitInstallCommand(env: CommandEnv, hook: boolean): Promise<CommandResult> {
-  const data = await installGit({ cwd: env.cwd, command: currentCommand(), hook });
+export async function gitInstallCommand(
+  env: CommandEnv,
+  flags: { readonly hook: boolean; readonly rerere: boolean },
+): Promise<CommandResult> {
+  const data = await installGit({ cwd: env.cwd, command: currentCommand(), ...flags });
   return { report: buildReport({ command: 'git install', arguments: env.arguments, rules: env.rules, data }) };
 }
 
@@ -44,8 +47,10 @@ export function register(program: Command, ctx: CliContext): void {
     .command('install')
     .description('configure the merge driver in this clone')
     .option('--hook', 'install a pre-commit hook running aspec check --staged')
-    .action((flags: { readonly hook?: boolean }) => {
-      ctx.action('git install', (env) => gitInstallCommand(env, flags.hook === true));
+    .option('--rerere', 'let git record and replay conflict resolutions (rerere.enabled)')
+    .action((flags: { readonly hook?: boolean; readonly rerere?: boolean }) => {
+      const options = { hook: flags.hook === true, rerere: flags.rerere === true };
+      ctx.action('git install', (env) => gitInstallCommand(env, options));
     });
   git
     .command('doctor')

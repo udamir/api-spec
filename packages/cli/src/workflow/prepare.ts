@@ -9,7 +9,9 @@
  * 4. the MR reports into `.aspec/mr/`;
  * 5. the commit of the migration and the tree with the trailers `Aspec-Tag` and `Aspec-Target` and the target tip as
  *    a second parent (unless HEAD already contains it), then the ref moves.
- * An empty migration is refused (MN-008). On a prepared branch whose migration and target did not change nothing is
+ * While `aspec rebase` is in progress (`.aspec/rebase.json`) prepare refuses: with the open conflict blocks (RV-020,
+ * exit 7, next `aspec conflicts`) while any is open, else with RB-003 `in-progress` (next `aspec rebase --continue`). An empty migration
+ * is refused (MN-008). On a prepared branch whose migration and target did not change nothing is
  * written or committed (`up-to-date`); `applied` says whether anything besides `.aspec/` (the reports, the record) was
  * written.
  */
@@ -20,10 +22,12 @@ import {
   PREPARE_TRAILERS,
   appliedRecordText,
   computeExpected,
+  conflictFindings,
   isExpectedPath,
   layoutOf,
   openMigration,
   preparedState,
+  rebaseInProgress,
   resolveTarget,
   stagedGate,
   targetMoved,
@@ -291,8 +295,22 @@ async function finish(input: PrepareInput, prepared: Prepared, original: OpenMig
   };
 }
 
+/** The refusal while a rebase is in progress (RB-003, the open blocks), or `undefined` when none is. */
+async function rebasing(input: PrepareInput): Promise<Refusal | undefined> {
+  const store = new FsStore(input.root);
+  if (!(await rebaseInProgress(store))) return undefined;
+  const open = await openMigration({ store, git: input.git, ...optional('file', input.file) });
+  const blocks = open.ok ? conflictFindings(open.migration, open.file) : [];
+  const migration = open.ok ? { migration: open } : {};
+  if (blocks.length > 0) return { findings: blocks, next: 'aspec conflicts', ...migration };
+  const state = createFinding(input.rules.require('RB-003'), { template: 'in-progress' });
+  return { findings: [state], next: 'aspec rebase --continue', ...migration };
+}
+
 /** Runs `prepare`. */
 export async function runPrepare(input: PrepareInput): Promise<PrepareOutcome> {
+  const rebase = await rebasing(input);
+  if (rebase !== undefined) return refused(rebase);
   const start = await opened(input);
   if (!start.ok) return refused(start.refusal);
   const ready = await mergeable(input, start.open, start.target);

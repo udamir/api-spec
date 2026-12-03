@@ -83,7 +83,9 @@ export const CORE_RULES: readonly RuleDef[] = [
       'invalid-revision': 'The git revision name is malformed.',
       'needs-repository': 'The option needs a git repository.',
       'invalid-manifest': 'The manifest does not match its schema.',
-      'not-available': 'The option is not available yet: it needs migration capture, which is not part of this build.',
+      'not-available': 'The option or setting is not available in this release.',
+      'repository-root': 'The command must run at the root of the repository that holds the tree.',
+      'output-in-tree': 'The output path is inside the tree; bundles are written outside the tree folders and files.',
     },
   }),
   defineRule({
