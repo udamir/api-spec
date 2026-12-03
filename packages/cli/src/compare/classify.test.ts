@@ -1,0 +1,559 @@
+import { describe, expect, it } from 'vite-plus/test';
+import { ordersSource } from '../../test/support/tree.ts';
+import { patched } from '../../test/support/patch.ts';
+import type { JsonObject } from '../util/index.ts';
+import { classifyDocument, classifyEndpoints, fileVersionMove, worstChange } from './classify.ts';
+import { buildModel } from './model.ts';
+
+function doc(operation: JsonObject, extra: JsonObject = {}): JsonObject {
+  return {
+    openapi: '3.1.0',
+    info: { title: 't', version: '1' },
+    paths: { '/items/{id}': { post: { operationId: 'postItem', ...operation } } },
+    ...extra,
+  };
+}
+
+function endpoint(before: JsonObject, after: JsonObject) {
+  return classifyEndpoints(buildModel(before), buildModel(after));
+}
+
+function rows(before: JsonObject, after: JsonObject) {
+  return endpoint(before, after).flatMap((item) =>
+    item.changes.map((change) => [change.pointer, change.rule, change.class]),
+  );
+}
+
+const body = (schema: JsonObject, extra: JsonObject = {}): JsonObject => ({
+  requestBody: { content: { 'application/json': { schema } }, ...extra },
+  responses: { '200': { description: 'ok' } },
+});
+
+const encoded = (encoding?: JsonObject): JsonObject => ({
+  requestBody: { content: { 'multipart/form-data': { ...(encoding ? { encoding } : {}), example: 1 } } },
+  responses: {},
+});
+
+const schemaless = (schema?: JsonObject): JsonObject => ({
+  requestBody: { content: { 'application/json': schema ? { schema } : {} } },
+  responses: {},
+});
+
+const response = (extra: JsonObject): JsonObject => ({
+  responses: { '200': { description: 'ok', ...extra }, default: { description: 'e' } },
+});
+
+const jsonContent = (value: JsonObject): JsonObject => ({ content: { 'application/json': { schema: value } } });
+
+const headers = (value: JsonObject): JsonObject => ({ headers: value });
+
+const params = (list: JsonObject[]): JsonObject => ({ parameters: list, responses: {} });
+
+const pathTwo = (a: string, b: string): JsonObject[] => [
+  { name: a, in: 'path', required: true },
+  { name: b, in: 'path', required: true },
+];
+
+const anonymousPath = { paths: { '/x': { get: { responses: {} } } } };
+
+const callback = (schema: JsonObject, extra: JsonObject = {}): JsonObject => ({
+  responses: {},
+  callbacks: {
+    done: {
+      '{$request.body#/url}': {
+        post: { requestBody: { content: { 'application/json': { schema } } }, responses: {} },
+        ...extra,
+      },
+    },
+  },
+});
+
+const media = (extra: JsonObject): JsonObject => ({
+  requestBody: { content: { 'application/json': { schema: { type: 'object' } }, ...extra } },
+  responses: {},
+});
+
+const anonymousDoc = (operation: JsonObject): JsonObject => ({
+  openapi: '3.1.0',
+  info: { title: 't', version: '1' },
+  paths: { '/x': { get: operation } },
+});
+
+describe('classifyEndpoints', () => {
+  it('reports added, removed and unchanged endpoints', () => {
+    const a = doc({ responses: { '200': { description: 'ok' } } });
+    const empty: JsonObject = { openapi: '3.1.0', info: { title: 't', version: '1' }, paths: {} };
+    expect(endpoint(a, a)).toEqual([]);
+    const added = endpoint(empty, a);
+    expect(added.map((item) => [item.route, item.status, item.class, item.operationId])).toEqual([
+      ['POST /items/{}', 'added', 'non-breaking', 'postItem'],
+    ]);
+    expect(endpoint(a, empty).map((item) => [item.status, item.class])).toEqual([['removed', 'breaking']]);
+    expect(endpoint({ ...empty, ...anonymousPath }, empty)[0]?.operationId).toBeUndefined();
+    expect(endpoint(empty, { ...empty, ...anonymousPath })[0]?.changes[0]?.context).toEqual({ route: 'GET /x' });
+  });
+
+  it('marks endpoints that become deprecated', () => {
+    const a = doc({ responses: { '200': { description: 'ok' } } });
+    const b = doc({ deprecated: true, responses: { '200': { description: 'ok' } } });
+    const changes = endpoint(a, b);
+    expect(changes.map((item) => [item.status, item.class])).toEqual([['deprecated', 'annotation']]);
+    expect(endpoint(b, a).map((item) => item.status)).toEqual(['changed']);
+  });
+
+  it('classifies request bodies with context', () => {
+    const before = doc(body({ type: 'object', properties: { a: { type: 'string' } } }));
+    const after = doc(body({ type: 'object', properties: { a: { type: 'string', maxLength: 3 } } }));
+    const [item] = endpoint(before, after);
+    expect(item?.changes).toEqual([
+      {
+        class: 'breaking',
+        action: 'add',
+        keyword: 'maxLength',
+        rule: 'max-bound',
+        pointer: '/requestBody/content/application~1json/schema/properties/a/maxLength',
+        context: {
+          endpoint: 'postItem',
+          route: 'POST /items/{}',
+          direction: 'request',
+          mediaType: 'application/json',
+          schemaPath: '/properties/a/maxLength',
+        },
+        after: 3,
+      },
+    ]);
+    expect(rows(before, doc(body({ type: 'object' }, { required: true })))).toEqual([
+      ['/requestBody/content/application~1json/schema/properties/a', 'property', 'breaking'],
+      ['/requestBody/required', 'body-required', 'breaking'],
+    ]);
+    expect(rows(doc(body({}, { required: true })), doc(body({})))).toEqual([
+      ['/requestBody/required', 'body-required', 'non-breaking'],
+    ]);
+    expect(rows(doc({ responses: {} }), doc(body({})))).toEqual([
+      ['/requestBody', 'request-body', 'non-breaking'],
+      ['/responses/200', 'response', 'non-breaking'],
+    ]);
+    expect(rows(doc(body({})), doc({ responses: { '200': { description: 'ok' } } }))).toEqual([
+      ['/requestBody', 'request-body', 'breaking'],
+    ]);
+    expect(rows(doc(body({}, { description: 'a' })), doc(body({}, { description: 'b', 'x-y': 1 })))).toEqual([
+      ['/requestBody/description', 'annotation', 'annotation'],
+      ['/requestBody/x-y', 'annotation', 'annotation'],
+    ]);
+    expect(rows(doc(body({}, { other: 1 })), doc(body({})))).toEqual([['/requestBody/other', 'uncovered', 'breaking']]);
+  });
+
+  it('classifies media types and encodings', () => {
+    expect(rows(doc(media({})), doc(media({ 'text/plain': {} })))).toEqual([
+      ['/requestBody/content/text~1plain', 'media-type', 'non-breaking'],
+    ]);
+    expect(rows(doc(media({ 'text/plain': {} })), doc(media({})))).toEqual([
+      ['/requestBody/content/text~1plain', 'media-type', 'breaking'],
+    ]);
+    expect(rows(doc(encoded()), doc(encoded({ a: { contentType: 'x' } })))).toEqual([
+      ['/requestBody/content/multipart~1form-data/encoding', 'encoding', 'breaking'],
+    ]);
+    expect(rows(doc(encoded({ a: {} })), doc(encoded()))).toEqual([
+      ['/requestBody/content/multipart~1form-data/encoding', 'encoding', 'non-breaking'],
+    ]);
+    expect(rows(doc(schemaless()), doc(schemaless({ type: 'string' })))).toEqual([
+      ['/requestBody/content/application~1json/schema', 'uncovered', 'breaking'],
+    ]);
+  });
+
+  it('classifies responses, response headers and links', () => {
+    expect(rows(doc(response({})), doc({ responses: { '200': { description: 'ok' } } }))).toEqual([
+      ['/responses/default', 'response', 'breaking'],
+    ]);
+    expect(rows(doc(response({})), doc(response({ description: 'x' })))).toEqual([
+      ['/responses/200/description', 'annotation', 'annotation'],
+    ]);
+    expect(rows(doc({ responses: { 'x-a': 1 } }), doc({ responses: { 'x-a': 2 } }))).toEqual([
+      ['/responses/x-a', 'annotation', 'annotation'],
+    ]);
+    const [item] = endpoint(
+      doc(response(jsonContent({ type: 'string', maxLength: 3 }))),
+      doc(response(jsonContent({ type: 'string', maxLength: 2 }))),
+    );
+    expect(item?.changes[0]?.class).toBe('non-breaking');
+    expect(item?.changes[0]?.context).toMatchObject({ direction: 'response', status: '200' });
+    expect(rows(doc(response(headers({}))), doc(response(headers({ X: { schema: { type: 'string' } } }))))).toEqual([
+      ['/responses/200/headers/X', 'response-header', 'non-breaking'],
+    ]);
+    expect(
+      rows(
+        doc(response(headers({ X: { schema: { type: 'string' }, style: 'simple' } }))),
+        doc(
+          response(
+            headers({
+              X: { schema: { type: 'string', enum: ['a'] }, required: true, explode: true, description: 'd' },
+            }),
+          ),
+        ),
+      ),
+    ).toEqual([
+      ['/responses/200/headers/X/description', 'annotation', 'annotation'],
+      ['/responses/200/headers/X/explode', 'parameter-style', 'breaking'],
+      ['/responses/200/headers/X/required', 'body-required', 'breaking'],
+      ['/responses/200/headers/X/schema/enum', 'enum-keyword', 'non-breaking'],
+      ['/responses/200/headers/X/style', 'parameter-style', 'breaking'],
+    ]);
+    const [header] = endpoint(
+      doc(response(headers({ X: { schema: { type: 'string' } } }))),
+      doc(response(headers({ X: { schema: { type: 'string', maxLength: 1 } } }))),
+    );
+    expect(header?.changes[0]?.context.direction).toBe('header');
+    expect(rows(doc(response({ links: { a: { operationId: 'x' } } })), doc(response({})))).toEqual([
+      ['/responses/200/links', 'uncovered', 'breaking'],
+    ]);
+    expect(rows(doc(response(jsonContent({}))), doc(response({ content: {} })))).toEqual([
+      ['/responses/200/content/application~1json', 'media-type', 'breaking'],
+    ]);
+  });
+
+  it('classifies parameters', () => {
+    const id = { name: 'id', in: 'path', required: true, schema: { type: 'string' } };
+    const limit = { name: 'limit', in: 'query', schema: { type: 'integer' } };
+    expect(rows(doc(params([id])), doc(params([id, limit])))).toEqual([
+      ['/parameters/[in=query,name=limit]', 'parameter', 'non-breaking'],
+    ]);
+    expect(rows(doc(params([id])), doc(params([id, { ...limit, required: true }])))).toEqual([
+      ['/parameters/[in=query,name=limit]', 'parameter', 'breaking'],
+    ]);
+    expect(
+      rows(doc(params([id])), doc(params([id, { ...limit, required: true, schema: { type: 'integer', default: 1 } }]))),
+    ).toEqual([['/parameters/[in=query,name=limit]', 'parameter', 'non-breaking']]);
+    expect(rows(doc(params([id, limit])), doc(params([id])))).toEqual([
+      ['/parameters/[in=query,name=limit]', 'parameter', 'breaking'],
+    ]);
+    expect(rows(doc(params([id, limit])), doc(params([id, { ...limit, required: true }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/required', 'parameter-required', 'breaking'],
+    ]);
+    expect(
+      rows(
+        doc(params([id, limit])),
+        doc(params([id, { ...limit, required: true, schema: { type: 'integer', default: 2 } }])),
+      ),
+    ).toEqual([
+      ['/parameters/[in=query,name=limit]/required', 'parameter-required', 'non-breaking'],
+      ['/parameters/[in=query,name=limit]/schema/default', 'default', 'non-breaking'],
+    ]);
+    const [renamed] = endpoint(doc(params([id])), doc(params([{ ...id, name: 'itemId', description: 'd' }])));
+    expect(renamed?.changes.map((change) => [change.pointer, change.rule, change.context.direction])).toEqual([
+      ['/parameters/[in=path,name=itemId]/name', 'path-parameter-name', 'parameter'],
+      ['/parameters/[in=path,name=itemId]/description', 'annotation', 'parameter'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, style: 'form' }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/style', 'parameter-style', 'annotation'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, style: 'deepObject' }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/style', 'parameter-style', 'breaking'],
+    ]);
+    expect(
+      rows(doc(params([{ ...limit, style: 'form' }])), doc(params([{ ...limit, style: 'spaceDelimited' }]))),
+    ).toEqual([['/parameters/[in=query,name=limit]/style', 'parameter-style', 'breaking']]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, explode: false }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'annotation'],
+    ]);
+    expect(rows(doc(params([{ ...limit, explode: true }])), doc(params([{ ...limit, explode: false }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, schema: { type: 'integer', maximum: 9 } }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/schema/maximum', 'max-bound', 'breaking'],
+    ]);
+    const content = { name: 'q', in: 'query', content: { 'application/json': { schema: { type: 'object' } } } };
+    expect(
+      rows(
+        doc(params([content])),
+        doc(params([{ ...content, content: { 'application/json': { schema: { type: 'string' } } } }])),
+      ),
+    ).toEqual([
+      ['/parameters/[in=query,name=q]/content/application~1json/schema/type/[=string]', 'type-member', 'non-breaking'],
+      ['/parameters/[in=query,name=q]/content/application~1json/schema/type/[=object]', 'type-member', 'breaking'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, allowReserved: true }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/allowReserved', 'uncovered', 'breaking'],
+    ]);
+    const first = { name: 'a', in: 'path', required: true };
+    expect(rows(doc(params([first, { name: 'b', in: 'path', required: true }])), doc(params([first])))).toEqual([
+      ['/parameters/[in=path,name=b]', 'parameter', 'breaking'],
+    ]);
+    expect(rows(doc({ responses: {} }), doc(params([limit])))).toEqual([
+      ['/parameters/[in=query,name=limit]', 'parameter', 'non-breaking'],
+    ]);
+    expect(rows(doc(params([{ ...limit, style: 'form' }])), doc(params([limit])))).toEqual([
+      ['/parameters/[in=query,name=limit]/style', 'parameter-style', 'annotation'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, style: 1 }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/style', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params(pathTwo('a', 'b'))), doc(params(pathTwo('c', 'd')))).map((row) => row[1])).toEqual([
+      'path-parameter-name',
+      'path-parameter-name',
+    ]);
+    const odd = { in: 1 };
+    expect(rows(doc(params([odd])), doc(params([]))).map((row) => row[1])).toEqual(['parameter']);
+  });
+
+  it('classifies anonymous operations and malformed structures', () => {
+    const [item] = endpoint(
+      anonymousDoc({ summary: 'a', responses: {} }),
+      anonymousDoc({ summary: 'b', security: [{ a: [] }], responses: {} }),
+    );
+    expect(item?.operationId).toBeUndefined();
+    expect(item?.changes.map((change) => change.context)).toEqual([{ route: 'GET /x' }, { route: 'GET /x' }]);
+    const sameRoute: JsonObject = {
+      openapi: '3.1.0',
+      info: { title: 't', version: '1' },
+      paths: { '/items/{id}': { post: { responses: {} } } },
+    };
+    const [dropped] = endpoint(doc({ responses: {} }), sameRoute);
+    expect(dropped?.operationId).toBe('postItem');
+    const renamed = endpoint(anonymousDoc({ operationId: 'a', responses: {} }), anonymousDoc({ responses: {} }));
+    expect(renamed[0]?.operationId).toBe('a');
+    expect(rows(doc({ responses: 1 }), doc({ responses: 2 }))).toEqual([['/responses', 'uncovered', 'breaking']]);
+  });
+
+  it('classifies operation fields', () => {
+    const base = doc({ summary: 'a', responses: {} });
+    expect(rows(base, doc({ summary: 'b', tags: ['t'], 'x-a': 1, responses: {} }))).toEqual([
+      ['/summary', 'annotation', 'annotation'],
+      ['/tags', 'annotation', 'annotation'],
+      ['/x-a', 'annotation', 'annotation'],
+    ]);
+    const renamed = patched(base, '/paths/~1items~1{id}/post', { operationId: 'other', summary: 'a', responses: {} });
+    expect(rows(base, renamed)).toEqual([['/operationId', 'operation-id', 'breaking']]);
+    expect(rows(base, doc({ summary: 'a', responses: {}, weird: 1 }))).toEqual([['/weird', 'uncovered', 'breaking']]);
+  });
+
+  it('classifies effective security', () => {
+    const scheme = { components: { securitySchemes: { a: { type: 'http', scheme: 'bearer' } } } };
+    const secured = (security: JsonObject[] | undefined): JsonObject =>
+      doc({ responses: {}, ...(security ? { security } : {}) }, scheme);
+    const same = (left: JsonObject[] | undefined, right: JsonObject[] | undefined) =>
+      rows(secured(left), secured(right));
+    expect(same([{ a: [] }], [{ a: [] }, { b: [] }])).toEqual([['/security', 'security', 'non-breaking']]);
+    expect(same([{ a: [] }, { b: [] }], [{ a: [] }])).toEqual([['/security', 'security', 'breaking']]);
+    expect(same([{ a: ['x', 'y'] }], [{ a: ['x'] }])).toEqual([['/security', 'security', 'non-breaking']]);
+    expect(same([{ a: ['x'] }], [{ a: ['x', 'y'] }])).toEqual([['/security', 'security', 'breaking']]);
+    expect(same([{ a: [] }], [{}])).toEqual([['/security', 'security', 'non-breaking']]);
+    expect(same([{ a: [] }], [])).toEqual([['/security', 'security', 'non-breaking']]);
+    expect(same(undefined, [{ a: [] }])).toEqual([['/security', 'security', 'non-breaking']]);
+  });
+
+  it('classifies callbacks with swapped sides', () => {
+    const [item] = endpoint(doc(callback({ type: 'string' })), doc(callback({ type: 'string', maxLength: 1 })));
+    expect(item?.changes.map((change) => [change.class, change.context.direction])).toEqual([
+      ['non-breaking', 'callback'],
+    ]);
+    expect(rows(doc(callback({}, {})), doc(callback({}, { summary: 's', get: { responses: {} }, odd: 1 })))).toEqual([
+      ['/callbacks/done/{$request.body#~1url}/get', 'operation', 'non-breaking'],
+      ['/callbacks/done/{$request.body#~1url}/odd', 'uncovered', 'breaking'],
+      ['/callbacks/done/{$request.body#~1url}/summary', 'annotation', 'annotation'],
+    ]);
+    expect(rows(doc(callback({}, { get: { responses: {} } })), doc(callback({})))).toEqual([
+      ['/callbacks/done/{$request.body#~1url}/get', 'operation', 'breaking'],
+    ]);
+    expect(rows(doc({ responses: {} }), doc(callback({})))).toEqual([['/callbacks/done', 'operation', 'non-breaking']]);
+    const extra = patched(callback({}), '/callbacks/more', {});
+    expect(rows(doc(callback({})), doc(extra))).toEqual([['/callbacks/more', 'operation', 'non-breaking']]);
+    const plain = callback({});
+    const post = '/callbacks/done/{$request.body#~1url}/post';
+    const withResponse = patched(plain, post, {
+      requestBody: { content: { 'application/json': { schema: {} } } },
+      responses: { '200': { description: 'ok', content: { 'application/json': { schema: { type: 'string' } } } } },
+    });
+    const withTighter = patched(withResponse, `${post}/responses`, {
+      '200': { description: 'ok', content: { 'application/json': { schema: { type: 'string', maxLength: 1 } } } },
+    });
+    const [inner] = endpoint(doc(withResponse), doc(withTighter));
+    expect(inner?.changes.map((change) => [change.class, change.context.direction])).toEqual([
+      ['breaking', 'callback'],
+    ]);
+  });
+
+  it('classifies the orders source against itself and a tightened copy', () => {
+    const source = ordersSource();
+    expect(classifyEndpoints(buildModel(source), buildModel(source))).toEqual([]);
+    const changed = patched(source, '/components/schemas/Money/properties/currency', {
+      type: 'string',
+      minLength: 3,
+      maxLength: 4,
+    });
+    const result = classifyEndpoints(buildModel(source), buildModel(changed));
+    expect(result.map((item) => [item.route, item.class])).toEqual([
+      ['GET /orders', 'breaking'],
+      ['GET /orders/{}', 'breaking'],
+      ['POST /orders', 'breaking'],
+    ]);
+    expect(worstChange(result.flatMap((item) => item.changes))).toBe('breaking');
+  });
+
+  it('classifies recursive schemas member by member', () => {
+    const tree = (extra: JsonObject): JsonObject =>
+      doc(
+        {
+          requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/Node' } } } },
+          responses: {},
+        },
+        {
+          components: {
+            schemas: {
+              Node: { type: 'object', properties: { next: { $ref: '#/components/schemas/Leaf' } } },
+              Leaf: { type: 'object', properties: { up: { $ref: '#/components/schemas/Node' }, ...extra } },
+            },
+          },
+        },
+      );
+    expect(endpoint(tree({}), tree({}))).toEqual([]);
+    const result = rows(tree({}), tree({ name: { type: 'string', maxLength: 1 } }));
+    expect(result).toEqual([
+      ['/requestBody/content/application~1json/schema/$cycle/1/properties/name', 'property', 'non-breaking'],
+    ]);
+    const self = (extra: JsonObject): JsonObject =>
+      doc(
+        {
+          requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/A' } } } },
+          responses: {},
+        },
+        {
+          components: {
+            schemas: { A: { type: 'object', properties: { a: { $ref: '#/components/schemas/A' }, ...extra } } },
+          },
+        },
+      );
+    expect(rows(self({}), self({ b: { type: 'string' } }))).toEqual([
+      ['/requestBody/content/application~1json/schema/properties/b', 'property', 'non-breaking'],
+    ]);
+    const three = doc(
+      {
+        requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/A' } } } },
+        responses: {},
+      },
+      {
+        components: {
+          schemas: {
+            A: { type: 'object', properties: { b: { $ref: '#/components/schemas/B' } } },
+            B: { type: 'object', properties: { c: { $ref: '#/components/schemas/C' } } },
+            C: { type: 'object', properties: { a: { $ref: '#/components/schemas/A' } } },
+          },
+        },
+      },
+    );
+    const classes = rows(self({}), three).map((row) => row[1]);
+    expect(classes).toContain('cycle-member');
+    expect(rows(three, self({})).map((row) => row[1])).toContain('cycle-member');
+    const pairOf = (description: string): JsonObject =>
+      doc(
+        {
+          requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/A' } } } },
+          responses: {},
+        },
+        {
+          components: {
+            schemas: {
+              A: { type: 'object', description, properties: { b: { $ref: '#/components/schemas/B' } } },
+              B: { type: 'object', properties: { a: { $ref: '#/components/schemas/A' } } },
+            },
+          },
+        },
+      );
+    for (const description of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])
+      expect(new Set(rows(pairOf('x'), pairOf(description)).map((row) => row[2]))).toEqual(
+        new Set(description === 'x' ? [] : ['annotation']),
+      );
+    const cycleToPlain = rows(self({}), doc(body({ type: 'object' })));
+    expect(cycleToPlain.map((row) => row[1])).toContain('property');
+  });
+});
+
+describe('classifyDocument', () => {
+  it('classifies root fields and security schemes', () => {
+    const before = doc(
+      { responses: {} },
+      {
+        servers: [{ url: 'a' }],
+        security: [{ a: [] }],
+        components: {
+          securitySchemes: { a: { type: 'http', scheme: 'basic' }, b: { type: 'apiKey', in: 'header', name: 'k' } },
+        },
+      },
+    );
+    const after = doc(
+      { responses: {} },
+      {
+        servers: [{ url: 'b' }],
+        weird: 1,
+        'x-a': 1,
+        components: {
+          securitySchemes: {
+            a: { type: 'http', scheme: 'basic', description: 'd' },
+            b: { type: 'apiKey', in: 'query', name: 'k' },
+            c: { type: 'http', scheme: 'bearer' },
+          },
+        },
+      },
+    );
+    expect(classifyDocument(buildModel(before), buildModel(after)).map((item) => [item.pointer, item.class])).toEqual([
+      ['/security', 'annotation'],
+      ['/servers', 'annotation'],
+      ['/weird', 'breaking'],
+      ['/x-a', 'annotation'],
+      ['/components/securitySchemes/a', 'annotation'],
+      ['/components/securitySchemes/b', 'breaking'],
+      ['/components/securitySchemes/c', 'non-breaking'],
+    ]);
+    const odd = (value: string): JsonObject =>
+      doc({ responses: {} }, { components: { securitySchemes: { a: value } } });
+    expect(classifyDocument(buildModel(odd('x')), buildModel(odd('y'))).map((item) => item.class)).toEqual([
+      'annotation',
+    ]);
+    expect(classifyDocument(buildModel(after), buildModel(before)).at(-1)).toMatchObject({
+      pointer: '/components/securitySchemes/c',
+      class: 'breaking',
+      action: 'remove',
+    });
+  });
+});
+
+describe('fileVersionMove', () => {
+  it('moves a model file by its worst position', () => {
+    const before = { type: 'object', properties: { n: { type: 'integer' } } };
+    const tighter = { type: 'object', properties: { n: { type: 'integer', maximum: 9 } } };
+    const move = fileVersionMove({ role: 'model', before, after: tighter });
+    expect([move.move, move.allowed, move.breaking.map((item) => item.context.direction)]).toEqual([
+      'major',
+      true,
+      ['request'],
+    ]);
+    const documented = { ...before, description: 'd' };
+    expect(fileVersionMove({ role: 'model', before, after: documented }).move).toBe('revision');
+    expect(fileVersionMove({ role: 'model', before, after: before }).move).toBe('none');
+    expect(fileVersionMove({ role: 'model', before, after: { ...before, 'x-aspec-schema': 'N' } }).move).toBe(
+      'revision',
+    );
+    const optional = { type: 'object', properties: { n: { type: 'integer' }, m: { type: 'string' } } };
+    expect(fileVersionMove({ role: 'model', before, after: optional }).move).toBe('revision');
+  });
+
+  it('moves a view by the positions of its users', () => {
+    const before = { $ref: '../Base.yaml#/v1.0', properties: { n: { maximum: 9 } } };
+    const after = { $ref: '../Base.yaml#/v1.0', properties: { n: { maximum: 5 } } };
+    expect(fileVersionMove({ role: 'view', before, after, positions: ['response'] }).move).toBe('revision');
+    expect(fileVersionMove({ role: 'view', before, after, positions: ['response', 'parameter'] }).move).toBe('major');
+    expect(fileVersionMove({ role: 'view', before, after, positions: [] }).move).toBe('revision');
+  });
+
+  it('moves example files by revision and refuses breaking endpoint changes', () => {
+    expect(fileVersionMove({ role: 'example', before: { a: { value: 1 } }, after: { a: { value: 2 } } }).move).toBe(
+      'revision',
+    );
+    const a = doc({ responses: { '200': { description: 'ok' } } });
+    const b = doc({ responses: {} });
+    const [removed] = endpoint(a, b);
+    expect(fileVersionMove({ role: 'endpoint', changes: removed })).toMatchObject({ move: 'major', allowed: false });
+    const [added] = endpoint(b, a);
+    expect(fileVersionMove({ role: 'endpoint', changes: added })).toMatchObject({ move: 'revision', allowed: true });
+    expect(fileVersionMove({ role: 'endpoint', changes: undefined })).toMatchObject({ move: 'none', allowed: true });
+  });
+});

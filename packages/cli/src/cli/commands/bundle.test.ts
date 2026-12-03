@@ -1,0 +1,128 @@
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vite-plus/test';
+import { CATALOG, model } from '../../../test/support/bundleFixture.ts';
+import { runCli } from '../../../test/support/runCli.ts';
+import { tempDir } from '../../../test/support/tempDir.ts';
+import { ordersFiles, type FileMap } from '../../../test/support/tree.ts';
+import { writeTree } from '../../../test/support/txnFixture.ts';
+import { createFinding, CORE_REGISTRY } from '../../report/index.ts';
+import { isJsonObject, sha256 } from '../../util/index.ts';
+import { parseYaml } from '../../yaml/index.ts';
+import { bundleModule, register } from './bundle.ts';
+
+async function repository(files: FileMap): Promise<string> {
+  const dir = await tempDir();
+  await writeTree(dir.path, files);
+  return dir.path;
+}
+
+function parsedJson(text: string): unknown {
+  return JSON.parse(text);
+}
+
+describe('aspec bundle', () => {
+  it('writes the output set into dist with bundle.json listing every output', async () => {
+    const cwd = await repository(ordersFiles('shared'));
+    const run = await runCli(['bundle', '--sourcemap'], cwd);
+    expect(run.exitCode).toBe(0);
+    const files = (await readdir(join(cwd, 'dist'))).sort();
+    expect(files).toEqual([
+      'bundle.json',
+      'orders.generator.map.json',
+      'orders.generator.yaml',
+      'orders.map.json',
+      'orders.yaml',
+    ]);
+    const manifest = parsedJson(await readFile(join(cwd, 'dist', 'bundle.json'), 'utf8'));
+    const render = await readFile(join(cwd, 'dist', 'orders.yaml'), 'utf8');
+    expect(manifest).toMatchObject({
+      name: 'orders',
+      infoVersion: '1.0.0',
+      outputs: [
+        { kind: 'render', file: 'orders.yaml', sha256: sha256(render) },
+        { kind: 'generator', file: 'orders.generator.yaml' },
+      ],
+      package: {},
+    });
+    expect(run.report?.coverage).toEqual([
+      { stage: 'check', state: 'unsupported', mandatory: false, reason: 'not-wired' },
+    ]);
+    expect(run.report?.data).toEqual({
+      checked: true,
+      written: ['orders.yaml', 'orders.map.json', 'orders.generator.yaml', 'orders.generator.map.json', 'bundle.json'],
+      outputs: [
+        { kind: 'render', file: 'orders.yaml' },
+        { kind: 'generator', file: 'orders.generator.yaml' },
+      ],
+    });
+    expect(parseYaml(render).ok).toBe(true);
+  });
+
+  it('writes one output with --out and verifies it', async () => {
+    const cwd = await repository(CATALOG);
+    const run = await runCli(
+      ['bundle', '--out', 'out/api.json', '--format', 'json', '--output', 'generator', '--sourcemap', '--verify'],
+      cwd,
+    );
+    expect(run.exitCode).toBe(0);
+    expect((await readdir(join(cwd, 'out'))).sort()).toEqual(['api.json', 'api.map.json']);
+    const document = parsedJson(await readFile(join(cwd, 'out', 'api.json'), 'utf8'));
+    expect(isJsonObject(document) && Object.keys(document).includes('components')).toBe(true);
+    const plain = await runCli(['bundle', '--out', 'one.yaml', '--allof', 'keep', '--skip-check'], cwd);
+    expect(plain.exitCode).toBe(0);
+    expect((await readFile(join(cwd, 'one.yaml'), 'utf8')).includes('x-aspec-unchecked: true')).toBe(true);
+    expect(plain.report?.coverage).toEqual([
+      { stage: 'check', state: 'blocked', mandatory: false, reason: 'skip-check' },
+    ]);
+  });
+
+  it('writes the multi-file entry document', async () => {
+    const cwd = await repository(CATALOG);
+    const run = await runCli(['bundle', '--refs', 'keep-files', '--out', '.aspec/entry.yaml'], cwd);
+    expect(run.exitCode).toBe(0);
+    const entry = parseYaml(await readFile(join(cwd, '.aspec', 'entry.yaml'), 'utf8'));
+    expect(entry.value).toMatchObject({ paths: { '/items': { get: { $ref: '../api/items/listItems.yaml' } } } });
+    const json = await runCli(['bundle', '--refs', 'keep-files', '--format', 'json'], cwd);
+    expect(json.report?.data).toEqual({ entry: 'dist/catalog.entry.json' });
+    expect(parsedJson(await readFile(join(cwd, 'dist', 'catalog.entry.json'), 'utf8'))).toMatchObject({
+      openapi: '3.1.0',
+    });
+  });
+
+  it('writes nothing when an error stops the bundle', async () => {
+    const files = {
+      ...CATALOG,
+      'schemas/Item/summary.yaml': model('  $ref: ./Item.yaml#/v1.0\n  properties:\n    name:\n      type: integer\n'),
+    };
+    const cwd = await repository(files);
+    const run = await runCli(['bundle'], cwd);
+    expect(run.exitCode).toBe(1);
+    expect(run.report?.findings.map((finding) => finding.rule)).toEqual(['BD-001']);
+    expect(await readdir(cwd)).not.toContain('dist');
+  });
+
+  it('refuses conflicting options, bad choices and a missing manifest', async () => {
+    const cwd = await repository(CATALOG);
+    const both = await runCli(['bundle', '--out', 'a.yaml', '--out-dir', 'x'], cwd);
+    expect([both.exitCode, both.report?.findings[0]?.message.template]).toEqual([2, 'conflicting-options']);
+    const choice = await runCli(['bundle', '--format', 'xml'], cwd);
+    expect([choice.exitCode, choice.report?.findings[0]?.rule]).toEqual([2, 'IN-006']);
+    const empty = await repository({ 'openapi.yaml': 'openapi: 3.1.0\n' });
+    const missing = await runCli(['bundle'], empty);
+    expect([missing.exitCode, missing.report?.findings[0]?.rule]).toEqual([3, 'RT-002']);
+    const invalid = await repository({ 'aspec.yaml': 'format: 2\n' });
+    expect((await runCli(['bundle'], invalid)).exitCode).toBe(2);
+  });
+
+  it('runs a wired check hook first', async () => {
+    const cwd = await repository(CATALOG);
+    const error = createFinding(CORE_REGISTRY.require('RT-002'), { template: 'file-missing', file: 'x.yaml' });
+    const blocked = await runCli(['bundle'], cwd, { commands: [bundleModule(() => Promise.resolve([error]))] });
+    expect(blocked.exitCode).toBe(3);
+    expect(await readdir(cwd)).not.toContain('dist');
+    const passing = await runCli(['bundle'], cwd, { commands: [bundleModule(() => Promise.resolve([]))] });
+    expect([passing.exitCode, passing.report?.coverage[0]?.state]).toEqual([0, 'completed']);
+    expect(typeof register).toBe('function');
+  });
+});

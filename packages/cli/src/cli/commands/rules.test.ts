@@ -13,7 +13,8 @@ describe('aspec rules', () => {
     const result = await runCli(['rules'], dir.path);
     expect(result.exitCode).toBe(0);
     const lines = result.stdout.trimEnd().split('\n');
-    expect(lines.slice(0, CORE_RULES.length)).toContain('IN-004\tE\tmanual\tconflict-markers');
+    expect(lines.length).toBeGreaterThan(CORE_RULES.length);
+    expect(lines).toContain('IN-004\tE\tmanual\tconflict-markers');
     expect(lines.at(-1)).toBe(AGENT_NOTICE);
     expect(result.stderr).toBe('');
     expect(JSON.stringify(result.report?.data)).toContain('"id":"RT-002"');

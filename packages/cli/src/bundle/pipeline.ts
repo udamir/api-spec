@@ -1,0 +1,273 @@
+/**
+ * The bundle pipeline (AD §14.2, dialect tree): check first (the tree's own load findings, unresolved file references,
+ * and the injected `check` hook), unwrap and assemble with the bundle's component names, hoist marked inline schemas,
+ * remove tree-only data, then per output: generator form, or the render form (allof-merge, exclusions dropped, positions
+ * filtered); stamp, canonical order, validation (BD-004), serialization and the source map. Pure: the caller writes.
+ */
+import { assemble, type OriginIndex } from '../assemble/index.ts';
+import {
+  composeFindings,
+  dropExclusions,
+  filterByPosition,
+  flattenedHierarchies,
+  generatorForm,
+  mergeDocument,
+  BD_RULES,
+} from '../compose/index.ts';
+import { buildGraph } from '../graph/index.ts';
+import type { Tree } from '../layout/index.ts';
+import { order } from '../normalize/index.ts';
+import { CORE_REGISTRY, createFinding, createRuleRegistry, type Finding } from '../report/index.ts';
+import { digestFiles, type FileEntry } from '../store/index.ts';
+import { getProp, isJsonObject, isString, type Json, type JsonObject } from '../util/index.ts';
+import { serializeYaml } from '../yaml/index.ts';
+import { hoistMarkers, type MarkerVariants } from './hoist.ts';
+import { bundleComponents } from './names.ts';
+import { jsonText } from './output.ts';
+import { lookupSourceMap, renamedComponents, sourceMap, type Lineage, type SourceMap } from './sourcemap.ts';
+import { stripTreeOnly } from './strip.ts';
+import { validateOutput } from './validate.ts';
+
+export type OutputKind = 'render' | 'generator';
+export type OutputFormat = 'yaml' | 'json';
+
+export interface BundleOptions {
+  /** API name (manifest `name`): output file names */
+  readonly name: string;
+  readonly outputs: readonly OutputKind[];
+  /** `merge`: the render output merges `allOf` and projections; `keep`: it keeps them like the generator output */
+  readonly allof: 'merge' | 'keep';
+  readonly format: OutputFormat;
+  /** `--skip-check`: no check stage; outputs carry `x-aspec-unchecked: true` */
+  readonly skipCheck: boolean;
+  /** `bundle.stampSource`: `info.x-aspec-source` is the source digest */
+  readonly stampSource: boolean;
+  /** `bundle.stripExtensions` */
+  readonly stripExtensions: readonly string[];
+}
+
+/** The check stage `bundle` runs first (AD §14.2 step 1): the CLI wires `check` here; its errors stop the bundle. */
+export type PreCheck = (tree: Tree) => Promise<readonly Finding[]>;
+
+export interface BundledOutput {
+  readonly kind: OutputKind;
+  readonly file: string;
+  readonly text: string;
+  readonly document: JsonObject;
+  readonly map: SourceMap;
+}
+
+export interface BundleResult {
+  readonly outputs: readonly BundledOutput[];
+  readonly findings: readonly Finding[];
+  /** SHA-256 of the tree files and the manifest */
+  readonly sourceDigest: string;
+  readonly infoVersion: string;
+  /** Whether the check ran (no `--skip-check`) */
+  readonly checked: boolean;
+  /** Whether an error stops the bundle: nothing may be written */
+  readonly blocked: boolean;
+}
+
+export interface BundleInput {
+  readonly tree: Tree;
+  /** Manifest bytes, part of the source digest */
+  readonly manifest?: FileEntry;
+  readonly options: BundleOptions;
+  readonly preCheck?: PreCheck;
+}
+
+const BD = createRuleRegistry(BD_RULES);
+
+/** The check stage built into `bundle`: load errors of the tree and references to files that do not exist. */
+export function builtinCheck(tree: Tree): Finding[] {
+  const missing = buildGraph(tree)
+    .edges.filter((edge) => edge.problem === 'missing-file')
+    .map((edge) =>
+      createFinding(CORE_REGISTRY.require('RT-002'), {
+        template: 'file-missing',
+        file: edge.from,
+        pointer: edge.pointer,
+        actual: edge.ref,
+      }),
+    );
+  return [...tree.findings.filter((finding) => finding.level === 'E'), ...missing];
+}
+
+/** The source digest (AD §14.2): every tree file plus the manifest. */
+export function sourceDigestOf(tree: Tree, manifest?: FileEntry): string {
+  const files: FileEntry[] = [...tree.files.values()].map((file) => ({ path: file.path, bytes: file.bytes }));
+  return digestFiles(manifest === undefined ? files : [...files, manifest]);
+}
+
+interface Prepared {
+  readonly clean: JsonObject;
+  readonly lineage: Omit<Lineage, 'renamed'>;
+  readonly variants: readonly MarkerVariants[];
+  readonly infoVersion: string;
+}
+
+function prepare(tree: Tree, options: BundleOptions): Prepared {
+  const components = bundleComponents(tree);
+  const assembled = assemble(tree, { components });
+  const hoisted = hoistMarkers({
+    document: assembled.document,
+    origins: assembled.origins,
+    tree,
+    taken: new Set(components.byName.keys()),
+  });
+  const info = getProp(assembled.document, 'info');
+  const version = isJsonObject(info) ? getProp(info, 'version') : undefined;
+  return {
+    clean: stripTreeOnly(hoisted.document, options.stripExtensions),
+    lineage: { pre: hoisted.document, relocations: hoisted.relocations, origins: assembled.origins },
+    variants: hoisted.variants,
+    infoVersion: isString(version) ? version : '',
+  };
+}
+
+/** The origin of a pointer of the prepared document. */
+function preOrigin(lineage: Omit<Lineage, 'renamed'>, pointer: string): ReturnType<OriginIndex['lookup']> {
+  for (const [prefix, source] of lineage.relocations)
+    if (pointer === prefix || pointer.startsWith(`${prefix}/`))
+      return lineage.origins.lookup(`${source}${pointer.slice(prefix.length)}`);
+  return lineage.origins.lookup(pointer);
+}
+
+interface Normalized {
+  readonly document: JsonObject;
+  readonly renamed: ReadonlyMap<string, string>;
+  readonly findings: readonly Finding[];
+}
+
+function renderForm(prepared: Prepared): Normalized {
+  const merged = mergeDocument(prepared.clean);
+  const findings = composeFindings({
+    issues: merged.issues,
+    hierarchies: flattenedHierarchies(prepared.clean),
+    locate: (pointer) => preOrigin(prepared.lineage, pointer),
+  });
+  const positions = filterByPosition(dropExclusions(merged.document));
+  return { document: positions.document, renamed: renamedComponents(positions.splits), findings };
+}
+
+function normalized(prepared: Prepared, kind: OutputKind, options: BundleOptions): Normalized {
+  if (kind === 'render' && options.allof === 'merge') return renderForm(prepared);
+  return { document: generatorForm(prepared.clean), renamed: new Map(), findings: [] };
+}
+
+function stamped(document: JsonObject, options: BundleOptions, digest: string): JsonObject {
+  if (!options.skipCheck && !options.stampSource) return document;
+  const info = getProp(document, 'info');
+  return {
+    ...document,
+    info: {
+      ...(isJsonObject(info) ? info : {}),
+      ...(options.stampSource ? { 'x-aspec-source': `sha256:${digest}` } : {}),
+      ...(options.skipCheck ? { 'x-aspec-unchecked': true } : {}),
+    },
+  };
+}
+
+function canonical(document: JsonObject): JsonObject {
+  const ordered = order(document, 'openapi');
+  /* v8 ignore next -- ordering keeps an object an object */
+  return isJsonObject(ordered) ? ordered : document;
+}
+
+/** The file name of an output: `<name>.yaml`, `<name>.generator.yaml` (or `.json`). */
+export function outputFile(name: string, kind: OutputKind, format: OutputFormat): string {
+  return `${name}${kind === 'generator' ? '.generator' : ''}.${format}`;
+}
+
+/** The file name of an output's source map: `<name>.map.json`, `<name>.generator.map.json`. */
+export function mapFile(name: string, kind: OutputKind): string {
+  return `${name}${kind === 'generator' ? '.generator' : ''}.map.json`;
+}
+
+function serialize(document: Json, format: OutputFormat): string {
+  return format === 'json' ? jsonText(document) : serializeYaml(document);
+}
+
+/** A finding location: the tree origin, or the document pointer when there is none. */
+function located(origin: { readonly file: string; readonly pointer: string } | undefined, pointer: string) {
+  return origin === undefined ? { pointer } : { file: origin.file, pointer: origin.pointer };
+}
+
+function outputFindings(document: JsonObject, map: SourceMap): Finding[] {
+  return validateOutput(document).map((problem) =>
+    createFinding(BD.require('BD-004'), {
+      template: problem.template,
+      ...located(lookupSourceMap(map, problem.pointer), problem.pointer),
+      actual: { output: map.output, pointer: problem.pointer },
+    }),
+  );
+}
+
+function variantFindings(prepared: Prepared): Finding[] {
+  return prepared.variants.map((variant) =>
+    createFinding(BD.require('BD-006'), {
+      template: 'variants',
+      ...located(preOrigin(prepared.lineage, variant.pointer), variant.pointer),
+      actual: { marker: variant.marker, names: [...variant.names] },
+    }),
+  );
+}
+
+function bundleOutput(
+  prepared: Prepared,
+  kind: OutputKind,
+  context: { readonly options: BundleOptions; readonly digest: string },
+): { readonly output: BundledOutput; readonly findings: readonly Finding[] } {
+  const { options, digest } = context;
+  const normal = normalized(prepared, kind, options);
+  const document = canonical(stamped(normal.document, options, digest));
+  const file = outputFile(options.name, kind, options.format);
+  const map = sourceMap({
+    output: document,
+    lineage: { ...prepared.lineage, renamed: normal.renamed },
+    file,
+    sourceDigest: digest,
+  });
+  const findings = [...normal.findings, ...outputFindings(document, map)];
+  return { output: { kind, file, text: serialize(document, options.format), document, map }, findings };
+}
+
+async function checkStage(input: BundleInput): Promise<readonly Finding[]> {
+  if (input.options.skipCheck) return [];
+  const hooked = input.preCheck === undefined ? [] : await input.preCheck(input.tree);
+  return [...builtinCheck(input.tree), ...hooked];
+}
+
+function isError(finding: Finding): boolean {
+  return finding.level === 'E';
+}
+
+/** Bundles a tree into its outputs (nothing is written). */
+export async function bundleTree(input: BundleInput): Promise<BundleResult> {
+  const digest = sourceDigestOf(input.tree, input.manifest);
+  const checks = await checkStage(input);
+  const checked = !input.options.skipCheck;
+  if (checks.some(isError))
+    return { outputs: [], findings: checks, sourceDigest: digest, infoVersion: '', checked, blocked: true };
+  const prepared = prepare(input.tree, input.options);
+  const results = input.options.outputs.map((kind) => bundleOutput(prepared, kind, { options: input.options, digest }));
+  const findings = [...checks, ...variantFindings(prepared), ...results.flatMap((result) => result.findings)];
+  return {
+    outputs: results.map((result) => result.output),
+    findings,
+    sourceDigest: digest,
+    infoVersion: prepared.infoVersion,
+    checked,
+    blocked: findings.some(isError),
+  };
+}
+
+/** `--verify` (BD-005): bundles twice and compares every output byte for byte. */
+export async function verifyBundle(input: BundleInput, first: BundleResult): Promise<Finding[]> {
+  const second = await bundleTree(input);
+  const texts = new Map(second.outputs.map((output) => [output.file, output.text]));
+  return first.outputs
+    .filter((output) => texts.get(output.file) !== output.text)
+    .map((output) => createFinding(BD.require('BD-005'), { template: 'differs', actual: { file: output.file } }));
+}

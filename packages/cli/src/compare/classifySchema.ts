@@ -1,0 +1,492 @@
+/**
+ * Schema classification over effective-model nodes (AD §16.3): two schema nodes are walked in parallel, descending only
+ * where hashes differ; every differing keyword gets a verdict from `classifyRules.ts` for the side of the data.
+ * Results are memoized per node pair, side and cycle pairing, so a schema shared by many operations is compared once.
+ * Reference cycles are compared member by member, paired as the equality gate pairs them; a `$cycle` leaf is equal to
+ * its paired member's.
+ */
+import { stripVersionFragment } from '../revision/index.ts';
+import {
+  canonicalJson,
+  childPointer,
+  codePointCompare,
+  getProp,
+  isJsonArray,
+  isJsonObject,
+  isString,
+  sortCodePoint,
+  type Json,
+} from '../util/index.ts';
+import { formatSelector, selectorText } from '../paths/index.ts';
+import { pairCycleMembers } from './difference.ts';
+import { childOf, materialize, type ModelNode } from './node.ts';
+import {
+  ANNOTATION,
+  BREAKING,
+  NON_BREAKING,
+  invertSide,
+  keywordVerdict,
+  loosen,
+  tighten,
+  type Side,
+  type Verdict,
+} from './classifyRules.ts';
+import type { ChangeAction, ChangeClass } from './classifyTypes.ts';
+
+/** A change relative to the compared schema root. */
+export interface SchemaRel {
+  readonly path: string;
+  readonly action: ChangeAction;
+  readonly keyword: string;
+  readonly rule: string;
+  readonly class: ChangeClass;
+  readonly before?: Json;
+  readonly after?: Json;
+}
+
+/** State of one classification: the memo and the cycle pairing in force. */
+export interface SchemaWalk {
+  readonly memo: Map<string, readonly SchemaRel[]>;
+  cycle: { readonly key: string; readonly map: ReadonlyMap<number, number> } | undefined;
+}
+
+export function newSchemaWalk(): SchemaWalk {
+  return { memo: new Map(), cycle: undefined };
+}
+
+const MATERIALIZE_DEPTH = 8;
+
+function valueOf(node: ModelNode | undefined): Json | undefined {
+  return node === undefined ? undefined : materialize(node, MATERIALIZE_DEPTH);
+}
+
+interface Pair {
+  readonly before?: ModelNode;
+  readonly after?: ModelNode;
+}
+
+function actionOf(pair: Pair): ChangeAction {
+  if (pair.before === undefined) return 'add';
+  return pair.after === undefined ? 'remove' : 'replace';
+}
+
+function rel(path: string, keyword: string, pair: Pair, verdict: Verdict): SchemaRel {
+  const before = valueOf(pair.before);
+  const after = valueOf(pair.after);
+  return {
+    path,
+    action: actionOf(pair),
+    keyword,
+    ...verdict,
+    ...(before === undefined ? {} : { before }),
+    ...(after === undefined ? {} : { after }),
+  };
+}
+
+function prefixed(rels: readonly SchemaRel[], path: string): SchemaRel[] {
+  return rels.map((item) => ({ ...item, path: `${path}${item.path}` }));
+}
+
+function isMap(node: ModelNode): boolean {
+  return node.t === 'map' || node.t === 'omap';
+}
+
+function entriesOf(node: ModelNode | undefined): readonly (readonly [string, ModelNode])[] {
+  return node !== undefined && (node.t === 'map' || node.t === 'omap') ? node.entries : [];
+}
+
+/** Values of a set-valued keyword (`type`, `enum`, `required`): the items of a list, or the single value. */
+function membersOf(node: ModelNode | undefined): Json[] {
+  if (node === undefined) return [];
+  const value = materialize(node, MATERIALIZE_DEPTH);
+  return isJsonArray(value) ? [...value] : [value];
+}
+
+function unresolvedRef(node: ModelNode): string | undefined {
+  const ref = node.t === 'leaf' && isJsonObject(node.value) ? getProp(node.value, '$unresolved') : undefined;
+  return isString(ref) ? ref : undefined;
+}
+
+function isFalse(node: ModelNode): boolean {
+  return node.t === 'leaf' && node.value === false;
+}
+
+function isKeywordMap(node: ModelNode): boolean {
+  return isMap(node) && entriesOf(node).length > 0;
+}
+
+function isTrue(node: ModelNode): boolean {
+  return isMap(node) && entriesOf(node).length === 0;
+}
+
+/** Two nodes that are not both keyword maps: references, `false`, `true` and other shapes. */
+function shapeVerdict(before: ModelNode, after: ModelNode, side: Side): Verdict {
+  const from = unresolvedRef(before);
+  const to = unresolvedRef(after);
+  if (from !== undefined && to !== undefined) {
+    const moved = stripVersionFragment(from) === stripVersionFragment(to);
+    return moved ? { class: ANNOTATION, rule: 'reference-move' } : { class: BREAKING, rule: 'reference' };
+  }
+  if (isFalse(after) || isTrue(before)) return { class: tighten(side), rule: 'schema-shape' };
+  if (isFalse(before) || isTrue(after)) return { class: loosen(side), rule: 'schema-shape' };
+  return { class: BREAKING, rule: 'schema-shape' };
+}
+
+function cycleTarget(walk: SchemaWalk, before: ModelNode, after: ModelNode): SchemaRel[] {
+  const paired = before.t === 'cycle' && after.t === 'cycle' && walk.cycle?.map.get(before.n) === after.n;
+  return paired ? [] : [rel('', '$ref', { before, after }, { class: BREAKING, rule: 'cycle-member' })];
+}
+
+function memberPath(index: number): string {
+  return `/$cycle/${index}`;
+}
+
+/** Both nodes are members of reference cycles: the members are compared pairwise under the pairing. */
+function cycleChanges(walk: SchemaWalk, before: ModelNode, after: ModelNode, side: Side): SchemaRel[] {
+  const [left, right] = [before.scc, after.scc];
+  /* v8 ignore next -- the caller checks both tables */
+  if (left === undefined || right === undefined) return [];
+  const saved = walk.cycle;
+  const map = pairCycleMembers(left, right);
+  walk.cycle = { key: `${before.hash}|${after.hash}`, map };
+  const out: SchemaRel[] = [];
+  const seen = new Set<number>();
+  left.members.forEach((member, index) => {
+    const paired = map.get(index);
+    const other = paired === undefined ? undefined : right.members[paired];
+    if (paired !== undefined) seen.add(paired);
+    const path = index === left.index ? '' : memberPath(index);
+    if (other === undefined) out.push(rel(path, '$ref', { before: member }, { class: BREAKING, rule: 'cycle-member' }));
+    else out.push(...prefixed(schemaChanges(walk, { before: member, after: other }, side), path));
+  });
+  right.members.forEach((member, index) => {
+    if (!seen.has(index))
+      out.push(rel(memberPath(index), '$ref', { after: member }, { class: BREAKING, rule: 'cycle-member' }));
+  });
+  walk.cycle = saved;
+  return out;
+}
+
+type Handler = (walk: SchemaWalk, at: KeywordSite) => SchemaRel[];
+
+interface KeywordSite {
+  readonly keyword: string;
+  readonly path: string;
+  readonly side: Side;
+  readonly pair: Pair;
+  /** The schemas holding the keyword */
+  readonly parents: { readonly before: ModelNode; readonly after: ModelNode };
+}
+
+function wholeKeyword(_walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  const verdict = keywordVerdict({
+    keyword: at.keyword,
+    action: actionOf(at.pair),
+    side: at.side,
+    ...optionalValue('before', valueOf(at.pair.before)),
+    ...optionalValue('after', valueOf(at.pair.after)),
+  });
+  return [rel(at.path, at.keyword, at.pair, verdict)];
+}
+
+function optionalValue(key: 'before' | 'after', value: Json | undefined): { before?: Json; after?: Json } {
+  return value === undefined ? {} : { [key]: value };
+}
+
+function memberRel(at: KeywordSite, value: Json, change: { action: 'add' | 'remove'; verdict: Verdict }): SchemaRel {
+  const path = childPointer(at.path, formatSelector({ kind: 'value', text: selectorText(value) }));
+  const side = change.action === 'add' ? { after: value } : { before: value };
+  return { path, action: change.action, keyword: at.keyword, ...change.verdict, ...side };
+}
+
+function keySet(list: readonly Json[]): Set<string> {
+  return new Set(list.map(canonicalJson));
+}
+
+/** Members added and removed between two set-valued keywords, by canonical JSON. */
+function memberDiff(at: KeywordSite): { added: Json[]; removed: Json[] } {
+  const before = membersOf(at.pair.before);
+  const after = membersOf(at.pair.after);
+  const had = keySet(before);
+  const has = keySet(after);
+  return {
+    added: sortCodePoint(
+      after.filter((value) => !had.has(canonicalJson(value))),
+      selectorText,
+    ),
+    removed: sortCodePoint(
+      before.filter((value) => !has.has(canonicalJson(value))),
+      selectorText,
+    ),
+  };
+}
+
+/** `type` and `enum`: a member added loosens, a member removed tightens; the keyword itself is a constraint. */
+function valueSet(_walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  const rule = at.keyword === 'type' ? 'type' : 'enum';
+  if (at.pair.before === undefined || at.pair.after === undefined)
+    return [rel(at.path, at.keyword, at.pair, keywordRule(at, `${rule}-keyword`))];
+  const { added, removed } = memberDiff(at);
+  if (added.length === 0 && removed.length === 0)
+    return [rel(at.path, at.keyword, at.pair, { class: ANNOTATION, rule: 'enum-order' })];
+  const verdict = (cls: ChangeClass): Verdict => ({
+    class: cls,
+    rule: `${rule}-${rule === 'type' ? 'member' : 'value'}`,
+  });
+  return [
+    ...added.map((value) => memberRel(at, value, { action: 'add', verdict: verdict(loosen(at.side)) })),
+    ...removed.map((value) => memberRel(at, value, { action: 'remove', verdict: verdict(tighten(at.side)) })),
+  ];
+}
+
+/** Add tightens, remove loosens. */
+function keywordRule(at: KeywordSite, rule: string): Verdict {
+  return { class: at.pair.before === undefined ? tighten(at.side) : loosen(at.side), rule };
+}
+
+function hasDefault(schema: ModelNode, name: string): boolean {
+  return childOf(childOf(childOf(schema, 'properties'), name), 'default') !== undefined;
+}
+
+/** `required`: a name added breaks writers (unless the property has a default) and helps readers; removed: the opposite. */
+function required(_walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  const { added, removed } = memberDiff(at);
+  const addClass = (name: Json): ChangeClass =>
+    at.side === 'out' || (isString(name) && hasDefault(at.parents.after, name)) ? NON_BREAKING : BREAKING;
+  return [
+    ...added.map((name) =>
+      memberRel(at, name, { action: 'add', verdict: { class: addClass(name), rule: 'required' } }),
+    ),
+    ...removed.map((name) =>
+      memberRel(at, name, { action: 'remove', verdict: { class: loosen(at.side), rule: 'required' } }),
+    ),
+  ];
+}
+
+function requiredNames(schema: ModelNode): Set<string> {
+  return new Set(membersOf(childOf(schema, 'required')).filter(isString));
+}
+
+function propertyAdded(at: KeywordSite, name: string, node: ModelNode): Verdict {
+  if (isFalse(node)) return { class: tighten(at.side), rule: 'property-exclusion' };
+  const breaks =
+    at.side === 'in' && requiredNames(at.parents.after).has(name) && childOf(node, 'default') === undefined;
+  return { class: breaks ? BREAKING : NON_BREAKING, rule: 'property' };
+}
+
+function propertyRemoved(at: KeywordSite, name: string, node: ModelNode): Verdict {
+  if (isFalse(node)) return { class: loosen(at.side), rule: 'property-exclusion' };
+  const breaks = at.side === 'in' || requiredNames(at.parents.before).has(name);
+  return { class: breaks ? BREAKING : NON_BREAKING, rule: 'property' };
+}
+
+function commonNames(list: readonly string[], other: readonly string[]): string[] {
+  return list.filter((name) => other.includes(name));
+}
+
+function propertyOrder(at: KeywordSite): SchemaRel[] {
+  const before = entriesOf(at.pair.before).map(([name]) => name);
+  const after = entriesOf(at.pair.after).map(([name]) => name);
+  if (commonNames(before, after).join('\0') === commonNames(after, before).join('\0')) return [];
+  return [
+    {
+      path: at.path,
+      action: 'reorder',
+      keyword: at.keyword,
+      class: ANNOTATION,
+      rule: 'properties-order',
+      before,
+      after,
+    },
+  ];
+}
+
+/** `properties`: names added or removed, common ones compared, and the order of the common names. */
+function properties(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  const before = new Map(entriesOf(at.pair.before));
+  const after = new Map(entriesOf(at.pair.after));
+  const out: SchemaRel[] = [];
+  for (const name of sortCodePoint(new Set([...before.keys(), ...after.keys()])))
+    out.push(...propertyChanges(walk, at, { name, before: before.get(name), after: after.get(name) }));
+  return [...out, ...propertyOrder(at)];
+}
+
+function propertyChanges(
+  walk: SchemaWalk,
+  at: KeywordSite,
+  entry: { readonly name: string; readonly before: ModelNode | undefined; readonly after: ModelNode | undefined },
+): readonly SchemaRel[] {
+  const { name, before, after } = entry;
+  const path = childPointer(at.path, name);
+  if (before !== undefined && after !== undefined)
+    return prefixed(schemaChanges(walk, { before, after }, at.side), path);
+  if (after !== undefined) return [rel(path, at.keyword, { after }, propertyAdded(at, name, after))];
+  /* v8 ignore next -- a name comes from one of the two maps */
+  return before === undefined ? [] : [rel(path, at.keyword, { before }, propertyRemoved(at, name, before))];
+}
+
+function optionalNode(key: 'before' | 'after', node: ModelNode | undefined): Pair {
+  return node === undefined ? {} : { [key]: node };
+}
+
+/** Named schema maps (`patternProperties`, `dependentSchemas`): entries added tighten, removed loosen, common recurse. */
+function schemaMap(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  if (at.pair.before === undefined || at.pair.after === undefined)
+    return [rel(at.path, at.keyword, at.pair, keywordRule(at, 'dependent'))];
+  const before = new Map(entriesOf(at.pair.before));
+  const after = new Map(entriesOf(at.pair.after));
+  return sortCodePoint(new Set([...before.keys(), ...after.keys()])).flatMap((name) => {
+    const pair = { ...optionalNode('before', before.get(name)), ...optionalNode('after', after.get(name)) };
+    const path = childPointer(at.path, name);
+    if (pair.before !== undefined && pair.after !== undefined)
+      return prefixed(schemaChanges(walk, pair, at.side), path);
+    return [rel(path, at.keyword, pair, keywordRule({ ...at, pair }, 'dependent'))];
+  });
+}
+
+/** `dependentRequired`: per entry like a constraint, names inside an entry like `required`. */
+function dependentRequired(_walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  if (at.pair.before === undefined || at.pair.after === undefined)
+    return [rel(at.path, at.keyword, at.pair, keywordRule(at, 'dependent'))];
+  const before = new Map(entriesOf(at.pair.before));
+  const after = new Map(entriesOf(at.pair.after));
+  return sortCodePoint(new Set([...before.keys(), ...after.keys()])).flatMap((name) => {
+    const pair = { ...optionalNode('before', before.get(name)), ...optionalNode('after', after.get(name)) };
+    const site = { ...at, pair, path: childPointer(at.path, name) };
+    if (pair.before !== undefined && pair.after !== undefined && pair.before.hash === pair.after.hash) return [];
+    if (pair.before === undefined || pair.after === undefined)
+      return [rel(site.path, at.keyword, pair, keywordRule(site, 'dependent'))];
+    const { added, removed } = memberDiff(site);
+    return [
+      ...added.map((value) =>
+        memberRel(site, value, { action: 'add', verdict: { class: tighten(at.side), rule: 'dependent' } }),
+      ),
+      ...removed.map((value) =>
+        memberRel(site, value, { action: 'remove', verdict: { class: loosen(at.side), rule: 'dependent' } }),
+      ),
+    ];
+  });
+}
+
+function itemsOf(node: ModelNode | undefined): readonly ModelNode[] {
+  return node?.t === 'seq' ? node.items : [];
+}
+
+/** `oneOf`, `anyOf`, `allOf`: identical members match; the others pair in order and recurse; the rest are added or removed. */
+function composition(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  const rule = at.keyword === 'allOf' ? 'all-of-member' : 'composition-member';
+  if (at.pair.before === undefined || at.pair.after === undefined)
+    return [rel(at.path, at.keyword, at.pair, keywordRule(at, rule))];
+  const before = itemsOf(at.pair.before);
+  const after = itemsOf(at.pair.after);
+  const afterHashes = new Set(after.map((item) => item.hash));
+  const beforeHashes = new Set(before.map((item) => item.hash));
+  const onlyBefore = before.filter((item) => !afterHashes.has(item.hash));
+  const onlyAfter = after.filter((item) => !beforeHashes.has(item.hash));
+  if (onlyBefore.length === 0 && onlyAfter.length === 0)
+    return [rel(at.path, at.keyword, at.pair, { class: ANNOTATION, rule })];
+  const paired = Math.min(onlyBefore.length, onlyAfter.length);
+  const member = (item: ModelNode, list: readonly ModelNode[]) => childPointer(at.path, list.indexOf(item));
+  const adds = at.keyword === 'allOf' ? tighten(at.side) : loosen(at.side);
+  const removes = at.keyword === 'allOf' ? loosen(at.side) : tighten(at.side);
+  return [
+    ...onlyBefore.slice(0, paired).flatMap((item, index) => {
+      const pair = { before: item, ...optionalNode('after', onlyAfter[index]) };
+      return prefixed(schemaChanges(walk, pair, at.side), member(item, before));
+    }),
+    ...onlyAfter
+      .slice(paired)
+      .map((item) => rel(member(item, after), at.keyword, { after: item }, { class: adds, rule })),
+    ...onlyBefore
+      .slice(paired)
+      .map((item) => rel(member(item, before), at.keyword, { before: item }, { class: removes, rule })),
+  ];
+}
+
+/** `prefixItems`: positions compared; a position added or removed changes the tuple. */
+function prefixItems(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  const before = itemsOf(at.pair.before);
+  const after = itemsOf(at.pair.after);
+  const length = Math.max(before.length, after.length);
+  return Array.from({ length }, (_, index) => index).flatMap((index) => {
+    const pair = { ...optionalNode('before', before[index]), ...optionalNode('after', after[index]) };
+    const path = childPointer(at.path, index);
+    if (pair.before !== undefined && pair.after !== undefined)
+      return prefixed(schemaChanges(walk, pair, at.side), path);
+    return [rel(path, at.keyword, pair, { class: tighten(at.side), rule: 'prefix-items' })];
+  });
+}
+
+/** Schema-valued keywords: added tightens, removed loosens, replaced recurses. */
+function schemaValued(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  const { before, after } = at.pair;
+  if (before === undefined || after === undefined)
+    return [rel(at.path, at.keyword, at.pair, keywordRule(at, 'schema-keyword'))];
+  return prefixed(schemaChanges(walk, { before, after }, at.side), at.path);
+}
+
+/** `not`: the inner schema's changes have the opposite effect. */
+function not(walk: SchemaWalk, at: KeywordSite): SchemaRel[] {
+  const { before, after } = at.pair;
+  if (before === undefined || after === undefined)
+    return [rel(at.path, at.keyword, at.pair, keywordRule(at, 'constraint'))];
+  return prefixed(schemaChanges(walk, { before, after }, invertSide(at.side)), at.path);
+}
+
+const SCHEMA_VALUED = [
+  'items',
+  'additionalProperties',
+  'unevaluatedProperties',
+  'unevaluatedItems',
+  'contains',
+  'propertyNames',
+  'contentSchema',
+  '$ref',
+];
+
+const HANDLERS: ReadonlyMap<string, Handler> = new Map<string, Handler>([
+  ['type', valueSet],
+  ['enum', valueSet],
+  ['required', required],
+  ['properties', properties],
+  ['patternProperties', schemaMap],
+  ['dependentSchemas', schemaMap],
+  ['dependentRequired', dependentRequired],
+  ['oneOf', composition],
+  ['anyOf', composition],
+  ['allOf', composition],
+  ['prefixItems', prefixItems],
+  ['not', not],
+  ...SCHEMA_VALUED.map((keyword): [string, Handler] => [keyword, schemaValued]),
+]);
+
+function keywordChanges(walk: SchemaWalk, before: ModelNode, after: ModelNode, side: Side): SchemaRel[] {
+  const left = new Map(entriesOf(before));
+  const right = new Map(entriesOf(after));
+  const keys = [...new Set([...left.keys(), ...right.keys()])].sort(codePointCompare);
+  return keys.flatMap((keyword) => {
+    const pair = { ...optionalNode('before', left.get(keyword)), ...optionalNode('after', right.get(keyword)) };
+    if (pair.before?.hash === pair.after?.hash) return [];
+    const handler = keyword.startsWith('x-') ? wholeKeyword : (HANDLERS.get(keyword) ?? wholeKeyword);
+    return handler(walk, { keyword, path: childPointer('', keyword), side, pair, parents: { before, after } });
+  });
+}
+
+function uncachedChanges(walk: SchemaWalk, before: ModelNode, after: ModelNode, side: Side): SchemaRel[] {
+  if (before.scc !== undefined && after.scc !== undefined) return cycleChanges(walk, before, after, side);
+  if (before.t === 'cycle' || after.t === 'cycle') return cycleTarget(walk, before, after);
+  if (isKeywordMap(before) && isKeywordMap(after)) return keywordChanges(walk, before, after, side);
+  return [rel('', 'schema', { before, after }, shapeVerdict(before, after, side))];
+}
+
+/** The classified changes between two schema nodes for data on `side`; paths are relative to the schema. */
+export function schemaChanges(walk: SchemaWalk, pair: Pair, side: Side): readonly SchemaRel[] {
+  const { before, after } = pair;
+  if (before === undefined || after === undefined || before.hash === after.hash) return [];
+  const key = `${before.hash}|${after.hash}|${side}|${walk.cycle?.key ?? ''}`;
+  const hit = walk.memo.get(key);
+  if (hit !== undefined) return hit;
+  const out = uncachedChanges(walk, before, after, side);
+  walk.memo.set(key, out);
+  return out;
+}
