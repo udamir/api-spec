@@ -311,15 +311,15 @@ function tidyCommand(flags: Common): (env: CommandEnv) => Promise<CommandResult>
       write: flags.plan !== true,
     });
     const comments = outcome.droppedComments.map((comment) => ({ pointer: comment.pointer, comment: comment.text }));
+    // a migration that does not apply was not evaluated: it is neither tidied nor minimal
+    const verdict = outcome.evaluated ? [`${open.file} ${outcome.changed ? 'tidied' : 'already minimal'}`] : [];
     const data = {
       migration: open.file,
+      evaluated: outcome.evaluated,
       changed: outcome.changed,
       dropped: outcome.dropped,
       droppedComments: comments,
-      lines: [
-        `${open.file} ${outcome.changed ? 'tidied' : 'already minimal'}`,
-        ...comments.map((item) => `comment dropped with ${item.pointer}: #${item.comment}`),
-      ],
+      lines: [...verdict, ...comments.map((item) => `comment dropped with ${item.pointer}: #${item.comment}`)],
     };
     return { report: report(env, 'tidy', { findings: outcome.findings, data, plan: outcome.plan }) };
   });

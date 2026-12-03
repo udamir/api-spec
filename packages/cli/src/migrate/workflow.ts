@@ -12,7 +12,7 @@ import { readFileAt, resolveRef, type GitContext } from '../vcs/index.ts';
 import { lostComments, type YamlComment } from '../yaml/index.ts';
 import { runApply, type ApplyOutcome } from './apply.ts';
 import { captureTree, type CaptureResult } from './capture.ts';
-import { computeExpected, layoutOf, readBase, type ExpectedOk } from './expected.ts';
+import { computeExpected, layoutOf, readBase, type Expected, type ExpectedOk } from './expected.ts';
 import type { GateCheck } from './gate.ts';
 import { migrationPath } from './inventory.ts';
 import { openMigrationFiles, resolveTarget, type OpenMigration, type Target } from './open.ts';
@@ -290,11 +290,20 @@ export async function runCapture(input: CaptureRunInput): Promise<CaptureOutcome
 export interface TidyOutcome {
   readonly findings: readonly Finding[];
   readonly migration?: Migration;
+  /** `false` when tidy could not evaluate the migration (it does not apply): nothing is said about it being minimal */
+  readonly evaluated: boolean;
   readonly changed: boolean;
   readonly dropped: number;
   /** Comments of the items tidy dropped or folded away (MCD §9 step 4), with the pointer they had */
   readonly droppedComments: readonly YamlComment[];
   readonly plan: readonly PlannedOperation[];
+}
+
+/** Why tidy could not evaluate a migration: it does not apply (its findings), or RT-006. */
+function tidyRefusal(expected: Expected): readonly Finding[] {
+  /* v8 ignore else -- RT-006 (exit 4) only when the unfolded migration is not equivalent to itself */
+  if (!expected.ok) return expected.findings;
+  else return [createFinding(MIGRATE_REGISTRY.require('RT-006'), { template: 'refused', vars: { mode: 'tidy' } })];
 }
 
 /** `migration tidy [--plan]`. */
@@ -309,11 +318,8 @@ export async function runTidy(input: {
   const base = await readBase(input.git, input.open.migration.base, layout);
   const result = tidyMigration({ base, migration: input.open.migration, file: input.open.file, layout });
   if (!result.ok) {
-    /* v8 ignore next 3 -- RT-006 (exit 4) only when a fold changed the result, which the proof refuses */
-    const findings = result.expected.ok
-      ? [createFinding(MIGRATE_REGISTRY.require('RT-006'), { template: 'refused', vars: { mode: 'tidy' } })]
-      : result.expected.findings;
-    return { findings, changed: false, dropped: 0, droppedComments: [], plan: [] };
+    const findings = tidyRefusal(result.expected);
+    return { findings, evaluated: false, changed: false, dropped: 0, droppedComments: [], plan: [] };
   }
   const dropped = result.dropped.map((ref) =>
     createFinding(MIGRATE_REGISTRY.require('RV-018'), {
@@ -325,7 +331,7 @@ export async function runTidy(input: {
   );
   if (!result.changed) {
     const unchanged = { migration: result.migration, dropped: result.dropped.length, droppedComments: [] };
-    return { findings: dropped, changed: false, ...unchanged, plan: [] };
+    return { findings: dropped, evaluated: true, changed: false, ...unchanged, plan: [] };
   }
   const text = writeMigration(result.migration, input.open.text);
   const written = await writeMigrationFile({
@@ -338,6 +344,7 @@ export async function runTidy(input: {
   return {
     findings: [...dropped, ...written.findings],
     migration: result.migration,
+    evaluated: true,
     changed: true,
     dropped: result.dropped.length,
     droppedComments: lostComments(input.open.text, text),

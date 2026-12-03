@@ -262,7 +262,11 @@ describe('migration capture, tidy, show, status', () => {
     await migrate(repo, [{ file: ORDER, remove: [{ path: '/nothing' }] }]);
     const failing = await runCli(['migration', 'status', '--report', 'json'], repo.dir);
     expect(data(failing)).toMatchObject({ state: 'failing', next: `edit ${FILE}, then aspec migration apply` });
-    expect((await runCli(['migration', 'tidy'], repo.dir)).exitCode).toBe(1);
+    const refusedTidy = await runCli(['migration', 'tidy', '--report', 'json'], repo.dir);
+    expect(refusedTidy.exitCode).toBe(1);
+    expect(rules(refusedTidy)).toEqual(['RV-019 missing']);
+    expect(data(refusedTidy)).toMatchObject({ evaluated: false, lines: [] });
+    expect((await runCli(['migration', 'tidy'], repo.dir)).stdout).not.toContain('already minimal');
     const conflict = `${migrationText('LB-3101', repo.base, [])}conflict:\n  - id: k1\n    kind: K1\n    file: ${ORDER}\n    path: /type\n    change: { group: 0, list: add, index: 0 }\n`;
     await writeFile(join(repo.dir, FILE), conflict);
     const conflicts = await runCli(['migration', 'status', '--target', 'main', '--report', 'json'], repo.dir);
