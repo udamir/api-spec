@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 import type { ClassifiedChange } from '../compare/index.ts';
 import { fileKeys, nodeKeys, sectionOf } from './ledger.ts';
-import { entryChanges, fieldKind } from './models.ts';
+import type { History } from '../revision/index.ts';
+import { entryChanges, fieldKind, recordedRenames, withRenames } from './models.ts';
 import { diffValues, elementText, isUnder, lastSegment } from './nodes.ts';
 import { areaOf } from './policy.ts';
 import { apiChange, classLabel, inlineValues, placeOf } from './text.ts';
@@ -176,6 +177,73 @@ describe('model fields', () => {
       }),
     ).toEqual(['new from a.yaml', 'rename file to b.yaml', 'rename /p to q', 'add /x']);
     expect(entryChanges({ new: true })).toEqual(['new']);
+  });
+});
+
+/** A model history: the baseline, then a migration that renamed a key and the file. */
+function history(records: number): History {
+  return [
+    { version: 'v1.0', entry: { tag: 'BASELINE' } },
+    {
+      version: 'v2.0',
+      entry: {
+        tag: 'T-4',
+        rename: [
+          { path: '/properties/zip', to: 'postalCode' },
+          { path: '', to: 'schemas/Site.yaml' },
+        ],
+      },
+    },
+  ].slice(0, records);
+}
+
+describe('recorded key renames', () => {
+  it('are the key renames of the history entries the range added (file renames left out)', () => {
+    const before = { version: 'v1.0', content: {}, history: history(1) };
+    const after = { version: 'v2.0', content: {}, history: history(2) };
+    expect([...recordedRenames(before, after)]).toEqual([['/properties/zip', 'postalCode']]);
+    expect([...recordedRenames(after, after)]).toEqual([]);
+    expect([...recordedRenames(undefined, undefined)]).toEqual([]);
+  });
+
+  it('turn a removal and an addition into one renamed field with the worse class at each position', () => {
+    const fields = [
+      {
+        pointer: '/properties/postalCode',
+        kind: 'added',
+        keyword: 'properties',
+        request: 'non-breaking',
+        response: 'non-breaking',
+      },
+      { pointer: '/properties/city', kind: 'documentation', keyword: 'description', request: 'annotation' },
+      {
+        pointer: '/properties/zip',
+        kind: 'removed',
+        keyword: 'properties',
+        request: 'breaking',
+        response: 'non-breaking',
+      },
+    ] as const;
+    expect(withRenames(fields, new Map([['/properties/zip', 'postalCode']]))).toEqual([
+      { pointer: '/properties/city', kind: 'documentation', keyword: 'description', request: 'annotation' },
+      {
+        pointer: '/properties/zip',
+        kind: 'renamed',
+        keyword: 'properties',
+        to: 'postalCode',
+        request: 'breaking',
+        response: 'non-breaking',
+      },
+    ]);
+    // a rename whose two sides the comparison does not show (edited further, or not a property) stays as it is
+    expect(withRenames(fields, new Map([['/properties/street', 'line1']]))).toEqual(fields);
+    const readOnly = [
+      { pointer: '/properties/a', kind: 'removed', keyword: 'properties', response: 'non-breaking' },
+      { pointer: '/properties/b', kind: 'added', keyword: 'properties', response: 'non-breaking' },
+    ] as const;
+    expect(withRenames(readOnly, new Map([['/properties/a', 'b']]))).toEqual([
+      { pointer: '/properties/a', kind: 'renamed', keyword: 'properties', to: 'b', response: 'non-breaking' },
+    ]);
   });
 });
 

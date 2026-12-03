@@ -275,6 +275,15 @@ describe('model field lines', () => {
               after: 200,
             },
             {
+              pointer: '/properties/zip',
+              kind: 'renamed',
+              keyword: 'properties',
+              to: 'postalCode',
+              request: 'breaking',
+              response: 'non-breaking',
+            },
+            { pointer: '/properties/p', kind: 'renamed', keyword: 'properties', response: 'non-breaking' },
+            {
               pointer: '/properties/o',
               kind: 'changed',
               keyword: 'type',
@@ -296,6 +305,8 @@ describe('model field lines', () => {
       '- `n` → `maxLength`: tightened from `500` to `200` (request **breaking**, response non-breaking)\n',
     );
     expect(md).toContain('- `o`: changed (**breaking**)\n');
+    expect(md).toContain('- `zip`: renamed to `postalCode` (request **breaking**, response non-breaking)\n');
+    expect(md).toContain('- `p`: renamed (response non-breaking; not in requests)\n');
     expect(md).not.toContain('documentation (documentation)');
   });
 });

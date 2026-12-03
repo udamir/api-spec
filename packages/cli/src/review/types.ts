@@ -94,7 +94,15 @@ export type PolicyItem = {
 };
 
 /** How a model field changed, from its classes at the request and the response position. */
-export type FieldKind = 'added' | 'removed' | 'tightened' | 'loosened' | 'documentation' | 'reference' | 'changed';
+export type FieldKind =
+  | 'added'
+  | 'removed'
+  | 'renamed'
+  | 'tightened'
+  | 'loosened'
+  | 'documentation'
+  | 'reference'
+  | 'changed';
 
 export type FieldChange = {
   readonly pointer: string;
@@ -106,6 +114,8 @@ export type FieldChange = {
   readonly response?: ChangeClass;
   readonly before?: Json;
   readonly after?: Json;
+  /** A renamed key's new name (`renamed`: a key rename the range's history entries recorded) */
+  readonly to?: string;
 };
 
 /** One history entry a migration added: its tag and the change items as `<list> <path>`. */

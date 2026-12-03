@@ -191,26 +191,12 @@
         "codeOwner": true,
         "fields": [
           {
-            "pointer": "/properties/postalCode",
-            "kind": "added",
-            "keyword": "properties",
-            "request": "non-breaking",
-            "response": "non-breaking",
-            "after": {
-              "description": "Postal code",
-              "type": "string"
-            }
-          },
-          {
             "pointer": "/properties/zip",
-            "kind": "removed",
+            "kind": "renamed",
             "keyword": "properties",
+            "to": "postalCode",
             "request": "breaking",
-            "response": "non-breaking",
-            "before": {
-              "description": "Postal code",
-              "type": "string"
-            }
+            "response": "non-breaking"
           }
         ],
         "recorded": [

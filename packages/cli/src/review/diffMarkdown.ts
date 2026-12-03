@@ -116,6 +116,7 @@ function fieldClasses(field: FieldChange): string {
 
 /** What a field change did: the kind, except a documentation change, which says what happened (its class says the rest). */
 function fieldVerb(field: FieldChange): string {
+  if (field.kind === 'renamed') return field.to === undefined ? 'renamed' : `renamed to ${code(field.to)}`;
   if (field.kind !== 'documentation') return field.kind;
   if (field.before === undefined) return 'added';
   return field.after === undefined ? 'removed' : 'changed';
