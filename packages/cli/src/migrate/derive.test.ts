@@ -42,6 +42,45 @@ describe('derive: versions and the cascade (AD §7)', () => {
     });
   });
 
+  it('treats delete then new on one path as a replacement: the next version after the base, history kept (AD §7.3)', async () => {
+    const result = await appliedOk([
+      { file: 'schemas/Schedule.yaml', delete: true },
+      {
+        file: 'schemas/Schedule.yaml',
+        new: true,
+        content: { type: 'object', properties: { code: { type: 'string' } } },
+      },
+      { file: 'api/orders/getOrder.yaml', delete: true },
+      {
+        file: 'api/orders/getOrder.yaml',
+        new: true,
+        content: {
+          'x-aspec-endpoint': 'GET /orders/{orderId}',
+          summary: 'Replaced',
+          responses: { '404': { description: 'no' } },
+        },
+      },
+    ]);
+    expect(rows(result)['schemas/Schedule.yaml']).toBe('v1.0 v2.0 major');
+    expect(valueOf(result, 'schemas/Schedule.yaml', '/migrations/v1.0')).toBeDefined();
+    expect(valueOf(result, 'schemas/Schedule.yaml', '/migrations/v2.0')).toMatchObject({
+      tag: 'LB-1',
+      add: [{ path: '/properties/code', value: { type: 'string' } }],
+    });
+    expect(valueOf(result, 'api/orders/getOrder.yaml', '/x-aspec-versions')).toEqual({
+      'v1.0': 'BASELINE',
+      'v1.1': 'LB-1',
+    });
+    expect(rows(result)['api/orders/getOrder.yaml']).toBe('v1.0 v1.1 revision');
+    const fresh = { type: 'object', properties: { a: { type: 'string' } } };
+    const again = await appliedOk([
+      { file: 'schemas/Fresh.yaml', new: true, content: fresh },
+      { file: 'schemas/Fresh.yaml', delete: true },
+      { file: 'schemas/Fresh.yaml', new: true, content: fresh },
+    ]);
+    expect(rows(again)['schemas/Fresh.yaml']).toBe('- v1.0 new');
+  });
+
   it('classifies a view in the positions its endpoints use it, through other model files too', async () => {
     const view = modelFile({ $ref: './Money.yaml#/v1.0', required: ['amount'] });
     const user = endpointFile('GET /prices', {

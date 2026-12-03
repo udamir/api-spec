@@ -87,6 +87,8 @@ class Run {
   readonly groups = new Map<string, number[]>();
   readonly moved = new Set<string>();
   readonly renamed = new Set<string>();
+  /** Deleted path → the path at the base of the file it held (a `new` at that path replaces the file) */
+  readonly deleted = new Map<string, string>();
   readonly origins: ChangeOrigin[] = [];
   readonly noEffect: ChangeRef[] = [];
   readonly findings: Finding[] = [];
@@ -217,7 +219,11 @@ function createFile(run: Run, group: ChangeGroup, index: number): boolean {
     return false;
   }
   run.state.set(group.file, file);
-  run.created.set(group.file, group.from);
+  // a file deleted earlier in the run and created again replaces it: it keeps the base file's version and history
+  // (AD §7.3: the version is the next after the base's), it does not start again at v1.0
+  const replaced = run.deleted.get(group.file);
+  if (replaced === undefined) run.created.set(group.file, group.from);
+  else run.origin.set(group.file, replaced);
   run.origins.push({ file: group.file, pointer: '', change: run.ref(index, 'new', 0) });
   return true;
 }
@@ -226,6 +232,8 @@ function deleteFile(run: Run, group: ChangeGroup, index: number): boolean {
   if (!run.state.has(group.file))
     return fileFailure(run, { group: index, key: 'delete', template: 'file-missing', actual: group.file });
   run.state.delete(group.file);
+  const origin = run.origin.get(group.file);
+  if (origin !== undefined) run.deleted.set(group.file, origin);
   run.origin.delete(group.file);
   run.created.delete(group.file);
   run.groups.delete(group.file);
