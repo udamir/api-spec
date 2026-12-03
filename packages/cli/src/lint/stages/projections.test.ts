@@ -58,6 +58,22 @@ describe('projections stage', () => {
     expect(await project({ $ref: REF, type: 'string' })).toEqual([`ME-004 type-change ${AT}/type`]);
   });
 
+  it('reports a loosening at any depth of nested properties (ME-004, issues-16)', async () => {
+    const deep = {
+      type: 'object',
+      properties: {
+        a: {
+          type: 'object',
+          properties: { b: { type: 'object', properties: { c: { type: 'string', maxLength: 3 } } } },
+        },
+      },
+    };
+    const view = { $ref: REF, properties: { a: { properties: { b: { properties: { c: { maxLength: 9 } } } } } } };
+    expect(await project(view, deep)).toEqual([
+      `ME-004 loosens ${AT}/properties/a/properties/b/properties/c/maxLength`,
+    ]);
+  });
+
   it('reports required fields that are excluded or undefined (ME-007)', async () => {
     const view = { $ref: REF, required: ['id', 'ghost', 'name'], properties: { id: false } };
     expect(await project(view)).toEqual([

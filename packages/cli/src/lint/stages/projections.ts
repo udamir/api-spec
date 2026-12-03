@@ -143,18 +143,22 @@ function pairFindings(tree: Tree, file: string, pair: Pair): Finding[] {
   });
 }
 
-/** The sibling schema and its target, then each sibling property that narrows a target property. */
-function pairs(projection: Projection): Pair[] {
-  const { node, target } = projection;
-  const top: Pair = { pointer: node.pointer, sibling: node.value, target };
-  const properties = getObject(node.value, 'properties') ?? {};
-  const targetProperties = getObject(target, 'properties') ?? {};
-  const nested = Object.entries(properties).flatMap(([name, sibling]) => {
+/** Each sibling property that narrows a target property (not a reference) of a pair, and theirs, at any depth. */
+function nestedPairs(pair: Pair): Pair[] {
+  const properties = getObject(pair.sibling, 'properties') ?? {};
+  const targetProperties = getObject(pair.target, 'properties') ?? {};
+  return Object.entries(properties).flatMap(([name, sibling]) => {
     const own = getProp(targetProperties, name);
     if (!isJsonObject(sibling) || !isJsonObject(own) || getProp(own, '$ref') !== undefined) return [];
-    return [{ pointer: childPointer(childPointer(node.pointer, 'properties'), name), sibling, target: own }];
+    const child = { pointer: childPointer(childPointer(pair.pointer, 'properties'), name), sibling, target: own };
+    return [child, ...nestedPairs(child)];
   });
-  return [top, ...nested];
+}
+
+/** The sibling schema and its target, then each sibling property that narrows a target property. */
+function pairs(projection: Projection): Pair[] {
+  const top: Pair = { pointer: projection.node.pointer, sibling: projection.node.value, target: projection.target };
+  return [top, ...nestedPairs(top)];
 }
 
 function isOpen(target: JsonObject): boolean {
