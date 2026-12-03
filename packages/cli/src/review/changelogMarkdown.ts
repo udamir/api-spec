@@ -1,5 +1,5 @@
 /** The Markdown of `aspec changelog` (AD §13.2): per ticket, per endpoint or per model. */
-import { decisionLine } from './diffMarkdown.ts';
+import { againstLines, decisionLine } from './diffMarkdown.ts';
 import { capped, changeMd, classMd, code, listMd, shortCommit, shownChanges } from './md.ts';
 import type { Changelog, ChangelogEndpoint, ChangelogEntry, EndpointHistory, ModelHistory } from './types.ts';
 
@@ -16,7 +16,7 @@ function endpointLines(item: ChangelogEndpoint): string[] {
   const name = item.operationId === undefined ? '' : ` (${code(item.operationId)})`;
   const changes = shownChanges(item.status, item.changes).map((change) => `  - ${changeMd(change)}`);
   const head = `- ${classMd(item.class)}: ${code(item.route)}${name} ${item.status}${endpointNotes(item)}`;
-  return [head, ...capped(changes, 'changes', 10)];
+  return [head, ...capped(changes, 'changes', 10), ...againstLines(item, '  ')];
 }
 
 /** Revisions of endpoints the entry lists no API change for (version lines only). */

@@ -51,5 +51,6 @@ From `v1.0.0` to `HEAD`.
 - non-breaking: `POST /api/v1/orders` (`createOrder`) deprecated, now `v1.3`, superseded by `createOrderV2`
   - response `409`: added (non-breaking)
 - non-breaking: `POST /api/v2/orders` (`createOrderV2`) added, now `v1.0`, new version of `createOrder`
+  - Against `createOrder`: request: required `customerEmail` added (**breaking**)
 - New endpoint versions: `POST /api/v2/orders` (`createOrderV2`) supersedes `createOrder`
 - Deprecated: `POST /api/v1/orders`

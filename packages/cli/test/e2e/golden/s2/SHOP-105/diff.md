@@ -39,6 +39,7 @@ None.
 #### `POST /api/v2/orders` (`createOrderV2`): added, non-breaking
 
 - New version of `createOrder`
+- Against `createOrder`: request: required `customerEmail` added (**breaking**)
 - Groups: `BadRequest`
 - Revisions: `v1.0` (`SHOP-105`)
 

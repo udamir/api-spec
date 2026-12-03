@@ -912,6 +912,27 @@
           }
         ],
         "supersedes": "createOrder",
+        "againstSuperseded": [
+          {
+            "text": "request: required customerEmail added (breaking)",
+            "place": [
+              {
+                "word": "request"
+              }
+            ],
+            "subject": {
+              "word": "required",
+              "value": "customerEmail"
+            },
+            "verb": "added",
+            "class": "breaking",
+            "action": "add",
+            "keyword": "required",
+            "rule": "required",
+            "pointer": "/requestBody/content/application~1json/schema/required/[=customerEmail]",
+            "after": "customerEmail"
+          }
+        ],
         "groups": [
           "BadRequest"
         ],

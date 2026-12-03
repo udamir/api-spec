@@ -213,6 +213,8 @@ export type EndpointItem = {
   readonly supersedes?: string;
   /** The endpoint that replaces this one (`x-aspec-superseded-by` written by this change), by operationId */
   readonly supersededBy?: string;
+  /** A new endpoint version: how its contract differs from the endpoint it supersedes, both read at the head */
+  readonly againstSuperseded?: readonly ApiChange[];
   /** Changed copy and response groups the endpoint is a member of */
   readonly groups: readonly string[];
   readonly files: readonly string[];
@@ -295,6 +297,8 @@ export type ChangelogEndpoint = {
   readonly versions: readonly string[];
   readonly supersedes?: string;
   readonly supersededBy?: string;
+  /** A new endpoint version against the endpoint it supersedes (`EndpointItem.againstSuperseded`) */
+  readonly againstSuperseded?: readonly ApiChange[];
 };
 
 /** A new endpoint created for a breaking change (AD §9.6): its route and the endpoint it supersedes. */

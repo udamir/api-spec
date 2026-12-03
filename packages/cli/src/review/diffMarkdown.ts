@@ -204,9 +204,20 @@ function linkLines(item: EndpointItem, named = false): string[] {
   return lines.map((line) => `- ${name === '' ? line.charAt(0).toUpperCase() + line.slice(1) : `${name}${line}`}`);
 }
 
+/** A new endpoint version's differences from the endpoint it supersedes. */
+export function againstLines(item: Pick<EndpointItem, 'supersedes' | 'againstSuperseded'>, indent = ''): string[] {
+  const changes = item.againstSuperseded ?? [];
+  const name = code(item.supersedes ?? '');
+  return capped(
+    changes.map((change) => `${indent}- Against ${name}: ${changeMd(change)}`),
+    'changes',
+  );
+}
+
 function endpointBody(item: EndpointItem): string[] {
   return [
     ...linkLines(item),
+    ...againstLines(item),
     ...capped(
       shownChanges(item.status, item.changes).map((change) => `- ${changeMd(change)}`),
       'changes',
