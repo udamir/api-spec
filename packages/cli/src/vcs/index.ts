@@ -34,6 +34,7 @@ export {
   parseNameStatus,
   parseTreeRecord,
   readFileAt,
+  tracksAny,
   type ChangeStatus,
   type IndexEntry,
   type NameStatus,

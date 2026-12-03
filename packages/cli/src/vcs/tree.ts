@@ -38,6 +38,11 @@ export interface IndexEntry {
   readonly path: string;
 }
 
+/** Whether the index tracks any file at or under a repository path (`git ls-files -- <path>`). */
+export async function tracksAny(ctx: GitContext, path: string): Promise<boolean> {
+  return text(await runGit(ctx, ['ls-files', '-z', '--', path])) !== '';
+}
+
 /** Entries of the index (`git ls-files --stage`), including conflict stages. */
 export async function lsIndex(ctx: GitContext): Promise<readonly IndexEntry[]> {
   const output = await runGit(ctx, ['ls-files', '--stage', '-z']);

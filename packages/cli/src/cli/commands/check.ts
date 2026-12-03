@@ -43,7 +43,7 @@ import {
 } from '../../report/index.ts';
 import { FsStore, GitIndexStore, GitTreeStore, digestFiles, gitBlobId, type FileStore } from '../../store/index.ts';
 import { AspecError, optional, sha256, sortCodePoint, type Json, type JsonObject } from '../../util/index.ts';
-import { checkRevision, resolveReferenceDate, revParse, type GitContext } from '../../vcs/index.ts';
+import { checkRevision, resolveReferenceDate, revParse, tracksAny, type GitContext } from '../../vcs/index.ts';
 import type { CliContext, CommandEnv, CommandResult } from '../context.ts';
 
 export interface CheckFlags {
@@ -79,6 +79,17 @@ export function selectRules(
     return found.length === 0 ? refuse('unknown-rule', selector) : found.map((rule) => rule.id);
   });
   return new Set(ids);
+}
+
+/**
+ * Whether the check caches in `.aspec/` may be read: not when git tracks anything there (an entry committed with a
+ * merge request could hide findings from CI). Outside a repository nothing is tracked.
+ */
+async function trustedCache(git: GitContext): Promise<boolean> {
+  return tracksAny(git, '.aspec').then(
+    (tracked) => !tracked,
+    () => true,
+  );
 }
 
 function isLevel(value: string): value is Level {
@@ -245,12 +256,13 @@ async function checkSources(env: CommandEnv, flags: CheckFlags, sources: Sources
         git: sources.git,
         ...optional('target', flags.target),
         ...optional('verifyHistory', flags.verifyHistory),
+        ...optional('cache', flags.cache),
       }),
     ),
     rules: env.rules,
     ...optional('selected', selectRules(env.rules, flags.rules)),
     ...optional('changed', changed),
-    cache: flags.cache === false ? NO_CACHE : fileCheckCache(env.cwd),
+    cache: flags.cache === false || !(await trustedCache(sources.git)) ? NO_CACHE : fileCheckCache(env.cwd),
   });
   const findings = [...read.findings, ...result.policyFindings, ...result.findings];
   const sourceDigest = digestFiles(tree.files.values());
@@ -337,7 +349,7 @@ export async function checkLoadedTree(
   const stages = given ?? withStages(CHECK_STAGES, migrationStages({ git }));
   const referenceDate = await resolveReferenceDate({ git, clock: env.clock });
   const { tree, manifest, store } = loaded;
-  const cache = fileCheckCache(env.cwd);
+  const cache = (await trustedCache(git)) ? fileCheckCache(env.cwd) : NO_CACHE;
   const date = referenceDate.date;
   const result = await runCheck({ tree, manifest, store, referenceDate: date, stages, rules: env.rules, cache });
   return { findings: [...result.policyFindings, ...result.findings], coverage: stageCoverage(result, 'check/') };

@@ -58,6 +58,8 @@ export interface MigrationStageOptions {
   readonly verifyHistory?: boolean;
   /** `--target`: RV-009 and the open-migration lookup */
   readonly target?: string;
+  /** `false` with `--no-cache`: the expected tree is computed, never read from or written to `.aspec/expected` */
+  readonly cache?: boolean;
 }
 
 const RECORDED_RULES = ['RV-005', 'RV-016'];
@@ -181,10 +183,10 @@ async function targetChanges(ctx: StageContext, situation: TargetBranch): Promis
 }
 
 /** Ticket-branch mode: the expected tree (from the cache when present); differences name the change that wrote them. */
-async function branchChanges(ctx: StageContext, situation: Branch): Promise<StageOutcome> {
+async function branchChanges(ctx: StageContext, situation: Branch, cache?: boolean): Promise<StageOutcome> {
   const { open, git } = situation;
   const input = { git, root: git.cwd, migration: open.migration, file: open.file, manifest: ctx.manifest };
-  const cached = await cachedExpected({ ...input, compute: situation.expected });
+  const cached = await cachedExpected({ ...input, compute: situation.expected, ...optional('cache', cache) });
   if (!cached.ok) return unsupported(NOT_APPLYING);
   const findings = await treeDifferences({ files: cached.files, store: ctx.store, layout: layoutOf(ctx.manifest) });
   if (findings.length === 0) return { findings };
@@ -193,9 +195,13 @@ async function branchChanges(ctx: StageContext, situation: Branch): Promise<Stag
   return { findings: full.ok ? locatedChanges(findings, full) : findings };
 }
 
-async function recordedChanges(ctx: StageContext, situation: Situation): Promise<StageOutcome> {
+async function recordedChanges(
+  ctx: StageContext,
+  situation: Situation,
+  options: MigrationStageOptions,
+): Promise<StageOutcome> {
   if (situation.kind === 'none') return unsupported(situation.reason);
-  return situation.kind === 'target' ? targetChanges(ctx, situation) : branchChanges(ctx, situation);
+  return situation.kind === 'target' ? targetChanges(ctx, situation) : branchChanges(ctx, situation, options.cache);
 }
 
 function rv(rule: string, input: { template: string; file: string; pointer?: string }): Finding {
@@ -439,7 +445,7 @@ export function migrationStages(options: MigrationStageOptions): readonly Stage[
       rules: RECORDED_RULES,
       needs: [],
       mandatory: false,
-      run: async (ctx) => recordedChanges(ctx, await situation(ctx)),
+      run: async (ctx) => recordedChanges(ctx, await situation(ctx), options),
     },
     {
       id: 'migration-rules',

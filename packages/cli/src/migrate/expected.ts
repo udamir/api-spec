@@ -34,7 +34,7 @@ import {
   sortCodePoint,
   type Json,
 } from '../util/index.ts';
-import type { GitContext } from '../vcs/index.ts';
+import { revParse, tracksAny, type GitContext } from '../vcs/index.ts';
 import { derive, type Derived } from './derive.ts';
 import { applyGroups, type EngineResult } from './engine.ts';
 import { appendInventory, parseInventory, writeInventory } from './inventory.ts';
@@ -244,6 +244,7 @@ export function expectedKey(input: { readonly migration: Migration; readonly man
   );
 }
 
+const CACHE_ROOT = '.aspec';
 export const EXPECTED_CACHE = '.aspec/expected';
 
 function encodeFiles(files: ReadonlyMap<string, Uint8Array>): string {
@@ -281,16 +282,47 @@ export async function cachedExpected(input: {
   readonly manifest: Manifest;
   /** Computes the expected tree on a cache miss (default: `computeExpected`) */
   readonly compute?: () => Promise<Expected>;
+  /** `false` (`--no-cache`): neither read nor write the cache */
+  readonly cache?: boolean;
 }): Promise<{ readonly ok: true; readonly files: ReadonlyMap<string, Uint8Array> } | ExpectedFailure> {
-  const path = join(input.root, EXPECTED_CACHE, `${expectedKey(input)}.json`);
-  const cached = await readFile(path, 'utf8').then(decodeFiles, () => undefined);
+  const path = await cachePath(input);
+  const cached = path === undefined ? undefined : await readFile(path, 'utf8').then(decodeFiles, () => undefined);
   if (cached !== undefined) return { ok: true, files: cached };
   const expected = await (input.compute ?? (() => computeExpected(input)))();
   if (!expected.ok) return expected;
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(`${path}.tmp`, encodeFiles(expected.files));
-  await rename(`${path}.tmp`, path);
+  if (path !== undefined) await writeCache(path, expected.files);
   return { ok: true, files: expected.files };
+}
+
+/**
+ * Where the expected tree of a migration is cached, or `undefined` when the cache cannot be trusted: with `--no-cache`,
+ * when the base does not resolve to a commit (the key names the commit, so a moving ref like `main` never reuses another
+ * tree), and when git tracks anything under `.aspec/` (an entry committed with a merge request could forge the tree
+ * RV-016 compares with).
+ */
+async function cachePath(input: {
+  readonly git: GitContext;
+  readonly root: string;
+  readonly migration: Migration;
+  readonly manifest: Manifest;
+  readonly cache?: boolean;
+}): Promise<string | undefined> {
+  if (input.cache === false || input.migration.base === undefined) return undefined;
+  const commit = await revParse(input.git, input.migration.base);
+  if (commit === undefined || (await tracksAny(input.git, CACHE_ROOT))) return undefined;
+  const key = expectedKey({ migration: { ...input.migration, base: commit }, manifest: input.manifest });
+  return join(input.root, EXPECTED_CACHE, `${key}.json`);
+}
+
+/** Writes a cache entry; a failed write is ignored (the cache never changes a result). */
+async function writeCache(path: string, files: ReadonlyMap<string, Uint8Array>): Promise<void> {
+  try {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(`${path}.tmp`, encodeFiles(files));
+    await rename(`${path}.tmp`, path);
+  } catch {
+    // an unwritable cache folder (a read-only checkout, a file in its place) only costs the next run a computation
+  }
 }
 
 export function textOf(bytes: Uint8Array | undefined): string | undefined {

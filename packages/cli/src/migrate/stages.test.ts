@@ -2,14 +2,16 @@
  * The check stages of the apply engine through `aspec check`: recorded changes on a ticket branch and on the target
  * branch (RV-016), the migration rules, and `--verify-history` (RV-017).
  */
-import { rm, writeFile } from 'node:fs/promises';
+import { readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../test/support/gitSandbox.ts';
+import { json, object } from '../../test/support/json.ts';
 import { migrationText, ordersRepo, readText, SCHEDULE } from '../../test/support/migrate.ts';
 import { runCli, type CliRun } from '../../test/support/runCli.ts';
 import { treeDir } from '../../test/support/lint.ts';
 import { fixtureFiles } from '../../test/support/tree.ts';
+import { EXPECTED_CACHE } from './expected.ts';
 import type { ChangeGroup } from './types.ts';
 
 const FILE = 'migrations/LB-3101.yaml';
@@ -63,6 +65,47 @@ describe('recorded-changes (RV-016)', () => {
     expect(found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-005')).toContain(
       'RV-005 inventory migrations.yaml ',
     );
+  });
+
+  it('keys the expected-tree cache by the resolved base commit: a moving base never reuses a stale tree', async () => {
+    const repo = await ordersRepo({ '.gitignore': '.aspec/\n' });
+    await writeFile(join(repo.dir, FILE), migrationText('LB-3101', 'main', [DESCRIBE]));
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    await repo.commit('applied');
+    expect(found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-016')).toEqual([]);
+    await repo.git(['checkout', '-q', 'main']);
+    await repo.write({ [MONEY]: (await readText(repo.dir, MONEY)).replace('minLength: 3', 'minLength: 2') });
+    await repo.commit('moved main');
+    await repo.git(['checkout', '-q', 'feature']);
+    const stale = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(found(stale, 'RV-016')).toEqual([`RV-016 changed ${MONEY} /v1.0/properties/currency/minLength`]);
+    await rm(join(repo.dir, EXPECTED_CACHE), { recursive: true });
+    const uncached = await runCli(['check', '--no-cache', '--report', 'json'], repo.dir);
+    expect(found(uncached, 'RV-016')).toEqual(found(stale, 'RV-016'));
+    await expect(readdir(join(repo.dir, EXPECTED_CACHE))).rejects.toThrow();
+  });
+
+  it('never trusts an expected-tree cache that git tracks, and survives a cache it cannot write', async () => {
+    const repo = await ordersRepo({ '.gitignore': '.aspec/\n' });
+    await writeFile(join(repo.dir, FILE), migrationText('LB-3101', repo.base, [DESCRIBE]));
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    await repo.commit('applied');
+    expect(found(await runCli(['check', '--report', 'json'], repo.dir))).toEqual([]);
+    const edited = (await readText(repo.dir, ORDER)).replace('description: An order', 'description: Edited');
+    const forged = (await readdir(join(repo.dir, EXPECTED_CACHE)))[0] ?? '';
+    const cachePath = join(repo.dir, EXPECTED_CACHE, forged);
+    const entry = object(json(await readText(repo.dir, `${EXPECTED_CACHE}/${forged}`)));
+    const files = { ...object(entry['files']), [ORDER]: Buffer.from(edited).toString('base64') };
+    await writeFile(cachePath, JSON.stringify({ ...entry, files }));
+    await writeFile(join(repo.dir, ORDER), edited);
+    await repo.git(['add', '-f', EXPECTED_CACHE]);
+    expect(found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-016')).toHaveLength(1);
+    await repo.git(['rm', '-r', '-q', '--cached', EXPECTED_CACHE]);
+    await rm(join(repo.dir, EXPECTED_CACHE), { recursive: true });
+    await writeFile(join(repo.dir, EXPECTED_CACHE), 'not a folder');
+    const blocked = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(found(blocked, 'RV-016')).toHaveLength(1);
+    expect(stage(blocked, 'recorded-changes')).toMatchObject({ state: 'completed' });
   });
 
   it('checks the index with --staged, and the target branch against the first parent plus the added migrations', async () => {
