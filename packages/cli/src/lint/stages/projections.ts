@@ -45,32 +45,32 @@ interface Pair {
   readonly target: JsonObject;
 }
 
-function projectionOf(tree: Tree, node: SchemaNode): Projection | undefined {
-  const ref = getProp(node.value, '$ref');
-  const resolved = isString(ref) ? resolveReference(node.file.path, ref) : undefined;
-  if (resolved?.ok !== true || Object.keys(node.value).length < 2) return undefined;
-  const model = tree.files.get(resolved.file)?.model;
-  const target = model === undefined ? undefined : getAtPointer(model.content, resolved.rest);
-  return isJsonObject(target) ? { node, target, at: { file: resolved.file, pointer: resolved.pointer } } : undefined;
-}
-
 interface RequiredWalk {
   readonly tree: Tree;
   /** Schemas already walked (a reference cycle is followed once) */
   readonly seen: Set<JsonObject>;
 }
 
+interface Referenced {
+  /** The target file and the file pointer of the reference */
+  readonly file: string;
+  readonly pointer: string;
+  readonly schema: JsonObject;
+}
+
 /** The schema a reference written in `file` names, with the file it is in. */
-function referencedSchema(
-  tree: Tree,
-  file: string,
-  ref: Json | undefined,
-): { file: string; schema: JsonObject } | undefined {
+function referencedSchema(tree: Tree, file: string, ref: Json | undefined): Referenced | undefined {
   const resolved = isString(ref) ? resolveReference(file, ref) : undefined;
   if (resolved?.ok !== true) return undefined;
   const model = tree.files.get(resolved.file)?.model;
   const schema = model === undefined ? undefined : getAtPointer(model.content, resolved.rest);
-  return isJsonObject(schema) ? { file: resolved.file, schema } : undefined;
+  return isJsonObject(schema) ? { file: resolved.file, pointer: resolved.pointer, schema } : undefined;
+}
+
+function projectionOf(tree: Tree, node: SchemaNode): Projection | undefined {
+  const target = referencedSchema(tree, node.file.path, getProp(node.value, '$ref'));
+  if (target === undefined || Object.keys(node.value).length < 2) return undefined;
+  return { node, target: target.schema, at: { file: target.file, pointer: target.pointer } };
 }
 
 /** The names a schema requires: its own `required`, its `allOf` parts' and those of the schemas they reference. */

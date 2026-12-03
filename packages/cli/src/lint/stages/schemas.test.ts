@@ -42,6 +42,7 @@ describe('schemas stage', () => {
     });
     const base = withFiles(shared, dialect('https://spec.openapis.org/oas/3.1/dialect/base'));
     expect(await stageFindings(SCHEMAS_STAGE, base)).toEqual([]);
+    expect(await stageFindings(SCHEMAS_STAGE, withFiles(shared, { 'openapi.yaml': null }))).toEqual([]);
   });
 
   it('reports schema identifiers and foreign dialects (SC-010)', async () => {
