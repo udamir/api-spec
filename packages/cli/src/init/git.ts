@@ -4,6 +4,9 @@
  * `git merge-file`, so a file is never silently merged to one side), the inner driver for criss-cross merges,
  * `merge.directoryRenames` and `diff.algorithm`, and optionally a pre-commit hook running `aspec check --staged`.
  * `aspec git doctor` verifies `.gitattributes` (IN-007), the configuration, and runs the driver on a fixture.
+ * The absolute wrapper path lives only in git config (where it is needed); reports describe the driver by a stable text
+ * (`<git-dir>/aspec/merge-driver.sh`, or `custom command` for a driver configured by hand), so no machine path reaches
+ * a report (AD §16.4).
  */
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -24,9 +27,19 @@ export interface AspecCommand {
 export const WRAPPER = 'aspec/merge-driver.sh';
 export const INNER_ENV = 'ASPEC_MERGE_INNER';
 const HOOK_MARK = '# aspec pre-commit hook';
+/** How reports name the clone's wrapper: its place in the git directory, never the absolute path. */
+export const DRIVER_DESCRIPTION = `<git-dir>/${WRAPPER}`;
+/** How reports name a driver command that does not run the clone's wrapper (configured by hand). */
+export const CUSTOM_DRIVER = 'custom command';
 
 function quoted(text: string): string {
   return `'${text.replaceAll("'", "'\\''")}'`;
+}
+
+/** A driver command as reports show it: the clone's quoted wrapper path replaced by `DRIVER_DESCRIPTION`. */
+export function describeDriver(driver: string, gitDir: string): string {
+  const wrapper = quoted(join(gitDir, WRAPPER));
+  return driver.includes(wrapper) ? driver.replaceAll(wrapper, DRIVER_DESCRIPTION) : CUSTOM_DRIVER;
 }
 
 /** The driver wrapper: run aspec merge-file, or `git merge-file` when aspec is gone. */
@@ -95,7 +108,8 @@ export async function installGit(options: InstallOptions): Promise<JsonObject> {
   ];
   for (const [key, value] of settings) await configSet(ctx, key, value);
   const hook = options.hook ? await installHook(gitDir, options.command) : 'not-requested';
-  return { wrapper: WRAPPER, config: Object.fromEntries(settings), hook };
+  const shown = settings.map(([key, value]) => [key, value.replaceAll(quoted(wrapper), DRIVER_DESCRIPTION)] as const);
+  return { wrapper: WRAPPER, config: Object.fromEntries(shown), hook };
 }
 
 export interface DoctorResult {
@@ -165,11 +179,12 @@ export async function doctorGit(cwd: string, layoutOf: (root: string) => Promise
   const missing = missingAttributes(attributes, await layoutOf(root));
   const driver = await configGet(ctx, 'merge.aspec.driver');
   const test = driver === undefined ? 'skipped' : await driverTest(driver);
+  const shown = driver === undefined ? undefined : describeDriver(driver, await gitCommonDir(ctx));
   return {
-    findings: doctorFindings(missing, driver, test),
+    findings: doctorFindings(missing, shown, test),
     data: {
       attributes: missing.length === 0 ? 'ok' : 'missing',
-      driver: driver ?? null,
+      driver: shown ?? null,
       test,
       settings: await settingsOf(ctx),
     },

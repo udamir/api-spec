@@ -3,8 +3,11 @@ export { InitStop, initConditions, initFinding } from './findings.ts';
 export { GITKEEP, fetchText, runInit, type InitResult } from './init.ts';
 export { choice, kebabName, parseNameMap, parseOperationIds, type InitOptions } from './options.ts';
 export {
+  CUSTOM_DRIVER,
+  DRIVER_DESCRIPTION,
   INNER_ENV,
   WRAPPER,
+  describeDriver,
   doctorGit,
   driverTest,
   hookScript,
