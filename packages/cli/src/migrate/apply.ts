@@ -258,17 +258,21 @@ function recordOf(open: OpenMigration, expected: ExpectedOk): AppliedRecord {
   };
 }
 
+/** The text of the applied record (`APPLIED_RECORD`) for a migration and its expected tree (also written by `prepare`). */
+export function appliedRecordText(open: OpenMigration, expected: ExpectedOk): string {
+  return recordJson(recordOf(open, expected));
+}
+
 async function commit(input: ApplyInput, expected: ExpectedOk): Promise<TransactionResult> {
   const layout = layoutOf(input.manifest);
   const working = new FsStore(input.root);
-  const record = recordOf(input.open, expected);
   return runTransaction({
     root: input.root,
     command: 'migration apply',
     mode: 'migration',
     stage: async (overlay) => {
       await stage({ expected, layout }, working, overlay);
-      await overlay.write(APPLIED_RECORD, recordJson(record));
+      await overlay.write(APPLIED_RECORD, appliedRecordText(input.open, expected));
     },
     gate: stagedGate(expected, layout),
     write: input.write,

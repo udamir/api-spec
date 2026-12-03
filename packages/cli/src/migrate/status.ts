@@ -2,7 +2,8 @@
  * `aspec migration status` (MCD §10): where the branch stands, in one report: the migration (file, tag, title, base,
  * groups and changes), the tree against it (up to date, stale, uncaptured edits with their files, or not applicable),
  * the base against the target (RV-009 when the target changed files the migration or its cascade touches), open
- * conflict blocks, and the next command to run.
+ * conflict blocks, and the next command to run: `aspec prepare --target <ref>` when everything is clean and the branch
+ * is not prepared, `aspec rebase --target <ref>` on RV-009, `merge` once it is prepared (AD §9.5).
  */
 import type { Manifest } from '../layout/index.ts';
 import { createFinding, type Finding } from '../report/index.ts';
@@ -13,6 +14,7 @@ import type { GitContext } from '../vcs/index.ts';
 import { readRecord, uncapturedFiles } from './apply.ts';
 import { computeExpected, layoutOf, sameBytes, type ExpectedOk } from './expected.ts';
 import { openMigration, resolveTarget, type OpenMigration, type Target } from './open.ts';
+import { isPrepared } from './prepared.ts';
 import { MIGRATE_REGISTRY } from './rules.ts';
 import { targetMoved } from './stages.ts';
 import { isExpectedPath } from './state.ts';
@@ -111,11 +113,24 @@ function stateCommand(view: TreeView, open: OpenMigration): string | undefined {
   return commands[view.state];
 }
 
-function nextCommand(view: TreeView, open: OpenMigration, target: Target | undefined): string {
+function nextCommand(view: TreeView, open: OpenMigration, target: { ref: string; prepared: boolean }): string {
   if ((open.migration.conflict ?? []).length > 0) return 'aspec resolve';
-  /* v8 ignore next -- files moved on the target only with a target */
-  if (view.moved.length > 0) return `aspec rebase --target ${target?.ref ?? ''}`;
-  return stateCommand(view, open) ?? (target === undefined ? 'aspec check' : `aspec prepare --target ${target.ref}`);
+  if (view.moved.length > 0) return `aspec rebase --target ${target.ref}`;
+  const state = stateCommand(view, open);
+  if (state !== undefined) return state;
+  return target.prepared ? 'merge' : `aspec prepare --target ${target.ref}`;
+}
+
+/** Whether the branch is prepared for the target (only asked when the tree is up to date with the migration). */
+async function preparedFor(input: StatusInput, open: OpenMigration, view: TreeView, target?: Target): Promise<boolean> {
+  if (target === undefined || view.expected === undefined || view.state !== 'up-to-date') return false;
+  return isPrepared({
+    git: input.git,
+    expected: view.expected,
+    migration: open,
+    target,
+    layout: layoutOf(input.manifest),
+  });
 }
 
 function textLines(open: OpenMigration, view: TreeView, data: { next: string; target?: Target }): string[] {
@@ -140,9 +155,9 @@ function noMigration(findings: readonly Finding[]): StatusOutcome {
 async function statusData(
   input: StatusInput,
   open: OpenMigration,
-  view: { tree: TreeView; next: string; target: Target | undefined },
+  view: { tree: TreeView; next: string; target: Target | undefined; prepared: boolean },
 ): Promise<JsonObject> {
-  const { tree, next, target } = view;
+  const { tree, next, target, prepared } = view;
   const record = await readRecord(input.root);
   const base = open.migration.base;
   const migration = {
@@ -165,6 +180,7 @@ async function statusData(
       touched: [...tree.moved],
     },
     conflicts: (open.migration.conflict ?? []).length,
+    prepared,
     next,
   };
 }
@@ -181,7 +197,8 @@ export async function runStatus(input: StatusInput): Promise<StatusOutcome> {
   });
   if (!open.ok) return noMigration(open.findings);
   const tree = await treeView(input, open, target);
-  const next = nextCommand(tree, open, target);
-  const data = await statusData(input, open, { tree, next, target });
+  const prepared = await preparedFor(input, open, tree, target);
+  const next = nextCommand(tree, open, { ref: target?.ref ?? '<ref>', prepared });
+  const data = await statusData(input, open, { tree, next, target, prepared });
   return { findings: tree.findings, data, lines: textLines(open, tree, { next, ...optional('target', target) }) };
 }

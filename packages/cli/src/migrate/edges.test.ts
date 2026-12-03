@@ -266,7 +266,7 @@ describe('status and fix --write edges', () => {
     const status = await runCli(['migration', 'status', '--report', 'json'], repo.dir);
     expect(data(status)).toMatchObject({
       state: 'up-to-date',
-      next: 'aspec check',
+      next: 'aspec prepare --target <ref>',
       migration: { changes: 1 },
       base: { target: null },
     });
