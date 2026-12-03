@@ -1,8 +1,10 @@
 /**
- * The prepare commit (AD §9.5 step 5): the given paths of the working tree committed on top of HEAD without touching
- * anything else the person staged. A temporary index starts from HEAD's tree and takes only those paths; the commit
- * gets the parents and trailers it is given; then the real index takes the committed state of those paths and the
- * checked-out ref (the branch, or a detached HEAD) moves to the commit, compare-and-swap on HEAD.
+ * The prepare commit (AD §9.5 step 5), in two parts. `commitPrepared` makes the commit object before anything is
+ * written: HEAD's tree with the prepared files written over it from their bytes in a temporary index (so a path under
+ * an ignored folder is committed like any other, and the person's staged changes are left alone), the parents and
+ * trailers it is given; no ref moves. `landPrepared`, after the transaction wrote the working tree, gives the real
+ * index the committed state of those paths and moves the checked-out ref (the branch, or a detached HEAD) to the
+ * commit, compare-and-swap on HEAD.
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -10,8 +12,8 @@ import { join } from 'node:path';
 import {
   commitTree,
   configGet,
-  firstLine,
   runGit,
+  treeWithFiles,
   updateRef,
   type GitContext,
   type Identity,
@@ -20,49 +22,44 @@ import {
 
 export interface PrepareCommitInput {
   readonly git: GitContext;
-  /** HEAD when prepare read it (the ref update fails if it moved) */
+  /** HEAD when prepare read it */
   readonly head: string;
-  /** Repository paths to take from the working tree (added, changed or deleted) */
-  readonly paths: readonly string[];
+  /** Repository path → the committed content (`null`: removed); every other path keeps HEAD's */
+  readonly files: ReadonlyMap<string, Uint8Array | null>;
   readonly parents: readonly string[];
   readonly message: string;
   readonly trailers: readonly Trailer[];
   readonly identity: Identity;
 }
 
-function pathspec(paths: readonly string[]): { readonly input: string } {
-  return { input: paths.map((path) => `${path}\0`).join('') };
-}
-
-const FROM_FILE = ['--pathspec-from-file=-', '--pathspec-file-nul'];
-
-/** The tree of HEAD with `paths` taken from the working tree, built in a temporary index. */
-async function treeWith(git: GitContext, head: string, paths: readonly string[]): Promise<string> {
+/** The commit object of HEAD's tree with the files written over it; returns its id. No ref moves. */
+export async function commitPrepared(input: PrepareCommitInput): Promise<string> {
+  const { git, head, files } = input;
   const folder = await mkdtemp(join(tmpdir(), 'aspec-prepare-'));
-  const env = { GIT_INDEX_FILE: join(folder, 'index') };
   try {
-    await runGit(git, ['read-tree', head], { env });
-    if (paths.length > 0) await runGit(git, ['add', ...FROM_FILE, '--'], { env, ...pathspec(paths) });
-    return firstLine(await runGit(git, ['write-tree'], { env }));
+    const tree = await treeWithFiles(git, { base: head, files, index: join(folder, 'index') });
+    return await commitTree(git, {
+      tree,
+      parents: input.parents,
+      message: input.message,
+      trailers: input.trailers,
+      identity: input.identity,
+    });
   } finally {
     await rm(folder, { recursive: true, force: true });
   }
 }
 
-/** Commits the paths and moves HEAD; returns the commit id. */
-export async function commitPrepared(input: PrepareCommitInput): Promise<string> {
-  const { git, head, paths } = input;
-  const tree = await treeWith(git, head, paths);
-  const commit = await commitTree(git, {
-    tree,
-    parents: input.parents,
-    message: input.message,
-    trailers: input.trailers,
-    identity: input.identity,
-  });
-  if (paths.length > 0) await runGit(git, ['reset', '--quiet', ...FROM_FILE, commit], pathspec(paths));
-  await updateRef(git, { ref: 'HEAD', to: commit, from: head, reason: 'aspec prepare' });
-  return commit;
+/** The real index takes the commit's state of `paths`, then HEAD moves from `head` to the commit (compare-and-swap). */
+export async function landPrepared(
+  git: GitContext,
+  at: { readonly head: string; readonly commit: string; readonly paths: readonly string[] },
+): Promise<void> {
+  if (at.paths.length > 0) {
+    const input = at.paths.map((path) => `${path}\0`).join('');
+    await runGit(git, ['reset', '--quiet', '--pathspec-from-file=-', '--pathspec-file-nul', at.commit], { input });
+  }
+  await updateRef(git, { ref: 'HEAD', to: at.commit, from: at.head, reason: 'aspec prepare' });
 }
 
 /** The person's configured identity (`user.name`, `user.email`; `aspec` when unset) with a fixed date. */

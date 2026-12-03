@@ -170,6 +170,23 @@ describe('aspec prepare', () => {
     expect(await git(repo, ['log', '-1', '--format=%P'])).toBe(`${head} ${repo.base}`);
   });
 
+  it('carries a force-added file under an ignored folder that the target changed', async () => {
+    const repo = await originRepo();
+    expect((await ticket(repo, { branch: 'b', tag: 'LB-2', changes: SCHEDULE_NOTE })).exitCode).toBe(0);
+    await repo.checkout('main');
+    await repo.write({ 'dist/openapi.yaml': 'bundle v2\n' });
+    await repo.git(['add', '--force', 'dist/openapi.yaml']);
+    await repo.commit('publish bundle', { all: false });
+    await repo.git(['push', '--quiet', 'origin', 'main']);
+    await repo.checkout('b');
+    const run = await prepare(repo);
+    expect(rules(run)).toEqual([]);
+    expect(run.exitCode).toBe(0);
+    expect(await git(repo, ['show', 'HEAD:dist/openapi.yaml'])).toBe('bundle v2');
+    expect(await mergeIntoMain(repo, 'b')).toBe(0);
+    expect(await git(repo, ['show', 'main:dist/openapi.yaml'])).toBe('bundle v2');
+  });
+
   it('stops with RV-009 when the target changed a file the migration touches', async () => {
     const repo = await originRepo();
     expect((await ticket(repo, { branch: 'a', tag: 'LB-1', changes: GET_ORDER_SUMMARY })).exitCode).toBe(0);

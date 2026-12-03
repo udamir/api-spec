@@ -1,4 +1,7 @@
-/** Writing commits without touching the working tree: `write-tree` and `commit-tree` with trailers. */
+/**
+ * Writing commits without touching the working tree: `write-tree`, a tree with given files written over a commit's
+ * (in a temporary index), and `commit-tree` with trailers.
+ */
 import { AspecError } from '../util/index.ts';
 import { checkRevision, firstLine, runGit, type GitContext } from './exec.ts';
 import { resolveRef } from './refs.ts';
@@ -6,6 +9,46 @@ import { resolveRef } from './refs.ts';
 /** Tree id of the current index. */
 export async function writeTree(ctx: GitContext): Promise<string> {
   return firstLine(await runGit(ctx, ['write-tree']));
+}
+
+const EMPTY_OID = '0'.repeat(40);
+/** Blobs hashed at once while building a tree */
+const HASH_BATCH = 16;
+
+async function blobOf(ctx: GitContext, bytes: Uint8Array): Promise<string> {
+  return firstLine(await runGit(ctx, ['hash-object', '-w', '--stdin'], { input: bytes }));
+}
+
+export interface TreeWithFiles {
+  /** The commit whose tree is the start */
+  readonly base: string;
+  /** Path → content written over it (`null` removes the file); new and rewritten files get mode 100644 */
+  readonly files: ReadonlyMap<string, Uint8Array | null>;
+  /** The temporary index file to build it in (its folder exists; the caller removes it) */
+  readonly index: string;
+}
+
+/**
+ * The tree of `base` with `files` written over it, built from the bytes in a temporary index: neither the index nor
+ * the working tree is read or touched, so ignored paths and files not on disk work alike.
+ */
+export async function treeWithFiles(ctx: GitContext, input: TreeWithFiles): Promise<string> {
+  const env = { GIT_INDEX_FILE: input.index };
+  await runGit(ctx, ['read-tree', input.base], { env });
+  const files = [...input.files];
+  const entries: string[] = [];
+  for (let start = 0; start < files.length; start += HASH_BATCH) {
+    const batch = files.slice(start, start + HASH_BATCH);
+    entries.push(
+      ...(await Promise.all(
+        batch.map(async ([path, bytes]) =>
+          bytes === null ? `0 ${EMPTY_OID}\t${path}\0` : `100644 ${await blobOf(ctx, bytes)}\t${path}\0`,
+        ),
+      )),
+    );
+  }
+  await runGit(ctx, ['update-index', '-z', '--index-info'], { env, input: entries.join('') });
+  return firstLine(await runGit(ctx, ['write-tree'], { env }));
 }
 
 export interface Identity {

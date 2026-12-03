@@ -26,6 +26,7 @@ import {
   isExpectedPath,
   layoutOf,
   openMigration,
+  preparedFiles,
   preparedState,
   rebaseInProgress,
   resolveTarget,
@@ -46,7 +47,7 @@ import { OverlayStore, runTransaction, type TransactionResult } from '../txn/ind
 import { optional, sha256 } from '../util/index.ts';
 import { mergeBase, resolveReferenceDate, resolveRef, type GitContext } from '../vcs/index.ts';
 import { carriedFiles } from './carry.ts';
-import { commitPrepared, identityAt } from './commit.ts';
+import { commitPrepared, identityAt, landPrepared } from './commit.ts';
 import { mrFiles, type RenderReport } from './reports.ts';
 
 export interface PrepareHooks {
@@ -246,22 +247,31 @@ async function write(input: PrepareInput, prepared: Prepared, staged: OverlaySto
   });
 }
 
+/** The prepare commit made, not landed yet: the ref moves only after the transaction wrote the working tree. */
+interface Made {
+  readonly head: string;
+  readonly commit: string;
+  readonly paths: readonly string[];
+}
+
 /**
- * Commits the prepared tree unless HEAD is already the prepare commit of this migration for the target tip; the target
- * tip becomes the second parent unless HEAD already contains it. `undefined` when nothing is committed.
+ * The commit of the prepared tree, made before anything is written (so a failure leaves the working tree as it was),
+ * unless HEAD is already the prepare commit of this migration for the target tip; the target tip becomes the second
+ * parent unless HEAD already contains it. `undefined` when nothing is committed.
  */
-async function commitStep(input: PrepareInput, prepared: Prepared): Promise<string | undefined> {
+async function commitStep(input: PrepareInput, prepared: Prepared): Promise<Made | undefined> {
   const { git } = input;
   const { target, open, expected } = prepared;
   const head = await resolveRef(git, 'HEAD');
   const layout = layoutOf(input.manifest);
   const state = await preparedState({ git, head, expected, migration: open, target, layout, others: prepared.carried });
   if (state.prepared) return undefined;
+  const all = new Map([...prepared.carried, ...preparedFiles(expected, open)]);
   const date = await resolveReferenceDate({ git, target: target.commit, clock: input.clock });
-  return commitPrepared({
+  const commit = await commitPrepared({
     git,
     head,
-    paths: state.paths,
+    files: new Map(state.paths.map((path) => [path, all.get(path) ?? null])),
     parents: state.contains ? [head] : [head, target.commit],
     message: `${open.migration.tag}: ${open.migration.title}`,
     trailers: [
@@ -270,6 +280,7 @@ async function commitStep(input: PrepareInput, prepared: Prepared): Promise<stri
     ],
     identity: await identityAt(git, date.date),
   });
+  return { head, commit, paths: state.paths };
 }
 
 function writtenOutside(result: TransactionResult): boolean {
@@ -293,10 +304,12 @@ async function finish(input: PrepareInput, prepared: Prepared, original: OpenMig
     render: input.hooks.render,
   });
   for (const [path, text] of reports.files) await staged.write(path, text);
+  const made = await commitStep(input, prepared);
   const transaction = await write(input, prepared, staged, original.text);
   if (transaction.status === 'refused')
     return refused({ ...context, findings: transaction.findings, next: 'aspec prepare' });
-  const commit = await commitStep(input, prepared);
+  if (made !== undefined) await landPrepared(input.git, made);
+  const commit = made?.commit;
   const applied = writtenOutside(transaction);
   return {
     status: transaction.status === 'committed' || commit !== undefined ? 'prepared' : 'up-to-date',

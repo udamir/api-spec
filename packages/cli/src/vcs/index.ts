@@ -1,5 +1,14 @@
 export { openCatFile, parseBatchAnswer, type CatFileReader } from './catFile.ts';
-export { commitTree, formatMessage, writeTree, type CommitTreeOptions, type Identity, type Trailer } from './commit.ts';
+export {
+  commitTree,
+  formatMessage,
+  treeWithFiles,
+  writeTree,
+  type CommitTreeOptions,
+  type Identity,
+  type Trailer,
+  type TreeWithFiles,
+} from './commit.ts';
 export { configGet, configSet } from './config.ts';
 export { driverCommand, gitCommonDir, runDriver, type DriverFiles } from './driver.ts';
 export { committerDate, parseAsOf, resolveReferenceDate, type ReferenceDateInput } from './date.ts';
