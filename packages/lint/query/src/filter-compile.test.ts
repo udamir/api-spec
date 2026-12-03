@@ -44,12 +44,12 @@ describe("compileFilter: identifiers", () => {
     expect(holds("index === undefined", ["a"])).toBe(true)
   })
 
-  it("gives @parent as nimma does (the grandparent) and as jsonpath-plus does (the parent)", () => {
+  it("gives @parent as nimma and jsonpath-plus do: the grandparent (the parent of the filtered container)", () => {
     expect(holds("@parent === @root", ["a", "b"])).toBe(true)
     expect(holds("@parent === undefined", ["a"])).toBe(true)
     expect(holds("@parent.b.c === 1", ["a", "b", "c"])).toBe(true)
-    expect(holds("@parent.c === 1", ["a", "b", "c"], "fallback")).toBe(true)
-    expect(holds("@parent === @root", ["a"], "fallback")).toBe(true)
+    expect(holds("@parent.b.c === 1", ["a", "b", "c"], "fallback")).toBe(true)
+    expect(holds("@parent === @root", ["a", "b"], "fallback")).toBe(true)
   })
 
   it("gives @parentProperty and @path", () => {

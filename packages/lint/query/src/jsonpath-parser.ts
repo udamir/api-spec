@@ -36,7 +36,7 @@ type NodeShape = { readonly type: "member"; readonly value: Segment } | Distribu
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
 const STRICT_NAME = /^[A-Za-z0-9$_-]+/
-const LENIENT_NAME = /^[^.[\]()'"~^*?,@\s]+/
+const LENIENT_NAME = /^[^.[\]()'"~^*?,@`\s]+/
 const SCRIPT_TOKEN = /[A-Za-z0-9 \t$@.,_=<>!|&+~%^*/;\-[\]]/
 
 const peek = (cur: Cursor, offset = 0): string => cur.src.charAt(cur.pos + offset)

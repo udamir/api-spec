@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
-import { selectField, toFieldPath } from "./field.ts"
+import { selectField } from "./field.ts"
+import { toFieldPath } from "./field-path.ts"
 
 describe("toFieldPath (lodash's toPath)", () => {
   it("splits dots and brackets", () => {

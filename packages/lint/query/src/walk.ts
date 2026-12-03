@@ -3,6 +3,7 @@
 
 import { isObject, isObjectLike, itemAt, type JsonObject, type JsonPath, type Segment } from "@fast-lint/core"
 import type { Accept, DynamicStep, State } from "./automaton.ts"
+import { plusPath } from "./field-path.ts"
 import { member } from "./js-ops.ts"
 import { sliceMatches } from "./slice.ts"
 import type { FilterProgram, FilterScope, MatchHandler, RunOptions } from "./types.ts"
@@ -35,7 +36,7 @@ export const matchOutput = (
   if (length < 0) return undefined
   const path = keys.slice(0, length)
   const value = accept.key ? keys[length - 1] : values[length]
-  return { path: accept.stringPath ? path.map(String) : path, value }
+  return { path: accept.stringPath ? plusPath(path) : path, value }
 }
 
 export interface WalkOptions extends RunOptions {
@@ -62,6 +63,7 @@ export class Walk implements FilterScope {
   private readonly shared: ((node: object) => boolean) | undefined
   /** nimma's traversal zone of the node at each depth, `null` where the walk is unrestricted. */
   private readonly zones: (Zone | null)[]
+  private readonly frozen: ((node: object) => boolean) | undefined
   private readonly onMatch: MatchHandler
   readonly root: unknown
   readonly test = (step: DynamicStep, key: Segment): boolean => this.testStep(step, key)
@@ -72,7 +74,8 @@ export class Walk implements FilterScope {
     this.values = [root]
     this.ancestors = options.circular === true ? new Set() : undefined
     this.shared = options.contextual ? undefined : options.shared
-    this.zones = [options.zone !== undefined && zoneApplies(root) ? options.zone : null]
+    this.frozen = options.frozen
+    this.zones = [options.zone !== undefined && zoneApplies(root, options.frozen) ? options.zone : null]
   }
 
   ancestor(levels: number): unknown {
@@ -142,7 +145,7 @@ export class Walk implements FilterScope {
     const zone = itemAt(this.zones, depth)
     this.keys[depth] = key
     this.values[next] = value
-    this.zones[next] = zone === null ? null : childZone(zone, String(key), value)
+    this.zones[next] = zone === null ? null : childZone(zone, String(key), value, this.frozen)
     this.depth = next
     this.value = value
     this.key = key
@@ -198,7 +201,7 @@ export class Walk implements FilterScope {
       if (entry.kind === "sub") this.replay(entry.entries, path)
       else {
         this.replayed++
-        this.onMatch(entry.accept.expression, entry.accept.stringPath ? path.map(String) : path, entry.value, true)
+        this.onMatch(entry.accept.expression, entry.accept.stringPath ? plusPath(path) : path, entry.value, true)
       }
     }
   }

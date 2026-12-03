@@ -4,7 +4,8 @@ import { hasOwn, isObjectLike, type Segment } from "@fast-lint/core"
 import { type Accept, Automaton, type State } from "./automaton.ts"
 import { compileJsonPath } from "./expression.ts"
 import { CONTAINERS } from "./filter-compile.ts"
-import type { MatchHandler, PathExpression, RunOptions, RunStats, Step } from "./types.ts"
+import { PlusRun } from "./plus.ts"
+import type { MatchHandler, PathExpression, PlusLink, RunOptions, RunStats, Step } from "./types.ts"
 import { matchOutput, Walk } from "./walk.ts"
 import { buildZones, type Zone } from "./zones.ts"
 
@@ -72,6 +73,8 @@ export class QueryPlan {
   /** jsonpath-plus expressions: Spectral runs them separately, before nimma's walk, on the whole document. */
   private readonly fallback = new WalkGroup()
   private readonly hasFallback: boolean
+  /** Expressions only jsonpath-plus' tokenizer reads, run by the port of its trace after the fallback walk. */
+  private readonly plus: readonly { readonly index: number; readonly expr: PlusLink }[]
   private readonly fixed: readonly FixedLookup[]
   private readonly contextual: boolean
   private readonly zone: Zone | undefined
@@ -83,21 +86,31 @@ export class QueryPlan {
   constructor(sources: readonly string[], options: { readonly jsonPathPlus?: boolean } = {}) {
     this.expressions = sources.map((source) => compileJsonPath(source, options.jsonPathPlus === true))
     const fixed: FixedLookup[] = []
+    const plus: { index: number; expr: PlusLink }[] = []
     this.expressions.forEach((expression, index) => {
       const accept = acceptOf(expression, index)
-      if (expression.fixed) fixed.push(fixedLookup(expression, index))
+      if (expression.plus !== undefined) plus.push({ index, expr: expression.plus })
+      else if (expression.fixed) fixed.push(fixedLookup(expression, index))
       else if (expression.allParents) {
         this.nimma.automaton.root.accepts.push(accept)
         this.nimma.automaton.add(ALL_CONTAINERS, accept)
       } else (expression.dialect === "nimma" ? this.nimma : this.fallback).automaton.add(expression.steps, accept)
     })
-    this.hasFallback = this.expressions.some((expression) => expression.dialect === "fallback")
+    this.hasFallback = this.expressions.some(
+      (expression) => expression.dialect === "fallback" && expression.plus === undefined,
+    )
     this.fixed = fixed
+    this.plus = plus
     this.contextual = this.expressions.some(readsContext)
     const bySource = new Map<string, PathExpression>()
     for (const expression of this.expressions)
       if (!bySource.has(expression.source)) bySource.set(expression.source, expression)
     this.zone = buildZones([...bySource.values()].map((expression) => expression.zone))
+  }
+
+  /** Whether nimma's walk of these expressions has traversal zones (no walked expression starts with a deep step). */
+  get zoned(): boolean {
+    return this.zone !== undefined
   }
 
   /** Number of automaton states built so far (they are built lazily, on first use). */
@@ -126,6 +139,8 @@ export class QueryPlan {
       stats.replayed += walk.replayed
     }
     if (this.hasFallback) walkGroup(this.fallback, undefined)
+    for (const { index, expr } of this.plus)
+      new PlusRun(root, (path, value) => onMatch(index, path, value, false), options.circular === true).run(expr)
     walkGroup(this.nimma, this.zone)
     return stats
   }

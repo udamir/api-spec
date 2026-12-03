@@ -29,8 +29,8 @@ export interface FilterScope {
   readonly root: unknown
   /** Value `levels` steps above the node (1 = parent), `undefined` above the root. */
   ancestor(levels: number): unknown
-  /** Key `levels` steps above the node (1 = key of the parent), `undefined` above the root. */
-  ancestorKey(levels: number): Segment | undefined
+  /** Key `levels` steps above the node (1 = key of the parent), `undefined` above the root (jsonpath-plus: `null`). */
+  ancestorKey(levels: number): Segment | null | undefined
   /** Path from the root to the node. */
   path(): JsonPath
 }
@@ -93,6 +93,11 @@ export interface PathExpression {
   readonly finals: readonly FilterProgram[]
   /** How the expression shapes nimma's traversal zones (see README). */
   readonly zone: ZonePlan
+  /**
+   * jsonpath-plus syntax beyond the lenient grammar (`^` followed by more steps, `[/x]`, a trailing `.`): the
+   * expression as jsonpath-plus tokenizes it, run by the port of its trace instead of the automaton (`steps` is empty).
+   */
+  readonly plus: PlusLink | undefined
 }
 
 /** Callback of `QueryPlan.run`. `path` is a fresh array the engine never touches again. */
@@ -106,6 +111,11 @@ export interface RunOptions {
    * first visit of a (node, state) pair are recorded and replayed under the path of later visits, flagged `replayed`.
    */
   readonly shared?: (node: object) => boolean
+  /**
+   * Nodes nimma would find frozen: its traversal zones stop at a frozen object. In Spectral, json-ref-resolver's
+   * dereference (immer) freezes the resolved tree and every node of the entry it does not copy.
+   */
+  readonly frozen?: (node: object) => boolean
 }
 
 export interface RunStats {
@@ -119,4 +129,60 @@ export interface RunStats {
 export interface FieldTarget {
   readonly path: JsonPath
   readonly value: unknown
+}
+
+// jsonpath-plus expressions (plus.ts)
+
+/** Where a token is applied: its link in the expression, the frame, and whether keys are tried literally first. */
+export interface PlusStep {
+  readonly expr: PlusLink
+  readonly frame: PlusFrame
+  readonly literal: boolean
+}
+
+/** One token of `toPathArray`, compiled: what `_trace` does with it. */
+export interface PlusToken {
+  /** The token as written: after `*` or a backtick, jsonpath-plus first tries it as a key. */
+  readonly text: string
+  /** `^`, `~` and value types end their frame: it does not apply the parent selectors they return. */
+  readonly final: boolean
+  readonly apply: (run: PlusTracer, step: PlusStep) => ParentSelector[]
+}
+
+/** The rest of an expression: a token and what follows it (jsonpath-plus' `expr` arrays as a shared list). */
+export interface PlusLink {
+  readonly token: PlusToken
+  readonly next: PlusLink | null
+}
+
+/** A `^` that has not been applied yet: the frame that selected the node continues with `expr` from `path`. */
+export interface ParentSelector {
+  readonly path: JsonPath
+  readonly expr: PlusLink | null
+}
+
+/** The values one `_trace` call receives besides the expression. */
+export interface PlusFrame {
+  readonly value: unknown
+  readonly path: JsonPath
+  readonly parent: unknown
+  readonly parentKey: Segment | null
+}
+
+/** `[start:end:step]` as `_slice` reads it: an end of 0 (or none) is the length. */
+export interface PlusSlice {
+  readonly start: number
+  readonly end: number | undefined
+  readonly step: number
+}
+
+/** The `_trace` operations a compiled token uses (`PlusRun` of plus.ts). */
+export interface PlusTracer {
+  child(expr: PlusLink | null, frame: PlusFrame, key: Segment, literal: boolean): ParentSelector[]
+  emit(path: JsonPath, value: unknown): ParentSelector[]
+  trace(expr: PlusLink | null, frame: PlusFrame, literal?: boolean): ParentSelector[]
+  wildcard(next: PlusLink | null, frame: PlusFrame): ParentSelector[]
+  descend(expr: PlusLink, frame: PlusFrame): ParentSelector[]
+  slice(slice: PlusSlice, next: PlusLink | null, frame: PlusFrame): ParentSelector[]
+  filter(program: FilterProgram, next: PlusLink | null, frame: PlusFrame): ParentSelector[]
 }

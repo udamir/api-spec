@@ -37,10 +37,10 @@ const TYPE_TESTS: Readonly<Record<string, (value: unknown) => boolean>> = {
 }
 
 const contextual = (state: CompileState, name: string): Eval | undefined => {
-  const parentLevels = state.dialect === "nimma" ? 2 : 1
   const pathString = state.dialect === "nimma" ? quotedPath : barePath
   const table: Readonly<Record<string, Eval>> = {
-    "@parent": (scope) => scope.ancestor(parentLevels),
+    // nimma reads its history two entries back, and jsonpath-plus passes the parent of the filtered container
+    "@parent": (scope) => scope.ancestor(2),
     "@parentProperty": (scope) => scope.ancestorKey(1),
     "@path": (scope) => pathString(scope.path()),
   }

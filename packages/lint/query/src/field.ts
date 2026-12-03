@@ -2,24 +2,12 @@
 
 import { hasOwn, isObjectLike, type Segment } from "@fast-lint/core"
 import { member } from "./js-ops.ts"
+import { toFieldPath } from "./field-path.ts"
 import { QueryPlan } from "./plan.ts"
 import type { FieldTarget } from "./types.ts"
 
-/** lodash's `rePropName`: a name, a bracketed number or quoted string, or an empty name between separators. */
-const PROP_NAME = /[^.[\]]+|\[(?:(-?\d+(?:\.\d+)?)|(["'])((?:(?!\2)[^\\]|\\.)*?)\2)\]|(?=(?:\.|\[\])(?:\.|\[\]|$))/g
-const ESCAPE_CHAR = /\\(\\)?/g
 const DEEP_PROP = /\.|\[(?:[^[\]]*|(["'])(?:(?!\1)[^\\]|\\.)*?\1)\]/
 const PLAIN_PROP = /^\w*$/
-
-/** lodash's `toPath` for a string: `a.b[0]['c.d']` → `["a", "b", "0", "c.d"]`. */
-export const toFieldPath = (field: string): string[] => {
-  const path = field.startsWith(".") ? [""] : []
-  for (const match of field.matchAll(PROP_NAME)) {
-    const [text, number, quote, quoted] = match
-    path.push(quote !== undefined && quoted !== undefined ? quoted.replace(ESCAPE_CHAR, "$1") : (number ?? text))
-  }
-  return path
-}
 
 /** lodash's `isKey`: whether `get` reads `field` as one key instead of a path. */
 const isKey = (field: string, object: object): boolean =>

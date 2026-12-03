@@ -6,7 +6,8 @@ import { compileFilter } from "./filter-compile.ts"
 import { member } from "./js-ops.ts"
 import { sliceMatches } from "./slice.ts"
 import { JsonPathSyntaxError, parseJsonPath, type Modifier, type RawNode, type RawPath } from "./jsonpath-parser.ts"
-import type { Dialect, FilterProgram, PathExpression, SliceSpec, Step } from "./types.ts"
+import { compilePlus } from "./plus.ts"
+import type { Dialect, FilterProgram, PathExpression, PlusLink, SliceSpec, Step } from "./types.ts"
 import { inversionPoint, zonePlanOf } from "./zones.ts"
 
 interface BailNode {
@@ -196,24 +197,51 @@ const checkShape = (source: string, raw: RawPath): void => {
   if (raw.nodes.length === 0 && raw.modifiers.length > 0) invalid("~ and ^ need a node to apply to")
 }
 
-const parseEither = (source: string): { raw: RawPath; strict: boolean } => {
+const plusOrThrow = (source: string, error: unknown): PlusLink => {
+  if (!source.startsWith("$")) throw error
+  try {
+    return compilePlus(source)
+  } catch {
+    throw error
+  }
+}
+
+type Parsed = { readonly raw: RawPath; readonly strict: boolean } | { readonly plus: PlusLink }
+
+/** nimma's grammar, else the lenient one, else jsonpath-plus' tokenizer; the error is nimma's grammar's. */
+const parseEither = (source: string): Parsed => {
   try {
     return { raw: parseJsonPath(source, false), strict: true }
   } catch (error) {
     try {
       return { raw: parseJsonPath(source, true), strict: false }
     } catch {
-      throw error
+      return { plus: plusOrThrow(source, error) }
     }
   }
 }
+
+const plusExpression = (source: string, plus: PlusLink): PathExpression => ({
+  source,
+  dialect: "fallback",
+  steps: [],
+  up: 0,
+  key: false,
+  fixed: false,
+  allParents: false,
+  finals: [],
+  zone: { kind: "none" },
+  plus,
+})
 
 /**
  * Parses and lowers one expression. `jsonPathPlus` forces jsonpath-plus semantics (Spectral's `then.field`).
  * Throws `JsonPathSyntaxError` or `ExpressionSyntaxError` when it is invalid.
  */
 export const compileJsonPath = (source: string, jsonPathPlus = false): PathExpression => {
-  const { raw, strict } = parseEither(source)
+  const parsed = parseEither(source)
+  if ("plus" in parsed) return plusExpression(source, parsed.plus)
+  const { raw, strict } = parsed
   checkShape(source, raw)
   const bailed = isBailable([...raw.nodes.map(bailNode), ...raw.modifiers.map(() => MODIFIER_NODE)])
   const dialect: Dialect = strict && !bailed && !jsonPathPlus ? "nimma" : "fallback"
@@ -224,7 +252,7 @@ export const compileJsonPath = (source: string, jsonPathPlus = false): PathExpre
       : { steps: raw.nodes.map((node) => toStep(node, dialect, STANDARD)), finals: [], zone: { kind: "none" } }
   const fixed =
     dialect === "nimma" && !raw.allParents && raw.nodes.every((node) => node.type === "member" && !node.deep)
-  return { source, dialect, up, key, fixed, allParents: raw.allParents, ...lowered }
+  return { source, dialect, up, key, fixed, allParents: raw.allParents, ...lowered, plus: undefined }
 }
 
 /** `null` when the expression is valid in Spectral's JSONPath dialect, else the reason. */

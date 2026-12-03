@@ -117,6 +117,22 @@ describe("QueryPlan", () => {
     expect(paths(["$.*..y"], data)).toEqual([])
   })
 
+  it("restricts nimma's walk to its traversal zones except below objects the caller declares frozen", () => {
+    const data = { k: { x: 1, y: 2 }, a: 3 }
+    const expressions = ["$['a','k']", "$.k['y','x']"]
+    expect(new QueryPlan(expressions).zoned).toBe(true)
+    expect(new QueryPlan(["$..a", "$.k['y','x']"]).zoned).toBe(false)
+    expect(paths(expressions, data)).toEqual(['0:["a"]', '0:["k"]', '1:["k","y"]', '1:["k","x"]'])
+    const frozenK = { frozen: (node: object) => node === data.k }
+    expect(paths(expressions, data, frozenK)).toEqual(['0:["a"]', '0:["k"]', '1:["k","x"]', '1:["k","y"]'])
+    expect(paths(expressions, data, { frozen: () => true })).toEqual([
+      '0:["k"]',
+      '1:["k","x"]',
+      '1:["k","y"]',
+      '0:["a"]',
+    ])
+  })
+
   it("evaluates filters with nimma's context and pre-checks", () => {
     const data = { a: { b: { c: 1 }, n: null, s: "x" }, z: { b: { c: 2 } } }
     expect(paths(["$..[?(@parent && @parent.b && @parent.b.c === 1)]"], data)).toEqual(['0:["a","b","c"]'])

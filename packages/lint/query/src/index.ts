@@ -2,7 +2,8 @@
 // for many expressions in one walk, plus Spectral's `then.field` targets and message template expressions.
 
 export { compileJsonPath, validateJsonPath } from "./expression.ts"
-export { selectField, toFieldPath } from "./field.ts"
+export { selectField } from "./field.ts"
+export { toFieldPath } from "./field-path.ts"
 export { ExpressionSyntaxError } from "./filter-parser.ts"
 export { JsonPathSyntaxError } from "./jsonpath-parser.ts"
 export { QueryPlan } from "./plan.ts"

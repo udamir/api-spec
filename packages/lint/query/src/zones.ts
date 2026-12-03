@@ -109,9 +109,20 @@ export const buildZones = (plans: readonly ZonePlan[]): Zone | undefined => {
   return first
 }
 
+/** Nodes the walk treats as frozen besides the ones that are (`RunOptions.frozen`). */
+export type FrozenTest = (node: object) => boolean
+
+/** Whether nimma proxies an object: it does not for frozen, sealed or non-extensible objects, nor for arrays. */
+const proxied = (node: unknown, frozen: FrozenTest | undefined): boolean =>
+  isObject(node) &&
+  !Object.isFrozen(node) &&
+  !Object.isSealed(node) &&
+  Object.isExtensible(node) &&
+  frozen?.(node) !== true
+
 /** The zone below member `key` of a restricted object, `null` when the walk is unrestricted there. */
-export const childZone = (zone: Zone, key: string, child: unknown): Zone | null => {
-  if (!isObject(child) || Object.isFrozen(child) || Object.isSealed(child) || !Object.isExtensible(child)) return null
+export const childZone = (zone: Zone, key: string, child: unknown, frozen?: FrozenTest): Zone | null => {
+  if (!proxied(child, frozen)) return null
   const below = hasOwn(zone, "*") ? zone["*"] : zone[key]
   return below == null || hasOwn(below, "**") ? null : below
 }
@@ -121,8 +132,7 @@ export const zoneKeys = (zone: Zone, node: object): string[] =>
   hasOwn(zone, "*") ? Object.keys(node) : Object.keys(zone).filter((key) => hasOwn(node, key))
 
 /** Whether nimma proxies the root (it does not for frozen, sealed or non-extensible objects, nor for arrays' items). */
-export const zoneApplies = (root: unknown): boolean =>
-  isObject(root) && !Object.isFrozen(root) && !Object.isSealed(root) && Object.isExtensible(root)
+export const zoneApplies = (root: unknown, frozen?: FrozenTest): boolean => proxied(root, frozen)
 
 /**
  * nimma's inversion point: with exactly one deep node, not last, it matches the steps after it from the end of the

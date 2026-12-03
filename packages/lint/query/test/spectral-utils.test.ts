@@ -3,7 +3,8 @@
 
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
-import { selectField, toFieldPath } from "../src/field.ts"
+import { selectField } from "../src/field.ts"
+import { toFieldPath } from "../src/field-path.ts"
 import { compileTemplateExpression } from "../src/template.ts"
 
 const require = createRequire(import.meta.url)
