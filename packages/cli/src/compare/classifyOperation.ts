@@ -139,13 +139,22 @@ function fields(scope: OperationScope, site: Site, pair: Pair, table: Readonly<R
   }
 }
 
-/** A field that is breaking when it becomes `true` (`required`). */
+function isTrue(node: ModelNode | undefined): boolean {
+  return node?.t === 'leaf' && node.value === true;
+}
+
+/**
+ * A `required` flag. For data the server reads (`in`) it is breaking when it becomes `true` (a client must now send
+ * it), unless a schema default softens it; for data the server writes (`out`: response headers, callback requests) it
+ * is breaking when it stops being `true` (a client relied on it).
+ */
 function requiredFlag(rule: string, defaultSchema?: (parents: Pair) => boolean): FieldHandler {
   return (scope, site, pair, parents) => {
-    const becomesTrue = pair.after?.t === 'leaf' && pair.after.value === true;
-    const softened = defaultSchema?.(parents) === true;
-    const verdict = { class: becomesTrue && !softened ? BREAKING : NON_BREAKING, rule };
-    emit(scope, site, { keyword: 'required', pair, verdict });
+    const breaks =
+      site.side === 'in'
+        ? isTrue(pair.after) && defaultSchema?.(parents) !== true
+        : isTrue(pair.before) && !isTrue(pair.after);
+    emit(scope, site, { keyword: 'required', pair, verdict: { class: breaks ? BREAKING : NON_BREAKING, rule } });
   };
 }
 

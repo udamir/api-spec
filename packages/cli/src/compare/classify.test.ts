@@ -391,10 +391,18 @@ describe('classifyEndpoints', () => {
     ).toEqual([
       ['/responses/200/headers/X/description', 'annotation', 'annotation'],
       ['/responses/200/headers/X/explode', 'parameter-style', 'breaking'],
-      ['/responses/200/headers/X/required', 'body-required', 'breaking'],
+      ['/responses/200/headers/X/required', 'body-required', 'non-breaking'],
       ['/responses/200/headers/X/schema/enum', 'enum-keyword', 'non-breaking'],
       ['/responses/200/headers/X/style', 'parameter-style', 'breaking'],
     ]);
+    const rate = (required?: boolean): JsonObject =>
+      doc(response(headers({ X: { schema: { type: 'integer' }, ...(required === undefined ? {} : { required }) } })));
+    expect(rows(rate(true), rate(false))).toEqual([['/responses/200/headers/X/required', 'body-required', 'breaking']]);
+    expect(rows(rate(true), rate())).toEqual([['/responses/200/headers/X/required', 'body-required', 'breaking']]);
+    expect(rows(rate(false), rate(true))).toEqual([
+      ['/responses/200/headers/X/required', 'body-required', 'non-breaking'],
+    ]);
+    expect(rows(rate(false), rate())).toEqual([['/responses/200/headers/X/required', 'body-required', 'non-breaking']]);
     const [header] = endpoint(
       doc(response(headers({ X: { schema: { type: 'string' } } }))),
       doc(response(headers({ X: { schema: { type: 'string', maxLength: 1 } } }))),
@@ -559,8 +567,16 @@ describe('classifyEndpoints', () => {
     expect(rows(doc({ responses: {} }), doc(callback({})))).toEqual([['/callbacks/done', 'operation', 'non-breaking']]);
     const extra = patched(callback({}), '/callbacks/more', {});
     expect(rows(doc(callback({})), doc(extra))).toEqual([['/callbacks/more', 'operation', 'non-breaking']]);
-    const plain = callback({});
+    const optionalBody = callback({ type: 'string' });
     const post = '/callbacks/done/{$request.body#~1url}/post';
+    const requiredBody = patched(optionalBody, `${post}/requestBody/required`, true);
+    expect(rows(doc(requiredBody), doc(optionalBody))).toEqual([
+      [`${post}/requestBody/required`, 'body-required', 'breaking'],
+    ]);
+    expect(rows(doc(optionalBody), doc(requiredBody))).toEqual([
+      [`${post}/requestBody/required`, 'body-required', 'non-breaking'],
+    ]);
+    const plain = callback({});
     const withResponse = patched(plain, post, {
       requestBody: { content: { 'application/json': { schema: {} } } },
       responses: { '200': { description: 'ok', content: { 'application/json': { schema: { type: 'string' } } } } },

@@ -82,7 +82,7 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
     add: B,
     remove: N,
     replace: 'B if it becomes true without schema default',
-    out: SAME,
+    out: 'B if it stops being true, else N',
     source: 'asd',
   },
   {
@@ -110,7 +110,7 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
     add: B,
     remove: N,
     replace: 'B if it becomes true',
-    out: SAME,
+    out: 'B if it stops being true, else N',
     source: 'asd',
   },
   { rule: 'media-type', area: 'media type', add: N, remove: B, replace: 'per field', out: SAME, source: 'asd' },
