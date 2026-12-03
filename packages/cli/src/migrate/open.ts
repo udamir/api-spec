@@ -89,7 +89,6 @@ export async function mergedIntoHead(git: GitContext, tag: string): Promise<bool
     if (await listedAt(git, entry.parents.slice(0, 1), tag)) continue;
     return listedAt(git, entry.parents.slice(1), tag);
   }
-  /* v8 ignore next -- the oldest commit that changed the inventory created it, so its first parent lists nothing */
   return false;
 }
 

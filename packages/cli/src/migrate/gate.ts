@@ -56,7 +56,6 @@ export function storeOfFiles(files: ReadonlyMap<string, Uint8Array>): FileStore 
 }
 
 function member(tree: Tree, file: string, key: string): Json | undefined {
-  /* v8 ignore next -- called with files of the tree */
   const value = tree.files.get(file)?.value ?? null;
   return isJsonObject(value) ? getProp(value, key) : undefined;
 }

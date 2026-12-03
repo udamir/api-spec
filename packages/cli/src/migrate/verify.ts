@@ -175,7 +175,6 @@ export async function replay(input: {
   const cache: ParseCache = new Map();
   for (const { file, migration } of input.migrations) {
     last = applyToBase({ base, migration, file, layout: input.layout });
-    /* v8 ignore next -- merged migrations applied when they merged; a failure is reported as it is */
     if (!last.ok) return last;
     base = await baseOfExpected(last, input.layout, cache);
   }

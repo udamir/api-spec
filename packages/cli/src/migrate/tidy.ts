@@ -114,7 +114,6 @@ function attempt(input: TidyInput, changes: readonly ChangeGroup[], reference: E
   const { changes: kept, dropped } = dropNoEffect(input, changes);
   const migration = { ...input.migration, changes: kept };
   const expected = applyToBase({ base: input.base, migration, file: input.file, layout: input.layout });
-  /* v8 ignore next -- folds keep the result (equivalent); the comparison is the proof of MCD §9 */
   return expected.ok && equivalent(reference, expected) ? { migration, dropped, expected } : undefined;
 }
 

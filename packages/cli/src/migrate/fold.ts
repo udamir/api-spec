@@ -35,7 +35,6 @@ function noteOf(item: { readonly note?: string }): { note?: string } {
 }
 
 function opOf(list: ChangeListName, item: { path: string; value?: Json; to?: string; note?: string }): Op {
-  /* v8 ignore next -- value items have a value and rename items a target; the defaults stand for the others */
   return { list, path: segmentsOf(item.path), value: item.value ?? null, to: item.to ?? '', ...noteOf(item) };
 }
 
@@ -119,7 +118,6 @@ const SAME_NODE: Readonly<Record<ChangeListName, Folder>> = {
   },
   remove: (ops, at, op) => {
     const prior = ops[at];
-    /* v8 ignore next -- the caller found it */
     if (prior === undefined || op.list !== 'add') return false;
     ops[at] = { ...prior, list: 'update', value: op.value };
     return true;
