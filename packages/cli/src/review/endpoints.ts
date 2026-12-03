@@ -150,7 +150,7 @@ function operationNamed(model: EffectiveModel, operationId: string): ModelNode |
 /** The changes from one operation to another, compared as if both had `route`, without the always-present ones. */
 function operationChanges(model: EffectiveModel, route: string, pair: readonly [ModelNode, ModelNode]): ApiChange[] {
   const single = (operation: ModelNode): EffectiveModel => ({ ...model, operations: new Map([[route, operation]]) });
-  const found = classifyEndpoints(single(pair[0]), single(pair[1]))[0]?.changes ?? [];
+  const found = classifyEndpoints(single(pair[0]), single(pair[1])).flatMap((item) => item.changes);
   return found.filter((change) => !VERSION_NOISE.has(change.pointer)).map(apiChange);
 }
 
