@@ -37,10 +37,12 @@ export {
 export { diffEdits, migrationJson, writeMigration } from './write.ts';
 export {
   APPLIED_RECORD,
+  appliedRecordText,
   editedSinceApply,
   migrationDigest,
   readRecord,
   runApply,
+  stagedGate,
   treeHashes,
   uncapturedFiles,
   unrecordedFinding,
@@ -94,6 +96,7 @@ export {
 } from './gate.ts';
 export {
   inventoryAt,
+  mergedIntoHead,
   migrationFiles,
   openMigration,
   openMigrationFiles,
@@ -111,6 +114,7 @@ export {
   contentContext,
   fileBytes,
   fileValue,
+  isExpectedPath,
   newFile,
   stateOfTree,
   type ModelInfo,
@@ -118,6 +122,15 @@ export {
   type TreeState,
 } from './state.ts';
 export { runStatus, type StatusInput, type StatusOutcome } from './status.ts';
+export {
+  PREPARE_TRAILERS,
+  changedFromCommit,
+  isPrepared,
+  preparedFiles,
+  preparedState,
+  type PreparedInput,
+  type PreparedState,
+} from './prepared.ts';
 export { contextResolver, equivalent, tidyMigration, type TidyInput, type TidyResult } from './tidy.ts';
 export { baseOfExpected, firstDifference, locatedChanges, replay, treeDifferences, type Difference } from './verify.ts';
 export { watchApply, watchFinding, type WatchEnd, type WatchInput } from './watch.ts';

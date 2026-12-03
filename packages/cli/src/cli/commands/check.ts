@@ -273,6 +273,16 @@ export async function runCheckCommand(env: CommandEnv, flags: CheckFlags): Promi
   }
 }
 
+/** The check pipeline on a given store (the staged tree `prepare` validates), without a changed-file scope. */
+export async function checkStore(env: CommandEnv, flags: CheckFlags, store: FileStore): Promise<CheckRun> {
+  const sources: Sources = { store, git: { cwd: env.cwd }, close: () => Promise.resolve() };
+  try {
+    return await checkSources(env, flags, sources);
+  } finally {
+    await sources.close();
+  }
+}
+
 function stageData(result: CheckResult | undefined): Json {
   return (result?.stages ?? []).map((stage) => ({
     id: stage.id,

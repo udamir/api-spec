@@ -77,10 +77,11 @@ export interface NewOutcome {
   readonly plan: readonly PlannedOperation[];
 }
 
-async function targetOf(git: GitContext, target: string | undefined): Promise<Target> {
+/** The target (`--target`, the upstream, `origin/HEAD`) when there is one, and the base: its tip, else HEAD. */
+async function targetOf(git: GitContext, target: string | undefined): Promise<{ found?: Target; base: Target }> {
   const found = await resolveTarget(git, target);
-  if (found !== undefined) return found;
-  return { ref: 'HEAD', commit: await resolveRef(git, 'HEAD') };
+  if (found !== undefined) return { found, base: found };
+  return { base: { ref: 'HEAD', commit: await resolveRef(git, 'HEAD') } };
 }
 
 function refusal(findings: readonly Finding[]): NewOutcome {
@@ -88,12 +89,18 @@ function refusal(findings: readonly Finding[]): NewOutcome {
 }
 
 /** Why the tag cannot start a migration: missing, malformed (RV-004), or already merged on the target (RV-005). */
-async function tagRefusal(input: NewInput, tag: string, target: Target): Promise<NewOutcome | undefined> {
+async function tagRefusal(
+  input: NewInput,
+  tag: string,
+  targets: { found?: Target; base: Target },
+): Promise<NewOutcome | undefined> {
   const file = migrationPath(tag);
-  const open = await openMigrationFiles({ store: new FsStore(input.root), git: input.git, target });
+  const target = targets.base;
+  const store = new FsStore(input.root);
+  const open = await openMigrationFiles({ store, git: input.git, ...optional('target', targets.found) });
   if (open.length > 0) return refusal(open.map((path) => rule('RV-005', 'several-open', { file: path })));
   const merged = await readFileAt(input.git, target.commit, file);
-  const existing = await new FsStore(input.root).read(file);
+  const existing = await store.read(file);
   return merged === undefined && existing === undefined ? undefined : refusal([rule('RV-005', 'tag-merged', { file })]);
 }
 
@@ -105,8 +112,9 @@ export async function runNew(input: NewInput): Promise<NewOutcome> {
   const problem = tagProblem(tag, input.manifest.change.tagPattern);
   if (problem !== undefined)
     return refusal([createFinding(MIGRATE_REGISTRY.require('RV-004'), { template: problem, actual: tag })]);
-  const target = await targetOf(input.git, input.target);
-  const refused = await tagRefusal(input, tag, target);
+  const targets = await targetOf(input.git, input.target);
+  const target = targets.base;
+  const refused = await tagRefusal(input, tag, targets);
   if (refused !== undefined) return refused;
   const file = migrationPath(tag);
   const migration: Migration = { migration: tag, tag, title, base: target.commit, changes: [] };
