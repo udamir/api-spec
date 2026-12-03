@@ -292,6 +292,34 @@ export async function bundleTree(input: BundleInput): Promise<BundleResult> {
   };
 }
 
+/** An output's findings, for their levels only: BD-004 problems are not located (that needs the source map). */
+function outputLevels(
+  prepared: Prepared,
+  kind: OutputKind,
+  context: { readonly options: BundleOptions; readonly digest: string },
+): Finding[] {
+  const normal = normalized(prepared, kind, context.options);
+  const document = canonical(stamped(normal.document, context.options, context.digest));
+  const problems = validateOutput(document).map((problem) =>
+    createFinding(BD.require('BD-004'), { template: problem.template, pointer: problem.pointer }),
+  );
+  return [...normal.findings, ...problems];
+}
+
+/**
+ * `bundleTree`'s `blocked` and `assembled` without the outputs: nothing is serialized and no source map is built (a
+ * changelog models every merged commit and needs only these two). The same stages run in the same order; only the
+ * location of BD-004 findings is skipped, which no level depends on.
+ */
+export async function bundleState(input: BundleInput): Promise<Pick<BundleResult, 'blocked' | 'assembled'>> {
+  const digest = sourceDigestOf(input.tree, input.manifest);
+  const checks = await checkStage(input);
+  if (checks.some(isError)) return { blocked: true };
+  const prepared = prepare(input.tree, input.options.stripExtensions);
+  const own = input.options.outputs.flatMap((kind) => outputLevels(prepared, kind, { options: input.options, digest }));
+  return { blocked: [...variantFindings(prepared), ...own].some(isError), assembled: prepared.clean };
+}
+
 /** `--verify` (BD-005): bundles twice and compares every output byte for byte. */
 export async function verifyBundle(input: BundleInput, first: BundleResult): Promise<Finding[]> {
   const second = await bundleTree(input);

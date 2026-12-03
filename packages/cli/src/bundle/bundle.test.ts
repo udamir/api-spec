@@ -11,6 +11,7 @@ import { parseYaml } from '../yaml/index.ts';
 import {
   BUNDLE_MANIFEST,
   bundleComponents,
+  bundleState,
   bundleTree,
   entryDocument,
   hoistMarkers,
@@ -561,6 +562,35 @@ describe('outputs', () => {
     const parsed = parseYaml(render?.text ?? '');
     expect(parsed.ok).toBe(true);
     expect(parsed.value).toEqual(render?.document);
+  });
+});
+
+describe('bundleState', () => {
+  it('decides blocked and assembled as bundleTree does, without outputs', async () => {
+    const missing = { ...CATALOG };
+    delete missing['types/ItemStatus.yaml'];
+    const noRoot = { ...CATALOG };
+    delete noRoot['openapi.yaml'];
+    const conflict = {
+      ...CATALOG,
+      'schemas/Item/summary.yaml': model('  $ref: ./Item.yaml#/v1.0\n  properties:\n    name:\n      type: integer\n'),
+    };
+    const cases: readonly [FileMap, Partial<BundleOptions>][] = [
+      [CATALOG, {}],
+      [CATALOG, { outputs: ['generator'], allof: 'keep' }],
+      [{ ...CATALOG, 'types/ItemStatus.yaml': 'v1.0: [' }, {}],
+      [missing, {}],
+      [missing, { skipCheck: true }],
+      [noRoot, { outputs: ['render'], stampSource: true }],
+      [conflict, {}],
+      [conflict, { outputs: ['generator'] }],
+    ];
+    for (const [files, options] of cases) {
+      const input = { tree: await buildTree(files), options: { ...OPTIONS, ...options } };
+      const full = await bundleTree(input);
+      const state = await bundleState(input);
+      expect([state.blocked, state.assembled]).toEqual([full.blocked, full.assembled]);
+    }
   });
 });
 

@@ -6,7 +6,7 @@
  * effective model merges it into the referenced schema (AD §16.3), so changes are named at the resolved contract and
  * `allOf` stays for real compositions (the generator output writes every projection as an `allOf`).
  */
-import { bundleTree } from '../bundle/index.ts';
+import { bundleState } from '../bundle/index.ts';
 import { buildModel, type EffectiveModel } from '../compare/index.ts';
 import {
   DEFAULT_LAYOUT,
@@ -86,14 +86,37 @@ async function extraFiles(store: FileStore): Promise<Map<string, Uint8Array>> {
 export interface SideCaches {
   readonly trees: ParseCache;
   readonly migrations: Map<string, Migration | undefined>;
+  /** File bytes by git blob id: a blob unchanged between revisions is read from git once */
+  readonly blobs: Map<string, Uint8Array>;
 }
 
 export function sideCaches(): SideCaches {
-  return { trees: new Map(), migrations: new Map() };
+  return { trees: new Map(), migrations: new Map(), blobs: new Map() };
 }
 
+/** A commit's store whose blobs are read through the shared cache (the same bytes object for the same blob). */
+function cachedBlobs(store: GitTreeStore, blobs: Map<string, Uint8Array>): FileStore {
+  return {
+    kind: store.kind,
+    list: (prefix) => store.list(prefix),
+    read: async (path) => {
+      const id = store.blobId(path);
+      const known = id === undefined ? undefined : blobs.get(id);
+      if (known !== undefined) return known;
+      const bytes = await store.read(path);
+      if (id !== undefined && bytes !== undefined) blobs.set(id, bytes);
+      return bytes;
+    },
+  };
+}
+
+/** Digests by bytes object (the blob cache hands out the same bytes for the same blob; bytes are never mutated). */
+const DIGESTS = new WeakMap<Uint8Array, string>();
+
 function parsedMigration(path: string, bytes: Uint8Array, caches: SideCaches): Migration | undefined {
-  const key = `${path}\n${sha256(bytes)}`;
+  const digest = DIGESTS.get(bytes) ?? sha256(bytes);
+  DIGESTS.set(bytes, digest);
+  const key = `${path}\n${digest}`;
   if (caches.migrations.has(key)) return caches.migrations.get(key);
   const migration = parseMigration(bytes, { file: path }).migration;
   caches.migrations.set(key, migration);
@@ -119,7 +142,7 @@ async function bundledModel(tree: Tree, manifest: Manifest): Promise<EffectiveMo
     stampSource: false,
     stripExtensions: manifest.bundle.stripExtensions,
   };
-  const result = await bundleTree({ tree, options });
+  const result = await bundleState({ tree, options });
   return result.blocked || result.assembled === undefined ? undefined : buildModel(result.assembled);
 }
 
@@ -153,7 +176,8 @@ export async function loadSide(store: FileStore, label: SideLabel, caches = side
 export async function loadRevision(git: GitContext, rev: string, caches?: SideCaches): Promise<Side> {
   const store = await GitTreeStore.open(git, rev);
   try {
-    return await loadSide(store, { rev, commit: store.commit }, caches);
+    const read = caches === undefined ? store : cachedBlobs(store, caches.blobs);
+    return await loadSide(read, { rev, commit: store.commit }, caches);
   } finally {
     await store.close();
   }
