@@ -196,11 +196,40 @@ function content(scope: OperationScope, site: Site, pair: Pair): void {
   );
 }
 
-const DEFAULT_STYLES: ReadonlySet<string> = new Set(['form', 'simple']);
+/** Locations whose default `style` is `form`; every other location (and a response header) defaults to `simple`. */
+const FORM_LOCATIONS: ReadonlySet<string> = new Set(['query', 'cookie']);
 
 function leafText(node: ModelNode | undefined, key: string): string | undefined {
   const value = childOf(node, key);
   return value?.t === 'leaf' && isString(value.value) ? value.value : undefined;
+}
+
+/**
+ * The effective `style` of a parameter or header: the explicit value, else `form` for `query` and `cookie` and `simple`
+ * for `path`, `header` and a response header (OpenAPI 3.1 §4.8.12.1). A value that is not a string stays distinct.
+ */
+function styleOf(node: ModelNode | undefined): string {
+  const style = childOf(node, 'style');
+  if (style === undefined) return FORM_LOCATIONS.has(leafText(node, 'in') ?? '') ? 'form' : 'simple';
+  return valueText(style) ?? `#${style.hash}`;
+}
+
+/** The effective `explode`: the explicit value, else `true` for the `form` style and `false` for any other. */
+function explodeOf(node: ModelNode | undefined): string {
+  const explode = childOf(node, 'explode');
+  if (explode === undefined) return String(styleOf(node) === 'form');
+  return explode.t === 'leaf' && typeof explode.value === 'boolean' ? String(explode.value) : `#${explode.hash}`;
+}
+
+/**
+ * `style` or `explode` of a parameter or header: breaking when the effective serialization changes (the wire format
+ * of the value), an annotation when only its explicitness does (a default written out or dropped).
+ */
+function serialization(keyword: 'style' | 'explode', effective: (node: ModelNode | undefined) => string): FieldHandler {
+  return (scope, site, pair, parents) => {
+    const same = effective(parents.before) === effective(parents.after);
+    emit(scope, site, { keyword, pair, verdict: { class: same ? ANNOTATION : BREAKING, rule: 'parameter-style' } });
+  };
 }
 
 function hasSchemaDefault(parents: Pair): boolean {
@@ -212,19 +241,8 @@ const PARAMETER: Readonly<Record<string, FieldHandler>> = {
   required: requiredFlag('parameter-required', hasSchemaDefault),
   schema: schemaField,
   content,
-  style: (scope, site, pair) => {
-    const style = valueText(pair.after ?? pair.before);
-    const neutral = actionOf(pair) !== 'replace' && DEFAULT_STYLES.has(style ?? '');
-    emit(scope, site, {
-      keyword: 'style',
-      pair,
-      verdict: { class: neutral ? ANNOTATION : BREAKING, rule: 'parameter-style' },
-    });
-  },
-  explode: (scope, site, pair) => {
-    const verdict = { class: actionOf(pair) === 'replace' ? BREAKING : ANNOTATION, rule: 'parameter-style' };
-    emit(scope, site, { keyword: 'explode', pair, verdict });
-  },
+  style: serialization('style', styleOf),
+  explode: serialization('explode', explodeOf),
 };
 
 function valueText(node: ModelNode | undefined): string | undefined {
@@ -322,10 +340,8 @@ const HEADER: Readonly<Record<string, FieldHandler>> = {
   required: requiredFlag('body-required'),
   schema: schemaField,
   content,
-  style: (scope, site, pair) =>
-    emit(scope, site, { keyword: 'style', pair, verdict: { class: BREAKING, rule: 'parameter-style' } }),
-  explode: (scope, site, pair) =>
-    emit(scope, site, { keyword: 'explode', pair, verdict: { class: BREAKING, rule: 'parameter-style' } }),
+  style: serialization('style', styleOf),
+  explode: serialization('explode', explodeOf),
 };
 
 const RESPONSE: Readonly<Record<string, FieldHandler>> = {

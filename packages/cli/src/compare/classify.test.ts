@@ -393,7 +393,7 @@ describe('classifyEndpoints', () => {
       ['/responses/200/headers/X/explode', 'parameter-style', 'breaking'],
       ['/responses/200/headers/X/required', 'body-required', 'non-breaking'],
       ['/responses/200/headers/X/schema/enum', 'enum-keyword', 'non-breaking'],
-      ['/responses/200/headers/X/style', 'parameter-style', 'breaking'],
+      ['/responses/200/headers/X/style', 'parameter-style', 'annotation'],
     ]);
     const rate = (required?: boolean): JsonObject =>
       doc(response(headers({ X: { schema: { type: 'integer' }, ...(required === undefined ? {} : { required }) } })));
@@ -403,6 +403,14 @@ describe('classifyEndpoints', () => {
       ['/responses/200/headers/X/required', 'body-required', 'non-breaking'],
     ]);
     expect(rows(rate(false), rate())).toEqual([['/responses/200/headers/X/required', 'body-required', 'non-breaking']]);
+    const styled = (extra: JsonObject): JsonObject =>
+      doc(response(headers({ X: { schema: { type: 'string' }, ...extra } })));
+    expect(rows(styled({}), styled({ explode: false }))).toEqual([
+      ['/responses/200/headers/X/explode', 'parameter-style', 'annotation'],
+    ]);
+    expect(rows(styled({}), styled({ style: 'form' }))).toEqual([
+      ['/responses/200/headers/X/style', 'parameter-style', 'breaking'],
+    ]);
     const [header] = endpoint(
       doc(response(headers({ X: { schema: { type: 'string' } } }))),
       doc(response(headers({ X: { schema: { type: 'string', maxLength: 1 } } }))),
@@ -458,7 +466,28 @@ describe('classifyEndpoints', () => {
       rows(doc(params([{ ...limit, style: 'form' }])), doc(params([{ ...limit, style: 'spaceDelimited' }]))),
     ).toEqual([['/parameters/[in=query,name=limit]/style', 'parameter-style', 'breaking']]);
     expect(rows(doc(params([limit])), doc(params([{ ...limit, explode: false }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, explode: true }])))).toEqual([
       ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'annotation'],
+    ]);
+    expect(rows(doc(params([{ ...limit, explode: false }])), doc(params([limit])))).toEqual([
+      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([id])), doc(params([{ ...id, explode: false }])))).toEqual([
+      ['/parameters/[in=path,name=id]/explode', 'parameter-style', 'annotation'],
+    ]);
+    expect(rows(doc(params([id])), doc(params([{ ...id, explode: true }])))).toEqual([
+      ['/parameters/[in=path,name=id]/explode', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([id])), doc(params([{ ...id, style: 'form' }])))).toEqual([
+      ['/parameters/[in=path,name=id]/style', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, style: 'simple' }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/style', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, explode: 'no' }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
     ]);
     expect(rows(doc(params([{ ...limit, explode: true }])), doc(params([{ ...limit, explode: false }])))).toEqual([
       ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
