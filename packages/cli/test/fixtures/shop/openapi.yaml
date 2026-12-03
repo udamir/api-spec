@@ -14,11 +14,10 @@
 # - nullable fields (C30-02), a boolean exclusiveMinimum (Money.amount, C30-06), schema examples (C30-07), path-level
 #   parameters, components/parameters reused by every list endpoint (Limit, Cursor).
 # - Payment is a discriminator over CardPayment and BankPayment with implicit mapping (wire values are the
-#   component names).
+#   component names in the input); `init` makes the mapping explicit (AD §8.4), so it does not import as SC-011.
 # - Warehouse is a public model no endpoint reaches (schemas/Warehouse.yaml); T4 renames its `zip` to `postalCode`.
-# - Two lint-level problems that import as warnings and T1 fixes through a migration:
-#   1. DELETE /api/v1/products/{sku} has no summary (OA-011);
-#   2. Product lists `category` in `required` but does not define it (SC-004).
+# - A lint-level problem that imports as a warning and T1 fixes through its migration (annotation-only, so it never
+#   trips RV-006): DELETE /api/v1/products/{sku} has no summary (OA-011, a hand-written `add /summary`).
 openapi: 3.0.3
 info:
   title: Shop
@@ -866,12 +865,10 @@ components:
     Product:
       description: A product of the catalogue
       type: object
-      # Deliberate lint problem 2 (SC-004): `category` is required but not defined.
       required:
         - sku
         - name
         - price
-        - category
       properties:
         sku:
           $ref: '#/components/schemas/Sku'

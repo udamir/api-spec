@@ -88,11 +88,8 @@ const ROUTES = [
   'PUT /api/v1/products/{sku}',
 ];
 
-/** The two lint-level problems the contract carries on purpose (SCENARIO.md "Fixture"), fixed later by T1. */
-const IMPORTED_WARNINGS = [
-  'W OA-011 api/products/deleteProduct.yaml /summary',
-  'W SC-004 schemas/Product.yaml /v1.0/required/0',
-];
+/** The lint-level problem the contract carries on purpose (SCENARIO.md "Fixture"), fixed later by T1. */
+const IMPORTED_WARNINGS = ['W OA-011 api/products/deleteProduct.yaml /summary'];
 
 const NOTE = 'Import of test/fixtures/shop/openapi.yaml (OpenAPI 3.0.3, mode shared)';
 
@@ -246,7 +243,7 @@ describe('S0: baseline on master', () => {
     expect(s0.doctor.report?.counts.total).toBe(0);
   });
 
-  it('S0.4 check reports only the two imported lint findings, as warnings', () => {
+  it('S0.4 check reports only the imported lint finding, a warning', () => {
     const report = s0.check.report;
     expect(report?.exit).toEqual({ code: 0, condition: 'success' });
     expect(report === undefined ? [] : findingLines(report)).toEqual(IMPORTED_WARNINGS);
@@ -256,16 +253,15 @@ describe('S0: baseline on master', () => {
     const [first, second] = s0.dist;
     expect([...first.keys()]).toEqual(['bundle.json', 'shop.generator.yaml', 'shop.yaml']);
     expect([...second]).toEqual([...first]);
-    expect(s0.bundle.report?.findings.map((finding) => finding.rule).sort()).toEqual(['OA-011', 'SC-004']);
+    expect(s0.bundle.report?.findings.map((finding) => finding.rule).sort()).toEqual(['OA-011']);
     for (const output of ['shop.yaml', 'shop.generator.yaml']) {
       const document = parseYaml(first.get(output)?.toString('utf8') ?? '', { file: output });
       if (!isJsonObject(document.value)) throw new Error(`${output} is not a document`);
       expect(document.value['openapi'], output).toBe('3.1.0');
       expect(at(document.value, '/info/title'), output).toBe('Shop');
       const problems = await lintAssembled(document.value);
-      // the two imported problems, nothing else: the outputs are valid OpenAPI 3.1 for Redocly's struct rules
+      // the imported problem, nothing else: the outputs are valid OpenAPI 3.1 for Redocly's struct rules
       expect(problems.map((problem) => `${problem.code} ${problem.pointer}`).sort(), output).toEqual([
-        'no-required-schema-properties-undefined /components/schemas/Product/required/0',
         'operation-summary /paths/~1api~1v1~1products~1{sku}/delete/summary',
       ]);
     }
