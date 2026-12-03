@@ -3,18 +3,22 @@
  *
  * Hooks for later modules:
  * - a module that reports findings exports its `RuleDef[]` and adds it to `RULE_SETS`;
- * - the model layer adds `manifest` and `migration` to `SCHEMAS`; `aspec rules` then offers `--manifest-schema` and
- *   `--migration-schema` (one option `--<name>-schema` per entry, AD §11.1).
+ * - `SCHEMAS` holds the report, manifest and migration schemas; `aspec rules` offers one option `--<name>-schema` per
+ *   entry (`--report-schema`, `--manifest-schema`, `--migration-schema`, AD §11.1).
  */
+import { LAYOUT_RULES, MANIFEST_SCHEMA } from '../layout/index.ts';
+import { MIGRATION_SCHEMA } from '../migrate/index.ts';
 import { CORE_RULES, REPORT_SCHEMA, createRuleRegistry, type RuleDef, type RuleRegistry } from '../report/index.ts';
+import { RV_RULES } from '../revision/index.ts';
+import { TXN_RULES } from '../txn/index.ts';
 import type { JsonObject } from '../util/index.ts';
 
 /** JSON Schemas by name, printed by `aspec rules --<name>-schema`. */
 export type SchemaCatalog = Readonly<Record<string, JsonObject>>;
 
-export const RULE_SETS: readonly (readonly RuleDef[])[] = [CORE_RULES];
+export const RULE_SETS: readonly (readonly RuleDef[])[] = [CORE_RULES, RV_RULES, LAYOUT_RULES, TXN_RULES];
 
-export const SCHEMAS: SchemaCatalog = { report: REPORT_SCHEMA };
+export const SCHEMAS: SchemaCatalog = { report: REPORT_SCHEMA, manifest: MANIFEST_SCHEMA, migration: MIGRATION_SCHEMA };
 
 /** The registry of every rule the CLI can report. */
 export function cliRegistry(sets: readonly (readonly RuleDef[])[] = RULE_SETS): RuleRegistry {

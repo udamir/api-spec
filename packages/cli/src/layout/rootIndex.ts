@@ -10,6 +10,7 @@ import {
   getProp,
   isJsonObject,
   objectFromEntries,
+  pushTo,
   sortCodePoint,
   type Json,
   type JsonObject,
@@ -34,7 +35,7 @@ function group(endpoints: readonly IndexedEndpoint[], kind: Route['kind']): Json
   for (const { file, route } of endpoints) {
     if (route.kind !== kind) continue;
     const key = route.kind === 'path' ? route.path : route.name;
-    byKey.set(key, [...(byKey.get(key) ?? []), [route.method.toLowerCase(), { $ref: refOf(file) }]]);
+    pushTo(byKey, key, [route.method.toLowerCase(), { $ref: refOf(file) }]);
   }
   if (byKey.size === 0) return undefined;
   const items = sortCodePoint(byKey.entries(), ([key]) => key).map(([key, methods]): readonly [string, Json] => [

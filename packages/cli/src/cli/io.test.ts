@@ -70,7 +70,7 @@ describe('catalog and discovery', () => {
   it('builds the registry from rule sets and ships the report schema', () => {
     expect(cliRegistry().size).toBe(RULE_SETS.flat().length);
     expect(cliRegistry([]).size).toBe(0);
-    expect(Object.keys(SCHEMAS)).toEqual(['report']);
+    expect(Object.keys(SCHEMAS)).toEqual(['report', 'manifest', 'migration']);
   });
 
   it('discovers the command modules through the build-time glob', async () => {

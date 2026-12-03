@@ -1,0 +1,13 @@
+export { GATE_MODES, type GateHook, type GateInput, type GateMode, type GateOutcome } from './gate.ts';
+export {
+  JOURNAL_FILE,
+  TXN_FOLDER,
+  commitCrashpoints,
+  commitJournaled,
+  recoverTransactions,
+  type CommitInput,
+  type Recovered,
+} from './journal.ts';
+export { OverlayStore, type PlannedFile, type StagedChange } from './overlay.ts';
+export { TXN_RULES } from './rules.ts';
+export { runTransaction, type TransactionInput, type TransactionResult } from './transaction.ts';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { containerEntries, getOr, optional, zip } from './index.ts';
+import { containerEntries, getOr, optional, pushTo, zip } from './index.ts';
 
 describe('optional', () => {
   it('adds a member only for a defined value', () => {
@@ -34,5 +34,14 @@ describe('zip', () => {
       [2, 'b'],
     ]);
     expect(zip([1], ['a', 'b'])).toEqual([[1, 'a']]);
+  });
+});
+
+describe('pushTo', () => {
+  it('appends to the list of a key', () => {
+    const map = new Map<string, number[]>();
+    pushTo(map, 'a', 1);
+    pushTo(map, 'a', 2);
+    expect(map.get('a')).toEqual([1, 2]);
   });
 });

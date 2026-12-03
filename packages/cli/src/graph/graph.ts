@@ -15,6 +15,7 @@ import {
   isString,
   optional,
   parsePointer,
+  pushTo,
   sortCodePoint,
   type Json,
 } from '../util/index.ts';
@@ -177,7 +178,7 @@ function fileEdges(tree: Tree, file: TreeFile): Edge[] {
 
 function group(edges: readonly ResolvedEdge[], key: (edge: ResolvedEdge) => string): Map<string, ResolvedEdge[]> {
   const out = new Map<string, ResolvedEdge[]>();
-  for (const item of edges) out.set(key(item), [...(out.get(key(item)) ?? []), item]);
+  for (const item of edges) pushTo(out, key(item), item);
   return out;
 }
 

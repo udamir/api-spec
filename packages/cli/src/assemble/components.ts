@@ -5,7 +5,7 @@
  * same name (TR-013) keep the name in path order; the later ones get a numbered name and are listed as collisions.
  */
 import type { Tree } from '../layout/index.ts';
-import { escapeSegment } from '../util/index.ts';
+import { escapeSegment, pushTo } from '../util/index.ts';
 
 export interface ComponentTable {
   /** Component name by model file path */
@@ -37,7 +37,7 @@ export function componentTable(tree: Tree): ComponentTable {
     const name = uniqueName(file.name, byName);
     byFile.set(file.path, name);
     byName.set(name, file.path);
-    shared.set(file.name, [...(shared.get(file.name) ?? []), file.path]);
+    pushTo(shared, file.name, file.path);
   }
   const collisions = [...shared].filter(([, files]) => files.length > 1).map(([name, files]) => ({ name, files }));
   return { byFile, byName, collisions };

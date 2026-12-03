@@ -1,0 +1,163 @@
+import { spawnSync } from 'node:child_process';
+import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { tempDir } from '../../test/support/tempDir.ts';
+import { CRASH_CHANGES, NEW_TREE, OLD_TREE, folders, readTree, writeTree } from '../../test/support/txnFixture.ts';
+import { CRASHPOINT_ENV, CRASHPOINT_MODE_ENV, CrashpointError, configureCrashpoints } from '../util/index.ts';
+import { JOURNAL_FILE, TXN_FOLDER, commitCrashpoints, commitJournaled, recoverTransactions } from './index.ts';
+
+const CHILD = fileURLToPath(new URL('../../test/support/txnChild.ts', import.meta.url));
+
+afterEach(() => {
+  configureCrashpoints(undefined);
+});
+
+async function oldTree(): Promise<string> {
+  const dir = await tempDir();
+  await writeTree(dir.path, OLD_TREE);
+  return dir.path;
+}
+
+describe('commitJournaled', () => {
+  it('writes, creates folders, deletes and removes emptied folders', async () => {
+    const root = await oldTree();
+    await commitJournaled({ root, id: 't1', command: 'test', changes: CRASH_CHANGES });
+    expect(await readTree(root)).toEqual(NEW_TREE);
+    expect(await folders(root)).toEqual(['api', 'api/orders', 'schemas']);
+    expect(await recoverTransactions(root)).toEqual([]);
+  });
+
+  it('leaves the old or the new tree after a crash at every boundary', async () => {
+    const points = commitCrashpoints(CRASH_CHANGES.length);
+    expect(points).toHaveLength(11);
+    for (const point of points) {
+      const root = await oldTree();
+      configureCrashpoints({ names: new Set([point]), mode: 'throw' });
+      const crashed = await commitJournaled({ root, id: 'crash', command: 'test', changes: CRASH_CHANGES }).then(
+        () => undefined,
+        (error: unknown) => error,
+      );
+      expect(crashed, point).toBeInstanceOf(CrashpointError);
+      configureCrashpoints(undefined);
+      const recovered = await recoverTransactions(root);
+      const tree = await readTree(root);
+      const committed = point === 'txn-committed' || point === 'txn-cleaned';
+      expect(tree, point).toEqual(committed ? NEW_TREE : OLD_TREE);
+      if (point !== 'txn-cleaned')
+        expect(
+          recovered.map((item) => item.action),
+          point,
+        ).toHaveLength(1);
+    }
+  });
+
+  it('survives a real SIGKILL at a boundary (subprocess)', async () => {
+    for (const point of ['txn-op-1-written', 'txn-op-1', 'txn-committed']) {
+      const root = await oldTree();
+      const child = spawnSync(process.execPath, [CHILD, root], {
+        env: { ...process.env, [CRASHPOINT_ENV]: point, [CRASHPOINT_MODE_ENV]: 'kill' },
+        encoding: 'utf8',
+      });
+      expect(child.signal, `${point}: ${child.stderr}`).toBe('SIGKILL');
+      await recoverTransactions(root);
+      expect(await readTree(root), point).toEqual(point === 'txn-committed' ? NEW_TREE : OLD_TREE);
+    }
+  });
+
+  it('rolls back and rethrows when an operation fails', async () => {
+    const root = await oldTree();
+    await mkdir(join(root, 'blocked.yaml'), { recursive: true });
+    await writeFile(join(root, 'blocked.yaml', 'keep'), 'x');
+    const changes = [...CRASH_CHANGES, { path: 'blocked.yaml', bytes: new TextEncoder().encode('y') }];
+    await expect(commitJournaled({ root, id: 'fail', command: 'test', changes })).rejects.toThrow();
+    const tree = await readTree(root);
+    expect(tree).toEqual({ ...OLD_TREE, 'blocked.yaml/keep': 'x' });
+    expect(await recoverTransactions(root)).toEqual([]);
+  });
+});
+
+async function interrupted(point: string): Promise<string> {
+  const root = await oldTree();
+  configureCrashpoints({ names: new Set([point]), mode: 'throw' });
+  await expect(commitJournaled({ root, id: 'r', command: 'cmd', changes: CRASH_CHANGES })).rejects.toThrow();
+  configureCrashpoints(undefined);
+  return root;
+}
+
+describe('recoverTransactions', () => {
+  it('reports what it did', async () => {
+    expect(await recoverTransactions(await interrupted('txn-prepared'))).toEqual([
+      { id: 'r', command: 'cmd', action: 'discarded', files: [] },
+    ]);
+    expect(await recoverTransactions(await interrupted('txn-op-0'))).toEqual([
+      {
+        id: 'r',
+        command: 'cmd',
+        action: 'rolled-back',
+        files: ['api/orders/new.yaml', 'openapi.yaml', 'types/T.yaml'],
+      },
+    ]);
+    expect(await recoverTransactions(await interrupted('txn-committed'))).toEqual([
+      { id: 'r', command: 'cmd', action: 'completed', files: ['api/orders/new.yaml', 'openapi.yaml', 'types/T.yaml'] },
+    ]);
+  });
+
+  it('discards unreadable journals and tolerates odd entries', async () => {
+    const root = await oldTree();
+    const folder = join(root, ...TXN_FOLDER.split('/'));
+    await mkdir(join(folder, 'broken'), { recursive: true });
+    await writeFile(join(folder, 'broken', JOURNAL_FILE), '{ not json');
+    await mkdir(join(folder, 'empty'), { recursive: true });
+    await mkdir(join(folder, 'foreign'), { recursive: true });
+    await writeFile(join(folder, 'foreign', JOURNAL_FILE), JSON.stringify({ format: 'other' }));
+    await mkdir(join(folder, 'partial'), { recursive: true });
+    await writeFile(
+      join(folder, 'partial', JOURNAL_FILE),
+      JSON.stringify({
+        format: 'aspec-txn/1',
+        state: 'applying',
+        operations: [
+          'x',
+          { index: 0, path: 'gone.yaml', before: null, after: 1 },
+          { index: 1, path: 'new.yaml', before: null, after: 'h' },
+        ],
+      }),
+    );
+    await writeFile(join(root, 'new.yaml'), 'n');
+    await mkdir(join(folder, 'bad-state'), { recursive: true });
+    await writeFile(
+      join(folder, 'bad-state', JOURNAL_FILE),
+      JSON.stringify({ format: 'aspec-txn/1', state: 'odd', operations: [] }),
+    );
+    const recovered = await recoverTransactions(root);
+    expect(recovered.map((item) => [item.id, item.command, item.action, item.files])).toEqual([
+      ['bad-state', 'unknown', 'discarded', []],
+      ['broken', 'unknown', 'discarded', []],
+      ['empty', 'unknown', 'discarded', []],
+      ['foreign', 'unknown', 'discarded', []],
+      ['partial', 'unknown', 'rolled-back', ['new.yaml']],
+    ]);
+    expect(await readTree(root)).toEqual(OLD_TREE);
+  });
+
+  it('refuses to roll back over a tampered backup', async () => {
+    const root = await interrupted('txn-op-1');
+    const folder = join(root, ...TXN_FOLDER.split('/'), 'r');
+    await writeFile(join(folder, 'backup', '1'), 'tampered');
+    await expect(recoverTransactions(root)).rejects.toMatchObject({ seed: { rule: 'RT-001' } });
+  });
+
+  it('keeps unchanged files and restores changed ones', async () => {
+    const root = await interrupted('txn-applying');
+    await writeFile(join(root, 'openapi.yaml'), 'edited after the crash\n');
+    await rm(join(root, 'types/T.yaml'));
+    await recoverTransactions(root);
+    expect(await readFile(join(root, 'openapi.yaml'), 'utf8')).toBe(OLD_TREE['openapi.yaml']);
+    expect(await readTree(root)).toEqual(OLD_TREE);
+    const link = await oldTree();
+    await symlink(join(link, 'schemas'), join(link, 'linked'));
+    expect(await recoverTransactions(link)).toEqual([]);
+  });
+});

@@ -3,7 +3,7 @@
  * AD §6.4 rule 3, §8.4) and users. Deterministic: nodes and successors are visited in code-point order.
  */
 import { filesOfKind, type Tree } from '../layout/index.ts';
-import { sortCodePoint } from '../util/index.ts';
+import { pushTo, sortCodePoint } from '../util/index.ts';
 import { targetsOf, type RefGraph } from './graph.ts';
 
 interface NodeInfo {
@@ -107,7 +107,7 @@ export function reach(tree: Tree, graph: RefGraph): ReadonlyMap<string, readonly
   const out = new Map<string, string[]>();
   for (const [path, reached] of closures(tree, graph)) {
     if (!endpoints.has(path)) continue;
-    for (const target of reached) out.set(target, [...(out.get(target) ?? []), path]);
+    for (const target of reached) pushTo(out, target, path);
   }
   for (const [target, files] of out) out.set(target, sortCodePoint(files));
   return out;

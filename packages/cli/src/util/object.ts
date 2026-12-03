@@ -30,3 +30,10 @@ export function zip<A, B>(a: readonly A[], b: readonly B[]): (readonly [A, B])[]
     return next.done === true ? [] : [[item, next.value] as const];
   });
 }
+
+/** Appends a value to the list of a key, creating the list on first use (linear, unlike copying the list). */
+export function pushTo<K, V>(map: Map<K, V[]>, key: K, value: V): void {
+  const list = map.get(key);
+  if (list === undefined) map.set(key, [value]);
+  else list.push(value);
+}

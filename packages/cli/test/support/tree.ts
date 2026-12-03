@@ -1,7 +1,8 @@
 /**
  * Tree builders and fixture trees for tests.
  *
- * - `memoryStore(files)` / `buildTree(files, layout?)`: a tree from an inline file map (repository path → text).
+ * - `memoryStore(files)`, `buildTree(files, layout?)` / `memoryTree`: a store or a tree from an inline file map
+ *   (repository path → text).
  * - `fixtureFiles(name)`: every file of `test/fixtures/<name>/` as such a map (`orders/shared`, `orders/isolated`).
  * - `ordersSource()`: the source OpenAPI 3.1 document both orders trees were imported from (AD §8.5, in 3.1 form).
  * - `ordersTree(mode)`: the AD §8.5 example tree in shared or isolated mode: header, `v1.0` + `BASELINE` entries,
@@ -43,6 +44,9 @@ export function fixtureFiles(name: string): FileMap {
   for (const path of walk(root).sort()) out[relative(root, path).split(sep).join('/')] = readFileSync(path, 'utf8');
   return out;
 }
+
+/** A tree loaded from an inline file map (alias of `buildTree`). */
+export const memoryTree = buildTree;
 
 /** The orders source document (OpenAPI 3.1). */
 export function ordersSource(): JsonObject {

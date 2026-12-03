@@ -1,6 +1,8 @@
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vite-plus/test';
 import { runCli } from '../../../test/support/runCli.ts';
+import { MANIFEST_SCHEMA } from '../../layout/index.ts';
+import { MIGRATION_SCHEMA } from '../../migrate/index.ts';
 import { tempDir } from '../../../test/support/tempDir.ts';
 import { CORE_RULES, REPORT_SCHEMA } from '../../report/index.ts';
 import { AGENT_NOTICE } from './rules.ts';
@@ -24,7 +26,7 @@ describe('aspec rules', () => {
     expect(one.stdout).toContain('- alias: The file uses a YAML alias.');
     expect(one.stdout).toContain(AGENT_NOTICE);
     const family = await runCli(['rules', 'RT'], dir.path);
-    expect(family.stdout.split('\n').filter((line) => line.startsWith('RT-'))).toHaveLength(4);
+    expect(family.stdout.split('\n').filter((line) => line.startsWith('RT-'))).toHaveLength(7);
     const wildcard = await runCli(['rules', 'IN-*'], dir.path);
     expect(wildcard.stdout).toContain('IN-006');
     expect(wildcard.stdout).not.toContain('RT-001');
@@ -65,7 +67,21 @@ describe('aspec rules', () => {
     });
     const withRule = await runCli(['rules', 'IN-001', '--report-schema'], dir.path);
     expect(withRule.report?.findings[0]?.actual).toEqual(['report', 'IN-001']);
-    const missing = await runCli(['rules', '--manifest-schema'], dir.path);
+    const missing = await runCli(['rules', '--manifest-schema'], dir.path, { schemas: { report: REPORT_SCHEMA } });
     expect(missing.exitCode).toBe(2);
+  });
+
+  it('prints the shipped manifest and migration schemas', async () => {
+    const dir = await tempDir();
+    for (const [flag, schema] of [
+      ['--manifest-schema', MANIFEST_SCHEMA],
+      ['--migration-schema', MIGRATION_SCHEMA],
+    ] as const) {
+      const result = await runCli(['rules', flag], dir.path);
+      expect(result.exitCode, flag).toBe(0);
+      expect(JSON.parse(result.stdout)).toEqual(JSON.parse(JSON.stringify(schema)));
+    }
+    const rv = await runCli(['rules', 'RV-013'], dir.path);
+    expect(rv.stdout).toContain('# RV-013 migration-structure');
   });
 });
