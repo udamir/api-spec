@@ -229,7 +229,8 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
     area: 'multipleOf',
     add: B,
     remove: N,
-    replace: 'N if the old value is a multiple of the new, B if the new is a multiple of the old, else B both',
+    replace:
+      'N if the old value is a multiple of the new, B if the new is a multiple of the old (integer ratio within 1e-9), else B both',
     out: INVERTED,
     source: 'asd',
   },
@@ -397,12 +398,25 @@ function bound(change: KeywordChange, max: boolean): Verdict {
   return { class: tighter ? tighten(change.side) : loosen(change.side), rule };
 }
 
+/** Relative tolerance of an integer ratio: binary floats make `1 / 0.1` or `0.3 / 0.1` miss an integer by an ulp. */
+const RATIO_TOLERANCE = 1e-9;
+
+/**
+ * Whether `value` is a non-zero integer multiple of `divisor`, tolerant of binary floating point (`1 % 0.1` is not 0
+ * in IEEE 754, though 1 is ten times 0.1).
+ */
+function isMultiple(value: number, divisor: number): boolean {
+  const ratio = value / divisor;
+  const nearest = Math.round(ratio);
+  return Number.isFinite(ratio) && nearest !== 0 && Math.abs(ratio - nearest) <= RATIO_TOLERANCE * Math.abs(ratio);
+}
+
 function multipleOf(change: KeywordChange): Verdict {
   const { before, after } = change;
   if (change.action !== 'replace' || typeof before !== 'number' || typeof after !== 'number')
     return constraint(change, 'multiple-of');
-  if (before % after === 0) return { class: loosen(change.side), rule: 'multiple-of' };
-  if (after % before === 0) return { class: tighten(change.side), rule: 'multiple-of' };
+  if (isMultiple(before, after)) return { class: loosen(change.side), rule: 'multiple-of' };
+  if (isMultiple(after, before)) return { class: tighten(change.side), rule: 'multiple-of' };
   return { class: BREAKING, rule: 'multiple-of' };
 }
 

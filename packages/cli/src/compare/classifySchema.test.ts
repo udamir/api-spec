@@ -41,6 +41,14 @@ describe('classifySchemaChange', () => {
       ['/multipleOf', 'multiple-of', 'breaking'],
     ]);
     expect(classes({ multipleOf: 2 }, { multipleOf: 'x' })).toEqual([['/multipleOf', 'multiple-of', 'breaking']]);
+    expect(classes({ multipleOf: 1 }, { multipleOf: 0.1 })).toEqual([['/multipleOf', 'multiple-of', 'non-breaking']]);
+    expect(classes({ multipleOf: 0.3 }, { multipleOf: 0.1 })).toEqual([['/multipleOf', 'multiple-of', 'non-breaking']]);
+    expect(classes({ multipleOf: 0.1 }, { multipleOf: 1 }, 'response')).toEqual([
+      ['/multipleOf', 'multiple-of', 'non-breaking'],
+    ]);
+    expect(classes({ multipleOf: 0.1 }, { multipleOf: 0.25 })).toEqual([['/multipleOf', 'multiple-of', 'breaking']]);
+    expect(classes({ multipleOf: 1e-12 }, { multipleOf: 1 })).toEqual([['/multipleOf', 'multiple-of', 'breaking']]);
+    expect(classes({ multipleOf: 2 }, { multipleOf: 0 })).toEqual([['/multipleOf', 'multiple-of', 'breaking']]);
     expect(classes({ type: 'string' }, { type: 'string', readOnly: true })).toEqual([
       ['/readOnly', 'boolean-flag', 'breaking'],
     ]);
