@@ -1,10 +1,11 @@
 // The names each file of a ProtoAPI document refers to, as buf's import tracker (bufimage/import_tracker.go of
 // bufbuild/buf v1.75.0, Apache-2.0) collects them: field types and extendees, rpc types, custom options (extension
 // keys at any depth of an option value) and `Any` type URLs in option values. Lifted options are mapped back to the
-// extensions they come from where ProtoAPI keeps a trace of them.
+// extensions they come from where ProtoAPI keeps a trace of them: a keyword lifted from an option is located inside its
+// element, one lifted from a comment (a tag or an AIP prefix such as `Output only.`) before it.
 
 import { getArray, getObject, getString, isObject } from "@fast-lint/core"
-import type { JsonObject } from "@fast-lint/core"
+import type { JsonPath } from "@fast-lint/core"
 import { refName } from "./model.ts"
 import type { ProtoElement, ProtoIndex } from "./model.ts"
 
@@ -35,10 +36,21 @@ export const ANNOTATION_KEYWORDS: readonly string[] = [
   "x-annotation-conflicts",
 ]
 
-/** A pseudo-name recorded when a file has lifted annotation keywords. */
+/** A pseudo-name recorded when a file has lifted annotation keywords, from options or comments. */
 export const ANNOTATIONS = "#annotations"
 
+/** The prefix of the pseudo-name recorded for a keyword lifted from an option: `#option:format`. */
+export const LIFTED_OPTION = "#option:"
+
+/** Whether the keyword at `path`, of the element at `owner`, was lifted from an option rather than from a comment. */
+export type LiftOrigin = (path: JsonPath, owner: JsonPath) => boolean
+
+const FROM_OPTION: LiftOrigin = () => true
+
 const TYPE_POSITIONS = ["items", "additionalProperties"]
+
+/** Where lifted keywords sit: the element, and the value positions of repeated and map fields. */
+const KEYWORD_POSITIONS = ["", "items", "additionalProperties", "propertyNames"]
 
 const addOptionNames = (value: unknown, out: Set<string>): void => {
   if (Array.isArray(value)) {
@@ -54,13 +66,33 @@ const addOptionNames = (value: unknown, out: Set<string>): void => {
   }
 }
 
-const addElement = (value: JsonObject, out: Set<string>): void => {
-  addOptionNames(getObject(value, "options"), out)
-  if (ANNOTATION_KEYWORDS.some((keyword) => keyword in value)) out.add(ANNOTATIONS)
+interface Visit {
+  readonly element: ProtoElement
+  readonly out: Set<string>
+  readonly origin: LiftOrigin
 }
 
-const addField = (value: JsonObject, out: Set<string>): void => {
-  addElement(value, out)
+const addKeywords = (visit: Visit, position: string): void => {
+  const { element, out, origin } = visit
+  const holder = position === "" ? element.value : getObject(element.value, position)
+  if (holder === undefined) return
+  for (const keyword of ANNOTATION_KEYWORDS) {
+    if (!(keyword in holder)) continue
+    out.add(ANNOTATIONS)
+    const path = position === "" ? [...element.path, keyword] : [...element.path, position, keyword]
+    if (origin(path, element.path)) out.add(`${LIFTED_OPTION}${keyword}`)
+  }
+}
+
+const addElement = (visit: Visit): void => {
+  addOptionNames(getObject(visit.element.value, "options"), visit.out)
+  for (const position of KEYWORD_POSITIONS) addKeywords(visit, position)
+}
+
+const addField = (visit: Visit): void => {
+  addElement(visit)
+  const { element, out } = visit
+  const value = element.value
   const ref = getString(value, "$ref")
   if (ref !== undefined) out.add(refName(ref))
   for (const position of TYPE_POSITIONS) {
@@ -71,22 +103,26 @@ const addField = (value: JsonObject, out: Set<string>): void => {
   if (extendee !== undefined) out.add(extendee)
 }
 
-const addMessage = (value: JsonObject, out: Set<string>): void => {
-  addElement(value, out)
-  for (const range of getArray(value, "extensionOptions") ?? []) addOptionNames(getObject(range, "options"), out)
+const addMessage = (visit: Visit): void => {
+  addElement(visit)
+  for (const range of getArray(visit.element.value, "extensionOptions") ?? [])
+    addOptionNames(getObject(range, "options"), visit.out)
 }
 
-const addMethod = (value: JsonObject, out: Set<string>): void => {
-  addElement(value, out)
-  if ("http" in value) out.add("google.api.http")
+const addMethod = (visit: Visit): void => {
+  addElement(visit)
+  if ("http" in visit.element.value) visit.out.add("google.api.http")
 }
 
-type Adder = (value: JsonObject, out: Set<string>) => void
+type Adder = (visit: Visit) => void
 
 const NONE: ReadonlySet<string> = new Set()
 
 /** The names referred to by each file: a lookup from an import path to its names. */
-export const referencesByFile = (index: ProtoIndex): ((file: string) => ReadonlySet<string>) => {
+export const referencesByFile = (
+  index: ProtoIndex,
+  origin: LiftOrigin = FROM_OPTION,
+): ((file: string) => ReadonlySet<string>) => {
   const out = new Map<string, Set<string>>()
   const names = (file: string): Set<string> => {
     const known = out.get(file)
@@ -96,7 +132,7 @@ export const referencesByFile = (index: ProtoIndex): ((file: string) => Readonly
     return created
   }
   const add = (elements: readonly ProtoElement[], adder: Adder): void => {
-    for (const element of elements) adder(element.value, names(element.file))
+    for (const element of elements) adder({ element, out: names(element.file), origin })
   }
   for (const file of index.files) addOptionNames(file.options, names(file.name))
   add(index.messages, addMessage)

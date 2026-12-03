@@ -1,9 +1,12 @@
 // buf lint import rules (bufbuild/buf v1.75.0, Apache-2.0): IMPORT_USED, IMPORT_NO_PUBLIC, IMPORT_NO_WEAK and
 // STABLE_PACKAGE_NO_IMPORT_UNSTABLE. Results point at the import statement (`files/<path>/imports/<i>`).
 
+import type { JsonPath, Position } from "@fast-lint/core"
 import type { ProtoFile, ProtoIndex } from "./model.ts"
-import { ANNOTATIONS, referencesByFile } from "./references.ts"
+import { ANNOTATIONS, LIFTED_OPTION, referencesByFile } from "./references.ts"
+import type { LiftOrigin } from "./references.ts"
 import { bufFunction, ownFileList, quote, report } from "./rule.ts"
+import type { RuleScope } from "./rule.ts"
 import { packageVersion } from "./version.ts"
 
 /** Extensions of protoapi's bundled files that ProtoAPI lifts or keeps without their definition. */
@@ -33,13 +36,20 @@ const KNOWN_EXTENSIONS: Readonly<Record<string, string>> = {
   "pb.cpp": "google/protobuf/cpp_features.proto",
 }
 
-/** Files whose options are lifted into annotation keywords. */
-const CONVENTION_FILES: ReadonlySet<string> = new Set([
-  "google/api/field_behavior.proto",
-  "buf/validate/validate.proto",
-  "validate/validate.proto",
-  "protoc-gen-openapiv2/options/annotations.proto",
-])
+const FIELD_BEHAVIOR = "google/api/field_behavior.proto"
+const FIELD_INFO = "google/api/field_info.proto"
+const VALIDATE = ["buf/validate/validate.proto", "validate/validate.proto"]
+/** grpc-gateway's options: also lifted from a message option onto its fields, outside the field's own span. */
+const OPENAPIV2 = "protoc-gen-openapiv2/options/annotations.proto"
+
+/** The keywords `google.api.field_behavior` values lift into (REQUIRED, OPTIONAL, OUTPUT_ONLY, INPUT_ONLY, IMMUTABLE). */
+const BEHAVIOR_KEYWORDS: ReadonlySet<string> = new Set(["required", "readOnly", "writeOnly", "immutable"])
+
+/** The files whose options can lift into `keyword` (`google.api.field_info` lifts its `format` only). */
+const liftingFiles = (keyword: string): readonly string[] => {
+  if (BEHAVIOR_KEYWORDS.has(keyword)) return [FIELD_BEHAVIOR, ...VALIDATE]
+  return keyword === "format" ? [FIELD_INFO, ...VALIDATE] : VALIDATE
+}
 
 /** Packages of bundled files whose package is not their directory. */
 const PATH_PACKAGES: Readonly<Record<string, string>> = {
@@ -78,7 +88,11 @@ const packageOfImport = (context: ImportContext, path: string): string =>
 
 /** The imports of `file` that one referenced name uses (buf's `markUsed`, with fallbacks for unknown names). */
 const importsUsedBy = (context: ImportContext, file: ProtoFile, name: string): string[] => {
-  if (name === ANNOTATIONS) return file.imports.filter((path) => CONVENTION_FILES.has(path))
+  if (name === ANNOTATIONS) return file.imports.filter((path) => path === OPENAPIV2)
+  if (name.startsWith(LIFTED_OPTION)) {
+    const files = liftingFiles(name.slice(LIFTED_OPTION.length))
+    return file.imports.filter((path) => files.includes(path))
+  }
   const target = definingFile(context, name)
   if (target === undefined)
     return file.imports.filter((path) => {
@@ -90,13 +104,31 @@ const importsUsedBy = (context: ImportContext, file: ProtoFile, name: string): s
   return via === undefined ? [] : [via]
 }
 
+const before = (a: Position, b: Position): boolean =>
+  a.line < b.line || (a.line === b.line && a.character < b.character)
+
+/**
+ * A keyword lifted from a comment is located before its element (the comment), one lifted from an option inside it;
+ * without locations (a descriptor set without source info, no document) every keyword counts as an option's.
+ */
+const originOf = (scope: RuleScope): LiftOrigin => {
+  const document = scope.document
+  if (document === undefined) return () => true
+  const range = (path: JsonPath) => document.getRangeForJsonPath([...scope.prefix, ...path])
+  return (path, owner) => {
+    const keyword = range(path)
+    const element = range(owner)
+    return keyword === undefined || element === undefined || !before(keyword.start, element.start)
+  }
+}
+
 /** IMPORT_USED */
 export const bufImportUsed = bufFunction("bufImportUsed", (scope) => {
   const context: ImportContext = {
     index: scope.index,
     byName: new Map(scope.index.files.map((file) => [file.name, file])),
   }
-  const references = referencesByFile(scope.index)
+  const references = referencesByFile(scope.index, originOf(scope))
   for (const file of ownFileList(scope)) {
     if (file.imports.length === 0) continue
     const used = new Set<string>()

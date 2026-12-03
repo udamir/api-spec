@@ -1,3 +1,4 @@
+import type { DocumentView, JsonPath } from "@fast-lint/core"
 import { describe, expect, it } from "vite-plus/test"
 import { lines, lint, message, method, protoDoc } from "../../test/proto/helpers.ts"
 import { bufImportNoPublic, bufImportNoWeak, bufImportUsed, bufStablePackageNoImportUnstable } from "./imports.ts"
@@ -122,6 +123,44 @@ describe("IMPORT_USED", () => {
       },
     })
     expect(lines(lint(bufImportUsed, doc))).toEqual([unused("a.proto", 6, "google/api/client.proto")])
+  })
+
+  it("tells keywords lifted from options from keywords lifted from comments by their location", () => {
+    const doc = protoDoc({
+      files: {
+        "a.proto": {
+          package: "a",
+          imports: ["google/api/field_behavior.proto", "google/api/field_info.proto", "validate/validate.proto"],
+        },
+        "b.proto": { package: "b", imports: ["google/api/field_behavior.proto", "buf/validate/validate.proto"] },
+      },
+      messages: {
+        "a.M": message("a.proto", {
+          // `// Output only.` above the field, `(google.api.field_info).format = IPV4` on a repeated field
+          id: { number: 1, type: "string", readOnly: true },
+          ips: { number: 2, type: "array", items: { type: "string", format: "ipv4" } },
+        }),
+        "b.M": message("b.proto", { n: { number: 1, type: "int32", minimum: 1, immutable: true } }),
+      },
+    })
+    const starts: Record<string, number> = {
+      "components/messages/a.M/properties/id": 5,
+      "components/messages/a.M/properties/id/readOnly": 4,
+      "components/messages/a.M/properties/ips": 6,
+      "components/messages/a.M/properties/ips/items/format": 6,
+      "components/messages/b.M/properties/n": 3,
+    }
+    const getRangeForJsonPath = (target: JsonPath) => {
+      const line = starts[target.join("/")]
+      return line === undefined ? undefined : { start: { line, character: 2 }, end: { line, character: 9 } }
+    }
+    const context = { document: { getRangeForJsonPath } as unknown as DocumentView, path: [] }
+    // b.M/n/minimum has no location: it counts as lifted from an option (protovalidate, field_behavior)
+    expect(lines(lint(bufImportUsed, doc, undefined, context))).toEqual([
+      unused("a.proto", 0, "google/api/field_behavior.proto"),
+    ])
+    // without a document every keyword counts as lifted from an option
+    expect(lines(lint(bufImportUsed, doc))).toEqual([])
   })
 
   it("skips files without imports", () => {
