@@ -1,0 +1,354 @@
+[
+  {
+    "id": "ibm-openapi-validator/etag-header-exists/Spectral rule: ibm-etag-header › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/etag-header-exists.test.js",
+      "case": "Spectral rule: ibm-etag-header › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-etag-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"etagHeaderExists"}
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/etag-header-exists/Spectral rule: ibm-etag-header › Should not yield errors › No need for ETag",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/etag-header-exists.test.js",
+      "case": "Spectral rule: ibm-etag-header › Should not yield errors › No need for ETag"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-etag-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"etagHeaderExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies~1{movie_id}/put/parameters"},
+          {"op":"remove","path":"/components/responses/MovieWithETag/headers"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/etag-header-exists/Spectral rule: ibm-etag-header › Should yield errors › No GET operation",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/etag-header-exists.test.js",
+      "case": "Spectral rule: ibm-etag-header › Should yield errors › No GET operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-etag-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"etagHeaderExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"remove","path":"/paths/~1v1~1movies~1{movie_id}/get"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-etag-header"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'ETag' response header is required, but no GET operation is defined"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-etag-header",
+          "message": "'ETag' response header is required, but no GET operation is defined",
+          "path": ["paths","/v1/movies/{movie_id}"],
+          "severity": 0,
+          "range": {"start":{"line":412,"character":28},"end":{"line":467,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/etag-header-exists/Spectral rule: ibm-etag-header › Should yield errors › No responses",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/etag-header-exists.test.js",
+      "case": "Spectral rule: ibm-etag-header › Should yield errors › No responses"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-etag-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"etagHeaderExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"remove","path":"/paths/~1v1~1movies~1{movie_id}/get/responses"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-etag-header"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'ETag' response header is required, but GET operation defines no success responses"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.get"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-etag-header",
+          "message": "'ETag' response header is required, but GET operation defines no success responses",
+          "path": ["paths","/v1/movies/{movie_id}","get"],
+          "severity": 0,
+          "range": {"start":{"line":418,"character":12},"end":{"line":428,"character":25}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/etag-header-exists/Spectral rule: ibm-etag-header › Should yield errors › No success responses",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/etag-header-exists.test.js",
+      "case": "Spectral rule: ibm-etag-header › Should yield errors › No success responses"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-etag-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"etagHeaderExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"remove","path":"/paths/~1v1~1movies~1{movie_id}/get/responses/200"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-etag-header"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'ETag' response header is required, but GET operation defines no success responses"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.get"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-etag-header",
+          "message": "'ETag' response header is required, but GET operation defines no success responses",
+          "path": ["paths","/v1/movies/{movie_id}","get"],
+          "severity": 0,
+          "range": {"start":{"line":418,"character":12},"end":{"line":438,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/etag-header-exists/Spectral rule: ibm-etag-header › Should yield errors › No response headers",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/etag-header-exists.test.js",
+      "case": "Spectral rule: ibm-etag-header › Should yield errors › No response headers"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-etag-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"etagHeaderExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"remove","path":"/components/responses/MovieWithETag/headers"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-etag-header"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'ETag' response header is required"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.get.responses.200"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-etag-header",
+          "message": "'ETag' response header is required",
+          "path": ["paths","/v1/movies/{movie_id}","get","responses","200"],
+          "severity": 0,
+          "range": {"start":{"line":433,"character":16},"end":{"line":434,"character":58}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/etag-header-exists/Spectral rule: ibm-etag-header › Should yield errors › No ETag response header",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/etag-header-exists.test.js",
+      "case": "Spectral rule: ibm-etag-header › Should yield errors › No ETag response header"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-etag-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"etagHeaderExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/responses/MovieWithETag/headers/ETag"},
+          {
+            "op": "add",
+            "path": "/components/responses/MovieWithETag/headers/NOT-ETAG",
+            "value": {
+              "description": "The unique version identifier of the movie.",
+              "schema": {"$ref":"#/components/schemas/IdString"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-etag-header"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'ETag' response header is required"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.get.responses.200.headers"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-etag-header",
+          "message": "'ETag' response header is required",
+          "path": ["paths","/v1/movies/{movie_id}","get","responses","200","headers"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]

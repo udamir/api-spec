@@ -1,0 +1,154 @@
+[
+  {
+    "id": "azure-openapi-validator/host-parameters/host parameter validation should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/host-parameters.test.ts",
+      "case": "host parameter validation should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"HostParametersValidation":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "x-ms-parameterized-host": {
+            "hostTemplate": "{baseUrl}",
+            "positionInOperation": "last",
+            "useSchemePrefix": false,
+            "parameters": [{"$ref":"#/parameters/BaseUrl"}]
+          },
+          "parameters": {
+            "BaseUrl": {
+              "name": "baseUrl",
+              "required": true,
+              "type": "string",
+              "in": "path",
+              "x-ms-skip-url-encoding": true,
+              "x-ms-parameter-location": "client"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["x-ms-parameterized-host.parameters.0"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["The host parameter must be called 'endpoint'."],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["x-ms-parameterized-host.parameters.0"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["The host parameter must be typed \"type 'string', format 'url'\"."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "HostParametersValidation",
+          "message": "The host parameter must be called 'endpoint'.",
+          "path": ["x-ms-parameterized-host","parameters","0"],
+          "severity": 0,
+          "range": {"start":{"line":7,"character":6},"end":{"line":8,"character":38}}
+        },
+        {
+          "code": "HostParametersValidation",
+          "message": "The host parameter must be typed \"type 'string', format 'url'\".",
+          "path": ["x-ms-parameterized-host","parameters","0"],
+          "severity": 0,
+          "range": {"start":{"line":7,"character":6},"end":{"line":8,"character":38}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/host-parameters/host parameters validation should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/host-parameters.test.ts",
+      "case": "host parameters validation should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"HostParametersValidation":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "x-ms-parameterized-host": {
+            "hostTemplate": "{endpoint}",
+            "positionInOperation": "last",
+            "useSchemePrefix": false,
+            "parameters": [{"$ref":"#/parameters/Endpoint"}]
+          },
+          "parameters": {
+            "Endpoint": {
+              "name": "endpoint",
+              "required": true,
+              "type": "string",
+              "format": "url",
+              "in": "path",
+              "x-ms-skip-url-encoding": true,
+              "x-ms-parameter-location": "client"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

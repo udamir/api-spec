@@ -1,0 +1,896 @@
+[
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should not yield errors › requestBody example without $ref",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should not yield errors › requestBody example without $ref"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/example",
+            "value": {"name":"coke","type":"soda"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should not yield errors › response example without $ref",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should not yield errors › response example without $ref"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/example",
+            "value": {"name":"coke","type":"soda"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should not yield errors › schema example without $ref",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should not yield errors › schema example without $ref"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"replace","path":"/components/schemas/Drink/example","value":{"name":"coke","type":"soda"}}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should not yield errors › parameter example without $ref (schema)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should not yield errors › parameter example without $ref (schema)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"add","path":"/paths/~1v1~1drinks/get/parameters/0/example","value":"start1"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should not yield errors › parameter example without $ref (content)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should not yield errors › parameter example without $ref (content)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/get/parameters/0",
+            "value": {
+              "in": "query",
+              "name": "start",
+              "content": {"application/json":{"schema":{"type":"string"},"example":"start1"}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should yield errors › requestBody example with $ref",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should yield errors › requestBody example with $ref"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/example",
+            "value": {"$ref":"#/components/schemas/Error"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.application/json.example.$ref"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": ["paths","/v1/drinks","post","requestBody","content","application/json","example","$ref"],
+          "severity": 0,
+          "range": {"start":{"line":53,"character":24},"end":{"line":53,"character":52}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should yield errors › response example with $ref",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should yield errors › response example with $ref"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/example",
+            "value": {"$ref":"#/components/schemas/Error"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.example.$ref"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": ["paths","/v1/drinks","post","responses","201","content","application/json","example","$ref"],
+          "severity": 0,
+          "range": {"start":{"line":64,"character":26},"end":{"line":64,"character":54}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should yield errors › schema example with $ref",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should yield errors › schema example with $ref"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Drink/example/id"},
+          {"op":"remove","path":"/components/schemas/Drink/example/type"},
+          {"op":"remove","path":"/components/schemas/Drink/example/name"},
+          {"op":"add","path":"/components/schemas/Drink/example/$ref","value":"#/components/schemas/Error"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.Drink.example.$ref"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": ["components","schemas","Drink","example","$ref"],
+          "severity": 0,
+          "range": {"start":{"line":788,"character":18},"end":{"line":788,"character":46}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should yield errors › parameter example with $ref (schema)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should yield errors › parameter example with $ref (schema)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/parameters/0/example",
+            "value": {"$ref":"#/components/schemas/Error"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.parameters.0.example.$ref"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": ["paths","/v1/drinks","get","parameters","0","example","$ref"],
+          "severity": 0,
+          "range": {"start":{"line":106,"character":22},"end":{"line":106,"character":50}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should yield errors › parameter example with $ref (content)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should yield errors › parameter example with $ref (content)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/get/parameters/0",
+            "value": {
+              "in": "query",
+              "name": "start",
+              "content": {"application/json":{"schema":{"type":"string"},"example":{"$ref":"#/components/schemas/Error"}}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.parameters.0.content.application/json.example.$ref"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": ["paths","/v1/drinks","get","parameters","0","content","application/json","example","$ref"],
+          "severity": 0,
+          "range": {"start":{"line":103,"character":26},"end":{"line":103,"character":54}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should yield errors › requestBody example with nested $ref",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should yield errors › requestBody example with nested $ref"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/example",
+            "value": {"name":"Root Beer","type":"soda","nested_stuff":{"$ref":"#/components/schemas/Error"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.application/json.example.nested_stuff.$ref"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "requestBody",
+            "content",
+            "application/json",
+            "example",
+            "nested_stuff",
+            "$ref"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":56,"character":26},"end":{"line":56,"character":54}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should yield errors › response example with nested $ref",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should yield errors › response example with nested $ref"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/example",
+            "value": {
+              "name": "Root Beer",
+              "type": "soda",
+              "stuff": {"nested_stuff":{"more_nested_stuff":{"$ref":"#/components/schemas/Error"}},"foo":"bar"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.post.responses.201.content.application/json.example.stuff.nested_stuff.more_nested_stuff.$ref"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "example",
+            "stuff",
+            "nested_stuff",
+            "more_nested_stuff",
+            "$ref"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":69,"character":32},"end":{"line":69,"character":60}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-ref-in-example/Spectral rule: ibm-no-ref-in-example › Should yield errors › parameter example with nested $ref (content)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-ref-in-example.test.js",
+      "case": "Spectral rule: ibm-no-ref-in-example › Should yield errors › parameter example with nested $ref (content)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/get/parameters/0",
+            "value": {
+              "in": "query",
+              "name": "start",
+              "content": {
+                "application/json": {
+                  "schema": {"type":"object"},
+                  "example": {
+                    "name": "Root Beer",
+                    "type": "soda",
+                    "$ref": "#/components/schemas/Error",
+                    "stuff": {
+                      "nested_stuff": {"more_nested_stuff":{"$ref":"#/components/schemas/Error"}},
+                      "foo": {"bar":"baz","$ref":{"$ref":{"$ref":"#/components/schemas/Error"}}}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[5],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.parameters.0.content.application/json.example.$ref"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.parameters.0.content.application/json.example.stuff.nested_stuff.more_nested_stuff.$ref"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.parameters.0.content.application/json.example.stuff.foo.$ref"],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.parameters.0.content.application/json.example.stuff.foo.$ref.$ref"],
+          "pass": true
+        },
+        {"actual":"$0[4].code","matcher":"toBe","expected":["ibm-no-ref-in-example"],"pass":true},
+        {
+          "actual": "$0[4].message",
+          "matcher": "toBe",
+          "expected": ["The use of $ref is not valid within an example field"],
+          "pass": true
+        },
+        {"actual":"$0[4].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[4].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.parameters.0.content.application/json.example.stuff.foo.$ref.$ref.$ref"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": ["paths","/v1/drinks","get","parameters","0","content","application/json","example","$ref"],
+          "severity": 0,
+          "range": {"start":{"line":105,"character":26},"end":{"line":105,"character":54}}
+        },
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "parameters",
+            "0",
+            "content",
+            "application/json",
+            "example",
+            "stuff",
+            "nested_stuff",
+            "more_nested_stuff",
+            "$ref"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":109,"character":32},"end":{"line":109,"character":60}}
+        },
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "parameters",
+            "0",
+            "content",
+            "application/json",
+            "example",
+            "stuff",
+            "foo",
+            "$ref"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":114,"character":29},"end":{"line":116,"character":62}}
+        },
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "parameters",
+            "0",
+            "content",
+            "application/json",
+            "example",
+            "stuff",
+            "foo",
+            "$ref",
+            "$ref"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":115,"character":31},"end":{"line":116,"character":62}}
+        },
+        {
+          "code": "ibm-no-ref-in-example",
+          "message": "The use of $ref is not valid within an example field",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "parameters",
+            "0",
+            "content",
+            "application/json",
+            "example",
+            "stuff",
+            "foo",
+            "$ref",
+            "$ref",
+            "$ref"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":116,"character":34},"end":{"line":116,"character":62}}
+        }
+      ]
+    }
+  }
+]

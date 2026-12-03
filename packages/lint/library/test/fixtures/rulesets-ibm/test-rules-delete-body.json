@@ -1,0 +1,101 @@
+[
+  {
+    "id": "ibm-openapi-validator/delete-body/Spectral rule: ibm-no-body-for-delete › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/delete-body.test.js",
+      "case": "Spectral rule: ibm-no-body-for-delete › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-body-for-delete": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"deleteBody"}
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/delete-body/Spectral rule: ibm-no-body-for-delete › Should yield errors › Delete operation w/a requestBody",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/delete-body.test.js",
+      "case": "Spectral rule: ibm-no-body-for-delete › Should yield errors › Delete operation w/a requestBody"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-body-for-delete": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"deleteBody"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/delete",
+            "value": {
+              "operationId": "delete_drink",
+              "summary": "Pour a drink down the drain",
+              "description": "Pour a drink down the drain",
+              "tags": ["TestTag"],
+              "requestBody": {"content":{"text/html":{"schema":{"type":"string"}}}},
+              "responses": {
+                "204": {"description":"Drink successfully poured!"},
+                "400": {"$ref":"#/components/responses/BarIsClosed"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-body-for-delete"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["DELETE operations should not contain a requestBody"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.delete.requestBody"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-body-for-delete",
+          "message": "DELETE operations should not contain a requestBody",
+          "path": ["paths","/v1/drinks/{drink_id}","delete","requestBody"],
+          "severity": 1,
+          "range": {"start":{"line":183,"character":22},"end":{"line":187,"character":32}}
+        }
+      ]
+    }
+  }
+]

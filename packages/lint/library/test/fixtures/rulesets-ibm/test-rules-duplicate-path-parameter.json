@@ -1,0 +1,313 @@
+[
+  {
+    "id": "ibm-openapi-validator/duplicate-path-parameter/Spectral rule: ibm-avoid-repeating-path-parameters › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/duplicate-path-parameter.test.js",
+      "case": "Spectral rule: ibm-avoid-repeating-path-parameters › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-avoid-repeating-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "duplicatePathParameter"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/duplicate-path-parameter/Spectral rule: ibm-avoid-repeating-path-parameters › Should not yield errors › Path param defined in single operation",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/duplicate-path-parameter.test.js",
+      "case": "Spectral rule: ibm-avoid-repeating-path-parameters › Should not yield errors › Path param defined in single operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-avoid-repeating-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "duplicatePathParameter"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1drinks~1{drink_id}/parameters"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/get/parameters/0/$ref",
+            "value": "#/components/parameters/DrinkIdParam"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/duplicate-path-parameter/Spectral rule: ibm-avoid-repeating-path-parameters › Should not yield errors › Slightly different path params defined in multiple operations",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/duplicate-path-parameter.test.js",
+      "case": "Spectral rule: ibm-avoid-repeating-path-parameters › Should not yield errors › Slightly different path params defined in multiple operations"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-avoid-repeating-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "duplicatePathParameter"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1drinks~1{drink_id}/parameters"},
+          {"op":"remove","path":"/paths/~1v1~1drinks~1{drink_id}/get/parameters/0/$ref"},
+          {"op":"add","path":"/paths/~1v1~1drinks~1{drink_id}/get/parameters/0/name","value":"drink_id"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/get/parameters/0/description",
+            "value": "The id of the drink resource."
+          },
+          {"op":"add","path":"/paths/~1v1~1drinks~1{drink_id}/get/parameters/0/in","value":"path"},
+          {"op":"add","path":"/paths/~1v1~1drinks~1{drink_id}/get/parameters/0/required","value":true},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/get/parameters/0/schema",
+            "value": {"type":"string","pattern":"[a-zA-Z0-9 ]+","minLength":1,"maxLength":30}
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/delete",
+            "value": {
+              "operationId": "delete_drink",
+              "parameters": [
+                {
+                  "name": "drink_id",
+                  "description": "An alternate version of the drink_id path param.",
+                  "in": "path",
+                  "required": true,
+                  "schema": {"type":"string","pattern":"[a-zA-Z0-9 ]+","minLength":3,"maxLength":60}
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/duplicate-path-parameter/Spectral rule: ibm-avoid-repeating-path-parameters › Should yield errors › Redundant path params defined in multiple operations",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/duplicate-path-parameter.test.js",
+      "case": "Spectral rule: ibm-avoid-repeating-path-parameters › Should yield errors › Redundant path params defined in multiple operations"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-avoid-repeating-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "duplicatePathParameter"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1drinks~1{drink_id}/parameters"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/get/parameters/0/$ref",
+            "value": "#/components/parameters/DrinkIdParam"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/delete",
+            "value": {"operationId":"delete_drink","parameters":[{"$ref":"#/components/parameters/DrinkIdParam"}]}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-avoid-repeating-path-parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Common path parameters should be defined on the path object."],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].code",
+          "matcher": "toBe",
+          "expected": ["ibm-avoid-repeating-path-parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Common path parameters should be defined on the path object."],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.get.parameters.0"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.delete.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-avoid-repeating-path-parameters",
+          "message": "Common path parameters should be defined on the path object.",
+          "path": ["paths","/v1/drinks/{drink_id}","get","parameters","0"],
+          "severity": 1,
+          "range": {"start":{"line":158,"character":10},"end":{"line":159,"character":58}}
+        },
+        {
+          "code": "ibm-avoid-repeating-path-parameters",
+          "message": "Common path parameters should be defined on the path object.",
+          "path": ["paths","/v1/drinks/{drink_id}","delete","parameters","0"],
+          "severity": 1,
+          "range": {"start":{"line":174,"character":10},"end":{"line":175,"character":58}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/duplicate-path-parameter/Spectral rule: ibm-avoid-repeating-path-parameters › Should yield errors › Common path param defined on path and one operation",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/duplicate-path-parameter.test.js",
+      "case": "Spectral rule: ibm-avoid-repeating-path-parameters › Should yield errors › Common path param defined on path and one operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-avoid-repeating-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "duplicatePathParameter"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/get/parameters/0/$ref",
+            "value": "#/components/parameters/DrinkIdParam"
+          },
+          {"op":"add","path":"/paths/~1v1~1drinks~1{drink_id}/delete","value":{"operationId":"delete_drink"}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-avoid-repeating-path-parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Common path parameters should be defined on the path object."],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.get.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-avoid-repeating-path-parameters",
+          "message": "Common path parameters should be defined on the path object.",
+          "path": ["paths","/v1/drinks/{drink_id}","get","parameters","0"],
+          "severity": 1,
+          "range": {"start":{"line":163,"character":10},"end":{"line":164,"character":58}}
+        }
+      ]
+    }
+  }
+]

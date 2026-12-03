@@ -1,0 +1,224 @@
+[
+  {
+    "id": "openlint-spec/message/default-description",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/message/default-description/test.json",
+      "case": "message/default-description"
+    },
+    "type": "lint",
+    "for": ["/req/message/default"],
+    "purpose": "Without `message`, the result carries the rule's description.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [{"message":"Every operation needs a summary."},{"message":"Every operation needs a summary."}]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/message/override",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/message/override/test.json",
+      "case": "message/override"
+    },
+    "type": "lint",
+    "for": ["/req/message/override"],
+    "purpose": "A rule's `message` replaces the reported message.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    message: Summary missing here\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"message":"Summary missing here"},{"message":"Summary missing here"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Summary missing here",
+          "path": ["paths","/pets","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Summary missing here",
+          "path": ["paths","/pets","post"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/message/placeholder-description",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/message/placeholder-description/test.json",
+      "case": "message/placeholder-description"
+    },
+    "type": "lint",
+    "for": ["/req/message/placeholders"],
+    "purpose": "`{{description}}` resolves to the rule's description.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    message: \"{{description}}\"\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [{"message":"Every operation needs a summary."},{"message":"Every operation needs a summary."}]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/message/placeholder-path",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/message/placeholder-path/test.json",
+      "case": "message/placeholder-path"
+    },
+    "type": "lint",
+    "for": ["/req/message/placeholders"],
+    "purpose": "`{{path}}` is the JSON Pointer to the offending value, with a leading `#`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: x\n",
+      "/ruleset.yaml": "rules:\n  r:\n    message: \"{{path}}\"\n    given: $.info.title\n    then:\n      function: falsy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","message":"#/info/title"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "#/info/title",
+          "path": ["info","title"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":9},"end":{"line":1,"character":10}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/message/placeholder-property",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/message/placeholder-property/test.json",
+      "case": "message/placeholder-property"
+    },
+    "type": "lint",
+    "for": ["/req/message/placeholders"],
+    "purpose": "`{{property}}` resolves to the key of the offending value.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: \"\"\n",
+      "/ruleset.yaml": "rules:\n  info-title:\n    message: \"{{property}}\"\n    given: $.info\n    then:\n      field: title\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"message":"title"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "info-title",
+          "message": "title",
+          "path": ["info","title"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":9},"end":{"line":1,"character":11}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/message/placeholder-value",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/message/placeholder-value/test.json",
+      "case": "message/placeholder-value"
+    },
+    "type": "lint",
+    "for": ["/req/message/placeholders"],
+    "purpose": "`{{value}}` is the offending value; a string is substituted as it is.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n",
+      "/ruleset.yaml": "rules:\n  r:\n    message: \"{{value}}\"\n    given: $.info.title\n    then:\n      function: falsy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","message":"Petstore"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "Petstore",
+          "path": ["info","title"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":9},"end":{"line":1,"character":17}}
+        }
+      ]
+    }
+  }
+]

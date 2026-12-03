@@ -1,0 +1,262 @@
+[
+  {
+    "id": "openlint-spec/severity/default",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/severity/default/test.json",
+      "case": "severity/default"
+    },
+    "type": "lint",
+    "for": ["/req/severity/default"],
+    "purpose": "A rule without `severity` reports with the severity of `warn`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [{"code":"acme-operation-summary","severity":1},{"code":"acme-operation-summary","severity":1}]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/severity/numeric-equivalence",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/severity/numeric-equivalence/test.json",
+      "case": "severity/numeric-equivalence"
+    },
+    "type": "lint",
+    "for": ["/req/severity/numeric-equivalence"],
+    "purpose": "A rule with `severity: 0` reports with the severity of `error`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    severity: 0\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [{"code":"acme-operation-summary","severity":0},{"code":"acme-operation-summary","severity":0}]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/severity/off",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/severity/off/test.json",
+      "case": "severity/off"
+    },
+    "type": "lint",
+    "for": ["/req/severity/off"],
+    "purpose": "A rule with `severity: off` produces no results although it would fail.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    severity: off\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/severity/off-control",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/severity/off-control/test.json",
+      "case": "severity/off-control"
+    },
+    "type": "lint",
+    "for": ["/req/severity/off"],
+    "purpose": "The same rule at `warn` produces the results that `off` suppresses.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    severity: warn\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"acme-operation-summary"},{"code":"acme-operation-summary"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/severity/result",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/severity/result/test.json",
+      "case": "severity/result"
+    },
+    "type": "lint",
+    "for": ["/req/result/severity"],
+    "purpose": "A rule inherited at `warn` and raised to `error` reports with the severity of `error`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/base.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    severity: warn\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "extends: ./base.yaml\nrules:\n  acme-operation-summary: error\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [{"code":"acme-operation-summary","severity":0},{"code":"acme-operation-summary","severity":0}]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/severity/values-invalid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/severity/values-invalid/test.json",
+      "case": "severity/values-invalid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule with `severity: critical` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    severity: critical\n    given: $\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {
+      "rejected": true,
+      "error": "the value has to be one of: 0, 1, 2, 3 or \"error\", \"warn\", \"info\", \"hint\", \"off\""
+    }
+  },
+  {
+    "id": "openlint-spec/severity/values-name",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/severity/values-name/test.json",
+      "case": "severity/values-name"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule with `severity: hint` is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    severity: hint\n    given: $\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/severity/values-number",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/severity/values-number/test.json",
+      "case": "severity/values-number"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule with `severity: 3` is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    severity: 3\n    given: $\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  }
+]

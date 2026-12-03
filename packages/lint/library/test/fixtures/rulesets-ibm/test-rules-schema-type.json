@@ -1,0 +1,524 @@
+[
+  {
+    "id": "ibm-openapi-validator/schema-type/Spectral rule: ibm-schema-type › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type.test.js",
+      "case": "Spectral rule: ibm-schema-type › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type/Spectral rule: ibm-schema-type › Should not yield errors › Response schema, property defined correctly with nested allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type.test.js",
+      "case": "Spectral rule: ibm-schema-type › Should not yield errors › Response schema, property defined correctly with nested allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1movies/post/responses/400/description"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/properties",
+            "value": {
+              "no_type": {
+                "allOf": [
+                  {"allOf":[{"description":"nested allOf definition"},{"type":"string"}]},
+                  {"description":"overridden description, but no type"}
+                ]
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/401",
+            "value": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": ["object"],
+                    "properties": {
+                      "no_type": {
+                        "allOf": [
+                          {"allOf":[{"description":"nested allOf definition"},{"type":["string"]}]},
+                          {"description":"overridden description, but no type"}
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type/Spectral rule: ibm-schema-type › Should yield errors › Request body schema with no type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type.test.js",
+      "case": "Spectral rule: ibm-schema-type › Should yield errors › Request body schema with no type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/requestBody/content/application~1json"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/text~1html",
+            "value": {"schema":{"description":"a string schema, obviously"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schemas should have a non-empty type field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.text/html.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type",
+          "message": "Schemas should have a non-empty type field",
+          "path": ["paths","/v1/drinks","post","requestBody","content","text/html","schema"],
+          "severity": 1,
+          "range": {"start":{"line":49,"character":23},"end":{"line":50,"character":59}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type/Spectral rule: ibm-schema-type › Should yield errors › Response schema with only spaces in the type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type.test.js",
+      "case": "Spectral rule: ibm-schema-type › Should yield errors › Response schema with only spaces in the type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/type",
+            "value": "  "
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/description",
+            "value": "an object schema"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/properties",
+            "value": {
+              "errors": {
+                "type": "array",
+                "minItems": 0,
+                "description": "The array of error entries associated with the error response",
+                "items": {"$ref":"#/components/schemas/Error"}
+              },
+              "trace": {"description":"The error trace information.","type":"string","format":"uuid"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schemas should have a non-empty type field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.400.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type",
+          "message": "Schemas should have a non-empty type field",
+          "path": ["paths","/v1/movies","post","responses","400","content","application/json","schema"],
+          "severity": 1,
+          "range": {"start":{"line":313,"character":25},"end":{"line":328,"character":38}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type/Spectral rule: ibm-schema-type › Should yield errors › Request body sub-schema with no type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type.test.js",
+      "case": "Spectral rule: ibm-schema-type › Should yield errors › Request body sub-schema with no type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/description",
+            "value": "under-specified request body object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/properties",
+            "value": {"important_property":{"description":"what type am i?"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schemas should have a non-empty type field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.application/json.schema.properties.important_property"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type",
+          "message": "Schemas should have a non-empty type field",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "requestBody",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "important_property"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":53,"character":39},"end":{"line":54,"character":52}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type/Spectral rule: ibm-schema-type › Should yield errors › Response schema, property defined with allOf no type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type.test.js",
+      "case": "Spectral rule: ibm-schema-type › Should yield errors › Response schema, property defined with allOf no type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/properties",
+            "value": {
+              "no_type": {
+                "allOf": [
+                  {"description":"no type in allOf element","properties":{"has_a_type":{"type":"string"}}},
+                  {"description":"overridden description, but no type"}
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schemas should have a non-empty type field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.400.content.application/json.schema.properties.no_type"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type",
+          "message": "Schemas should have a non-empty type field",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "400",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "no_type"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":316,"character":30},"end":{"line":327,"character":78}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type/Spectral rule: ibm-schema-type › Should yield errors › Response schema, property defined with nested allOf no type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type.test.js",
+      "case": "Spectral rule: ibm-schema-type › Should yield errors › Response schema, property defined with nested allOf no type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeExists"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/properties",
+            "value": {
+              "no_type": {
+                "allOf": [
+                  {"allOf":[{"description":"nested allOf definition"}]},
+                  {"description":"overridden description, but no type"}
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schemas should have a non-empty type field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.400.content.application/json.schema.properties.no_type"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type",
+          "message": "Schemas should have a non-empty type field",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "400",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "no_type"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":316,"character":30},"end":{"line":326,"character":78}}
+        }
+      ]
+    }
+  }
+]

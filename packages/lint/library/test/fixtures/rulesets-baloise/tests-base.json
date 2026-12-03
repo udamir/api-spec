@@ -1,0 +1,24 @@
+[
+  {
+    "id": "baloise-spectral-ruleset/base/base-openapi.yml should satisfy all rules",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/base.test.ts",
+      "case": "base-openapi.yml should satisfy all rules"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

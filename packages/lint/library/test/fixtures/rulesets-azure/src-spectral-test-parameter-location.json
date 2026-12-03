@@ -1,0 +1,126 @@
+[
+  {
+    "id": "azure-openapi-validator/parameter-location/XmsParameterLocation should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/parameter-location.test.ts",
+      "case": "XmsParameterLocation should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"XmsParameterLocation":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/test1": {
+              "post": {
+                "parameters": [{"$ref":"#/parameters/SubscriptionId"}],
+                "responses": {"200":{"description":"Success","schema":{"$ref":"#/definitions/Model1"}}}
+              }
+            }
+          },
+          "definitions": {"Model1":{"type":"object","properties":{"propW":{"type":"number","format":"exponential"}}}},
+          "parameters": {"SubscriptionId":{"name":"subscriptionId","schema":{"type":"object"}}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["parameters.SubscriptionId"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "The parameter 'SubscriptionId' is defined in global parameters section without 'x-ms-parameter-location' extension. This would add the parameter as the client property. Please ensure that this is exactly you want. If so, apply the extension \"x-ms-parameter-location\": \"client\". Else, apply the extension \"x-ms-parameter-location\": \"method\"."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "XmsParameterLocation",
+          "message": "The parameter 'SubscriptionId' is defined in global parameters section without 'x-ms-parameter-location' extension. This would add the parameter as the client property. Please ensure that this is exactly you want. If so, apply the extension \"x-ms-parameter-location\": \"client\". Else, apply the extension \"x-ms-parameter-location\": \"method\".",
+          "path": ["parameters","SubscriptionId"],
+          "severity": 0,
+          "range": {"start":{"line":33,"character":21},"end":{"line":36,"character":24}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/parameter-location/schema-format should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/parameter-location.test.ts",
+      "case": "schema-format should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"XmsParameterLocation":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/test1": {
+              "post": {
+                "parameters": [{"$ref":"#/parameters/SubscriptionId"}],
+                "responses": {"200":{"description":"Success","schema":{"$ref":"#/definitions/Model1"}}}
+              }
+            }
+          },
+          "definitions": {"Model1":{"type":"object","properties":{"propW":{"type":"number","format":"exponential"}}}},
+          "parameters": {
+            "SubscriptionId": {"name":"subscriptionId","schema":{"type":"object"},"x-ms-parameter-location":"client"}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

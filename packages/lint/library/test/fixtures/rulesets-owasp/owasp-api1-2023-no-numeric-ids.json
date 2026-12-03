@@ -1,0 +1,151 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api1:2023-no-numeric-ids#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api1-2023-no-numeric-ids.test.ts",
+      "case": "valid case: uuid"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api1:2023-no-numeric-ids":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/foo/{id}\":{\"get\":{\"description\":\"get\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"string\",\"format\":\"uuid\"}}]}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {"match":"exact","filter":{"code":"owasp:api1:2023-no-numeric-ids"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api1:2023-no-numeric-ids#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api1-2023-no-numeric-ids.test.ts",
+      "case": "valid case: ulid"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api1:2023-no-numeric-ids":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/foo/{id}\":{\"get\":{\"description\":\"get\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"string\",\"format\":\"ulid\"}}]}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {"match":"exact","filter":{"code":"owasp:api1:2023-no-numeric-ids"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api1:2023-no-numeric-ids#2",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api1-2023-no-numeric-ids.test.ts",
+      "case": "valid case: random"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api1:2023-no-numeric-ids":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/foo/{id}\":{\"get\":{\"description\":\"get\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"string\",\"example\":\"sfdjkhjk24kd9s\"}}]}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {"match":"exact","filter":{"code":"owasp:api1:2023-no-numeric-ids"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api1:2023-no-numeric-ids#3",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api1-2023-no-numeric-ids.test.ts",
+      "case": "invalid if its an integer"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api1:2023-no-numeric-ids":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/foo/{id}\":{\"get\":{\"description\":\"get\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\"}},{\"name\":\"notanid\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\"}},{\"name\":\"underscore_id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\"}},{\"name\":\"hyphen-id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\",\"format\":\"int32\"}},{\"name\":\"camelId\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\"}}]}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api1:2023-no-numeric-ids"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Use random IDs that cannot be guessed. UUIDs are preferred but any other random string will do.",
+          "path": ["paths","/foo/{id}","get","parameters","0","schema"],
+          "severity": 0
+        },
+        {
+          "message": "Use random IDs that cannot be guessed. UUIDs are preferred but any other random string will do.",
+          "path": ["paths","/foo/{id}","get","parameters","2","schema"],
+          "severity": 0
+        },
+        {
+          "message": "Use random IDs that cannot be guessed. UUIDs are preferred but any other random string will do.",
+          "path": ["paths","/foo/{id}","get","parameters","3","schema"],
+          "severity": 0
+        },
+        {
+          "message": "Use random IDs that cannot be guessed. UUIDs are preferred but any other random string will do.",
+          "path": ["paths","/foo/{id}","get","parameters","4","schema"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api1:2023-no-numeric-ids",
+          "message": "Use random IDs that cannot be guessed. UUIDs are preferred but any other random string will do.",
+          "path": ["paths","/foo/{id}","get","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":157},"end":{"line":0,"character":174}}
+        },
+        {
+          "code": "owasp:api1:2023-no-numeric-ids",
+          "message": "Use random IDs that cannot be guessed. UUIDs are preferred but any other random string will do.",
+          "path": ["paths","/foo/{id}","get","parameters","2","schema"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":313},"end":{"line":0,"character":330}}
+        },
+        {
+          "code": "owasp:api1:2023-no-numeric-ids",
+          "message": "Use random IDs that cannot be guessed. UUIDs are preferred but any other random string will do.",
+          "path": ["paths","/foo/{id}","get","parameters","3","schema"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":390},"end":{"line":0,"character":424}}
+        },
+        {
+          "code": "owasp:api1:2023-no-numeric-ids",
+          "message": "Use random IDs that cannot be guessed. UUIDs are preferred but any other random string will do.",
+          "path": ["paths","/foo/{id}","get","parameters","4","schema"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":482},"end":{"line":0,"character":499}}
+        }
+      ]
+    }
+  }
+]

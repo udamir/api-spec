@@ -1,0 +1,1130 @@
+[
+  {
+    "id": "openlint-spec/functions/alphabetical",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/alphabetical/test.json",
+      "case": "functions/alphabetical"
+    },
+    "type": "lint",
+    "for": ["/req/functions/alphabetical"],
+    "purpose": "`alphabetical` fails on an unsorted array and passes on a sorted one.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "tags: [b, a]\nok: [a, b]\n",
+      "/ruleset.yaml": "rules:\n  sorted:\n    given: $.*\n    then:\n      function: alphabetical\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"sorted"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "sorted",
+          "message": "\"b\" must be placed after \"a\"",
+          "path": ["tags","0"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":7},"end":{"line":0,"character":8}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/alphabetical-case",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/alphabetical-case/test.json",
+      "case": "functions/alphabetical-case"
+    },
+    "type": "lint",
+    "for": ["/req/functions/alphabetical"],
+    "purpose": "Strings are compared with `localeCompare`, so `a` comes before `B` and `B` after `a`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "ok: [a, B]\nbad: [B, a]\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: [$.ok, $.bad]\n    then:\n      function: alphabetical\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["bad","0"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"B\" must be placed after \"a\"",
+          "path": ["bad","0"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":6},"end":{"line":1,"character":7}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/alphabetical-keyed-by",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/alphabetical-keyed-by/test.json",
+      "case": "functions/alphabetical-keyed-by"
+    },
+    "type": "lint",
+    "for": ["/req/functions/alphabetical"],
+    "purpose": "With `keyedBy`, an array of objects is compared by that property.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "unsorted:\n  - name: b\n  - name: a\nsorted:\n  - name: a\n  - name: b\n",
+      "/ruleset.yaml": "rules:\n  tags-sorted:\n    given: $.*\n    then:\n      function: alphabetical\n      functionOptions:\n        keyedBy: name\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"tags-sorted"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "tags-sorted",
+          "message": "properties must follow the alphabetical order",
+          "path": ["unsorted"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":9},"end":{"line":2,"character":11}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/alphabetical-numbers",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/alphabetical-numbers/test.json",
+      "case": "functions/alphabetical-numbers"
+    },
+    "type": "lint",
+    "for": ["/req/functions/alphabetical"],
+    "purpose": "Numbers are compared by value, so `[2, 10]` is in order and `[10, 9]` is not.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "ok: [2, 10]\nbad: [10, 9]\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: [$.ok, $.bad]\n    then:\n      function: alphabetical\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["bad","0"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "10 must be placed after 9",
+          "path": ["bad","0"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":6},"end":{"line":1,"character":8}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/casing",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/casing/test.json",
+      "case": "functions/casing"
+    },
+    "type": "lint",
+    "for": ["/req/functions/casing"],
+    "purpose": "`casing` with `type: kebab` fails on a camel-case string.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "names:\n  - kebab-case\n  - camelCase\n",
+      "/ruleset.yaml": "rules:\n  kebab:\n    given: $.names[*]\n    then:\n      function: casing\n      functionOptions:\n        type: kebab\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"kebab"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "kebab",
+          "message": "must be kebab case",
+          "path": ["names","1"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":4},"end":{"line":2,"character":13}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/casing-non-ascii",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/casing-non-ascii/test.json",
+      "case": "functions/casing-non-ascii"
+    },
+    "type": "lint",
+    "for": ["/req/functions/casing"],
+    "purpose": "Only ASCII letters count, so `éclair` is not camel case; the empty string passes.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "a: éclair\nb: \"\"\nc: fooBar\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: [$.a, $.b, $.c]\n    then:\n      function: casing\n      functionOptions:\n        type: \"camel\"\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["a"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "must be camel case",
+          "path": ["a"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":9}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/casing-types",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/casing-types/test.json",
+      "case": "functions/casing-types"
+    },
+    "type": "lint",
+    "for": ["/req/functions/casing"],
+    "purpose": "Each case accepts a value written in it and rejects one written in another case.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "camel: [fooBar, foo_bar]\npascal: [FooBar, fooBar]\nsnake: [foo_bar, foo-bar]\nmacro: [FOO_BAR, foo_bar]\ncobol: [FOO-BAR, foo-bar]\nflat: [foobar, fooBar]\n",
+      "/ruleset.yaml": "rules:\n  camel:\n    given: $.camel[*]\n    then:\n      function: casing\n      functionOptions:\n        type: camel\n  pascal:\n    given: $.pascal[*]\n    then:\n      function: casing\n      functionOptions:\n        type: pascal\n  snake:\n    given: $.snake[*]\n    then:\n      function: casing\n      functionOptions:\n        type: snake\n  macro:\n    given: $.macro[*]\n    then:\n      function: casing\n      functionOptions:\n        type: macro\n  cobol:\n    given: $.cobol[*]\n    then:\n      function: casing\n      functionOptions:\n        type: cobol\n  flat:\n    given: $.flat[*]\n    then:\n      function: casing\n      functionOptions:\n        type: flat\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [
+        {"code":"camel"},
+        {"code":"pascal"},
+        {"code":"snake"},
+        {"code":"macro"},
+        {"code":"cobol"},
+        {"code":"flat"}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "camel",
+          "message": "must be camel case",
+          "path": ["camel","1"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":16},"end":{"line":0,"character":23}}
+        },
+        {
+          "code": "pascal",
+          "message": "must be pascal case",
+          "path": ["pascal","1"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":17},"end":{"line":1,"character":23}}
+        },
+        {
+          "code": "snake",
+          "message": "must be snake case",
+          "path": ["snake","1"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":17},"end":{"line":2,"character":24}}
+        },
+        {
+          "code": "macro",
+          "message": "must be macro case",
+          "path": ["macro","1"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":3,"character":17},"end":{"line":3,"character":24}}
+        },
+        {
+          "code": "cobol",
+          "message": "must be cobol case",
+          "path": ["cobol","1"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":4,"character":17},"end":{"line":4,"character":24}}
+        },
+        {
+          "code": "flat",
+          "message": "must be flat case",
+          "path": ["flat","1"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":5,"character":15},"end":{"line":5,"character":21}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/defined",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/defined/test.json",
+      "case": "functions/defined"
+    },
+    "type": "lint",
+    "for": ["/req/functions/defined"],
+    "purpose": "`defined` fails on an absent property and passes on a present one.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n",
+      "/ruleset.yaml": "rules:\n  has-title:\n    given: $.info\n    then:\n      field: title\n      function: defined\n  has-description:\n    given: $.info\n    then:\n      field: description\n      function: defined\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"has-description"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "has-description",
+          "message": "\"info.description\" property must be defined",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":5},"end":{"line":1,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/enumeration",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/enumeration/test.json",
+      "case": "functions/enumeration"
+    },
+    "type": "lint",
+    "for": ["/req/functions/enumeration"],
+    "purpose": "`enumeration` fails on a value outside `values`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "x: c\ny: a\n",
+      "/ruleset.yaml": "rules:\n  allowed:\n    given: $.*\n    then:\n      function: enumeration\n      functionOptions:\n        values: [a, b]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"path":["x"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "allowed",
+          "message": "\"c\" must be equal to one of the allowed values: \"a\", \"b\"",
+          "path": ["x"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":4}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/enumeration-types",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/enumeration-types/test.json",
+      "case": "functions/enumeration-types"
+    },
+    "type": "lint",
+    "for": ["/req/functions/enumeration"],
+    "purpose": "`\"1\"` is not one of `[1]`, while `1.0` is.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "s: \"1\"\nn: 1.0\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: [$.s, $.n]\n    then:\n      function: enumeration\n      functionOptions:\n        values: [1]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["s"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"1\" must be equal to one of the allowed values: 1",
+          "path": ["s"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":6}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/falsy",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/falsy/test.json",
+      "case": "functions/falsy"
+    },
+    "type": "lint",
+    "for": ["/req/functions/falsy"],
+    "purpose": "`falsy` fails on an empty array, an empty object, and a string, and passes on `false`, `\"\"`, `0`, and `null`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "a: false\nb: \"\"\nc: 0\nd: null\ne: []\nf: {}\ng: x\n",
+      "/ruleset.yaml": "rules:\n  all-falsy:\n    given: $.*\n    then:\n      function: falsy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"path":["e"]},{"path":["f"]},{"path":["g"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "all-falsy",
+          "message": "\"e\" property must be falsy",
+          "path": ["e"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":4,"character":2},"end":{"line":4,"character":5}}
+        },
+        {
+          "code": "all-falsy",
+          "message": "\"f\" property must be falsy",
+          "path": ["f"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":5,"character":2},"end":{"line":5,"character":5}}
+        },
+        {
+          "code": "all-falsy",
+          "message": "\"g\" property must be falsy",
+          "path": ["g"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":3},"end":{"line":6,"character":4}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/input-types",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/input-types/test.json",
+      "case": "functions/input-types"
+    },
+    "type": "lint",
+    "for": ["/req/functions/input-types"],
+    "purpose": "`pattern` passes on a number and on an absent value, and fails only on the string that does not match; `xor` passes on a string.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "n: 5\ns: bcd\nt: abc\n",
+      "/ruleset.yaml": "rules:\n  starts-with-a:\n    given: $.*\n    then:\n      function: pattern\n      functionOptions:\n        match: \"^a\"\n  absent:\n    given: $\n    then:\n      field: missing\n      function: pattern\n      functionOptions:\n        match: \"^a\"\n  one-of:\n    given: $.s\n    then:\n      function: xor\n      functionOptions:\n        properties: [p, q]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"starts-with-a","path":["s"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "starts-with-a",
+          "message": "\"bcd\" must match the pattern \"^a\"",
+          "path": ["s"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":3},"end":{"line":1,"character":6}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/length",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/length/test.json",
+      "case": "functions/length"
+    },
+    "type": "lint",
+    "for": ["/req/functions/length"],
+    "purpose": "`length` with `max: 4` fails on a string of six characters and an array of five elements, and passes on a number below the bound.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "short: ab\nlong: abcdef\nmany: [1, 2, 3, 4, 5]\nnumber: 3\n",
+      "/ruleset.yaml": "rules:\n  bounded:\n    given: $.*\n    then:\n      function: length\n      functionOptions:\n        max: 4\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"path":["long"]},{"path":["many"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "bounded",
+          "message": "\"long\" property must be shorter than 4",
+          "path": ["long"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":6},"end":{"line":1,"character":12}}
+        },
+        {
+          "code": "bounded",
+          "message": "\"many\" property must be shorter than 4",
+          "path": ["many"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":5},"end":{"line":2,"character":20}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/length-code-units",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/length-code-units/test.json",
+      "case": "functions/length-code-units"
+    },
+    "type": "lint",
+    "for": ["/req/functions/length"],
+    "purpose": "A string's length is its number of UTF-16 code units: `é` is one, an emoji two.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "e: \"é\"\nemoji: \"😀\"\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: [$.e, $.emoji]\n    then:\n      function: length\n      functionOptions:\n        min: 2\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["e"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"e\" property must be longer than 2",
+          "path": ["e"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":6}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/length-min",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/length-min/test.json",
+      "case": "functions/length-min"
+    },
+    "type": "lint",
+    "for": ["/req/functions/length"],
+    "purpose": "`length` with `min: 2` fails on an object with one property and a string of one character, and passes on an object with two.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "o:\n  a: 1\np:\n  a: 1\n  b: 2\ns: x\n",
+      "/ruleset.yaml": "rules:\n  at-least-two:\n    given: $.*\n    then:\n      function: length\n      functionOptions:\n        min: 2\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [{"code":"at-least-two","path":["o"]},{"code":"at-least-two","path":["s"]}]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "at-least-two",
+          "message": "\"o\" property must be longer than 2",
+          "path": ["o"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":2},"end":{"line":1,"character":6}}
+        },
+        {
+          "code": "at-least-two",
+          "message": "\"s\" property must be longer than 2",
+          "path": ["s"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":5,"character":3},"end":{"line":5,"character":4}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/or",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/or/test.json",
+      "case": "functions/or"
+    },
+    "type": "lint",
+    "for": ["/req/functions/or"],
+    "purpose": "`or` fails unless at least one of `properties` is present.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "both:\n  p: 1\n  q: 1\none:\n  p: 1\nneither: {}\n",
+      "/ruleset.yaml": "rules:\n  any-of:\n    given: $.*\n    then:\n      function: or\n      functionOptions:\n        properties: [p, q]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"path":["neither"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "any-of",
+          "message": "At least one of \"p\" or \"q\" must be defined",
+          "path": ["neither"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":5,"character":8},"end":{"line":5,"character":11}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/or-null",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/or-null/test.json",
+      "case": "functions/or-null"
+    },
+    "type": "lint",
+    "for": ["/req/functions/or"],
+    "purpose": "A key whose value is null counts as present, so `{a: null}` satisfies `or` and `{}` does not.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "one: {a: null}\nnone: {}\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: [$.one, $.none]\n    then:\n      function: or\n      functionOptions:\n        properties: [\"a\", \"b\"]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["none"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "At least one of \"a\" or \"b\" must be defined",
+          "path": ["none"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":5},"end":{"line":1,"character":8}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/pattern",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/pattern/test.json",
+      "case": "functions/pattern"
+    },
+    "type": "lint",
+    "for": ["/req/functions/pattern"],
+    "purpose": "`match` fails on a string that does not match, `notMatch` fails on one that does.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "a: abc\nb: ABC\n",
+      "/ruleset.yaml": "rules:\n  must-match:\n    given: $.*\n    then:\n      function: pattern\n      functionOptions:\n        match: \"^[a-z]+$\"\n  must-not-match:\n    given: $.*\n    then:\n      function: pattern\n      functionOptions:\n        notMatch: \"^abc$\"\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [{"code":"must-match","path":["b"]},{"code":"must-not-match","path":["a"]}]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-not-match",
+          "message": "\"abc\" must not match the pattern \"^abc$\"",
+          "path": ["a"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":6}}
+        },
+        {
+          "code": "must-match",
+          "message": "\"ABC\" must match the pattern \"^[a-z]+$\"",
+          "path": ["b"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":3},"end":{"line":1,"character":6}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/schema",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/schema/test.json",
+      "case": "functions/schema"
+    },
+    "type": "lint",
+    "for": ["/req/functions/schema"],
+    "purpose": "`schema` fails on a value that does not validate against the given JSON Schema.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "x: 1\ny: text\n",
+      "/ruleset.yaml": "rules:\n  strings:\n    given: $.*\n    then:\n      function: schema\n      functionOptions:\n        schema:\n          type: string\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"path":["x"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "strings",
+          "message": "\"x\" property type must be string",
+          "path": ["x"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":4}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/schema-absent",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/schema-absent/test.json",
+      "case": "functions/schema-absent"
+    },
+    "type": "lint",
+    "for": ["/req/functions/schema"],
+    "purpose": "`schema` fails on an absent value.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n",
+      "/ruleset.yaml": "rules:\n  contact-shape:\n    given: $.info\n    then:\n      field: contact\n      function: schema\n      functionOptions:\n        schema:\n          type: object\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"contact-shape"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "contact-shape",
+          "message": "\"info.contact\" property must exist",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":5},"end":{"line":1,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/schema-all-errors",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/schema-all-errors/test.json",
+      "case": "functions/schema-all-errors"
+    },
+    "type": "lint",
+    "for": ["/req/functions/schema"],
+    "purpose": "With `allErrors: true`, a value that fails two keywords gets two problems.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "v: x\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.v\n    then:\n      function: schema\n      functionOptions:\n        schema: {\"type\": \"string\", \"minLength\": 3, \"pattern\": \"^y\"}\n        allErrors: true\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["v"]},{"code":"r","path":["v"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"v\" property must not have fewer than 3 characters",
+          "path": ["v"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":4}}
+        },
+        {
+          "code": "r",
+          "message": "\"v\" property must match pattern \"^y\"",
+          "path": ["v"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":4}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/schema-default-draft",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/schema-default-draft/test.json",
+      "case": "functions/schema-default-draft"
+    },
+    "type": "lint",
+    "for": ["/req/functions/schema"],
+    "purpose": "Without `$schema` or `dialect`, the schema is read as draft 7: `prefixItems` is ignored, `required` is not.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "t: [1]\no: {}\n",
+      "/ruleset.yaml": "rules:\n  prefix:\n    given: $.t\n    then:\n      function: schema\n      functionOptions:\n        schema:\n          type: array\n          prefixItems:\n            - type: string\n  needs-a:\n    given: $.o\n    then:\n      function: schema\n      functionOptions:\n        schema:\n          required: [a]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"needs-a"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "needs-a",
+          "message": "\"o\" property must have required property \"a\"",
+          "path": ["o"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":2},"end":{"line":1,"character":5}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/schema-dialect",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/schema-dialect/test.json",
+      "case": "functions/schema-dialect"
+    },
+    "type": "lint",
+    "for": ["/req/functions/schema"],
+    "purpose": "With `dialect: draft2020-12`, `prefixItems` applies.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "t: [1]\n",
+      "/ruleset.yaml": "rules:\n  prefix:\n    given: $.t\n    then:\n      function: schema\n      functionOptions:\n        dialect: draft2020-12\n        schema:\n          type: array\n          prefixItems:\n            - type: string\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"prefix"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "prefix",
+          "message": "Item at index 0 must be string",
+          "path": ["t","0"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":4},"end":{"line":0,"character":5}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/schema-first-error",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/schema-first-error/test.json",
+      "case": "functions/schema-first-error"
+    },
+    "type": "lint",
+    "for": ["/req/functions/schema"],
+    "purpose": "Without `allErrors`, a value that fails two keywords gets one problem.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "v: x\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.v\n    then:\n      function: schema\n      functionOptions:\n        schema: {\"type\": \"string\", \"minLength\": 3, \"pattern\": \"^y\"}\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["v"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"v\" property must not have fewer than 3 characters",
+          "path": ["v"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":4}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/schema-format",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/schema-format/test.json",
+      "case": "functions/schema-format"
+    },
+    "type": "lint",
+    "for": ["/req/functions/schema"],
+    "purpose": "The `format` keyword is asserted, so `not-an-email` fails `format: email`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "bad: not-an-email\nok: a@b.co\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: [$.bad, $.ok]\n    then:\n      function: schema\n      functionOptions:\n        schema: {\"type\": \"string\", \"format\": \"email\"}\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["bad"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"bad\" property must match format \"email\"",
+          "path": ["bad"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":5},"end":{"line":0,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/schema-ref",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/schema-ref/test.json",
+      "case": "functions/schema-ref"
+    },
+    "type": "lint",
+    "for": ["/req/functions/schema"],
+    "purpose": "A `$ref` inside the option resolves against the option's own `$defs`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "v: text\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.v\n    then:\n      function: schema\n      functionOptions:\n        schema: {\"$ref\": \"#/$defs/x\", \"$defs\": {\"x\": {\"type\": \"integer\"}}}\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["v"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"v\" property type must be integer",
+          "path": ["v"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":7}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/truthy",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/truthy/test.json",
+      "case": "functions/truthy"
+    },
+    "type": "lint",
+    "for": ["/req/functions/truthy"],
+    "purpose": "`truthy` fails on `false`, `\"\"`, `0`, and `null`, and passes on an empty array, an empty object, and a string.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "a: false\nb: \"\"\nc: 0\nd: null\ne: []\nf: {}\ng: x\n",
+      "/ruleset.yaml": "rules:\n  all-truthy:\n    given: $.*\n    then:\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"path":["a"]},{"path":["b"]},{"path":["c"]},{"path":["d"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "all-truthy",
+          "message": "\"a\" property must be truthy",
+          "path": ["a"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":3},"end":{"line":0,"character":8}}
+        },
+        {
+          "code": "all-truthy",
+          "message": "\"b\" property must be truthy",
+          "path": ["b"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":3},"end":{"line":1,"character":5}}
+        },
+        {
+          "code": "all-truthy",
+          "message": "\"c\" property must be truthy",
+          "path": ["c"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":3},"end":{"line":2,"character":4}}
+        },
+        {
+          "code": "all-truthy",
+          "message": "\"d\" property must be truthy",
+          "path": ["d"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":3,"character":3},"end":{"line":3,"character":7}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/undefined",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/undefined/test.json",
+      "case": "functions/undefined"
+    },
+    "type": "lint",
+    "for": ["/req/functions/undefined"],
+    "purpose": "`undefined` fails on a present property and passes on an absent one.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n",
+      "/ruleset.yaml": "rules:\n  no-title:\n    given: $.info\n    then:\n      field: title\n      function: undefined\n  no-description:\n    given: $.info\n    then:\n      field: description\n      function: undefined\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"no-title"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "no-title",
+          "message": "\"title\" property must be undefined",
+          "path": ["info","title"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":9},"end":{"line":1,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/unreferenced-reusable-object",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/unreferenced-reusable-object/test.json",
+      "case": "functions/unreferenced-reusable-object"
+    },
+    "type": "lint",
+    "for": ["/req/functions/unreferenced-reusable-object"],
+    "purpose": "`unreferencedReusableObject` reports a member of the container that nothing references.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "paths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          content:\n            application/json:\n              schema:\n                $ref: \"#/components/schemas/Used\"\ncomponents:\n  schemas:\n    Used:\n      type: object\n    Unused:\n      type: object\n",
+      "/ruleset.yaml": "rules:\n  no-unused-schemas:\n    resolved: false\n    given: $.components.schemas\n    then:\n      function: unreferencedReusableObject\n      functionOptions:\n        reusableObjectsLocation: \"#/components/schemas\"\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"path":["components","schemas","Unused"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "no-unused-schemas",
+          "message": "Potential orphaned reusable object has been detected",
+          "path": ["components","schemas","Unused"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":13,"character":11},"end":{"line":14,"character":18}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/xor",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/xor/test.json",
+      "case": "functions/xor"
+    },
+    "type": "lint",
+    "for": ["/req/functions/xor"],
+    "purpose": "`xor` fails unless exactly one of `properties` is present.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "both:\n  p: 1\n  q: 1\none:\n  p: 1\nneither: {}\n",
+      "/ruleset.yaml": "rules:\n  one-of:\n    given: $.*\n    then:\n      function: xor\n      functionOptions:\n        properties: [p, q]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"path":["both"]},{"path":["neither"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "one-of",
+          "message": "Just one of \"p\" and \"q\" must be defined",
+          "path": ["both"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":5},"end":{"line":2,"character":6}}
+        },
+        {
+          "code": "one-of",
+          "message": "At least one of \"p\" or \"q\" must be defined",
+          "path": ["neither"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":5,"character":8},"end":{"line":5,"character":11}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/functions/xor-null",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/functions/xor-null/test.json",
+      "case": "functions/xor-null"
+    },
+    "type": "lint",
+    "for": ["/req/functions/xor"],
+    "purpose": "A key whose value is null counts as present, so `{a: null, b: 1}` has two of the properties.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "one: {a: null}\ntwo: {a: null, b: 1}\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: [$.one, $.two]\n    then:\n      function: xor\n      functionOptions:\n        properties: [\"a\", \"b\"]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["two"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "Just one of \"a\" and \"b\" must be defined",
+          "path": ["two"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":4},"end":{"line":1,"character":19}}
+        }
+      ]
+    }
+  }
+]

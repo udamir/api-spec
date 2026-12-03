@@ -1,0 +1,189 @@
+[
+  {
+    "id": "ibm-openapi-validator/content-type-header/Spectral rule: ibm-no-content-type-header › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/content-type-header.test.js",
+      "case": "Spectral rule: ibm-no-content-type-header › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-content-type-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"contentTypeHeader"}
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/content-type-header/Spectral rule: ibm-no-content-type-header › Should not yield errors › Query parameter named Content-Type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/content-type-header.test.js",
+      "case": "Spectral rule: ibm-no-content-type-header › Should not yield errors › Query parameter named Content-Type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-content-type-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"contentTypeHeader"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "description": "A query param.",
+                "name": "Content-Type",
+                "required": true,
+                "in": "query",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/content-type-header/Spectral rule: ibm-no-content-type-header › Should not yield errors › Path parameter named Content-Type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/content-type-header.test.js",
+      "case": "Spectral rule: ibm-no-content-type-header › Should not yield errors › Path parameter named Content-Type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-content-type-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"contentTypeHeader"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "description": "A path param.",
+                "name": "Content-Type",
+                "required": true,
+                "in": "path",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/content-type-header/Spectral rule: ibm-no-content-type-header › Should yield errors › Header parameter named Content-Type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/content-type-header.test.js",
+      "case": "Spectral rule: ibm-no-content-type-header › Should yield errors › Header parameter named Content-Type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-content-type-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"contentTypeHeader"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "description": "The request body mimetype.",
+                "name": "Content-Type",
+                "required": true,
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-content-type-header"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations should not explicitly define the Content-Type header parameter"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-content-type-header",
+          "message": "Operations should not explicitly define the Content-Type header parameter",
+          "path": ["paths","/v1/drinks","parameters","0"],
+          "severity": 1,
+          "range": {"start":{"line":144,"character":8},"end":{"line":150,"character":28}}
+        }
+      ]
+    }
+  }
+]

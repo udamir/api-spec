@@ -1,0 +1,796 @@
+[
+  {
+    "id": "openlint-spec/overrides/aliases-existing-rule",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/aliases-existing-rule/test.json",
+      "case": "overrides/aliases-existing-rule"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/aliases"],
+    "purpose": "An alias an override declares does not change a rule the ruleset defines: the rule keeps the ruleset's alias and only its severity changes.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n  description: \"\"\n",
+      "/ruleset.yaml": "aliases:\n  Info:\n    - $..info\nrules:\n  info-description:\n    given: \"#Info.description\"\n    then:\n      function: truthy\noverrides:\n  - files: [\"**/*.yaml\"]\n    aliases:\n      Info:\n        - $.nothing\n    rules:\n      info-description: error\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"info-description","severity":0}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "info-description",
+          "message": "\"description\" property must be truthy",
+          "path": ["info","description"],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":15},"end":{"line":2,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/aliases-new-rule",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/aliases-new-rule/test.json",
+      "case": "overrides/aliases-new-rule"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/aliases"],
+    "purpose": "A rule an override defines resolves aliases against the override's, which take precedence over the ruleset's alias of the same name.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n  description: \"\"\n",
+      "/ruleset.yaml": "aliases:\n  Info:\n    - $.nothing\nrules:\n  base:\n    given: $.info\n    then:\n      function: truthy\noverrides:\n  - files: [\"**/*.yaml\"]\n    aliases:\n      Info:\n        - $..info\n    rules:\n      override-rule:\n        given: \"#Info.description\"\n        then:\n          function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"override-rule","path":["info","description"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "override-rule",
+          "message": "\"description\" property must be truthy",
+          "path": ["info","description"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":15},"end":{"line":2,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/aliases-outside-globs",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/aliases-outside-globs/test.json",
+      "case": "overrides/aliases-outside-globs"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/aliases"],
+    "purpose": "Outside the override's globs its aliases have no effect, and the rule keeps its default severity.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n  description: \"\"\n",
+      "/ruleset.yaml": "aliases:\n  Info:\n    - $..info\nrules:\n  info-description:\n    given: \"#Info.description\"\n    then:\n      function: truthy\noverrides:\n  - files: [\"legacy/**\"]\n    aliases:\n      Info:\n        - $.nothing\n    rules:\n      info-description: error\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"info-description","severity":1}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "info-description",
+          "message": "\"description\" property must be truthy",
+          "path": ["info","description"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":15},"end":{"line":2,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/extends",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/extends/test.json",
+      "case": "overrides/extends"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/extends"],
+    "purpose": "An override's `extends` adds rules for the documents it matches.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "{}\n",
+      "/extra.yaml": "rules:\n  extra-rule:\n    given: $\n    then:\n      function: falsy\n",
+      "/ruleset.yaml": "rules:\n  base-rule:\n    given: $.nothing\n    then:\n      function: truthy\noverrides:\n  - files: [\"**/*.yaml\"]\n    extends: ./extra.yaml\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"extra-rule"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "extra-rule",
+          "message": "The document must be falsy",
+          "path": [],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":0},"end":{"line":1,"character":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/extends-with-rules",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/extends-with-rules/test.json",
+      "case": "overrides/extends-with-rules"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/extends"],
+    "purpose": "An applying override with `extends` and `rules` adds to the rulesets the ruleset extends: `a`, `b`, and `r` all run.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/a.yaml": "rules:\n  a:\n    given: $.info\n    then:\n      field: title\n      function: truthy\n",
+      "/b.yaml": "rules:\n  b:\n    given: $.info\n    then:\n      field: title\n      function: truthy\n",
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  version: \"1\"\n",
+      "/ruleset.yaml": "extends: ./a.yaml\nrules:\n  r:\n    given: $.info\n    then:\n      field: title\n      function: truthy\noverrides:\n  - files: [\"**/*.yaml\"]\n    extends: ./b.yaml\n    rules:\n      r: error\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"a"},{"code":"b"},{"code":"r","severity":0}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "a",
+          "message": "\"info.title\" property must be truthy",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":5},"end":{"line":2,"character":14}}
+        },
+        {
+          "code": "b",
+          "message": "\"info.title\" property must be truthy",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":5},"end":{"line":2,"character":14}}
+        },
+        {
+          "code": "r",
+          "message": "\"info.title\" property must be truthy",
+          "path": ["info"],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":5},"end":{"line":2,"character":14}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/extends-without-rules",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/extends-without-rules/test.json",
+      "case": "overrides/extends-without-rules"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/extends"],
+    "purpose": "An applying override with `extends` and no `rules` replaces the rulesets the ruleset extends: `b` and the ruleset's own `r` run, `a` does not.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/a.yaml": "rules:\n  a:\n    given: $.info\n    then:\n      field: title\n      function: truthy\n",
+      "/b.yaml": "rules:\n  b:\n    given: $.info\n    then:\n      field: title\n      function: truthy\n",
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  version: \"1\"\n",
+      "/ruleset.yaml": "extends: ./a.yaml\nrules:\n  r:\n    given: $.info\n    then:\n      field: title\n      function: truthy\noverrides:\n  - files: [\"**/*.yaml\"]\n    extends: ./b.yaml\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"b"},{"code":"r"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "b",
+          "message": "\"info.title\" property must be truthy",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":5},"end":{"line":2,"character":14}}
+        },
+        {
+          "code": "r",
+          "message": "\"info.title\" property must be truthy",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":5},"end":{"line":2,"character":14}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/file-scoped-empty",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/file-scoped-empty/test.json",
+      "case": "overrides/file-scoped-empty"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A file-scoped override with neither `extends` nor `rules` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"**/*.yaml\"]\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must have required property 'extends'"}
+  },
+  {
+    "id": "openlint-spec/overrides/file-scoped-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/file-scoped-valid/test.json",
+      "case": "overrides/file-scoped-valid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A file-scoped override with `rules`, `extends`, `formats`, `parserOptions`, and `aliases` is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/base.yaml": "rules:\n  base-rule:\n    given: $\n    then:\n      function: falsy\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"legacy/**\"]\n    extends: ./base.yaml\n    formats: [oas3]\n    parserOptions:\n      duplicateKeys: warn\n    aliases:\n      Info:\n        - $.info\n    rules:\n      acme-operation-summary: warn\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/overrides/mixed-globs",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/mixed-globs/test.json",
+      "case": "overrides/mixed-globs"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "An override whose `files` mix a pointer glob and a plain glob is file-scoped, so it can define `rules` with shorthands and is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      function: falsy\noverrides:\n  - files: [\"api.yaml#/paths\", \"**/*.yaml\"]\n    rules:\n      r: hint\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "The document must be falsy",
+          "path": [],
+          "severity": 3,
+          "source": "/stub.yaml",
+          "range": {"start":{"line":0,"character":0},"end":{"line":4,"character":9}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/order",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/order/test.json",
+      "case": "overrides/order"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/order"],
+    "purpose": "Of two overrides that both match, the later one wins.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    severity: warn\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"**/*.yaml\"]\n    rules:\n      acme-operation-summary: error\n  - files: [\"**/*.yaml\"]\n    rules:\n      acme-operation-summary: hint\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"severity":3},{"severity":3}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 3,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 3,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/pointer-scope",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/pointer-scope/test.json",
+      "case": "overrides/pointer-scope"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/pointer-scope"],
+    "purpose": "A pointer-scoped override silences the rule under its pointer only.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses: {}\n  /legacy:\n    get:\n      responses: {}\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"document.yaml#/paths/~1legacy\"]\n    rules:\n      acme-operation-summary: \"off\"\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"path":["paths","/pets","get"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":7,"character":19}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/pointer-scope-at",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/pointer-scope-at/test.json",
+      "case": "overrides/pointer-scope-at"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/pointer-scope"],
+    "purpose": "A pointer that names the result's own location silences it.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "paths:\n  /a:\n    get: {}\n  /b:\n    get: {}\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"document.yaml#/paths/~1a/get\"]\n    rules:\n      r: \"off\"\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["paths","/b","get"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"get.summary\" property must be truthy",
+          "path": ["paths","/b","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":4,"character":8},"end":{"line":4,"character":11}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/pointer-scoped-extends",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/pointer-scoped-extends/test.json",
+      "case": "overrides/pointer-scoped-extends"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A pointer-scoped override with `extends` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/base.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"document.yaml#/paths\"]\n    extends: ./base.yaml\n    rules:\n      acme-operation-summary: error\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {
+      "rejected": true,
+      "error": "must not override any other property than rules when JSON Pointers are defined"
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/pointer-scoped-rule-object",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/pointer-scoped-rule-object/test.json",
+      "case": "overrides/pointer-scoped-rule-object"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A pointer-scoped override that defines a rule object is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"document.yaml#/paths\"]\n    rules:\n      acme-operation-summary:\n        given: $\n        then:\n          function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {
+      "rejected": true,
+      "error": "the value has to be one of: 0, 1, 2, 3 or \"error\", \"warn\", \"info\", \"hint\", \"off\""
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/pointer-scoped-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/pointer-scoped-valid/test.json",
+      "case": "overrides/pointer-scoped-valid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A pointer-scoped override whose `rules` are severities only is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"document.yaml#/paths/~1legacy\"]\n    rules:\n      acme-operation-summary: \"off\"\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/overrides/redefined-rule-alias-applied",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/redefined-rule-alias-applied/test.json",
+      "case": "overrides/redefined-rule-alias-applied"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/reject-undeclared-alias"],
+    "purpose": "An override that redefines a rule with an alias only the override declares makes a linter reject the ruleset for a document it applies to.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  version: \"1\"\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.info\n    then:\n      field: title\n      function: truthy\noverrides:\n  - files: [\"**/*.yaml\"]\n    aliases:\n      B:\n        - $.info\n    rules:\n      r:\n        given: \"#B\"\n        then:\n          function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"validity","rejected":true},
+    "spectral": {"results":[]},
+    "spectralStatus": "fail",
+    "divergence": "Spectral accepts a ruleset the test rejects"
+  },
+  {
+    "id": "openlint-spec/overrides/redefined-rule-alias-declared",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/redefined-rule-alias-declared/test.json",
+      "case": "overrides/redefined-rule-alias-declared"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/reject-undeclared-alias"],
+    "purpose": "An override that redefines a rule with an alias the ruleset declares is loaded, and the redefined rule runs.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  description: no title\n",
+      "/ruleset.yaml": "aliases:\n  B:\n    - $.info\nrules:\n  r:\n    given: $.info\n    then:\n      field: title\n      function: truthy\noverrides:\n  - files: [\"**/*.yaml\"]\n    rules:\n      r:\n        given: \"#B\"\n        then:\n          field: title\n          function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["info"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"info.title\" property must be truthy",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":5},"end":{"line":1,"character":23}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/scope-match",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/scope-match/test.json",
+      "case": "overrides/scope-match"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/scope"],
+    "purpose": "A document inside the override's globs gets the override's severity.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/legacy/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    severity: warn\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"legacy/**\"]\n    rules:\n      acme-operation-summary: error\n"
+    },
+    "entry": "/legacy/document.yaml",
+    "expect": {"match":"exact","results":[{"severity":0},{"severity":0}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 0,
+          "source": "/legacy/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 0,
+          "source": "/legacy/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/scope-no-match",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/scope-no-match/test.json",
+      "case": "overrides/scope-no-match"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/scope"],
+    "purpose": "A document outside the override's globs keeps the base severity.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    severity: warn\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"legacy/**\"]\n    rules:\n      acme-operation-summary: error\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"severity":1},{"severity":1}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/scope-outside-ruleset-directory",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/scope-outside-ruleset-directory/test.json",
+      "case": "overrides/scope-outside-ruleset-directory"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/scope"],
+    "purpose": "The same glob does not match a document in a `legacy/` directory that is not next to the ruleset, whatever the working directory.",
+    "ruleset": {"file":"/rules/ruleset.yaml"},
+    "documents": {
+      "/legacy/a.yaml": "info: {}\n",
+      "/rules/ruleset.yaml": "rules:\n  r:\n    given: $.info\n    then:\n      field: title\n      function: truthy\noverrides:\n  - files: ['legacy/**']\n    rules:\n      r: error\n"
+    },
+    "entry": "/legacy/a.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","severity":1}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"info.title\" property must be truthy",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/legacy/a.yaml",
+          "range": {"start":{"line":0,"character":5},"end":{"line":0,"character":8}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/scope-ruleset-directory",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/scope-ruleset-directory/test.json",
+      "case": "overrides/scope-ruleset-directory"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/scope"],
+    "purpose": "A glob is matched against the document's path relative to the ruleset file's directory, so `legacy/**` matches a document in `legacy/` next to the ruleset.",
+    "ruleset": {"file":"/rules/ruleset.yaml"},
+    "documents": {
+      "/rules/legacy/a.yaml": "info: {}\n",
+      "/rules/ruleset.yaml": "rules:\n  r:\n    given: $.info\n    then:\n      field: title\n      function: truthy\noverrides:\n  - files: ['legacy/**']\n    rules:\n      r: error\n"
+    },
+    "entry": "/rules/legacy/a.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","severity":0}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"info.title\" property must be truthy",
+          "path": ["info"],
+          "severity": 0,
+          "source": "/rules/legacy/a.yaml",
+          "range": {"start":{"line":0,"character":5},"end":{"line":0,"character":8}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/overrides/shape-empty",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/shape-empty/test.json",
+      "case": "overrides/shape-empty"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "An empty `overrides` array is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides: []\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must not be empty"}
+  },
+  {
+    "id": "openlint-spec/overrides/shape-no-files",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/shape-no-files/test.json",
+      "case": "overrides/shape-no-files"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "An override without `files` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - rules:\n      acme-operation-summary: error\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must have required property 'files'"}
+  },
+  {
+    "id": "openlint-spec/overrides/shape-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/shape-valid/test.json",
+      "case": "overrides/shape-valid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "An override with a non-empty `files` array is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\noverrides:\n  - files: [\"legacy/**\"]\n    rules:\n      acme-operation-summary: warn\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/overrides/unknown-property-applied",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/unknown-property-applied/test.json",
+      "case": "overrides/unknown-property-applied"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/reject-foreign-property"],
+    "purpose": "An override with a property the Ruleset Object does not have makes a linter reject the ruleset for a document it applies to.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "{}\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      function: falsy\noverrides:\n  - files: [\"**/*.yaml\"]\n    foo: bar\n    rules:\n      r: error\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"validity","rejected":true},
+    "spectral": {"rejected":true,"error":"must NOT have additional properties"}
+  },
+  {
+    "id": "openlint-spec/overrides/unknown-property-not-applied",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/overrides/unknown-property-not-applied/test.json",
+      "case": "overrides/unknown-property-not-applied"
+    },
+    "type": "lint",
+    "for": ["/req/overrides/reject-foreign-property","/req/overrides/checked-when-applied"],
+    "purpose": "The same override, applying to no document being linted, does not stop the ruleset from loading.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "{}\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      function: falsy\noverrides:\n  - files: [\"legacy/**\"]\n    foo: bar\n    rules:\n      r: error\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","severity":1}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "The document must be falsy",
+          "path": [],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":0},"end":{"line":1,"character":0}}
+        }
+      ]
+    }
+  }
+]

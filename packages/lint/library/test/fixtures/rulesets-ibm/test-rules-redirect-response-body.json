@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ibm-openapi-validator/redirect-response-body/Spectral rule: ibm-redirect-response-body › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/redirect-response-body.test.js",
+      "case": "Spectral rule: ibm-redirect-response-body › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-redirect-response-body": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "redirectResponseBody"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/redirect-response-body/Spectral rule: ibm-redirect-response-body › Should not yield errors › 301 with response body",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/redirect-response-body.test.js",
+      "case": "Spectral rule: ibm-redirect-response-body › Should not yield errors › 301 with response body"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-redirect-response-body": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "redirectResponseBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses",
+            "value": {
+              "200": {
+                "description": "The car instance was updated successfully.",
+                "content": {
+                  "application/json": {
+                    "schema": {"$ref":"#/components/schemas/Car"},
+                    "examples": {"ResponseExample":{"$ref":"#/components/examples/CarExample"}}
+                  }
+                }
+              },
+              "301": {
+                "description": "Only partial data",
+                "content": {
+                  "application/json": {
+                    "code": "remote_region",
+                    "message": "The requested resource is in a different region",
+                    "target": {
+                      "crn": "crn:v1:bluemix:public:is:us-south-1:a/aa2432b1fa4d4ace891e9b80fc104e34::share:r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "href": "https://us-south.iaas.cloud.ibm.com/v1/shares/r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "id": "r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "name": "my-share",
+                      "remote": {
+                        "region": {
+                          "href": "https://us-east.iaas.cloud.ibm.com/v1/regions/us-south",
+                          "name": "us-south",
+                          "resource_type": "region"
+                        }
+                      },
+                      "resource_type": "share"
+                    }
+                  }
+                }
+              },
+              "400": {"$ref":"#/components/responses/ErrorResponse"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/redirect-response-body/Spectral rule: ibm-redirect-response-body › Should not yield errors › 302 with response body",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/redirect-response-body.test.js",
+      "case": "Spectral rule: ibm-redirect-response-body › Should not yield errors › 302 with response body"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-redirect-response-body": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "redirectResponseBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses",
+            "value": {
+              "200": {
+                "description": "The car instance was updated successfully.",
+                "content": {
+                  "application/json": {
+                    "schema": {"$ref":"#/components/schemas/Car"},
+                    "examples": {"ResponseExample":{"$ref":"#/components/examples/CarExample"}}
+                  }
+                }
+              },
+              "302": {
+                "description": "Only partial data",
+                "content": {
+                  "application/json": {
+                    "code": "resolved",
+                    "message": "The requested resource is resolved",
+                    "target": {
+                      "crn": "crn:v1:bluemix:public:is:us-south-1:a/aa2432b1fa4d4ace891e9b80fc104e34::share:r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "href": "https://us-south.iaas.cloud.ibm.com/v1/shares/r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "id": "r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "name": "my-share",
+                      "remote": {
+                        "region": {
+                          "href": "https://us-east.iaas.cloud.ibm.com/v1/regions/us-south",
+                          "name": "us-south",
+                          "resource_type": "region"
+                        }
+                      },
+                      "resource_type": "share"
+                    },
+                    "schema": {"properties":{"id":{"type":"string"}}}
+                  }
+                }
+              },
+              "400": {"$ref":"#/components/responses/ErrorResponse"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/redirect-response-body/Spectral rule: ibm-redirect-response-body › Should not yield errors › 305 with response body",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/redirect-response-body.test.js",
+      "case": "Spectral rule: ibm-redirect-response-body › Should not yield errors › 305 with response body"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-redirect-response-body": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "redirectResponseBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses",
+            "value": {
+              "200": {
+                "description": "The car instance was updated successfully.",
+                "content": {
+                  "application/json": {
+                    "schema": {"$ref":"#/components/schemas/Car"},
+                    "examples": {"ResponseExample":{"$ref":"#/components/examples/CarExample"}}
+                  }
+                }
+              },
+              "305": {
+                "description": "Only partial data",
+                "content": {
+                  "application/json": {
+                    "code": "resolved",
+                    "message": "The requested resource is resolved",
+                    "target": {
+                      "crn": "crn:v1:bluemix:public:is:us-south-1:a/aa2432b1fa4d4ace891e9b80fc104e34::share:r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "href": "https://us-south.iaas.cloud.ibm.com/v1/shares/r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "id": "r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "name": "my-share",
+                      "remote": {
+                        "region": {
+                          "href": "https://us-east.iaas.cloud.ibm.com/v1/regions/us-south",
+                          "name": "us-south",
+                          "resource_type": "region"
+                        }
+                      },
+                      "resource_type": "share"
+                    },
+                    "schema": {"properties":{"id":{"type":"string"}}}
+                  }
+                }
+              },
+              "400": {"$ref":"#/components/responses/ErrorResponse"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/redirect-response-body/Spectral rule: ibm-redirect-response-body › Should not yield errors › 307 with response body",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/redirect-response-body.test.js",
+      "case": "Spectral rule: ibm-redirect-response-body › Should not yield errors › 307 with response body"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-redirect-response-body": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "redirectResponseBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses",
+            "value": {
+              "200": {
+                "description": "The car instance was updated successfully.",
+                "content": {
+                  "application/json": {
+                    "schema": {"$ref":"#/components/schemas/Car"},
+                    "examples": {"ResponseExample":{"$ref":"#/components/examples/CarExample"}}
+                  }
+                }
+              },
+              "307": {
+                "description": "Only partial data",
+                "content": {
+                  "application/json": {
+                    "code": "resolved",
+                    "message": "The requested resource is resolved",
+                    "target": {
+                      "crn": "crn:v1:bluemix:public:is:us-south-1:a/aa2432b1fa4d4ace891e9b80fc104e34::share:r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "href": "https://us-south.iaas.cloud.ibm.com/v1/shares/r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "id": "r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "name": "my-share",
+                      "remote": {
+                        "region": {
+                          "href": "https://us-east.iaas.cloud.ibm.com/v1/regions/us-south",
+                          "name": "us-south",
+                          "resource_type": "region"
+                        }
+                      },
+                      "resource_type": "share"
+                    },
+                    "schema": {"properties":{"id":{"type":"string"}}}
+                  }
+                }
+              },
+              "400": {"$ref":"#/components/responses/ErrorResponse"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/redirect-response-body/Spectral rule: ibm-redirect-response-body › Should yield errors › Operation has response body (for 309)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/redirect-response-body.test.js",
+      "case": "Spectral rule: ibm-redirect-response-body › Should yield errors › Operation has response body (for 309)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-redirect-response-body": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "redirectResponseBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses",
+            "value": {
+              "200": {
+                "description": "The car instance was updated successfully.",
+                "content": {
+                  "application/json": {
+                    "schema": {"$ref":"#/components/schemas/Car"},
+                    "examples": {"ResponseExample":{"$ref":"#/components/examples/CarExample"}}
+                  }
+                }
+              },
+              "309": {
+                "description": "Only partial data",
+                "content": {
+                  "application/json": {
+                    "code": "resolved",
+                    "message": "The requested resource is resolved",
+                    "target": {
+                      "crn": "crn:v1:bluemix:public:is:us-south-1:a/aa2432b1fa4d4ace891e9b80fc104e34::share:r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "href": "https://us-south.iaas.cloud.ibm.com/v1/shares/r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "id": "r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "name": "my-share",
+                      "remote": {
+                        "region": {
+                          "href": "https://us-east.iaas.cloud.ibm.com/v1/regions/us-south",
+                          "name": "us-south",
+                          "resource_type": "region"
+                        }
+                      },
+                      "resource_type": "share"
+                    },
+                    "schema": {"properties":{"id":{"type":"string"}}}
+                  }
+                }
+              },
+              "400": {"$ref":"#/components/responses/ErrorResponse"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-redirect-response-body"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Only a 301, 302, 305, 307 response should include a response body"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-redirect-response-body",
+          "message": "Only a 301, 302, 305, 307 response should include a response body",
+          "path": ["paths","/v1/cars/{car_id}","patch","responses"],
+          "severity": 0,
+          "range": {"start":{"line":596,"character":20},"end":{"line":643,"character":58}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/redirect-response-body/Spectral rule: ibm-redirect-response-body › Should yield errors › Operation is missing code field",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/redirect-response-body.test.js",
+      "case": "Spectral rule: ibm-redirect-response-body › Should yield errors › Operation is missing code field"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-redirect-response-body": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "redirectResponseBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses",
+            "value": {
+              "200": {
+                "description": "The car instance was updated successfully.",
+                "content": {
+                  "application/json": {
+                    "schema": {"$ref":"#/components/schemas/Car"},
+                    "examples": {"ResponseExample":{"$ref":"#/components/examples/CarExample"}}
+                  }
+                }
+              },
+              "301": {
+                "description": "Only partial data",
+                "content": {
+                  "application/json": {
+                    "message": "The requested resource is resolved",
+                    "target": {
+                      "crn": "crn:v1:bluemix:public:is:us-south-1:a/aa2432b1fa4d4ace891e9b80fc104e34::share:r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "href": "https://us-south.iaas.cloud.ibm.com/v1/shares/r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "id": "r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "name": "my-share",
+                      "remote": {
+                        "region": {
+                          "href": "https://us-east.iaas.cloud.ibm.com/v1/regions/us-south",
+                          "name": "us-south",
+                          "resource_type": "region"
+                        }
+                      },
+                      "resource_type": "share"
+                    },
+                    "schema": {"properties":{"id":{"type":"string"}}}
+                  }
+                }
+              },
+              "400": {"$ref":"#/components/responses/ErrorResponse"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-redirect-response-body"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Response body for response codes 301, 302, 305 and 307 should include \"code\" field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-redirect-response-body",
+          "message": "Response body for response codes 301, 302, 305 and 307 should include \"code\" field",
+          "path": ["paths","/v1/cars/{car_id}","patch","responses"],
+          "severity": 0,
+          "range": {"start":{"line":596,"character":20},"end":{"line":642,"character":58}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/redirect-response-body/Spectral rule: ibm-redirect-response-body › Should yield errors › Operation is missing message field",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/redirect-response-body.test.js",
+      "case": "Spectral rule: ibm-redirect-response-body › Should yield errors › Operation is missing message field"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-redirect-response-body": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "redirectResponseBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses",
+            "value": {
+              "200": {
+                "description": "The car instance was updated successfully.",
+                "content": {
+                  "application/json": {
+                    "schema": {"$ref":"#/components/schemas/Car"},
+                    "examples": {"ResponseExample":{"$ref":"#/components/examples/CarExample"}}
+                  }
+                }
+              },
+              "301": {
+                "description": "Only partial data",
+                "content": {
+                  "application/json": {
+                    "code": "resolved",
+                    "target": {
+                      "crn": "crn:v1:bluemix:public:is:us-south-1:a/aa2432b1fa4d4ace891e9b80fc104e34::share:r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "href": "https://us-south.iaas.cloud.ibm.com/v1/shares/r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "id": "r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "name": "my-share",
+                      "remote": {
+                        "region": {
+                          "href": "https://us-east.iaas.cloud.ibm.com/v1/regions/us-south",
+                          "name": "us-south",
+                          "resource_type": "region"
+                        }
+                      },
+                      "resource_type": "share"
+                    },
+                    "schema": {"properties":{"id":{"type":"string"}}}
+                  }
+                }
+              },
+              "400": {"$ref":"#/components/responses/ErrorResponse"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-redirect-response-body"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Response body for response codes 301, 302, 305 and 307 should include \"message\" field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-redirect-response-body",
+          "message": "Response body for response codes 301, 302, 305 and 307 should include \"message\" field",
+          "path": ["paths","/v1/cars/{car_id}","patch","responses"],
+          "severity": 0,
+          "range": {"start":{"line":596,"character":20},"end":{"line":642,"character":58}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/redirect-response-body/Spectral rule: ibm-redirect-response-body › Should yield errors › Operation is missing target field",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/redirect-response-body.test.js",
+      "case": "Spectral rule: ibm-redirect-response-body › Should yield errors › Operation is missing target field"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-redirect-response-body": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "redirectResponseBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses",
+            "value": {
+              "200": {
+                "description": "The car instance was updated successfully.",
+                "content": {
+                  "application/json": {
+                    "schema": {"$ref":"#/components/schemas/Car"},
+                    "examples": {"ResponseExample":{"$ref":"#/components/examples/CarExample"}}
+                  }
+                }
+              },
+              "301": {
+                "description": "Only partial data",
+                "content": {
+                  "application/json": {
+                    "code": "resolved",
+                    "message": "The requested resource is resolved",
+                    "schema": {"properties":{"id":{"type":"string"}}}
+                  }
+                }
+              },
+              "400": {"$ref":"#/components/responses/ErrorResponse"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-redirect-response-body"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Response body for response codes 301, 302, 305 and 307 should include \"target\" field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-redirect-response-body",
+          "message": "Response body for response codes 301, 302, 305 and 307 should include \"target\" field",
+          "path": ["paths","/v1/cars/{car_id}","patch","responses"],
+          "severity": 0,
+          "range": {"start":{"line":596,"character":20},"end":{"line":629,"character":58}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/redirect-response-body/Spectral rule: ibm-redirect-response-body › Should yield errors › Code field has invalid attribute)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/redirect-response-body.test.js",
+      "case": "Spectral rule: ibm-redirect-response-body › Should yield errors › Code field has invalid attribute)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-redirect-response-body": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "redirectResponseBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses",
+            "value": {
+              "200": {
+                "description": "The car instance was updated successfully.",
+                "content": {
+                  "application/json": {
+                    "schema": {"$ref":"#/components/schemas/Car"},
+                    "examples": {"ResponseExample":{"$ref":"#/components/examples/CarExample"}}
+                  }
+                }
+              },
+              "301": {
+                "description": "Only partial data",
+                "content": {
+                  "application/json": {
+                    "code": "cat",
+                    "message": "The requested resource is resolved",
+                    "target": {
+                      "crn": "crn:v1:bluemix:public:is:us-south-1:a/aa2432b1fa4d4ace891e9b80fc104e34::share:r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "href": "https://us-south.iaas.cloud.ibm.com/v1/shares/r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "id": "r134-a0c07083-f411-446c-9316-7b08d6448c86",
+                      "name": "my-share",
+                      "remote": {
+                        "region": {
+                          "href": "https://us-east.iaas.cloud.ibm.com/v1/regions/us-south",
+                          "name": "us-south",
+                          "resource_type": "region"
+                        }
+                      },
+                      "resource_type": "share"
+                    },
+                    "schema": {"properties":{"id":{"type":"string"}}}
+                  }
+                }
+              },
+              "400": {"$ref":"#/components/responses/ErrorResponse"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-redirect-response-body"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["Redirect code should match one of the following:"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-redirect-response-body",
+          "message": "Redirect code should match one of the following: forwarded or resolved or moved or remote_region or remote_account or version_mismatch",
+          "path": ["paths","/v1/cars/{car_id}","patch","responses"],
+          "severity": 0,
+          "range": {"start":{"line":596,"character":20},"end":{"line":643,"character":58}}
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,487 @@
+[
+  {
+    "id": "baloise-spectral-ruleset/218-MUST-contain-API-meta-information/MUST contain API meta information [218] › Detect missing `info`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/218-MUST-contain-API-meta-information.test.ts",
+      "case": "MUST contain API meta information [218] › Detect missing `info`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"oas3-schema","message":"Object must have required property \"info\".","severity":0}
+              }
+            ]
+          ],
+          "pass": false,
+          "message": "expected [ { code: 'oas3-schema', …(4) } ] to deeply equal [ ObjectContaining{…} ]; actual [oas3-schema @  \"must have required property \"info\".\"]"
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "oas3-schema",
+          "message": "must have required property \"info\".",
+          "path": [],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":0},"end":{"line":287,"character":164}}
+        }
+      ]
+    },
+    "divergence": "assertion toEqual on $0 fails: expected [ { code: 'oas3-schema', …(4) } ] to deeply equal [ ObjectContaining{…} ]; actual [oas3-schema @  \"must have required property \"info\".\"]"
+  },
+  {
+    "id": "baloise-spectral-ruleset/218-MUST-contain-API-meta-information/MUST contain API meta information [218] › Detect if `info` is not an object",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/218-MUST-contain-API-meta-information.test.ts",
+      "case": "MUST contain API meta information [218] › Detect if `info` is not an object"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"replace","path":"/info","value":1}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"oas3-schema","message":"\"info\" property type must be object.","severity":0}
+              }
+            ]
+          ],
+          "pass": false,
+          "message": "expected [ { code: 'oas3-schema', …(4) } ] to deeply equal [ ObjectContaining{…} ]; actual [oas3-schema @ info \"\"info\" property must be object.\"]"
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "oas3-schema",
+          "message": "\"info\" property must be object.",
+          "path": ["info"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":10},"end":{"line":2,"character":11}}
+        }
+      ]
+    },
+    "divergence": "assertion toEqual on $0 fails: expected [ { code: 'oas3-schema', …(4) } ] to deeply equal [ ObjectContaining{…} ]; actual [oas3-schema @ info \"\"info\" property must be object.\"]"
+  },
+  {
+    "id": "baloise-spectral-ruleset/218-MUST-contain-API-meta-information/MUST contain API meta information [218] › Detect missing `info.title`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/218-MUST-contain-API-meta-information.test.ts",
+      "case": "MUST contain API meta information [218] › Detect missing `info.title`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info/title"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "oas3-schema",
+                  "message": "\"info\" property must have required property \"title\".",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "oas3-schema",
+          "message": "\"info\" property must have required property \"title\".",
+          "path": ["info"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":9},"end":{"line":13,"character":27}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/218-MUST-contain-API-meta-information/MUST contain API meta information [218] › Detect missing `info.version`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/218-MUST-contain-API-meta-information.test.ts",
+      "case": "MUST contain API meta information [218] › Detect missing `info.version`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info/version"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "oas3-schema",
+                  "message": "\"info\" property must have required property \"version\".",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "oas3-schema",
+          "message": "\"info\" property must have required property \"version\".",
+          "path": ["info"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":9},"end":{"line":13,"character":27}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/218-MUST-contain-API-meta-information/MUST contain API meta information [218] › Detect missing `info.description`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/218-MUST-contain-API-meta-information.test.ts",
+      "case": "MUST contain API meta information [218] › Detect missing `info.description`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info/description"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"must-have-info-description","message":"Missing `info.description`.","severity":0}
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-have-info-description",
+          "message": "Missing `info.description`.",
+          "path": ["info"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":9},"end":{"line":13,"character":27}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/218-MUST-contain-API-meta-information/MUST contain API meta information [218] › Detect missing `info.contact`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/218-MUST-contain-API-meta-information.test.ts",
+      "case": "MUST contain API meta information [218] › Detect missing `info.contact`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info/contact"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {"$asymmetric":"ObjectContaining","sample":{"code":"must-have-info-contact-email"}},
+              {"$asymmetric":"ObjectContaining","sample":{"code":"must-have-info-contact-name"}},
+              {"$asymmetric":"ObjectContaining","sample":{"code":"must-have-info-contact-url"}}
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-have-info-contact-email",
+          "message": "Missing `info.contact.email`.",
+          "path": ["info"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":9},"end":{"line":9,"character":19}}
+        },
+        {
+          "code": "must-have-info-contact-name",
+          "message": "Missing `info.contact.name`.",
+          "path": ["info"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":9},"end":{"line":9,"character":19}}
+        },
+        {
+          "code": "must-have-info-contact-url",
+          "message": "Missing `info.contact.url`.",
+          "path": ["info"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":9},"end":{"line":9,"character":19}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/218-MUST-contain-API-meta-information/MUST contain API meta information [218] › Detect missing `info.contact.name`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/218-MUST-contain-API-meta-information.test.ts",
+      "case": "MUST contain API meta information [218] › Detect missing `info.contact.name`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info/contact/name"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"must-have-info-contact-name","message":"Missing `info.contact.name`.","severity":0}
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-have-info-contact-name",
+          "message": "Missing `info.contact.name`.",
+          "path": ["info","contact"],
+          "severity": 0,
+          "range": {"start":{"line":11,"character":14},"end":{"line":13,"character":27}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/218-MUST-contain-API-meta-information/MUST contain API meta information [218] › Detect missing `info.contact.url`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/218-MUST-contain-API-meta-information.test.ts",
+      "case": "MUST contain API meta information [218] › Detect missing `info.contact.url`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info/contact/url"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"must-have-info-contact-url","message":"Missing `info.contact.url`.","severity":0}
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-have-info-contact-url",
+          "message": "Missing `info.contact.url`.",
+          "path": ["info","contact"],
+          "severity": 0,
+          "range": {"start":{"line":11,"character":14},"end":{"line":13,"character":27}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/218-MUST-contain-API-meta-information/MUST contain API meta information [218] › Detect missing `info.contact.email`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/218-MUST-contain-API-meta-information.test.ts",
+      "case": "MUST contain API meta information [218] › Detect missing `info.contact.email`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info/contact/email"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"must-have-info-contact-email","message":"Missing `info.contact.email`.","severity":0}
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-have-info-contact-email",
+          "message": "Missing `info.contact.email`.",
+          "path": ["info","contact"],
+          "severity": 0,
+          "range": {"start":{"line":11,"character":14},"end":{"line":13,"character":29}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/218-MUST-contain-API-meta-information/MUST contain API meta information [218] › Detect missing `info.x-api-id`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/218-MUST-contain-API-meta-information.test.ts",
+      "case": "MUST contain API meta information [218] › Detect missing `info.x-api-id`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info/x-api-id"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"must-have-info-x-api-id","message":"Missing `info.x-api-id`.","severity":0}
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-have-info-x-api-id",
+          "message": "Missing `info.x-api-id`.",
+          "path": ["info"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":9},"end":{"line":13,"character":27}}
+        }
+      ]
+    }
+  }
+]

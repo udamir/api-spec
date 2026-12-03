@@ -1,0 +1,482 @@
+[
+  {
+    "id": "ibm-openapi-validator/no-operation-requestbody/Spectral rule: ibm-no-operation-requestbody › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-operation-requestbody.test.js",
+      "case": "Spectral rule: ibm-no-operation-requestbody › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-operation-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noOperationRequestBody"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-operation-requestbody/Spectral rule: ibm-no-operation-requestbody › Should not yield errors › Delete operation w/requestBody - delete not in config",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-operation-requestbody.test.js",
+      "case": "Spectral rule: ibm-no-operation-requestbody › Should not yield errors › Delete operation w/requestBody - delete not in config"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-operation-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noOperationRequestBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/delete",
+            "value": {
+              "operationId": "delete_drink",
+              "summary": "Pour a drink",
+              "description": "Pour a drink down the drain",
+              "tags": ["TestTag"],
+              "requestBody": {"content":{"text/html":{"schema":{"type":"string"}}}},
+              "responses": {
+                "204": {"description":"Drink successfully poured!"},
+                "400": {"$ref":"#/components/responses/BarIsClosed"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-operation-requestbody/Spectral rule: ibm-no-operation-requestbody › Should yield errors › DELETE operation w/requestBody",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-operation-requestbody.test.js",
+      "case": "Spectral rule: ibm-no-operation-requestbody › Should yield errors › DELETE operation w/requestBody"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-operation-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noOperationRequestBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/delete",
+            "value": {
+              "operationId": "delete_drink",
+              "summary": "Pour a drink down the drain",
+              "description": "Pour a drink down the drain",
+              "tags": ["TestTag"],
+              "requestBody": {"content":{"text/html":{"schema":{"type":"string"}}}},
+              "responses": {
+                "204": {"description":"Drink successfully poured!"},
+                "400": {"$ref":"#/components/responses/BarIsClosed"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-operation-requestbody"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["DELETE operations should not define a requestBody"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.delete.requestBody"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-operation-requestbody",
+          "message": "DELETE operations should not define a requestBody",
+          "path": ["paths","/v1/drinks/{drink_id}","delete","requestBody"],
+          "severity": 1,
+          "range": {"start":{"line":183,"character":22},"end":{"line":187,"character":32}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-operation-requestbody/Spectral rule: ibm-no-operation-requestbody › Should yield errors › GET operation w/requestBody",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-operation-requestbody.test.js",
+      "case": "Spectral rule: ibm-no-operation-requestbody › Should yield errors › GET operation w/requestBody"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-operation-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noOperationRequestBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/get",
+            "value": {
+              "operationId": "imagine_drink",
+              "summary": "Imagine the drink",
+              "description": "Imagine consuming the drink",
+              "tags": ["TestTag"],
+              "requestBody": {"content":{"text/html":{"schema":{"type":"string"}}}},
+              "responses": {
+                "204": {"description":"Drink successfully imagined!"},
+                "400": {"$ref":"#/components/responses/BarIsClosed"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-operation-requestbody"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["GET operations should not define a requestBody"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.get.requestBody"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-operation-requestbody",
+          "message": "GET operations should not define a requestBody",
+          "path": ["paths","/v1/drinks/{drink_id}","get","requestBody"],
+          "severity": 1,
+          "range": {"start":{"line":157,"character":22},"end":{"line":161,"character":32}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-operation-requestbody/Spectral rule: ibm-no-operation-requestbody › Should yield errors › HEAD operation w/requestBody",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-operation-requestbody.test.js",
+      "case": "Spectral rule: ibm-no-operation-requestbody › Should yield errors › HEAD operation w/requestBody"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-operation-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noOperationRequestBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/head",
+            "value": {
+              "operationId": "evaporate_drink",
+              "summary": "Evaporate the drink",
+              "description": "Evaporate the drink",
+              "tags": ["TestTag"],
+              "requestBody": {"content":{"text/html":{"schema":{"type":"string"}}}},
+              "responses": {
+                "204": {"description":"Drink successfully evaporated!"},
+                "400": {"$ref":"#/components/responses/BarIsClosed"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-operation-requestbody"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["HEAD operations should not define a requestBody"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.head.requestBody"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-operation-requestbody",
+          "message": "HEAD operations should not define a requestBody",
+          "path": ["paths","/v1/drinks/{drink_id}","head","requestBody"],
+          "severity": 1,
+          "range": {"start":{"line":183,"character":22},"end":{"line":187,"character":32}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-operation-requestbody/Spectral rule: ibm-no-operation-requestbody › Should yield errors › OPTIONS operation w/requestBody",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-operation-requestbody.test.js",
+      "case": "Spectral rule: ibm-no-operation-requestbody › Should yield errors › OPTIONS operation w/requestBody"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-operation-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noOperationRequestBody"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}/options",
+            "value": {
+              "operationId": "needa_drink",
+              "summary": "Need a drink",
+              "description": "Need a drink",
+              "tags": ["TestTag"],
+              "requestBody": {"content":{"text/html":{"schema":{"type":"string"}}}},
+              "responses": {
+                "204": {"description":"Drink successfully needed!"},
+                "400": {"$ref":"#/components/responses/BarIsClosed"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-operation-requestbody"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["OPTIONS operations should not define a requestBody"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.options.requestBody"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-operation-requestbody",
+          "message": "OPTIONS operations should not define a requestBody",
+          "path": ["paths","/v1/drinks/{drink_id}","options","requestBody"],
+          "severity": 1,
+          "range": {"start":{"line":183,"character":22},"end":{"line":187,"character":32}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-operation-requestbody/Spectral rule: ibm-no-operation-requestbody › Should yield errors › POST operation w/requestBody - post in config",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-operation-requestbody.test.js",
+      "case": "Spectral rule: ibm-no-operation-requestbody › Should yield errors › POST operation w/requestBody - post in config"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-operation-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noOperationRequestBody"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-operation-requestbody"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["POST operations should not define a requestBody"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-no-operation-requestbody"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["POST operations should not define a requestBody"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.requestBody"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-no-operation-requestbody"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["POST operations should not define a requestBody"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars.post.requestBody"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-operation-requestbody",
+          "message": "POST operations should not define a requestBody",
+          "path": ["paths","/v1/drinks","post","requestBody"],
+          "severity": 1,
+          "range": {"start":{"line":45,"character":22},"end":{"line":50,"character":61}}
+        },
+        {
+          "code": "ibm-no-operation-requestbody",
+          "message": "POST operations should not define a requestBody",
+          "path": ["paths","/v1/movies","post","requestBody"],
+          "severity": 1,
+          "range": {"start":{"line":288,"character":22},"end":{"line":293,"character":61}}
+        },
+        {
+          "code": "ibm-no-operation-requestbody",
+          "message": "POST operations should not define a requestBody",
+          "path": ["paths","/v1/cars","post","requestBody"],
+          "severity": 1,
+          "range": {"start":{"line":524,"character":22},"end":{"line":525,"character":57}}
+        }
+      ]
+    }
+  }
+]

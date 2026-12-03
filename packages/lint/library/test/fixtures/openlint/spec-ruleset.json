@@ -1,0 +1,381 @@
+[
+  {
+    "id": "openlint-spec/ruleset/all-properties",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/all-properties/test.json",
+      "case": "ruleset/all-properties"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset using every root property with its documented type is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/base.yaml": "rules:\n  base-rule:\n    given: $\n    then:\n      function: falsy\n",
+      "/checks/isEmptyTitle.js": "module.exports = (v) => (typeof v === 'string' && v.trim() !== '' ? [] : [{ message: 'Title is empty.' }]);\n",
+      "/ruleset.yaml": "description: Acme API style guide\ndocumentationUrl: https://engineering.acme.com/api/governance\nformats: [oas3]\nextends: ./base.yaml\naliases:\n  Info:\n    - $.info\noverrides:\n  - files: [\"legacy/**\"]\n    rules:\n      base-rule: warn\nparserOptions:\n  duplicateKeys: warn\nfunctions:\n  - isEmptyTitle\nfunctionsDir: ./checks\nrules:\n  title-filled:\n    given: $.info.title\n    then:\n      function: isEmptyTitle\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {
+      "results": [
+        {
+          "code": "base-rule",
+          "message": "The document must be falsy",
+          "path": [],
+          "severity": 1,
+          "source": "/stub.yaml",
+          "range": {"start":{"line":0,"character":0},"end":{"line":4,"character":9}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/ruleset/contributes-empty",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/contributes-empty/test.json",
+      "case": "ruleset/contributes-empty"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset with only `description` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "description: Says nothing.\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"Ruleset must have rules or extends or overrides defined"}
+  },
+  {
+    "id": "openlint-spec/ruleset/contributes-extends-only",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/contributes-extends-only/test.json",
+      "case": "ruleset/contributes-extends-only"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset with only `extends` is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/base.yaml": "rules:\n  base-rule:\n    given: $\n    then:\n      function: falsy\n",
+      "/ruleset.yaml": "extends: ./base.yaml\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {
+      "results": [
+        {
+          "code": "base-rule",
+          "message": "The document must be falsy",
+          "path": [],
+          "severity": 1,
+          "source": "/stub.yaml",
+          "range": {"start":{"line":0,"character":0},"end":{"line":4,"character":9}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/ruleset/description-not-string",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/description-not-string/test.json",
+      "case": "ruleset/description-not-string"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset whose `description` is a number is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "description: 1\nrules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must be string"}
+  },
+  {
+    "id": "openlint-spec/ruleset/document-json",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/document-json/test.json",
+      "case": "ruleset/document-json"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/document"],
+    "purpose": "A JSON text whose root is an object is valid.",
+    "ruleset": {"file":"/ruleset.json"},
+    "documents": {
+      "/ruleset.json": "{\n  \"rules\": {\n    \"acme-operation-summary\": {\n      \"given\": \"$.paths[*][*]\",\n      \"then\": {\n        \"field\": \"summary\",\n        \"function\": \"truthy\"\n      }\n    }\n  }\n}\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/ruleset/document-object",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/document-object/test.json",
+      "case": "ruleset/document-object"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/document"],
+    "purpose": "A YAML document whose root is an object is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/ruleset/document-root-array",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/document-root-array/test.json",
+      "case": "ruleset/document-root-array"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset whose root value is an array is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "- rules: {}\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"Invalid ruleset provided"}
+  },
+  {
+    "id": "openlint-spec/ruleset/document-single-yaml-document",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/document-single-yaml-document/test.json",
+      "case": "ruleset/document-single-yaml-document"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/single-document"],
+    "purpose": "A YAML stream with one document, with an explicit document marker, is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "---\nrules:\n  r:\n    given: $.info\n    then:\n      field: title\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/ruleset/document-syntax-error",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/document-syntax-error/test.json",
+      "case": "ruleset/document-syntax-error"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/document"],
+    "purpose": "A ruleset that is neither JSON nor YAML, here an unclosed flow sequence, is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r: [\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must be equal to one of the allowed values"}
+  },
+  {
+    "id": "openlint-spec/ruleset/document-two-yaml-documents",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/document-two-yaml-documents/test.json",
+      "case": "ruleset/document-two-yaml-documents"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/single-document"],
+    "purpose": "A YAML stream with two documents is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules: {}\n---\nrules: {}\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"results":[]},
+    "spectralStatus": "fail",
+    "divergence": "Spectral accepts a ruleset the test rejects"
+  },
+  {
+    "id": "openlint-spec/ruleset/documentation-url-intranet",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/documentation-url-intranet/test.json",
+      "case": "ruleset/documentation-url-intranet"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset whose `documentationUrl` names a single-label intranet host, `http://wiki/docs`, is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "documentationUrl: http://wiki/docs\nrules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must be a valid URL"}
+  },
+  {
+    "id": "openlint-spec/ruleset/documentation-url-invalid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/documentation-url-invalid/test.json",
+      "case": "ruleset/documentation-url-invalid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset whose `documentationUrl` is not a URI is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "documentationUrl: \"governance docs\"\nrules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must be a valid URL"}
+  },
+  {
+    "id": "openlint-spec/ruleset/documentation-url-mailto",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/documentation-url-mailto/test.json",
+      "case": "ruleset/documentation-url-mailto"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset whose `documentationUrl` is a `mailto:` URI is invalid: only http, https, and ftp URLs are accepted.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "documentationUrl: \"mailto:api-governance@acme.example\"\nrules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must be a valid URL"}
+  },
+  {
+    "id": "openlint-spec/ruleset/extension-root-property",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/extension-root-property/test.json",
+      "case": "ruleset/extension-root-property"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset with the extension property `x-owner` at the root is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "x-owner: platform-team\nrules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/ruleset/rules-not-object",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/rules-not-object/test.json",
+      "case": "ruleset/rules-not-object"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset whose `rules` is an array is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  - r\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"Invalid ruleset provided"}
+  },
+  {
+    "id": "openlint-spec/ruleset/unknown-root-property",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/ruleset/unknown-root-property/test.json",
+      "case": "ruleset/unknown-root-property"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A ruleset with `rules` and the unknown root property `rule` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      function: truthy\nrule:\n  s:\n    given: $\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must NOT have additional properties"}
+  }
+]

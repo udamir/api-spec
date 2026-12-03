@@ -1,0 +1,1128 @@
+[
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should not yield errors › Schema property w/ description in allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should not yield errors › Schema property w/ description in allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/description",
+            "value": "Drink response schema"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {
+              "main_prop": {
+                "allOf": [
+                  {
+                    "description": "a description",
+                    "properties": {"prop1":{"description":"a description","type":"string"}}
+                  },
+                  {"properties":{"prop2":{"description":"a description","type":"string"}}}
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should not yield errors › Schema property uses nested allOf/oneOf w/descriptions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should not yield errors › Schema property uses nested allOf/oneOf w/descriptions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/description",
+            "value": "Drink response schema"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {
+              "main_prop": {
+                "allOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "description": "a description",
+                        "properties": {"prop1":{"description":"a description","type":"string"}}
+                      },
+                      {
+                        "description": "a description",
+                        "properties": {"prop2":{"description":"a description","type":"string"}}
+                      }
+                    ]
+                  },
+                  {"properties":{"prop3":{"description":"a description","type":"string"}}}
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should yield errors › Response schema property with no description",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should yield errors › Response schema property with no description"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/post/responses/201/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Movie2"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie2",
+            "value": {
+              "description": "This is the Movie schema.",
+              "type": "object",
+              "required": ["id","name"],
+              "properties": {
+                "id": {"$ref":"#/components/schemas/IdString"},
+                "name": {"$ref":"#/components/schemas/NormalString"},
+                "director": {"type":"string"},
+                "running_time": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0,
+                  "maximum": 360,
+                  "description": "The length of the movie, in minutes."
+                },
+                "imdb_url": {"$ref":"#/components/schemas/UrlString"},
+                "trailer": {
+                  "type": "string",
+                  "format": "byte",
+                  "description": "A short trailer for the movie.",
+                  "minLength": 0,
+                  "maxLength": 1024
+                }
+              },
+              "example": {"id":"acb123","name":"The Two Towers","director":"Peter Jackson","running_time":179}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.director"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "director"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should yield errors › Inline response schema property with only spaces in the description",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should yield errors › Inline response schema property with only spaces in the description"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/description",
+            "value": "An error response."
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/properties",
+            "value": {
+              "errors": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 100,
+                "description": "The array of error entries associated with the error response",
+                "items": {"$ref":"#/components/schemas/Error"}
+              },
+              "trace": {"description":"   ","type":"string","format":"uuid"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.400.content.application/json.schema.properties.trace"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "400",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "trace"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":326,"character":28},"end":{"line":329,"character":38}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should yield errors › Named schema with an empty description",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should yield errors › Named schema with an empty description"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"replace","path":"/components/schemas/IdString/description","value":""}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[7],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.1.properties.drinks.items.properties.id"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toMatch",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema.properties.id"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toMatch",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.get.responses.200.content.application/json.schema.properties.id"],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toMatch",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.id"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[4].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[4].message",
+          "matcher": "toMatch",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[4].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[4].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.id"],
+          "pass": true
+        },
+        {"actual":"$0[5].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[5].message",
+          "matcher": "toMatch",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[5].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[5].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.id"],
+          "pass": true
+        },
+        {"actual":"$0[6].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[6].message",
+          "matcher": "toMatch",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[6].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[6].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.id"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "drinks",
+            "items",
+            "properties",
+            "id"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "id"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/drinks/{drink_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "id"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "id"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "id"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "id"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "id"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should yield errors › Schema property uses allOf w/no descriptions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should yield errors › Schema property uses allOf w/no descriptions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/description",
+            "value": "a description"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {
+              "main_prop": {
+                "allOf": [
+                  {"properties":{"prop1":{"description":"a description","type":"string"}}},
+                  {"properties":{"prop2":{"description":"a description","type":"string"}}}
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema.properties.main_prop"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "main_prop"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":63,"character":32},"end":{"line":77,"character":46}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should yield errors › Schema property uses oneOf w/missing descriptions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should yield errors › Schema property uses oneOf w/missing descriptions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/description",
+            "value": "a description"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {
+              "main_prop": {
+                "oneOf": [
+                  {"properties":{"prop1":{"description":"a description","type":"string"}}},
+                  {
+                    "description": "a description",
+                    "properties": {"prop2":{"description":"a description","type":"string"}}
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema.properties.main_prop"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "main_prop"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":63,"character":32},"end":{"line":78,"character":46}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should yield errors › Schema property uses anyOf w/missing descriptions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should yield errors › Schema property uses anyOf w/missing descriptions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/description",
+            "value": "a description"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {
+              "main_prop": {
+                "anyOf": [
+                  {"properties":{"prop1":{"description":"a description","type":"string"}}},
+                  {
+                    "description": "a description",
+                    "properties": {"prop2":{"description":"a description","type":"string"}}
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema.properties.main_prop"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "main_prop"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":63,"character":32},"end":{"line":78,"character":46}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should yield errors › Schema property uses nested allOf/oneOf w/missing descriptions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should yield errors › Schema property uses nested allOf/oneOf w/missing descriptions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/description",
+            "value": "a description"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {
+              "main_prop": {
+                "oneOf": [
+                  {
+                    "allOf": [
+                      {"properties":{"prop1a":{"description":"a description","type":"string"}}},
+                      {"properties":{"prop1b":{"description":"a description","type":"string"}}}
+                    ]
+                  },
+                  {
+                    "description": "a description",
+                    "properties": {"prop2":{"description":"a description","type":"string"}}
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema.properties.main_prop"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "main_prop"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":63,"character":32},"end":{"line":90,"character":46}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-description/Spectral rule: ibm-property-description › Should yield errors › Schema property uses nested allOf/anyOf w/missing descriptions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-description.test.js",
+      "case": "Spectral rule: ibm-property-description › Should yield errors › Schema property uses nested allOf/anyOf w/missing descriptions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyDescriptionExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/description",
+            "value": "a description"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {
+              "main_prop": {
+                "anyOf": [
+                  {
+                    "allOf": [
+                      {"properties":{"prop1a":{"description":"a description","type":"string"}}},
+                      {"properties":{"prop1b":{"description":"a description","type":"string"}}}
+                    ]
+                  },
+                  {
+                    "description": "a description",
+                    "properties": {"prop2":{"description":"a description","type":"string"}}
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema properties should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema.properties.main_prop"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-description",
+          "message": "Schema properties should have a non-empty description",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "main_prop"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":63,"character":32},"end":{"line":90,"character":46}}
+        }
+      ]
+    }
+  }
+]

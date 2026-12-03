@@ -1,0 +1,164 @@
+[
+  {
+    "id": "ibm-openapi-validator/requestbody-is-object/Spectral rule: ibm-requestbody-is-object › should not error with a clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-is-object.test.js",
+      "case": "Spectral rule: ibm-requestbody-is-object › should not error with a clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-is-object": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyIsObject"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-is-object/Spectral rule: ibm-requestbody-is-object › should not error if response body has no type but has properties",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-is-object.test.js",
+      "case": "Spectral rule: ibm-requestbody-is-object › should not error if response body has no type but has properties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-is-object": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyIsObject"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/description",
+            "value": "this is implicitly an object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/properties",
+            "value": {"foo":{"type":"string"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-is-object/Spectral rule: ibm-requestbody-is-object › should error if a request body is not an object",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-is-object.test.js",
+      "case": "Spectral rule: ibm-requestbody-is-object › should error if a request body is not an object"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-is-object": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyIsObject"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json; charset=utf-8",
+            "value": {"schema":{"type":"array","description":"this should be an object"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-requestbody-is-object"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["All request bodies MUST be structured as an object"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path",
+          "matcher": "toStrictEqual",
+          "expected": [
+            [
+              "paths",
+              "/v1/movies",
+              "post",
+              "requestBody",
+              "content",
+              "application/json; charset=utf-8",
+              "schema",
+              "type"
+            ]
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-requestbody-is-object",
+          "message": "All request bodies MUST be structured as an object",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "requestBody",
+            "content",
+            "application/json; charset=utf-8",
+            "schema",
+            "type"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":293,"character":24},"end":{"line":293,"character":31}}
+        }
+      ]
+    }
+  }
+]

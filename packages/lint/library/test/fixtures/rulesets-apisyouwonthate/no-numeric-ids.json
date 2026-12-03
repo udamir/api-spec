@@ -1,0 +1,69 @@
+[
+  {
+    "id": "apisyouwonthate-style-guide/no-numeric-ids#0",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/no-numeric-ids.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"no-numeric-ids":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/foo/{id}\":{\"get\":{\"description\":\"get\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"string\",\"format\":\"uuid\"}}]}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {"match":"exact","filter":{"code":"no-numeric-ids"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "apisyouwonthate-style-guide/no-numeric-ids#1",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/no-numeric-ids.test.ts",
+      "case": "invalid if its an integer"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"no-numeric-ids":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/foo/{id}\":{\"get\":{\"description\":\"get\",\"parameters\":[{\"name\":\"id\",\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"integer\",\"format\":\"int32\"}}]}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"no-numeric-ids"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Please avoid exposing IDs as an integer, UUIDs are preferred.",
+          "path": ["paths","/foo/{id}","get","parameters","0","schema"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "no-numeric-ids",
+          "message": "Please avoid exposing IDs as an integer, UUIDs are preferred.",
+          "path": ["paths","/foo/{id}","get","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":157},"end":{"line":0,"character":191}}
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,1252 @@
+[
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should not yield errors › Valid types with no format - referenced schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should not yield errors › Valid types with no format - referenced schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Foo"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Foo",
+            "value": {
+              "type": "object",
+              "properties": {
+                "array_prop": {"type":"array","items":{"type":"string"}},
+                "bool_prop": {"type":["null","boolean"]},
+                "int_prop": {"type":"integer"},
+                "number_prop": {"type":"number"},
+                "object_prop": {"type":"object","properties":{"prop1":{"type":["string","null"]}}},
+                "string_prop": {"type":"string"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should not yield errors › Valid types with no format - inline requestBody schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should not yield errors › Valid types with no format - inline requestBody schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/properties",
+            "value": {
+              "array_prop": {"type":"array","items":{"type":"string"}},
+              "bool_prop": {"type":["null","boolean"]},
+              "int_prop": {"type":"integer"},
+              "number_prop": {"type":"number"},
+              "object_prop": {"type":"object","properties":{"prop1":{"type":["string","null"]}}},
+              "string_prop": {"type":"string"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should not yield errors › Valid string properties with format - inline response schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should not yield errors › Valid string properties with format - inline response schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {
+              "binary_prop": {"type":"string","format":"binary"},
+              "byte_prop": {"type":"string","format":"byte"},
+              "crn_prop": {"type":"string","format":"crn"},
+              "date_prop": {"type":["string"],"format":"date"},
+              "datetime_prop": {"type":"string","format":"date-time"},
+              "email_prop": {"type":["string","null"],"format":"email"},
+              "id_prop": {"type":"string","format":"identifier"},
+              "pw": {"type":"string","format":"password"},
+              "url_prop": {"type":["string"],"format":"url"},
+              "uuid_prop": {"type":"string","format":"uuid"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should not yield errors › Valid integer properties with format - referenced response schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should not yield errors › Valid integer properties with format - referenced response schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Foo"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Foo",
+            "value": {
+              "type": "object",
+              "properties": {
+                "int_prop": {"type":"integer","format":"int32"},
+                "long_prop": {"type":["integer","null"],"format":"int64"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should not yield errors › Valid number properties with format - referenced schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should not yield errors › Valid number properties with format - referenced schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/foo_prop",
+            "value": {"$ref":"#/components/schemas/Foo"}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Foo",
+            "value": {
+              "type": "object",
+              "properties": {
+                "float_prop": {"type":"number","format":"float"},
+                "double_prop": {"type":["null","number"],"format":"double"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should not yield errors › Array.items with valid number/format",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should not yield errors › Array.items with valid number/format"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/foo_prop",
+            "value": {"$ref":"#/components/schemas/Foo"}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Foo",
+            "value": {"type":"array","items":{"type":"number","format":"double"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › Schema with invalid type - inline requestBody schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › Schema with invalid type - inline requestBody schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/type",
+            "value": "invalid_type"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Invalid type; valid types are:.*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Invalid type; valid types are: array, boolean, integer, number, object, string",
+          "path": ["paths","/v1/drinks","post","requestBody","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":49,"character":23},"end":{"line":50,"character":38}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › Schema property with invalid type - inline response schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › Schema property with invalid type - inline response schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {"invalid_prop":{"type":["invalid_type"]}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Invalid type; valid types are:.*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema.properties.invalid_prop"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Invalid type; valid types are: array, boolean, integer, number, object, string",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "invalid_prop"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":63,"character":35},"end":{"line":65,"character":38}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › Array.items with invalid type - referenced requestBody schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › Array.items with invalid type - referenced requestBody schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Foo"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Foo",
+            "value": {"type":"array","items":{"type":"invalid_type"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Invalid type; valid types are:.*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.application/json.schema.items"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Invalid type; valid types are: array, boolean, integer, number, object, string",
+          "path": ["paths","/v1/drinks","post","requestBody","content","application/json","schema","items"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › Object schema with format - inline requestBody schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › Object schema with format - inline requestBody schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/type",
+            "value": ["object"]
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/format",
+            "value": "notanobject"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Schema of type .* should not have a format*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Schema of type object should not have a format",
+          "path": ["paths","/v1/drinks","post","requestBody","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":49,"character":23},"end":{"line":53,"character":39}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › Array schema with format - referenced requestBody schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › Array schema with format - referenced requestBody schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Foo"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Foo",
+            "value": {"type":"array","format":"notanarray","items":{"type":"string"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Schema of type .* should not have a format*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Schema of type array should not have a format",
+          "path": ["paths","/v1/drinks","post","requestBody","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":49,"character":23},"end":{"line":50,"character":50}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › Boolean schema with format - referenced response schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › Boolean schema with format - referenced response schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Foo"
+          },
+          {"op":"add","path":"/components/schemas/Foo","value":{"type":"boolean","format":"notaboolean"}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Schema of type .* should not have a format*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Schema of type boolean should not have a format",
+          "path": ["paths","/v1/drinks","post","responses","201","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":60,"character":25},"end":{"line":61,"character":52}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › Schema with format but no type - referenced response",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › Schema with format but no type - referenced response"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/$ref",
+            "value": "#/components/responses/FooResponse"
+          },
+          {"op":"add","path":"/components/schemas/Foo","value":{"format":"date"}},
+          {
+            "op": "add",
+            "path": "/components/responses/FooResponse",
+            "value": {"schema":{"$ref":"#/components/schemas/Foo"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Format defined without a type$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Format defined without a type",
+          "path": ["paths","/v1/drinks","post","responses","201","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › String schema with invalid format - referenced requestBody",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › String schema with invalid format - referenced requestBody"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/requestBody/required"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/requestBody/content"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/$ref",
+            "value": "#/components/requestBodies/FooRequestBody"
+          },
+          {
+            "op": "add",
+            "path": "/components/requestBodies/FooRequestBody",
+            "value": {"content":{"application/json":{"schema":{"type":"string","format":"notastring"}}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Schema of type string should use one of the following formats:.*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Schema of type string should use one of the following formats: binary, byte, crn, date, date-time, email, identifier, password, url, uuid",
+          "path": ["paths","/v1/drinks","post","requestBody","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › Integer schema with invalid format - referenced schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › Integer schema with invalid format - referenced schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/bad_int_prop",
+            "value": {"$ref":"#/components/schemas/BadIntProp"}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/BadIntProp",
+            "value": {"type":["integer"],"format":"notaninteger"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Schema of type integer should use one of the following formats:.*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.bad_int_prop"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Schema of type integer should use one of the following formats:.*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.bad_int_prop"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Schema of type integer should use one of the following formats:.*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.bad_int_prop"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Schema of type integer should use one of the following formats:.*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.bad_int_prop"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Schema of type integer should use one of the following formats: int32, int64",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "bad_int_prop"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Schema of type integer should use one of the following formats: int32, int64",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "bad_int_prop"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Schema of type integer should use one of the following formats: int32, int64",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "bad_int_prop"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Schema of type integer should use one of the following formats: int32, int64",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "bad_int_prop"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › Number schema with invalid format - inline response schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › Number schema with invalid format - inline response schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {"bad_number_prop":{"type":"number","format":"notanumber"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Schema of type number should use one of the following formats:.*$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema.properties.bad_number_prop"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Schema of type number should use one of the following formats: float, double",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "bad_number_prop"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":63,"character":38},"end":{"line":65,"character":44}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-type-format/Spectral rule: ibm-schema-type-format › Should yield errors › Multiple types with format - inline response schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-type-format.test.js",
+      "case": "Spectral rule: ibm-schema-type-format › Should yield errors › Multiple types with format - inline response schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-type-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaTypeFormat"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/properties",
+            "value": {"bad_number_prop":{"type":["number","null","string"],"format":"float"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-type-format"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^Format defined with multiple types is ambiguous$","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema.properties.bad_number_prop"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-type-format",
+          "message": "Format defined with multiple types is ambiguous",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "bad_number_prop"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":63,"character":38},"end":{"line":69,"character":39}}
+        }
+      ]
+    }
+  }
+]

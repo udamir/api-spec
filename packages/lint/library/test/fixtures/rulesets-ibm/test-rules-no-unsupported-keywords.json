@@ -1,0 +1,162 @@
+[
+  {
+    "id": "ibm-openapi-validator/no-unsupported-keywords/Spectral rule: ibm-no-unsupported-keywords › Should not yield errors › Clean spec - no unsupported keywords present",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-unsupported-keywords.test.js",
+      "case": "Spectral rule: ibm-no-unsupported-keywords › Should not yield errors › Clean spec - no unsupported keywords present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-unsupported-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noUnsupportedKeywords"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-unsupported-keywords/Spectral rule: ibm-no-unsupported-keywords › Should yield errors › jsonSchemaDialect present",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-unsupported-keywords.test.js",
+      "case": "Spectral rule: ibm-no-unsupported-keywords › Should yield errors › jsonSchemaDialect present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-unsupported-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noUnsupportedKeywords"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/jsonSchemaDialect","value":"https://spec.openapis.org/oas/3.1/dialect/base"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-unsupported-keywords"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["An unsupported OpenAPI 3.1 keyword was found in the OpenAPI document: jsonSchemaDialect"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["jsonSchemaDialect"],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-unsupported-keywords",
+          "message": "An unsupported OpenAPI 3.1 keyword was found in the OpenAPI document: jsonSchemaDialect",
+          "path": ["jsonSchemaDialect"],
+          "severity": 0,
+          "range": {"start":{"line":1384,"character":23},"end":{"line":1384,"character":71}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-unsupported-keywords/Spectral rule: ibm-no-unsupported-keywords › Should yield errors › webhooks present",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-unsupported-keywords.test.js",
+      "case": "Spectral rule: ibm-no-unsupported-keywords › Should yield errors › webhooks present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-unsupported-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noUnsupportedKeywords"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/webhooks",
+            "value": {
+              "newDrinkAvailable": {
+                "post": {
+                  "requestBody": {
+                    "description": "A new brand of beer is available for consumption.",
+                    "content": {"application/beer":{"schema":{"type":"string"}}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-unsupported-keywords"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["An unsupported OpenAPI 3.1 keyword was found in the OpenAPI document: webhooks"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["webhooks"],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-unsupported-keywords",
+          "message": "An unsupported OpenAPI 3.1 keyword was found in the OpenAPI document: webhooks",
+          "path": ["webhooks"],
+          "severity": 0,
+          "range": {"start":{"line":1384,"character":13},"end":{"line":1392,"character":32}}
+        }
+      ]
+    }
+  }
+]

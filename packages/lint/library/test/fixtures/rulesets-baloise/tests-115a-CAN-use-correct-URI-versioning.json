@@ -1,0 +1,680 @@
+[
+  {
+    "id": "baloise-spectral-ruleset/115a-CAN-use-correct-URI-versioning/CAN use correct URI versioning [115a] › Assert that invalid path fails",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/115a-CAN-use-correct-URI-versioning.test.ts",
+      "case": "CAN use correct URI versioning [115a] › Assert that invalid path fails"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1example~1v34~1v1",
+            "value": {
+              "get": {
+                "description": "get an example",
+                "operationId": "get-example",
+                "tags": ["foo"],
+                "parameters": [
+                  {"in":"query","name":"test","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/QueryParamComponent"},
+                  {"in":"header","name":"My-Header","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/HeaderParamComponent"},
+                  {"$ref":"#/components/parameters/HeaderB3TraceId"},
+                  {"$ref":"#/components/parameters/HeaderB3SpanId"}
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Example"}}}
+                  },
+                  "404": {
+                    "description": "not found",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              },
+              "patch": {
+                "description": "update an example",
+                "operationId": "update-example",
+                "tags": ["foo"],
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "name": {"type":"string"},
+                          "rule169": {"type":"string","format":"date-time","example":"2015-05-28T14:07:17Z"}
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {"name":{"type":"string"},"content":{"type":"array","items":{"properties":{"foo":{}}}}}
+                        }
+                      }
+                    }
+                  },
+                  "500": {
+                    "description": "server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "can-use-correct-uri-versioning",
+                  "message": "Path can contain correct URI versioning",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "can-use-correct-uri-versioning",
+          "message": "Path can contain correct URI versioning",
+          "path": ["paths","/example/v34/v1"],
+          "severity": 0,
+          "range": {"start":{"line":173,"character":22},"end":{"line":307,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/115a-CAN-use-correct-URI-versioning/CAN use correct URI versioning [115a] › Assert that invalid path fails",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/115a-CAN-use-correct-URI-versioning.test.ts",
+      "case": "CAN use correct URI versioning [115a] › Assert that invalid path fails"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1example~1v34",
+            "value": {
+              "get": {
+                "description": "get an example",
+                "operationId": "get-example",
+                "tags": ["foo"],
+                "parameters": [
+                  {"in":"query","name":"test","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/QueryParamComponent"},
+                  {"in":"header","name":"My-Header","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/HeaderParamComponent"},
+                  {"$ref":"#/components/parameters/HeaderB3TraceId"},
+                  {"$ref":"#/components/parameters/HeaderB3SpanId"}
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Example"}}}
+                  },
+                  "404": {
+                    "description": "not found",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              },
+              "patch": {
+                "description": "update an example",
+                "operationId": "update-example",
+                "tags": ["foo"],
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "name": {"type":"string"},
+                          "rule169": {"type":"string","format":"date-time","example":"2015-05-28T14:07:17Z"}
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {"name":{"type":"string"},"content":{"type":"array","items":{"properties":{"foo":{}}}}}
+                        }
+                      }
+                    }
+                  },
+                  "500": {
+                    "description": "server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "can-use-correct-uri-versioning",
+                  "message": "Path can contain correct URI versioning",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "can-use-correct-uri-versioning",
+          "message": "Path can contain correct URI versioning",
+          "path": ["paths","/v1/example/v34"],
+          "severity": 0,
+          "range": {"start":{"line":173,"character":22},"end":{"line":307,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/115a-CAN-use-correct-URI-versioning/CAN use correct URI versioning [115a] › Assert providing version in path is correct",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/115a-CAN-use-correct-URI-versioning.test.ts",
+      "case": "CAN use correct URI versioning [115a] › Assert providing version in path is correct"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1example",
+            "value": {
+              "get": {
+                "description": "get an example",
+                "operationId": "get-example",
+                "tags": ["foo"],
+                "parameters": [
+                  {"in":"query","name":"test","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/QueryParamComponent"},
+                  {"in":"header","name":"My-Header","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/HeaderParamComponent"},
+                  {"$ref":"#/components/parameters/HeaderB3TraceId"},
+                  {"$ref":"#/components/parameters/HeaderB3SpanId"}
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Example"}}}
+                  },
+                  "404": {
+                    "description": "not found",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              },
+              "patch": {
+                "description": "update an example",
+                "operationId": "update-example",
+                "tags": ["foo"],
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "name": {"type":"string"},
+                          "rule169": {"type":"string","format":"date-time","example":"2015-05-28T14:07:17Z"}
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {"name":{"type":"string"},"content":{"type":"array","items":{"properties":{"foo":{}}}}}
+                        }
+                      }
+                    }
+                  },
+                  "500": {
+                    "description": "server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toEqual","expected":[[]],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "baloise-spectral-ruleset/115a-CAN-use-correct-URI-versioning/CAN use correct URI versioning [115a] › Assert providing longer version in path is correct",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/115a-CAN-use-correct-URI-versioning.test.ts",
+      "case": "CAN use correct URI versioning [115a] › Assert providing longer version in path is correct"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v189~1example",
+            "value": {
+              "get": {
+                "description": "get an example",
+                "operationId": "get-example",
+                "tags": ["foo"],
+                "parameters": [
+                  {"in":"query","name":"test","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/QueryParamComponent"},
+                  {"in":"header","name":"My-Header","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/HeaderParamComponent"},
+                  {"$ref":"#/components/parameters/HeaderB3TraceId"},
+                  {"$ref":"#/components/parameters/HeaderB3SpanId"}
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Example"}}}
+                  },
+                  "404": {
+                    "description": "not found",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              },
+              "patch": {
+                "description": "update an example",
+                "operationId": "update-example",
+                "tags": ["foo"],
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "name": {"type":"string"},
+                          "rule169": {"type":"string","format":"date-time","example":"2015-05-28T14:07:17Z"}
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {"name":{"type":"string"},"content":{"type":"array","items":{"properties":{"foo":{}}}}}
+                        }
+                      }
+                    }
+                  },
+                  "500": {
+                    "description": "server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toEqual","expected":[[]],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "baloise-spectral-ruleset/115a-CAN-use-correct-URI-versioning/CAN use correct URI versioning [115a] › Assert providing version in path is correct",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/115a-CAN-use-correct-URI-versioning.test.ts",
+      "case": "CAN use correct URI versioning [115a] › Assert providing version in path is correct"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1example~1v1",
+            "value": {
+              "get": {
+                "description": "get an example",
+                "operationId": "get-example",
+                "tags": ["foo"],
+                "parameters": [
+                  {"in":"query","name":"test","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/QueryParamComponent"},
+                  {"in":"header","name":"My-Header","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/HeaderParamComponent"},
+                  {"$ref":"#/components/parameters/HeaderB3TraceId"},
+                  {"$ref":"#/components/parameters/HeaderB3SpanId"}
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Example"}}}
+                  },
+                  "404": {
+                    "description": "not found",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              },
+              "patch": {
+                "description": "update an example",
+                "operationId": "update-example",
+                "tags": ["foo"],
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "name": {"type":"string"},
+                          "rule169": {"type":"string","format":"date-time","example":"2015-05-28T14:07:17Z"}
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {"name":{"type":"string"},"content":{"type":"array","items":{"properties":{"foo":{}}}}}
+                        }
+                      }
+                    }
+                  },
+                  "500": {
+                    "description": "server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toEqual","expected":[[]],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "baloise-spectral-ruleset/115a-CAN-use-correct-URI-versioning/CAN use correct URI versioning [115a] › Assert providing longer version in path is correct",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/115a-CAN-use-correct-URI-versioning.test.ts",
+      "case": "CAN use correct URI versioning [115a] › Assert providing longer version in path is correct"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1example~1v189",
+            "value": {
+              "get": {
+                "description": "get an example",
+                "operationId": "get-example",
+                "tags": ["foo"],
+                "parameters": [
+                  {"in":"query","name":"test","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/QueryParamComponent"},
+                  {"in":"header","name":"My-Header","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/HeaderParamComponent"},
+                  {"$ref":"#/components/parameters/HeaderB3TraceId"},
+                  {"$ref":"#/components/parameters/HeaderB3SpanId"}
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Example"}}}
+                  },
+                  "404": {
+                    "description": "not found",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              },
+              "patch": {
+                "description": "update an example",
+                "operationId": "update-example",
+                "tags": ["foo"],
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "name": {"type":"string"},
+                          "rule169": {"type":"string","format":"date-time","example":"2015-05-28T14:07:17Z"}
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {"name":{"type":"string"},"content":{"type":"array","items":{"properties":{"foo":{}}}}}
+                        }
+                      }
+                    }
+                  },
+                  "500": {
+                    "description": "server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toEqual","expected":[[]],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "baloise-spectral-ruleset/115a-CAN-use-correct-URI-versioning/CAN use correct URI versioning [115a] › Assert given no version in path is ok",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/115a-CAN-use-correct-URI-versioning.test.ts",
+      "case": "CAN use correct URI versioning [115a] › Assert given no version in path is ok"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toEqual","expected":[[]],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

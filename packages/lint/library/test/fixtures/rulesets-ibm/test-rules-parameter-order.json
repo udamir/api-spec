@@ -1,0 +1,235 @@
+[
+  {
+    "id": "ibm-openapi-validator/parameter-order/Spectral rule: ibm-parameter-order › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-order.test.js",
+      "case": "Spectral rule: ibm-parameter-order › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-order": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"parameterOrder"}
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-order/Spectral rule: ibm-parameter-order › Should yield errors › Required params listed after optional param",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-order.test.js",
+      "case": "Spectral rule: ibm-parameter-order › Should yield errors › Required params listed after optional param"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-order": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"parameterOrder"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/get/parameters",
+            "value": [
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "name": "filter",
+                "in": "query",
+                "description": "A string used to filter the results.",
+                "required": true,
+                "schema": {"type":"string"}
+              },
+              {
+                "name": "max_pages",
+                "in": "query",
+                "description": "The max number of pages to return.",
+                "required": true,
+                "schema": {"type":"integer"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-order"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required parameters should appear before optional parameters"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-parameter-order"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Required parameters should appear before optional parameters"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.parameters.2"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.parameters.3"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-order",
+          "message": "Required parameters should appear before optional parameters",
+          "path": ["paths","/v1/drinks","get","parameters","2"],
+          "severity": 1,
+          "range": {"start":{"line":119,"character":10},"end":{"line":125,"character":30}}
+        },
+        {
+          "code": "ibm-parameter-order",
+          "message": "Required parameters should appear before optional parameters",
+          "path": ["paths","/v1/drinks","get","parameters","3"],
+          "severity": 1,
+          "range": {"start":{"line":128,"character":10},"end":{"line":134,"character":31}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-order/Spectral rule: ibm-parameter-order › Should yield errors › Required referenced param listed after optional params",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-order.test.js",
+      "case": "Spectral rule: ibm-parameter-order › Should yield errors › Required referenced param listed after optional params"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-order": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"parameterOrder"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/get/parameters",
+            "value": [
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {"$ref":"#/components/parameters/FilterParam"}
+            ]
+          },
+          {
+            "op": "add",
+            "path": "/components/parameters/FilterParam",
+            "value": {
+              "name": "filter",
+              "in": "query",
+              "description": "A string used to filter the results.",
+              "required": true,
+              "schema": {"type":"string"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-order"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required parameters should appear before optional parameters"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.parameters.2"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-order",
+          "message": "Required parameters should appear before optional parameters",
+          "path": ["paths","/v1/drinks","get","parameters","2"],
+          "severity": 1,
+          "range": {"start":{"line":119,"character":10},"end":{"line":120,"character":57}}
+        }
+      ]
+    }
+  }
+]

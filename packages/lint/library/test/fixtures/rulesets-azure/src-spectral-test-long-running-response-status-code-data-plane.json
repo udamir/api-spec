@@ -1,0 +1,422 @@
+[
+  {
+    "id": "azure-openapi-validator/long-running-response-status-code-data-plane/LongRunningResponseStatusCodeDataPlane should find errors in DELETE operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/long-running-response-status-code-data-plane.test.ts",
+      "case": "LongRunningResponseStatusCodeDataPlane should find errors in DELETE operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LongRunningResponseStatusCodeDataPlane":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {"delete":{"x-ms-long-running-operation":true,"responses":{"201":{"description":"Success"}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.delete"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "LongRunningResponseStatusCodeDataPlane",
+          "message": "A 'delete' operation '' with x-ms-long-running-operation extension must have a valid terminal success status code 200 or 204 or 202.",
+          "path": ["paths","/api/Paths","delete"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":15},"end":{"line":8,"character":36}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/long-running-response-status-code-data-plane/LongRunningResponseStatusCodeDataPlane should find errors in POST operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/long-running-response-status-code-data-plane.test.ts",
+      "case": "LongRunningResponseStatusCodeDataPlane should find errors in POST operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LongRunningResponseStatusCodeDataPlane":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {"post":{"x-ms-long-running-operation":true,"responses":{"default":{"description":"Success"}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "LongRunningResponseStatusCodeDataPlane",
+          "message": "A 'post' operation '' with x-ms-long-running-operation extension must have a valid terminal success status code 200 or 201 or 202 or 204.",
+          "path": ["paths","/api/Paths","post"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":13},"end":{"line":8,"character":36}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/long-running-response-status-code-data-plane/LongRunningResponseStatusCodeDataPlane should find errors in PUT operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/long-running-response-status-code-data-plane.test.ts",
+      "case": "LongRunningResponseStatusCodeDataPlane should find errors in PUT operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LongRunningResponseStatusCodeDataPlane":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {"put":{"x-ms-long-running-operation":true,"responses":{"204":{"description":"Success"}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./api/Paths.put"],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "LongRunningResponseStatusCodeDataPlane",
+          "message": "A 'put' operation '' with x-ms-long-running-operation extension must have a valid terminal success status code 200 or 201 or 202.",
+          "path": ["paths","/api/Paths","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":8,"character":36}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/long-running-response-status-code-data-plane/LongRunningResponseStatusCodeDataPlane should find errors in PATCH operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/long-running-response-status-code-data-plane.test.ts",
+      "case": "LongRunningResponseStatusCodeDataPlane should find errors in PATCH operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LongRunningResponseStatusCodeDataPlane":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {"patch":{"x-ms-long-running-operation":true,"responses":{"204":{"description":"Success"}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.patch"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "LongRunningResponseStatusCodeDataPlane",
+          "message": "A 'patch' operation '' with x-ms-long-running-operation extension must have a valid terminal success status code 200 or 201 or 202.",
+          "path": ["paths","/api/Paths","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":8,"character":36}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/long-running-response-status-code-data-plane/LongRunningResponseStatusCodeDataPlane should find no errors in DELETE operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/long-running-response-status-code-data-plane.test.ts",
+      "case": "LongRunningResponseStatusCodeDataPlane should find no errors in DELETE operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LongRunningResponseStatusCodeDataPlane":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "delete": {
+                "x-ms-long-running-operation": true,
+                "responses": {"200":{"description":"Success"},"202":{"description":"Success"},"204":{"description":"Success"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/long-running-response-status-code-data-plane/LongRunningResponseStatusCodeDataPlane should find no errors in POST operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/long-running-response-status-code-data-plane.test.ts",
+      "case": "LongRunningResponseStatusCodeDataPlane should find no errors in POST operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LongRunningResponseStatusCodeDataPlane":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "post": {
+                "x-ms-long-running-operation": true,
+                "responses": {
+                  "200": {"description":"Success"},
+                  "201": {"description":"Success"},
+                  "202": {"description":"Success"},
+                  "204": {"description":"Success"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/long-running-response-status-code-data-plane/LongRunningResponseStatusCodeDataPlane should find no errors in PUT operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/long-running-response-status-code-data-plane.test.ts",
+      "case": "LongRunningResponseStatusCodeDataPlane should find no errors in PUT operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LongRunningResponseStatusCodeDataPlane":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "put": {
+                "x-ms-long-running-operation": true,
+                "responses": {"200":{"description":"Success"},"201":{"description":"Success"},"202":{"description":"Success"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/long-running-response-status-code-data-plane/LongRunningResponseStatusCodeDataPlane should find no errors in PATCH operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/long-running-response-status-code-data-plane.test.ts",
+      "case": "LongRunningResponseStatusCodeDataPlane should find no errors in PATCH operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LongRunningResponseStatusCodeDataPlane":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "patch": {
+                "x-ms-long-running-operation": true,
+                "responses": {"200":{"description":"Success"},"201":{"description":"Success"},"202":{"description":"Success"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

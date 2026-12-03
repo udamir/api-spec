@@ -1,0 +1,738 @@
+[
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should not yield errors › Recursive schema should not make the rule fail",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should not yield errors › Recursive schema should not make the rule fail"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "openapi": "3.1.0",
+          "info": {
+            "title": "Root Test Definition",
+            "description": "API definition for testing custom Spectral rules.",
+            "version": "1.0.0"
+          },
+          "servers": [{"url":"https://some-madeup-url.com/api"}],
+          "security": [{"IAM":[]},{"OpenIdScheme":["openid:admin"]}],
+          "tags": [{"name":"Test"}],
+          "paths": {
+            "/test": {
+              "get": {
+                "description": "Test",
+                "operationId": "listTest",
+                "parameters": [],
+                "responses": {
+                  "200": {
+                    "description": "Paginated list of objects",
+                    "content": {"application/json":{"schema":{"$ref":"#/components/schemas/TestListResponse"}}}
+                  }
+                },
+                "security": [{"bearer":[]}],
+                "summary": "List test",
+                "tags": ["Test"]
+              }
+            }
+          },
+          "components": {
+            "parameters": {
+              "DrinkIdParam": {
+                "name": "drink_id",
+                "description": "The id of the drink resource.",
+                "in": "path",
+                "required": true,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":30}
+              },
+              "MovieIdParam": {
+                "name": "movie_id",
+                "description": "The id of the movie resource.",
+                "in": "path",
+                "required": true,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":30}
+              },
+              "VerboseParam": {
+                "description": "An optional verbose parameter.",
+                "name": "verbose",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"boolean"}
+              },
+              "ExpediteParam": {
+                "description": "An optional parameter to speed up the car manufacturing process.",
+                "name": "hurry_up",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"boolean"}
+              },
+              "CarIdParam": {
+                "description": "A car id.",
+                "name": "car_id",
+                "required": true,
+                "in": "path",
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":30}
+              },
+              "IfMatchParam": {
+                "description": "The If-Match header param.",
+                "name": "If-Match",
+                "required": true,
+                "in": "header",
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":64}
+              }
+            },
+            "schemas": {
+              "Templates": {
+                "type": "object",
+                "properties": {
+                  "id": {"type":"number","example":1234,"description":"Id"},
+                  "templates": {
+                    "description": "Nested check templates",
+                    "type": "array",
+                    "items": {"$ref":"#/components/schemas/Templates"}
+                  }
+                },
+                "required": ["id"]
+              },
+              "TestResponse": {
+                "type": "object",
+                "properties": {
+                  "id": {"type":"number","example":12345,"description":"test id"},
+                  "templates": {
+                    "description": "templates",
+                    "example": [{"id":2,"templates":[{"id":3},{"id":4}]}],
+                    "type": "array",
+                    "items": {"$ref":"#/components/schemas/Templates"}
+                  }
+                },
+                "required": ["id","templates"]
+              },
+              "TestListResponse": {
+                "type": "object",
+                "properties": {"data":{"type":"array","items":{"$ref":"#/components/schemas/TestResponse"}}},
+                "required": ["data"]
+              }
+            },
+            "securitySchemes": {"bearer":{"scheme":"bearer","bearerFormat":"JWT","type":"http"}},
+            "examples": {
+              "CarExample": {
+                "description": "An example of a Car instance.",
+                "value": {"id":"1","make":"Ford","model":"F150 Lariat"}
+              }
+            },
+            "links": {
+              "CarIdLink": {
+                "description": "Link the `create_car` response `id` property to the `get_car` path parameter named `car_id`.",
+                "operationId": "get_car",
+                "parameters": {"car_id":"$response.body#/id"}
+              }
+            },
+            "callbacks": {},
+            "headers": {}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Schema has undefined example in examples array",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › Schema has undefined example in examples array"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {"type":"string","examples":[null]}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › String schema has non-string example",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › String schema has non-string example"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {"type":"string","example":42}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › String schema has pattern-violating example in examples array",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › String schema has pattern-violating example in examples array"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {"type":"string","pattern":"^ibm-.+$","examples":["bad example","ibm-good-example"]}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › String schema has minLength-violating example",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › String schema has minLength-violating example"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {"type":"string","minLength":4,"example":"abc"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Number schema has non-number example",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › Number schema has non-number example"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {"type":"integer","example":"123"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Number schema has maximum-violating number example",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › Number schema has maximum-violating number example"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {"type":"integer","maximum":100,"example":9000}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Array schema has example violating nested object schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › Array schema has example violating nested object schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {
+              "type": "array",
+              "items": {"type":"object","properties":{"metadata":{"type":"string"}}},
+              "example": [{"metadata":42}]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example without required property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example without required property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {
+              "type": "object",
+              "required": ["id"],
+              "properties": {"id":{"type":"string"},"name":{"type":"string"}},
+              "example": {"name":"gollum"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example violating deeply nested object schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example violating deeply nested object schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {
+              "type": "object",
+              "properties": {"other_prop":{"type":"object","properties":{"and_another_prop":{"type":"boolean"}}}},
+              "example": {"other_prop":{"and_another_prop":42}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example that does not match oneOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example that does not match oneOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {
+              "type": "object",
+              "oneOf": [
+                {
+                  "title": "A",
+                  "type": "object",
+                  "properties": {"other_prop":{"type":"string"}},
+                  "additionalProperties": false
+                },
+                {
+                  "title": "B",
+                  "type": "object",
+                  "properties": {"another_prop":{"type":"string"}},
+                  "additionalProperties": false
+                }
+              ],
+              "properties": {"main_prop":{"type":"string"}},
+              "example": {"main_prop":"value","other_prop":"other value"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example that does not match anyOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example that does not match anyOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {
+              "type": "object",
+              "anyOf": [
+                {
+                  "title": "A",
+                  "type": "object",
+                  "properties": {"other_prop":{"type":"string"}},
+                  "additionalProperties": false
+                },
+                {
+                  "title": "B",
+                  "type": "object",
+                  "properties": {"another_prop":{"type":"string"}},
+                  "additionalProperties": false
+                }
+              ],
+              "example": {"other_prop":42}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object allOf schema has primitive example",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › Object allOf schema has primitive example"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {
+              "type": "object",
+              "allOf": [
+                {"title":"A","type":"object","properties":{"other_prop":{"type":"string"}}},
+                {"title":"B","type":"object","properties":{"another_prop":{"type":"string"}}}
+              ],
+              "example": "my-props.json"
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  },
+  {
+    "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object allOf schema has violating example",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-schema-example.test.js",
+      "case": "Spectral rule: ibm-valid-schema-example › Should yield errors › Object allOf schema has violating example"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/prop",
+            "value": {
+              "type": "object",
+              "allOf": [
+                {"title":"A","type":"object","properties":{"other_prop":{"type":"string"}}},
+                {"title":"B","type":"object","properties":{"another_prop":{"type":"string"}}}
+              ],
+              "example": {"other_prop":42}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+  }
+]

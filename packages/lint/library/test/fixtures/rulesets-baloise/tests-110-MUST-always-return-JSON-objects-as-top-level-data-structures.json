@@ -1,0 +1,456 @@
+[
+  {
+    "id": "baloise-spectral-ruleset/110-MUST-always-return-JSON-objects-as-top-level-data-structures/MUST always return JSON objects as top-level data structures [110] › Validate json content type",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/110-MUST-always-return-JSON-objects-as-top-level-data-structures.test.ts",
+      "case": "MUST always return JSON objects as top-level data structures [110] › Validate json content type"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {"op":"remove","path":"/paths/~1example/get/responses/200/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1example/get/responses/200/content/application~1json/schema/type",
+            "value": "array"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"must-always-return-json-objects-as-top-level-data-structures","severity":0}
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-always-return-json-objects-as-top-level-data-structures",
+          "message": "Top-level data structure must be an object",
+          "path": ["paths","/example","get","responses","200","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":73,"character":25},"end":{"line":74,"character":33}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/110-MUST-always-return-JSON-objects-as-top-level-data-structures/MUST always return JSON objects as top-level data structures [110] › Validate specific content type",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/110-MUST-always-return-JSON-objects-as-top-level-data-structures.test.ts",
+      "case": "MUST always return JSON objects as top-level data structures [110] › Validate specific content type"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1example/get/responses/200/content/application~1x.zalando.cart+json;version=2",
+            "value": {"schema":{"type":"array"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"must-always-return-json-objects-as-top-level-data-structures","severity":0}
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-always-return-json-objects-as-top-level-data-structures",
+          "message": "Top-level data structure must be an object",
+          "path": [
+            "paths",
+            "/example",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/x.zalando.cart+json;version=2",
+            "schema"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":78,"character":25},"end":{"line":79,"character":33}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/110-MUST-always-return-JSON-objects-as-top-level-data-structures/MUST always return JSON objects as top-level data structures [110] › Ignore non-JSON content types like PDF",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/110-MUST-always-return-JSON-objects-as-top-level-data-structures.test.ts",
+      "case": "MUST always return JSON objects as top-level data structures [110] › Ignore non-JSON content types like PDF"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1example/get/responses/200/content/application~1pdf",
+            "value": {"schema":{"type":"array"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"should-prefer-standard-media-type-names","severity":1}
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "should-prefer-standard-media-type-names",
+          "message": "Custom media types should only be used for versioning",
+          "path": ["paths","/example","get","responses","200","content","application/pdf"],
+          "severity": 1,
+          "range": {"start":{"line":77,"character":32},"end":{"line":79,"character":33}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/110-MUST-always-return-JSON-objects-as-top-level-data-structures/MUST always return JSON objects as top-level data structures [110] › Detect if top-level data structure does not have a type",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/110-MUST-always-return-JSON-objects-as-top-level-data-structures.test.ts",
+      "case": "MUST always return JSON objects as top-level data structures [110] › Detect if top-level data structure does not have a type"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Example/type"},
+          {"op":"remove","path":"/components/schemas/Example/properties"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-always-return-json-objects-as-top-level-data-structures",
+                  "message": "Top-level data structure must be an object",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-always-return-json-objects-as-top-level-data-structures",
+          "message": "Top-level data structure must be an object",
+          "path": ["paths","/example","get","responses","200","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":73,"character":25},"end":{"line":74,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/110-MUST-always-return-JSON-objects-as-top-level-data-structures/MUST always return JSON objects as top-level data structures [110] › Detect if top-level data structure is an array",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/110-MUST-always-return-JSON-objects-as-top-level-data-structures.test.ts",
+      "case": "MUST always return JSON objects as top-level data structures [110] › Detect if top-level data structure is an array"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Example/properties"},
+          {"op":"replace","path":"/components/schemas/Example/type","value":"array"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-always-return-json-objects-as-top-level-data-structures",
+                  "message": "Top-level data structure must be an object",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-always-return-json-objects-as-top-level-data-structures",
+          "message": "Top-level data structure must be an object",
+          "path": ["paths","/example","get","responses","200","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":73,"character":25},"end":{"line":74,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/110-MUST-always-return-JSON-objects-as-top-level-data-structures/MUST always return JSON objects as top-level data structures [110] › Detect if top-level data structure is anyOf object or array#0",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/110-MUST-always-return-JSON-objects-as-top-level-data-structures.test.ts",
+      "case": "MUST always return JSON objects as top-level data structures [110] › Detect if top-level data structure is anyOf object or array"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Example/type"},
+          {"op":"remove","path":"/components/schemas/Example/properties"},
+          {"op":"add","path":"/components/schemas/Example/description","value":"fooooo"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Example/anyOf",
+            "value": [{"$ref":"#/components/schemas/Problem"}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toEqual","expected":[[]],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "baloise-spectral-ruleset/110-MUST-always-return-JSON-objects-as-top-level-data-structures/MUST always return JSON objects as top-level data structures [110] › Detect if top-level data structure is anyOf object or array#1",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/110-MUST-always-return-JSON-objects-as-top-level-data-structures.test.ts",
+      "case": "MUST always return JSON objects as top-level data structures [110] › Detect if top-level data structure is anyOf object or array"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Example/type"},
+          {"op":"remove","path":"/components/schemas/Example/properties"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Example/anyOf",
+            "value": [{"type":"array"},{"$ref":"#/components/schemas/Problem"}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$1",
+      "assertions": [
+        {
+          "actual": "$1",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-always-return-json-objects-as-top-level-data-structures",
+                  "message": "Top-level data structure must be an object",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-always-return-json-objects-as-top-level-data-structures",
+          "message": "Top-level data structure must be an object",
+          "path": ["paths","/example","get","responses","200","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":73,"character":25},"end":{"line":74,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/110-MUST-always-return-JSON-objects-as-top-level-data-structures/MUST always return JSON objects as top-level data structures [110] › Detect if top-level data structure is a map",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/110-MUST-always-return-JSON-objects-as-top-level-data-structures.test.ts",
+      "case": "MUST always return JSON objects as top-level data structures [110] › Detect if top-level data structure is a map"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Example/properties"},
+          {"op":"add","path":"/components/schemas/Example/additionalProperties","value":{"type":"integer"}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-always-return-json-objects-as-top-level-data-structures",
+                  "message": "Top-level data structure must be an object",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-always-return-json-objects-as-top-level-data-structures",
+          "message": "Top-level data structure must be an object",
+          "path": ["paths","/example","get","responses","200","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":73,"character":25},"end":{"line":74,"character":56}}
+        }
+      ]
+    }
+  }
+]

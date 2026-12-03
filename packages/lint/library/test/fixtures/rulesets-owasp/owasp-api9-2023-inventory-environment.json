@@ -1,0 +1,110 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api9:2023-inventory-environment#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api9-2023-inventory-environment.test.ts",
+      "case": "valid case: mentions one keyword in each server"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api9:2023-inventory-environment":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{}},\"servers\":[{\"url\":\"https://api.example.com/\",\"description\":\"Production\"},{\"url\":\"https://preprod.example.com/\",\"description\":\"Preproduction\"},{\"url\":\"https://api-stag.example.com/\",\"description\":\"Staging\"},{\"url\":\"https://api-test.example.com/\",\"description\":\"test\"}]}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api9:2023-inventory-environment"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api9:2023-inventory-environment#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api9-2023-inventory-environment.test.ts",
+      "case": "invalid case: no description declared"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api9:2023-inventory-environment":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{}},\"servers\":[{\"url\":\"https://api.example.com/\",\"description\":\"API\"},{\"url\":\"https://preprod.example.com/\",\"description\":\"Trial\"},{\"url\":\"https://api-stag.example.com/\",\"description\":\"Trial\"},{\"url\":\"https://api-test.example.com/\",\"description\":\"muck about\"}]}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api9:2023-inventory-environment"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Declare intended environment in server descriptions using terms like local, staging, production.",
+          "path": ["servers","0","description"],
+          "severity": 0
+        },
+        {
+          "message": "Declare intended environment in server descriptions using terms like local, staging, production.",
+          "path": ["servers","1","description"],
+          "severity": 0
+        },
+        {
+          "message": "Declare intended environment in server descriptions using terms like local, staging, production.",
+          "path": ["servers","2","description"],
+          "severity": 0
+        },
+        {
+          "message": "Declare intended environment in server descriptions using terms like local, staging, production.",
+          "path": ["servers","3","description"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api9:2023-inventory-environment",
+          "message": "Declare intended environment in server descriptions using terms like local, staging, production.",
+          "path": ["servers","0","description"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":120},"end":{"line":0,"character":125}}
+        },
+        {
+          "code": "owasp:api9:2023-inventory-environment",
+          "message": "Declare intended environment in server descriptions using terms like local, staging, production.",
+          "path": ["servers","1","description"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":179},"end":{"line":0,"character":186}}
+        },
+        {
+          "code": "owasp:api9:2023-inventory-environment",
+          "message": "Declare intended environment in server descriptions using terms like local, staging, production.",
+          "path": ["servers","2","description"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":241},"end":{"line":0,"character":248}}
+        },
+        {
+          "code": "owasp:api9:2023-inventory-environment",
+          "message": "Declare intended environment in server descriptions using terms like local, staging, production.",
+          "path": ["servers","3","description"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":303},"end":{"line":0,"character":315}}
+        }
+      ]
+    }
+  }
+]

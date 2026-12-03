@@ -1,0 +1,486 @@
+[
+  {
+    "id": "azure-openapi-validator/path-for-tracked-resource-types/PathForTrackedResourceTypes should find errors for tracked resources having invalid path",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/path-for-tracked-resource-types.test.ts",
+      "case": "PathForTrackedResourceTypes should find errors for tracked resources having invalid path"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PathForTrackedResourceTypes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/subscriptions/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/{vmName}": {
+              "get": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/NoLocation"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/providers/Microsoft.Compute/virtualMachine/{vmName}/providers/Microsoft.Billing/extensions/{extensionName}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/{vmName}/nestedResourceType/actions": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/providers/virtualMachine/{vmName}/{nestedResourceType}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/nestedResourceType/{nestedResourceType}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/providers/Microsoft.Billing/bills/{billingInstance}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            }
+          },
+          "definitions": {
+            "NoLocation": {"properties":{"noLocation":{"type":"string"}}},
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"location":{"type":"string"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[6],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/{vmName}"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["The path must be under a subscription and resource group for tracked resource types."],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscriptionId}/resourceGroups/providers/Microsoft.Compute/virtualMachine/{vmName}/providers/Microsoft.Billing/extensions/{extensionName}"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toContain",
+          "expected": ["The path must be under a subscription and resource group for tracked resource types."],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/{vmName}/nestedResourceType/actions"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].message",
+          "matcher": "toContain",
+          "expected": ["The path must be under a subscription and resource group for tracked resource types."],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscriptionId}/resourceGroups/providers/virtualMachine/{vmName}/{nestedResourceType}"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].message",
+          "matcher": "toContain",
+          "expected": ["The path must be under a subscription and resource group for tracked resource types."],
+          "pass": true
+        },
+        {
+          "actual": "$0[4].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/nestedResourceType/{nestedResourceType}"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[4].message",
+          "matcher": "toContain",
+          "expected": ["The path must be under a subscription and resource group for tracked resource types."],
+          "pass": true
+        },
+        {
+          "actual": "$0[5].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Billing/bills/{billingInstance}"],
+          "pass": true
+        },
+        {
+          "actual": "$0[5].message",
+          "matcher": "toContain",
+          "expected": ["The path must be under a subscription and resource group for tracked resource types."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PathForTrackedResourceTypes",
+          "message": "The path must be under a subscription and resource group for tracked resource types.",
+          "path": [
+            "paths",
+            "/subscriptions/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/{vmName}"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":3,"character":108},"end":{"line":36,"character":49}}
+        },
+        {
+          "code": "PathForTrackedResourceTypes",
+          "message": "The path must be under a subscription and resource group for tracked resource types.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscriptionId}/resourceGroups/providers/Microsoft.Compute/virtualMachine/{vmName}/providers/Microsoft.Billing/extensions/{extensionName}"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":42,"character":160},"end":{"line":78,"character":49}}
+        },
+        {
+          "code": "PathForTrackedResourceTypes",
+          "message": "The path must be under a subscription and resource group for tracked resource types.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/{vmName}/nestedResourceType/actions"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":84,"character":152},"end":{"line":120,"character":49}}
+        },
+        {
+          "code": "PathForTrackedResourceTypes",
+          "message": "The path must be under a subscription and resource group for tracked resource types.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscriptionId}/resourceGroups/providers/virtualMachine/{vmName}/{nestedResourceType}"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":126,"character":108},"end":{"line":162,"character":49}}
+        },
+        {
+          "code": "PathForTrackedResourceTypes",
+          "message": "The path must be under a subscription and resource group for tracked resource types.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/nestedResourceType/{nestedResourceType}"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":168,"character":156},"end":{"line":204,"character":49}}
+        },
+        {
+          "code": "PathForTrackedResourceTypes",
+          "message": "The path must be under a subscription and resource group for tracked resource types.",
+          "path": ["paths","/providers/Microsoft.Billing/bills/{billingInstance}"],
+          "severity": 0,
+          "range": {"start":{"line":210,"character":59},"end":{"line":246,"character":49}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/path-for-tracked-resource-types/PathForTrackedResourceTypes should not find errors for tracked resources",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/path-for-tracked-resource-types.test.ts",
+      "case": "PathForTrackedResourceTypes should not find errors for tracked resources"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PathForTrackedResourceTypes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/{vmName}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/{vmName}/providers/Microsoft.Billing/extensions/{extensionName}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {
+              "properties": {"location":{"type":"string"},"tags":{"type":"object","additionalProperties":{"type":"string"}}}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/path-for-tracked-resource-types/PathForTrackedResourceTypes should not find errors for other resource types like extension and proxy types.",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/path-for-tracked-resource-types.test.ts",
+      "case": "PathForTrackedResourceTypes should not find errors for other resource types like extension and proxy types."
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PathForTrackedResourceTypes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/subscriptions/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/{vmName}": {
+              "get": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/providers/Microsoft.Compute/virtualMachine/{vmName}/providers/Microsoft.Billing/extensions/{extensionName}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/virtualMachine/{vmName}/providers/Microsoft.Billing/extensions/{extensionName}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/virtualMachine/{vmName}/providers/Microsoft.Billing/extensions/{extensionName}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/{vmName}/providers/Microsoft.Billing/extensions/{extensionName}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            },
+            "/providers/Microsoft.Billing/extensions/{extensionName}": {
+              "get": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResourceUpdate"}}}
+              },
+              "put": {
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"tags":{"type":"object","additionalProperties":{"type":"string"}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

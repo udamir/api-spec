@@ -1,0 +1,96 @@
+[
+  {
+    "id": "baloise-spectral-ruleset/219-MUST-provide-API-audience/MUST provide API audience [219] › Detect missing `info.x-audience`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/219-MUST-provide-API-audience.test.ts",
+      "case": "MUST provide API audience [219] › Detect missing `info.x-audience`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info/x-audience"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"must-provide-api-audience","message":"Missing or wrong `info.x-audience`.","severity":0}
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-provide-api-audience",
+          "message": "Missing or wrong `info.x-audience`.",
+          "path": ["info"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":9},"end":{"line":13,"character":27}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/219-MUST-provide-API-audience/MUST provide API audience [219] › Detect wrong `info.x-audience`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/219-MUST-provide-API-audience.test.ts",
+      "case": "MUST provide API audience [219] › Detect wrong `info.x-audience`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {"base":"base-openapi","patch":[{"op":"replace","path":"/info/x-audience","value":"internal-api"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {"code":"must-provide-api-audience","message":"Missing or wrong `info.x-audience`.","severity":0}
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-provide-api-audience",
+          "message": "Missing or wrong `info.x-audience`.",
+          "path": ["info","x-audience"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":18},"end":{"line":4,"character":32}}
+        }
+      ]
+    }
+  }
+]

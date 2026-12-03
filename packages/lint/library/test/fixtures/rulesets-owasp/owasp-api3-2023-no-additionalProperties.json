@@ -1,0 +1,187 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api3:2023-no-additionalProperties#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api3-2023-no-additionalProperties.test.ts",
+      "case": "valid case: oas2 does not allow additionalProperties by default so dont worry about it"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api3:2023-no-additionalProperties":true}
+    },
+    "documents": {
+      "/document.json": "{\"swagger\":\"2.0\",\"info\":{\"version\":\"1.0\"},\"definitions\":{\"Foo\":{\"type\":\"object\"}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api3:2023-no-additionalProperties"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api3:2023-no-additionalProperties#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api3-2023-no-additionalProperties.test.ts",
+      "case": "valid case: oas2 can disable if it likes"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api3:2023-no-additionalProperties":true}
+    },
+    "documents": {
+      "/document.json": "{\"swagger\":\"2.0\",\"info\":{\"version\":\"1.0\"},\"definitions\":{\"Foo\":{\"type\":\"object\",\"additionalProperties\":false}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api3:2023-no-additionalProperties"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api3:2023-no-additionalProperties#2",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api3-2023-no-additionalProperties.test.ts",
+      "case": "valid case: oas3"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api3:2023-no-additionalProperties":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.0.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"object\",\"additionalProperties\":false}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api3:2023-no-additionalProperties"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api3:2023-no-additionalProperties#3",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api3-2023-no-additionalProperties.test.ts",
+      "case": "valid case: no additionalProperties defined (oas3"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api3:2023-no-additionalProperties":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.0.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"object\"}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api3:2023-no-additionalProperties"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api3:2023-no-additionalProperties#4",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api3-2023-no-additionalProperties.test.ts",
+      "case": "valid case: additionalProperties set to false (oas3)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api3:2023-no-additionalProperties":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.0.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"object\",\"additionalProperties\":false}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api3:2023-no-additionalProperties"},
+      "fields": "listed",
+      "results": [{}]
+    },
+    "spectral": {"results":[]},
+    "divergence": "expected [] to deeply equal [ ObjectContaining {} ]"
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api3:2023-no-additionalProperties#5",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api3-2023-no-additionalProperties.test.ts",
+      "case": "invalid case: additionalProperties set to true (oas3)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api3:2023-no-additionalProperties":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.0.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"object\",\"additionalProperties\":true}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api3:2023-no-additionalProperties"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "If the additionalProperties keyword is used it must be set to false.",
+          "path": ["components","schemas","Foo","additionalProperties"],
+          "severity": 1
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api3:2023-no-additionalProperties",
+          "message": "If the additionalProperties keyword is used it must be set to false.",
+          "path": ["components","schemas","Foo","additionalProperties"],
+          "severity": 1,
+          "range": {"start":{"line":0,"character":115},"end":{"line":0,"character":119}}
+        }
+      ]
+    }
+  }
+]

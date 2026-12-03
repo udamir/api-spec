@@ -1,0 +1,109 @@
+[
+  {
+    "id": "azure-openapi-validator/operation-id-noun-conflicting-model-names/OperationIdNounConflictingModelNames should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/operation-id-noun-conflicting-model-names.test.ts",
+      "case": "OperationIdNounConflictingModelNames should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"OperationIdNounConflictingModelNames":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {"get":{"operationId":"Paths_listPaths","responses":{"200":{"description":"Success"}}}}
+          },
+          "definitions": {"Paths":{"type":"string"}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.operationId"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "OperationIdNounConflictingModelNames",
+          "message": "OperationId has a noun that conflicts with one of the model names in definitions section. The model name will be disambiguated to 'PathsModel'. Consider using the plural form of 'Paths' to avoid this. Note: If you have already shipped an SDK on top of this spec, fixing this warning may introduce a breaking change.",
+          "path": ["paths","/api/Paths","get","operationId"],
+          "severity": 0,
+          "range": {"start":{"line":5,"character":23},"end":{"line":5,"character":40}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/operation-id-noun-conflicting-model-names/OperationIdNounConflictingModelNames should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/operation-id-noun-conflicting-model-names.test.ts",
+      "case": "OperationIdNounConflictingModelNames should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"OperationIdNounConflictingModelNames":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "get": {
+                "operationId": "Paths_listPaths",
+                "responses": {"200":{"description":"Success","schema":{"$ref":"#/definitions/Path"}}}
+              }
+            }
+          },
+          "definitions": {"Path":{"type":"string"}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

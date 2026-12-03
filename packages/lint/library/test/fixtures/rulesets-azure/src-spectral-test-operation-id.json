@@ -1,0 +1,365 @@
+[
+  {
+    "id": "azure-openapi-validator/operation-id/OperationId should find operationId not Noun_Verb",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/operation-id.test.ts",
+      "case": "OperationId should find operationId not Noun_Verb"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"OperationId":"error"}
+    },
+    "documents": {
+      "/document.json": {"json":{"swagger":"2.0","paths":{"/api/test1":{"post":{"operationId":"fooBarBaz"}}}}}
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/test1.post.operationId"],
+          "pass": true
+        },
+        {
+          "actual": null,
+          "matcher": "toContain",
+          "expected": ["OperationId should be of the form \"Noun_Verb\""],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "OperationId",
+          "message": "OperationId should be of the form \"Noun_Verb\"",
+          "path": ["paths","/api/test1","post","operationId"],
+          "severity": 0,
+          "range": {"start":{"line":5,"character":23},"end":{"line":5,"character":34}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/operation-id/OperationId should find operationId without standard verb",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/operation-id.test.ts",
+      "case": "OperationId should find operationId without standard verb"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"OperationId":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/test2": {
+              "get": {"operationId":"Noun_Verb"},
+              "put": {"operationId":"Noun_Put"},
+              "patch": {"operationId":"Noun_Patch"},
+              "delete": {"operationId":"Noun_Remove"}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/test2.get.operationId"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/test2.put.operationId"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/test2.patch.operationId"],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/test2.delete.operationId"],
+          "pass": true
+        },
+        {
+          "actual": null,
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"OperationId for (get|put|patch|delete) method should contain","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": null,
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"OperationId for (get|put|patch|delete) method should contain","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": null,
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"OperationId for (get|put|patch|delete) method should contain","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": null,
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"OperationId for (get|put|patch|delete) method should contain","flags":""}],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "OperationId",
+          "message": "OperationId for get method should contain \"Get\" or \"list\"",
+          "path": ["paths","/api/test2","get","operationId"],
+          "severity": 0,
+          "range": {"start":{"line":5,"character":23},"end":{"line":5,"character":34}}
+        },
+        {
+          "code": "OperationId",
+          "message": "OperationId for put method should contain \"Create\" or \"Update\"",
+          "path": ["paths","/api/test2","put","operationId"],
+          "severity": 0,
+          "range": {"start":{"line":8,"character":23},"end":{"line":8,"character":33}}
+        },
+        {
+          "code": "OperationId",
+          "message": "OperationId for patch method should contain \"Update\"",
+          "path": ["paths","/api/test2","patch","operationId"],
+          "severity": 0,
+          "range": {"start":{"line":11,"character":23},"end":{"line":11,"character":35}}
+        },
+        {
+          "code": "OperationId",
+          "message": "OperationId for delete method should contain \"Delete\"",
+          "path": ["paths","/api/test2","delete","operationId"],
+          "severity": 0,
+          "range": {"start":{"line":14,"character":23},"end":{"line":14,"character":36}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/operation-id/OperationId should find operationId without standard verb again",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/operation-id.test.ts",
+      "case": "OperationId should find operationId without standard verb again"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"OperationId":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/test3": {
+              "get": {"operationId":"Noun_Get","x-ms-pageable":{"nextLinkName":"nextLink"}},
+              "put": {
+                "operationId": "Noun_Create",
+                "responses": {"200":{"description":"Success"},"201":{"description":"Created"}}
+              },
+              "patch": {
+                "operationId": "Noun_Update",
+                "responses": {"200":{"description":"Success"},"201":{"description":"Created"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/test3.get.operationId"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["OperationId for get method on a collection should contain \"List\""],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/test3.put.operationId"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["OperationId for put method should contain both \"Create\" and \"Update\""],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/test3.patch.operationId"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["OperationId for patch method should contain both \"Create\" and \"Update\""],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "OperationId",
+          "message": "OperationId for get method on a collection should contain \"List\"",
+          "path": ["paths","/api/test3","get","operationId"],
+          "severity": 0,
+          "range": {"start":{"line":5,"character":23},"end":{"line":5,"character":33}}
+        },
+        {
+          "code": "OperationId",
+          "message": "OperationId for put method should contain both \"Create\" and \"Update\"",
+          "path": ["paths","/api/test3","put","operationId"],
+          "severity": 0,
+          "range": {"start":{"line":11,"character":23},"end":{"line":11,"character":36}}
+        },
+        {
+          "code": "OperationId",
+          "message": "OperationId for patch method should contain both \"Create\" and \"Update\"",
+          "path": ["paths","/api/test3","patch","operationId"],
+          "severity": 0,
+          "range": {"start":{"line":22,"character":23},"end":{"line":22,"character":36}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/operation-id/OperationId should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/operation-id.test.ts",
+      "case": "OperationId should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"OperationId":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/test3": {
+              "get": {"operationId":"Noun_Get"},
+              "put": {"operationId":"Noun_Create"},
+              "patch": {"operationId":"Noun_Update"},
+              "delete": {"operationId":"Noun_Delete"},
+              "post": {"operationId":"Noun_Anything"}
+            },
+            "/api/test4": {
+              "get": {"operationId":"Noun_List","x-ms-pageable":{"nextLinkName":"nextLink"}},
+              "put": {
+                "operationId": "Noun_CreateOrUpdate",
+                "responses": {"200":{"description":"Success"},"201":{"description":"Created"}}
+              },
+              "patch": {
+                "operationId": "Noun_CreateOrUpdate",
+                "responses": {"200":{"description":"Success"},"201":{"description":"Created"}}
+              }
+            },
+            "/api/test5": {
+              "get": {"operationId":"noun_get"},
+              "put": {"operationId":"noun_create"},
+              "patch": {"operationId":"noun_update"},
+              "delete": {"operationId":"noun_delete"}
+            },
+            "/api/test6": {"put":{"200":{"description":"Success"},"operationId":"noun_update"}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

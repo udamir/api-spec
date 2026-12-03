@@ -1,0 +1,465 @@
+[
+  {
+    "id": "ibm-openapi-validator/binary-schemas/Spectral rule: ibm-binary-schemas › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/binary-schemas.test.js",
+      "case": "Spectral rule: ibm-binary-schemas › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-binary-schemas": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"binarySchemas"}
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/binary-schemas/Spectral rule: ibm-binary-schemas › Should not yield errors › Array of binary, non-JSON content",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/binary-schemas.test.js",
+      "case": "Spectral rule: ibm-binary-schemas › Should not yield errors › Array of binary, non-JSON content"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-binary-schemas": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"binarySchemas"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drink_menu/put/requestBody/required"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drink_menu/put/requestBody/content/application~1octet-stream/schema/description"
+          },
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drink_menu/put/requestBody/content/application~1octet-stream/schema/format"
+          },
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drink_menu/put/requestBody/content/application~1octet-stream/schema/minLength"
+          },
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drink_menu/put/requestBody/content/application~1octet-stream/schema/maxLength"
+          },
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drink_menu/put/requestBody/content/application~1octet-stream/schema/type",
+            "value": "array"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drink_menu/put/requestBody/content/application~1octet-stream/schema/items",
+            "value": {"type":"string","format":"binary"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/binary-schemas/Spectral rule: ibm-binary-schemas › Should not yield errors › Nested array of binary, non-JSON content",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/binary-schemas.test.js",
+      "case": "Spectral rule: ibm-binary-schemas › Should not yield errors › Nested array of binary, non-JSON content"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-binary-schemas": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"binarySchemas"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drink_menu/get/responses/200/content/application~1octet-stream/schema/description"
+          },
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drink_menu/get/responses/200/content/application~1octet-stream/schema/format"
+          },
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drink_menu/get/responses/200/content/application~1octet-stream/schema/minLength"
+          },
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drink_menu/get/responses/200/content/application~1octet-stream/schema/maxLength"
+          },
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drink_menu/get/responses/200/content/application~1octet-stream/schema/type",
+            "value": "array"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drink_menu/get/responses/200/content/application~1octet-stream/schema/items",
+            "value": {"type":"array","items":{"type":"string","format":"binary"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/binary-schemas/Spectral rule: ibm-binary-schemas › Should not yield errors › Binary schema in non-JSON parameters.content",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/binary-schemas.test.js",
+      "case": "Spectral rule: ibm-binary-schemas › Should not yield errors › Binary schema in non-JSON parameters.content"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-binary-schemas": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"binarySchemas"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drink_menu/put/parameters/1/content/application~1json"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drink_menu/put/parameters/1/content/application~1octet-stream",
+            "value": {"schema":{"type":"string","format":"binary"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/binary-schemas/Spectral rule: ibm-binary-schemas › Should yield errors › Binary parameter.schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/binary-schemas.test.js",
+      "case": "Spectral rule: ibm-binary-schemas › Should yield errors › Binary parameter.schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-binary-schemas": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"binarySchemas"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drink_menu/put/parameters/0/schema/description"},
+          {"op":"remove","path":"/paths/~1v1~1drink_menu/put/parameters/0/schema/pattern"},
+          {"op":"remove","path":"/paths/~1v1~1drink_menu/put/parameters/0/schema/minLength"},
+          {"op":"remove","path":"/paths/~1v1~1drink_menu/put/parameters/0/schema/maxLength"},
+          {"op":"replace","path":"/paths/~1v1~1drink_menu/put/parameters/0/schema/type","value":"array"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drink_menu/put/parameters/0/schema/items",
+            "value": {"type":"string","format":"binary"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-binary-schemas"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Parameters should not contain binary values (type: string, format: binary)"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drink_menu.put.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-binary-schemas",
+          "message": "Parameters should not contain binary values (type: string, format: binary)",
+          "path": ["paths","/v1/drink_menu","put","parameters","0","schema"],
+          "severity": 1,
+          "range": {"start":{"line":214,"character":21},"end":{"line":218,"character":34}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/binary-schemas/Spectral rule: ibm-binary-schemas › Should yield errors › Binary parameter.content.*.schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/binary-schemas.test.js",
+      "case": "Spectral rule: ibm-binary-schemas › Should yield errors › Binary parameter.content.*.schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-binary-schemas": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"binarySchemas"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drink_menu/put/parameters/1/content/application~1json/schema/description"
+          },
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1drink_menu/put/parameters/1/content/application~1json/schema/enum"
+          },
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drink_menu/put/parameters/1/content/application~1json/schema/type",
+            "value": "array"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drink_menu/put/parameters/1/content/application~1json/schema/items",
+            "value": {"type":"string","format":"binary"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-binary-schemas"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Parameters should not contain binary values (type: string, format: binary)"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drink_menu.put.parameters.1.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-binary-schemas",
+          "message": "Parameters should not contain binary values (type: string, format: binary)",
+          "path": ["paths","/v1/drink_menu","put","parameters","1","content","application/json","schema"],
+          "severity": 1,
+          "range": {"start":{"line":228,"character":25},"end":{"line":232,"character":38}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/binary-schemas/Spectral rule: ibm-binary-schemas › Should yield errors › Binary requestBody schema, JSON content",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/binary-schemas.test.js",
+      "case": "Spectral rule: ibm-binary-schemas › Should yield errors › Binary requestBody schema, JSON content"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-binary-schemas": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"binarySchemas"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drink_menu/put/requestBody/required"},
+          {"op":"remove","path":"/paths/~1v1~1drink_menu/put/requestBody/content/application~1octet-stream"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drink_menu/put/requestBody/content/application~1json; charset=utf-8",
+            "value": {"schema":{"type":"string","format":"binary"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-binary-schemas"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Request bodies with JSON content should not contain binary values (type: string, format: binary)"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drink_menu.put.requestBody.content.application/json; charset=utf-8.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-binary-schemas",
+          "message": "Request bodies with JSON content should not contain binary values (type: string, format: binary)",
+          "path": ["paths","/v1/drink_menu","put","requestBody","content","application/json; charset=utf-8","schema"],
+          "severity": 1,
+          "range": {"start":{"line":244,"character":23},"end":{"line":246,"character":34}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/binary-schemas/Spectral rule: ibm-binary-schemas › Should yield errors › Binary response schema, JSON content",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/binary-schemas.test.js",
+      "case": "Spectral rule: ibm-binary-schemas › Should yield errors › Binary response schema, JSON content"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-binary-schemas": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"binarySchemas"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drink_menu/get/responses/200/content/application~1octet-stream"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drink_menu/get/responses/200/content/application~1json",
+            "value": {"schema":{"type":"string","format":"binary"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-binary-schemas"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Responses with JSON content should not contain binary values (type: string, format: binary)"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drink_menu.get.responses.200.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-binary-schemas",
+          "message": "Responses with JSON content should not contain binary values (type: string, format: binary)",
+          "path": ["paths","/v1/drink_menu","get","responses","200","content","application/json","schema"],
+          "severity": 1,
+          "range": {"start":{"line":189,"character":25},"end":{"line":191,"character":36}}
+        }
+      ]
+    }
+  }
+]

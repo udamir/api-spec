@@ -1,0 +1,288 @@
+[
+  {
+    "id": "baloise-spectral-ruleset/118a-MUST-property-names-must-be-ASCII-camel-case/MUST property names must be ASCII camelCase [118a] › Detect property names in response schema",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/118a-MUST-property-names-must-be-ASCII-camel-case.test.ts",
+      "case": "MUST property names must be ASCII camelCase [118a] › Detect property names in response schema"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1example/patch/responses/200/content/application~1json/schema/properties/name"
+          },
+          {
+            "op": "remove",
+            "path": "/paths/~1example/patch/responses/200/content/application~1json/schema/properties/content"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1example/patch/responses/200/content/application~1json/schema/properties/foo",
+            "value": {"properties":{"Bar":{}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-use-camel-case-for-property-names",
+                  "message": "Property name has to be ASCII camelCase",
+                  "severity": 0,
+                  "path": [
+                    "paths",
+                    "/example",
+                    "patch",
+                    "responses",
+                    "200",
+                    "content",
+                    "application/json",
+                    "schema",
+                    "properties",
+                    "foo",
+                    "properties",
+                    "Bar"
+                  ]
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-use-camel-case-for-property-names",
+          "message": "Property name has to be ASCII camelCase",
+          "path": [
+            "paths",
+            "/example",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "foo",
+            "properties",
+            "Bar"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":136,"character":30},"end":{"line":136,"character":33}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/118a-MUST-property-names-must-be-ASCII-camel-case/MUST property names must be ASCII camelCase [118a] › Detect property names in requestBody schema",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/118a-MUST-property-names-must-be-ASCII-camel-case.test.ts",
+      "case": "MUST property names must be ASCII camelCase [118a] › Detect property names in requestBody schema"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1example/patch/requestBody/content/application~1json/schema/properties/name"
+          },
+          {
+            "op": "remove",
+            "path": "/paths/~1example/patch/requestBody/content/application~1json/schema/properties/rule169"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1example/patch/requestBody/content/application~1json/schema/properties/foo",
+            "value": {"properties":{"Bar":{}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-use-camel-case-for-property-names",
+                  "message": "Property name has to be ASCII camelCase",
+                  "severity": 0,
+                  "path": [
+                    "paths",
+                    "/example",
+                    "patch",
+                    "requestBody",
+                    "content",
+                    "application/json",
+                    "schema",
+                    "properties",
+                    "foo",
+                    "properties",
+                    "Bar"
+                  ]
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-use-camel-case-for-property-names",
+          "message": "Property name has to be ASCII camelCase",
+          "path": [
+            "paths",
+            "/example",
+            "patch",
+            "requestBody",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "foo",
+            "properties",
+            "Bar"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":115,"character":28},"end":{"line":115,"character":31}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/118a-MUST-property-names-must-be-ASCII-camel-case/MUST property names must be ASCII camelCase [118a] › Detect property names in response ref schema",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/118a-MUST-property-names-must-be-ASCII-camel-case.test.ts",
+      "case": "MUST property names must be ASCII camelCase [118a] › Detect property names in response ref schema"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Example/properties/name"},
+          {"op":"remove","path":"/components/schemas/Example/properties/xenum"},
+          {"op":"remove","path":"/components/schemas/Example/properties/integers"},
+          {"op":"remove","path":"/components/schemas/Example/properties/numbers"},
+          {"op":"remove","path":"/components/schemas/Example/properties/foo/properties"},
+          {"op":"add","path":"/components/schemas/Example/properties/foo/type","value":"array"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Example/properties/foo/items",
+            "value": {"properties":{"Bar":{}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-use-camel-case-for-property-names",
+                  "message": "Property name has to be ASCII camelCase",
+                  "severity": 0,
+                  "path": [
+                    "paths",
+                    "/example",
+                    "get",
+                    "responses",
+                    "200",
+                    "content",
+                    "application/json",
+                    "schema",
+                    "properties",
+                    "foo",
+                    "items",
+                    "properties",
+                    "Bar"
+                  ]
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-use-camel-case-for-property-names",
+          "message": "Property name has to be ASCII camelCase",
+          "path": [
+            "paths",
+            "/example",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "foo",
+            "items",
+            "properties",
+            "Bar"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,64 @@
+[
+  {
+    "id": "openlint-spec/extension-properties/accepted",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/extension-properties/accepted/test.json",
+      "case": "extension-properties/accepted"
+    },
+    "type": "lint",
+    "for": ["/per/extension-properties/anywhere"],
+    "purpose": "A ruleset with extension properties of several types at the root and on a rule is accepted.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "x-owner: platform-team\nx-review:\n  last: 2026-10-01\n  ticket: GOV-142\nrules:\n  acme-operation-summary:\n    x-jira: GOV-142\n    x-rationale: Summaries feed the generated docs.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/extension-properties/ignored",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/extension-properties/ignored/test.json",
+      "case": "extension-properties/ignored"
+    },
+    "type": "lint",
+    "for": ["/req/extension-properties/ignored"],
+    "purpose": "Extension properties at the root and on a rule change nothing about the results.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "x-owner: platform-team\nrules:\n  acme-operation-summary:\n    x-jira: GOV-142\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"acme-operation-summary"},{"code":"acme-operation-summary"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  }
+]

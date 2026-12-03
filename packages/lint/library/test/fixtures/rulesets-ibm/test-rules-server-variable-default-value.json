@@ -1,0 +1,106 @@
+[
+  {
+    "id": "ibm-openapi-validator/server-variable-default-value/Spectral rule: ibm-server-variable-default-value › should not error with a clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/server-variable-default-value.test.js",
+      "case": "Spectral rule: ibm-server-variable-default-value › should not error with a clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-server-variable-default-value": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "serverVariableDefaultValue"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/server-variable-default-value/Spectral rule: ibm-server-variable-default-value › should error if a server variable doesnt have a default value",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/server-variable-default-value.test.js",
+      "case": "Spectral rule: ibm-server-variable-default-value › should error if a server variable doesnt have a default value"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-server-variable-default-value": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "serverVariableDefaultValue"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"replace","path":"/servers/0/url","value":"https://example.com"},
+          {
+            "op": "add",
+            "path": "/servers/0/variables",
+            "value": {"name":{"description":"this variable should have a non-empty default value","default":""}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-server-variable-default-value"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Server variable should have default value"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path",
+          "matcher": "toStrictEqual",
+          "expected": [["servers","0","variables","name","default"]],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-server-variable-default-value",
+          "message": "Server variable should have default value",
+          "path": ["servers","0","variables","name","default"],
+          "severity": 1,
+          "range": {"start":{"line":13,"character":21},"end":{"line":13,"character":23}}
+        }
+      ]
+    }
+  }
+]

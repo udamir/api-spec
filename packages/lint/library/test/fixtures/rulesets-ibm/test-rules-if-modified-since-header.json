@@ -1,0 +1,201 @@
+[
+  {
+    "id": "ibm-openapi-validator/if-modified-since-header/Spectral rule: ibm-no-if-modified-since-header › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/if-modified-since-header.test.js",
+      "case": "Spectral rule: ibm-no-if-modified-since-header › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-if-modified-since-header": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "ifModifiedSinceHeader"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/if-modified-since-header/Spectral rule: ibm-no-if-modified-since-header › Should not yield errors › Query parameter named If-Modified-Since",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/if-modified-since-header.test.js",
+      "case": "Spectral rule: ibm-no-if-modified-since-header › Should not yield errors › Query parameter named If-Modified-Since"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-if-modified-since-header": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "ifModifiedSinceHeader"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "description": "A query param.",
+                "name": "If-Modified-Since",
+                "required": true,
+                "in": "query",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/if-modified-since-header/Spectral rule: ibm-no-if-modified-since-header › Should not yield errors › Path parameter named If-Modified-Since",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/if-modified-since-header.test.js",
+      "case": "Spectral rule: ibm-no-if-modified-since-header › Should not yield errors › Path parameter named If-Modified-Since"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-if-modified-since-header": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "ifModifiedSinceHeader"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "description": "A path param.",
+                "name": "If-Modified-Since",
+                "required": true,
+                "in": "path",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/if-modified-since-header/Spectral rule: ibm-no-if-modified-since-header › Should yield errors › Header parameter named If-Modified-Since",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/if-modified-since-header.test.js",
+      "case": "Spectral rule: ibm-no-if-modified-since-header › Should yield errors › Header parameter named If-Modified-Since"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-if-modified-since-header": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "ifModifiedSinceHeader"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "description": "Used for synchronization of resource updates.",
+                "name": "If-Modified-Since",
+                "required": true,
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-if-modified-since-header"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations should support the If-None-Match header parameter instead of If-Modified-Since"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-if-modified-since-header",
+          "message": "Operations should support the If-None-Match header parameter instead of If-Modified-Since",
+          "path": ["paths","/v1/drinks","parameters","0"],
+          "severity": 1,
+          "range": {"start":{"line":144,"character":8},"end":{"line":150,"character":28}}
+        }
+      ]
+    }
+  }
+]

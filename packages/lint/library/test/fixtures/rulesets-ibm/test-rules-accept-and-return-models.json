@@ -1,0 +1,374 @@
+[
+  {
+    "id": "ibm-openapi-validator/accept-and-return-models/Spectral rule: ibm-accept-and-return-models › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/accept-and-return-models.test.js",
+      "case": "Spectral rule: ibm-accept-and-return-models › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-accept-and-return-models": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "acceptAndReturnModels"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/accept-and-return-models/Spectral rule: ibm-accept-and-return-models › Should not yield errors › Content is non-JSON",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/accept-and-return-models.test.js",
+      "case": "Spectral rule: ibm-accept-and-return-models › Should not yield errors › Content is non-JSON"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-accept-and-return-models": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "acceptAndReturnModels"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/text~1plain",
+            "value": {"schema":{"type":"string"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/accept-and-return-models/Spectral rule: ibm-accept-and-return-models › Should not yield errors › Content is not an object",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/accept-and-return-models.test.js",
+      "case": "Spectral rule: ibm-accept-and-return-models › Should not yield errors › Content is not an object"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-accept-and-return-models": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "acceptAndReturnModels"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/type",
+            "value": "array"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/description",
+            "value": "should be an object but that is caught elsewhere"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/items",
+            "value": {"type":"string"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/accept-and-return-models/Spectral rule: ibm-accept-and-return-models › Should yield errors › Request bodies › Schema has no defined properties - empty",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/accept-and-return-models.test.js",
+      "case": "Spectral rule: ibm-accept-and-return-models › Should yield errors › Request bodies › Schema has no defined properties - empty"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-accept-and-return-models": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "acceptAndReturnModels"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/MoviePrototype/description"},
+          {"op":"remove","path":"/components/schemas/MoviePrototype/required"},
+          {"op":"remove","path":"/components/schemas/MoviePrototype/properties"},
+          {"op":"remove","path":"/components/schemas/MoviePrototype/example"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-accept-and-return-models"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Request and response bodies must be models - their schemas must define `properties`"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.requestBody.content.application/json.schema"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-accept-and-return-models"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Request and response bodies must be models - their schemas must define `properties`"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.put.requestBody.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-accept-and-return-models",
+          "message": "Request and response bodies must be models - their schemas must define `properties`",
+          "path": ["paths","/v1/movies","post","requestBody","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":292,"character":23},"end":{"line":293,"character":61}}
+        },
+        {
+          "code": "ibm-accept-and-return-models",
+          "message": "Request and response bodies must be models - their schemas must define `properties`",
+          "path": ["paths","/v1/movies/{movie_id}","put","requestBody","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":472,"character":23},"end":{"line":473,"character":61}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/accept-and-return-models/Spectral rule: ibm-accept-and-return-models › Should yield errors › Request bodies › Schema has no defined properties - only additional properties",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/accept-and-return-models.test.js",
+      "case": "Spectral rule: ibm-accept-and-return-models › Should yield errors › Request bodies › Schema has no defined properties - only additional properties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-accept-and-return-models": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "acceptAndReturnModels"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/MoviePrototype/description"},
+          {"op":"remove","path":"/components/schemas/MoviePrototype/required"},
+          {"op":"remove","path":"/components/schemas/MoviePrototype/properties"},
+          {"op":"remove","path":"/components/schemas/MoviePrototype/example"},
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/additionalProperties",
+            "value": {"type":"string"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-accept-and-return-models"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Request and response bodies must be models - their schemas must define `properties`"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.requestBody.content.application/json.schema"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-accept-and-return-models"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Request and response bodies must be models - their schemas must define `properties`"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.put.requestBody.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-accept-and-return-models",
+          "message": "Request and response bodies must be models - their schemas must define `properties`",
+          "path": ["paths","/v1/movies","post","requestBody","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":292,"character":23},"end":{"line":293,"character":61}}
+        },
+        {
+          "code": "ibm-accept-and-return-models",
+          "message": "Request and response bodies must be models - their schemas must define `properties`",
+          "path": ["paths","/v1/movies/{movie_id}","put","requestBody","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":472,"character":23},"end":{"line":473,"character":61}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/accept-and-return-models/Spectral rule: ibm-accept-and-return-models › Should yield errors › Request bodies › Schema has no defined properties - properties entry is empty",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/accept-and-return-models.test.js",
+      "case": "Spectral rule: ibm-accept-and-return-models › Should yield errors › Request bodies › Schema has no defined properties - properties entry is empty"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-accept-and-return-models": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "acceptAndReturnModels"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/CarPatch/description"},
+          {"op":"remove","path":"/components/schemas/CarPatch/properties/make"},
+          {"op":"remove","path":"/components/schemas/CarPatch/properties/model"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-accept-and-return-models"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Request and response bodies must be models - their schemas must define `properties`"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.requestBody.content.application/merge-patch+json; charset=utf-8.schema"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-accept-and-return-models",
+          "message": "Request and response bodies must be models - their schemas must define `properties`",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "requestBody",
+            "content",
+            "application/merge-patch+json; charset=utf-8",
+            "schema"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]

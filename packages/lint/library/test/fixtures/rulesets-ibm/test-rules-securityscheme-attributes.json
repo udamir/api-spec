@@ -1,0 +1,873 @@
+[
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should not yield errors › No security schemes or security reqmt objects",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should not yield errors › No security schemes or security reqmt objects"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/security"},
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/security"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1drinks~1{drink_id}/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1movies/post/security"},
+          {"op":"remove","path":"/paths/~1v1~1movies/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1cars/post/security"},
+          {"op":"remove","path":"/paths/~1v1~1cars~1{car_id}/get/security"},
+          {"op":"remove","path":"/components/securitySchemes"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Relative URLs within security schemes",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Relative URLs within security schemes"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/DrinkScheme/flows/implicit/authorizationUrl",
+            "value": "/relative/url"
+          },
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/DrinkScheme/flows/authorizationCode/tokenUrl",
+            "value": "/relative/url"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Relative URLs with base url that ends in backslash",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Relative URLs with base url that ends in backslash"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › Miscellaneous errors › Missing type property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › Miscellaneous errors › Missing type property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/MovieScheme/type"},
+          {"op":"remove","path":"/components/securitySchemes/MovieScheme/description"},
+          {"op":"remove","path":"/components/securitySchemes/MovieScheme/flows"},
+          {"op":"add","path":"/components/securitySchemes/MovieScheme/name","value":"Authorization"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › Miscellaneous errors › Invalid type property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › Miscellaneous errors › Invalid type property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/MovieScheme/description"},
+          {"op":"remove","path":"/components/securitySchemes/MovieScheme/flows"},
+          {"op":"replace","path":"/components/securitySchemes/MovieScheme/type","value":"bad type"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › http errors › Missing scheme property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › http errors › Missing scheme property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/Basic/description"},
+          {"op":"remove","path":"/components/securitySchemes/Basic/scheme"},
+          {"op":"remove","path":"/components/securitySchemes/Basic/bearerFormat"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Missing in property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Missing in property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/IAM/description"},
+          {"op":"remove","path":"/components/securitySchemes/IAM/in"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Invalid in property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Invalid in property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/IAM",
+            "value": {"type":"apiKey","name":"Authorization","in":"bad-value"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Missing name property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Missing name property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/IAM/description"},
+          {"op":"remove","path":"/components/securitySchemes/IAM/name"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › openIdConnect errors › Missing openIdConnectUrl property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › openIdConnect errors › Missing openIdConnectUrl property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/OpenIdScheme/description"},
+          {"op":"remove","path":"/components/securitySchemes/OpenIdScheme/openIdConnectUrl"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › openIdConnect errors › Invalid openIdConnectUrl property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › openIdConnect errors › Invalid openIdConnectUrl property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/OpenIdScheme/description"},
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/OpenIdScheme/openIdConnectUrl",
+            "value": "not a valid URL"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › Missing flows property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › Missing flows property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/description"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › Empty flows property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › Empty flows property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/description"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/authorizationCode"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 implicit errors › Empty implicit flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 implicit errors › Empty implicit flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit/authorizationUrl"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit/tokenUrl"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit/scopes"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 implicit errors › Invalid implicit flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 implicit errors › Invalid implicit flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit/tokenUrl"},
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/DrinkScheme/flows/implicit/authorizationUrl",
+            "value": "bad url"
+          },
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit/scopes/drinker"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 authorizationCode errors › Empty authorizationCode flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 authorizationCode errors › Empty authorizationCode flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/components/securitySchemes/DrinkScheme/flows/authorizationCode/authorizationUrl"
+          },
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/authorizationCode/tokenUrl"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/authorizationCode/scopes"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 authorizationCode errors › Invalid authorizationCode flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 authorizationCode errors › Invalid authorizationCode flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/DrinkScheme/flows/authorizationCode/authorizationUrl",
+            "value": "bad url"
+          },
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/DrinkScheme/flows/authorizationCode/tokenUrl",
+            "value": "bad url"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 clientCredentials errors › Empty clientCredentials flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 clientCredentials errors › Empty clientCredentials flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/components/securitySchemes/DrinkScheme/flows/clientCredentials","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 clientCredentials errors › Invalid clientCredentials flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 clientCredentials errors › Invalid clientCredentials flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/securitySchemes/DrinkScheme/flows/clientCredentials",
+            "value": {"tokenUrl":"bad url","scopes":{"mixologist":"Can create Drinks"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 password errors › Empty password flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 password errors › Empty password flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/components/securitySchemes/DrinkScheme/flows/password","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 password errors › Invalid password flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 password errors › Invalid password flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/securitySchemes/DrinkScheme/flows/password",
+            "value": {"tokenUrl":"bad url","scopes":{"mixologist":"Can create Drinks"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {"match":"assertions","run":"$0","assertions":[]},
+    "spectral": {
+      "error": "Error running Nimma; $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\"); $.components.securitySchemes[*] threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"validator\\\" is not installed\")",
+      "incomplete": "rule called npm packages that are not installed: validator"
+    },
+    "divergence": "Spectral not run: rule called npm packages that are not installed: validator"
+  }
+]

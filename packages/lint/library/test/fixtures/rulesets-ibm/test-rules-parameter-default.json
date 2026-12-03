@@ -1,0 +1,195 @@
+[
+  {
+    "id": "ibm-openapi-validator/parameter-default/Spectral rule: ibm-no-default-for-required-parameter › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-default.test.js",
+      "case": "Spectral rule: ibm-no-default-for-required-parameter › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-default-for-required-parameter": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"parameterDefault"}
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-default/Spectral rule: ibm-no-default-for-required-parameter › Should not yield errors › Optional parameter with default",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-default.test.js",
+      "case": "Spectral rule: ibm-no-default-for-required-parameter › Should not yield errors › Optional parameter with default"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-default-for-required-parameter": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"parameterDefault"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/components/parameters/VerboseParam/schema/default","value":true}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-default/Spectral rule: ibm-no-default-for-required-parameter › Should yield errors › Referenced required parameter with default",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-default.test.js",
+      "case": "Spectral rule: ibm-no-default-for-required-parameter › Should yield errors › Referenced required parameter with default"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-default-for-required-parameter": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"parameterDefault"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/components/parameters/DrinkIdParam/schema/default","value":"foo"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-no-default-for-required-parameter"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required parameters should not define a default value"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-default-for-required-parameter",
+          "message": "Required parameters should not define a default value",
+          "path": ["paths","/v1/drinks/{drink_id}","parameters","0"],
+          "severity": 1,
+          "range": {"start":{"line":146,"character":8},"end":{"line":147,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-default/Spectral rule: ibm-no-default-for-required-parameter › Should yield errors › Inline required parameter with default",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-default.test.js",
+      "case": "Spectral rule: ibm-no-default-for-required-parameter › Should yield errors › Inline required parameter with default"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-default-for-required-parameter": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"parameterDefault"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"replace","path":"/paths/~1v1~1movies/get/parameters/0/required","value":true},
+          {"op":"add","path":"/paths/~1v1~1movies/get/parameters/0/schema/default","value":"foo"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-no-default-for-required-parameter"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required parameters should not define a default value"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.get.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-default-for-required-parameter",
+          "message": "Required parameters should not define a default value",
+          "path": ["paths","/v1/movies","get","parameters","0"],
+          "severity": 1,
+          "range": {"start":{"line":336,"character":10},"end":{"line":350,"character":30}}
+        }
+      ]
+    }
+  }
+]

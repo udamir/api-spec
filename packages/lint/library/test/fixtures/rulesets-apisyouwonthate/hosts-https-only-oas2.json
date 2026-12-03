@@ -1,0 +1,157 @@
+[
+  {
+    "id": "apisyouwonthate-style-guide/hosts-https-only-oas2#0",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/hosts-https-only-oas2.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"hosts-https-only-oas2":true}
+    },
+    "documents": {
+      "/document.json": "{\"swagger\":\"2.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{}},\"host\":\"example.com\",\"schemes\":[\"https\"]}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {"match":"exact","filter":{"code":"hosts-https-only-oas2"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "apisyouwonthate-style-guide/hosts-https-only-oas2#1",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/hosts-https-only-oas2.test.ts",
+      "case": "an invalid server.url using http"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"hosts-https-only-oas2":true}
+    },
+    "documents": {
+      "/document.json": "{\"swagger\":\"2.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{}},\"host\":\"example.com\",\"schemes\":[\"http\"]}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"hosts-https-only-oas2"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Schemes MUST be https and no other protocol is allowed.",
+          "path": ["schemes","0"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "hosts-https-only-oas2",
+          "message": "Schemes MUST be https and no other protocol is allowed.",
+          "path": ["schemes","0"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":91},"end":{"line":0,"character":97}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "apisyouwonthate-style-guide/hosts-https-only-oas2#2",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/hosts-https-only-oas2.test.ts",
+      "case": "an invalid server.url using http and https"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"hosts-https-only-oas2":true}
+    },
+    "documents": {
+      "/document.json": "{\"swagger\":\"2.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{}},\"host\":\"example.com\",\"schemes\":[\"https\",\"http\"]}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"hosts-https-only-oas2"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Schemes MUST be https and no other protocol is allowed.",
+          "path": ["schemes","1"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "hosts-https-only-oas2",
+          "message": "Schemes MUST be https and no other protocol is allowed.",
+          "path": ["schemes","1"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":99},"end":{"line":0,"character":105}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "apisyouwonthate-style-guide/hosts-https-only-oas2#3",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/hosts-https-only-oas2.test.ts",
+      "case": "an invalid server using ftp"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"hosts-https-only-oas2":true}
+    },
+    "documents": {
+      "/document.json": "{\"swagger\":\"2.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{}},\"host\":\"example.com\",\"schemes\":[\"ftp\"]}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"hosts-https-only-oas2"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Schemes MUST be https and no other protocol is allowed.",
+          "path": ["schemes","0"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "hosts-https-only-oas2",
+          "message": "Schemes MUST be https and no other protocol is allowed.",
+          "path": ["schemes","0"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":91},"end":{"line":0,"character":96}}
+        }
+      ]
+    }
+  }
+]

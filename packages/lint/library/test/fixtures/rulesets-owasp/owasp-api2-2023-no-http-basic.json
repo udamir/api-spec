@@ -1,0 +1,69 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api2:2023-no-http-basic#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api2-2023-no-http-basic.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api2:2023-no-http-basic":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"securitySchemes\":{\"anything-else\":{\"type\":\"http\",\"scheme\":\"bearer\"}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {"match":"exact","filter":{"code":"owasp:api2:2023-no-http-basic"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api2:2023-no-http-basic#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api2-2023-no-http-basic.test.ts",
+      "case": "invalid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api2:2023-no-http-basic":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"securitySchemes\":{\"please-hack-me\":{\"type\":\"http\",\"scheme\":\"basic\"}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api2:2023-no-http-basic"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Security scheme uses HTTP Basic. Use a more secure authentication method, like OAuth 2, or OpenID.",
+          "path": ["components","securitySchemes","please-hack-me","scheme"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api2:2023-no-http-basic",
+          "message": "Security scheme uses HTTP Basic. Use a more secure authentication method, like OAuth 2, or OpenID.",
+          "path": ["components","securitySchemes","please-hack-me","scheme"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":118},"end":{"line":0,"character":125}}
+        }
+      ]
+    }
+  }
+]

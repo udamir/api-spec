@@ -1,0 +1,548 @@
+[
+  {
+    "id": "openlint-spec/given/alias-declared",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/alias-declared/test.json",
+      "case": "given/alias-declared"
+    },
+    "type": "lint",
+    "for": ["/req/given/alias-defined"],
+    "purpose": "A rule referencing an alias the ruleset declares is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "aliases:\n  Info:\n    - $.info\nrules:\n  r:\n    given: \"#Info.title\"\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/given/alias-expansion",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/alias-expansion/test.json",
+      "case": "given/alias-expansion"
+    },
+    "type": "lint",
+    "for": ["/req/given/alias-expansion"],
+    "purpose": "`#Info.description` is evaluated as `$..info.description`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n  description: \"\"\n",
+      "/ruleset.yaml": "aliases:\n  Info:\n    - $..info\nrules:\n  info-description:\n    given: \"#Info.description\"\n    then:\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"info-description","path":["info","description"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "info-description",
+          "message": "\"description\" property must be truthy",
+          "path": ["info","description"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":15},"end":{"line":2,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/given/alias-redefined-both",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/alias-redefined-both/test.json",
+      "case": "given/alias-redefined-both"
+    },
+    "type": "lint",
+    "for": ["/req/given/alias-defined"],
+    "purpose": "A rule that redefines an inherited rule with an alias both rulesets declare is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/base.yaml": "aliases:\n  X:\n    - $.info\nrules:\n  base-rule:\n    given: $.info\n    then:\n      function: truthy\n",
+      "/ruleset.yaml": "extends: ./base.yaml\naliases:\n  X:\n    - $.info\nrules:\n  base-rule:\n    given: \"#X\"\n    then:\n      field: title\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/given/alias-redefined-own",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/alias-redefined-own/test.json",
+      "case": "given/alias-redefined-own"
+    },
+    "type": "lint",
+    "for": ["/req/given/alias-defined"],
+    "purpose": "A rule that redefines an inherited rule with an alias only the extending ruleset declares is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/base.yaml": "rules:\n  base-rule:\n    given: $.info\n    then:\n      function: truthy\n",
+      "/ruleset.yaml": "extends: ./base.yaml\naliases:\n  Y:\n    - $.info\nrules:\n  base-rule:\n    given: \"#Y\"\n    then:\n      field: title\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"results":[]},
+    "spectralStatus": "fail",
+    "divergence": "Spectral accepts a ruleset the test rejects"
+  },
+  {
+    "id": "openlint-spec/given/alias-undefined",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/alias-undefined/test.json",
+      "case": "given/alias-undefined"
+    },
+    "type": "lint",
+    "for": ["/req/given/alias-defined"],
+    "purpose": "A rule referencing an alias the ruleset does not declare is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: \"#Missing\"\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"Alias \"Missing\" does not exist"}
+  },
+  {
+    "id": "openlint-spec/given/bare-property-name",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/bare-property-name/test.json",
+      "case": "given/bare-property-name"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule whose `given` is a bare property name is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: paths\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {
+      "rejected": true,
+      "error": "must be a valid JSON Path expression or a reference to the existing Alias optionally paired with a JSON Path expression subset"
+    }
+  },
+  {
+    "id": "openlint-spec/given/evaluate-all-matches",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/evaluate-all-matches/test.json",
+      "case": "given/evaluate-all-matches"
+    },
+    "type": "lint",
+    "for": ["/req/given/evaluate"],
+    "purpose": "Two operations without `summary` produce one result each.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [
+        {"code":"acme-operation-summary","path":["paths","/pets","get"]},
+        {"code":"acme-operation-summary","path":["paths","/pets","post"]}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/given/evaluate-multiple-expressions",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/evaluate-multiple-expressions/test.json",
+      "case": "given/evaluate-multiple-expressions"
+    },
+    "type": "lint",
+    "for": ["/req/given/evaluate"],
+    "purpose": "Two path expressions in `given` each produce their results.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: \"\"\n  description: \"\"\n",
+      "/ruleset.yaml": "rules:\n  info-filled:\n    given:\n      - $.info.title\n      - $.info.description\n    then:\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [
+        {"code":"info-filled","path":["info","title"]},
+        {"code":"info-filled","path":["info","description"]}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "info-filled",
+          "message": "\"title\" property must be truthy",
+          "path": ["info","title"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":9},"end":{"line":1,"character":11}}
+        },
+        {
+          "code": "info-filled",
+          "message": "\"description\" property must be truthy",
+          "path": ["info","description"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":15},"end":{"line":2,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/given/jsonpath-filter",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/jsonpath-filter/test.json",
+      "case": "given/jsonpath-filter"
+    },
+    "type": "lint",
+    "for": ["/req/given/jsonpath"],
+    "purpose": "A filter expression in parentheses, `?(@.in === \"header\")`, selects the header parameter with an empty name; the index in its path is a string.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "parameters:\n  - in: query\n    name: \"\"\n  - in: header\n    name: \"\"\n",
+      "/ruleset.yaml": "rules:\n  param-name:\n    given: '$.parameters[?(@.in === \"header\")].name'\n    then:\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"param-name","path":["parameters","1","name"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "param-name",
+          "message": "\"name\" property must be truthy",
+          "path": ["parameters","1","name"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":4,"character":10},"end":{"line":4,"character":12}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/given/match",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/match/test.json",
+      "case": "given/match"
+    },
+    "type": "lint",
+    "for": ["/req/given/no-match"],
+    "purpose": "The same rule on a document where `given` matches produces results.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "paths:\n  /pets:\n    get: {}\n",
+      "/ruleset.yaml": "rules:\n  no-paths:\n    given: $.paths[*]\n    then:\n      function: falsy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"no-paths"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "no-paths",
+          "message": "\"/pets\" property must be falsy",
+          "path": ["paths","/pets"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":8},"end":{"line":2,"character":11}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/given/no-match",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/no-match/test.json",
+      "case": "given/no-match"
+    },
+    "type": "lint",
+    "for": ["/req/given/no-match"],
+    "purpose": "A rule whose `given` matches nothing produces no results, even though its function would fail on any node.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: No paths here\n",
+      "/ruleset.yaml": "rules:\n  no-paths:\n    given: $.paths[*]\n    then:\n      function: falsy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/given/once-per-node",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/once-per-node/test.json",
+      "case": "given/once-per-node"
+    },
+    "type": "lint",
+    "for": ["/req/given/once-per-node"],
+    "purpose": "A node matched by three path expressions of one rule is checked once.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  version: \"1\"\npaths: {}\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given:\n      - $.info\n      - $..info\n      - \"$['info']\"\n    then:\n      field: title\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["info"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"info.title\" property must be truthy",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":5},"end":{"line":2,"character":14}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/given/path-expression-forms",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/path-expression-forms/test.json",
+      "case": "given/path-expression-forms"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A JSONPath expression starting with `$` and an alias reference starting with `#` are both valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "aliases:\n  Info:\n    - $.info\nrules:\n  r:\n    given:\n      - $.paths\n      - \"#Info\"\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/given/present",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/present/test.json",
+      "case": "given/present"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule with `given` and `then` is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/given/required",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/required/test.json",
+      "case": "given/required"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule with `then` but no `given` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"the rule must have at least \"given\" and \"then\" properties"}
+  },
+  {
+    "id": "openlint-spec/given/resolved-default",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/resolved-default/test.json",
+      "case": "given/resolved-default"
+    },
+    "type": "lint",
+    "for": ["/req/given/resolved"],
+    "purpose": "By default `given` sees the resolved document, where the `$ref` has been replaced by a schema with `type`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "components:\n  schemas:\n    Id:\n      type: integer\n    Pet:\n      properties:\n        id:\n          $ref: \"#/components/schemas/Id\"\n",
+      "/ruleset.yaml": "rules:\n  id-has-type:\n    given: $.components.schemas.Pet.properties.id\n    then:\n      field: type\n      function: defined\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/given/resolved-false",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/resolved-false/test.json",
+      "case": "given/resolved-false"
+    },
+    "type": "lint",
+    "for": ["/req/given/resolved"],
+    "purpose": "With `resolved: false`, `given` sees the `$ref` object, which has no `type`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "components:\n  schemas:\n    Id:\n      type: integer\n    Pet:\n      properties:\n        id:\n          $ref: \"#/components/schemas/Id\"\n",
+      "/ruleset.yaml": "rules:\n  id-has-type:\n    resolved: false\n    given: $.components.schemas.Pet.properties.id\n    then:\n      field: type\n      function: defined\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"id-has-type"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "id-has-type",
+          "message": "\"id.type\" property must be defined",
+          "path": ["components","schemas","Pet","properties","id"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":11},"end":{"line":7,"character":41}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/given/shape-empty-array",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/shape-empty-array/test.json",
+      "case": "given/shape-empty-array"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule with `given: []` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: []\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must be a non-empty array of expressions"}
+  },
+  {
+    "id": "openlint-spec/given/shape-object",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/shape-object/test.json",
+      "case": "given/shape-object"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule whose `given` is an object is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given:\n      path: $.info\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {
+      "rejected": true,
+      "error": "must be a valid JSON Path expression or a reference to the existing Alias optionally paired with a JSON Path expression subset"
+    }
+  },
+  {
+    "id": "openlint-spec/given/shape-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/given/shape-valid/test.json",
+      "case": "given/shape-valid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "`given` as a single path expression and as an array of them are both valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  one:\n    given: $.info\n    then:\n      function: truthy\n  many:\n    given:\n      - $.info.title\n      - $.info.description\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  }
+]

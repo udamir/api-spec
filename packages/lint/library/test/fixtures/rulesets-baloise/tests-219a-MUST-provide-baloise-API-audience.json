@@ -1,0 +1,231 @@
+[
+  {
+    "id": "baloise-spectral-ruleset/219a-MUST-provide-baloise-API-audience/MUST provide baloise API audience [219a] › Detect missing `info.x-audience`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/219a-MUST-provide-baloise-API-audience.test.ts",
+      "case": "MUST provide baloise API audience [219a] › Detect missing `info.x-audience`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[{"op":"remove","path":"/info/x-audience"}]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-provide-baloise-api-audience",
+                  "message": "Missing or wrong `info.x-audience`.",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-provide-baloise-api-audience",
+          "message": "Missing or wrong `info.x-audience`.",
+          "path": ["info"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":9},"end":{"line":13,"character":27}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/219a-MUST-provide-baloise-API-audience/MUST provide baloise API audience [219a] › Detect wrong `info.x-audience`",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/219a-MUST-provide-baloise-API-audience.test.ts",
+      "case": "MUST provide baloise API audience [219a] › Detect wrong `info.x-audience`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {"base":"base-openapi","patch":[{"op":"replace","path":"/info/x-audience","value":"internal-api"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-provide-baloise-api-audience",
+                  "message": "Missing or wrong `info.x-audience`.",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-provide-baloise-api-audience",
+          "message": "Missing or wrong `info.x-audience`.",
+          "path": ["info","x-audience"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":18},"end":{"line":4,"character":32}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/219a-MUST-provide-baloise-API-audience/MUST provide baloise API audience [219a] › Allowed values for `info.x-audience`#0",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/219a-MUST-provide-baloise-API-audience.test.ts",
+      "case": "MUST provide baloise API audience [219a] › Allowed values for `info.x-audience`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {"base":"base-openapi","patch":[{"op":"replace","path":"/info/x-audience","value":"team-internal"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "baloise-spectral-ruleset/219a-MUST-provide-baloise-API-audience/MUST provide baloise API audience [219a] › Allowed values for `info.x-audience`#1",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/219a-MUST-provide-baloise-API-audience.test.ts",
+      "case": "MUST provide baloise API audience [219a] › Allowed values for `info.x-audience`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [{"op":"replace","path":"/info/x-audience","value":"domain-internal"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$1",
+      "assertions": [{"actual":"$1","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "baloise-spectral-ruleset/219a-MUST-provide-baloise-API-audience/MUST provide baloise API audience [219a] › Allowed values for `info.x-audience`#2",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/219a-MUST-provide-baloise-API-audience.test.ts",
+      "case": "MUST provide baloise API audience [219a] › Allowed values for `info.x-audience`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$2",
+      "assertions": [{"actual":"$2","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "baloise-spectral-ruleset/219a-MUST-provide-baloise-API-audience/MUST provide baloise API audience [219a] › Allowed values for `info.x-audience`#3",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/219a-MUST-provide-baloise-API-audience.test.ts",
+      "case": "MUST provide baloise API audience [219a] › Allowed values for `info.x-audience`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [{"op":"replace","path":"/info/x-audience","value":"external-partner"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$3",
+      "assertions": [{"actual":"$3","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "baloise-spectral-ruleset/219a-MUST-provide-baloise-API-audience/MUST provide baloise API audience [219a] › Allowed values for `info.x-audience`#4",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/219a-MUST-provide-baloise-API-audience.test.ts",
+      "case": "MUST provide baloise API audience [219a] › Allowed values for `info.x-audience`"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/baloise.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [{"op":"replace","path":"/info/x-audience","value":"external-public"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$4",
+      "assertions": [{"actual":"$4","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

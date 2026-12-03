@@ -1,0 +1,707 @@
+[
+  {
+    "id": "azure-openapi-validator/valid-query-parameters-for-point-operations/ValidQueryParametersForPointOperations should find errors for top level path",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/valid-query-parameters-for-point-operations.test.ts",
+      "case": "ValidQueryParametersForPointOperations should find errors for top level path"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ValidQueryParametersForPointOperations":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/providers/Microsoft.Music/songs/{unstoppable}": {
+              "get": {"operationId":"foo_get","parameters":[{"$ref":"#/parameters/QuotaBucketNameParameter"}]},
+              "delete": {"operationId":"foo_delete","parameters":[{"$ref":"#/parameters/QuotaBucketNameParameter"}]}
+            },
+            "/providers/Microsoft.Music/Albums/{Great}": {
+              "get": {"operationId":"foo_get","parameters":[{"$ref":"#/parameters/QuotaBucketNameParameter"}]},
+              "put": {"operationId":"foo_put","parameters":[{"$ref":"#/parameters/QuotaBucketNameParameter"}]}
+            }
+          },
+          "parameters": {
+            "QuotaBucketNameParameter": {
+              "in": "query",
+              "name": "quotaBucketName",
+              "description": "Quota Bucket name.",
+              "required": true,
+              "x-ms-parameter-location": "method",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[4],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Music/songs/{unstoppable}.get.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version."
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Music/songs/{unstoppable}.delete.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toContain",
+          "expected": [
+            "Query parameter quotaBucketName should be removed. Point operation 'delete' MUST not have query parameters other than api-version."
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Music/Albums/{Great}.get.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].message",
+          "matcher": "toContain",
+          "expected": [
+            "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version."
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Music/Albums/{Great}.put.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].message",
+          "matcher": "toContain",
+          "expected": [
+            "Query parameter quotaBucketName should be removed. Point operation 'put' MUST not have query parameters other than api-version."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ValidQueryParametersForPointOperations",
+          "message": "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version.",
+          "path": ["paths","/providers/Microsoft.Music/songs/{unstoppable}","get","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":6,"character":21},"end":{"line":8,"character":59}}
+        },
+        {
+          "code": "ValidQueryParametersForPointOperations",
+          "message": "Query parameter quotaBucketName should be removed. Point operation 'delete' MUST not have query parameters other than api-version.",
+          "path": ["paths","/providers/Microsoft.Music/songs/{unstoppable}","delete","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":14,"character":21},"end":{"line":16,"character":59}}
+        },
+        {
+          "code": "ValidQueryParametersForPointOperations",
+          "message": "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version.",
+          "path": ["paths","/providers/Microsoft.Music/Albums/{Great}","get","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":24,"character":21},"end":{"line":26,"character":59}}
+        },
+        {
+          "code": "ValidQueryParametersForPointOperations",
+          "message": "Query parameter quotaBucketName should be removed. Point operation 'put' MUST not have query parameters other than api-version.",
+          "path": ["paths","/providers/Microsoft.Music/Albums/{Great}","put","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":32,"character":21},"end":{"line":34,"character":59}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/valid-query-parameters-for-point-operations/ValidQueryParametersForPointOperations should find errors for nested path",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/valid-query-parameters-for-point-operations.test.ts",
+      "case": "ValidQueryParametersForPointOperations should find errors for nested path"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ValidQueryParametersForPointOperations":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}": {
+              "get": {"operationId":"foo_get","parameters":[{"$ref":"#/parameters/QuotaBucketNameParameter"}]},
+              "put": {"operationId":"foo_put","parameters":[{"$ref":"#/parameters/QuotaBucketNameParameter"}]}
+            }
+          },
+          "parameters": {
+            "QuotaBucketNameParameter": {
+              "in": "query",
+              "name": "quotaBucketName",
+              "description": "Quota Bucket name.",
+              "required": true,
+              "x-ms-parameter-location": "method",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}.get.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version."
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}.put.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toContain",
+          "expected": [
+            "Query parameter quotaBucketName should be removed. Point operation 'put' MUST not have query parameters other than api-version."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ValidQueryParametersForPointOperations",
+          "message": "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version.",
+          "path": ["paths","/providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}","get","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":6,"character":21},"end":{"line":8,"character":59}}
+        },
+        {
+          "code": "ValidQueryParametersForPointOperations",
+          "message": "Query parameter quotaBucketName should be removed. Point operation 'put' MUST not have query parameters other than api-version.",
+          "path": ["paths","/providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}","put","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":14,"character":21},"end":{"line":16,"character":59}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/valid-query-parameters-for-point-operations/ValidQueryParametersForPointOperations should find errors for more than one query param",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/valid-query-parameters-for-point-operations.test.ts",
+      "case": "ValidQueryParametersForPointOperations should find errors for more than one query param"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ValidQueryParametersForPointOperations":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}": {
+              "get": {
+                "operationId": "foo_get",
+                "parameters": [{"$ref":"#/parameters/LoadTestNameParameter"},{"$ref":"#/parameters/QuotaBucketNameParameter"}]
+              }
+            }
+          },
+          "parameters": {
+            "LoadTestNameParameter": {
+              "in": "query",
+              "name": "loadTestName",
+              "description": "Load Test name.",
+              "required": true,
+              "x-ms-parameter-location": "method",
+              "type": "string"
+            },
+            "QuotaBucketNameParameter": {
+              "in": "query",
+              "name": "quotaBucketName",
+              "description": "Quota Bucket name.",
+              "required": true,
+              "x-ms-parameter-location": "method",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}.get.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Query parameter loadTestName should be removed. Point operation 'get' MUST not have query parameters other than api-version."
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}.get.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toContain",
+          "expected": [
+            "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ValidQueryParametersForPointOperations",
+          "message": "Query parameter loadTestName should be removed. Point operation 'get' MUST not have query parameters other than api-version.",
+          "path": ["paths","/providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}","get","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":6,"character":21},"end":{"line":11,"character":59}}
+        },
+        {
+          "code": "ValidQueryParametersForPointOperations",
+          "message": "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version.",
+          "path": ["paths","/providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}","get","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":6,"character":21},"end":{"line":11,"character":59}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/valid-query-parameters-for-point-operations/ValidQueryParametersForPointOperations should flag error for other query params but should not flag error for api-version param",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/valid-query-parameters-for-point-operations.test.ts",
+      "case": "ValidQueryParametersForPointOperations should flag error for other query params but should not flag error for api-version param"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ValidQueryParametersForPointOperations":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}": {
+              "get": {
+                "operationId": "foo_post",
+                "parameters": [
+                  {"$ref":"src/spectral/test/resources/types.json#/parameters/ApiVersionParameter"},
+                  {"$ref":"#/parameters/QuotaBucketNameParameter"}
+                ]
+              }
+            }
+          },
+          "parameters": {
+            "QuotaBucketNameParameter": {
+              "in": "query",
+              "name": "quotaBucketName",
+              "description": "Quota Bucket name.",
+              "required": true,
+              "x-ms-parameter-location": "method",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}.get.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ValidQueryParametersForPointOperations",
+          "message": "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version.",
+          "path": ["paths","/providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}","get","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":6,"character":21},"end":{"line":11,"character":59}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/valid-query-parameters-for-point-operations/ValidQueryParametersForPointOperations should find no errors when query parameters are not present",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/valid-query-parameters-for-point-operations.test.ts",
+      "case": "ValidQueryParametersForPointOperations should find no errors when query parameters are not present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ValidQueryParametersForPointOperations":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}": {
+              "put": {
+                "operationId": "foo_post",
+                "parameters": [
+                  {"$ref":"src/spectral/test/resources/types.json#/parameters/ResourceGroupNameParameter"},
+                  {"$ref":"#/parameters/LoadTestNameParameter"}
+                ],
+                "responses": {"200":{"description":"Success"}}
+              }
+            }
+          },
+          "parameters": {
+            "LoadTestNameParameter": {
+              "in": "path",
+              "name": "loadTestName",
+              "description": "Load Test name.",
+              "required": true,
+              "x-ms-parameter-location": "method",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/valid-query-parameters-for-point-operations/ValidQueryParametersForPointOperations should find no errors for a list operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/valid-query-parameters-for-point-operations.test.ts",
+      "case": "ValidQueryParametersForPointOperations should find no errors for a list operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ValidQueryParametersForPointOperations":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/providers/Microsoft.Music/songs": {
+              "get": {
+                "operationId": "foo_post",
+                "parameters": [
+                  {"$ref":"src/spectral/test/resources/types.json#/parameters/ResourceGroupNameParameter"},
+                  {"$ref":"#/parameters/QuotaBucketNameParameter"}
+                ],
+                "responses": {"200":{"description":"Success"}}
+              }
+            },
+            "/providers/Microsoft.Music/songs/{unstoppable}/artist": {
+              "get": {
+                "operationId": "foo_post",
+                "parameters": [
+                  {"$ref":"src/spectral/test/resources/types.json#/parameters/ResourceGroupNameParameter"},
+                  {"$ref":"#/parameters/QuotaBucketNameParameter"}
+                ],
+                "responses": {"200":{"description":"Success"}}
+              }
+            }
+          },
+          "parameters": {
+            "QuotaBucketNameParameter": {
+              "in": "query",
+              "name": "quotaBucketName",
+              "description": "Quota Bucket name.",
+              "required": true,
+              "x-ms-parameter-location": "method",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/valid-query-parameters-for-point-operations/ValidQueryParametersForPointOperations should find errors for x-ms-paths",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/valid-query-parameters-for-point-operations.test.ts",
+      "case": "ValidQueryParametersForPointOperations should find errors for x-ms-paths"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ValidQueryParametersForPointOperations":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "x-ms-paths": {
+            "/providers/Microsoft.Music/songs/{unstoppable}?disambiguation_dummy": {
+              "get": {
+                "operationId": "foo_post",
+                "parameters": [
+                  {"$ref":"src/spectral/test/resources/types.json#/parameters/SubscriptionIdParameter"},
+                  {"$ref":"#/parameters/QuotaBucketNameParameter"}
+                ]
+              }
+            }
+          },
+          "parameters": {
+            "QuotaBucketNameParameter": {
+              "in": "query",
+              "name": "quotaBucketName",
+              "description": "Quota Bucket name.",
+              "required": true,
+              "x-ms-parameter-location": "method",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["x-ms-paths./providers/Microsoft.Music/songs/{unstoppable}?disambiguation_dummy.get.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ValidQueryParametersForPointOperations",
+          "message": "Query parameter quotaBucketName should be removed. Point operation 'get' MUST not have query parameters other than api-version.",
+          "path": [
+            "x-ms-paths",
+            "/providers/Microsoft.Music/songs/{unstoppable}?disambiguation_dummy",
+            "get",
+            "parameters"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":6,"character":21},"end":{"line":11,"character":59}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/valid-query-parameters-for-point-operations/ValidQueryParametersForPointOperations should find no errors if parameters is not defined",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/valid-query-parameters-for-point-operations.test.ts",
+      "case": "ValidQueryParametersForPointOperations should find no errors if parameters is not defined"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ValidQueryParametersForPointOperations":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/providers/Microsoft.Music/songs/{unstoppable}/artist/{sia}": {"get":{"operationId":"foo_post","responses":{"200":{"description":"Success"}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

@@ -1,0 +1,429 @@
+[
+  {
+    "id": "ibm-openapi-validator/no-superfluous-allof/Spectral rule: ibm-no-superfluous-allof › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-superfluous-allof.test.js",
+      "case": "Spectral rule: ibm-no-superfluous-allof › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-superfluous-allof": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noSuperfluousAllOf"}
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-superfluous-allof/Spectral rule: ibm-no-superfluous-allof › Should not yield errors › allOf along with other attributes",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-superfluous-allof.test.js",
+      "case": "Spectral rule: ibm-no-superfluous-allof › Should not yield errors › allOf along with other attributes"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-superfluous-allof": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noSuperfluousAllOf"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Drink/type"},
+          {"op":"remove","path":"/components/schemas/Drink/properties"},
+          {"op":"remove","path":"/components/schemas/Drink/oneOf"},
+          {"op":"remove","path":"/components/schemas/Drink/discriminator"},
+          {"op":"remove","path":"/components/schemas/Drink/example"},
+          {"op":"replace","path":"/components/schemas/Drink/description","value":"description"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Drink/allOf",
+            "value": [{"$ref":"#/components/schemas/Juice"}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-superfluous-allof/Spectral rule: ibm-no-superfluous-allof › Should not yield errors › allOf with 2 or more elements",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-superfluous-allof.test.js",
+      "case": "Spectral rule: ibm-no-superfluous-allof › Should not yield errors › allOf with 2 or more elements"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-superfluous-allof": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noSuperfluousAllOf"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Drink/type"},
+          {"op":"remove","path":"/components/schemas/Drink/properties"},
+          {"op":"remove","path":"/components/schemas/Drink/oneOf"},
+          {"op":"remove","path":"/components/schemas/Drink/discriminator"},
+          {"op":"remove","path":"/components/schemas/Drink/example"},
+          {"op":"replace","path":"/components/schemas/Drink/description","value":"description"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Drink/allOf",
+            "value": [{"$ref":"#/components/schemas/Juice"},{"$ref":"#/components/schemas/Soda"}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/no-superfluous-allof/Spectral rule: ibm-no-superfluous-allof › Should yield errors › Single-element allOf with no other attributes",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-superfluous-allof.test.js",
+      "case": "Spectral rule: ibm-no-superfluous-allof › Should yield errors › Single-element allOf with no other attributes"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-superfluous-allof": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noSuperfluousAllOf"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Drink/type"},
+          {"op":"remove","path":"/components/schemas/Drink/description"},
+          {"op":"remove","path":"/components/schemas/Drink/properties"},
+          {"op":"remove","path":"/components/schemas/Drink/oneOf"},
+          {"op":"remove","path":"/components/schemas/Drink/discriminator"},
+          {"op":"remove","path":"/components/schemas/Drink/example"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Drink/allOf",
+            "value": [{"$ref":"#/components/schemas/Juice"}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-superfluous-allof"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Avoid schemas containing only a single-element allOf"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.1.properties.drinks.items"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-no-superfluous-allof"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Avoid schemas containing only a single-element allOf"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.get.responses.200.content.application/json.schema"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-no-superfluous-allof"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Avoid schemas containing only a single-element allOf"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-superfluous-allof",
+          "message": "Avoid schemas containing only a single-element allOf",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "drinks",
+            "items"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-no-superfluous-allof",
+          "message": "Avoid schemas containing only a single-element allOf",
+          "path": ["paths","/v1/drinks/{drink_id}","get","responses","200","content","application/json","schema"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-no-superfluous-allof",
+          "message": "Avoid schemas containing only a single-element allOf",
+          "path": ["paths","/v1/drinks","post","responses","201","content","application/json","schema"],
+          "severity": 1,
+          "range": {"start":{"line":60,"character":25},"end":{"line":61,"character":54}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/no-superfluous-allof/Spectral rule: ibm-no-superfluous-allof › Should yield errors › Superfluous allOf in nested oneOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/no-superfluous-allof.test.js",
+      "case": "Spectral rule: ibm-no-superfluous-allof › Should yield errors › Superfluous allOf in nested oneOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-superfluous-allof": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noSuperfluousAllOf"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Juice/description"},
+          {"op":"remove","path":"/components/schemas/Juice/type"},
+          {"op":"remove","path":"/components/schemas/Juice/required"},
+          {"op":"remove","path":"/components/schemas/Juice/properties"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Juice/oneOf",
+            "value": [{"allOf":[{"$ref":"#/components/schemas/NormalString"}]}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-superfluous-allof"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Avoid schemas containing only a single-element allOf"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.1.properties.drinks.items.oneOf.0.oneOf.0"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-no-superfluous-allof"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Avoid schemas containing only a single-element allOf"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.application/json.schema.oneOf.0.oneOf.0"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-no-superfluous-allof"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Avoid schemas containing only a single-element allOf"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema.oneOf.0.oneOf.0"],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-no-superfluous-allof"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Avoid schemas containing only a single-element allOf"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.get.responses.200.content.application/json.schema.oneOf.0.oneOf.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-superfluous-allof",
+          "message": "Avoid schemas containing only a single-element allOf",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "drinks",
+            "items",
+            "oneOf",
+            "0",
+            "oneOf",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-no-superfluous-allof",
+          "message": "Avoid schemas containing only a single-element allOf",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "requestBody",
+            "content",
+            "application/json",
+            "schema",
+            "oneOf",
+            "0",
+            "oneOf",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-no-superfluous-allof",
+          "message": "Avoid schemas containing only a single-element allOf",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "oneOf",
+            "0",
+            "oneOf",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-no-superfluous-allof",
+          "message": "Avoid schemas containing only a single-element allOf",
+          "path": [
+            "paths",
+            "/v1/drinks/{drink_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "oneOf",
+            "0",
+            "oneOf",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]

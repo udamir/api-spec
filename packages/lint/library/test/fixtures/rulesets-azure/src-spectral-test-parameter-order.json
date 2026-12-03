@@ -1,0 +1,272 @@
+[
+  {
+    "id": "azure-openapi-validator/parameter-order/ParameterOrder should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/parameter-order.test.ts",
+      "case": "ParameterOrder should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ParameterOrder":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/test1/{p1}/foo/{p2}": {
+              "parameters": [{"name":"p2","in":"path","type":"string"},{"name":"p1","in":"path","type":"string"}],
+              "get": {"parameters":[{"name":"p3","in":"query","type":"string"}]}
+            },
+            "/test2/{p1}/foo/{p2}/bar/{p3}": {
+              "parameters": [{"name":"p1","in":"path","type":"string"}],
+              "get": {"parameters":[{"name":"p3","in":"path","type":"string"},{"name":"p2","in":"path","type":"string"}]}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1/{p1}/foo/{p2}.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test2/{p1}/foo/{p2}/bar/{p3}.get.parameters"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ParameterOrder",
+          "message": "Path parameter \"p1\" should appear before \"p2\".",
+          "path": ["paths","/test1/{p1}/foo/{p2}","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":19},"end":{"line":13,"character":26}}
+        },
+        {
+          "code": "ParameterOrder",
+          "message": "Path parameter \"p2\" should appear before \"p3\".",
+          "path": ["paths","/test2/{p1}/foo/{p2}/bar/{p3}","get","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":35,"character":21},"end":{"line":44,"character":28}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/parameter-order/ParameterOrder should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/parameter-order.test.ts",
+      "case": "ParameterOrder should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ParameterOrder":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/test1/{p1}/foo/{p2}": {
+              "parameters": [{"name":"p1","in":"path","type":"string"},{"name":"p2","in":"path","type":"string"}],
+              "get": {"parameters":[{"name":"p3","in":"query","type":"string"}]}
+            },
+            "/test2/{p1}/foo/{p2}/bar/{p3}": {
+              "parameters": [{"name":"p1","in":"path","type":"string"}],
+              "get": {"parameters":[{"name":"p2","in":"path","type":"string"},{"name":"p3","in":"path","type":"string"}]}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/parameter-order/ParameterOrder should find oas3 errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/parameter-order.test.ts",
+      "case": "ParameterOrder should find oas3 errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ParameterOrder":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "openapi": "3.0.3",
+          "paths": {
+            "/test1/{p1}/foo/{p2}": {
+              "parameters": [
+                {"name":"p2","in":"path","schema":{"type":"string"}},
+                {"name":"p1","in":"path","schema":{"type":"string"}}
+              ],
+              "get": {"parameters":[{"name":"p3","in":"query","schema":{"type":"string"}}]}
+            },
+            "/test2/{p1}/foo/{p2}/bar/{p3}": {
+              "parameters": [{"name":"p1","in":"path","schema":{"type":"string"}}],
+              "get": {
+                "parameters": [
+                  {"name":"p3","in":"path","schema":{"type":"string"}},
+                  {"name":"p2","in":"path","schema":{"type":"string"}}
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1/{p1}/foo/{p2}.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test2/{p1}/foo/{p2}/bar/{p3}.get.parameters"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ParameterOrder",
+          "message": "Path parameter \"p1\" should appear before \"p2\".",
+          "path": ["paths","/test1/{p1}/foo/{p2}","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":19},"end":{"line":16,"character":28}}
+        },
+        {
+          "code": "ParameterOrder",
+          "message": "Path parameter \"p2\" should appear before \"p3\".",
+          "path": ["paths","/test2/{p1}/foo/{p2}/bar/{p3}","get","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":43,"character":21},"end":{"line":55,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/parameter-order/ParameterOrder should find no oas3 errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/parameter-order.test.ts",
+      "case": "ParameterOrder should find no oas3 errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ParameterOrder":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "openapi": "3.0.3",
+          "paths": {
+            "/test1/{p1}/foo/{p2}": {
+              "parameters": [
+                {"name":"p1","in":"path","schema":{"type":"string"}},
+                {"name":"p2","in":"path","schema":{"type":"string"}}
+              ],
+              "get": {"parameters":[{"name":"p3","in":"query","schema":{"type":"string"}}]}
+            },
+            "/test2/{p1}/foo/{p2}/bar/{p3}": {
+              "parameters": [{"name":"p1","in":"path","schema":{"type":"string"}}],
+              "get": {
+                "parameters": [
+                  {"name":"p2","in":"path","schema":{"type":"string"}},
+                  {"name":"p3","in":"path","schema":{"type":"string"}}
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

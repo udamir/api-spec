@@ -1,0 +1,2476 @@
+[
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › summary schema is compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › summary schema is compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/MovieCollection/allOf/1/properties/movies/items/$ref",
+            "value": "#/components/schemas/MovieSummary"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MovieSummary",
+            "value": {
+              "description": "This is the Movie Summary schema.",
+              "type": "object",
+              "required": ["id","name"],
+              "properties": {"id":{"$ref":"#/components/schemas/IdString"},"name":{"$ref":"#/components/schemas/NormalString"}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › summary/canonical schema would not be compliant but on non-resource-oriented path",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › summary/canonical schema would not be compliant but on non-resource-oriented path"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1thing~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Thing"}}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Thing",
+            "value": {
+              "description": "This is the Thing schema.",
+              "type": "object",
+              "required": ["id"],
+              "properties": {"id":{"$ref":"#/components/schemas/IdString"}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/ThingSummary",
+            "value": {
+              "description": "This is the Thing Summary schema.",
+              "type": "object",
+              "required": ["id","name"],
+              "properties": {"id":{"$ref":"#/components/schemas/IdString"},"name":{"$ref":"#/components/schemas/NormalString"}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › canonical schema is composed, prototype schema is not but is compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › canonical schema is composed, prototype schema is not but is compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/description"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/oneOf"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/discriminator"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/example"},
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkPrototype/properties",
+            "value": {"type":{"description":"The drink type","type":"string","enum":["soda","juice"]}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is composed and is compliant, canonical schema is not composed",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is composed and is compliant, canonical schema is not composed"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Drink/description"},
+          {"op":"remove","path":"/components/schemas/Drink/oneOf"},
+          {"op":"remove","path":"/components/schemas/Drink/discriminator"},
+          {"op":"remove","path":"/components/schemas/Drink/example"},
+          {"op":"remove","path":"/components/schemas/Drink/properties/id/$ref"},
+          {"op":"add","path":"/components/schemas/Drink/properties/id/type","value":"string"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Drink/properties/type",
+            "value": {"type":"string","enum":["juice","soda"]}
+          },
+          {"op":"add","path":"/components/schemas/Drink/properties/name","value":{"type":"string"}},
+          {"op":"add","path":"/components/schemas/Drink/properties/fruit","value":{"type":"string"}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › schemas dont define properties directly - prototype is compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › schemas dont define properties directly - prototype is compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Drink/properties"},
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype/oneOf/0/$ref",
+            "value": "#/components/schemas/JuicePrototype"
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype/oneOf/1/$ref",
+            "value": "#/components/schemas/SodaPrototype"
+          },
+          {"op":"add","path":"/components/schemas/Soda/properties/id","value":{"type":"string"}},
+          {"op":"add","path":"/components/schemas/Juice/properties/id","value":{"type":"string"}},
+          {
+            "op": "add",
+            "path": "/components/schemas/SodaPrototype",
+            "value": {
+              "description": "Do you really not know what a Soda is?",
+              "type": "object",
+              "required": ["type","name"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"soda\".","type":"string","enum":["soda"]},
+                "name": {"$ref":"#/components/schemas/NormalString"}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/JuicePrototype",
+            "value": {
+              "description": "Juice box!",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema graph fragment with writeOnly properties is compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema graph fragment with writeOnly properties is compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkPrototype/properties",
+            "value": {"brand":{"type":"string","description":"okay to be here","writeOnly":true}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is compliant with canonical version of nested reference schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is compliant with canonical version of nested reference schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/lead_role",
+            "value": {"$ref":"#/components/schemas/ActorReference"}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/lead_role",
+            "value": {"$ref":"#/components/schemas/ActorPrototype"}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Actor",
+            "value": {
+              "type": "object",
+              "properties": {
+                "id": {"type":"string"},
+                "name": {"type":"string"},
+                "gender": {"type":"string"},
+                "age": {"type":"integer"}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/ActorReference",
+            "value": {"type":"object","properties":{"id":{"type":"string"}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/ActorPrototype",
+            "value": {
+              "type": "object",
+              "properties": {"name":{"type":"string"},"gender":{"type":"string"},"age":{"type":"integer"}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is compliant with canonical version of reference schema nested in composed schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is compliant with canonical version of reference schema nested in composed schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/lead",
+            "value": {
+              "allOf": [{"description":"Lead actor in canonical context"},{"$ref":"#/components/schemas/ActorReference"}]
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/lead",
+            "value": {"$ref":"#/components/schemas/ActorPrototype"}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Actor",
+            "value": {
+              "type": "object",
+              "properties": {
+                "id": {"type":"string"},
+                "name": {"type":"string"},
+                "info": {"type":"object","properties":{"age":{"type":"integer"}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/ActorReference",
+            "value": {"type":"object","properties":{"id":{"type":"string"}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/ActorPrototype",
+            "value": {
+              "type": "object",
+              "properties": {
+                "name": {"type":"string"},
+                "info": {"oneOf":[{"type":"object","properties":{"age":{"type":"integer"}}}]}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › patch schema with complex, composed structure is compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › patch schema with complex, composed structure is compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/hardware",
+            "value": {"oneOf":[{"$ref":"#/components/schemas/Speakers"},{"$ref":"#/components/schemas/Engine"}]}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatch/properties/hardware",
+            "value": {
+              "type": "object",
+              "properties": {"brand":{"type":"object","properties":{"name":{"type":"string"},"age":{"type":"integer"}}}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Speakers",
+            "value": {
+              "type": "object",
+              "properties": {"brand":{"type":"object","properties":{"name":{"type":"string"},"age":{"type":"integer"}}}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Engine",
+            "value": {
+              "type": "object",
+              "properties": {"brand":{"type":"object","properties":{"name":{"type":"string"},"age":{"type":"integer"}}}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/FrontSpeaker",
+            "value": {
+              "type": "object",
+              "properties": {"brand":{"type":"object","properties":{"name":{"type":"string"},"age":{"type":"integer"}}}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RearSpeaker",
+            "value": {
+              "type": "object",
+              "properties": {"brand":{"type":"object","properties":{"name":{"type":"string"},"age":{"type":"integer"}}}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › complicated and composed patch schema is compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › complicated and composed patch schema is compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/features",
+            "value": {
+              "oneOf": [{"$ref":"#/components/schemas/ComfortFeatures"},{"$ref":"#/components/schemas/FunctionFeatures"}]
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatch/properties/features",
+            "value": {
+              "type": "object",
+              "properties": {
+                "audio_package": {
+                  "type": "object",
+                  "properties": {
+                    "speakers": {"anyOf":[{"$ref":"#/components/schemas/FrontSpeaker"},{"$ref":"#/components/schemas/RearSpeaker"}]}
+                  }
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/ComfortFeatures",
+            "value": {
+              "type": "object",
+              "properties": {
+                "audio_package": {
+                  "type": "object",
+                  "properties": {
+                    "speakers": {
+                      "type": "object",
+                      "properties": {
+                        "front": {"type":"object","properties":{"brand":{"type":"string"}}},
+                        "rear": {"type":"object","properties":{"brand":{"type":"string"}}}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/FunctionFeatures",
+            "value": {"type":"object","properties":{"engine":{"type":"string"}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/FrontSpeaker",
+            "value": {"type":"object","properties":{"front":{"type":"object","properties":{"brand":{"type":"string"}}}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RearSpeaker",
+            "value": {"type":"object","properties":{"rear":{"type":"object","properties":{"brand":{"type":"string"}}}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › schemas using allOf are compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › schemas using allOf are compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Drink/description"},
+          {"op":"remove","path":"/components/schemas/Drink/properties"},
+          {"op":"remove","path":"/components/schemas/Drink/oneOf"},
+          {"op":"remove","path":"/components/schemas/Drink/discriminator"},
+          {"op":"remove","path":"/components/schemas/Drink/example"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Drink/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/DrinkPrototype"},
+              {"type":"object","properties":{"container_volume":{"type":"string"}}}
+            ]
+          },
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/description"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/oneOf"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/discriminator"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/example"},
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkPrototype/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/DrinkBase"},
+              {"type":"object","properties":{"drink_style":{"type":"string"}}}
+            ]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkBase",
+            "value": {"type":"object","properties":{"type":{"type":"string"},"name":{"type":"string"}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › complex prototype schema with multiple, nested reference schemas is compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › complex prototype schema with multiple, nested reference schemas is compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/Movie/properties/director/$ref",
+            "value": "#/components/schemas/FilmmakerReference"
+          },
+          {"op":"remove","path":"/components/schemas/MoviePrototype/properties/director/$ref"},
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/director/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/DirectorPrototype"},
+              {"description":"Director type for creating a movie"}
+            ]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Filmmaker",
+            "value": {
+              "type": "object",
+              "properties": {
+                "id": {"type":"string"},
+                "name": {"type":"string"},
+                "age": {"type":"integer"},
+                "education": {
+                  "allOf": [
+                    {"$ref":"#/components/schemas/SchoolReference"},
+                    {"description":"overwritten description for education"}
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/FilmmakerReference",
+            "value": {"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/School",
+            "value": {
+              "type": "object",
+              "properties": {"id":{"type":"string"},"name":{"type":"string"},"location":{"type":"string"}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/SchoolReference",
+            "value": {"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/GeneralIdentity",
+            "value": {"type":"object","properties":{"id":{"type":"string"}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/DirectorPrototype",
+            "value": {
+              "oneOf": [{"$ref":"#/components/schemas/GeneralIdentity"},{"$ref":"#/components/schemas/DirectorContext"}]
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/DirectorContext",
+            "value": {
+              "type": "object",
+              "properties": {"name":{"type":"string"},"education":{"$ref":"#/components/schemas/SchoolPrototype"}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/SchoolPrototype",
+            "value": {
+              "oneOf": [{"$ref":"#/components/schemas/GeneralIdentity"},{"$ref":"#/components/schemas/SchoolContext"}]
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/SchoolContext",
+            "value": {"type":"object","properties":{"name":{"type":"string"},"location":{"type":"string"}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema with nested additionalProperties is compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema with nested additionalProperties is compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/personnel",
+            "value": {
+              "type": "object",
+              "properties": {
+                "cast": {
+                  "description": "key-value pairs mapping name to role",
+                  "type": "object",
+                  "additionalProperties": {"type":"string"}
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/personnel",
+            "value": {
+              "type": "object",
+              "properties": {
+                "cast": {
+                  "description": "key-value pairs mapping name to role",
+                  "type": "object",
+                  "additionalProperties": {"type":"string"}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema with nested patternProperties is compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema with nested patternProperties is compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/personnel",
+            "value": {
+              "type": "object",
+              "properties": {
+                "cast": {
+                  "description": "key-value pairs mapping name to role",
+                  "type": "object",
+                  "patternProperties": {"^[A-Z][a-z]+( ?[A-Z][a-z]+)*$":{"type":"string"}}
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/personnel",
+            "value": {
+              "type": "object",
+              "properties": {
+                "cast": {
+                  "description": "key-value pairs mapping name to role",
+                  "type": "object",
+                  "patternProperties": {"^[A-Z][a-z]+( ?[A-Z][a-z]+)*$":{"type":"string"}}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema for composed canonical with nested dictionary is compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema for composed canonical with nested dictionary is compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/personnel",
+            "value": {
+              "type": "object",
+              "properties": {
+                "cast": {
+                  "type": "object",
+                  "allOf": [{"additionalProperties":{"type":"object","properties":{"some_field":{"type":"string"}}}}]
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/personnel",
+            "value": {
+              "type": "object",
+              "properties": {
+                "cast": {
+                  "type": "object",
+                  "additionalProperties": {"type":"object","properties":{"some_field":{"type":"string"}}}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema with nested dictionary containing graph fragment model variant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema with nested dictionary containing graph fragment model variant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/personnel",
+            "value": {
+              "type": "object",
+              "properties": {
+                "cast": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {"some_field":{"type":"string"},"some_other_field":{"type":"integer"}}
+                  }
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/personnel",
+            "value": {
+              "type": "object",
+              "properties": {
+                "cast": {
+                  "type": "object",
+                  "additionalProperties": {"type":"object","properties":{"some_field":{"type":"string"}}}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is identical to canonical schema (no omitted properties)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is identical to canonical schema (no omitted properties)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "type": "object",
+              "description": "A Drink can be either a Juice or Soda instance. Sorry, no Beer or Whisky allowed.",
+              "properties": {"id":{"$ref":"#/components/schemas/IdString"}},
+              "oneOf": [{"$ref":"#/components/schemas/Juice"},{"$ref":"#/components/schemas/Soda"}],
+              "discriminator": {"propertyName":"type"},
+              "example": {"id":"acb123","type":"soda","name":"Root Beer"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is identical to canonical - properties nested in oneOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is identical to canonical - properties nested in oneOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"add","path":"/components/schemas/Soda/properties/id","value":{"type":"string"}},
+          {"op":"add","path":"/components/schemas/Juice/properties/id","value":{"type":"string"}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is identical to canonical but defines writeOnly properties",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › prototype schema is identical to canonical but defines writeOnly properties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "type": "object",
+              "description": "A Drink can be either a Juice or Soda instance. Sorry, no Beer or Whisky allowed.",
+              "properties": {
+                "id": {"$ref":"#/components/schemas/IdString"},
+                "random": {"type":"string","description":"the only differentiator","writeOnly":true}
+              },
+              "oneOf": [{"$ref":"#/components/schemas/Juice"},{"$ref":"#/components/schemas/Soda"}],
+              "discriminator": {"propertyName":"type"},
+              "example": {"id":"acb123","type":"soda","name":"Root Beer"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › patch schema is identical to canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › patch schema is identical to canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"add","path":"/components/schemas/CarPatch/properties/id","value":{"type":"string"}}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should not yield errors › canonical schema contains nested reference to reference schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should not yield errors › canonical schema contains nested reference to reference schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/lead_role",
+            "value": {"$ref":"#/components/schemas/Actor"}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/lead_role",
+            "value": {"$ref":"#/components/schemas/ActorPrototype"}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Actor",
+            "value": {
+              "type": "object",
+              "allOf": [
+                {"$ref":"#/components/schemas/ActorReference"},
+                {"properties":{"name":{"type":"string"},"gender":{"type":"string"},"age":{"type":"integer"}}}
+              ]
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/ActorReference",
+            "value": {"type":"object","properties":{"id":{"type":"string"}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/ActorPrototype",
+            "value": {
+              "type": "object",
+              "properties": {"name":{"type":"string"},"gender":{"type":"string"},"age":{"type":"integer"}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › summary schema has property not defined on canonical",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › summary schema has property not defined on canonical"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/MovieCollection/allOf/1/properties/movies/items/$ref",
+            "value": "#/components/schemas/MovieSummary"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MovieSummary",
+            "value": {
+              "description": "This is the Movie Summary schema.",
+              "type": "object",
+              "required": ["id","name"],
+              "properties": {
+                "id": {"$ref":"#/components/schemas/IdString"},
+                "name": {"$ref":"#/components/schemas/NormalString"},
+                "random": {"type":"integer","description":"This should not be here!"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.MovieSummary"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","MovieSummary"],
+          "severity": 1,
+          "range": {"start":{"line":1191,"character":21},"end":{"line":1207,"character":53}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › summary schema with allOf defines property not on canonical",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › summary schema with allOf defines property not on canonical"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/MovieCollection/allOf/1/properties/movies/items/$ref",
+            "value": "#/components/schemas/MovieSummary"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MovieMetadata",
+            "value": {
+              "type": "object",
+              "required": ["id","name"],
+              "properties": {"id":{"$ref":"#/components/schemas/IdString"},"name":{"$ref":"#/components/schemas/NormalString"}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MovieRandom",
+            "value": {
+              "type": "object",
+              "properties": {"random":{"type":"integer","description":"This should not be here!"}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MovieSummary",
+            "value": {
+              "allOf": [{"$ref":"#/components/schemas/MovieMetadata"},{"$ref":"#/components/schemas/MovieRandom"}]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.MovieSummary"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","MovieSummary"],
+          "severity": 1,
+          "range": {"start":{"line":1215,"character":21},"end":{"line":1221,"character":54}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › summary schema is not compliant - schema nested in array",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › summary schema is not compliant - schema nested in array"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/cast",
+            "value": {"type":"array","items":{"type":"object","properties":{"name":{"type":"string"}}}}
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/MovieCollection/allOf/1/properties/movies/items/$ref",
+            "value": "#/components/schemas/MovieSummary"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MovieSummary",
+            "value": {
+              "description": "This is the Movie Summary schema.",
+              "type": "object",
+              "required": ["id","name"],
+              "properties": {
+                "id": {"$ref":"#/components/schemas/IdString"},
+                "name": {"$ref":"#/components/schemas/NormalString"},
+                "cast": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {"name":{"type":"string"},"age":{"type":"integer","description":"should not be here"}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.MovieSummary"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","MovieSummary"],
+          "severity": 1,
+          "range": {"start":{"line":1202,"character":21},"end":{"line":1226,"character":53}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › summary schema is not compliant - arrays with different types",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › summary schema is not compliant - arrays with different types"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/cast",
+            "value": {"type":"array","items":{"type":"string"}}
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/MovieCollection/allOf/1/properties/movies/items/$ref",
+            "value": "#/components/schemas/MovieSummary"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MovieSummary",
+            "value": {
+              "description": "This is the Movie Summary schema.",
+              "type": "object",
+              "required": ["id","name"],
+              "properties": {
+                "id": {"$ref":"#/components/schemas/IdString"},
+                "name": {"$ref":"#/components/schemas/NormalString"},
+                "cast": {"type":"array","items":{"type":"integer"}}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.MovieSummary"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","MovieSummary"],
+          "severity": 1,
+          "range": {"start":{"line":1197,"character":21},"end":{"line":1214,"character":31}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema with oneOf is not compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema with oneOf is not compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype/oneOf/1/$ref",
+            "value": "#/components/schemas/SodaPrototype"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/SodaPrototype",
+            "value": {
+              "description": "Do you really not know what a Soda is?",
+              "type": "object",
+              "required": ["type","name"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"soda\".","type":"string","enum":["soda"]},
+                "name": {"$ref":"#/components/schemas/NormalString"},
+                "brand": {"type":"string","description":"should not be here"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.DrinkPrototype"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","DrinkPrototype"],
+          "severity": 1,
+          "range": {"start":{"line":793,"character":23},"end":{"line":809,"character":29}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema defines property that exists in canonical but uses wrong type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema defines property that exists in canonical but uses wrong type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/CarPrototype/properties/make",
+            "value": {"type":"integer","description":"this should be a string, like in the canonical schema"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.CarPrototype"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","CarPrototype"],
+          "severity": 1,
+          "range": {"start":{"line":1000,"character":21},"end":{"line":1013,"character":55}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema defines writeOnly properties but is not compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema defines writeOnly properties but is not compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype/oneOf/0/$ref",
+            "value": "#/components/schemas/JuicePrototype"
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype/oneOf/1/$ref",
+            "value": "#/components/schemas/SodaPrototype"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/JuicePrototype",
+            "value": {
+              "description": "Juice box!",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"},
+                "brix": {"type":"integer","description":"okay to be here","writeOnly":true}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/SodaPrototype",
+            "value": {
+              "description": "Do you really not know what a Soda is?",
+              "type": "object",
+              "required": ["type","name"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"soda\".","type":"string","enum":["soda"]},
+                "name": {"$ref":"#/components/schemas/NormalString"},
+                "brand": {"type":"string","description":"should not be here"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.DrinkPrototype"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","DrinkPrototype"],
+          "severity": 1,
+          "range": {"start":{"line":793,"character":23},"end":{"line":809,"character":29}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › complicated and composed patch schema is not compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › complicated and composed patch schema is not compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/features",
+            "value": {
+              "oneOf": [{"$ref":"#/components/schemas/ComfortFeatures"},{"$ref":"#/components/schemas/FunctionFeatures"}]
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatch/properties/features",
+            "value": {
+              "type": "object",
+              "properties": {
+                "audio_package": {
+                  "type": "object",
+                  "properties": {
+                    "speakers": {"anyOf":[{"$ref":"#/components/schemas/FrontSpeaker"},{"$ref":"#/components/schemas/RearSpeaker"}]}
+                  }
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/ComfortFeatures",
+            "value": {
+              "type": "object",
+              "properties": {
+                "audio_package": {
+                  "type": "object",
+                  "properties": {
+                    "speakers": {
+                      "type": "object",
+                      "properties": {
+                        "front": {"type":"object","properties":{"brand":{"type":"string"}}},
+                        "rear": {"type":"object","properties":{"brand":{"type":"string"}}}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/FunctionFeatures",
+            "value": {"type":"object","properties":{"engine":{"type":"string"}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/FrontSpeaker",
+            "value": {"type":"object","properties":{"front":{"type":"object","properties":{"brand":{"type":"string"}}}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RearSpeaker",
+            "value": {
+              "type": "object",
+              "properties": {
+                "rear": {"type":"object","properties":{"brand":{"type":"integer","description":"should be string"}}}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.CarPatch"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","CarPatch"],
+          "severity": 1,
+          "range": {"start":{"line":1030,"character":17},"end":{"line":1056,"character":66}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › patch schema defines a nested property that does not exist on canonical",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › patch schema defines a nested property that does not exist on canonical"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/features",
+            "value": {
+              "type": "object",
+              "properties": {
+                "audio_package": {
+                  "type": "object",
+                  "properties": {
+                    "speakers": {
+                      "type": "object",
+                      "properties": {
+                        "front": {"type":"object","properties":{"brand":{"type":"string"}}},
+                        "rear": {"type":"object","properties":{"brand":{"type":"string"}}}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatch/properties/features",
+            "value": {
+              "type": "object",
+              "properties": {
+                "audio_package": {
+                  "type": "object",
+                  "properties": {
+                    "speakers": {
+                      "type": "object",
+                      "properties": {
+                        "front": {
+                          "type": "object",
+                          "properties": {
+                            "brand": {"type":"string"},
+                            "power": {"type":"integer","description":"cant patch a property that doesnt exist"}
+                          }
+                        },
+                        "rear": {"type":"object","properties":{"brand":{"type":"string"}}}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.CarPatch"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","CarPatch"],
+          "severity": 1,
+          "range": {"start":{"line":1051,"character":17},"end":{"line":1090,"character":44}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › canonical schema has additional properties, prototype is still not compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › canonical schema has additional properties, prototype is still not compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"add","path":"/components/schemas/Movie/additionalProperties","value":true},
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/lead_role",
+            "value": {"type":"string","description":"not explicitly defined in canonical"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.MoviePrototype"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","MoviePrototype"],
+          "severity": 1,
+          "range": {"start":{"line":732,"character":23},"end":{"line":770,"character":29}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema has additional properties - not compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema has additional properties - not compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"add","path":"/components/schemas/MoviePrototype/additionalProperties","value":true}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.MoviePrototype"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","MoviePrototype"],
+          "severity": 1,
+          "range": {"start":{"line":731,"character":23},"end":{"line":767,"character":36}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema is a completely different type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema is a completely different type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/MoviePrototype/description"},
+          {"op":"remove","path":"/components/schemas/MoviePrototype/required"},
+          {"op":"remove","path":"/components/schemas/MoviePrototype/properties"},
+          {"op":"remove","path":"/components/schemas/MoviePrototype/example"},
+          {"op":"replace","path":"/components/schemas/MoviePrototype/type","value":"array"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.MoviePrototype"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","MoviePrototype"],
+          "severity": 1,
+          "range": {"start":{"line":731,"character":23},"end":{"line":732,"character":23}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema has nested dictionary not included in canonical",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema has nested dictionary not included in canonical"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/properties/personnel",
+            "value": {
+              "type": "object",
+              "properties": {"cast":{"type":"object","properties":{"names":{"type":"array","items":{"type":"string"}}}}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/personnel",
+            "value": {
+              "type": "object",
+              "properties": {"cast":{"type":"object","additionalProperties":{"type":"array","items":{"type":"string"}}}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.MoviePrototype"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","MoviePrototype"],
+          "severity": 1,
+          "range": {"start":{"line":747,"character":23},"end":{"line":795,"character":29}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › canonical schema has pattern properties align with type of prototype properties - still not compliant",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › canonical schema has pattern properties align with type of prototype properties - still not compliant"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Movie/patternProperties",
+            "value": {"^is.*$":{"type":"boolean"}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/properties/isFunToWatch",
+            "value": {"type":"boolean","description":"not explicitly defined in canonical"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.MoviePrototype"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","MoviePrototype"],
+          "severity": 1,
+          "range": {"start":{"line":736,"character":23},"end":{"line":774,"character":29}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/api-symmetry/Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema has pattern properties - not compliant (3.1)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/api-symmetry.test.js",
+      "case": "Spectral rule: ibm-api-symmetry › Should yield errors › prototype schema has pattern properties - not compliant (3.1)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-api-symmetry": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"apiSymmetry"}
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype/oneOf/1/$ref",
+            "value": "#/components/schemas/SodaPrototype"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/SodaPrototype",
+            "value": {
+              "description": "Do you really not know what a Soda is?",
+              "type": "object",
+              "required": ["type","name"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"soda\".","type":"string","enum":["soda"]},
+                "name": {"$ref":"#/components/schemas/NormalString"}
+              },
+              "patternProperties": {"^is.*$":{"type":"boolean"}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-api-symmetry"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Variant schema should be a graph fragment of the canonical schema"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.DrinkPrototype"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-api-symmetry",
+          "message": "Variant schema should be a graph fragment of the canonical schema",
+          "path": ["components","schemas","DrinkPrototype"],
+          "severity": 1,
+          "range": {"start":{"line":793,"character":23},"end":{"line":809,"character":29}}
+        }
+      ]
+    }
+  }
+]

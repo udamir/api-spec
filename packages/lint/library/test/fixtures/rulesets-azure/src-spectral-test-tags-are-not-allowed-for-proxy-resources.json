@@ -1,0 +1,264 @@
+[
+  {
+    "id": "azure-openapi-validator/tags-are-not-allowed-for-proxy-resources/TagsAreNotAllowedForProxyResources should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/tags-are-not-allowed-for-proxy-resources.test.ts",
+      "case": "TagsAreNotAllowedForProxyResources should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"TagsAreNotAllowedForProxyResources":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "definitions": {
+            "Resources": {
+              "description": "This",
+              "type": "object",
+              "properties": {
+                "type": "object",
+                "tags": {"type":"object","additionalProperties":{"type":"object","params":{"type":"boolean"}}}
+              }
+            },
+            "ResourceIdentity": {
+              "description": "That",
+              "type": "object",
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "type": "object",
+                  "tags": {"type":"object","additionalProperties":{"type":"string"},"description":"Resource tags"},
+                  "location": {"type":"string"}
+                }
+              }
+            },
+            "ThisOther": {
+              "description": "This",
+              "type": "object",
+              "properties": {
+                "type": "object",
+                "tags": {"type":"object","additionalProperties":{"type":"string"},"description":"Resource tags"}
+              }
+            },
+            "ActionGroupPatchBody": {
+              "description": "A tenant action group object for the body of patch operations.",
+              "type": "object",
+              "properties": {"type":"object","properties":{"type":"object","tags":{"type":"string"}}}
+            },
+            "ManagedServiceIdentity": {
+              "description": "Managed service identity (system assigned and/or user assigned identities)",
+              "type": "object",
+              "properties": {
+                "tags": {
+                  "readOnly": true,
+                  "format": "uuid",
+                  "type": "string",
+                  "description": "The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity."
+                },
+                "tenantId": {
+                  "readOnly": true,
+                  "format": "uuid",
+                  "type": "string",
+                  "description": "The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[5],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resources.properties.tags"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.ResourceIdentity.properties.properties.tags"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.ThisOther.properties.tags"],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.ActionGroupPatchBody.properties.properties.tags"],
+          "pass": true
+        },
+        {
+          "actual": "$0[4].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.ManagedServiceIdentity.properties.tags"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Tags should not be specified in the properties bag for proxy resources. Consider using a Tracked resource instead."
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": [
+            "Tags should not be specified in the properties bag for proxy resources. Consider using a Tracked resource instead."
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": [
+            "Tags should not be specified in the properties bag for proxy resources. Consider using a Tracked resource instead."
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": [
+            "Tags should not be specified in the properties bag for proxy resources. Consider using a Tracked resource instead."
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[4].message",
+          "matcher": "toBe",
+          "expected": [
+            "Tags should not be specified in the properties bag for proxy resources. Consider using a Tracked resource instead."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "TagsAreNotAllowedForProxyResources",
+          "message": "Tags should not be specified in the properties bag for proxy resources. Consider using a Tracked resource instead.",
+          "path": ["definitions","Resources","properties","tags"],
+          "severity": 0,
+          "range": {"start":{"line":8,"character":15},"end":{"line":13,"character":31}}
+        },
+        {
+          "code": "TagsAreNotAllowedForProxyResources",
+          "message": "Tags should not be specified in the properties bag for proxy resources. Consider using a Tracked resource instead.",
+          "path": ["definitions","ResourceIdentity","properties","properties","tags"],
+          "severity": 0,
+          "range": {"start":{"line":26,"character":17},"end":{"line":31,"character":42}}
+        },
+        {
+          "code": "TagsAreNotAllowedForProxyResources",
+          "message": "Tags should not be specified in the properties bag for proxy resources. Consider using a Tracked resource instead.",
+          "path": ["definitions","ThisOther","properties","tags"],
+          "severity": 0,
+          "range": {"start":{"line":44,"character":15},"end":{"line":49,"character":40}}
+        },
+        {
+          "code": "TagsAreNotAllowedForProxyResources",
+          "message": "Tags should not be specified in the properties bag for proxy resources. Consider using a Tracked resource instead.",
+          "path": ["definitions","ActionGroupPatchBody","properties","properties","tags"],
+          "severity": 0,
+          "range": {"start":{"line":60,"character":17},"end":{"line":61,"character":28}}
+        },
+        {
+          "code": "TagsAreNotAllowedForProxyResources",
+          "message": "Tags should not be specified in the properties bag for proxy resources. Consider using a Tracked resource instead.",
+          "path": ["definitions","ManagedServiceIdentity","properties","tags"],
+          "severity": 0,
+          "range": {"start":{"line":70,"character":15},"end":{"line":74,"character":152}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/tags-are-not-allowed-for-proxy-resources/TagsAreNotAllowedForProxyResources should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/tags-are-not-allowed-for-proxy-resources.test.ts",
+      "case": "TagsAreNotAllowedForProxyResources should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"TagsAreNotAllowedForProxyResources":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "definitions": {
+            "type": "object",
+            "source": {"type":"string"},
+            "properties": {"type":"object","noTags":{"type":"object","params":{"type":"boolean"}}},
+            "ManagedServiceIdentity": {
+              "description": "Managed service identity (system assigned and/or user assigned identities)",
+              "type": "object",
+              "properties": {
+                "tags": {
+                  "readOnly": true,
+                  "format": "uuid",
+                  "type": "string",
+                  "description": "The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity."
+                },
+                "location": {
+                  "readOnly": true,
+                  "format": "uuid",
+                  "type": "string",
+                  "description": "The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

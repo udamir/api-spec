@@ -1,0 +1,1415 @@
+[
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Collection schema and list property items schema are correctly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Collection schema and list property items schema are correctly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CoinCollection"}}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Coin"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Coin","value":{}},
+          {
+            "op": "add",
+            "path": "/components/schemas/CoinCollection",
+            "value": {"properties":{"coins":{"type":"array","items":{"$ref":"#/components/schemas/Coin"}}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Collection schema is correctly named and resource list prop items use summary schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Collection schema is correctly named and resource list prop items use summary schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CoinCollection"}}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Coin"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Coin","value":{}},
+          {"op":"add","path":"/components/schemas/CoinSummary","value":{}},
+          {
+            "op": "add",
+            "path": "/components/schemas/CoinCollection",
+            "value": {"properties":{"coins":{"type":"array","items":{"$ref":"#/components/schemas/CoinSummary"}}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Unidentifiable resource list property items schema is incorrectly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Unidentifiable resource list property items schema is incorrectly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CoinCollection"}}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Coin"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Coin","value":{}},
+          {"op":"add","path":"/components/schemas/CoinLike","value":{}},
+          {
+            "op": "add",
+            "path": "/components/schemas/CoinCollection",
+            "value": {"properties":{"list_o_coins":{"type":"array","items":{"$ref":"#/components/schemas/CoinLike"}}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Collection schema would be incorrectly named but there is no canonical schema for reference",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Collection schema would be incorrectly named but there is no canonical schema for reference"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CoinBunch"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/CoinBunch","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Prototype schema in POST request body is correctly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Prototype schema in POST request body is correctly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes",
+            "value": {
+              "post": {
+                "requestBody": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MessPrototype"}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mess"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Mess","value":{}},
+          {"op":"add","path":"/components/schemas/MessPrototype","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Prototype schema in POST request body uses canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Prototype schema in POST request body uses canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes",
+            "value": {
+              "post": {"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mess"}}}}}
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mess"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Mess","value":{}},
+          {"op":"add","path":"/components/schemas/MessPrototype","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Prototype schema in PUT request body is correctly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Prototype schema in PUT request body is correctly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/paths/~1v1~1messes","value":{}},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mess"}}}}}
+              },
+              "put": {
+                "requestBody": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MessPrototype"}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Mess","value":{}},
+          {"op":"add","path":"/components/schemas/MessPrototype","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Prototype schema in PUT request body uses canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Prototype schema in PUT request body uses canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/paths/~1v1~1messes","value":{}},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mess"}}}}}
+              },
+              "put": {"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mess"}}}}}
+            }
+          },
+          {"op":"add","path":"/components/schemas/Mess","value":{}},
+          {"op":"add","path":"/components/schemas/MessPrototype","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Prototype schema in PUT request body is incorrectly named but the path is not resource-oriented",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Prototype schema in PUT request body is incorrectly named but the path is not resource-oriented"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mess"}}}}}
+              },
+              "put": {
+                "requestBody": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MessMaker"}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Mess","value":{}},
+          {"op":"add","path":"/components/schemas/MessMaker","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should not yield errors › Patch schema is correctly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should not yield errors › Patch schema is correctly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/paths/~1v1~1jeans","value":{}},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1jeans~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Jeans"}}}}}
+              },
+              "patch": {
+                "requestBody": {
+                  "content": {
+                    "application/merge-patch+json; charset=utf-8": {"schema":{"$ref":"#/components/schemas/JeansPatch"}}
+                  }
+                }
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Jeans","value":{}},
+          {"op":"add","path":"/components/schemas/JeansPatch","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should yield errors › Collection schema is incorrectly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should yield errors › Collection schema is incorrectly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Coins"}}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Coin"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Coin","value":{}},
+          {
+            "op": "add",
+            "path": "/components/schemas/Coins",
+            "value": {"properties":{"coins":{"type":"array","items":{"$ref":"#/components/schemas/Coin"}}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-naming-convention"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Collection schema for path '/v1/coins' should use the name: CoinCollection"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/coins.get.responses.200.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-naming-convention",
+          "message": "Collection schema for path '/v1/coins' should use the name: CoinCollection",
+          "path": ["paths","/v1/coins","get","responses","200","content","application/json","schema"],
+          "severity": 1,
+          "range": {"start":{"line":624,"character":25},"end":{"line":625,"character":54}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should yield errors › Collection resource list property items schema is incorrectly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should yield errors › Collection resource list property items schema is incorrectly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins",
+            "value": {
+              "get": {
+                "responses": {
+                  "200": {
+                    "content": {"application/json; charset=utf-8":{"schema":{"$ref":"#/components/schemas/CoinCollection"}}}
+                  }
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Coin"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Coin","value":{}},
+          {"op":"add","path":"/components/schemas/SingleCoin","value":{}},
+          {
+            "op": "add",
+            "path": "/components/schemas/CoinCollection",
+            "value": {"properties":{"coins":{"type":"array","items":{"$ref":"#/components/schemas/SingleCoin"}}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-naming-convention"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Items schema for collection resource list property 'coins' should use the name: Coin or CoinSummary"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/coins.get.responses.200.content.application/json; charset=utf-8.schema.properties.coins.items"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-naming-convention",
+          "message": "Items schema for collection resource list property 'coins' should use the name: Coin or CoinSummary",
+          "path": [
+            "paths",
+            "/v1/coins",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json; charset=utf-8",
+            "schema",
+            "properties",
+            "coins",
+            "items"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should yield errors › Collection resource list property items schema (referenced) is incorrectly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should yield errors › Collection resource list property items schema (referenced) is incorrectly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CoinCollection"}}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Coin"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Coin","value":{}},
+          {"op":"add","path":"/components/schemas/SingleCoin","value":{}},
+          {
+            "op": "add",
+            "path": "/components/schemas/CoinList",
+            "value": {"type":"array","items":{"$ref":"#/components/schemas/SingleCoin"}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CoinCollection",
+            "value": {"properties":{"coins":{"$ref":"#/components/schemas/CoinList"}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-naming-convention"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Items schema for collection resource list property 'coins' should use the name: Coin or CoinSummary"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/coins.get.responses.200.content.application/json.schema.properties.coins.items"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-naming-convention",
+          "message": "Items schema for collection resource list property 'coins' should use the name: Coin or CoinSummary",
+          "path": [
+            "paths",
+            "/v1/coins",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "coins",
+            "items"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should yield errors › Collection resource list property items schema (in composed model) is incorrectly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should yield errors › Collection resource list property items schema (in composed model) is incorrectly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CoinCollection"}}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1coins~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Coin"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Coin","value":{}},
+          {
+            "op": "add",
+            "path": "/components/schemas/CoinsOne",
+            "value": {"properties":{"coins":{"$ref":"#/components/schemas/CoinList"},"other_data":{"type":"string"}}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CoinsTwo",
+            "value": {"properties":{"coins":{"$ref":"#/components/schemas/CoinList"},"extra_data":{"type":"string"}}}
+          },
+          {"op":"add","path":"/components/schemas/CollectionBase","value":{}},
+          {"op":"add","path":"/components/schemas/SingleCoin","value":{}},
+          {
+            "op": "add",
+            "path": "/components/schemas/CoinList",
+            "value": {"type":"array","items":{"$ref":"#/components/schemas/SingleCoin"}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CoinCollection",
+            "value": {
+              "allOf": [
+                {"$ref":"#/components/schemas/CollectionBase"},
+                {"oneOf":[{"$ref":"#/components/schemas/CoinsOne"},{"$ref":"#/components/schemas/CoinsTwo"}]}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-naming-convention"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Items schema for collection resource list property 'coins' should use the name: Coin or CoinSummary"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/coins.get.responses.200.content.application/json.schema.allOf.1.oneOf.0.properties.coins.items"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-naming-convention",
+          "message": "Items schema for collection resource list property 'coins' should use the name: Coin or CoinSummary",
+          "path": [
+            "paths",
+            "/v1/coins",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "oneOf",
+            "0",
+            "properties",
+            "coins",
+            "items"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should yield errors › Prototype schema in POST request body is incorrectly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should yield errors › Prototype schema in POST request body is incorrectly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes",
+            "value": {
+              "post": {
+                "requestBody": {"content":{"application/json; charset=utf-8":{"schema":{"$ref":"#/components/schemas/MessMaker"}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mess"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Mess","value":{}},
+          {"op":"add","path":"/components/schemas/MessMaker","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-naming-convention"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Prototype schema (POST request body) for path '/v1/messes' should use the name: MessPrototype"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/messes.post.requestBody.content.application/json; charset=utf-8.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-naming-convention",
+          "message": "Prototype schema (POST request body) for path '/v1/messes' should use the name: MessPrototype",
+          "path": ["paths","/v1/messes","post","requestBody","content","application/json; charset=utf-8","schema"],
+          "severity": 1,
+          "range": {"start":{"line":623,"character":23},"end":{"line":624,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should yield errors › Prototype schema in referenced POST request body is incorrectly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should yield errors › Prototype schema in referenced POST request body is incorrectly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes",
+            "value": {"post":{"requestBody":{"$ref":"#/components/requestBodies/MessCreation"}}}
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mess"}}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Mess","value":{}},
+          {"op":"add","path":"/components/schemas/MessMaker","value":{}},
+          {
+            "op": "add",
+            "path": "/components/requestBodies/MessCreation",
+            "value": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MessMaker"}}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-naming-convention"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Prototype schema (POST request body) for path '/v1/messes' should use the name: MessPrototype"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/messes.post.requestBody.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-naming-convention",
+          "message": "Prototype schema (POST request body) for path '/v1/messes' should use the name: MessPrototype",
+          "path": ["paths","/v1/messes","post","requestBody","content","application/json","schema"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should yield errors › Prototype schema in PUT request body is incorrectly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should yield errors › Prototype schema in PUT request body is incorrectly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/paths/~1v1~1messes","value":{}},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1messes~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Mess"}}}}}
+              },
+              "put": {
+                "requestBody": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MessMaker"}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Mess","value":{}},
+          {"op":"add","path":"/components/schemas/MessMaker","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-naming-convention"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Prototype schema (PUT request body) for path '/v1/messes/{id}' should use the name: MessPrototype"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/messes/{id}.put.requestBody.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-naming-convention",
+          "message": "Prototype schema (PUT request body) for path '/v1/messes/{id}' should use the name: MessPrototype",
+          "path": ["paths","/v1/messes/{id}","put","requestBody","content","application/json","schema"],
+          "severity": 1,
+          "range": {"start":{"line":637,"character":23},"end":{"line":638,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should yield errors › Patch schema (merge patch) is incorrectly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should yield errors › Patch schema (merge patch) is incorrectly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/paths/~1v1~1jeans","value":{}},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1jeans~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Jeans"}}}}}
+              },
+              "patch": {
+                "requestBody": {
+                  "content": {
+                    "application/merge-patch+json; charset=utf-8": {"schema":{"$ref":"#/components/schemas/JeansUpdater"}}
+                  }
+                }
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Jeans","value":{}},
+          {"op":"add","path":"/components/schemas/JeansUpdater","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-naming-convention"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Patch schema for path '/v1/jeans/{id}' should use the name: JeansPatch"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/jeans/{id}.patch.requestBody.content.application/merge-patch+json; charset=utf-8.schema"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-naming-convention",
+          "message": "Patch schema for path '/v1/jeans/{id}' should use the name: JeansPatch",
+          "path": [
+            "paths",
+            "/v1/jeans/{id}",
+            "patch",
+            "requestBody",
+            "content",
+            "application/merge-patch+json; charset=utf-8",
+            "schema"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":637,"character":23},"end":{"line":638,"character":59}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-naming-convention/Spectral rule: ibm-schema-naming-convention › Should yield errors › Patch schema (json patch) is incorrectly named",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-naming-convention.test.js",
+      "case": "Spectral rule: ibm-schema-naming-convention › Should yield errors › Patch schema (json patch) is incorrectly named"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-naming-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaNamingConvention"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/paths/~1v1~1jeans","value":{}},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1jeans~1{id}",
+            "value": {
+              "get": {
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Jeans"}}}}}
+              },
+              "patch": {
+                "requestBody": {"content":{"application/json-patch+json":{"schema":{"$ref":"#/components/schemas/JeansUpdater"}}}}
+              }
+            }
+          },
+          {"op":"add","path":"/components/schemas/Jeans","value":{}},
+          {"op":"add","path":"/components/schemas/JeansUpdater","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-naming-convention"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Patch schema for path '/v1/jeans/{id}' should use the name: JeansPatch"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/jeans/{id}.patch.requestBody.content.application/json-patch+json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-naming-convention",
+          "message": "Patch schema for path '/v1/jeans/{id}' should use the name: JeansPatch",
+          "path": ["paths","/v1/jeans/{id}","patch","requestBody","content","application/json-patch+json","schema"],
+          "severity": 1,
+          "range": {"start":{"line":637,"character":23},"end":{"line":638,"character":59}}
+        }
+      ]
+    }
+  }
+]

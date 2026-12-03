@@ -1,0 +1,989 @@
+[
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should not error with a clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should not error with a clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should not error with properly defined allOf, anyOf, and oneOf schemas",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should not error with properly defined allOf, anyOf, and oneOf schemas"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "parameters": [
+                  {
+                    "name": "metadata",
+                    "in": "header",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "required": ["foo"],
+                          "allOf": [
+                            {"type":"object","properties":{"foo":{"type":"string"}}},
+                            {"type":"object","properties":{"bar":{"type":"string"}}}
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": ["foo"],
+                        "anyOf": [
+                          {"type":"object","properties":{"foo":{"type":"string"},"bar":{"type":"string"}}},
+                          {"type":"object","properties":{"foo":{"type":"string"},"baz":{"type":"string"}}}
+                        ]
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "201": {
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "required": ["foo"],
+                          "oneOf": [
+                            {"type":"object","properties":{"foo":{"type":"string"},"bar":{"type":"string"}}},
+                            {"type":"object","properties":{"foo":{"type":"string"},"baz":{"type":"string"}}}
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should not error if not schema is missing a required property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should not error if not schema is missing a required property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "parameters": [
+                  {
+                    "name": "metadata",
+                    "in": "header",
+                    "content": {
+                      "application/json": {
+                        "schema": {"type":"object","not":{"type":"object","required":["foo"],"properties":{"baz":{"type":"string"}}}}
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should not error if \"required\" in separate allOf element",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should not error if \"required\" in separate allOf element"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/DrinkCollection/example"},
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkCollection/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/TokenPaginationBase"},
+              {
+                "type": "object",
+                "required": ["drinks"],
+                "properties": {
+                  "drinks": {
+                    "description": "The set of Drink instances in this page of results.",
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 50,
+                    "items": {"$ref":"#/components/schemas/Drink"}
+                  }
+                }
+              },
+              {"required":["first"]}
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should error if allOf schema is missing a required property (\"required\" in main schema)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should error if allOf schema is missing a required property (\"required\" in main schema)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "parameters": [
+                  {
+                    "name": "metadata",
+                    "in": "header",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "required": ["foo"],
+                          "allOf": [
+                            {"type":"object","properties":{"baz":{"type":"string"}}},
+                            {"type":"object","properties":{"bar":{"type":"string"}}}
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-define-required-properties"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required property must be defined in the schema: foo"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.v1/books.post.parameters.0.content.application/json.schema.required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-define-required-properties",
+          "message": "Required property must be defined in the schema: foo",
+          "path": ["paths","v1/books","post","parameters","0","content","application/json","schema","required"],
+          "severity": 0,
+          "range": {"start":{"line":628,"character":29},"end":{"line":629,"character":25}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should error if allOf schema is missing a required property (\"required\" in allOf element)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should error if allOf schema is missing a required property (\"required\" in allOf element)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "parameters": [
+                  {
+                    "name": "metadata",
+                    "in": "header",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "allOf": [
+                            {"type":"object","required":["baz"],"properties":{"baz":{"type":"string"}}},
+                            {"type":"object","required":["bar"],"properties":{"bar":{"type":"string"}}},
+                            {"required":["foo"]}
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-define-required-properties"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required property must be defined in the schema: foo"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.v1/books.post.parameters.0.content.application/json.schema.allOf.2.required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-define-required-properties",
+          "message": "Required property must be defined in the schema: foo",
+          "path": [
+            "paths",
+            "v1/books",
+            "post",
+            "parameters",
+            "0",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "2",
+            "required"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":652,"character":33},"end":{"line":653,"character":29}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should error if anyOf schema is missing a required property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should error if anyOf schema is missing a required property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": ["foo"],
+                        "anyOf": [
+                          {"type":"object","properties":{"foo":{"type":"string"},"bar":{"type":"string"}}},
+                          {"type":"object","properties":{"baz":{"type":"string"}}}
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-define-required-properties"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required property must be defined in the schema: foo"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.v1/books.post.requestBody.content.application/json.schema.required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-define-required-properties",
+          "message": "Required property must be defined in the schema: foo",
+          "path": ["paths","v1/books","post","requestBody","content","application/json","schema","required"],
+          "severity": 0,
+          "range": {"start":{"line":625,"character":27},"end":{"line":626,"character":23}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should error if oneOf schema is missing a required property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should error if oneOf schema is missing a required property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "responses": {
+                  "201": {
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "required": ["foo"],
+                          "oneOf": [
+                            {"type":"object","properties":{"foo":{"type":"string"},"bar":{"type":"string"}}},
+                            {"type":"object","properties":{"baz":{"type":"string"}}}
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-define-required-properties"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required property must be defined in the schema: foo"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.v1/books.post.responses.201.content.application/json.schema.required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-define-required-properties",
+          "message": "Required property must be defined in the schema: foo",
+          "path": ["paths","v1/books","post","responses","201","content","application/json","schema","required"],
+          "severity": 0,
+          "range": {"start":{"line":626,"character":29},"end":{"line":627,"character":25}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should error if nested oneOf schema is missing a required property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should error if nested oneOf schema is missing a required property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "responses": {
+                  "201": {
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "required": ["foo"],
+                          "oneOf": [
+                            {"type":"object","properties":{"foo":{"type":"string"},"bar":{"type":"string"}}},
+                            {
+                              "type": "object",
+                              "oneOf": [
+                                {"type":"object","properties":{"foo":{"type":"string"},"baz":{"type":"string"}}},
+                                {"type":"object","properties":{"bat":{"type":"string"}}}
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-define-required-properties"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required property must be defined in the schema: foo"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.v1/books.post.responses.201.content.application/json.schema.required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-define-required-properties",
+          "message": "Required property must be defined in the schema: foo",
+          "path": ["paths","v1/books","post","responses","201","content","application/json","schema","required"],
+          "severity": 0,
+          "range": {"start":{"line":626,"character":29},"end":{"line":627,"character":25}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should error if anyOf list element schema is missing a required property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should error if anyOf list element schema is missing a required property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "anyOf": [
+                          {"type":"object","properties":{"foo":{"type":"string"},"bar":{"type":"string"}}},
+                          {"type":"object","properties":{"baz":{"type":"string"}},"required":["foo"]}
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-define-required-properties"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required property must be defined in the schema: foo"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.v1/books.post.requestBody.content.application/json.schema.anyOf.1.required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-define-required-properties",
+          "message": "Required property must be defined in the schema: foo",
+          "path": [
+            "paths",
+            "v1/books",
+            "post",
+            "requestBody",
+            "content",
+            "application/json",
+            "schema",
+            "anyOf",
+            "1",
+            "required"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":644,"character":31},"end":{"line":645,"character":27}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should error if oneOf list element schema is missing a required property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should error if oneOf list element schema is missing a required property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "responses": {
+                  "201": {
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "oneOf": [
+                            {"type":"object","properties":{"foo":{"type":"string"},"bar":{"type":"string"}}},
+                            {"type":"object","properties":{"baz":{"type":"string"}},"required":["foo"]}
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-define-required-properties"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Required property must be defined in the schema: foo"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.v1/books.post.responses.201.content.application/json.schema.oneOf.1.required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-define-required-properties",
+          "message": "Required property must be defined in the schema: foo",
+          "path": [
+            "paths",
+            "v1/books",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "oneOf",
+            "1",
+            "required"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":645,"character":33},"end":{"line":646,"character":29}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-property-missing/Spectral rule: ibm-define-required-properties › should error for schemas that are missing definitions for required properties",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-property-missing.test.js",
+      "case": "Spectral rule: ibm-define-required-properties › should error for schemas that are missing definitions for required properties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-define-required-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredPropertyMissing"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "parameters": [
+                  {
+                    "name": "metadata",
+                    "in": "header",
+                    "content": {"application/json":{"schema":{"type":"object","required":["foo"],"properties":{}}}}
+                  }
+                ],
+                "requestBody": {"content":{"application/json":{"schema":{"type":"object","required":["foo"],"properties":{}}}}},
+                "responses": {
+                  "201": {"content":{"application/json":{"schema":{"type":"object","required":["foo"],"properties":{}}}}}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":null,"matcher":"toBe","expected":["ibm-define-required-properties"],"pass":true},
+        {
+          "actual": null,
+          "matcher": "toBe",
+          "expected": ["Required property must be defined in the schema: foo"],
+          "pass": true
+        },
+        {"actual":null,"matcher":"toBe","expected":[0],"pass":true},
+        {"actual":null,"matcher":"toBe","expected":["ibm-define-required-properties"],"pass":true},
+        {
+          "actual": null,
+          "matcher": "toBe",
+          "expected": ["Required property must be defined in the schema: foo"],
+          "pass": true
+        },
+        {"actual":null,"matcher":"toBe","expected":[0],"pass":true},
+        {"actual":null,"matcher":"toBe","expected":["ibm-define-required-properties"],"pass":true},
+        {
+          "actual": null,
+          "matcher": "toBe",
+          "expected": ["Required property must be defined in the schema: foo"],
+          "pass": true
+        },
+        {"actual":null,"matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.v1/books.post.parameters.0.content.application/json.schema.required"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.v1/books.post.requestBody.content.application/json.schema.required"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.v1/books.post.responses.201.content.application/json.schema.required"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-define-required-properties",
+          "message": "Required property must be defined in the schema: foo",
+          "path": ["paths","v1/books","post","parameters","0","content","application/json","schema","required"],
+          "severity": 0,
+          "range": {"start":{"line":628,"character":29},"end":{"line":629,"character":25}}
+        },
+        {
+          "code": "ibm-define-required-properties",
+          "message": "Required property must be defined in the schema: foo",
+          "path": ["paths","v1/books","post","requestBody","content","application/json","schema","required"],
+          "severity": 0,
+          "range": {"start":{"line":642,"character":27},"end":{"line":643,"character":23}}
+        },
+        {
+          "code": "ibm-define-required-properties",
+          "message": "Required property must be defined in the schema: foo",
+          "path": ["paths","v1/books","post","responses","201","content","application/json","schema","required"],
+          "severity": 0,
+          "range": {"start":{"line":656,"character":29},"end":{"line":657,"character":25}}
+        }
+      ]
+    }
+  }
+]

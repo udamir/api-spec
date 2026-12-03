@@ -1,0 +1,183 @@
+[
+  {
+    "id": "ibm-openapi-validator/prefer-token-pagination/Spectral rule: ibm-prefer-token-pagination › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/prefer-token-pagination.test.js",
+      "case": "Spectral rule: ibm-prefer-token-pagination › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-prefer-token-pagination": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "preferTokenPagination"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/prefer-token-pagination/Spectral rule: ibm-prefer-token-pagination › Should yield errors › Warn for paginated operation with offset/limit style pagination",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/prefer-token-pagination.test.js",
+      "case": "Spectral rule: ibm-prefer-token-pagination › Should yield errors › Warn for paginated operation with offset/limit style pagination"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-prefer-token-pagination": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "preferTokenPagination"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"replace","path":"/paths/~1v1~1drinks/get/parameters/0/name","value":"offset"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/get/parameters/0/description",
+            "value": "The offset (origin 0) of the first item to return."
+          },
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/parameters/0/schema/pattern"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/parameters/0/schema/minLength"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/parameters/0/schema/maxLength"},
+          {"op":"replace","path":"/paths/~1v1~1drinks/get/parameters/0/schema/type","value":"integer"},
+          {"op":"add","path":"/paths/~1v1~1drinks/get/parameters/0/schema/format","value":"int32"},
+          {"op":"add","path":"/paths/~1v1~1drinks/get/parameters/0/schema/minimum","value":0},
+          {"op":"remove","path":"/components/schemas/DrinkCollection/allOf/0/$ref"},
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkCollection/allOf/0/description",
+            "value": "A base schema containing properties that support offset-limit pagination."
+          },
+          {"op":"add","path":"/components/schemas/DrinkCollection/allOf/0/type","value":"object"},
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkCollection/allOf/0/required",
+            "value": ["offset","limit","total_count"]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkCollection/allOf/0/properties",
+            "value": {
+              "offset": {
+                "description": "The offset (origin 0) of the first item returned in the result page.",
+                "type": "integer",
+                "format": "int32"
+              },
+              "limit": {"description":"The number of items returned in the result page.","type":"integer","format":"int32"},
+              "total_count": {
+                "description": "The total number of items across all result pages.",
+                "type": "integer",
+                "format": "int32"
+              },
+              "first": {
+                "description": "Contains a link to a page of paginated results",
+                "type": "object",
+                "properties": {
+                  "href": {
+                    "description": "The link value",
+                    "type": "string",
+                    "pattern": "[a-zA-Z0-9 ]+",
+                    "minLength": 1,
+                    "maxLength": 30
+                  }
+                }
+              },
+              "next": {
+                "description": "Contains a link to a page of paginated results",
+                "type": "object",
+                "properties": {
+                  "href": {
+                    "description": "The link value",
+                    "type": "string",
+                    "pattern": "[a-zA-Z0-9 ]+",
+                    "minLength": 1,
+                    "maxLength": 30
+                  }
+                }
+              },
+              "previous": {
+                "description": "Contains a link to a page of paginated results",
+                "type": "object",
+                "properties": {
+                  "href": {
+                    "description": "The link value",
+                    "type": "string",
+                    "pattern": "[a-zA-Z0-9 ]+",
+                    "minLength": 1,
+                    "maxLength": 30
+                  }
+                }
+              },
+              "last": {
+                "description": "Contains a link to a page of paginated results",
+                "type": "object",
+                "properties": {
+                  "href": {
+                    "description": "The link value",
+                    "type": "string",
+                    "pattern": "[a-zA-Z0-9 ]+",
+                    "minLength": 1,
+                    "maxLength": 30
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-prefer-token-pagination"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Token-based pagination is recommended over offset/limit pagination"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./v1/drinks.get"],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-prefer-token-pagination",
+          "message": "Token-based pagination is recommended over offset/limit pagination",
+          "path": ["paths","/v1/drinks","get"],
+          "severity": 1,
+          "range": {"start":{"line":78,"character":12},"end":{"line":135,"character":63}}
+        }
+      ]
+    }
+  }
+]

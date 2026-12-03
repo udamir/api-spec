@@ -1,0 +1,141 @@
+[
+  {
+    "id": "ibm-openapi-validator/response-example/Spectral rule: ibm-success-response-example › should not error with a clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/response-example.test.js",
+      "case": "Spectral rule: ibm-success-response-example › should not error with a clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-success-response-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "responseExampleExists"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/response-example/Spectral rule: ibm-success-response-example › should not error if response has an `examples` field",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/response-example.test.js",
+      "case": "Spectral rule: ibm-success-response-example › should not error if response has an `examples` field"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-success-response-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "responseExampleExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/201/content/application~1json/examples",
+            "value": [{"value":{"name":"The Return of the King"}}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/response-example/Spectral rule: ibm-success-response-example › should warn if a response has no example",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/response-example.test.js",
+      "case": "Spectral rule: ibm-success-response-example › should warn if a response has no example"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-success-response-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "responseExampleExists"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1movies/post/responses/201/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/201/content/application~1json/schema/type",
+            "value": "object"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-success-response-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Response bodies should include an example response"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path",
+          "matcher": "toStrictEqual",
+          "expected": [["paths","/v1/movies","post","responses","201","content","application/json"]],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-success-response-example",
+          "message": "Response bodies should include an example response",
+          "path": ["paths","/v1/movies","post","responses","201","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":302,"character":33},"end":{"line":304,"character":34}}
+        }
+      ]
+    }
+  }
+]

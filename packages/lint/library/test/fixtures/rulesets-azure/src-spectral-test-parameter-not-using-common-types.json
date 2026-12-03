@@ -1,0 +1,303 @@
+[
+  {
+    "id": "azure-openapi-validator/parameter-not-using-common-types/ParameterNotUsingCommonTypes should find errors path parameters",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/parameter-not-using-common-types.test.ts",
+      "case": "ParameterNotUsingCommonTypes should find errors path parameters"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ParameterNotUsingCommonTypes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "get": {
+                "operationId": "Path_Get",
+                "parameters": [
+                  {"name":"location","in":"path","required":true,"type":"string","description":"test location"},
+                  {"name":"scope","in":"path","required":true,"type":"string","description":"test scope"}
+                ],
+                "responses": {"200":{"description":"Success"}}
+              },
+              "put": {
+                "operationId": "Path_Put",
+                "parameters": [{"name":"api-version","in":"path","required":true,"type":"string","description":"test location"}],
+                "responses": {"200":{"description":"Success"}}
+              }
+            }
+          },
+          "parameters": {
+            "ServiceNameParameter": {
+              "name": "serviceName",
+              "in": "path",
+              "description": "The name of the Service resource.",
+              "required": true,
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "resolver": "none",
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[3],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.parameters.0.name"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["Not using the common-types defined parameter \"location\"."],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.parameters.1.name"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toContain",
+          "expected": ["Not using the common-types defined parameter \"scope\"."],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.put.parameters.0.name"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].message",
+          "matcher": "toContain",
+          "expected": ["Not using the common-types defined parameter \"api-version\"."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ParameterNotUsingCommonTypes",
+          "message": "Not using the common-types defined parameter \"location\".",
+          "path": ["paths","/api/Paths","get","parameters","0","name"],
+          "severity": 0,
+          "range": {"start":{"line":8,"character":20},"end":{"line":8,"character":30}}
+        },
+        {
+          "code": "ParameterNotUsingCommonTypes",
+          "message": "Not using the common-types defined parameter \"scope\".",
+          "path": ["paths","/api/Paths","get","parameters","1","name"],
+          "severity": 0,
+          "range": {"start":{"line":15,"character":20},"end":{"line":15,"character":27}}
+        },
+        {
+          "code": "ParameterNotUsingCommonTypes",
+          "message": "Not using the common-types defined parameter \"api-version\".",
+          "path": ["paths","/api/Paths","put","parameters","0","name"],
+          "severity": 0,
+          "range": {"start":{"line":32,"character":20},"end":{"line":32,"character":33}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/parameter-not-using-common-types/ParameterNotUsingCommonTypes should find errors global parameters",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/parameter-not-using-common-types.test.ts",
+      "case": "ParameterNotUsingCommonTypes should find errors global parameters"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ParameterNotUsingCommonTypes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "get": {
+                "operationId": "Path_Get",
+                "parameters": [{"$ref":"#/parameters/SubscriptionIdParameter"},{"$ref":"#/parameters/ApiVersionParameter"}],
+                "responses": {"200":{"description":"Success"}}
+              },
+              "put": {
+                "operationId": "Path_Put",
+                "parameters": [{"$ref":"#/parameters/ApiVersionParameter"}],
+                "responses": {"200":{"description":"Success"}}
+              }
+            }
+          },
+          "parameters": {
+            "SubscriptionIdParameter": {
+              "name": "subscriptionId",
+              "in": "path",
+              "required": true,
+              "type": "string",
+              "description": "test subscription id"
+            },
+            "ApiVersionParameter": {"name":"api-version","in":"path","required":true,"type":"string","description":"test api version"}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "resolver": "none",
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["parameters.SubscriptionIdParameter.name"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["Not using the common-types defined parameter \"subscriptionId\"."],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["parameters.ApiVersionParameter.name"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toContain",
+          "expected": ["Not using the common-types defined parameter \"api-version\"."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ParameterNotUsingCommonTypes",
+          "message": "Not using the common-types defined parameter \"subscriptionId\".",
+          "path": ["parameters","SubscriptionIdParameter","name"],
+          "severity": 0,
+          "range": {"start":{"line":37,"character":14},"end":{"line":37,"character":30}}
+        },
+        {
+          "code": "ParameterNotUsingCommonTypes",
+          "message": "Not using the common-types defined parameter \"api-version\".",
+          "path": ["parameters","ApiVersionParameter","name"],
+          "severity": 0,
+          "range": {"start":{"line":44,"character":14},"end":{"line":44,"character":27}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/parameter-not-using-common-types/ParameterNotUsingCommonTypes should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/parameter-not-using-common-types.test.ts",
+      "case": "ParameterNotUsingCommonTypes should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ParameterNotUsingCommonTypes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "get": {
+                "operationId": "Path_Get",
+                "parameters": [
+                  {
+                    "$ref": "../../../../../common-types/resource-management/v2/types.json#/parameters/ApiVersionParameter"
+                  },
+                  {
+                    "$ref": "../../../../../common-types/resource-management/v3/types.json#/parameters/SubscriptionIdParameter"
+                  },
+                  {
+                    "$ref": "../../../../../common-types/resource-management/v4/types.json#/parameters/ResourceGroupNameParameter"
+                  },
+                  {"name":"testScope","in":"path","required":true,"type":"string","description":"test scope"}
+                ],
+                "responses": {"200":{"description":"Success"}}
+              }
+            }
+          },
+          "parameters": {
+            "ServiceNameParameter": {
+              "name": "serviceName",
+              "in": "path",
+              "description": "The name of the Service resource.",
+              "required": true,
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "resolver": "none",
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

@@ -1,0 +1,115 @@
+[
+  {
+    "id": "apisyouwonthate-style-guide/no-unknown-error-format#0",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/no-unknown-error-format.test.ts",
+      "case": "valid error format (JSON:API)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"no-unknown-error-format":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\",\"contact\":{}},\"paths\":{\"/unknown-error\":{\"get\":{\"summary\":\"Your GET endpoint\",\"responses\":{\"400\":{\"description\":\"Error\",\"content\":{\"application/vnd.api+json\":{}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {"match":"exact","filter":{"code":"no-unknown-error-format"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "apisyouwonthate-style-guide/no-unknown-error-format#1",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/no-unknown-error-format.test.ts",
+      "case": "valid error format (RFC 7807, XML)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"no-unknown-error-format":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\",\"contact\":{}},\"paths\":{\"/unknown-error\":{\"get\":{\"summary\":\"Your GET endpoint\",\"responses\":{\"400\":{\"description\":\"Error\",\"content\":{\"application/problem+xml\":{}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {"match":"exact","filter":{"code":"no-unknown-error-format"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "apisyouwonthate-style-guide/no-unknown-error-format#2",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/no-unknown-error-format.test.ts",
+      "case": "valid error format (RFC 7807, JSON)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"no-unknown-error-format":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\",\"contact\":{}},\"paths\":{\"/unknown-error\":{\"get\":{\"summary\":\"Your GET endpoint\",\"responses\":{\"400\":{\"description\":\"Error\",\"content\":{\"application/problem+json\":{}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {"match":"exact","filter":{"code":"no-unknown-error-format"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "apisyouwonthate-style-guide/no-unknown-error-format#3",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/no-unknown-error-format.test.ts",
+      "case": "invalid error format (plain JSON)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"no-unknown-error-format":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\",\"contact\":{}},\"paths\":{\"/unknown-error\":{\"get\":{\"summary\":\"Your GET endpoint\",\"responses\":{\"400\":{\"description\":\"Error\",\"content\":{\"application/json\":{}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"no-unknown-error-format"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Error response should use a standard error format.",
+          "path": ["paths","/unknown-error","get","responses","400","content","application/json"],
+          "severity": 1
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "no-unknown-error-format",
+          "message": "Error response should use a standard error format.",
+          "path": ["paths","/unknown-error","get","responses","400","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":0,"character":193},"end":{"line":0,"character":195}}
+        }
+      ]
+    }
+  }
+]

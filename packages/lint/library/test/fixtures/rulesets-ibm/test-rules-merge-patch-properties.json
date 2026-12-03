@@ -1,0 +1,621 @@
+[
+  {
+    "id": "ibm-openapi-validator/merge-patch-properties/Spectral rule: ibm-dont-require-merge-patch-properties › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/merge-patch-properties.test.js",
+      "case": "Spectral rule: ibm-dont-require-merge-patch-properties › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-dont-require-merge-patch-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "mergePatchProperties"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/merge-patch-properties/Spectral rule: ibm-dont-require-merge-patch-properties › Should not yield errors › Patch requestBody not merge-patch",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/merge-patch-properties.test.js",
+      "case": "Spectral rule: ibm-dont-require-merge-patch-properties › Should not yield errors › Patch requestBody not merge-patch"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-dont-require-merge-patch-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "mergePatchProperties"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/components/requestBodies/UpdateCarRequest/content/application~1merge-patch+json; charset=utf-8"
+          },
+          {
+            "op": "add",
+            "path": "/components/requestBodies/UpdateCarRequest/content/application~1json",
+            "value": {
+              "schema": {"$ref":"#/components/schemas/Car"},
+              "examples": {"RequestExample":{"$ref":"#/components/examples/CarExample"}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/merge-patch-properties/Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody schema defines required properties",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/merge-patch-properties.test.js",
+      "case": "Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody schema defines required properties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-dont-require-merge-patch-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "mergePatchProperties"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/requestBodies/UpdateCarRequest/content/application~1merge-patch+json; charset=utf-8/schema/$ref",
+            "value": "#/components/schemas/Car"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-dont-require-merge-patch-properties"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A JSON merge-patch requestBody should have no required properties"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.requestBody.content.application/merge-patch+json; charset=utf-8.schema"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-dont-require-merge-patch-properties",
+          "message": "A JSON merge-patch requestBody should have no required properties",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "requestBody",
+            "content",
+            "application/merge-patch+json; charset=utf-8",
+            "schema"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/merge-patch-properties/Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody schema defines minProperties",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/merge-patch-properties.test.js",
+      "case": "Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody schema defines minProperties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-dont-require-merge-patch-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "mergePatchProperties"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"add","path":"/components/schemas/CarPatch/minProperties","value":1}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-dont-require-merge-patch-properties"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A JSON merge-patch requestBody should have no required properties"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.requestBody.content.application/merge-patch+json; charset=utf-8.schema"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-dont-require-merge-patch-properties",
+          "message": "A JSON merge-patch requestBody should have no required properties",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "requestBody",
+            "content",
+            "application/merge-patch+json; charset=utf-8",
+            "schema"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/merge-patch-properties/Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody defines required properties in allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/merge-patch-properties.test.js",
+      "case": "Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody defines required properties in allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-dont-require-merge-patch-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "mergePatchProperties"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/CarPatch/description"},
+          {"op":"remove","path":"/components/schemas/CarPatch/type"},
+          {"op":"remove","path":"/components/schemas/CarPatch/properties"},
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatch/allOf",
+            "value": [{"$ref":"#/components/schemas/CarPatchProperties"},{"required":["make","model"]}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatchProperties",
+            "value": {
+              "description": "Information about a car.",
+              "type": "object",
+              "properties": {
+                "make": {"description":"The car make.","type":"string","minLength":1,"maxLength":32,"pattern":"^.*$"},
+                "model": {"$ref":"#/components/schemas/CarModelType"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-dont-require-merge-patch-properties"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A JSON merge-patch requestBody should have no required properties"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.requestBody.content.application/merge-patch+json; charset=utf-8.schema"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-dont-require-merge-patch-properties",
+          "message": "A JSON merge-patch requestBody should have no required properties",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "requestBody",
+            "content",
+            "application/merge-patch+json; charset=utf-8",
+            "schema"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/merge-patch-properties/Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody defines minProperties in allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/merge-patch-properties.test.js",
+      "case": "Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody defines minProperties in allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-dont-require-merge-patch-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "mergePatchProperties"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/CarPatch/description"},
+          {"op":"remove","path":"/components/schemas/CarPatch/type"},
+          {"op":"remove","path":"/components/schemas/CarPatch/properties"},
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatch/allOf",
+            "value": [{"$ref":"#/components/schemas/CarPatchProperties"},{"minProperties":1}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatchProperties",
+            "value": {
+              "description": "Information about a car.",
+              "type": "object",
+              "properties": {
+                "make": {"description":"The car make.","type":"string","minLength":1,"maxLength":32,"pattern":"^.*$"},
+                "model": {"$ref":"#/components/schemas/CarModelType"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-dont-require-merge-patch-properties"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A JSON merge-patch requestBody should have no required properties"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.requestBody.content.application/merge-patch+json; charset=utf-8.schema"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-dont-require-merge-patch-properties",
+          "message": "A JSON merge-patch requestBody should have no required properties",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "requestBody",
+            "content",
+            "application/merge-patch+json; charset=utf-8",
+            "schema"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/merge-patch-properties/Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody defines required in nested allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/merge-patch-properties.test.js",
+      "case": "Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody defines required in nested allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-dont-require-merge-patch-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "mergePatchProperties"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/CarPatch/description"},
+          {"op":"remove","path":"/components/schemas/CarPatch/type"},
+          {"op":"remove","path":"/components/schemas/CarPatch/properties"},
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatch/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/CarPatchProperties"},
+              {"allOf":[{"allOf":[{"required":["make","model"]}]}]}
+            ]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatchProperties",
+            "value": {
+              "description": "Information about a car.",
+              "type": "object",
+              "properties": {
+                "make": {"description":"The car make.","type":"string","minLength":1,"maxLength":32,"pattern":"^.*$"},
+                "model": {"$ref":"#/components/schemas/CarModelType"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-dont-require-merge-patch-properties"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A JSON merge-patch requestBody should have no required properties"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.requestBody.content.application/merge-patch+json; charset=utf-8.schema"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-dont-require-merge-patch-properties",
+          "message": "A JSON merge-patch requestBody should have no required properties",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "requestBody",
+            "content",
+            "application/merge-patch+json; charset=utf-8",
+            "schema"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/merge-patch-properties/Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody defines minProperties in nested allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/merge-patch-properties.test.js",
+      "case": "Spectral rule: ibm-dont-require-merge-patch-properties › Should yield errors › Patch requestBody defines minProperties in nested allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-dont-require-merge-patch-properties": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "mergePatchProperties"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/CarPatch/description"},
+          {"op":"remove","path":"/components/schemas/CarPatch/type"},
+          {"op":"remove","path":"/components/schemas/CarPatch/properties"},
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatch/allOf",
+            "value": [{"$ref":"#/components/schemas/CarPatchProperties"},{"allOf":[{"allOf":[{"minProperties":1}]}]}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/CarPatchProperties",
+            "value": {
+              "description": "Information about a car.",
+              "type": "object",
+              "properties": {
+                "make": {"description":"The car make.","type":"string","minLength":1,"maxLength":32,"pattern":"^.*$"},
+                "model": {"$ref":"#/components/schemas/CarModelType"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-dont-require-merge-patch-properties"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A JSON merge-patch requestBody should have no required properties"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.requestBody.content.application/merge-patch+json; charset=utf-8.schema"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-dont-require-merge-patch-properties",
+          "message": "A JSON merge-patch requestBody should have no required properties",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "requestBody",
+            "content",
+            "application/merge-patch+json; charset=utf-8",
+            "schema"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,138 @@
+[
+  {
+    "id": "ibm-openapi-validator/examples-name-contains-space/Spectral rule: ibm-no-space-in-example-name › should not error with a clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/examples-name-contains-space.test.js",
+      "case": "Spectral rule: ibm-no-space-in-example-name › should not error with a clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-space-in-example-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "examplesNameContainsSpace"
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/examples-name-contains-space/Spectral rule: ibm-no-space-in-example-name › should error if a response example name contains a space",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/examples-name-contains-space.test.js",
+      "case": "Spectral rule: ibm-no-space-in-example-name › should error if a response example name contains a space"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-space-in-example-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "examplesNameContainsSpace"
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/v1~1books",
+            "value": {
+              "post": {
+                "responses": {
+                  "201": {
+                    "description": "The created book",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {"title":{"type":"string"},"author":{"type":"string"},"length":{"type":"integer"}}
+                        },
+                        "examples": {
+                          "create book response example": {"value":"{\"title\": \"Dune\", \"author\": \"Frank Herbert\", length: 412 }"}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-space-in-example-name"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Examples name should not contain space"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path",
+          "matcher": "toStrictEqual",
+          "expected": [
+            [
+              "paths",
+              "v1/books",
+              "post",
+              "responses",
+              "201",
+              "content",
+              "application/json",
+              "examples",
+              "create book response example"
+            ]
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-space-in-example-name",
+          "message": "Examples name should not contain space",
+          "path": [
+            "paths",
+            "v1/books",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "examples",
+            "create book response example"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":640,"character":49},"end":{"line":641,"character":97}}
+        }
+      ]
+    }
+  }
+]
