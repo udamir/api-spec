@@ -20,8 +20,7 @@
   },
   "dependencies": {
     "@fast-lint/core": "workspace:*",
-    "api-ref-bundler": "1.1.0",
-    "json-crawl": "1.2.0"
+    "api-ref-bundler": "1.1.0"
   },
   "engines": {
     "node": ">=22.18"

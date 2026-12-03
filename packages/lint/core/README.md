@@ -27,7 +27,7 @@ Shared types and helpers of every fast-lint package. No runtime dependencies; ru
 | `itemAt` | indexed read after a bounds check (throws `RangeError` outside) |
 | `toPointer`, `fromPointer`, `toFragmentPointer`, `escapePointerToken`, `unescapePointerToken` | JSON Pointers (RFC 6901) and Spectral's `#/...` fragments |
 | `getPath`, `isPathPrefix`, `printDotPath` | path access and Spectral's dot printing |
-| `LineMap`, `lineStarts`, `range`, `EMPTY_RANGE` | offsets to line/character, built lazily |
+| `LineMap`, `lineStarts`, `LineEndings`, `range`, `EMPTY_RANGE` | offsets to line/character; the line index is built lazily in one linear pass; line endings are `"any"` (`\n`, `\r\n`, lone `\r`; the default, JSON) or `"lf"` (`\n` only, `@stoplight/yaml`); `LineMap.starts` exposes the line starts |
 | `toSeverity`, `isSeverityValue`, `severityName`, `SEVERITY` | Spectral severity values |
 | `codePointCompare`, `textCollator`, `numericCollator`, `compareRanges`, `sign` | deterministic ordering |
 | `FastLintError`, `errorMessage` | the error type crossing packages (`code` + message) |

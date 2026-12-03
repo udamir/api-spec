@@ -19,8 +19,7 @@
     "build": "vp pack"
   },
   "dependencies": {
-    "@fast-lint/core": "workspace:*",
-    "json-crawl": "1.2.0"
+    "@fast-lint/core": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

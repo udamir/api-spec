@@ -7,11 +7,11 @@ fast-lint is a pnpm workspace of small packages, one per responsibility, followi
 | Package | Responsibility | Runtime dependencies |
 |---|---|---|
 | `@fast-lint/core` | shared types (results, ranges, locations, formats, the compiled ruleset IR, the model node), JSON guards, JSON paths and pointers, line maps, severities, deterministic ordering, the error type | none |
-| `@fast-lint/query` | JSONPath parser (Spectral/nimma dialect), filter-expression VM, one-pass automaton that matches many expressions in one walk | json-crawl |
-| `@fast-lint/validator` | interpreting JSON Schema validator (draft 4, 6, 7, 2019-09, 2020-12, OpenAPI 3.0 schema dialect) with Ajv-identical errors and Spectral-identical messages; Ajv only as a lazy fallback | ajv (optional, lazy) |
+| `@fast-lint/query` | JSONPath parser (Spectral/nimma dialect), filter-expression VM, one-pass automaton that matches many expressions in one walk | none |
+| `@fast-lint/validator` | interpreting JSON Schema validator (draft 4, 6, 7, 2019-09, 2020-12, OpenAPI 3.0 schema dialect) with Ajv-identical errors and Spectral-identical messages; Ajv only as a lazy fallback | ajv, ajv-draft-04, ajv-errors (optional, lazy) |
 | `@fast-lint/adapters` | text → `ParsedDocument`: JSON (native parse + structural scan), YAML (`@stoplight/yaml-ast-parser`, Spectral-identical diagnostics and ranges), `.proto` modules and buf images (protoapi, lazy) | @stoplight/yaml-ast-parser, protoapi (lazy) |
-| `@fast-lint/resolver` | bundling of multi-file APIs into one document with a bundle source map, cut-mode dereference (Spectral's resolved tree), two-phase origin mapping, Spectral-shaped inventory views | api-ref-bundler, json-crawl |
-| `@fast-lint/model` | format detection (OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, ProtoAPI), kind trees, scope and canonical kinds, the model crawl that follows references | json-crawl |
+| `@fast-lint/resolver` | bundling of multi-file APIs into one document with a bundle source map, cut-mode dereference (Spectral's resolved tree), two-phase origin mapping, Spectral-shaped inventory views | api-ref-bundler |
+| `@fast-lint/model` | format detection (OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, ProtoAPI), kind trees, scope and canonical kinds, the model crawl that follows references | none |
 | `@fast-lint/engine` | runs a compiled ruleset on one document: rule plan per format, compat givens through the query automaton, kind subscriptions through the model crawl, collectors and finalizers, messages, result pipeline (origin mapping, locations, suppressions, dedupe, deterministic sort); `lintDocument` for embedding | core, query, model, resolver, validator |
 | `@fast-lint/functions` | Spectral's core functions and the OpenAPI/AsyncAPI rule functions, written natively | core, query, validator |
 | `@fast-lint/rulesets` | built-in rulesets: `spectral:oas`, `spectral:asyncapi` (Spectral-identical) and `fast-lint:protoapi` (buf lint rules, categories and IDs); the document schemas | core, functions, model, validator |
@@ -31,7 +31,8 @@ loader ──► rulesets, functions, adapters, model, query, core
 rulesets ──► functions, model, validator, core
 engine ──► resolver, model, query, validator, core
 functions ──► query, validator, core
-resolver, model, query ──► core (+ json-crawl / api-ref-bundler)
+resolver ──► core (+ api-ref-bundler)
+model, query ──► core
 adapters, validator, reporters ──► core
 ```
 

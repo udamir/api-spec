@@ -395,18 +395,12 @@ importers:
       '@fast-lint/core':
         specifier: workspace:*
         version: link:../core
-      json-crawl:
-        specifier: 1.2.0
-        version: 1.2.0
 
   packages/query:
     dependencies:
       '@fast-lint/core':
         specifier: workspace:*
         version: link:../core
-      json-crawl:
-        specifier: 1.2.0
-        version: 1.2.0
 
   packages/reporters:
     dependencies:
@@ -422,9 +416,6 @@ importers:
       api-ref-bundler:
         specifier: 1.1.0
         version: 1.1.0
-      json-crawl:
-        specifier: 1.2.0
-        version: 1.2.0
 
   packages/rulesets:
     dependencies:
@@ -450,6 +441,12 @@ importers:
       ajv:
         specifier: 8.20.0
         version: 8.20.0
+      ajv-draft-04:
+        specifier: 1.0.0
+        version: 1.0.0(ajv@8.20.0)
+      ajv-errors:
+        specifier: 3.0.0
+        version: 3.0.0(ajv@8.20.0)
 
 packages:
 

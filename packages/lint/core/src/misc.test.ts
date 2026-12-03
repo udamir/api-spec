@@ -33,6 +33,26 @@ describe("ranges", () => {
     expect(lineStarts("a\nb\r\nc\rd")).toEqual([0, 2, 5, 7])
     expect(lineStarts("")).toEqual([0])
     expect(lineStarts("a\n\rb")).toEqual([0, 2, 3])
+    expect(lineStarts("a\r")).toEqual([0, 2])
+    expect(lineStarts("a\nb\r\nc\rd", "lf")).toEqual([0, 2, 5])
+    expect(lineStarts("", "lf")).toEqual([0])
+  })
+
+  it("finds line starts in linear time", () => {
+    const lf = "{\n".repeat(2_000_000)
+    const crlf = "{\r\n".repeat(1_000_000)
+    const started = performance.now()
+    expect(lineStarts(lf)).toHaveLength(2_000_001)
+    expect(lineStarts(lf, "lf")).toHaveLength(2_000_001)
+    expect(lineStarts(crlf)).toHaveLength(1_000_001)
+    expect(performance.now() - started).toBeLessThan(2_000)
+  })
+
+  it("keeps the line ending convention of the map", () => {
+    expect(new LineMap("a\r\nb\rc\nd").starts).toEqual([0, 3, 5, 7])
+    const yaml = new LineMap("a\r\nb\rc\nd", "lf")
+    expect(yaml.starts).toEqual([0, 3, 7])
+    expect(yaml.position(6)).toEqual({ line: 1, character: 3 })
   })
 
   it("maps offsets to positions lazily", () => {

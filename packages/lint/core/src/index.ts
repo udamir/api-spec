@@ -27,5 +27,5 @@ export {
   toPointer,
   unescapePointerToken,
 } from "./path.ts"
-export { EMPTY_RANGE, LineMap, lineStarts, range } from "./range.ts"
+export { EMPTY_RANGE, LineMap, lineStarts, range, type LineEndings } from "./range.ts"
 export { isSeverityValue, SEVERITY, severityName, toSeverity, type SeverityName } from "./severity.ts"

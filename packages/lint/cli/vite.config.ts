@@ -9,5 +9,6 @@ export default defineConfig({
     dts: false,
     sourcemap: true,
     clean: true,
+    fixedExtension: true,
   },
 })

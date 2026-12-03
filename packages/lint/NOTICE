@@ -1,3 +1,91 @@
 fast-lint
 
 This product includes software ported from Spectral (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc., licensed under the Apache License 2.0.
+
+Third-party code in this product
+
+Each entry names the project and version, its licence and copyright holder, what fast-lint took from it, and the package and files it went into. "Ported" means rewritten in TypeScript after the original so that it behaves the same; "copied" means taken verbatim (data, regular expressions, JSON Schema documents); "behaviour reproduced" means fast-lint implements the same observable behaviour, written against the original and tested against it. None of these projects is a runtime dependency unless the entry says so.
+
+Modifications to Apache-2.0 sources: every Apache-2.0 work listed below was modified. It was translated to TypeScript and restructured into fast-lint's modules and data structures (plain objects instead of proxies, one walk per document, lazy line indexes, no Node API where the package must run in browsers), and changed where an entry says so. The original files are not distributed. None of the Apache-2.0 works listed ships a NOTICE file. The Apache License 2.0 is at https://www.apache.org/licenses/LICENSE-2.0.
+
+Apache License 2.0
+
+@stoplight/json 3.21.7 (https://github.com/stoplightio/json), Copyright 2018 Stoplight, Inc. Ported into @fast-lint/adapters: the `parseTree` visitor of `parseWithPointers` (node tree, key order, duplicate-key diagnostics) and `getLocationForJsonPath` (src/jsonc-tree.ts, src/jsonc-parse.ts, src/json-locate.ts). Ported into @fast-lint/reporters: `pathToPointer` as `printPath` uses it (src/pointer.ts). Modified: valid JSON takes a `JSON.parse` fast path with one structural scan, and the tolerant tree is used only for text `JSON.parse` rejects.
+
+@stoplight/yaml 4.3.0 (https://github.com/stoplightio/yaml), Copyright 2018 Stoplight, Inc. Ported into @fast-lint/adapters: the AST-to-data walk of `parseWithPointers` with merge keys and duplicate keys, `getLocationForJsonPath` and `transformErrors` (src/yaml-walk.ts, src/yaml-locate.ts, src/yaml-errors.ts, src/yaml.ts). Modified: an alias is walked once per anchor and its value shared instead of copied (`dereferenceAnchor`), and plain objects replace ordered-object proxies.
+
+@stoplight/yaml-ast-parser 0.0.50 (https://github.com/stoplightio/yaml-ast-parser), Copyright 2015 (c) MuleSoft, Inc. Ported into @fast-lint/adapters: the scalar rules of its `scalarInference` module, `determineScalarType`, `parseYamlBoolean`, `parseYamlBigInteger` and `parseYamlFloat` (src/yaml-ast.ts). The parser itself is a runtime dependency of @fast-lint/adapters and is not modified.
+
+@stoplight/spectral-core 1.24.1 (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc. Ported into @fast-lint/adapters: the parser-diagnostic formatting `formatParserDiagnostics` and `getDiagnosticErrorMessage` (src/diagnostics.ts) and the parser choice of `DocumentInventory.parseResolveResult` (src/document.ts). Ported into @fast-lint/resolver: the origin mapping of `DocumentInventory.findAssociatedItemForPath` and the resolver error formatting `formatResolverErrors` (src/origin.ts, src/ref-errors.ts, src/views.ts). Ported into @fast-lint/query: `getLintTargets` and the blocklist and rewriting of the message template replacer (src/field.ts, src/template.ts). Modified: `findAssociatedItemForPath` maps paths through keys with URI-special characters exactly and ends pure `$ref` loops after a bounded number of hops; `invalid-ref` is reported at the referencing site, in the file it is written in.
+
+@stoplight/spectral-formats 1.9.0 (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc. Ported into @fast-lint/model: every format predicate with its display name, `extractDraftVersion` and `detectDialect` (src/formats.ts). Ported into @fast-lint/validator: the dialect detection (src/dialect.ts). Modified: ProtoAPI added, families and versions kept in a side table.
+
+@stoplight/spectral-functions 1.11.1 (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc. Ported into @fast-lint/validator: the `schema` function's Ajv configuration, dialect choice and result wording (src/standalone.ts, src/dialect.ts, src/spectral-results.ts). Copied into @fast-lint/validator: Spectral's draft-04 meta-schema variant `dist/schema/draft4.json` (src/meta/draft-04-spectral.json).
+
+@stoplight/spectral-rulesets 1.23.1 (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc. Ported into @fast-lint/validator: the schema preparation of the `oasExample` function (`relaxRequired`, the copy Spectral hands to Ajv) and `rewriteNullable` and the OpenAPI 2.0 `x-nullable` rewrite of the `oasSchema` function (src/relax.ts, src/spectral-copy.ts, src/spectral-results.ts). Modified: the request/response relaxation and `nullable` are options of a validation call instead of rewritten schema copies.
+
+@stoplight/better-ajv-errors 1.0.3 (https://github.com/stoplightio/better-ajv-errors), Copyright 2018 Atlassian Pty Ltd. Ported into @fast-lint/validator: grouping of Ajv errors by instance path, filtering of redundant errors, wording per keyword and the enum suggestion (src/better-errors.ts). Modified: runs only for invalid values.
+
+@stoplight/spectral-formatters 1.6.0 (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc. Ported into @fast-lint/reporters: every output format (`stylish`, `pretty`, `json`, `text`, `teamcity`, `junit`, `html`, `markdown`, `github-actions`, `sarif`, `code-climate`), the grouping and summary utilities, `getRuleDocumentationUrl`, and the `html` page template `html-template-page.html` with its lodash templates (src/*.ts, src/html-page.ts). Modified: the templates are rendered directly; the `html` report has no generation date; paths are relative to a `cwd` option instead of `process.cwd()`; the terminal width and colours are options; SARIF names fast-lint as the tool; inputs on which the original throws (a source named `__proto__`, an empty rule description, very large result sets) are formatted.
+
+@stoplight/path 1.3.2 (https://github.com/stoplightio/path), Copyright 2018 Stoplight, Inc. Ported into @fast-lint/reporters: `relative` and `extname` (src/paths.ts).
+
+@stoplight/json-ref-resolver 3.1.6 (https://github.com/stoplightio/json-ref-resolver), Copyright 2018 Stoplight, Inc. Behaviour reproduced in @fast-lint/resolver: the wording of its reference errors and the node list of its dependency graph (src/ref-errors.ts, src/ref-graph.ts); in @fast-lint/validator: its rule for references cut on a cycle (src/cuts.ts).
+
+@stoplight/ordered-object-literal 1.0.5 (https://github.com/stoplightio/ordered-object-literal), Copyright 2018 Stoplight, Inc. Behaviour reproduced in @fast-lint/adapters: the key order of its ordered objects (src/ordered.ts).
+
+nimma 0.2.3 (https://github.com/P0lip/nimma), Copyright 2020 P0lip. Ported into @fast-lint/query: the traversal-zone builder and merge (src/zones.ts). Behaviour reproduced in @fast-lint/query: its JSONPath grammar, the lowering rules (bail-out to jsonpath-plus, `..*` compaction, modifiers, filter placement, slices) and the semantics of its generated filter code (src/jsonpath-parser.ts, src/expression.ts, src/filter-compile.ts, src/slice.ts, src/walk.ts). Modified: expressions are matched by one automaton without code generation or eval; a filter that throws is false for that node; an optional cycle guard.
+
+MIT License
+
+jsonc-parser 2.2.1 (https://github.com/microsoft/node-jsonc-parser), Copyright (c) Microsoft Corporation. Ported into @fast-lint/adapters: the scanner and the `visit` parser with its error codes (src/jsonc-scanner.ts, src/jsonc-parse.ts).
+
+node-sarif-builder 2.0.3 (https://github.com/nvuillam/node-sarif-builder), Copyright (c) 2022 - Nicolas Vuillamy. Copied into @fast-lint/reporters: the extension-to-language table `EXTENSIONS_LANGUAGES`, regenerated as compact data (src/sarif-languages.ts). Ported into @fast-lint/reporters: the SARIF 2.1.0 log layout it writes (src/sarif.ts).
+
+Ajv 8.20.0 (https://github.com/ajv-validator/ajv), Copyright (c) 2015-2021 Evgeny Poberezkin. Copied into @fast-lint/validator: the JSON Schema meta-schemas Ajv ships for draft-06, draft-07, 2019-09 and 2020-12, published by the JSON Schema project (src/meta/draft-06.json, src/meta/draft-07.json, src/meta/2019-09/*.json, src/meta/2020-12/*.json). Ported into @fast-lint/validator: `ucs2length`, the data type checks, the keyword rules and their order, and the error objects and compile errors of its generated code (src/equal.ts, src/datatype.ts, src/keywords.ts, src/state.ts, src/compile-issue.ts and the keyword modules). Ajv is also an optional dependency of @fast-lint/validator, loaded only as a fallback.
+
+ajv-draft-04 1.0.0 (https://github.com/ajv-validator/ajv-draft-04), Copyright (c) 2021 Evgeny Poberezkin. Copied into @fast-lint/validator: the draft-04 meta-schema (src/meta/draft-04.json). Also an optional dependency of @fast-lint/validator, loaded only as a fallback.
+
+ajv-formats 2.1.1 (https://github.com/ajv-validator/ajv-formats), Copyright (c) 2020 Evgeny Poberezkin. Copied into @fast-lint/validator: the regular expressions of its "full" mode (src/format-patterns.ts). Ported: the format checkers and the `formatMaximum`/`formatMinimum` comparisons (src/formats.ts).
+
+fast-deep-equal 3.1.3 (https://github.com/epoberezkin/fast-deep-equal), Copyright (c) 2017 Evgeny Poberezkin. Ported into @fast-lint/validator (src/equal.ts).
+
+json-schema-traverse 1.0.0 (https://github.com/epoberezkin/json-schema-traverse), Copyright (c) 2017 Evgeny Poberezkin. Ported into @fast-lint/validator (src/traverse.ts).
+
+leven 3.1.0 (https://github.com/sindresorhus/leven), Copyright (c) Sindre Sorhus. Ported into @fast-lint/validator (src/better-errors.ts).
+
+chalk 4.1.2, ansi-regex 5.0.1, strip-ansi 6.0.1, string-width 4.2.3, is-fullwidth-code-point 3.0.0 and wrap-ansi 7.0.0 (https://github.com/chalk, https://github.com/sindresorhus), each Copyright (c) Sindre Sorhus. Ported into @fast-lint/reporters: ANSI styling as chalk applies it, ANSI stripping and text width, and hard wrapping as cliui calls wrap-ansi (src/ansi.ts, src/wrap.ts).
+
+text-table 0.2.0 (https://github.com/substack/text-table), by James Halliday; its licence file carries no copyright line. Ported into @fast-lint/reporters (src/table.ts).
+
+markdown-escape 2.0.0 (https://github.com/kemitchell/markdown-escape.js), Copyright (c) Kyle E. Mitchell. Ported into @fast-lint/reporters (src/markdown.ts).
+
+lodash 4.18.1 (https://github.com/lodash/lodash), Copyright OpenJS Foundation and other contributors, based on Underscore.js, copyright Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors. Ported into @fast-lint/reporters: `escape` (src/html.ts). Behaviour reproduced in @fast-lint/query: `toPath` and `get` as Spectral's `then.field` uses them (src/field.ts).
+
+jsep 1.6.0 (https://github.com/EricSmekens/jsep), Copyright (c) 2013 Stephen Oney. Behaviour reproduced in @fast-lint/query: the expression grammar, precedences and associativity as nimma configures it (src/filter-parser.ts).
+
+jsonpath-plus 10.4.0 (https://github.com/s3u/JSONPath), Copyright (c) 2011-2019 Stefan Goessner, Subbu Allamaraju, Mike Brevoort, Robert Krahn, Brett Zamir, Richard Schneider. Behaviour reproduced in @fast-lint/query: the expressions Spectral hands to it, `then.field` targets starting with `$`, its slices and `@parent` (src/jsonpath-parser.ts, src/field.ts, src/slice.ts).
+
+expr-eval-fork 3.0.3 (https://github.com/jorenbroekema/expr-eval), Copyright (c) 2015 Matthew Crumley. Behaviour reproduced in @fast-lint/query: the part of its grammar that Spectral's message templates reach, evaluated without eval (src/template.ts).
+
+ISC License
+
+cliui 7.0.4 (https://github.com/yargs/cliui), Copyright (c) 2015, Contributors. Ported into @fast-lint/reporters: the `div` row and column layout Spectral's `pretty` format uses (src/layout.ts).
+
+Licence texts
+
+The MIT-licensed works above are used under this licence, with the copyright line of each work given in its entry:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The ISC-licensed work above is used under this licence:
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+The Apache License 2.0 text that applies to the Apache-2.0 sources above is in LICENSE-APACHE-2.0.
