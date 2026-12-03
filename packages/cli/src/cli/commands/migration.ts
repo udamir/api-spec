@@ -310,11 +310,16 @@ function tidyCommand(flags: Common): (env: CommandEnv) => Promise<CommandResult>
       open,
       write: flags.plan !== true,
     });
+    const comments = outcome.droppedComments.map((comment) => ({ pointer: comment.pointer, comment: comment.text }));
     const data = {
       migration: open.file,
       changed: outcome.changed,
       dropped: outcome.dropped,
-      lines: [`${open.file} ${outcome.changed ? 'tidied' : 'already minimal'}`],
+      droppedComments: comments,
+      lines: [
+        `${open.file} ${outcome.changed ? 'tidied' : 'already minimal'}`,
+        ...comments.map((item) => `comment dropped with ${item.pointer}: #${item.comment}`),
+      ],
     };
     return { report: report(env, 'tidy', { findings: outcome.findings, data, plan: outcome.plan }) };
   });

@@ -9,6 +9,7 @@ import { FsStore } from '../store/index.ts';
 import { runTransaction, type TransactionResult } from '../txn/index.ts';
 import { optional } from '../util/index.ts';
 import { readFileAt, resolveRef, type GitContext } from '../vcs/index.ts';
+import { lostComments, type YamlComment } from '../yaml/index.ts';
 import { runApply, type ApplyOutcome } from './apply.ts';
 import { captureTree, type CaptureResult } from './capture.ts';
 import { computeExpected, layoutOf, readBase, type ExpectedOk } from './expected.ts';
@@ -261,6 +262,8 @@ export interface TidyOutcome {
   readonly migration?: Migration;
   readonly changed: boolean;
   readonly dropped: number;
+  /** Comments of the items tidy dropped or folded away (MCD §9 step 4), with the pointer they had */
+  readonly droppedComments: readonly YamlComment[];
   readonly plan: readonly PlannedOperation[];
 }
 
@@ -280,7 +283,7 @@ export async function runTidy(input: {
     const findings = result.expected.ok
       ? [createFinding(MIGRATE_REGISTRY.require('RT-006'), { template: 'refused', vars: { mode: 'tidy' } })]
       : result.expected.findings;
-    return { findings, changed: false, dropped: 0, plan: [] };
+    return { findings, changed: false, dropped: 0, droppedComments: [], plan: [] };
   }
   const dropped = result.dropped.map((ref) =>
     createFinding(MIGRATE_REGISTRY.require('RV-018'), {
@@ -290,8 +293,10 @@ export async function runTidy(input: {
       change: ref,
     }),
   );
-  if (!result.changed)
-    return { findings: dropped, migration: result.migration, changed: false, dropped: result.dropped.length, plan: [] };
+  if (!result.changed) {
+    const unchanged = { migration: result.migration, dropped: result.dropped.length, droppedComments: [] };
+    return { findings: dropped, changed: false, ...unchanged, plan: [] };
+  }
   const text = writeMigration(result.migration, input.open.text);
   const written = await writeMigrationFile({
     root: input.root,
@@ -305,6 +310,7 @@ export async function runTidy(input: {
     migration: result.migration,
     changed: true,
     dropped: result.dropped.length,
+    droppedComments: lostComments(input.open.text, text),
     plan: planOf(written, 'tidy'),
   };
 }

@@ -273,6 +273,32 @@ describe('aspec migration: user scenarios (MCD §13)', () => {
     expect(data(minimal)['changed']).toBe(false);
   });
 
+  it('S-09 reports the comments of the items tidy dropped or folded away (MCD §9 step 4)', async () => {
+    const repo = await started();
+    const history: ChangeGroup[] = [
+      { file: 'schemas/Money.yaml', update: [{ path: '/properties/currency/maxLength', value: 3 }] },
+      { file: 'schemas/Order.yaml', add: [{ path: '/properties/maxBitrate', value: { type: 'integer' } }] },
+      { file: 'schemas/Order.yaml', remove: [{ path: '/properties/maxBitrate' }] },
+    ];
+    const text = migrationText('LB-3101', repo.base, history)
+      .replace('  - file: schemas/Money.yaml\n', '  # keep the currency code short\n  - file: schemas/Money.yaml\n')
+      .replace(
+        '      - path: /properties/maxBitrate\n',
+        '      # a probe, removed below\n      - path: /properties/maxBitrate\n',
+      );
+    expect(text).toContain('# a probe');
+    await writeFile(join(repo.dir, FILE), text);
+    const plan = await runCli(['migration', 'tidy', '--plan', '--report', 'json'], repo.dir);
+    expect(data(plan)['droppedComments']).toEqual([
+      { pointer: '/changes/1/add/0', comment: ' a probe, removed below' },
+    ]);
+    expect(data(plan)['lines']).toContain('comment dropped with /changes/1/add/0: # a probe, removed below');
+    const tidy = await runCli(['migration', 'tidy', '--report', 'json'], repo.dir);
+    expect(data(tidy)['droppedComments']).toHaveLength(1);
+    expect(await readText(repo.dir, FILE)).toContain('# keep the currency code short');
+    expect(data(await runCli(['migration', 'tidy', '--report', 'json'], repo.dir))['droppedComments']).toEqual([]);
+  });
+
   it('S-10 status after a stray merge: uncaptured edits, the target changed files the migration touches, next rebase', async () => {
     const repo = await started();
     await writeFile(join(repo.dir, FILE), migrationText('LB-3101', repo.base, S01));
