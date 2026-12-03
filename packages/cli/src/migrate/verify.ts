@@ -124,22 +124,35 @@ function unrecorded(path: string, pair: { expected: Uint8Array | undefined; actu
   return fileFinding(path, { expected, actual }, rule);
 }
 
-/** RV-016 (or RV-017 `drift`) for every file of `store` that differs from `files`. */
+/**
+ * RV-016 (or RV-017 `drift`) for every file of `store` that differs from `files`; with `paths`, for those paths only
+ * (the caller knows the others are equal: `files` then holds the expected bytes of those paths alone).
+ */
 export async function treeDifferences(input: {
   readonly files: ReadonlyMap<string, Uint8Array>;
   readonly store: FileStore;
   readonly layout: Layout;
   readonly rule?: 'RV-016' | 'RV-017';
+  readonly paths?: readonly string[];
 }): Promise<Finding[]> {
   const rule = input.rule ?? 'RV-016';
-  const listed = (await input.store.list()).filter((path) => isExpectedPath(path, input.layout));
-  const paths = sortCodePoint(new Set([...input.files.keys(), ...listed]));
+  const paths = input.paths ?? (await comparedPaths(input));
   const findings: Finding[] = [];
   for (const path of paths) {
     const found = pathFinding(path, { expected: input.files.get(path), actual: await input.store.read(path) }, rule);
     if (found !== undefined) findings.push(found);
   }
   return findings;
+}
+
+/** The expected paths and the store's paths of the tree. */
+async function comparedPaths(input: {
+  readonly files: ReadonlyMap<string, Uint8Array>;
+  readonly store: FileStore;
+  readonly layout: Layout;
+}): Promise<string[]> {
+  const listed = (await input.store.list()).filter((path) => isExpectedPath(path, input.layout));
+  return sortCodePoint(new Set([...input.files.keys(), ...listed]));
 }
 
 /** RV-016 findings with the change that wrote the node, where computable. */

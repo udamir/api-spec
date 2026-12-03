@@ -2,9 +2,9 @@
  * The check stages of the apply engine through `aspec check`: recorded changes on a ticket branch and on the target
  * branch (RV-016), the migration rules, and `--verify-history` (RV-017).
  */
-import { readdir, rm, writeFile } from 'node:fs/promises';
+import { chmod, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { gitSandbox, type GitSandbox } from '../../test/support/gitSandbox.ts';
 import { tempDir } from '../../test/support/tempDir.ts';
 import { json, object } from '../../test/support/json.ts';
@@ -12,12 +12,15 @@ import { migrationText, ordersRepo, readText, SCHEDULE } from '../../test/suppor
 import { runCli, type CliRun } from '../../test/support/runCli.ts';
 import { treeDir } from '../../test/support/lint.ts';
 import { fixtureFiles } from '../../test/support/tree.ts';
+import { GitTreeStore } from '../store/index.ts';
+import { sortCodePoint } from '../util/index.ts';
 import { EXPECTED_CACHE } from './expected.ts';
 import type { ChangeGroup } from './types.ts';
 
 const FILE = 'migrations/LB-3101.yaml';
 const ORDER = 'schemas/Order.yaml';
 const MONEY = 'schemas/Money.yaml';
+const INVENTORY = 'migrations.yaml';
 
 function found(run: CliRun, rule?: string): string[] {
   return (run.report?.findings ?? [])
@@ -300,6 +303,111 @@ describe('recorded-change verification never passes what it could not verify', (
     const check = await runCli(['check', '--report', 'json'], repo.dir);
     expect(found(check, 'RV-016')).toEqual(['RV-016 changed schemas/Order.yaml /v1.0/properties/customer/description']);
     expect(stage(check, 'recorded-changes')).toMatchObject({ state: 'completed' });
+  });
+});
+
+/** A repository whose only commit is the init commit of the orders tree. */
+async function initOnly(): Promise<GitSandbox> {
+  const repo = await gitSandbox();
+  await repo.write({ ...fixtureFiles('orders/shared'), 'schemas/Schedule.yaml': SCHEDULE });
+  await repo.commit('init');
+  return repo;
+}
+
+/**
+ * The RV-016 findings of a check on the init commit, after asserting that they name exactly the files a full replay of
+ * the init commit finds drifted (`--verify-history`, RV-017), so verifying only the files that differ misses none.
+ */
+async function initUnrecorded(repo: GitSandbox, flags: readonly string[] = []): Promise<string[]> {
+  const check = await runCli(['check', '--verify-history', '--report', 'json', ...flags], repo.dir);
+  const files = (rules: readonly string[]): string[] =>
+    sortCodePoint(
+      (check.report?.findings ?? [])
+        .filter((item) => rules.includes(item.rule))
+        .map((item) => item.location.file ?? ''),
+    );
+  // the inventory is RV-005 `inventory`, not RV-016
+  expect(files(['RV-016', 'RV-005'])).toEqual(files(['RV-017']));
+  expect(stage(check, 'recorded-changes')).toMatchObject({ state: 'completed' });
+  return found(check, 'RV-016');
+}
+
+/** The paths of the init commit's tree read from git objects while `run` runs. */
+async function committedReads(run: () => Promise<unknown>): Promise<string[]> {
+  const read = vi.spyOn(GitTreeStore.prototype, 'read');
+  try {
+    await run();
+    return sortCodePoint(new Set(read.mock.calls.map(([path]) => path)));
+  } finally {
+    read.mockRestore();
+  }
+}
+
+describe('recorded-changes on the init commit (check-speed)', () => {
+  it('reads no committed tree file when the working tree equals the init commit', async () => {
+    const repo = await initOnly();
+    const reads = await committedReads(async () => expect(await initUnrecorded(repo)).toEqual([]));
+    // the full replay of --verify-history reads the tree: check without it reads only the manifest and the inventory
+    expect(await committedReads(() => runCli(['check'], repo.dir))).toEqual(['aspec.yaml', INVENTORY]);
+    expect(reads.length).toBeGreaterThan(1);
+  });
+
+  it('reads only the edited files of the init commit to verify them', async () => {
+    const repo = await initOnly();
+    await writeFile(join(repo.dir, ORDER), HAND_EDIT(await readText(repo.dir, ORDER)));
+    expect(await committedReads(() => runCli(['check'], repo.dir))).toEqual(['aspec.yaml', INVENTORY, ORDER]);
+  });
+
+  it('reports every uncommitted edit, deletion, new file and rename, and no mode change', async () => {
+    const repo = await initOnly();
+    await writeFile(join(repo.dir, ORDER), HAND_EDIT(await readText(repo.dir, ORDER)));
+    await repo.remove(['types/OrderId.yaml']);
+    await repo.write({ 'schemas/Extra.yaml': 'v1.0: {}\nmigrations: {}\n', 'notes/README.md': 'not a tree file\n' });
+    await repo.git(['mv', MONEY, 'schemas/Cash.yaml']);
+    await chmod(join(repo.dir, 'schemas/Schedule.yaml'), 0o755);
+    expect(await initUnrecorded(repo)).toEqual([
+      'RV-016 added schemas/Cash.yaml ',
+      'RV-016 added schemas/Extra.yaml ',
+      'RV-016 removed schemas/Money.yaml ',
+      'RV-016 changed schemas/Order.yaml /v1.0/properties/customer/description',
+      'RV-016 removed types/OrderId.yaml ',
+    ]);
+  });
+
+  it('reports a mode change alone as nothing, like the full replay', async () => {
+    const repo = await initOnly();
+    await chmod(join(repo.dir, ORDER), 0o755);
+    expect(await initUnrecorded(repo)).toEqual([]);
+    expect(await initUnrecorded(repo, ['--staged'])).toEqual([]);
+  });
+
+  it('verifies the working tree with staged-only and unstaged-only edits, and the index with --staged', async () => {
+    const repo = await initOnly();
+    const order = await readText(repo.dir, ORDER);
+    const edited = 'RV-016 changed schemas/Order.yaml /v1.0/properties/customer/description';
+    // staged only: the index and the working tree both hold the edit
+    await writeFile(join(repo.dir, ORDER), HAND_EDIT(order));
+    await repo.git(['add', ORDER]);
+    expect(await initUnrecorded(repo)).toEqual([edited]);
+    expect(await initUnrecorded(repo, ['--staged'])).toEqual([edited]);
+    // staged, then undone in the working tree: only the index differs from the init commit
+    await writeFile(join(repo.dir, ORDER), order);
+    expect(await initUnrecorded(repo)).toEqual([]);
+    expect(await initUnrecorded(repo, ['--staged'])).toEqual([edited]);
+    // unstaged only: only the working tree differs
+    await repo.git(['reset', '--quiet', '--', ORDER]);
+    await repo.write({ 'schemas/Extra.yaml': 'v1.0: {}\nmigrations: {}\n' });
+    expect(await initUnrecorded(repo)).toEqual(['RV-016 added schemas/Extra.yaml ']);
+    expect(await initUnrecorded(repo, ['--staged'])).toEqual([]);
+  });
+
+  it('replays a migration added to the inventory on the init commit as before', async () => {
+    const repo = await initOnly();
+    await repo.write({
+      [FILE]: migrationText('LB-3101', await repo.rev(), [DESCRIBE]),
+      'migrations.yaml': '# Generated\nmigrations:\n  - $ref: ./migrations/LB-3101.yaml\n',
+    });
+    expect(await initUnrecorded(repo)).toContainEqual('RV-016 changed schemas/Order.yaml /migrations/v1.1');
   });
 });
 
