@@ -1,0 +1,101 @@
+import type { ProtoDocument } from "@fast-lint/adapters"
+import type { Rule, Ruleset } from "@fast-lint/core"
+import { describe, expect, it } from "vite-plus/test"
+import {
+  asLoaded,
+  builtinRuleset,
+  defaultRuleset,
+  isBuiltinName,
+  isLoaded,
+  ownImportPaths,
+  protoapiFor,
+  ruleInfos,
+  rulesetsModule,
+} from "./builtin.ts"
+
+describe("built-in rulesets", () => {
+  it("imports @fast-lint/rulesets once", async () => {
+    expect(rulesetsModule()).toBe(rulesetsModule())
+    expect(await builtinRuleset("spectral:oas")).toBe((await rulesetsModule()).oasRuleset)
+  })
+
+  it("rejects unknown names, prototype members included", async () => {
+    expect(isBuiltinName("spectral:oas")).toBe(true)
+    expect(isBuiltinName("fast-lint:protoapi")).toBe(true)
+    expect(isBuiltinName("./spectral:oas")).toBe(false)
+    await expect(builtinRuleset("spectral:arazzo")).rejects.toThrow("Unknown built-in ruleset spectral:arazzo")
+    await expect(builtinRuleset("toString")).rejects.toMatchObject({ code: "ruleset-not-found" })
+  })
+
+  it("chooses the ruleset of the document's format", async () => {
+    const { oasRuleset, asyncApiRuleset, protoapiRuleset } = await rulesetsModule()
+    expect(await defaultRuleset({ openapi: "3.1.0" })).toBe(oasRuleset)
+    expect(await defaultRuleset({ asyncapi: "2.6.0" })).toBe(asyncApiRuleset)
+    expect(await defaultRuleset({ protoapi: "0.1.0" })).toBe(protoapiRuleset)
+    expect(await defaultRuleset({ $schema: "http://json-schema.org/draft-07/schema#" })).toBe(oasRuleset)
+    expect(await defaultRuleset("text")).toBe(oasRuleset)
+  })
+
+  it("configures protoapi from the module", async () => {
+    const files = new Map([
+      ["shop/v1/shop.proto", "/m/shop/v1/shop.proto"],
+      ["dep/dep.proto", "/other/dep/dep.proto"],
+    ])
+    const document = {
+      files,
+      lint: { version: "v1", use: ["MINIMAL"], allowCommentIgnores: true },
+      isOwnSource: (source: string) => source.startsWith("/m/"),
+    } as unknown as ProtoDocument
+    expect(ownImportPaths(document)).toEqual(["shop/v1/shop.proto"])
+    const ruleset = await protoapiFor(document)
+    const enabled = Object.values(ruleset.rules).filter((rule) => rule.enabled !== false)
+    expect(enabled.length).toBeGreaterThan(0)
+    expect(enabled.length).toBeLessThan(Object.keys(ruleset.rules).length)
+  })
+})
+
+const rule = (name: string, extra: Partial<Rule>): Rule =>
+  ({
+    type: "spectral",
+    name,
+    description: null,
+    message: null,
+    severity: 1,
+    recommended: true,
+    formats: null,
+    documentationUrl: null,
+    given: [],
+    // oxlint-disable-next-line unicorn/no-thenable -- the rule IR's `then`
+    then: [],
+    resolved: false,
+    ...extra,
+  }) as Rule
+
+describe("asLoaded, isLoaded, ruleInfos", () => {
+  const ruleset: Ruleset = {
+    rules: {
+      a: rule("a", { description: "A", documentationUrl: "https://x/a" }),
+      b: rule("b", { enabled: false }),
+      c: rule("c", { severity: -1 }),
+    },
+    formats: [],
+    parserOptions: { duplicateKeys: 0, incompatibleValues: 0 },
+    locationOverrides: [],
+  }
+
+  it("wraps a compiled ruleset", () => {
+    const loaded = asLoaded(ruleset)
+    expect(isLoaded(loaded)).toBe(true)
+    expect(isLoaded(ruleset)).toBe(false)
+    expect(loaded.forSource("/a.yaml")).toBe(ruleset)
+    expect(loaded.files).toEqual([])
+  })
+
+  it("lists the rules with their state", () => {
+    expect(ruleInfos(ruleset)).toEqual([
+      { name: "a", description: "A", documentationUrl: "https://x/a", severity: 1, enabled: true },
+      { name: "b", description: undefined, documentationUrl: undefined, severity: 1, enabled: false },
+      { name: "c", description: undefined, documentationUrl: undefined, severity: -1, enabled: false },
+    ])
+  })
+})

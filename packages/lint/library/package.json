@@ -1,7 +1,7 @@
 {
   "name": "fast-lint",
   "version": "0.1.0",
-  "description": "fast-lint library API: lint files and documents, embedding entry point",
+  "description": "fast-lint library: lint OpenAPI, AsyncAPI and protobuf files with Spectral rulesets, buf.yaml or the built-in rulesets; embedding API for hosts",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -12,6 +12,11 @@
       "source": "./src/index.ts",
       "types": "./dist/index.d.mts",
       "default": "./dist/index.mjs"
+    },
+    "./embed": {
+      "source": "./src/embedding.ts",
+      "types": "./dist/embedding.d.mts",
+      "default": "./dist/embedding.mjs"
     },
     "./package.json": "./package.json"
   },
@@ -25,9 +30,7 @@
     "@fast-lint/model": "workspace:*",
     "@fast-lint/engine": "workspace:*",
     "@fast-lint/loader": "workspace:*",
-    "@fast-lint/rulesets": "workspace:*",
-    "@fast-lint/reporters": "workspace:*",
-    "@fast-lint/compat": "workspace:*"
+    "@fast-lint/rulesets": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

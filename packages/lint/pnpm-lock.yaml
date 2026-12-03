@@ -348,9 +348,6 @@ importers:
       '@fast-lint/adapters':
         specifier: workspace:*
         version: link:../adapters
-      '@fast-lint/compat':
-        specifier: workspace:*
-        version: link:../compat
       '@fast-lint/core':
         specifier: workspace:*
         version: link:../core
@@ -363,9 +360,6 @@ importers:
       '@fast-lint/model':
         specifier: workspace:*
         version: link:../model
-      '@fast-lint/reporters':
-        specifier: workspace:*
-        version: link:../reporters
       '@fast-lint/resolver':
         specifier: workspace:*
         version: link:../resolver

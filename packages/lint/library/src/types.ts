@@ -1,0 +1,169 @@
+// Public types of the `fast-lint` library. Types only.
+
+import type { JsonPath, LintResult, Location, ParsedDocument, Ruleset, SuppressionDirective } from "@fast-lint/core"
+import type { LoadedRuleset, LoadOptions } from "@fast-lint/loader"
+
+/** A lint result: Spectral's `IRuleResult` plus the JSON Pointer of `path` in the result's `source`. */
+export interface Result extends LintResult {
+  /** RFC 6901 pointer of `path` (`/paths/~1pets/get`; `""` for the root), in the file the node is written in. */
+  readonly pointer: string
+}
+
+/**
+ * A ruleset: a ruleset file (Spectral YAML, JSON, JavaScript or TypeScript, or a `buf.yaml`), a built-in name
+ * (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`), a compiled `Ruleset` or a `LoadedRuleset`.
+ */
+export type RulesetInput = string | Ruleset | LoadedRuleset
+
+/**
+ * What `lint` reads: a path (JSON or YAML document, `.proto` file, `buf.yaml`, or a directory of `.proto` modules),
+ * `.proto` files, directories and `buf.yaml` files grouped into their modules, text with an optional source name, or a
+ * document parsed by `@fast-lint/adapters`.
+ */
+export type LintInput =
+  | string
+  | { readonly file: string }
+  | { readonly proto: readonly string[] }
+  | { readonly text: string; readonly source?: string | null }
+  | { readonly document: ParsedDocument }
+
+export interface LintOptions {
+  /** The ruleset for every document. Absent: the discovered ruleset file, else the built-in ruleset per format. */
+  readonly ruleset?: RulesetInput
+  /** Directory of ruleset discovery and of relative paths (default `process.cwd()`). */
+  readonly cwd?: string
+  /** Look for Spectral's default ruleset file (`.spectral.yaml`, …) in `cwd` when no ruleset is given (default true). */
+  readonly discover?: boolean
+  /**
+   * Use the built-in ruleset of the document's format (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`)
+   * when no ruleset is given or found (default true). False: such a document rejects with `ruleset-not-found`.
+   */
+  readonly defaults?: boolean
+  /** Spectral's `ignoreUnknownFormat`. */
+  readonly ignoreUnknownFormat?: boolean
+  /** Text encoding of documents read from files (default `utf8`). */
+  readonly encoding?: BufferEncoding
+  /** Directory file references are confined to (default: each entry document's directory; DECISIONS D-06). */
+  readonly root?: string
+  /** Hosts remote `$ref`s may be fetched from (default: none). */
+  readonly allowRemote?: readonly string[]
+  /**
+   * `"follow"` (default): `$ref`s are read and dereferenced. `"ignore"`: `$ref` members are plain data and no other file
+   * is read, as with Spectral's no-op resolver (a json-ref-resolver that finds no reference).
+   */
+  readonly references?: "follow" | "ignore"
+  /** An aborted run rejects with `FastLintError("aborted")`. */
+  readonly signal?: AbortSignal
+  /** Options of `@fast-lint/loader` for ruleset files (remote rulesets, ignored rule properties, IO). */
+  readonly loader?: LoadOptions
+}
+
+/** What the reporters and a ruleset overview need to know about one rule. */
+export interface RuleInfo {
+  readonly name: string
+  readonly description: string | undefined
+  readonly documentationUrl: string | undefined
+  /** 0 error, 1 warn, 2 info, 3 hint; -1 off. */
+  readonly severity: number
+  /** False when the rule does not run (disabled by `extends` mode, `off`, or not recommended). */
+  readonly enabled: boolean
+}
+
+/** A linter keeps the loaded ruleset between runs. */
+export interface Linter {
+  /** Lints every document of the input; results in document order, each document's in Spectral's order. */
+  lint(input: LintInput): Promise<Result[]>
+  /** The ruleset given or discovered (loaded on first call); undefined when there is none. Rejects as the loader does. */
+  ruleset(): Promise<LoadedRuleset | undefined>
+  /** The rules of every ruleset used so far: the given or discovered one first, then built-in ones in order of use. */
+  rules(): readonly RuleInfo[]
+}
+
+/** A document a host has already parsed and bundled (design 02 §2.12): the data is read, never modified. */
+export interface HostDocument {
+  readonly data: unknown
+  readonly source?: string | null
+  /** Location of the node at `path`; without it every range is 0:0 and results carry their pointer only. */
+  readonly locate?: (path: JsonPath, closest: boolean) => Location | undefined
+  /** Parser diagnostics the host wants reported (duplicate keys, YAML errors). */
+  readonly diagnostics?: readonly LintResult[]
+  readonly keyOrder?: (path: JsonPath) => readonly string[] | undefined
+  readonly directives?: readonly SuppressionDirective[]
+}
+
+/** Entries of a host's view (entry id → the pointers it shows): operations, schemas, channels, … */
+export type EntryMap = Readonly<Record<string, readonly string[]>>
+
+export interface SeverityCounts {
+  readonly error: number
+  readonly warn: number
+  readonly info: number
+  readonly hint: number
+}
+
+/** Counts of a set of results. */
+export interface Counts {
+  readonly total: number
+  readonly bySeverity: SeverityCounts
+  /** Results per rule code. */
+  readonly byRule: Readonly<Record<string, number>>
+}
+
+/** What an overview and a sidebar show: document totals, counts per entry, and the results outside every entry. */
+export interface LintSummary {
+  readonly document: Counts
+  /** Every entry of the map, also those without results. */
+  readonly entries: Readonly<Record<string, Counts>>
+  readonly outside: Counts
+  /** Results whose pointer is under no entry (`/tags`, path-level parameters, components no entry names). */
+  readonly outsideResults: readonly Result[]
+}
+
+/** An operation of a document, the default entries of a summary. */
+export interface OperationEntry {
+  /** Entry id: the operation's pointer. */
+  readonly id: string
+  readonly pointer: string
+  /** `operationId`, the AsyncAPI 3 operation key, or the rpc name. */
+  readonly name: string | undefined
+  /** OpenAPI: the HTTP method (lower case). */
+  readonly method: string | undefined
+  /** OpenAPI: the path template. */
+  readonly path: string | undefined
+}
+
+export interface EmbedOptions {
+  /** The ruleset (default: the built-in ruleset of the document's format). Files are not read in embed mode. */
+  readonly ruleset?: Ruleset | LoadedRuleset | string
+  /** The entries of the summary (default: the document's operations, by pointer). */
+  readonly entries?: EntryMap
+  readonly ignoreUnknownFormat?: boolean
+  /** Checked between stages; the run yields to the host's event loop there and rejects once aborted. */
+  readonly signal?: AbortSignal
+}
+
+/** Results of a host document, by pointer, with the summary. */
+export interface EmbedReport {
+  /** Every result, in Spectral's order. */
+  readonly results: readonly Result[]
+  /** Results by pointer, for placing them on the host's structure. */
+  readonly byPointer: ReadonlyMap<string, readonly Result[]>
+  readonly summary: LintSummary
+  /** The operations of the document (the default entries). */
+  readonly operations: readonly OperationEntry[]
+}
+
+export interface OperationOptions extends EmbedOptions {
+  /** Results of a full lint of the same document version (CI, a cached run): no lint is run when given. */
+  readonly results?: readonly Result[]
+}
+
+/** One operation's results: those under it and under the definitions it references. */
+export interface OperationReport {
+  readonly pointer: string
+  /** The operation's pointer and the pointers of the definitions it references, transitively. */
+  readonly pointers: readonly string[]
+  readonly results: readonly Result[]
+  readonly byPointer: ReadonlyMap<string, readonly Result[]>
+  readonly counts: Counts
+}

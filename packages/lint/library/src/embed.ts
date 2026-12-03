@@ -1,0 +1,63 @@
+// The embedding API (design 02 §2.12, F19): lint a document the host has already parsed and bundled, without a
+// second parse and without reading files, and give results by pointer with a summary per entry (operation) for an
+// overview and a sidebar; a single-operation view gives the results under the operation and the definitions it
+// references. No Node API: hosts run it in a worker.
+
+import { FastLintError, type Ruleset } from "@fast-lint/core"
+import { lintDocument as lintData, type DocumentOptions } from "@fast-lint/engine"
+import { builtinRuleset, defaultRuleset, isBuiltinName, isLoaded } from "./builtin.ts"
+import { operationEntries, operationMap, referencedPointers } from "./entries.ts"
+import { groupByPointer, withPointers } from "./results.ts"
+import { countResults, resultsUnder, summarize } from "./summary.ts"
+import type { EmbedOptions, EmbedReport, HostDocument, OperationOptions, OperationReport, Result } from "./types.ts"
+
+const embedRuleset = async (input: HostDocument, given: EmbedOptions["ruleset"]): Promise<Ruleset> => {
+  if (given === undefined) return defaultRuleset(input.data)
+  if (typeof given !== "string") return isLoaded(given) ? given.forSource(input.source ?? null) : given
+  if (isBuiltinName(given)) return builtinRuleset(given)
+  throw new FastLintError(
+    "ruleset-not-found",
+    `Embedding reads no ruleset file ('${given}'): pass a compiled ruleset or a built-in ruleset name`,
+  )
+}
+
+const documentOptions = (options: EmbedOptions): DocumentOptions => ({
+  ...(options.ignoreUnknownFormat === undefined ? {} : { ignoreUnknownFormat: options.ignoreUnknownFormat }),
+  ...(options.signal === undefined ? {} : { signal: options.signal }),
+})
+
+/** Lints the host's document with the given ruleset (default: the built-in ruleset of its format). */
+const lintHost = async (input: HostDocument, options: EmbedOptions): Promise<Result[]> =>
+  withPointers(await lintData(input, await embedRuleset(input, options.ruleset), documentOptions(options)))
+
+/**
+ * Lints a document the host has parsed (and bundled): every result with its pointer, the results by pointer, and a
+ * summary per entry (default: per operation), per severity and per rule. References to other documents are not read
+ * (they are reported as `invalid-ref`); ranges come from the host's `locate` (0:0 without it).
+ */
+export const lintDocument = async (input: HostDocument, options: EmbedOptions = {}): Promise<EmbedReport> => {
+  const results = await lintHost(input, options)
+  const operations = operationEntries(input.data)
+  return {
+    results,
+    byPointer: groupByPointer(results),
+    summary: summarize(results, options.entries ?? operationMap(operations)),
+    operations,
+  }
+}
+
+/**
+ * The results of one operation (or any entry) at `pointer`: those under it and under the definitions it references,
+ * transitively. Document-scope rules need the whole document, so the document is linted in full unless the host
+ * passes the results of a full lint of the same version (`options.results`); a slice is never linted.
+ */
+export const lintOperation = async (
+  input: HostDocument,
+  pointer: string,
+  options: OperationOptions = {},
+): Promise<OperationReport> => {
+  const all = options.results ?? (await lintHost(input, options))
+  const pointers = referencedPointers(input.data, pointer)
+  const results = resultsUnder(all, pointers)
+  return { pointer, pointers, results, byPointer: groupByPointer(results), counts: countResults(results) }
+}

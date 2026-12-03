@@ -1,0 +1,72 @@
+// What `lint` reads: a JSON or YAML document (one unit), `.proto` files, a `buf.yaml` or a directory (one unit per
+// protobuf module), text, or a document parsed by the host.
+
+import { readFile, stat } from "node:fs/promises"
+import { basename, dirname, extname, resolve } from "node:path"
+import { errorMessage, FastLintError, type ParsedDocument } from "@fast-lint/core"
+import { loadProtoModules, parseDocument, type ProtoDocument } from "@fast-lint/adapters"
+import type { LintInput, LintOptions } from "./types.ts"
+
+/** One API unit: an entry document, or the document of one protobuf module. */
+export interface Unit {
+  readonly document: ParsedDocument
+  /** Set for a protobuf module. */
+  readonly proto: ProtoDocument | undefined
+}
+
+/** True for the document of a protobuf module (`@fast-lint/adapters` `ProtoDocument`). */
+export const isProtoDocument = (document: ParsedDocument): document is ProtoDocument =>
+  "ownFiles" in document && "sourceMap" in document
+
+export const unitOf = (document: ParsedDocument): Unit => ({
+  document,
+  proto: isProtoDocument(document) ? document : undefined,
+})
+
+const BUF_FILES = new Set(["buf.yaml", "buf.work.yaml"])
+
+/** True for a path linted as protobuf: a `.proto` file or a buf configuration file. */
+export const isProtoPath = (path: string): boolean => extname(path) === ".proto" || BUF_FILES.has(basename(path))
+
+const unreadable = (error: unknown): FastLintError =>
+  new FastLintError("document-unreadable", errorMessage(error), { cause: error })
+
+/** The protobuf modules of `.proto` files, directories, and the directories of buf configuration files. */
+export const protoUnits = async (paths: readonly string[]): Promise<Unit[]> => {
+  const inputs = paths.map((path) => (BUF_FILES.has(basename(path)) ? dirname(path) : path))
+  try {
+    return (await loadProtoModules(inputs)).map(unitOf)
+  } catch (error) {
+    throw unreadable(error)
+  }
+}
+
+/** Reads a document file as text. */
+export const readText = async (file: string, encoding: BufferEncoding = "utf8"): Promise<string> => {
+  try {
+    return await readFile(file, encoding)
+  } catch (error) {
+    throw unreadable(error)
+  }
+}
+
+const readPath = async (path: string, options: LintOptions): Promise<Unit[]> => {
+  const file = resolve(options.cwd ?? process.cwd(), path)
+  let directory: boolean
+  try {
+    directory = (await stat(file)).isDirectory()
+  } catch (error) {
+    throw unreadable(error)
+  }
+  if (directory || isProtoPath(file)) return protoUnits([file])
+  return [unitOf(parseDocument(await readText(file, options.encoding), file))]
+}
+
+/** The units of an input, in order. */
+export const readInput = (input: LintInput, options: LintOptions): Promise<Unit[]> => {
+  if (typeof input === "string") return readPath(input, options)
+  if ("file" in input) return readPath(input.file, options)
+  if ("proto" in input) return protoUnits(input.proto.map((path) => resolve(options.cwd ?? process.cwd(), path)))
+  if ("text" in input) return Promise.resolve([unitOf(parseDocument(input.text, input.source ?? null))])
+  return Promise.resolve([unitOf(input.document)])
+}
