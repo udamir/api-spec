@@ -24,7 +24,6 @@ import { GitTreeStore, type FileStore } from '../store/index.ts';
 import {
   childPointer,
   deepEqualOrdered,
-  isAspecError,
   isString,
   optional,
   parsePointer,
@@ -35,6 +34,7 @@ import { getNode } from '../paths/index.ts';
 import { diffNameStatus, isWorkTree, revParse, runGit, text, type GitContext } from '../vcs/index.ts';
 import {
   applyToBase,
+  baseProblem,
   cachedExpected,
   layoutOf,
   readBase,
@@ -201,14 +201,9 @@ async function workingTargetSituation(ctx: StageContext, git: GitContext, layout
 
 /** The base of the open migration, or the stop when it is not available (MN-009) or holds no tree (MN-011). */
 async function baseOrStop(git: GitContext, open: OpenMigration, layout: Layout): Promise<BaseTree | Stopped> {
-  try {
-    return await readBase(git, open.migration.base, layout);
-  } catch (error) {
-    // only the base's own refusals stop the stages; any other failure (git, a refused path) keeps its exit condition
-    const seed = isAspecError(error) ? error.seed : undefined;
-    if (seed?.rule !== 'MN-009' && seed?.rule !== 'MN-011') throw error;
-    return stoppedBy({ ...seed, actual: open.migration.base ?? null });
-  }
+  const problem = await baseProblem(git, open.migration.base);
+  if (problem !== undefined) return stoppedBy({ ...problem.seed, actual: open.migration.base ?? null });
+  return readBase(git, open.migration.base, layout);
 }
 
 function notOpen(findings: readonly Finding[]): Stopped {

@@ -238,7 +238,7 @@ describe('recorded-change verification never passes what it could not verify', (
     expect((await runCli(['check'], repo.dir)).exitCode).toBe(3);
   });
 
-  it('stops with MN-009 for a migration without a base, and keeps the exit of any other failure to read it', async () => {
+  it('stops with MN-009 for a migration without a base; a base whose manifest blob is gone is still verified', async () => {
     const fresh = await ordersRepo();
     const unapplied = migrationText('LB-3101', fresh.base, [DESCRIBE]).replace(/^base: .*\n/m, '');
     await writeFile(join(fresh.dir, FILE), unapplied);
@@ -246,12 +246,13 @@ describe('recorded-change verification never passes what it could not verify', (
     expect(unset.exitCode).toBe(3);
     expect(unset.report?.findings.find((item) => item.rule === 'MN-009')).toMatchObject({ actual: null });
     const repo = await handEdited();
-    // the base's manifest blob is gone from the object store: a git failure, not a missing base
+    // the base's manifest blob is gone from the object store: the commit is there and holds a tree (default layout)
     const blob = (await repo.git(['rev-parse', `${repo.base}:aspec.yaml`])).stdout.toString().trim();
     await rm(join(repo.dir, '.git', 'objects', blob.slice(0, 2), blob.slice(2)));
     const broken = await runCli(['check', '--report', 'json'], repo.dir);
-    expect(broken.exitCode).not.toBe(0);
-    expect(found(broken, 'MN-009')).toEqual([]);
+    const verified = found(broken).map((item) => item.slice(0, 6));
+    expect(verified).toContain('RV-016');
+    expect(verified.filter((rule) => rule.startsWith('MN-'))).toEqual([]);
   });
 
   it('stops with MN-009 in a shallow clone of a ticket branch or of the target branch (issues-02)', async () => {

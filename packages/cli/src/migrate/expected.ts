@@ -123,9 +123,25 @@ function baseWithoutTree(commit: string): AspecError {
  * an endpoint folder changed on the branch without moving the endpoint files (AD §5: that is a migration of root
  * renames) shows as removed endpoints (RV-006) instead of a base without endpoints.
  */
-function committedLayout(bytes: Uint8Array, layout: Layout): Layout {
-  const manifest = parseManifest(bytes).manifest;
+async function committedLayout(store: FileStore, layout: Layout): Promise<Layout> {
+  const bytes = await store.read(MANIFEST_FILE);
+  const manifest = bytes === undefined ? undefined : parseManifest(bytes).manifest;
   return manifest === undefined ? layout : layoutOf(manifest);
+}
+
+/**
+ * Why a commit cannot be a base, without reading it: MN-009 when it is unset or not available locally, MN-011 when it
+ * holds no tree (no `aspec.yaml`: a commit before `aspec init`); `undefined` when it can. The check stages report these
+ * as findings; `readBase` throws them.
+ */
+export async function baseProblem(git: GitContext, commit: string | undefined): Promise<AspecError | undefined> {
+  if (commit === undefined || (await revParse(git, commit)) === undefined) return baseMissing(commit);
+  const store = await GitTreeStore.open(git, commit);
+  try {
+    return store.blobId(MANIFEST_FILE) === undefined ? baseWithoutTree(store.commit) : undefined;
+  } finally {
+    await store.close();
+  }
 }
 
 /**
@@ -141,9 +157,8 @@ export async function readBase(git: GitContext, commit: string | undefined, layo
     throw error;
   });
   try {
-    const manifest = await store.read(MANIFEST_FILE);
-    if (manifest === undefined) throw baseWithoutTree(store.commit);
-    return await baseOfStore(store, committedLayout(manifest, layout), store.commit);
+    if (store.blobId(MANIFEST_FILE) === undefined) throw baseWithoutTree(store.commit);
+    return await baseOfStore(store, await committedLayout(store, layout), store.commit);
   } finally {
     await store.close();
   }

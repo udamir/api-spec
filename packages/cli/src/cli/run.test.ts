@@ -251,6 +251,7 @@ describe('run', () => {
     await journal('prepared', 'migration apply');
     expect((await runCli(['check'], repo.dir)).exitCode).toBe(0);
     await writeFile(join(repo.dir, '.aspec/txn/t1/journal.json'), 'not json');
+    await mkdir(join(repo.dir, '.aspec/txn/t2'));
     expect((await runCli(['check'], repo.dir)).exitCode).toBe(0);
   });
 

@@ -335,12 +335,25 @@ describe('migration capture, tidy, show, status', () => {
     expect(await readText(repo.dir, FILE)).toBe(text);
     expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
     expect((await runCli(['migration', 'capture'], repo.dir)).exitCode).toBe(0);
+    // a migration capture wrote and whose apply was refused shows in the tree: capturing again is fine
+    const order = await readText(repo.dir, ORDER);
+    const broken = order.replace('    note:\n', '    broken:\n      $ref: ./Missing.yaml\n    note:\n');
+    await writeFile(join(repo.dir, ORDER), broken);
+    expect((await runCli(['migration', 'capture'], repo.dir)).exitCode).toBe(1);
+    await writeFile(join(repo.dir, ORDER), order);
+    const again = await runCli(['migration', 'capture', '--report', 'json'], repo.dir);
+    expect(again.exitCode, JSON.stringify(rules(again))).toBe(0);
     // without an applied record: a committed migration is taken as applied, an uncommitted edit of it is not
     await repo.commit('applied');
     await rm(join(repo.dir, '.aspec'), { recursive: true, force: true });
     expect((await runCli(['migration', 'capture'], repo.dir)).exitCode).toBe(0);
     await migrate(repo, [group]);
     expect(rules(await runCli(['migration', 'capture', '--report', 'json'], repo.dir))).toEqual(['MN-012 changed']);
+    // a committed migration that does not apply: capture reports why
+    await migrate(repo, [{ file: ORDER, remove: [{ path: '/nope' }] }]);
+    await repo.commit('broken');
+    await rm(join(repo.dir, '.aspec'), { recursive: true, force: true });
+    expect(rules(await runCli(['migration', 'capture', '--report', 'json'], repo.dir))).toEqual(['RV-019 missing']);
   });
 
   it('captures a property inserted mid-map as an add that apply appends (D2)', async () => {

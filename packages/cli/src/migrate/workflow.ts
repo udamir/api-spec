@@ -10,7 +10,15 @@ import { runTransaction, type TransactionResult } from '../txn/index.ts';
 import { optional } from '../util/index.ts';
 import { readFileAt, resolveRef, type GitContext } from '../vcs/index.ts';
 import { lostComments, type YamlComment } from '../yaml/index.ts';
-import { migrationDigest, readRecord, runApply, type ApplyOutcome } from './apply.ts';
+import {
+  APPLIED_RECORD,
+  capturedRecordText,
+  migrationDigest,
+  readRecord,
+  runApply,
+  type AppliedRecord,
+  type ApplyOutcome,
+} from './apply.ts';
 import { captureTree, type CaptureResult } from './capture.ts';
 import { computeExpected, layoutOf, readBase, type Expected, type ExpectedOk } from './expected.ts';
 import type { GateCheck } from './gate.ts';
@@ -31,8 +39,10 @@ function rule(id: string, template: string, extra: { file?: string; command?: st
   });
 }
 
+/** The planned operations on migration files (the applied record capture marks is bookkeeping, not a planned change). */
 function planOf(result: TransactionResult, prefix: string): PlannedOperation[] {
-  return result.plan.map((item, index) => ({
+  const files = result.plan.filter((item) => item.path !== APPLIED_RECORD);
+  return files.map((item, index) => ({
     id: `${prefix}-${index + 1}`,
     path: item.path,
     action: item.action,
@@ -50,12 +60,18 @@ export async function writeMigrationFile(input: {
   readonly file: string;
   readonly text: string;
   readonly write: boolean;
+  /** The applied record to write in the same transaction (capture marks the text it wrote) */
+  readonly record?: string;
 }): Promise<TransactionResult> {
+  const { record } = input;
   return runTransaction({
     root: input.root,
     command: input.command,
     mode: 'planned',
-    stage: async (overlay) => overlay.write(input.file, input.text),
+    stage: async (overlay) => {
+      await overlay.write(input.file, input.text);
+      if (record !== undefined) await overlay.write(APPLIED_RECORD, record);
+    },
     write: input.write,
   });
 }
@@ -266,25 +282,36 @@ async function captureStep(input: CaptureRunInput): Promise<Step> {
 
 /**
  * Whether the migration changed since it was last applied (MCD §7.1 step 1): the applied record names it with another
- * digest, or, without a record for it, it has changes and differs from its committed text. The working tree then shows
+ * digest than the applied or the captured one, or, without a record for it, it has changes and differs from its
+ * committed text. The working tree then shows
  * the previous apply, and capturing it would record the migration's own edits undone.
  */
-async function changedSinceApply(input: CaptureRunInput): Promise<boolean> {
+async function changedSinceApply(input: CaptureRunInput, record: AppliedRecord | undefined): Promise<boolean> {
   const { open } = input;
-  const record = await readRecord(input.root);
-  if (record?.migration === open.file) return record.digest !== migrationDigest(open.text);
+  if (record?.migration === open.file) {
+    const digest = migrationDigest(open.text);
+    return record.digest !== digest && record.captured !== digest;
+  }
   if (open.migration.changes.length === 0) return false;
   // an open migration has a base, so the repository has a HEAD
   const committed = await readFileAt(input.git, 'HEAD', open.file);
   return committed === undefined || new TextDecoder().decode(committed) !== open.text;
 }
 
+function unappliedRefusal(input: CaptureRunInput): CaptureOutcome {
+  const unapplied = rule('MN-012', 'changed', { file: input.open.file, command: 'aspec migration apply' });
+  return { findings: [unapplied], written: false, plan: [] };
+}
+
+/** The record marking the text capture writes: if apply refuses it, the tree still shows its edits (no MN-012 next). */
+function markedRecord(open: OpenMigration, record: AppliedRecord | undefined, text: string): string | undefined {
+  return record?.migration === open.file ? capturedRecordText(record, text) : undefined;
+}
+
 /** `migration capture [<path>…] [--rename …]… [--plan] [--no-apply]`. */
 export async function runCapture(input: CaptureRunInput): Promise<CaptureOutcome> {
-  if (input.working === undefined && (await changedSinceApply(input))) {
-    const unapplied = rule('MN-012', 'changed', { file: input.open.file, command: 'aspec migration apply' });
-    return { findings: [unapplied], written: false, plan: [] };
-  }
+  const record = await readRecord(input.root);
+  if (input.working === undefined && (await changedSinceApply(input, record))) return unappliedRefusal(input);
   const step = await captureStep(input);
   if ('done' in step) return step.done;
   const { capture, text, folded } = step;
@@ -295,6 +322,7 @@ export async function runCapture(input: CaptureRunInput): Promise<CaptureOutcome
     file: input.open.file,
     text,
     write: input.write,
+    ...optional('record', markedRecord(input.open, record, text)),
   });
   const committed = written.status === 'committed';
   const base = {

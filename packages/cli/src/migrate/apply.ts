@@ -43,6 +43,11 @@ export interface AppliedRecord {
   readonly base: string;
   readonly digest: Sha256;
   readonly files: ReadonlyMap<string, Sha256>;
+  /**
+   * The digest of the migration text capture wrote after this apply (its apply refused, or `--no-apply`): the working
+   * tree shows that text's edits, so capturing again is safe (MN-012 refuses only a migration edited otherwise)
+   */
+  readonly captured?: Sha256;
 }
 
 export interface ApplyInput {
@@ -85,7 +90,13 @@ function recordJson(record: AppliedRecord): string {
     base: record.base,
     digest: record.digest,
     files: Object.fromEntries(sortCodePoint(record.files.entries(), ([path]) => path)),
+    ...optional('captured', record.captured),
   })}\n`;
+}
+
+/** The applied record with the digest of a migration text capture wrote (`AppliedRecord.captured`). */
+export function capturedRecordText(record: AppliedRecord, text: string): string {
+  return recordJson({ ...record, captured: migrationDigest(text) });
 }
 
 function parseJson(text: string): unknown {
@@ -104,10 +115,12 @@ function hashesOf(files: Json | undefined): Map<string, Sha256> | undefined {
 function parseRecord(text: string): AppliedRecord | undefined {
   const value = parseJson(text);
   if (!isJson(value) || !isJsonObject(value)) return undefined;
-  const [migration, base, digest] = ['migration', 'base', 'digest'].map((key) => getProp(value, key));
+  const [migration, base, digest, captured] = ['migration', 'base', 'digest', 'captured'].map((key) =>
+    getProp(value, key),
+  );
   const files = hashesOf(getProp(value, 'files'));
   if (!isString(migration) || !isString(base) || !isString(digest) || files === undefined) return undefined;
-  return { migration, base, digest, files };
+  return { migration, base, digest, files, ...(isString(captured) ? { captured } : {}) };
 }
 
 /** The record of the last apply, when there is one. */

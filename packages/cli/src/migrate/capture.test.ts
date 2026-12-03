@@ -194,6 +194,14 @@ describe('captureTree', () => {
     const named = capture(expected, moved, { renames: [`${ORDER}=${to}`] });
     expect(named.groups).toEqual(rename);
     expect(named.findings).toEqual([]);
+    // a referrer edited elsewhere that still names the old path follows the move: only its own edit is captured
+    const get = 'api/orders/getOrder.yaml';
+    const summary = fileText(expected, get).replace('summary: Get an order', 'summary: Fetch an order');
+    expect(summary).not.toBe(fileText(expected, get));
+    expect(capture(expected, { ...moved, [get]: summary }).groups).toEqual([
+      { file: get, update: [{ path: '/summary', value: 'Fetch an order' }] },
+      ...rename,
+    ]);
     // an edit made after the move is still captured, on the new path
     const changed = { ...moved, [to]: order.replace('Buyer of the order', 'The buyer') };
     const both = capture(expected, changed, { renames: [`${ORDER}=${to}`] });
