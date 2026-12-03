@@ -72,6 +72,38 @@ describe('derive: versions and the cascade (AD §7)', () => {
     expect(rows(loosened)['schemas/Price.yaml']).toBe('v1.0 v2.0 major');
   });
 
+  it('classifies a view nothing uses, and a view reached through a cycle of model files', async () => {
+    const lone = modelFile({ $ref: './Money.yaml#/v1.0', description: 'Unused.' });
+    const view = modelFile({
+      $ref: './Money.yaml#/v1.0',
+      properties: { back: { $ref: './Loop.yaml#/v1.0' } },
+    });
+    const loop = modelFile({
+      type: 'object',
+      properties: { view: { $ref: './Looped.yaml#/v1.0' }, self: { $ref: './Loop.yaml#/v1.0' } },
+    });
+    const asker = endpointFile('POST /loops', {
+      requestBody: { content: { 'application/json': { schema: { $ref: '../../schemas/Loop.yaml#/v1.0' } } } },
+      responses: { '200': { description: 'ok' } },
+    });
+    const base = await ordersBase({
+      'schemas/Lone.yaml': lone,
+      'schemas/Looped.yaml': view,
+      'schemas/Loop.yaml': loop,
+      'api/loops/postLoops.yaml': asker,
+    });
+    const result = await appliedOk(
+      [
+        { file: 'schemas/Lone.yaml', add: [{ path: '/required', value: ['amount'] }] },
+        { file: 'schemas/Looped.yaml', add: [{ path: '/required', value: ['amount'] }] },
+      ],
+      base,
+    );
+    expect(rows(result)['schemas/Lone.yaml']).toBe('v1.0 v1.1 revision');
+    // the request through the cycle makes the tightening breaking
+    expect(rows(result)['schemas/Looped.yaml']).toBe('v1.0 v2.0 major');
+  });
+
   it('moves an example file by a revision only', async () => {
     const examples = plainFile({
       'v1.0': { Missing: { summary: 'no', value: { code: 404 } } },

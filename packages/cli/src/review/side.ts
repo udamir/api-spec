@@ -131,6 +131,7 @@ function cachedBlobs(git: GitContext, store: GitTreeStore, caches: SideCaches): 
       const known = caches.blobs.get(id);
       if (known !== undefined) return known;
       const bytes = await caches.reader.read(git, id);
+      /* v8 ignore next -- the blob of a path the commit's tree lists exists */
       if (bytes !== undefined) caches.blobs.set(id, bytes);
       return bytes;
     },
