@@ -151,6 +151,35 @@ const narrowedOrder = (required: string[]): JsonObject =>
 
 const request = '/requestBody/content/application~1json/schema';
 
+const recursiveNodes = (node: JsonObject, projection: JsonObject = {}): JsonObject =>
+  doc(
+    {
+      requestBody: {
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/Node',
+              description: 'A node to create',
+              required: ['name', 'kind'],
+              ...projection,
+            },
+          },
+        },
+      },
+      responses: { '201': { description: 'ok', ...jsonContent({ $ref: '#/components/schemas/Node' }) } },
+    },
+    { components: { schemas: { Node: node } } },
+  );
+const recursiveNode = (extra: JsonObject = {}): JsonObject => ({
+  type: 'object',
+  required: ['name'],
+  properties: {
+    name: { type: 'string', maxLength: 50 },
+    kind: { type: 'string' },
+    children: { type: 'array', items: { $ref: '#/components/schemas/Node' } },
+  },
+  ...extra,
+});
 describe('classifyEndpoints', () => {
   it('reports added, removed and unchanged endpoints', () => {
     const a = doc({ responses: { '200': { description: 'ok' } } });
@@ -734,6 +763,27 @@ describe('classifyEndpoints', () => {
       ['POST /orders', 'breaking'],
     ]);
     expect(worstChange(result.flatMap((item) => item.changes))).toBe('breaking');
+  });
+
+  it('cycles-01: classifies the nested recursive request nodes of a projection over a recursive base', () => {
+    const requestClasses = (after: JsonObject) =>
+      endpoint(recursiveNodes(recursiveNode()), after)
+        .flatMap((item) => item.changes)
+        .filter((change) => change.context.direction === 'request')
+        .map((change) => change.class);
+    expect(requestClasses(recursiveNodes(recursiveNode({ required: ['name', 'kind'] })))).toContain('breaking');
+    expect(requestClasses(recursiveNodes(recursiveNode({ maxProperties: 5 }), { maxProperties: 3 }))).toContain(
+      'breaking',
+    );
+    expect(
+      endpoint(
+        recursiveNodes(recursiveNode({ maxProperties: 10 }), { maxProperties: 3 }),
+        recursiveNodes(recursiveNode({ maxProperties: 5 }), { maxProperties: 3 }),
+      )
+        .flatMap((item) => item.changes)
+        .filter((change) => change.context.direction === 'request')
+        .map((change) => change.class),
+    ).toContain('breaking');
   });
 
   it('classifies recursive schemas member by member', () => {

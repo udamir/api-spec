@@ -397,14 +397,18 @@ export class SchemaBuilder {
     }
   }
 
-  /** `$ref` with siblings: the intersection with the target when it is expressible keyword by keyword. */
+  /**
+   * `$ref` with siblings: the intersection with the target when it is expressible keyword by keyword. A target that is a
+   * member of a reference cycle stays unmerged (cycles-01; its conflicts are still recorded): the merged root would leave
+   * the cycle, and the nested occurrences of the member (`children[]` of a recursive `Node`) would never be compared.
+   */
   #mergeSiblings(entries: readonly ModelEntry[], src: string): ModelNode | undefined {
     const target = entries.find(([key]) => key === '$ref')?.[1];
     const siblings = entries.filter(([key]) => key !== '$ref');
     if (target?.t !== 'map' || siblings.some(([key]) => blocksMerge(key))) return undefined;
     const merged = this.#intersectMap(target.entries, siblings, src);
     for (const keyword of merged.conflicts) this.conflicts.push({ pointer: src, keyword });
-    return merged.node;
+    return target.scc === undefined ? merged.node : undefined;
   }
 
   /** A schema map with sibling keywords folded in, or the keywords that have no single-keyword intersection. */
