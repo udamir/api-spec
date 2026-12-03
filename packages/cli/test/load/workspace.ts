@@ -1,0 +1,189 @@
+/**
+ * The profile's working copy: a git repository holding the generated input contract (`contract/openapi.yaml`), the tree
+ * `init` writes, and what the profile adds after init (tree edits, migration files). Also the synthetic two-sided edit
+ * of the largest tree file for the merge driver.
+ */
+import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { migrationPath, writeMigration } from '../../src/migrate/index.ts';
+import { childPointer, getAtPointer, type Json } from '../../src/util/index.ts';
+import { parseYaml, serializeYaml } from '../../src/yaml/index.ts';
+import { gitSandbox, type GitSandbox } from '../support/gitSandbox.ts';
+import { patched } from '../support/patch.ts';
+import { tempDir } from '../support/tempDir.ts';
+import type { Generated, Profile, Scale, TreeEdit } from './profile.ts';
+
+export const INPUT_FILE = 'contract/openapi.yaml';
+
+/** Tree folders and files whose size describes the tree (AD §4.1). */
+const TREE_ROOTS = ['api', 'schemas', 'types', 'examples', 'securitySchemes', 'openapi.yaml'];
+
+export interface FileInfo {
+  readonly path: string;
+  readonly bytes: number;
+  readonly lines: number;
+}
+
+export interface Workspace {
+  readonly profile: Profile;
+  readonly scale: Scale;
+  readonly repo: GitSandbox;
+  /** The repository root (where every step runs) */
+  readonly dir: string;
+  /** Scratch space outside the repository (probe files, merge inputs) */
+  readonly scratch: string;
+  readonly generated: Generated;
+  /** Bytes of the input contract */
+  readonly inputBytes: number;
+  /** Measured after init */
+  tree?: { readonly files: number; readonly bytes: number; readonly largest: FileInfo };
+  merge?: MergeInputs;
+  remove(): Promise<void>;
+}
+
+/** Generates the profile's input into a fresh repository. */
+export async function createWorkspace(profile: Profile, scale: Scale): Promise<Workspace> {
+  const generated = profile.generate(scale);
+  const repo = await gitSandbox();
+  const scratch = (await tempDir('aspec-load-')).path;
+  const input = serializeYaml(generated.input);
+  await repo.write({ [INPUT_FILE]: input });
+  const remove = async (): Promise<void> => {
+    await rm(repo.dir, { recursive: true, force: true });
+    await rm(scratch, { recursive: true, force: true });
+  };
+  return { profile, scale, repo, dir: repo.dir, scratch, generated, inputBytes: Buffer.byteLength(input), remove };
+}
+
+async function walk(dir: string, prefix: string, out: string[]): Promise<void> {
+  for (const entry of await readdir(join(dir, prefix), { withFileTypes: true })) {
+    const path = prefix === '' ? entry.name : `${prefix}/${entry.name}`;
+    if (entry.isDirectory()) await walk(dir, path, out);
+    else if (entry.isFile()) out.push(path);
+  }
+}
+
+/** Every file under the tree roots, as repository paths. */
+export async function treeFiles(dir: string): Promise<string[]> {
+  const files: string[] = [];
+  for (const root of TREE_ROOTS) {
+    const info = await stat(join(dir, root)).catch(() => undefined);
+    if (info?.isDirectory() === true) await walk(dir, root, files);
+    else if (info?.isFile() === true) files.push(root);
+  }
+  return files;
+}
+
+async function fileInfo(dir: string, path: string): Promise<FileInfo> {
+  const text = await readFile(join(dir, path), 'utf8');
+  return { path, bytes: Buffer.byteLength(text), lines: text.split('\n').length - 1 };
+}
+
+/** Total size of a directory's files. */
+export async function directoryBytes(dir: string): Promise<number> {
+  const files: string[] = [];
+  await walk(dir, '', files);
+  const sizes = await Promise.all(files.map(async (path) => (await stat(join(dir, path))).size));
+  return sizes.reduce((sum, size) => sum + size, 0);
+}
+
+/** Size of the tree and its largest file (by bytes, then path). */
+export async function measureTree(dir: string): Promise<NonNullable<Workspace['tree']>> {
+  const files = await treeFiles(dir);
+  const infos = await Promise.all(files.map((path) => fileInfo(dir, path)));
+  const largest = infos.reduce<FileInfo | undefined>(
+    (best, info) => (best === undefined || info.bytes > best.bytes ? info : best),
+    undefined,
+  );
+  if (largest === undefined) throw new Error('init wrote no tree files');
+  return { files: files.length, bytes: infos.reduce((sum, info) => sum + info.bytes, 0), largest };
+}
+
+function applyEdit(text: string, edit: TreeEdit): string {
+  if (!text.includes(edit.find)) throw new Error(`${edit.file}: ${edit.find} not found`);
+  return edit.all === true ? text.replaceAll(edit.find, edit.replace) : text.replace(edit.find, edit.replace);
+}
+
+/**
+ * After init: checks that the files the profile addresses exist, applies its tree edits, writes its migration files
+ * and measures the tree.
+ */
+export async function afterInit(workspace: Workspace): Promise<void> {
+  const { dir, generated } = workspace;
+  const missing: string[] = [];
+  for (const file of new Set(generated.expectedFiles))
+    if ((await stat(join(dir, file)).catch(() => undefined)) === undefined) missing.push(file);
+  if (missing.length > 0) throw new Error(`init did not create ${missing.slice(0, 5).join(', ')} (${missing.length})`);
+  for (const edit of generated.edits) {
+    const path = join(dir, edit.file);
+    await writeFile(path, applyEdit(await readFile(path, 'utf8'), edit));
+  }
+  for (const migration of generated.migrations) {
+    const path = join(dir, migrationPath(migration.tag));
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, writeMigration(migration));
+  }
+  workspace.tree = await measureTree(dir);
+}
+
+export interface MergeInputs {
+  /** The repository path of the merged file */
+  readonly path: string;
+  readonly base: string;
+  readonly current: string;
+  readonly incoming: string;
+  /** Text each side adds; a clean merge holds both */
+  readonly marks: readonly [string, string];
+}
+
+/** Pointers of string leaves whose key passes `keep`, in document order. */
+function stringPointers(value: Json, keep: (key: string) => boolean, pointer = '', out: string[] = []): string[] {
+  if (typeof value !== 'object' || value === null) return out;
+  for (const [key, child] of Object.entries(value)) {
+    const next = childPointer(pointer, key);
+    if (typeof child === 'string') {
+      if (keep(key)) out.push(next);
+    } else stringPointers(child, keep, next, out);
+  }
+  return out;
+}
+
+/** The `description` leaves, or any string leaf but references and aspec markers when there are fewer than two. */
+function editablePointers(value: Json): string[] {
+  const descriptions = stringPointers(value, (key) => key === 'description');
+  if (descriptions.length >= 2) return descriptions;
+  return stringPointers(value, (key) => key !== '$ref' && !key.startsWith('x-aspec'));
+}
+
+function edited(value: Json, pointer: string, mark: string): Json {
+  const before = getAtPointer(value, pointer);
+  return patched(value, pointer, `${typeof before === 'string' ? before : ''} ${mark}`);
+}
+
+/**
+ * Three files for `aspec merge-file`: the largest tree file as base, one side changing its first `description` (or
+ * string leaf), the other its last (a clean two-sided merge).
+ */
+export async function prepareMerge(workspace: Workspace, largest: FileInfo): Promise<MergeInputs> {
+  const text = await readFile(join(workspace.dir, largest.path), 'utf8');
+  const parsed = parseYaml(text, { file: largest.path });
+  if (!parsed.ok) throw new Error(`${largest.path} does not parse`);
+  const pointers = editablePointers(parsed.value);
+  const first = pointers[0];
+  const last = pointers.at(-1);
+  if (first === undefined || last === undefined || first === last)
+    throw new Error(`${largest.path}: needs two string leaves for the merge edit`);
+  const marks: [string, string] = ['(edited on the current side)', '(edited on the incoming side)'];
+  const header = parsed.hasHeader;
+  const folder = join(workspace.scratch, 'merge');
+  await mkdir(folder, { recursive: true });
+  const files = {
+    base: join(folder, 'base.yaml'),
+    current: join(folder, 'current.yaml'),
+    incoming: join(folder, 'incoming.yaml'),
+  };
+  await writeFile(files.base, text);
+  await writeFile(files.current, serializeYaml(edited(parsed.value, first, marks[0]), { header }));
+  await writeFile(files.incoming, serializeYaml(edited(parsed.value, last, marks[1]), { header }));
+  return { path: largest.path, ...files, marks };
+}
