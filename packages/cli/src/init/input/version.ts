@@ -52,6 +52,53 @@ interface RefusalAt {
   readonly expected?: Json;
 }
 
+/** One row of `aspec rules --dialects`: an input family, its versions and what `init` does with it. */
+export interface DialectRow {
+  readonly input: string;
+  readonly versions: readonly string[];
+  readonly handling: 'native' | 'converted' | 'refused';
+  /** The finding `init` reports (a refusal, or the warning for an untested patch) */
+  readonly finding?: string;
+  /** The conversion tool to run first */
+  readonly tool?: string;
+}
+
+export interface DialectTable {
+  readonly inputs: readonly DialectRow[];
+  /** What the tree holds and bundles emit (AD §5.8) */
+  readonly tree: { readonly openapi: string; readonly jsonSchemaDialect: string };
+}
+
+function tested(minor: string): string[] {
+  return TESTED_VERSIONS.filter((version) => version.startsWith(minor));
+}
+
+/** The supported input versions and the tree dialect (AD §8.2, §11.1 `aspec rules --dialects`). */
+export function dialectTable(): DialectTable {
+  return {
+    inputs: [
+      { input: 'OpenAPI 3.1', versions: tested('3.1.'), handling: 'native' },
+      { input: 'OpenAPI 3.0', versions: tested('3.0.'), handling: 'converted' },
+      {
+        input: 'OpenAPI 3.0 or 3.1, other patches',
+        versions: ['3.0.x', '3.1.x'],
+        handling: 'native',
+        finding: 'IN-005',
+      },
+      { input: 'OpenAPI 3.2', versions: ['3.2.x'], handling: 'refused', finding: 'IT-003' },
+      { input: 'Swagger 2.0', versions: ['2.0'], handling: 'refused', finding: 'IN-005', tool: 'swagger2openapi' },
+      {
+        input: 'Swagger 1.x, other formats',
+        versions: [],
+        handling: 'refused',
+        finding: 'IN-005',
+        tool: 'api-spec-converter',
+      },
+    ],
+    tree: { openapi: '3.1.0', jsonSchemaDialect: BASE_DIALECT },
+  };
+}
+
 function refusal(rule: string, template: string, input: RefusalAt): never {
   throw new InitStop([initFinding(rule, { template, ...input })]);
 }

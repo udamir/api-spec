@@ -27,4 +27,4 @@ export {
   missingAttributes,
 } from './setup.ts';
 export { EXTRACT_THRESHOLD, type ExtractMode } from './emit/endpoint.ts';
-export { TESTED_VERSIONS } from './input/version.ts';
+export { BASE_DIALECT, TESTED_VERSIONS, dialectTable, type DialectRow, type DialectTable } from './input/version.ts';
