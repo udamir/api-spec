@@ -196,6 +196,50 @@ describe('init on the features fixture', () => {
     expect(dropped.data['planned']).toContainEqual({ type: 'removal', kind: 'parameters', component: 'Unused' });
   });
 
+  it('never writes two paths that collide after ASCII case folding (TR-004)', async () => {
+    const dir = (await tempDir()).path;
+    const ok = {
+      '200': { description: 'ok', content: { 'application/json': { schema: { $ref: '#/components/schemas/Node' } } } },
+    };
+    const other = {
+      '200': { description: 'ok', content: { 'application/json': { schema: { $ref: '#/components/schemas/node' } } } },
+    };
+    const schemas = {
+      Node: { type: 'object', properties: { other: { $ref: '#/components/schemas/node' } } },
+      node: { type: 'object', properties: { back: { $ref: '#/components/schemas/Node' } } },
+    };
+    const contract = (paths: JsonObject): string =>
+      JSON.stringify({ openapi: '3.1.0', info: { title: 't', version: '1' }, paths, components: { schemas } });
+    await writeFile(
+      join(dir, 'schemas.yaml'),
+      contract({
+        '/things': { get: { operationId: 'getThings', responses: ok } },
+        '/things/{id}': {
+          get: {
+            operationId: 'getThing',
+            parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+            responses: other,
+          },
+        },
+      }),
+    );
+    const renamed = await runInit(options(dir, { input: 'schemas.yaml', mode: 'shared', dryRun: true }));
+    expect(renamed.findings.filter((finding) => finding.level === 'E')).toEqual([]);
+    expect(renamed.data['planned']).toContainEqual({ type: 'rename', kind: 'schema', from: 'node', to: 'Node2' });
+    await writeFile(
+      join(dir, 'routes.yaml'),
+      contract({
+        '/Users/list': { get: { operationId: 'listA', responses: ok } },
+        '/users/all': { get: { operationId: 'listB', responses: ok } },
+      }),
+    );
+    const refused = await runInit(options(dir, { input: 'routes.yaml', mode: 'shared', dryRun: true }));
+    expect(refused.findings.map((finding) => `${finding.rule} ${finding.message.template}`)).toEqual([
+      'IT-003 case-collision',
+    ]);
+    expect(refused.data['status']).toBe('refused');
+  });
+
   it('names extractions with --extract-inline all and none with off', async () => {
     const dir = await withInput('init/features.yaml', 'features.yaml');
     const all = await runInit(options(dir, { input: 'features.yaml', extractInline: 'all', dryRun: true }));

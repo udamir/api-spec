@@ -26,6 +26,7 @@ import {
 } from '../txn/index.ts';
 import { getObject, getString, type JsonObject } from '../util/index.ts';
 import { convert30, type Conversion } from './convert/convert30.ts';
+import { caseCollisionFindings } from './collisions.ts';
 import { treeExistsFindings } from './existing.ts';
 import { InitStop, initFinding, stopOnErrors } from './findings.ts';
 import { runInitGate, type InitGateResult } from './gate.ts';
@@ -170,6 +171,7 @@ async function importInput(options: InitOptions, input: string): Promise<InitRes
     provenance: { input: location.recorded, version: loaded.version },
   });
   const tree = serialize(plan);
+  stopOnErrors(caseCollisionFindings(tree.keys()));
   const changes = [...conversionChanges(converted.conversions), ...plan.changes];
   const gate = await runInitGate({ files: tree, layout: layoutOf(options), before: loaded.doc, planned: changes });
   const title = getString(getObject(converted.doc, 'info') ?? {}, 'title');

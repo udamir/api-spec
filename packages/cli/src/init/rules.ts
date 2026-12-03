@@ -96,10 +96,15 @@ export const INIT_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'unsupported-source-construct',
     description:
-      'The input uses a version or construct the tree dialect cannot express. OpenAPI 3.2 input is not converted in this release.',
+      'The input uses a version or construct the tree dialect cannot express: OpenAPI 3.2 input (not converted in this release), or routes that differ only in letter case (their endpoint folders collide after ASCII case folding, AD §11.3 TR-004).',
     fixability: 'manual',
-    action: 'Keep the API outside aspec until 3.2 input is supported, or provide the contract as OpenAPI 3.1 or 3.0.',
-    templates: { 'version-3.2': 'OpenAPI 3.2 input is not supported by this release.' },
+    action:
+      'Keep the API outside aspec until 3.2 input is supported, or provide the contract as OpenAPI 3.1 or 3.0; rename one of two routes that differ only in letter case.',
+    templates: {
+      'version-3.2': 'OpenAPI 3.2 input is not supported by this release.',
+      'case-collision':
+        'Two paths of the planned tree differ only in letter case; one would overwrite the other on a case-insensitive file system.',
+    },
   }),
   defineRule({
     id: 'IT-004',

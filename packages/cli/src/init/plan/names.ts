@@ -1,6 +1,7 @@
 /**
  * Component schema names (AD §8.6 renames, `--name-map`): a name given with `--name-map <component>=<name>` replaces
- * the input name, and a name that is not a valid OpenAPI component key (`Interval type`) is made one (PascalCase words,
+ * the input name, and a name that is not a valid OpenAPI component key (`Interval type`), or that collides with an
+ * earlier name after ASCII case folding (`node` after `Node`), is made one (PascalCase words,
  * a numeric suffix against collisions after ASCII case folding). Every rename is a typed planned change and rewrites the
  * references to the component. Runs after discriminators are explicit, so wire values keep the input names.
  */
@@ -29,18 +30,32 @@ function validName(name: string, taken: Set<string>): string {
   return candidate;
 }
 
+/**
+ * The valid names that stay: the first of each spelling after ASCII case folding (`Node` and `node` would be one file
+ * on a case-insensitive file system, TR-004), unless a `--name-map` target already has it.
+ */
+function keptNames(names: readonly string[], nameMap: ReadonlyMap<string, string>, taken: Set<string>): Set<string> {
+  const kept = new Set<string>();
+  for (const name of names) {
+    if (nameMap.has(name) || !VALID.test(name) || taken.has(asciiFold(name))) continue;
+    taken.add(asciiFold(name));
+    kept.add(name);
+  }
+  return kept;
+}
+
 /** Old name → new name for every schema that is renamed. */
 export function renamePlan(
   names: readonly string[],
   nameMap: ReadonlyMap<string, string>,
 ): ReadonlyMap<string, string> {
-  const taken = new Set(names.filter((name) => !nameMap.has(name) && VALID.test(name)).map(asciiFold));
-  for (const name of nameMap.values()) taken.add(asciiFold(name));
+  const taken = new Set([...nameMap.values()].map(asciiFold));
+  const kept = keptNames(names, nameMap, taken);
   const plan = new Map<string, string>();
   for (const name of names) {
     const mapped = nameMap.get(name);
     if (mapped !== undefined) plan.set(name, mapped);
-    else if (!VALID.test(name)) {
+    else if (!kept.has(name)) {
       const valid = validName(name, taken);
       taken.add(asciiFold(valid));
       plan.set(name, valid);
