@@ -180,6 +180,80 @@ const recursiveNode = (extra: JsonObject = {}): JsonObject => ({
   },
   ...extra,
 });
+const cyclePerson = (extra: JsonObject = {}): JsonObject => ({
+  type: 'object',
+  properties: {
+    name: { type: 'string', maxLength: 40 },
+    employer: { $ref: '#/components/schemas/GetPersonCompany' },
+  },
+  ...extra,
+});
+
+const isolatedPersons = (getPersonPerson: JsonObject): JsonObject => ({
+  openapi: '3.1.0',
+  info: { title: 't', version: '1' },
+  paths: {
+    '/persons': {
+      get: {
+        operationId: 'getPerson',
+        responses: {
+          '200': { description: 'ok', ...jsonContent({ $ref: '#/components/schemas/GetPersonPerson' }) },
+        },
+      },
+    },
+    '/companies': {
+      get: {
+        operationId: 'getCompany',
+        responses: {
+          '200': { description: 'ok', ...jsonContent({ $ref: '#/components/schemas/GetCompanyCompany' }) },
+        },
+      },
+    },
+  },
+  components: {
+    schemas: {
+      GetCompanyCompany: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          staff: { type: 'array', items: { $ref: '#/components/schemas/GetCompanyPerson' } },
+        },
+      },
+      GetCompanyPerson: {
+        type: 'object',
+        properties: {
+          name: { type: 'string', maxLength: 40 },
+          employer: { $ref: '#/components/schemas/GetCompanyCompany' },
+        },
+      },
+      GetPersonCompany: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          staff: { type: 'array', items: { $ref: '#/components/schemas/GetPersonPerson' } },
+        },
+      },
+      GetPersonPerson: getPersonPerson,
+    },
+  },
+});
+
+const growingNode = (extra: JsonObject = {}): JsonObject => ({
+  type: 'object',
+  required: ['name'],
+  properties: {
+    name: { type: 'string' },
+    children: { type: 'array', items: { $ref: '#/components/schemas/Node' } },
+    ...extra,
+  },
+});
+
+const growingTree = (schemas: JsonObject): JsonObject =>
+  doc(
+    { responses: { '200': { description: 'ok', ...jsonContent({ $ref: '#/components/schemas/Node' }) } } },
+    { components: { schemas } },
+  );
+
 describe('classifyEndpoints', () => {
   it('reports added, removed and unchanged endpoints', () => {
     const a = doc({ responses: { '200': { description: 'ok' } } });
@@ -786,6 +860,71 @@ describe('classifyEndpoints', () => {
     ).toContain('breaking');
   });
 
+  it('cycles-02: pairs isomorphic cycles entered at different members structurally, so an annotation stays one', () => {
+    expect(rows(isolatedPersons(cyclePerson()), isolatedPersons(cyclePerson({ description: 'doc only' })))).toEqual([
+      ['/responses/200/content/application~1json/schema/description', 'annotation', 'annotation'],
+    ]);
+    const optional = cyclePerson({
+      properties: {
+        name: { type: 'string', maxLength: 40 },
+        employer: { $ref: '#/components/schemas/GetPersonCompany' },
+        nick: { type: 'string' },
+      },
+    });
+    expect(rows(isolatedPersons(cyclePerson()), isolatedPersons(optional))).toEqual([
+      ['/responses/200/content/application~1json/schema/properties/nick', 'property', 'non-breaking'],
+    ]);
+  });
+
+  it('cycles-03: classifies a member added to a reference cycle by the property that reaches it', () => {
+    const grown = growingTree({
+      Node: growingNode({ leaf: { $ref: '#/components/schemas/Leaf' } }),
+      Leaf: { type: 'object', properties: { parent: { $ref: '#/components/schemas/Node' } } },
+    });
+    expect(rows(growingTree({ Node: growingNode() }), grown)).toEqual([
+      ['/responses/200/content/application~1json/schema/properties/leaf', 'property', 'non-breaking'],
+    ]);
+    expect(rows(grown, growingTree({ Node: growingNode() }))).toEqual([
+      ['/responses/200/content/application~1json/schema/properties/leaf', 'property', 'non-breaking'],
+    ]);
+  });
+
+  it('pairs cycle members through lists of different lengths and stops at a nested cycle table', () => {
+    const schema = { $ref: '#/components/schemas/A' };
+    const nestedCycles = (c: JsonObject, branches: JsonObject[]): JsonObject =>
+      doc(
+        { requestBody: { content: { 'application/json': { schema } } }, responses: {} },
+        {
+          components: {
+            schemas: {
+              A: {
+                anyOf: [
+                  {
+                    type: 'object',
+                    properties: { b: { $ref: '#/components/schemas/B' }, c: { $ref: '#/components/schemas/C' } },
+                  },
+                  ...branches,
+                ],
+              },
+              B: { type: 'object', properties: { a: { $ref: '#/components/schemas/A' } } },
+              C: { type: 'object', properties: { self: { $ref: '#/components/schemas/C' }, ...c } },
+            },
+          },
+        },
+      );
+    const string = { type: 'string' };
+    expect(rows(nestedCycles({}, [string]), nestedCycles({}, []))).toEqual([
+      ['/requestBody/content/application~1json/schema/anyOf/1', 'composition-member', 'breaking'],
+    ]);
+    expect(rows(nestedCycles({ x: string }, []), nestedCycles({ x: { type: 'string', maxLength: 1 } }, []))).toEqual([
+      [
+        '/requestBody/content/application~1json/schema/anyOf/0/properties/c/properties/x/maxLength',
+        'max-bound',
+        'breaking',
+      ],
+    ]);
+  });
+
   it('classifies recursive schemas member by member', () => {
     const tree = (extra: JsonObject): JsonObject =>
       doc(
@@ -805,7 +944,7 @@ describe('classifyEndpoints', () => {
     expect(endpoint(tree({}), tree({}))).toEqual([]);
     const result = rows(tree({}), tree({ name: { type: 'string', maxLength: 1 } }));
     expect(result).toEqual([
-      ['/requestBody/content/application~1json/schema/$cycle/Leaf/properties/name', 'property', 'non-breaking'],
+      ['/requestBody/content/application~1json/schema/properties/next/properties/name', 'property', 'non-breaking'],
     ]);
     const self = (extra: JsonObject): JsonObject =>
       doc(
@@ -837,9 +976,29 @@ describe('classifyEndpoints', () => {
         },
       },
     );
-    const classes = rows(self({}), three).map((row) => row[1]);
-    expect(classes).toContain('cycle-member');
-    expect(rows(three, self({})).map((row) => row[1])).toContain('cycle-member');
+    expect(rows(self({}), three).map((row) => [row[0], row[2]])).toEqual([
+      ['/requestBody/content/application~1json/schema/properties/a', 'risky'],
+      ['/requestBody/content/application~1json/schema/properties/b', 'non-breaking'],
+    ]);
+    expect(rows(three, self({})).map((row) => row[1])).toEqual(['property', 'property']);
+    const retarget = (x: string): JsonObject =>
+      doc(
+        {
+          requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/A' } } } },
+          responses: {},
+        },
+        {
+          components: {
+            schemas: {
+              A: { type: 'object', properties: { x: { $ref: x }, y: { $ref: '#/components/schemas/B' } } },
+              B: { type: 'object', properties: { z: { $ref: '#/components/schemas/A' } } },
+            },
+          },
+        },
+      );
+    expect(rows(retarget('#/components/schemas/A'), retarget('#/components/schemas/B'))).toEqual([
+      ['/requestBody/content/application~1json/schema/properties/x', 'cycle-member', 'breaking'],
+    ]);
     const pairOf = (description: string): JsonObject =>
       doc(
         {
@@ -878,7 +1037,7 @@ describe('classifyEndpoints', () => {
         },
       );
     expect(rows(nested({}), nested({ name: { type: 'string' } })).map((row) => row[0])).toEqual([
-      expect.stringMatching(/\/\$cycle\/\d+\/properties\/name$/),
+      '/requestBody/content/application~1json/schema/properties/b/properties/name',
     ]);
     const cycleToPlain = rows(self({}), doc(body({ type: 'object' })));
     expect(cycleToPlain.map((row) => row[1])).toContain('property');

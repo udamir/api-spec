@@ -6,7 +6,7 @@
  * member by member, paired as the equality gate pairs them; a `$cycle` leaf is equal to its paired member's.
  */
 import { childPointer, codePointCompare } from '../util/index.ts';
-import { pairCycleMembers } from './difference.ts';
+import { pairStructurally } from './cyclePairing.ts';
 import { childOf, type ModelNode } from './node.ts';
 import { ANNOTATION, BREAKING, NON_BREAKING, fixed, isDefaultValued, type RuleSpec } from './classifyRules.ts';
 import {
@@ -33,6 +33,7 @@ import {
   itemsOf,
   lensKey,
   nested,
+  optionalNode,
   pairAt,
   prefixed,
   rel,
@@ -53,39 +54,25 @@ function cycleTarget(walk: SchemaWalk, before: ModelNode, after: ModelNode): Sch
   return paired ? [] : [rel('', '$ref', { before, after }, { class: BREAKING, rule: 'cycle-member' })];
 }
 
-const COMPONENT_SCHEMA = /^\/components\/schemas\/([^/]+)$/;
-
 /**
- * The path of a non-root member of a reference cycle: `/$cycle/<model name>` (the component it was built from), so
- * reports name the model; its canonical index for a member that is not a component schema.
+ * Both nodes are members of reference cycles: the members are paired structurally from the entered ones
+ * (`pairStructurally`) and compared pairwise under the pairing, each under the path it was first reached on. Members
+ * reached on one side only are not reported: the property or reference that reaches them is.
  */
-function memberPath(member: ModelNode, index: number): string {
-  const name = COMPONENT_SCHEMA.exec(member.src)?.[1];
-  return `/$cycle/${name ?? String(index)}`;
-}
-
-/** Both nodes are members of reference cycles: the members are compared pairwise under the pairing. */
 function cycleChanges(walk: SchemaWalk, pair: { before: ModelNode; after: ModelNode }, lens: Lens): SchemaRel[] {
   const { before, after } = pair;
   const [left, right] = [before.scc, after.scc];
   /* v8 ignore next -- the caller checks both tables */
   if (left === undefined || right === undefined) return [];
   const saved = walk.cycle;
-  const map = pairCycleMembers(left, right);
-  walk.cycle = { key: `${before.hash}|${after.hash}`, map };
-  const out: SchemaRel[] = [];
-  const seen = new Set<number>();
-  left.members.forEach((member, index) => {
-    const paired = map.get(index);
-    const other = paired === undefined ? undefined : right.members[paired];
-    if (paired !== undefined) seen.add(paired);
-    const path = index === left.index ? '' : memberPath(member, index);
-    if (other === undefined) out.push(rel(path, '$ref', { before: member }, { class: BREAKING, rule: 'cycle-member' }));
-    else out.push(...prefixed(schemaChanges(walk, { before: member, after: other }, lens), path));
-  });
-  right.members.forEach((member, index) => {
-    if (!seen.has(index))
-      out.push(rel(memberPath(member, index), '$ref', { after: member }, { class: BREAKING, rule: 'cycle-member' }));
+  const pairing = pairStructurally(left, right);
+  walk.cycle = { key: `${before.hash}|${after.hash}`, map: pairing.map };
+  const out = pairing.pairs.flatMap((member) => {
+    const nodes = {
+      ...optionalNode('before', left.members[member.before]),
+      ...optionalNode('after', right.members[member.after]),
+    };
+    return prefixed(schemaChanges(walk, nodes, lens), member.path);
   });
   walk.cycle = saved;
   return out;
