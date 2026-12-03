@@ -26,6 +26,7 @@ import type { CliContext, CommandBody, CommandEnv, CommandModule, CommandResult 
 import { commandOf, discoverCommands } from './discover.ts';
 import type { CliIo } from './io.ts';
 import { parseReportTargets, type ReportTarget } from './reportTargets.ts';
+import { requireRepositoryRoot } from './root.ts';
 
 export interface RunOptions {
   /** Clock for the reference date's last fallback (default: the system clock) */
@@ -165,7 +166,20 @@ const RECOVERING: ReadonlySet<string> = new Set([
  */
 const STOP_AFTER_ROLLBACK: Readonly<Record<string, string>> = { 'migration capture': 'MN-010' };
 
+/**
+ * Commands that read revisions of the tree by repository path: they run at the repository root (AD §4), or refuse with
+ * IN-006 `repository-root` before anything else (`init` checks the folder it writes; `diff` and `changelog` check
+ * themselves).
+ */
+const AT_REPOSITORY_ROOT: ReadonlySet<string> = new Set([
+  ...[...RECOVERING].filter((command) => command !== 'init'),
+  'conflicts',
+  'migration show',
+  'migration status',
+]);
+
 async function runRecovered(session: Session, pending: Pending, env: CommandEnv): Promise<CommandResult> {
+  if (AT_REPOSITORY_ROOT.has(pending.command)) await requireRepositoryRoot(env.cwd);
   const recovered = RECOVERING.has(pending.command) ? await recoverTransactions(env.cwd) : [];
   const findings = recoveryFindings(recovered);
   const stop = STOP_AFTER_ROLLBACK[pending.command];

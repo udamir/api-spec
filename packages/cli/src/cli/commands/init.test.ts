@@ -1,4 +1,4 @@
-import { cp, readFile, readdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../../test/support/gitSandbox.ts';
@@ -131,6 +131,22 @@ describe('aspec init', () => {
       expect(again.exitCode).toBe(0);
       expect(again.report?.findings.map((finding) => finding.rule)).toContain('RT-007');
       expect(await readFile(join(root, 'aspec.yaml'), 'utf8')).toContain('name: orders-api');
+    }
+  });
+
+  it('refuses a tree below the repository root up front (IN-006 repository-root), for init and for the commands after it', async () => {
+    const repo = await gitSandbox();
+    await mkdir(join(repo.dir, 'contract'));
+    await cp(join(FIXTURES, 'orders/source.openapi.yaml'), join(repo.dir, 'contract/in.yaml'));
+    const inFolder = await runCli(['init', 'in.yaml', '--report', 'json'], join(repo.dir, 'contract'));
+    expect(inFolder.exitCode).toBe(2);
+    expect(inFolder.report?.findings[0]).toMatchObject({ rule: 'IN-006', actual: 'contract/' });
+    const out = await runCli(['init', 'contract/in.yaml', '--out', 'tree/x', '--report', 'json'], repo.dir);
+    expect(out.report?.findings[0]).toMatchObject({ rule: 'IN-006', actual: 'tree/x/' });
+    await expect(readdir(join(repo.dir, 'tree'))).rejects.toThrow();
+    for (const command of [['check'], ['migration', 'status'], ['migration', 'apply']]) {
+      const below = await runCli([...command, '--report', 'json'], join(repo.dir, 'contract'));
+      expect(below.report?.findings[0], command.join(' ')).toMatchObject({ rule: 'IN-006', actual: 'contract/' });
     }
   });
 

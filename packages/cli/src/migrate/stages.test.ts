@@ -100,6 +100,7 @@ describe('recorded-changes (RV-016)', () => {
     await writeFile(join(repo.dir, ORDER), edited);
     await repo.git(['add', '-f', EXPECTED_CACHE]);
     expect(found(await runCli(['check', '--report', 'json'], repo.dir), 'RV-016')).toHaveLength(1);
+    expect(found(await runCli(['bundle', '--report', 'json'], repo.dir), 'RV-016')).toHaveLength(1);
     await repo.git(['rm', '-r', '-q', '--cached', EXPECTED_CACHE]);
     await rm(join(repo.dir, EXPECTED_CACHE), { recursive: true });
     await writeFile(join(repo.dir, EXPECTED_CACHE), 'not a folder');
