@@ -128,7 +128,7 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
   {
     rule: 'security',
     area: 'effective security requirements',
-    add: 'N (alternative added)',
+    add: 'N (alternative added); B when it takes anonymous access away (none or `{}` before, neither after)',
     remove: 'B unless anonymous access remains or an added alternative needs less',
     replace: '-',
     out: SAME,

@@ -56,13 +56,24 @@ function needsLess(candidate: string, removed: string): boolean {
   });
 }
 
+/** Whether requirements let a client in without credentials (no requirement at all, or the empty one `{}`). */
+function isAnonymous(requirements: readonly string[]): boolean {
+  return requirements.length === 0 || requirements.includes('{}');
+}
+
+/**
+ * Effective security requirements compared as alternative sets: breaking when a client of the before side can fail
+ * the after side. Anonymous access that is taken away is breaking (api-smart-diff 2.0.2: `security add breaking`);
+ * an alternative that is removed must be covered by an added one that needs at most its schemes and scopes.
+ */
 function securityVerdict(before: readonly string[], after: readonly string[]): Verdict {
+  if (isAnonymous(after)) return { class: NON_BREAKING, rule: 'security' };
+  if (isAnonymous(before)) return { class: BREAKING, rule: 'security' };
   const kept = new Set(after);
   const removed = before.filter((item) => !kept.has(item));
   const added = after.filter((item) => !before.includes(item));
-  const anonymous = kept.has('{}') || after.length === 0;
   const covered = removed.every((item) => added.some((candidate) => needsLess(candidate, item)));
-  return { class: anonymous || covered ? NON_BREAKING : BREAKING, rule: 'security' };
+  return { class: covered ? NON_BREAKING : BREAKING, rule: 'security' };
 }
 
 function securityFacts(model: EffectiveModel): ReadonlyMap<string, readonly string[]> {

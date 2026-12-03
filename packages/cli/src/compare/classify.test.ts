@@ -504,7 +504,12 @@ describe('classifyEndpoints', () => {
     expect(same([{ a: ['x'] }], [{ a: ['x', 'y'] }])).toEqual([['/security', 'security', 'breaking']]);
     expect(same([{ a: [] }], [{}])).toEqual([['/security', 'security', 'non-breaking']]);
     expect(same([{ a: [] }], [])).toEqual([['/security', 'security', 'non-breaking']]);
-    expect(same(undefined, [{ a: [] }])).toEqual([['/security', 'security', 'non-breaking']]);
+    expect(same(undefined, [{ a: [] }])).toEqual([['/security', 'security', 'breaking']]);
+    expect(same([], [{ a: [] }])).toEqual([['/security', 'security', 'breaking']]);
+    expect(same([{}], [{ a: [] }])).toEqual([['/security', 'security', 'breaking']]);
+    expect(same([{ a: [] }, {}], [{ a: [] }])).toEqual([['/security', 'security', 'breaking']]);
+    expect(same([{}], [{ a: [] }, {}])).toEqual([['/security', 'security', 'non-breaking']]);
+    expect(same([{ a: [] }], undefined)).toEqual([['/security', 'security', 'non-breaking']]);
   });
 
   it('classifies callbacks with swapped sides', () => {
