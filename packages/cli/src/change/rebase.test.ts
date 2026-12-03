@@ -396,6 +396,26 @@ describe('rebase: crash safety', () => {
     expect((await repo.git(['status', '--porcelain'])).stdout.toString()).toBe('');
   });
 
+  it('--abort after a crash past the branch move moves the branch back', async () => {
+    const repo = await rebaseRepo({ feature: MINE, target: [ELSEWHERE] });
+    const old = await treeTexts(repo.dir);
+    const head = await repo.rev();
+    configureCrashpoints({ names: new Set(['txn-cleaned']), mode: 'throw' });
+    await expect(startRebase(await input(repo))).rejects.toBeInstanceOf(CrashpointError);
+    configureCrashpoints(undefined);
+    await recoverTransactions(repo.dir);
+    const state = await readState(repo.dir);
+    if (state?.commit === undefined) throw new Error('no commit recorded');
+    await repo.git(['update-ref', state.branch, state.commit, head]);
+    await repo.git(['reset', '--quiet']);
+    const aborted = await abortRebase(await input(repo));
+    expect(aborted.status).toBe('aborted');
+    expect(await repo.rev()).toBe(head);
+    expect(await treeTexts(repo.dir)).toEqual(old);
+    expect((await repo.git(['status', '--porcelain'])).stdout.toString()).toBe('');
+    expect(await readState(repo.dir)).toBeUndefined();
+  });
+
   it('writes the conflicts and the state in one transaction', async () => {
     for (const point of ['txn-prepared', 'txn-applying', 'txn-op-0', 'txn-committed']) {
       const repo = await rebaseRepo({ feature: MINE, target: [THEIRS] });

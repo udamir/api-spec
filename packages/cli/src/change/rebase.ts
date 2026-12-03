@@ -36,6 +36,7 @@ import {
   diffNameStatus,
   lsTree,
   resolveRef,
+  revParse,
   statusPorcelain,
   type GitContext,
   type StatusEntry,
@@ -389,10 +390,20 @@ export async function continueRebase(input: RebaseInput): Promise<RebaseOutcome>
   return finish(session, open.migration);
 }
 
-/** `aspec rebase --abort`: restores every file the rebase changed and ends it. */
+/**
+ * A crash between the branch move and the removal of the state leaves the branch on the rebase commit: move it back
+ * (compare-and-swap) and make the index the old head's tree again before the files are restored.
+ */
+async function unland(input: RebaseInput, state: RebaseState): Promise<void> {
+  if (state.commit === undefined || (await revParse(input.git, state.branch)) !== state.commit) return;
+  await moveBranch(input.git, { branch: state.branch, from: state.commit, to: state.head });
+}
+
+/** `aspec rebase --abort`: moves the branch back if it moved, restores every file the rebase changed and ends it. */
 export async function abortRebase(input: RebaseInput): Promise<RebaseOutcome> {
   const state = await inProgress(input);
   if (!('phase' in state)) return refused([state]);
+  await unland(input, state);
   const head = await GitTreeStore.open(input.git, state.head);
   try {
     const moved = state.commit === undefined ? [] : await changedBetween(input.git, state.head, state.commit);
