@@ -107,12 +107,21 @@ async function operationsOf(root: string, changes: readonly StagedChange[]): Pro
   );
 }
 
+async function backupOne(root: string, folder: string, operation: JournalOperation): Promise<void> {
+  const current = await readOrMissing(absolute(root, operation.path));
+  if (current !== undefined) await writeDurable(join(folder, 'backup', String(operation.index)), current);
+}
+
+/**
+ * Durable copies of the files the commit replaces or removes, `ATOMIC_BATCH` at a time: each is fsynced, but the
+ * fsyncs of a batch overlap (an apply that cascades over thousands of existing files waited on one fsync after the
+ * other). All of them are on disk before the journal says `applying`.
+ */
 async function backup(root: string, folder: string, operations: readonly JournalOperation[]): Promise<void> {
   // a file that did not exist is rolled back by removing it, never from a backup (and a new tree has thousands)
-  for (const operation of operations.filter((item) => item.before !== null)) {
-    const current = await readOrMissing(absolute(root, operation.path));
-    if (current !== undefined) await writeDurable(join(folder, 'backup', String(operation.index)), current);
-  }
+  const existing = operations.filter((item) => item.before !== null);
+  for (let start = 0; start < existing.length; start += ATOMIC_BATCH)
+    await settleAll(existing.slice(start, start + ATOMIC_BATCH).map((item) => backupOne(root, folder, item)));
 }
 
 async function applyOne(root: string, change: StagedChange, index: number): Promise<void> {

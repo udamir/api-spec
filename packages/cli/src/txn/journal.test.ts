@@ -6,7 +6,14 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { tempDir } from '../../test/support/tempDir.ts';
 import { CRASH_CHANGES, NEW_TREE, OLD_TREE, folders, readTree, writeTree } from '../../test/support/txnFixture.ts';
 import { CRASHPOINT_ENV, CRASHPOINT_MODE_ENV, CrashpointError, configureCrashpoints } from '../util/index.ts';
-import { JOURNAL_FILE, TXN_FOLDER, commitCrashpoints, commitJournaled, recoverTransactions } from './index.ts';
+import {
+  ATOMIC_BATCH,
+  JOURNAL_FILE,
+  TXN_FOLDER,
+  commitCrashpoints,
+  commitJournaled,
+  recoverTransactions,
+} from './index.ts';
 
 const CHILD = fileURLToPath(new URL('../../test/support/txnChild.ts', import.meta.url));
 
@@ -51,6 +58,21 @@ describe('commitJournaled', () => {
           point,
         ).toHaveLength(1);
     }
+  });
+
+  it('backs up more files than one batch and rolls every one of them back', async () => {
+    const root = (await tempDir()).path;
+    const count = ATOMIC_BATCH * 2 + 3;
+    const before = Object.fromEntries(Array.from({ length: count }, (_, i) => [`f/${i}.yaml`, `old: ${i}\n`]));
+    await writeTree(root, before);
+    const changes = Object.keys(before).map((path) => ({ path, bytes: new TextEncoder().encode('new: 1\n') }));
+    configureCrashpoints({ names: new Set(['txn-op-5']), mode: 'throw' });
+    await expect(commitJournaled({ root, id: 'many', command: 'test', changes })).rejects.toBeInstanceOf(
+      CrashpointError,
+    );
+    configureCrashpoints(undefined);
+    expect(await recoverTransactions(root)).toHaveLength(1);
+    expect(await readTree(root)).toEqual(before);
   });
 
   it('survives a real SIGKILL at a boundary (subprocess)', async () => {
