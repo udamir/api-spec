@@ -1,0 +1,67 @@
+asyncapi: 3.0.0
+info:
+  title: Events
+  version: 3.0.0
+  tags: [{ name: t }]
+  externalDocs: { url: "https://example.com" }
+servers:
+  prod:
+    host: broker.example.com
+    protocol: kafka
+    security: [{ $ref: "#/components/securitySchemes/creds" }]
+channels:
+  userSignedUp:
+    address: "user/signedup/{userId}"
+    messages:
+      UserSignedUp: { $ref: "#/components/messages/UserSignedUp" }
+      Ack: { name: Ack, payload: { type: object, properties: { ok: { type: boolean } } } }
+    parameters:
+      userId: { enum: [a, b], default: a, examples: [a] }
+    servers: [{ $ref: "#/servers/prod" }]
+  avro:
+    address: avro
+    messages:
+      AvroMsg: { payload: { schemaFormat: application/vnd.apache.avro;version=1.9.0, schema: { type: record } } }
+operations:
+  receiveUserSignedUp:
+    action: receive
+    channel: { $ref: "#/channels/userSignedUp" }
+    messages: [{ $ref: "#/channels/userSignedUp/messages/UserSignedUp" }]
+    reply:
+      channel: { $ref: "#/channels/userSignedUp" }
+      messages: [{ $ref: "#/channels/userSignedUp/messages/Ack" }]
+  sendUserSignedUp:
+    action: send
+    channel: { $ref: "#/channels/userSignedUp" }
+    messages: [{ $ref: "#/channels/userSignedUp/messages/UserSignedUp" }]
+    reply: { $ref: "#/components/replies/ackReply" }
+    security: [{ $ref: "#/components/securitySchemes/creds" }]
+    traits: [{ bindings: { kafka: { groupId: { type: string } } } }]
+  unknownAction:
+    action: notify
+    channel: { $ref: "#/channels/avro" }
+    messages: [{ $ref: "#/channels/avro/messages/AvroMsg" }]
+components:
+  schemas:
+    User: { type: object, properties: { id: { type: string } }, required: [id] }
+    AvroUser: { schemaFormat: application/vnd.apache.avro;version=1.9.0, schema: { type: record } }
+    JsonUser:
+      schemaFormat: application/schema+json;version=draft-07
+      schema: { type: object, properties: { name: { type: string } } }
+  messages:
+    UserSignedUp:
+      payload: { $ref: "#/components/schemas/User" }
+      headers:
+        schemaFormat: application/vnd.aai.asyncapi+json;version=3.0.0
+        schema: { type: object, properties: { traceId: { type: string } } }
+      examples: [{ name: ex, payload: { id: "1" } }]
+  replies:
+    ackReply:
+      address: { location: "$message.header#/replyTo" }
+      messages: [{ $ref: "#/channels/userSignedUp/messages/Ack" }]
+  securitySchemes:
+    creds: { type: userPassword, description: creds }
+  tags:
+    t: { name: t }
+  externalDocs:
+    d: { url: "https://example.com" }

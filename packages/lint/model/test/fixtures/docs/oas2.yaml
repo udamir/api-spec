@@ -1,0 +1,65 @@
+swagger: "2.0"
+info: { title: Pets, version: 1.0.0, description: Pet store }
+tags:
+  - { name: pets, externalDocs: { url: "https://example.com" } }
+paths:
+  x-ext: { get: { operationId: notAnOperation } }
+  /pets/{id}:
+    parameters:
+      - $ref: "#/parameters/id"
+    get:
+      operationId: getPet
+      summary: Get a pet
+      tags: [pets]
+      deprecated: true
+      parameters:
+        - name: fields
+          in: query
+          type: array
+          items: { type: string, enum: [a, b], items: { type: string } }
+        - name: body
+          in: body
+          schema: { $ref: "#/definitions/Pet" }
+        - name: id
+          in: path
+          required: true
+          type: integer
+      responses:
+        "200":
+          description: ok
+          schema: { $ref: "#/definitions/Pet" }
+          headers:
+            X-Rate: { type: integer, enum: [1, 2] }
+          examples:
+            application/json: { id: 1 }
+        default: { $ref: "#/responses/Error" }
+        x-foo: bar
+      security: [{ key: [] }]
+      externalDocs: { url: "https://example.com" }
+    trace: { operationId: notInSwagger }
+parameters:
+  id: { name: id, in: path, required: true, type: string, format: byte }
+responses:
+  Error:
+    description: error
+    schema: { type: object, properties: { message: { type: string } } }
+definitions:
+  Pet:
+    type: object
+    required: [id]
+    properties:
+      id: { type: integer, example: 1, default: 0 }
+      kind: { type: string, enum: [dog, cat] }
+      photo: { type: file }
+      children: { type: array, items: { $ref: "#/definitions/Pet" } }
+      tuple: { items: [{ type: string }, { type: integer }] }
+      extra: { additionalProperties: { type: string }, xml: { name: e }, discriminator: kind }
+    allOf:
+      - $ref: "#/definitions/Base"
+  Base:
+    properties: { created: { type: string, format: date-time } }
+securityDefinitions:
+  key: { type: apiKey, name: k, in: header }
+  oauth: { type: oauth2, flow: implicit, authorizationUrl: "https://example.com", scopes: {} }
+security: [{ key: [] }]
+externalDocs: { url: "https://example.com" }

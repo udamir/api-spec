@@ -1,0 +1,77 @@
+asyncapi: 2.6.0
+info: { title: Events, version: 2.0.0, description: User events }
+servers:
+  prod:
+    url: broker.example.com
+    protocol: kafka
+    variables: { port: { default: "9092" } }
+    security: [{ creds: [] }]
+    tags: [{ name: env }]
+    bindings: { kafka: { schemaRegistryUrl: "https://example.com" } }
+channels:
+  user/signedup:
+    deprecated: true
+    parameters:
+      userId: { schema: { type: string } }
+    publish:
+      operationId: onUserSignedUp
+      summary: A user signed up
+      message: { $ref: "#/components/messages/UserSignedUp" }
+      traits: [{ $ref: "#/components/operationTraits/kafka" }]
+      security: [{ creds: [] }]
+    subscribe:
+      operationId: sendUserEvent
+      message:
+        oneOf:
+          - $ref: "#/components/messages/UserSignedUp"
+          - name: UserDeleted
+            payload: { type: object, properties: { id: { type: string } } }
+    bindings:
+      ws: { query: { type: object, properties: { token: { type: string } } } }
+  avro/topic:
+    subscribe:
+      operationId: sendAvro
+      message:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        payload: { type: record, name: User, fields: [] }
+components:
+  servers:
+    dev: { url: dev.example.com, protocol: kafka }
+  channels:
+    other: { description: x }
+  serverVariables:
+    port: { default: "1" }
+  schemas:
+    User:
+      type: object
+      required: [id]
+      deprecated: true
+      properties:
+        id: { type: string, format: uuid, examples: ["1"] }
+        email: { type: string }
+        friends: { type: array, items: [{ $ref: "#/components/schemas/User" }], additionalItems: false }
+      definitions:
+        Local: { type: string }
+      dependencies: { email: [id], id: { required: [email] } }
+  messages:
+    UserSignedUp:
+      messageId: userSignedUp
+      headers: { type: object, properties: { traceId: { type: string } } }
+      payload: { $ref: "#/components/schemas/User" }
+      correlationId: { location: "$message.header#/traceId" }
+      traits: [{ $ref: "#/components/messageTraits/common" }]
+      examples: [{ name: ex1, payload: { id: "1" } }]
+  securitySchemes:
+    creds: { type: userPassword }
+  operationTraits:
+    kafka: { bindings: { kafka: { clientId: { type: string } } } }
+  messageTraits:
+    common: { headers: { type: object } }
+  parameters:
+    userId: { schema: { type: string } }
+  correlationIds:
+    trace: { location: "$message.header#/traceId" }
+  messageBindings:
+    b1: { kafka: { key: { type: string } } }
+tags: [{ name: user }]
+externalDocs: { url: "https://example.com" }

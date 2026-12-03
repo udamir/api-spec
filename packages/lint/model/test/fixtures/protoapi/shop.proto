@@ -1,0 +1,74 @@
+// Pet shop API.
+syntax = "proto3";
+
+package shop.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/descriptor.proto";
+
+// A pet.
+message Pet {
+  // Required. Unique id.
+  int64 id = 1;
+  optional string nickname = 2;
+  repeated string tags = 3;
+  map<string, Toy> toys = 4;
+  Kind kind = 5;
+  bytes photo = 6 [deprecated = true];
+  oneof owner {
+    string person = 7;
+    Shop shop = 8;
+  }
+
+  // A toy.
+  message Toy {
+    string name = 1;
+  }
+}
+
+message Shop {
+  string name = 1;
+}
+
+// Unused message.
+message Orphan {
+  repeated Pet.Toy toys = 1;
+}
+
+enum Kind {
+  KIND_UNSPECIFIED = 0;
+  KIND_DOG = 1;
+  KIND_CAT = 2 [deprecated = true];
+}
+
+message GetPetRequest {
+  int64 id = 1;
+}
+
+message ListPetsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListPetsResponse {
+  repeated Pet pets = 1;
+  string next_page_token = 2;
+}
+
+extend google.protobuf.FieldOptions {
+  string audit = 50001;
+}
+
+// Pets.
+service PetService {
+  // Gets a pet.
+  rpc GetPet(GetPetRequest) returns (Pet) {
+    option (google.api.http) = { get: "/v1/pets/{id}" };
+  }
+  rpc ListPets(ListPetsRequest) returns (ListPetsResponse);
+  rpc WatchPets(stream GetPetRequest) returns (stream Pet) {
+    option deprecated = true;
+  }
+  rpc Upload(stream Pet) returns (Shop);
+  rpc Feed(GetPetRequest) returns (stream Pet);
+}

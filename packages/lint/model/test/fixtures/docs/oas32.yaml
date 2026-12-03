@@ -1,0 +1,42 @@
+openapi: 3.2.0
+$self: "https://example.com/api/openapi"
+info: { title: Streams, version: 3.2.0 }
+servers:
+  - { url: "https://example.com", name: prod }
+tags:
+  - { name: pets, summary: Pets, kind: nav }
+  - { name: dogs, parent: pets }
+paths:
+  /pets:
+    query:
+      operationId: queryPets
+      tags: [pets, dogs]
+      requestBody:
+        content:
+          application/json: { schema: { type: object, properties: { filter: { type: string } } } }
+      responses:
+        "200":
+          description: stream of pets
+          content:
+            application/jsonl:
+              itemSchema: { $ref: "#/components/schemas/Pet" }
+              itemEncoding: { contentType: application/json }
+            multipart/mixed:
+              prefixEncoding: [{ contentType: text/plain }]
+            text/event-stream:
+              $ref: "#/components/mediaTypes/Events"
+    additionalOperations:
+      COPY:
+        operationId: copyPets
+        parameters:
+          - { name: q, in: querystring, content: { application/x-www-form-urlencoded: { schema: { type: object } } } }
+        responses: { "204": { description: copied } }
+    get: { operationId: listPets, responses: { "200": { description: ok } } }
+components:
+  schemas:
+    Pet: { type: object, properties: { name: { type: string } } }
+  mediaTypes:
+    Events:
+      itemSchema: { type: object, properties: { event: { type: string }, data: { type: string } } }
+  securitySchemes:
+    old: { type: http, scheme: basic, deprecated: true }
