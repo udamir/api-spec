@@ -128,7 +128,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
     {
       "stage": "migration-rules",
       "state": "unsupported",
-      "mandatory": false,
+      "mandatory": true,
       "reason": "migration verification needs a git repository"
     },
     {
@@ -149,7 +149,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
     {
       "stage": "recorded-changes",
       "state": "unsupported",
-      "mandatory": false,
+      "mandatory": true,
       "reason": "migration verification needs a git repository"
     },
     {

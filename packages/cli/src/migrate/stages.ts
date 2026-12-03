@@ -436,7 +436,11 @@ async function history(ctx: StageContext, options: MigrationStageOptions): Promi
   return { findings: await treeDifferences({ files: result.files, store: ctx.store, layout, rule: 'RV-017' }) };
 }
 
-/** The three stages, sharing one computation of the open migration's expected tree per check run. */
+/**
+ * The three migration stages, sharing one computation of the open migration's expected tree per check run. Recorded
+ * changes and the migration rules are mandatory: when one fails internally the check is
+ * incomplete (exit 6), never a pass (they report `unsupported`, which is not a failure, where no migration is open).
+ */
 export function migrationStages(options: MigrationStageOptions): readonly Stage[] {
   const situation = memo(options);
   return [
@@ -444,14 +448,14 @@ export function migrationStages(options: MigrationStageOptions): readonly Stage[
       id: 'recorded-changes',
       rules: RECORDED_RULES,
       needs: [],
-      mandatory: false,
+      mandatory: true,
       run: async (ctx) => recordedChanges(ctx, await situation(ctx), options),
     },
     {
       id: 'migration-rules',
       rules: MIGRATION_RULES,
       needs: [],
-      mandatory: false,
+      mandatory: true,
       run: async (ctx) => migrationRules(ctx, await situation(ctx), options),
     },
     { id: 'history', rules: ['RV-017'], needs: [], mandatory: false, run: (ctx) => history(ctx, options) },

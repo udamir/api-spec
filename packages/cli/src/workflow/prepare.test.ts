@@ -235,7 +235,7 @@ describe('the merge guarantee (AD §9.5)', () => {
     const check = await runCli(['check', '--strict', '--report', 'json'], repo.dir);
     expect(check.exitCode).toBe(0);
     expect(check.report?.findings).toEqual([]);
-    expect(check.report?.coverage).toContainEqual({ stage: 'recorded-changes', state: 'completed', mandatory: false });
+    expect(check.report?.coverage).toContainEqual({ stage: 'recorded-changes', state: 'completed', mandatory: true });
   });
 
   it('merges a ticket re-prepared on the moved target the same way (the merge queue)', async () => {

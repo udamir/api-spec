@@ -47,7 +47,7 @@ describe('the open migration after a merge', () => {
     expect(await state(repo.dir)).toMatchObject({ state: 'no-migration' });
     const check = await runCli(['check', '--strict', '--report', 'json'], repo.dir);
     expect(check.report?.findings).toEqual([]);
-    expect(check.report?.coverage).toContainEqual({ stage: 'recorded-changes', state: 'completed', mandatory: false });
+    expect(check.report?.coverage).toContainEqual({ stage: 'recorded-changes', state: 'completed', mandatory: true });
     const capture = await nextTicket(repo.dir);
     expect(capture.exitCode).toBe(0);
     expect(data(capture)).toMatchObject({ migration: 'migrations/LB-9.yaml', files: ['api/orders/listOrders.yaml'] });

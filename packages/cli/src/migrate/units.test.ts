@@ -23,6 +23,8 @@ import { setAtPointer } from './state.ts';
 import { equivalent } from './tidy.ts';
 import { firstDifference, replay, treeDifferences } from './verify.ts';
 import { watchApply } from './watch.ts';
+import { MIGRATE_REGISTRY } from './rules.ts';
+import type { Stage } from '../lint/index.ts';
 
 const ENCODER = new TextEncoder();
 const MIGRATION = { migration: 'LB-1', tag: 'LB-1', title: 't', base: 'base', changes: [] };
@@ -196,6 +198,29 @@ describe('the gate', () => {
       tag: 'LB-1',
     });
     expect(refused.blocking.map((item) => item.rule)).toEqual(['RV-006']);
+  });
+
+  it('refuses when a check stage of the gate fails internally (an internal error is never a pass)', async () => {
+    const expected = await appliedOk([{ file: 'schemas/Order.yaml', add: [{ path: '/description', value: 'd' }] }]);
+    const broken: Stage = {
+      id: 'broken',
+      rules: [],
+      needs: [],
+      mandatory: true,
+      run: () => {
+        throw new Error('boom');
+      },
+    };
+    const check = {
+      manifest: defaultManifest(),
+      stages: [broken],
+      rules: MIGRATE_REGISTRY,
+      referenceDate: '2026-06-01',
+    };
+    const result = await migrationGate({ expected, layout: DEFAULT_LAYOUT, tag: 'LB-1', check });
+    expect(result.blocking.map((item) => [item.rule, item.message.template, item.actual])).toEqual([
+      ['RT-006', 'refused', ['broken']],
+    ]);
   });
 
   it('locates findings in the change that wrote the node and keys them across version moves', async () => {
