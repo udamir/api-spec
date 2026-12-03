@@ -1,5 +1,43 @@
 # @fast-lint/compat
 
-@stoplight/spectral-* facades for custom functions and JS rulesets.
+`@stoplight/spectral-*` and `@stoplight/types` facades for JavaScript and TypeScript rulesets and custom functions, the Node.js module hook that maps a ruleset's imports and requires of those packages to them, and the module importer `@fast-lint/loader` uses (design 04 §4.5). Loaded only when a ruleset needs JavaScript.
 
-The public API is documented when the package is implemented (see STATUS.md).
+## Exports
+
+| Export | Semantics |
+|---|---|
+| `importModule(file): Promise<unknown>` | Installs the hook, makes the file's package (the nearest directory with a `package.json`) a scope of the hook, loads the module with `require` (CommonJS, or an ES module through `require(esm)`; a module with top-level await is `import()`ed) and returns its default export as Spectral's bundler sees it (an ES module's `default`; `module.exports`, its `default` when `__esModule`). Waits until the schemas of the functions the module created can be checked. |
+| `installSpectralHooks(facades, options?)`, `addHookScope(directory)` | The hook (below): `module.registerHooks` (Node ≥ 22.15, synchronous, also for `require`), else `module.register` with the `@fast-lint/compat/async-hooks` module in the loader thread (scopes sent through a message port); `options.api: "register"` forces the fallback. |
+| `spectralModules` | The facades by specifier: `@stoplight/spectral-core`, `-functions`, `-formats`, `-rulesets`, `-parsers`, `-runtime`, `@stoplight/types`. |
+| `createRulesetFunction(spec, fn)`, `settled()` | spectral-core's `createRulesetFunction` for any JSON Schema: `input` checked (invalid input skipped, or reported with the schema's errorMessage with `errorOnInvalidInput`), options validated by `fn.validator` and on every call (valid option objects remembered), with `RulesetFunctionValidationError`'s messages and paths (`FunctionOptionsError` of `@fast-lint/functions`); `name` and the non-enumerable `schemas` as Spectral sets them. Schemas are interpreted by `@fast-lint/validator` as spectral-core configures Ajv (draft 7, allErrors, formats, ajv-errors); a schema with ajv-errors' `errorMessage` needs the validator's Ajv fallback, whose load starts when the function is created (`settled()` resolves when it is done; `importModule` awaits it). A schema that does not compile throws when the function is created, as Ajv's compile does. `@fast-lint/functions`' `defineFunction` covers only the schema subset of Spectral's own functions. |
+| `spectralCore`, `RulesetValidationError`, `getDiagnosticSeverity`, `DEFAULT_PARSER_OPTIONS`, `Formats`, `Ruleset`, `RULESET_DEFINITION`, `Document`, `Spectral` | The spectral-core facade. `Ruleset` holds its definition (`@fast-lint/loader` compiles it with Spectral's semantics; a module may export `new Ruleset(definition)`). `Document(input, parser = Yaml, source?)` parses with the parsers facade (`data`, `diagnostics`, `getRangeForJsonPath`, `trapAccess`). `Spectral` has `setRuleset`; its `run` rejects and points to fast-lint's `lint`/`lintDocument`. |
+| `spectralFunctions` | `@stoplight/spectral-functions` 1.11.1: the 13 core functions of `@fast-lint/functions` (the OpenAPI and AsyncAPI functions are reached through the rulesets' definitions, as in Spectral). |
+| `spectralFormats` | `@stoplight/spectral-formats` 1.9.0: every format of `@fast-lint/model` under its name, `extractDraftVersion`, `detectDialect`. |
+| `spectralRulesets`, `toDefinition(ruleset)` | `@stoplight/spectral-rulesets`: `oas`, `asyncapi` (and `arazzo` when built in) as Spectral definitions built on first access from `@fast-lint/rulesets`' compiled built-ins, one object per process, so a ruleset can extend them, read their rules and change them (IBM's ruleset sets `oas.rules[...].formats` and reuses `oas.rules['typed-enum']`). Each format-scoped `given` target becomes a scoped alias with one target (`FastLintTarget<n>`), which applies exactly when the target does; native rules have no Spectral form and are left out. |
+| `spectralParsers`, `Yaml`, `Json`, `parseYaml`, `parseJson`, `Parser`, `ParserResult` | `@stoplight/spectral-parsers` over `@fast-lint/adapters`: Spectral's data and diagnostics; `getLocationForJsonPath(result, path, closest)` (the `Yaml` parser ignores `closest`, as Spectral's does); `trapAccess` returns the object (adapters' objects are in source order). |
+| `spectralRuntime` | `@stoplight/spectral-runtime` 1.1.6: `printError`, `printPath`, `PrintStyle`, `printValue`, `decodeSegmentFragment`, `startsWithProtocol`, `isAbsoluteRef`, `traverseObjUntilRef`, `getEndRef`, `safePointerToPath`, `getClosestJsonPath`, `readFile`, `readParsable`; `fetch` rejects (no network from custom functions, D-06). |
+| `stoplightTypes` | `@stoplight/types`: `DiagnosticSeverity`, `HttpParamStyles`, `HttpOperationSecurityDeclarationTypes`, `NodeType`, `NodeFormat`. |
+| `transformSource(source, file)`, `defaultExport`, `packageRoot`, `FACADE_SCHEME`, `facadeSource` | The hook's pieces, for tests and hosts. |
+
+## The module hook
+
+- **Facades.** An import or require of one of the seven specifiers resolves to `fast-lint-compat:<specifier>`, a generated ES module that exports the members registered on `globalThis` by the module instance that installed the hook (Spectral's bundler serves its built-ins the same way), so the functions and formats a ruleset gets are the instances the loader and the engine compare by identity. Every importer is mapped except Spectral's own packages (`node_modules/@stoplight/`), so an npm package that a ruleset uses and that imports `@stoplight/spectral-functions` gets the facade too.
+- **npm modules** resolve as Node resolves them, from the importing module's location (the ruleset's own `node_modules`).
+- **Scopes** (the package of each imported ruleset or function module, outside `node_modules`): a relative import that names no file finds `.ts`, `.js`, `.mts`, `.mjs`, `.cts`, `.cjs`, `.json`, `/index.ts`, `/index.js`, or the `.ts` file for a `.js` name, as bundlers and ts-jest do; TypeScript and ES modules of the scope are transformed:
+  - TypeScript: parameter properties and value namespaces are lowered as TypeScript emits them (Node's type stripping refuses them; Azure's rulesets use both), then types are stripped with `module.stripTypeScriptTypes` (its one-time experimental warning is not printed); enums and other constructs type stripping refuses are errors. `.cts` and files without import/export statements are CommonJS.
+  - Import elision (TypeScript modules): named, default and namespace bindings the module does not use as values are dropped, and a declaration left without bindings is removed, as TypeScript elides imports used only as types (`import { IFunctionResult } from "@stoplight/spectral-core"`).
+  - CommonJS interop: named imports of npm packages (not facades, not `node:` modules) read the package's namespace and fall back to its `module.exports` (`import { isEmpty } from "lodash"`, which Node's ES module loader cannot link), as ts-jest's and Spectral's bundles do.
+  - `.json` imports get `with { type: "json" }`; `__dirname`, `__filename` and `require` are defined in ES modules that use them.
+  The scanner that finds imports and uses blanks comments and quoted strings and skips regular expressions; template literals are scanned as code, so a name in a template's text keeps an import that would be elided.
+
+## Verification
+
+Unit tests (`src/**/*.test.ts`, 100% coverage of `src` together with the loader's tests): `createRulesetFunction` against spectral-core's on option values of a schema with nested objects, enums, union types and boolean subschemas (messages, codes, paths); the runtime and parsers facades against spectral-runtime and spectral-parsers; the transform, lowering, scanner and import parser on fixed sources; the hooks with temporary packages; `installSpectralHooks` with both Node APIs; `importModule` on CommonJS, TypeScript and top-level-await modules. End to end, the OWASP, APIs You Won't Hate, Baloise, IBM and Azure rulesets load from their sources through this package (`packages/loader/test/third-party.test.ts`, numbers in the loader README).
+
+## Known deviations
+
+- `Spectral#run` is not provided (the facade lints nothing; fast-lint's library does); `Rule` and `assertValidRuleset` are not exported by the spectral-core facade.
+- `fetch` of the runtime facade rejects (D-06).
+- `createRulesetFunction` interprets schemas with Ajv's `strict: false` semantics: unknown keywords are ignored where Spectral's strict Ajv throws when the function is created.
+- Spectral bundles a JavaScript ruleset with rollup each time it is loaded; here modules are loaded by Node once per process (a ruleset that changes module state keeps it across loads).
+- The hook transforms the TypeScript and ES modules of a ruleset's package; TypeScript under `node_modules` is left to Node, which refuses to strip it.
