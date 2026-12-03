@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package acme.v1;
+
+// A trivial service for startup measurements.
+service GreeterService {
+  // Says hello.
+  rpc SayHello(SayHelloRequest) returns (SayHelloResponse);
+}
+
+// The request of SayHello.
+message SayHelloRequest {
+  // The name to greet.
+  string name = 1;
+}
+
+// The response of SayHello.
+message SayHelloResponse {
+  // The greeting.
+  string message = 1;
+}

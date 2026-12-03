@@ -1,0 +1,997 @@
+{
+ "scenario": "corpus",
+ "runs": 5,
+ "date": "2026-12-03T23:34:50.855Z",
+ "cases": [
+  {
+   "id": "fast-lint w1 --no-cache",
+   "tool": "fast-lint",
+   "ruleset": "same",
+   "input": "corpus (81)",
+   "processes": 1,
+   "warmup": {
+    "wall": 3823.503833,
+    "cpu": 5420.000000000001,
+    "rss": 631422976,
+    "exits": [
+     1
+    ],
+    "results": 13553,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 3475.973584,
+     "cpu": 4920,
+     "rss": 515637248,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 3722.245208,
+     "cpu": 5330,
+     "rss": 515457024,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 3659.895125,
+     "cpu": 5230,
+     "rss": 516800512,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 3398.312375,
+     "cpu": 4770.000000000001,
+     "rss": 542523392,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 3503.969708,
+     "cpu": 4970,
+     "rss": 518815744,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "fast-lint auto --no-cache",
+   "tool": "fast-lint",
+   "ruleset": "same",
+   "input": "corpus (81)",
+   "processes": 1,
+   "warmup": {
+    "wall": 1615.937125,
+    "cpu": 10760,
+    "rss": 1429913600,
+    "exits": [
+     1
+    ],
+    "results": 13553,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 1256.603791,
+     "cpu": 9320,
+     "rss": 1490878464,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 1309.039959,
+     "cpu": 9700.000000000002,
+     "rss": 1469513728,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 1282.649292,
+     "cpu": 9770.000000000002,
+     "rss": 1488158720,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 1288.862208,
+     "cpu": 9670,
+     "rss": 1537753088,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 1265.2925,
+     "cpu": 9450.000000000002,
+     "rss": 1422852096,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "fast-lint w1 warm",
+   "tool": "fast-lint",
+   "ruleset": "same",
+   "input": "corpus (81)",
+   "processes": 1,
+   "warmup": {
+    "wall": 3816.352375,
+    "cpu": 5270,
+    "rss": 707854336,
+    "exits": [
+     1
+    ],
+    "results": 13553,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 170.314417,
+     "cpu": 170,
+     "rss": 212647936,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 177.274417,
+     "cpu": 190,
+     "rss": 224247808,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 147.119125,
+     "cpu": 170,
+     "rss": 214056960,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 148.225083,
+     "cpu": 170,
+     "rss": 214302720,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 149.430375,
+     "cpu": 170,
+     "rss": 213811200,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "fast-lint auto warm",
+   "tool": "fast-lint",
+   "ruleset": "same",
+   "input": "corpus (81)",
+   "processes": 1,
+   "warmup": {
+    "wall": 1448.463958,
+    "cpu": 10500,
+    "rss": 1618706432,
+    "exits": [
+     1
+    ],
+    "results": 13553,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 172.284042,
+     "cpu": 170,
+     "rss": 218595328,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 178.209833,
+     "cpu": 190,
+     "rss": 238026752,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 146.493458,
+     "cpu": 170,
+     "rss": 214466560,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 147.537541,
+     "cpu": 170,
+     "rss": 214106112,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    },
+    {
+     "wall": 151.717959,
+     "cpu": 170,
+     "rss": 234864640,
+     "exits": [
+      1
+     ],
+     "results": 13553,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "spectral",
+   "tool": "Spectral",
+   "ruleset": "same",
+   "input": "corpus (81)",
+   "processes": 1,
+   "warmup": {
+    "wall": 91700.375917,
+    "cpu": 68320,
+    "rss": 3398025216,
+    "exits": [
+     1
+    ],
+    "results": 13565,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 35668.550208,
+     "cpu": 43629.99999999999,
+     "rss": 3284926464,
+     "exits": [
+      1
+     ],
+     "results": 13565,
+     "failures": []
+    },
+    {
+     "wall": 34970.494125,
+     "cpu": 42050,
+     "rss": 3337076736,
+     "exits": [
+      1
+     ],
+     "results": 13565,
+     "failures": []
+    },
+    {
+     "wall": 34481.075375,
+     "cpu": 41630,
+     "rss": 3315662848,
+     "exits": [
+      1
+     ],
+     "results": 13565,
+     "failures": []
+    },
+    {
+     "wall": 34970.6655,
+     "cpu": 42230.00000000001,
+     "rss": 3312795648,
+     "exits": [
+      1
+     ],
+     "results": 13565,
+     "failures": []
+    },
+    {
+     "wall": 35041.956417,
+     "cpu": 43050.00000000001,
+     "rss": 3416522752,
+     "exits": [
+      1
+     ],
+     "results": 13565,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "speclint-poc",
+   "tool": "speclint-poc",
+   "ruleset": "same",
+   "input": "corpus (81), one process per document",
+   "processes": 81,
+   "warmup": {
+    "wall": 47696.73133700001,
+    "cpu": 54680,
+    "rss": 333135872,
+    "exits": [
+     0
+    ],
+    "results": 13549,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 22330.497624000003,
+     "cpu": 34230,
+     "rss": 332251136,
+     "exits": [
+      0
+     ],
+     "results": 13549,
+     "failures": []
+    },
+    {
+     "wall": 21860.633334000006,
+     "cpu": 32900,
+     "rss": 326696960,
+     "exits": [
+      0
+     ],
+     "results": 13549,
+     "failures": []
+    },
+    {
+     "wall": 21548.892668000004,
+     "cpu": 32310,
+     "rss": 326533120,
+     "exits": [
+      0
+     ],
+     "results": 13549,
+     "failures": []
+    },
+    {
+     "wall": 21756.78916900001,
+     "cpu": 32580,
+     "rss": 326434816,
+     "exits": [
+      0
+     ],
+     "results": 13549,
+     "failures": []
+    },
+    {
+     "wall": 22644.525125000004,
+     "cpu": 34510,
+     "rss": 332251136,
+     "exits": [
+      0
+     ],
+     "results": 13549,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "fast-lint OpenAPI w1 --no-cache",
+   "tool": "fast-lint",
+   "ruleset": "same",
+   "input": "OpenAPI subset (62)",
+   "processes": 1,
+   "warmup": {
+    "wall": 6481.948,
+    "cpu": 7820,
+    "rss": 526155776,
+    "exits": [
+     1
+    ],
+    "results": 13393,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 3577.666375,
+     "cpu": 5100,
+     "rss": 521043968,
+     "exits": [
+      1
+     ],
+     "results": 13393,
+     "failures": []
+    },
+    {
+     "wall": 3402.198708,
+     "cpu": 4790,
+     "rss": 520142848,
+     "exits": [
+      1
+     ],
+     "results": 13393,
+     "failures": []
+    },
+    {
+     "wall": 3535.301375,
+     "cpu": 5030,
+     "rss": 523894784,
+     "exits": [
+      1
+     ],
+     "results": 13393,
+     "failures": []
+    },
+    {
+     "wall": 3635.323583,
+     "cpu": 5160,
+     "rss": 526401536,
+     "exits": [
+      1
+     ],
+     "results": 13393,
+     "failures": []
+    },
+    {
+     "wall": 3622.34,
+     "cpu": 5140,
+     "rss": 523976704,
+     "exits": [
+      1
+     ],
+     "results": 13393,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "spectral OpenAPI",
+   "tool": "Spectral",
+   "ruleset": "same",
+   "input": "OpenAPI subset (62)",
+   "processes": 1,
+   "warmup": {
+    "wall": 48624.39725,
+    "cpu": 55470,
+    "rss": 3303391232,
+    "exits": [
+     1
+    ],
+    "results": 13407,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 34556.80575,
+     "cpu": 42660,
+     "rss": 3415162880,
+     "exits": [
+      1
+     ],
+     "results": 13407,
+     "failures": []
+    },
+    {
+     "wall": 33565.588625,
+     "cpu": 41430,
+     "rss": 3359244288,
+     "exits": [
+      1
+     ],
+     "results": 13407,
+     "failures": []
+    },
+    {
+     "wall": 33313.840917,
+     "cpu": 41230,
+     "rss": 3443015680,
+     "exits": [
+      1
+     ],
+     "results": 13407,
+     "failures": []
+    },
+    {
+     "wall": 34212.295583,
+     "cpu": 42260,
+     "rss": 3294511104,
+     "exits": [
+      1
+     ],
+     "results": 13407,
+     "failures": []
+    },
+    {
+     "wall": 34972.690292,
+     "cpu": 43300,
+     "rss": 3418898432,
+     "exits": [
+      1
+     ],
+     "results": 13407,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "vacuum same rules OpenAPI",
+   "tool": "vacuum",
+   "ruleset": "same",
+   "input": "OpenAPI subset (62)",
+   "processes": 1,
+   "warmup": {
+    "wall": 17838.728292,
+    "cpu": 53280,
+    "rss": 2436775936,
+    "exits": [
+     2
+    ],
+    "results": 13023,
+    "failures": [
+     "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+    ]
+   },
+   "samples": [
+    {
+     "wall": 17591.677834,
+     "cpu": 53100,
+     "rss": 2415591424,
+     "exits": [
+      2
+     ],
+     "results": 13025,
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+     ]
+    },
+    {
+     "wall": 17306.414042,
+     "cpu": 54040,
+     "rss": 2398633984,
+     "exits": [
+      2
+     ],
+     "results": 13024,
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+     ]
+    },
+    {
+     "wall": 17500.1435,
+     "cpu": 53520,
+     "rss": 2623635456,
+     "exits": [
+      2
+     ],
+     "results": 13024,
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+     ]
+    },
+    {
+     "wall": 17714.02175,
+     "cpu": 54250,
+     "rss": 2427027456,
+     "exits": [
+      2
+     ],
+     "results": 13023,
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+     ]
+    },
+    {
+     "wall": 17696.22575,
+     "cpu": 54110,
+     "rss": 2362327040,
+     "exits": [
+      2
+     ],
+     "results": 13024,
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fast-lint recommended w1 --no-cache",
+   "tool": "fast-lint",
+   "ruleset": "recommended",
+   "input": "corpus (81)",
+   "processes": 1,
+   "warmup": {
+    "wall": 3587.881083,
+    "cpu": 4989.999999999999,
+    "rss": 646053888,
+    "exits": [
+     1
+    ],
+    "results": 8983,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 3643.407208,
+     "cpu": 5190,
+     "rss": 633847808,
+     "exits": [
+      1
+     ],
+     "results": 8983,
+     "failures": []
+    },
+    {
+     "wall": 3651.001375,
+     "cpu": 5210,
+     "rss": 637616128,
+     "exits": [
+      1
+     ],
+     "results": 8983,
+     "failures": []
+    },
+    {
+     "wall": 3380.538458,
+     "cpu": 4770.000000000001,
+     "rss": 634552320,
+     "exits": [
+      1
+     ],
+     "results": 8983,
+     "failures": []
+    },
+    {
+     "wall": 3581.485875,
+     "cpu": 4989.999999999999,
+     "rss": 641236992,
+     "exits": [
+      1
+     ],
+     "results": 8983,
+     "failures": []
+    },
+    {
+     "wall": 3371.765166,
+     "cpu": 4670,
+     "rss": 670580736,
+     "exits": [
+      1
+     ],
+     "results": 8983,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "fast-lint recommended auto --no-cache",
+   "tool": "fast-lint",
+   "ruleset": "recommended",
+   "input": "corpus (81)",
+   "processes": 1,
+   "warmup": {
+    "wall": 1327.230458,
+    "cpu": 9809.999999999998,
+    "rss": 1519501312,
+    "exits": [
+     1
+    ],
+    "results": 8983,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 1364.015583,
+     "cpu": 9850.000000000002,
+     "rss": 1529970688,
+     "exits": [
+      1
+     ],
+     "results": 8983,
+     "failures": []
+    },
+    {
+     "wall": 1301.788375,
+     "cpu": 9770,
+     "rss": 1494089728,
+     "exits": [
+      1
+     ],
+     "results": 8983,
+     "failures": []
+    },
+    {
+     "wall": 1253.16,
+     "cpu": 9299.999999999998,
+     "rss": 1444577280,
+     "exits": [
+      1
+     ],
+     "results": 8983,
+     "failures": []
+    },
+    {
+     "wall": 1328.384416,
+     "cpu": 9830,
+     "rss": 1554006016,
+     "exits": [
+      1
+     ],
+     "results": 8983,
+     "failures": []
+    },
+    {
+     "wall": 1275.291584,
+     "cpu": 9440.000000000002,
+     "rss": 1531281408,
+     "exits": [
+      1
+     ],
+     "results": 8983,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "spectral recommended",
+   "tool": "Spectral",
+   "ruleset": "recommended",
+   "input": "corpus (81)",
+   "processes": 1,
+   "warmup": {
+    "wall": 34401.847,
+    "cpu": 41680,
+    "rss": 3355787264,
+    "exits": [
+     1
+    ],
+    "results": 8995,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 34073.402625,
+     "cpu": 41180,
+     "rss": 3342827520,
+     "exits": [
+      1
+     ],
+     "results": 8995,
+     "failures": []
+    },
+    {
+     "wall": 36009.084167,
+     "cpu": 43750,
+     "rss": 3327574016,
+     "exits": [
+      1
+     ],
+     "results": 8995,
+     "failures": []
+    },
+    {
+     "wall": 35830.569291,
+     "cpu": 43590,
+     "rss": 3329867776,
+     "exits": [
+      1
+     ],
+     "results": 8995,
+     "failures": []
+    },
+    {
+     "wall": 34705.303625,
+     "cpu": 41750,
+     "rss": 3332800512,
+     "exits": [
+      1
+     ],
+     "results": 8995,
+     "failures": []
+    },
+    {
+     "wall": 34000.093,
+     "cpu": 40820,
+     "rss": 3298770944,
+     "exits": [
+      1
+     ],
+     "results": 8995,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "vacuum recommended",
+   "tool": "vacuum",
+   "ruleset": "recommended",
+   "input": "corpus without AsyncAPI 2.x (72)",
+   "processes": 1,
+   "warmup": {
+    "wall": 17325.566959,
+    "cpu": 53239.99999999999,
+    "rss": 3267411968,
+    "exits": [
+     2
+    ],
+    "results": 154597,
+    "failures": [
+     "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint --format … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+    ]
+   },
+   "samples": [
+    {
+     "wall": 17449.038875,
+     "cpu": 54370.00000000001,
+     "rss": 3311173632,
+     "exits": [
+      2
+     ],
+     "results": 154597,
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint --format … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+     ]
+    },
+    {
+     "wall": 17660.478834,
+     "cpu": 53010,
+     "rss": 3291807744,
+     "exits": [
+      2
+     ],
+     "results": 154597,
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint --format … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+     ]
+    },
+    {
+     "wall": 17369.094,
+     "cpu": 54120.00000000001,
+     "rss": 3307667456,
+     "exits": [
+      2
+     ],
+     "results": 154596,
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint --format … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+     ]
+    },
+    {
+     "wall": 17553.0475,
+     "cpu": 53610,
+     "rss": 3123724288,
+     "exits": [
+      2
+     ],
+     "results": 154596,
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint --format … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+     ]
+    },
+    {
+     "wall": 17755.264334,
+     "cpu": 55360,
+     "rss": 3331358720,
+     "exits": [
+      2
+     ],
+     "results": 154595,
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint --format … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\n/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-xero_com_xero_accounting.json: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time\nlinting fai"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "redocly recommended",
+   "tool": "Redocly",
+   "ruleset": "recommended",
+   "input": "corpus (81)",
+   "processes": 1,
+   "warmup": {
+    "wall": 4044.696125,
+    "cpu": 5370,
+    "rss": 854032384,
+    "exits": [
+     1
+    ],
+    "results": 15755,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 4248.720333,
+     "cpu": 5410,
+     "rss": 849018880,
+     "exits": [
+      1
+     ],
+     "results": 15755,
+     "failures": []
+    },
+    {
+     "wall": 4155.086417,
+     "cpu": 5440,
+     "rss": 849149952,
+     "exits": [
+      1
+     ],
+     "results": 15755,
+     "failures": []
+    },
+    {
+     "wall": 4066.02975,
+     "cpu": 5440,
+     "rss": 848494592,
+     "exits": [
+      1
+     ],
+     "results": 15755,
+     "failures": []
+    },
+    {
+     "wall": 4202.188625,
+     "cpu": 5510,
+     "rss": 848674816,
+     "exits": [
+      1
+     ],
+     "results": 15755,
+     "failures": []
+    },
+    {
+     "wall": 4163.564708,
+     "cpu": 5430.000000000001,
+     "rss": 848052224,
+     "exits": [
+      1
+     ],
+     "results": 15755,
+     "failures": []
+    }
+   ]
+  }
+ ]
+}
