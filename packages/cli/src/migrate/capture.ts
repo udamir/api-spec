@@ -51,7 +51,7 @@ interface Captured {
 
 export type Comparison =
   | { readonly status: 'same' }
-  | { readonly status: 'unparsable' }
+  | { readonly status: 'unparsable'; readonly template?: 'version-keys' }
   | { readonly status: 'derived' }
   | { readonly status: 'changed'; readonly expected: Captured; readonly working: Captured }
   | { readonly status: 'new'; readonly working: Captured }
@@ -117,6 +117,16 @@ function deletedOf(expectedFile: StateFile | undefined): Comparison {
     : { status: 'deleted', expected: expectedCaptured(expectedFile) };
 }
 
+/**
+ * A file with several version keys (a model file whose version block was copied): which content the author
+ * means is unknown, so nothing is diffed and capture refuses it (MN-005) instead of recording the wrapper as content.
+ */
+const VERSION_KEYS: Comparison = { status: 'unparsable', template: 'version-keys' };
+
+function versionKeyCount(value: Json): number {
+  return isJsonObject(value) ? Object.keys(value).filter((key) => parseVersion(key) !== undefined).length : 0;
+}
+
 function newOf(path: string, value: Json, layout: Layout): Comparison {
   const shape = newFile(path, unwrapped(value), layout);
   if (shape === undefined) return { status: 'unparsable' };
@@ -141,6 +151,7 @@ function compareParsed(
   const expectedFile = input.expected.derived.state.get(path);
   const parsed = parseYamlBytes(working, { file: path });
   if (!parsed.ok || expectedFile?.raw !== undefined) return { status: 'unparsable' };
+  if (versionKeyCount(parsed.value) > 1) return VERSION_KEYS;
   if (expectedFile === undefined) return newOf(path, parsed.value, input.layout);
   const expected = expectedBytes !== undefined && hasHeader(DECODER.decode(expectedBytes));
   return changedOf(parsed.value, expectedFile, { working: parsed.hasHeader, expected });
@@ -254,6 +265,10 @@ interface Pending {
   readonly findings: Finding[];
 }
 
+function unparsableFinding(path: string, template = 'unparsable'): Finding {
+  return warn('MN-005', template, { file: path, command: `aspec migration apply --discard ${path}` });
+}
+
 function compareAll(input: CaptureInput): Pending & { scope: string[] } {
   const paths = new Set([...input.expected.files.keys(), ...input.working.keys()]);
   const scope = sortCodePoint(
@@ -262,10 +277,7 @@ function compareAll(input: CaptureInput): Pending & { scope: string[] } {
   const pending: Pending = { changed: new Map(), added: new Map(), deleted: new Map(), findings: [] };
   for (const path of scope) {
     const result = compareFile(path, input.working.get(path), input);
-    if (result.status === 'unparsable')
-      pending.findings.push(
-        warn('MN-005', 'unparsable', { file: path, command: `aspec migration apply --discard ${path}` }),
-      );
+    if (result.status === 'unparsable') pending.findings.push(unparsableFinding(path, result.template));
     if (result.status === 'derived') pending.findings.push(warn('MN-003', 'derived', { file: path }));
     if (result.status === 'changed') {
       if (result.working.derived) pending.findings.push(warn('MN-003', 'derived', { file: path }));

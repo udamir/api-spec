@@ -117,6 +117,22 @@ describe('captureTree', () => {
     expect(scoped.groups.map((group) => group.file)).toEqual(['types/Kind.yaml']);
   });
 
+  it('refuses a file with several version keys (MN-005) and records nothing for it', async () => {
+    const expected = await start();
+    const text = fileText(expected, ORDER);
+    const block = text.slice(text.indexOf('v1.0:\n'), text.indexOf('migrations:\n'));
+    const twice = text.replace(
+      'migrations:\n',
+      `${block.replace('v1.0:', 'v1.1:').replace('Buyer', 'The buyer')}migrations:\n`,
+    );
+    const result = capture(expected, { [ORDER]: twice, [SCHEDULE]: null });
+    expect(rulesOf(result)).toEqual(['MN-005 version-keys']);
+    expect(result.groups).toEqual([{ file: SCHEDULE, delete: true }]);
+    const fresh = capture(expected, { 'schemas/Fresh.yaml': 'v1.0:\n  type: string\nv1.1:\n  type: integer\n' });
+    expect(rulesOf(fresh)).toEqual(['MN-005 version-keys']);
+    expect(fresh.groups).toEqual([]);
+  });
+
   it('records a move as one root rename: referrers whose references only follow the move are not captured again', async () => {
     const expected = await start();
     const money = fileText(expected, 'schemas/Money.yaml');

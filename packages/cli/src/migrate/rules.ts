@@ -58,10 +58,14 @@ export const MN_RULES: readonly RuleDef[] = [
     id: 'MN-005',
     level: 'E',
     title: 'unparsable-tree-file',
-    description: 'A tree file has conflict markers or does not parse, so its edits cannot be captured.',
+    description:
+      'A tree file has conflict markers or does not parse, or a model file does not have exactly one version key, so its edits cannot be captured.',
     fixability: 'manual',
     action: 'Resolve the file, or drop it with aspec migration apply --discard <file>.',
-    templates: { unparsable: 'The tree file has conflict markers or does not parse.' },
+    templates: {
+      unparsable: 'The tree file has conflict markers or does not parse.',
+      'version-keys': 'The model file does not have exactly one version key, so its content is unknown.',
+    },
   }),
   defineRule({
     id: 'MN-006',
