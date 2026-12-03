@@ -125,6 +125,30 @@ describe('walk', () => {
       '/components/schemas/Pet - false',
     ]);
   });
+  it('swaps the directions of webhooks, whose requests the provider writes, as of callbacks', () => {
+    const doc: JsonObject = {
+      ...api({}),
+      webhooks: {
+        petCreated: {
+          post: {
+            requestBody: { content: { 'application/json': { schema: { type: 'object' } } } },
+            responses: {
+              '200': { description: 'ok', content: { 'application/json': { schema: { type: 'string' } } } },
+            },
+          },
+        },
+      },
+    };
+    const seen: string[] = [];
+    mapSchemas(doc, (schema, site) => {
+      seen.push(`${site.pointer} ${site.direction ?? '-'}`);
+      return schema;
+    });
+    expect(seen).toEqual([
+      '/webhooks/petCreated/post/requestBody/content/application~1json/schema response',
+      '/webhooks/petCreated/post/responses/200/content/application~1json/schema request',
+    ]);
+  });
 });
 
 describe('mergeDocument', () => {
