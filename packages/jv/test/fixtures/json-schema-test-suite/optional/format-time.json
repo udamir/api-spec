@@ -1,0 +1,136 @@
+[
+ {
+  "id": "json-schema-test-suite/optional/format-time.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/format-time.json"
+  },
+  "type": "validate",
+  "description": "validation of time strings",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "time"
+  },
+  "cases": [
+   {
+    "description": "a valid time string with leap second, Zulu",
+    "data": "23:59:60Z",
+    "valid": true
+   },
+   {
+    "description": "invalid leap second, Zulu (wrong hour)",
+    "data": "22:59:60Z",
+    "valid": false
+   },
+   {
+    "description": "invalid leap second, Zulu (wrong minute)",
+    "data": "23:58:60Z",
+    "valid": false
+   },
+   {
+    "description": "valid leap second, zero time-offset",
+    "data": "23:59:60+00:00",
+    "valid": true
+   },
+   {
+    "description": "invalid leap second, zero time-offset (wrong hour)",
+    "data": "22:59:60+00:00",
+    "valid": false
+   },
+   {
+    "description": "invalid leap second, zero time-offset (wrong minute)",
+    "data": "23:58:60+00:00",
+    "valid": false
+   },
+   {
+    "description": "valid leap second, positive time-offset",
+    "data": "01:29:60+01:30",
+    "valid": true,
+    "spectral": {
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "valid leap second, large positive time-offset",
+    "data": "23:29:60+23:30",
+    "valid": true,
+    "spectral": {
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "invalid leap second, positive time-offset (wrong hour)",
+    "data": "23:59:60+01:00",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "invalid leap second, positive time-offset (wrong minute)",
+    "data": "23:59:60+00:30",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "valid leap second, negative time-offset",
+    "data": "15:59:60-08:00",
+    "valid": true,
+    "spectral": {
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "valid leap second, large negative time-offset",
+    "data": "00:29:60-23:30",
+    "valid": true,
+    "spectral": {
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "invalid leap second, negative time-offset (wrong hour)",
+    "data": "23:59:60-01:00",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "invalid leap second, negative time-offset (wrong minute)",
+    "data": "23:59:60-00:30",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

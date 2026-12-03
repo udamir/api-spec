@@ -1,0 +1,187 @@
+[
+ {
+  "id": "json-schema-test-suite/pattern.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/pattern.json"
+  },
+  "type": "validate",
+  "description": "pattern validation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "pattern": "^a*$"
+  },
+  "cases": [
+   {
+    "description": "a matching pattern is valid",
+    "data": "aaa",
+    "valid": true
+   },
+   {
+    "description": "a non-matching pattern is invalid",
+    "data": "abc",
+    "valid": false
+   },
+   {
+    "description": "ignores booleans",
+    "data": true,
+    "valid": true
+   },
+   {
+    "description": "ignores integers",
+    "data": 123,
+    "valid": true
+   },
+   {
+    "description": "ignores floats",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "ignores objects",
+    "data": {},
+    "valid": true
+   },
+   {
+    "description": "ignores arrays",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "ignores null",
+    "data": null,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/pattern.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/pattern.json"
+  },
+  "type": "validate",
+  "description": "pattern is not anchored",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "pattern": "a+"
+  },
+  "cases": [
+   {
+    "description": "matches a substring",
+    "data": "xxaayy",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/pattern.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/pattern.json"
+  },
+  "type": "validate",
+  "description": "pattern with Unicode property escape requires unicode mode",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "string",
+   "pattern": "^\\p{Letter}+$"
+  },
+  "cases": [
+   {
+    "description": "ASCII letters match",
+    "data": "Hello",
+    "valid": true,
+    "spectral": {
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "Non-ASCII letters match",
+    "data": "π",
+    "valid": true,
+    "spectral": {
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "Digits do not match",
+    "data": "123",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/pattern.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/pattern.json"
+  },
+  "type": "validate",
+  "description": "pattern with Unicode property escape",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "string",
+   "pattern": "^\\p{Letter}+$"
+  },
+  "cases": [
+   {
+    "description": "a valid case with a Unicode letter",
+    "data": "π",
+    "valid": true,
+    "spectral": {
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "another valid case with multiple Unicode letters",
+    "data": "πλ",
+    "valid": true,
+    "spectral": {
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "an invalid case where the string contains digits",
+    "data": "123",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

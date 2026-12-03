@@ -1,0 +1,254 @@
+[
+ {
+  "id": "json-schema-test-suite/format-iri-reference.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-iri-reference.json"
+  },
+  "type": "validate",
+  "description": "validation of non-string iri-reference values",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "iri-reference"
+  },
+  "cases": [
+   {
+    "description": "all string formats ignore integers",
+    "data": 12,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore floats",
+    "data": 13.7,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore objects",
+    "data": {},
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore arrays",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore booleans",
+    "data": false,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore nulls",
+    "data": null,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/format-iri-reference.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-iri-reference.json"
+  },
+  "type": "validate",
+  "description": "iri-reference format annotation",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "iri-reference"
+  },
+  "cases": [
+   {
+    "description": "invalid iri-reference string is only an annotation by default",
+    "data": "\\\\WINDOWS\\filëßåré",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/format-iri-reference.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-iri-reference.json"
+  },
+  "type": "validate",
+  "description": "validation of IRI References",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "iri-reference"
+  },
+  "cases": [
+   {
+    "description": "a valid IRI",
+    "data": "http://ƒøø.ßår/?∂éœ=πîx#πîüx",
+    "valid": true
+   },
+   {
+    "description": "a valid protocol-relative IRI Reference",
+    "data": "//ƒøø.ßår/?∂éœ=πîx#πîüx",
+    "valid": true
+   },
+   {
+    "description": "a valid relative IRI Reference",
+    "data": "/âππ",
+    "valid": true
+   },
+   {
+    "description": "an invalid IRI Reference",
+    "data": "\\\\WINDOWS\\filëßåré",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a valid IRI Reference",
+    "data": "âππ",
+    "valid": true
+   },
+   {
+    "description": "a valid IRI fragment",
+    "data": "#ƒrägmênt",
+    "valid": true
+   },
+   {
+    "description": "an invalid IRI fragment",
+    "data": "#ƒräg\\mênt",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "an embedded IPv4 with a leading zero is invalid",
+    "data": "//[::ffff:192.168.0.01]/p",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a valid protocol-relative IRI Reference with a compressed IPv6 host",
+    "data": "//[2001:db8::1]/p",
+    "valid": true
+   },
+   {
+    "description": "a valid relative IRI Reference with a supplementary-plane character",
+    "data": "/âππ/𐌀",
+    "valid": true
+   },
+   {
+    "description": "a query-only IRI Reference with a supplementary private-use char",
+    "data": "?q=󰀀",
+    "valid": true
+   },
+   {
+    "description": "a trailing newline after a valid IRI Reference is invalid",
+    "data": "/âππ\n",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "invalid percent-encoding with non-hex digits",
+    "data": "/%6G",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "incomplete percent-encoding triplet",
+    "data": "/%A",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "lone percent sign is invalid",
+    "data": "/%",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a non-numeric port in a network-path reference is invalid",
+    "data": "//ƒøø.ßår:abc/p",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "more than one at-sign in the authority is invalid",
+    "data": "//â@b@ƒøø.ßår/",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a colon in the first segment of a relative-path reference",
+    "data": "â:b",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a colon in the first segment preceded by a dot-segment",
+    "data": "./â:b",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

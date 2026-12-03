@@ -1,0 +1,1952 @@
+[
+ {
+  "id": "json-schema-test-suite/items.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "a schema given for items",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "items": {
+    "type": "integer"
+   }
+  },
+  "cases": [
+   {
+    "description": "valid items",
+    "data": [
+     1,
+     2,
+     3
+    ],
+    "valid": true
+   },
+   {
+    "description": "wrong type of items",
+    "data": [
+     1,
+     "x"
+    ],
+    "valid": false
+   },
+   {
+    "description": "ignores non-arrays",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": true
+   },
+   {
+    "description": "JavaScript pseudo-array is valid",
+    "data": {
+     "0": "invalid",
+     "length": 1
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "a schema given for prefixItems",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "prefixItems": [
+    {
+     "type": "integer"
+    },
+    {
+     "type": "string"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "correct types",
+    "data": [
+     1,
+     "foo"
+    ],
+    "valid": true
+   },
+   {
+    "description": "wrong types",
+    "data": [
+     "foo",
+     1
+    ],
+    "valid": false
+   },
+   {
+    "description": "incomplete array of items",
+    "data": [
+     1
+    ],
+    "valid": true
+   },
+   {
+    "description": "array with additional items",
+    "data": [
+     1,
+     "foo",
+     true
+    ],
+    "valid": true
+   },
+   {
+    "description": "empty array",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "JavaScript pseudo-array is valid",
+    "data": {
+     "0": "invalid",
+     "1": "valid",
+     "length": 2
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "an array of schemas for items",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "items": [
+    {
+     "type": "integer"
+    },
+    {
+     "type": "string"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "correct types",
+    "data": [
+     1,
+     "foo"
+    ],
+    "valid": true
+   },
+   {
+    "description": "wrong types",
+    "data": [
+     "foo",
+     1
+    ],
+    "valid": false
+   },
+   {
+    "description": "incomplete array of items",
+    "data": [
+     1
+    ],
+    "valid": true
+   },
+   {
+    "description": "array with additional items",
+    "data": [
+     1,
+     "foo",
+     true
+    ],
+    "valid": true
+   },
+   {
+    "description": "empty array",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "JavaScript pseudo-array is valid",
+    "data": {
+     "0": "invalid",
+     "1": "valid",
+     "length": 2
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "items with boolean schema (true)",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "items": true
+  },
+  "cases": [
+   {
+    "description": "any array is valid",
+    "data": [
+     1,
+     "foo",
+     true
+    ],
+    "valid": true
+   },
+   {
+    "description": "empty array is valid",
+    "data": [],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "items with boolean schema (false)",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "items": false
+  },
+  "cases": [
+   {
+    "description": "any non-empty array is invalid",
+    "data": [
+     1,
+     "foo",
+     true
+    ],
+    "valid": false
+   },
+   {
+    "description": "empty array is valid",
+    "data": [],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "prefixItems with boolean schemas",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "prefixItems": [
+    true,
+    false
+   ]
+  },
+  "cases": [
+   {
+    "description": "array with one item is valid",
+    "data": [
+     1
+    ],
+    "valid": true
+   },
+   {
+    "description": "array with two items is invalid",
+    "data": [
+     1,
+     "foo"
+    ],
+    "valid": false
+   },
+   {
+    "description": "empty array is valid",
+    "data": [],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "items as array with boolean schemas",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "items": [
+    true,
+    false
+   ]
+  },
+  "cases": [
+   {
+    "description": "array with one item is valid",
+    "data": [
+     1
+    ],
+    "valid": true
+   },
+   {
+    "description": "array with two items is invalid",
+    "data": [
+     1,
+     "foo"
+    ],
+    "valid": false
+   },
+   {
+    "description": "empty array is valid",
+    "data": [],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "items and subitems",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "$defs": {
+    "item": {
+     "type": "array",
+     "items": false,
+     "prefixItems": [
+      {
+       "$ref": "#/$defs/sub-item"
+      },
+      {
+       "$ref": "#/$defs/sub-item"
+      }
+     ]
+    },
+    "sub-item": {
+     "type": "object",
+     "required": [
+      "foo"
+     ]
+    }
+   },
+   "type": "array",
+   "items": false,
+   "prefixItems": [
+    {
+     "$ref": "#/$defs/item"
+    },
+    {
+     "$ref": "#/$defs/item"
+    },
+    {
+     "$ref": "#/$defs/item"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "valid items",
+    "data": [
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": true
+   },
+   {
+    "description": "too many items",
+    "data": [
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "too many sub-items",
+    "data": [
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "wrong item",
+    "data": [
+     {
+      "foo": null
+     },
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "wrong sub-item",
+    "data": [
+     [
+      {},
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "fewer items is valid",
+    "data": [
+     [
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#8",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "items and subitems (2019)",
+  "dialects": [
+   "draft2019-09"
+  ],
+  "schema": {
+   "$defs": {
+    "item": {
+     "type": "array",
+     "additionalItems": false,
+     "items": [
+      {
+       "$ref": "#/$defs/sub-item"
+      },
+      {
+       "$ref": "#/$defs/sub-item"
+      }
+     ]
+    },
+    "sub-item": {
+     "type": "object",
+     "required": [
+      "foo"
+     ]
+    }
+   },
+   "type": "array",
+   "additionalItems": false,
+   "items": [
+    {
+     "$ref": "#/$defs/item"
+    },
+    {
+     "$ref": "#/$defs/item"
+    },
+    {
+     "$ref": "#/$defs/item"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "valid items",
+    "data": [
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": true
+   },
+   {
+    "description": "too many items",
+    "data": [
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "too many sub-items",
+    "data": [
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "wrong item",
+    "data": [
+     {
+      "foo": null
+     },
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "wrong sub-item",
+    "data": [
+     [
+      {},
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "fewer items is valid",
+    "data": [
+     [
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#9",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "items and subitems (7)",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "definitions": {
+    "item": {
+     "type": "array",
+     "additionalItems": false,
+     "items": [
+      {
+       "$ref": "#/definitions/sub-item"
+      },
+      {
+       "$ref": "#/definitions/sub-item"
+      }
+     ]
+    },
+    "sub-item": {
+     "type": "object",
+     "properties": {
+      "foo": {
+       "type": "null"
+      }
+     }
+    }
+   },
+   "type": "array",
+   "additionalItems": false,
+   "items": [
+    {
+     "$ref": "#/definitions/item"
+    },
+    {
+     "$ref": "#/definitions/item"
+    },
+    {
+     "$ref": "#/definitions/item"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "valid items",
+    "data": [
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": true
+   },
+   {
+    "description": "too many items",
+    "data": [
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "too many sub-items",
+    "data": [
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "wrong item",
+    "data": [
+     {
+      "foo": null
+     },
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "wrong sub-item",
+    "data": [
+     [
+      {
+       "foo": 1
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      },
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "fewer items is valid",
+    "data": [
+     [
+      {
+       "foo": null
+      }
+     ],
+     [
+      {
+       "foo": null
+      }
+     ]
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#10",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "nested items",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "valid nested array",
+    "data": [
+     [
+      [
+       [
+        1
+       ]
+      ],
+      [
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        4
+       ],
+       [
+        5
+       ],
+       [
+        6
+       ]
+      ]
+     ]
+    ],
+    "valid": true
+   },
+   {
+    "description": "nested array with invalid type",
+    "data": [
+     [
+      [
+       [
+        "1"
+       ]
+      ],
+      [
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        4
+       ],
+       [
+        5
+       ],
+       [
+        6
+       ]
+      ]
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "not deep enough",
+    "data": [
+     [
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ],
+     [
+      [
+       4
+      ],
+      [
+       5
+      ],
+      [
+       6
+      ]
+     ]
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#11",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "items with null instance elements",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "items": {
+    "type": "null"
+   }
+  },
+  "cases": [
+   {
+    "description": "allows null elements",
+    "data": [
+     null
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#12",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "prefixItems with null instance elements",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "prefixItems": [
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "allows null elements",
+    "data": [
+     null
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#13",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "array-form items with null instance elements",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "items": [
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "allows null elements",
+    "data": [
+     null
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#14",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "when items is schema, additionalItems does nothing",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "items": {
+    "type": "integer"
+   },
+   "additionalItems": {
+    "type": "string"
+   }
+  },
+  "cases": [
+   {
+    "description": "valid with a array of type integers",
+    "data": [
+     1,
+     2,
+     3
+    ],
+    "valid": true
+   },
+   {
+    "description": "invalid with a array of mixed types",
+    "data": [
+     1,
+     "2",
+     "3"
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#15",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "when items is schema, boolean additionalItems does nothing",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "items": {},
+   "additionalItems": false
+  },
+  "cases": [
+   {
+    "description": "all items match schema",
+    "data": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#16",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "prefixItems with no additional items permitted",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "prefixItems": [
+    {},
+    {},
+    {}
+   ],
+   "items": false
+  },
+  "cases": [
+   {
+    "description": "empty array",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "fewer number of items present (1)",
+    "data": [
+     1
+    ],
+    "valid": true
+   },
+   {
+    "description": "fewer number of items present (2)",
+    "data": [
+     1,
+     2
+    ],
+    "valid": true
+   },
+   {
+    "description": "equal number of items present",
+    "data": [
+     1,
+     2,
+     3
+    ],
+    "valid": true
+   },
+   {
+    "description": "additional items are not permitted",
+    "data": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#17",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "array of items with no additional items permitted",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "items": [
+    {},
+    {},
+    {}
+   ],
+   "additionalItems": false
+  },
+  "cases": [
+   {
+    "description": "empty array",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "fewer number of items present (1)",
+    "data": [
+     1
+    ],
+    "valid": true
+   },
+   {
+    "description": "fewer number of items present (2)",
+    "data": [
+     1,
+     2
+    ],
+    "valid": true
+   },
+   {
+    "description": "equal number of items present",
+    "data": [
+     1,
+     2,
+     3
+    ],
+    "valid": true
+   },
+   {
+    "description": "additional items are not permitted",
+    "data": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#18",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "additionalItems as false without items",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "additionalItems": false
+  },
+  "cases": [
+   {
+    "description": "items defaults to empty schema so everything is valid",
+    "data": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "valid": true
+   },
+   {
+    "description": "ignores non-arrays",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#19",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "additional items are allowed by default",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "prefixItems": [
+    {
+     "type": "integer"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "only the first item is validated",
+    "data": [
+     1,
+     "foo",
+     false
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#20",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "additional items are allowed by default (2019)",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "items": [
+    {
+     "type": "integer"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "only the first item is validated",
+    "data": [
+     1,
+     "foo",
+     false
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#21",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "items does not look in applicators, valid case",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "allOf": [
+    {
+     "prefixItems": [
+      {
+       "minimum": 3
+      }
+     ]
+    }
+   ],
+   "items": {
+    "minimum": 5
+   }
+  },
+  "cases": [
+   {
+    "description": "prefixItems in allOf does not constrain items, invalid case",
+    "data": [
+     3,
+     5
+    ],
+    "valid": false
+   },
+   {
+    "description": "prefixItems in allOf does not constrain items, valid case",
+    "data": [
+     5,
+     5
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#22",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "additionalItems does not look in applicators, invalid case",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "allOf": [
+    {
+     "items": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "string"
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "type": "integer"
+    }
+   ],
+   "additionalItems": {
+    "type": "boolean"
+   }
+  },
+  "cases": [
+   {
+    "description": "items defined in allOf are not examined",
+    "data": [
+     1,
+     "hello"
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#23",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "prefixItems validation adjusts the starting index for items",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "prefixItems": [
+    {
+     "type": "string"
+    }
+   ],
+   "items": {
+    "type": "integer"
+   }
+  },
+  "cases": [
+   {
+    "description": "valid items",
+    "data": [
+     "x",
+     2,
+     3
+    ],
+    "valid": true
+   },
+   {
+    "description": "wrong type of second item",
+    "data": [
+     "x",
+     "y"
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#24",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "items validation adjusts the starting index for additionalItems",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "items": [
+    {
+     "type": "string"
+    }
+   ],
+   "additionalItems": {
+    "type": "integer"
+   }
+  },
+  "cases": [
+   {
+    "description": "valid items",
+    "data": [
+     "x",
+     2,
+     3
+    ],
+    "valid": true
+   },
+   {
+    "description": "wrong type of second item",
+    "data": [
+     "x",
+     "y"
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#25",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "prefixItems with heterogeneous array",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "prefixItems": [
+    {}
+   ],
+   "items": false
+  },
+  "cases": [
+   {
+    "description": "heterogeneous invalid instance",
+    "data": [
+     "foo",
+     "bar",
+     37
+    ],
+    "valid": false
+   },
+   {
+    "description": "valid instance",
+    "data": [
+     null
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#26",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "additionalItems with heterogeneous array",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "items": [
+    {}
+   ],
+   "additionalItems": false
+  },
+  "cases": [
+   {
+    "description": "heterogeneous invalid instance",
+    "data": [
+     "foo",
+     "bar",
+     37
+    ],
+    "valid": false
+   },
+   {
+    "description": "valid instance",
+    "data": [
+     null
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/items.json#27",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/items.json"
+  },
+  "type": "validate",
+  "description": "additionalItems with null instance elements",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09"
+  ],
+  "schema": {
+   "additionalItems": {
+    "type": "null"
+   }
+  },
+  "cases": [
+   {
+    "description": "allows null elements",
+    "data": [
+     null
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

@@ -1,0 +1,437 @@
+[
+ {
+  "id": "json-schema-test-suite/additionalProperties.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/additionalProperties.json"
+  },
+  "type": "validate",
+  "description": "additionalProperties being false does not allow other properties",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "properties": {
+    "foo": {},
+    "bar": {}
+   },
+   "patternProperties": {
+    "^v": {}
+   },
+   "additionalProperties": false
+  },
+  "cases": [
+   {
+    "description": "no additional properties is valid",
+    "data": {
+     "foo": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "an additional property is invalid",
+    "data": {
+     "foo": 1,
+     "bar": 2,
+     "quux": "boom"
+    },
+    "valid": false
+   },
+   {
+    "description": "ignores arrays",
+    "data": [
+     1,
+     2,
+     3
+    ],
+    "valid": true
+   },
+   {
+    "description": "ignores strings",
+    "data": "foobarbaz",
+    "valid": true
+   },
+   {
+    "description": "ignores other non-objects",
+    "data": 12,
+    "valid": true
+   },
+   {
+    "description": "patternProperties are not additional properties",
+    "data": {
+     "foo": 1,
+     "vroom": 2
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/additionalProperties.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/additionalProperties.json"
+  },
+  "type": "validate",
+  "description": "non-ASCII pattern with additionalProperties",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "patternProperties": {
+    "^á": {}
+   },
+   "additionalProperties": false
+  },
+  "cases": [
+   {
+    "description": "matching the pattern is valid",
+    "data": {
+     "ármányos": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "not matching the pattern is invalid",
+    "data": {
+     "élmény": 2
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/additionalProperties.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/additionalProperties.json"
+  },
+  "type": "validate",
+  "description": "additionalProperties with schema",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "properties": {
+    "foo": {},
+    "bar": {}
+   },
+   "additionalProperties": {
+    "type": "boolean"
+   }
+  },
+  "cases": [
+   {
+    "description": "no additional properties is valid",
+    "data": {
+     "foo": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "an additional valid property is valid",
+    "data": {
+     "foo": 1,
+     "bar": 2,
+     "quux": true
+    },
+    "valid": true
+   },
+   {
+    "description": "an additional invalid property is invalid",
+    "data": {
+     "foo": 1,
+     "bar": 2,
+     "quux": 12
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/additionalProperties.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/additionalProperties.json"
+  },
+  "type": "validate",
+  "description": "additionalProperties can exist by itself",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "additionalProperties": {
+    "type": "boolean"
+   }
+  },
+  "cases": [
+   {
+    "description": "an additional valid property is valid",
+    "data": {
+     "foo": true
+    },
+    "valid": true
+   },
+   {
+    "description": "an additional invalid property is invalid",
+    "data": {
+     "foo": 1
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/additionalProperties.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/additionalProperties.json"
+  },
+  "type": "validate",
+  "description": "additionalProperties are allowed by default",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "properties": {
+    "foo": {},
+    "bar": {}
+   }
+  },
+  "cases": [
+   {
+    "description": "additional properties are allowed",
+    "data": {
+     "foo": 1,
+     "bar": 2,
+     "quux": true
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/additionalProperties.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/additionalProperties.json"
+  },
+  "type": "validate",
+  "description": "additionalProperties does not look in applicators",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "allOf": [
+    {
+     "properties": {
+      "foo": {}
+     }
+    }
+   ],
+   "additionalProperties": {
+    "type": "boolean"
+   }
+  },
+  "cases": [
+   {
+    "description": "properties defined in allOf are not examined",
+    "data": {
+     "foo": 1,
+     "bar": true
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/additionalProperties.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/additionalProperties.json"
+  },
+  "type": "validate",
+  "description": "additionalProperties with null valued instance properties",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "additionalProperties": {
+    "type": "null"
+   }
+  },
+  "cases": [
+   {
+    "description": "allows null values",
+    "data": {
+     "foo": null
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/additionalProperties.json#8",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/additionalProperties.json"
+  },
+  "type": "validate",
+  "description": "additionalProperties with propertyNames",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "propertyNames": {
+    "maxLength": 5
+   },
+   "additionalProperties": {
+    "type": "number"
+   }
+  },
+  "cases": [
+   {
+    "description": "Valid against both keywords",
+    "data": {
+     "apple": 4
+    },
+    "valid": true
+   },
+   {
+    "description": "Valid against propertyNames, but not additionalProperties",
+    "data": {
+     "fig": 2,
+     "pear": "available"
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/additionalProperties.json#9",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/additionalProperties.json"
+  },
+  "type": "validate",
+  "description": "dependentSchemas with additionalProperties",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "properties": {
+    "foo2": {}
+   },
+   "dependentSchemas": {
+    "foo": {},
+    "foo2": {
+     "properties": {
+      "bar": {}
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "cases": [
+   {
+    "description": "additionalProperties doesn't consider dependentSchemas",
+    "data": {
+     "foo": ""
+    },
+    "valid": false
+   },
+   {
+    "description": "additionalProperties can't see bar",
+    "data": {
+     "bar": ""
+    },
+    "valid": false
+   },
+   {
+    "description": "additionalProperties can't see bar even when foo2 is present",
+    "data": {
+     "foo2": "",
+     "bar": ""
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

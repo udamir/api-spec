@@ -1,0 +1,398 @@
+[
+ {
+  "id": "json-schema-test-suite/boolean_schema.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/boolean_schema.json"
+  },
+  "type": "validate",
+  "description": "boolean schema 'true'",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": true,
+  "cases": [
+   {
+    "description": "number is valid",
+    "data": 1,
+    "valid": true,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "string is valid",
+    "data": "foo",
+    "valid": true,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "boolean true is valid",
+    "data": true,
+    "valid": true,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "boolean false is valid",
+    "data": false,
+    "valid": true,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "null is valid",
+    "data": null,
+    "valid": true,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "object is valid",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": true,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "empty object is valid",
+    "data": {},
+    "valid": true,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "array is valid",
+    "data": [
+     "foo"
+    ],
+    "valid": true,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "empty array is valid",
+    "data": [],
+    "valid": true,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/boolean_schema.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/boolean_schema.json"
+  },
+  "type": "validate",
+  "description": "boolean schema 'false'",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": false,
+  "cases": [
+   {
+    "description": "number is invalid",
+    "data": 1,
+    "valid": false,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "string is invalid",
+    "data": "foo",
+    "valid": false,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "boolean true is invalid",
+    "data": true,
+    "valid": false,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "boolean false is invalid",
+    "data": false,
+    "valid": false,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "null is invalid",
+    "data": null,
+    "valid": false,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "object is invalid",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": false,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "empty object is invalid",
+    "data": {},
+    "valid": false,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "array is invalid",
+    "data": [
+     "foo"
+    ],
+    "valid": false,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   },
+   {
+    "description": "empty array is invalid",
+    "data": [],
+    "valid": false,
+    "spectral": {
+     "draft6": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft7": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2019-09": {
+      "error": "Invalid value used as weak map key"
+     },
+     "draft2020-12": {
+      "error": "Invalid value used as weak map key"
+     }
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

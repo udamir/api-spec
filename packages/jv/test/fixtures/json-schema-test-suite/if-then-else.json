@@ -1,0 +1,506 @@
+[
+ {
+  "id": "json-schema-test-suite/if-then-else.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "ignore if without then or else",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "if": {
+    "const": 0
+   }
+  },
+  "cases": [
+   {
+    "description": "valid when valid against lone if",
+    "data": 0,
+    "valid": true
+   },
+   {
+    "description": "valid when invalid against lone if",
+    "data": "hello",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "ignore then without if",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "then": {
+    "const": 0
+   }
+  },
+  "cases": [
+   {
+    "description": "valid when valid against lone then",
+    "data": 0,
+    "valid": true
+   },
+   {
+    "description": "valid when invalid against lone then",
+    "data": "hello",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "ignore else without if",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "else": {
+    "const": 0
+   }
+  },
+  "cases": [
+   {
+    "description": "valid when valid against lone else",
+    "data": 0,
+    "valid": true
+   },
+   {
+    "description": "valid when invalid against lone else",
+    "data": "hello",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "if and then without else",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "if": {
+    "exclusiveMaximum": 0
+   },
+   "then": {
+    "minimum": -10
+   }
+  },
+  "cases": [
+   {
+    "description": "valid through then",
+    "data": -1,
+    "valid": true
+   },
+   {
+    "description": "invalid through then",
+    "data": -100,
+    "valid": false
+   },
+   {
+    "description": "valid when if test fails",
+    "data": 3,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "if and else without then",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "if": {
+    "exclusiveMaximum": 0
+   },
+   "else": {
+    "multipleOf": 2
+   }
+  },
+  "cases": [
+   {
+    "description": "valid when if test passes",
+    "data": -1,
+    "valid": true
+   },
+   {
+    "description": "valid through else",
+    "data": 4,
+    "valid": true
+   },
+   {
+    "description": "invalid through else",
+    "data": 3,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "validate against correct branch, then vs else",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "if": {
+    "exclusiveMaximum": 0
+   },
+   "then": {
+    "minimum": -10
+   },
+   "else": {
+    "multipleOf": 2
+   }
+  },
+  "cases": [
+   {
+    "description": "valid through then",
+    "data": -1,
+    "valid": true
+   },
+   {
+    "description": "invalid through then",
+    "data": -100,
+    "valid": false
+   },
+   {
+    "description": "valid through else",
+    "data": 4,
+    "valid": true
+   },
+   {
+    "description": "invalid through else",
+    "data": 3,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "non-interference across combined schemas",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "allOf": [
+    {
+     "if": {
+      "exclusiveMaximum": 0
+     }
+    },
+    {
+     "then": {
+      "minimum": -10
+     }
+    },
+    {
+     "else": {
+      "multipleOf": 2
+     }
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "valid, but would have been invalid through then",
+    "data": -100,
+    "valid": true
+   },
+   {
+    "description": "valid, but would have been invalid through else",
+    "data": 3,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "if with boolean schema true",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "if": true,
+   "then": {
+    "const": "then"
+   },
+   "else": {
+    "const": "else"
+   }
+  },
+  "cases": [
+   {
+    "description": "boolean schema true in if always chooses the then path (valid)",
+    "data": "then",
+    "valid": true
+   },
+   {
+    "description": "boolean schema true in if always chooses the then path (invalid)",
+    "data": "else",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#8",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "if with boolean schema false",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "if": false,
+   "then": {
+    "const": "then"
+   },
+   "else": {
+    "const": "else"
+   }
+  },
+  "cases": [
+   {
+    "description": "boolean schema false in if always chooses the else path (invalid)",
+    "data": "then",
+    "valid": false
+   },
+   {
+    "description": "boolean schema false in if always chooses the else path (valid)",
+    "data": "else",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#9",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "if appears at the end when serialized (keyword processing sequence)",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "then": {
+    "const": "yes"
+   },
+   "else": {
+    "const": "other"
+   },
+   "if": {
+    "maxLength": 4
+   }
+  },
+  "cases": [
+   {
+    "description": "yes redirects to then and passes",
+    "data": "yes",
+    "valid": true
+   },
+   {
+    "description": "other redirects to else and passes",
+    "data": "other",
+    "valid": true
+   },
+   {
+    "description": "no redirects to then and fails",
+    "data": "no",
+    "valid": false
+   },
+   {
+    "description": "invalid redirects to else and fails",
+    "data": "invalid",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#10",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "then: false fails when condition matches",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "if": {
+    "const": 1
+   },
+   "then": false
+  },
+  "cases": [
+   {
+    "description": "matches if → then=false → invalid",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "does not match if → then ignored → valid",
+    "data": 2,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/if-then-else.json#11",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/if-then-else.json"
+  },
+  "type": "validate",
+  "description": "else: false fails when condition does not match",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "if": {
+    "const": 1
+   },
+   "else": false
+  },
+  "cases": [
+   {
+    "description": "matches if → else ignored → valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "does not match if → else executes → invalid",
+    "data": 2,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

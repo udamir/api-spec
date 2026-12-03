@@ -1,0 +1,488 @@
+[
+ {
+  "id": "json-schema-test-suite/not.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/not.json"
+  },
+  "type": "validate",
+  "description": "not",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "not": {
+    "type": "integer"
+   }
+  },
+  "cases": [
+   {
+    "description": "allowed",
+    "data": "foo",
+    "valid": true
+   },
+   {
+    "description": "disallowed",
+    "data": 1,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/not.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/not.json"
+  },
+  "type": "validate",
+  "description": "not multiple types",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "not": {
+    "type": [
+     "integer",
+     "boolean"
+    ]
+   }
+  },
+  "cases": [
+   {
+    "description": "valid",
+    "data": "foo",
+    "valid": true
+   },
+   {
+    "description": "mismatch",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "other mismatch",
+    "data": true,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/not.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/not.json"
+  },
+  "type": "validate",
+  "description": "not more complex schema",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "not": {
+    "type": "object",
+    "properties": {
+     "foo": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "match",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "other match",
+    "data": {
+     "foo": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "mismatch",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/not.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/not.json"
+  },
+  "type": "validate",
+  "description": "forbidden property",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "properties": {
+    "foo": {
+     "not": {}
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "property present",
+    "data": {
+     "foo": 1,
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "property absent",
+    "data": {
+     "bar": 1,
+     "baz": 2
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/not.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/not.json"
+  },
+  "type": "validate",
+  "description": "forbid everything with empty schema",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "not": {}
+  },
+  "cases": [
+   {
+    "description": "number is invalid",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "string is invalid",
+    "data": "foo",
+    "valid": false
+   },
+   {
+    "description": "boolean true is invalid",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "boolean false is invalid",
+    "data": false,
+    "valid": false
+   },
+   {
+    "description": "null is invalid",
+    "data": null,
+    "valid": false
+   },
+   {
+    "description": "object is invalid",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": false
+   },
+   {
+    "description": "empty object is invalid",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "array is invalid",
+    "data": [
+     "foo"
+    ],
+    "valid": false
+   },
+   {
+    "description": "empty array is invalid",
+    "data": [],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/not.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/not.json"
+  },
+  "type": "validate",
+  "description": "forbid everything with boolean schema true",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "not": true
+  },
+  "cases": [
+   {
+    "description": "number is invalid",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "string is invalid",
+    "data": "foo",
+    "valid": false
+   },
+   {
+    "description": "boolean true is invalid",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "boolean false is invalid",
+    "data": false,
+    "valid": false
+   },
+   {
+    "description": "null is invalid",
+    "data": null,
+    "valid": false
+   },
+   {
+    "description": "object is invalid",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": false
+   },
+   {
+    "description": "empty object is invalid",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "array is invalid",
+    "data": [
+     "foo"
+    ],
+    "valid": false
+   },
+   {
+    "description": "empty array is invalid",
+    "data": [],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/not.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/not.json"
+  },
+  "type": "validate",
+  "description": "allow everything with boolean schema false",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "not": false
+  },
+  "cases": [
+   {
+    "description": "number is valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "string is valid",
+    "data": "foo",
+    "valid": true
+   },
+   {
+    "description": "boolean true is valid",
+    "data": true,
+    "valid": true
+   },
+   {
+    "description": "boolean false is valid",
+    "data": false,
+    "valid": true
+   },
+   {
+    "description": "null is valid",
+    "data": null,
+    "valid": true
+   },
+   {
+    "description": "object is valid",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": true
+   },
+   {
+    "description": "empty object is valid",
+    "data": {},
+    "valid": true
+   },
+   {
+    "description": "array is valid",
+    "data": [
+     "foo"
+    ],
+    "valid": true
+   },
+   {
+    "description": "empty array is valid",
+    "data": [],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/not.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/not.json"
+  },
+  "type": "validate",
+  "description": "double negation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "not": {
+    "not": {}
+   }
+  },
+  "cases": [
+   {
+    "description": "any value is valid",
+    "data": "foo",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/not.json#8",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/not.json"
+  },
+  "type": "validate",
+  "description": "collect annotations inside a 'not', even if collection is disabled",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "not": {
+    "$comment": "this subschema must still produce annotations internally, even though the 'not' will ultimately discard them",
+    "anyOf": [
+     true,
+     {
+      "properties": {
+       "foo": true
+      }
+     }
+    ],
+    "unevaluatedProperties": false
+   }
+  },
+  "cases": [
+   {
+    "description": "unevaluated property",
+    "data": {
+     "bar": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "annotations are still collected inside a 'not'",
+    "data": {
+     "foo": 1
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

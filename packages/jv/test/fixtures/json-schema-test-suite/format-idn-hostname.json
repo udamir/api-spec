@@ -1,0 +1,898 @@
+[
+ {
+  "id": "json-schema-test-suite/format-idn-hostname.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-idn-hostname.json"
+  },
+  "type": "validate",
+  "description": "validation of non-string idn-hostname values",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "idn-hostname"
+  },
+  "cases": [
+   {
+    "description": "all string formats ignore integers",
+    "data": 12,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore floats",
+    "data": 13.7,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore objects",
+    "data": {},
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore arrays",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore booleans",
+    "data": false,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore nulls",
+    "data": null,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/format-idn-hostname.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-idn-hostname.json"
+  },
+  "type": "validate",
+  "description": "idn-hostname format annotation",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "idn-hostname"
+  },
+  "cases": [
+   {
+    "description": "invalid idn-hostname string is only an annotation by default",
+    "data": "〮실례.테스트",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/format-idn-hostname.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-idn-hostname.json"
+  },
+  "type": "validate",
+  "description": "validation of internationalized host names",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "idn-hostname"
+  },
+  "cases": [
+   {
+    "description": "a valid host name (example.test in Hangul)",
+    "data": "실례.테스트",
+    "valid": true
+   },
+   {
+    "description": "illegal first char U+302E Hangul single dot tone mark",
+    "data": "〮실례.테스트",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "contains illegal char U+302E Hangul single dot tone mark",
+    "data": "실〮례.테스트",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a single label of 63 characters is valid",
+    "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "valid": true
+   },
+   {
+    "description": "a single label of 64 characters is too long",
+    "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "invalid label, correct Punycode",
+    "data": "-> $1.00 <--",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "valid Chinese Punycode",
+    "data": "xn--ihqwcrb4cv8a8dqg056pqjye",
+    "valid": true
+   },
+   {
+    "description": "invalid Punycode",
+    "data": "xn--X",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "U-label contains \"--\" in the 3rd and 4th position",
+    "data": "XN--aa---o47jg78q",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "U-label starts with a dash",
+    "data": "-hello",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "U-label ends with a dash",
+    "data": "hello-",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "U-label starts and ends with a dash",
+    "data": "-hello-",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Begins with a Spacing Combining Mark",
+    "data": "ःhello",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Begins with a Nonspacing Mark",
+    "data": "̀hello",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Begins with an Enclosing Mark",
+    "data": "҈hello",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Exceptions that are PVALID, left-to-right chars",
+    "data": "ßς་〇",
+    "valid": true
+   },
+   {
+    "description": "Exceptions that are PVALID, right-to-left chars",
+    "data": "۽۾",
+    "valid": true
+   },
+   {
+    "description": "Exceptions that are DISALLOWED, right-to-left chars",
+    "data": "ـߺ",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Exceptions that are DISALLOWED, left-to-right chars",
+    "data": "〱〲〳〴〵〮〯〻",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "MIDDLE DOT with no preceding 'l'",
+    "data": "a·l",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "MIDDLE DOT with nothing preceding",
+    "data": "·l",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "MIDDLE DOT with no following 'l'",
+    "data": "l·a",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "MIDDLE DOT with nothing following",
+    "data": "l·",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "MIDDLE DOT with surrounding 'l's",
+    "data": "l·l",
+    "valid": true
+   },
+   {
+    "description": "Greek KERAIA not followed by Greek",
+    "data": "α͵S",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Greek KERAIA not followed by anything",
+    "data": "α͵",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Greek KERAIA followed by Greek",
+    "data": "α͵β",
+    "valid": true
+   },
+   {
+    "description": "Hebrew GERESH not preceded by Hebrew",
+    "data": "A׳ב",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Hebrew GERESH not preceded by anything",
+    "data": "׳ב",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Hebrew GERESH preceded by Hebrew",
+    "data": "א׳ב",
+    "valid": true
+   },
+   {
+    "description": "Hebrew GERSHAYIM not preceded by Hebrew",
+    "data": "A״ב",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Hebrew GERSHAYIM not preceded by anything",
+    "data": "״ב",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Hebrew GERSHAYIM preceded by Hebrew",
+    "data": "א״ב",
+    "valid": true
+   },
+   {
+    "description": "KATAKANA MIDDLE DOT with no Hiragana, Katakana, or Han",
+    "data": "def・abc",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "KATAKANA MIDDLE DOT with no other characters",
+    "data": "・",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "KATAKANA MIDDLE DOT with Hiragana",
+    "data": "・ぁ",
+    "valid": true
+   },
+   {
+    "description": "KATAKANA MIDDLE DOT with Katakana",
+    "data": "・ァ",
+    "valid": true
+   },
+   {
+    "description": "KATAKANA MIDDLE DOT with Han",
+    "data": "・丈",
+    "valid": true
+   },
+   {
+    "description": "Arabic-Indic digits mixed with Extended Arabic-Indic digits",
+    "data": "ب٠۰",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Arabic-Indic digits not mixed with Extended Arabic-Indic digits",
+    "data": "ب٠ب",
+    "valid": true
+   },
+   {
+    "description": "Extended Arabic-Indic digits not mixed with Arabic-Indic digits",
+    "data": "۰0",
+    "valid": true
+   },
+   {
+    "description": "ZERO WIDTH JOINER not preceded by Virama",
+    "data": "क‍ष",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "ZERO WIDTH JOINER not preceded by anything",
+    "data": "‍ष",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "ZERO WIDTH JOINER preceded by Virama",
+    "data": "क्‍ष",
+    "valid": true
+   },
+   {
+    "description": "ZERO WIDTH NON-JOINER preceded by Virama",
+    "data": "क्‌ष",
+    "valid": true
+   },
+   {
+    "description": "ZERO WIDTH NON-JOINER not preceded by Virama but matches regexp",
+    "data": "بي‌بي",
+    "valid": true
+   },
+   {
+    "description": "single label",
+    "data": "hostname",
+    "valid": true
+   },
+   {
+    "description": "single label with hyphen",
+    "data": "host-name",
+    "valid": true
+   },
+   {
+    "description": "single label with digits",
+    "data": "h0stn4me",
+    "valid": true
+   },
+   {
+    "description": "single label starting with digit",
+    "data": "1host",
+    "valid": true
+   },
+   {
+    "description": "single label ending with digit",
+    "data": "hostnam3",
+    "valid": true
+   },
+   {
+    "description": "empty string",
+    "data": "",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "trailing newline is invalid",
+    "data": "example.com\n",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "leading space is invalid",
+    "data": " example.com",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "space inside a label is invalid",
+    "data": "ex ample.com",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "fullwidth digits are mapped to ASCII digits",
+    "data": "１２３",
+    "valid": true
+   },
+   {
+    "description": "a zero width space is ignored by the mapping",
+    "data": "a​b",
+    "valid": true
+   },
+   {
+    "description": "an A-label with an uppercase Punycode body is valid",
+    "data": "xn--NXASMQ6B",
+    "valid": true
+   },
+   {
+    "description": "the two Arabic-Indic digit blocks may appear in different labels",
+    "data": "ب٠.ب۰",
+    "valid": true
+   },
+   {
+    "description": "a label of only Arabic-Indic digits is invalid",
+    "data": "٠١",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a non-NFC U-label is valid after UTS 46 normalisation",
+    "data": "café.com",
+    "valid": true
+   },
+   {
+    "description": "a label of 63 fullwidth characters is valid after mapping",
+    "data": "ａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａａ",
+    "valid": true
+   },
+   {
+    "description": "an ACE prefix produced by the mapping step is decoded as an A-label",
+    "data": "ｘｎ--nxasmq6b",
+    "valid": true
+   },
+   {
+    "description": "zero width non-joiner must pass at every occurrence",
+    "data": "क्‌षx‌y",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "Bidi domain name with a digit-first label is invalid",
+    "data": "0a.א",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "label starting with a digit before a right-to-left letter is invalid",
+    "data": "0ا",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "left-to-right label containing a right-to-left letter is invalid",
+    "data": "aא",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "right-to-left label mixing both digit types is invalid",
+    "data": "א0٠",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "A-label that decodes to a disallowed code point is invalid",
+    "data": "xn--7a",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "A-label that decodes to a Bidi rule violation is invalid",
+    "data": "xn--0ca24w",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a U-label whose A-label form is longer than 63 octets is invalid",
+    "data": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "empty label between two dots is invalid",
+    "data": "a..b",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a name longer than 253 characters is invalid",
+    "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "A-label that decodes to only ASCII is invalid",
+    "data": "xn--example-",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "non-canonical Punycode that does not re-encode to itself is invalid",
+    "data": "xn---9uc",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/format-idn-hostname.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-idn-hostname.json"
+  },
+  "type": "validate",
+  "description": "validation of separators in internationalized host names",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "idn-hostname"
+  },
+  "cases": [
+   {
+    "description": "single dot",
+    "data": ".",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "single ideographic full stop",
+    "data": "。",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "single fullwidth full stop",
+    "data": "．",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "single halfwidth ideographic full stop",
+    "data": "｡",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "dot as label separator",
+    "data": "a.b",
+    "valid": true
+   },
+   {
+    "description": "ideographic full stop as label separator",
+    "data": "a。b",
+    "valid": true
+   },
+   {
+    "description": "fullwidth full stop as label separator",
+    "data": "a．b",
+    "valid": true
+   },
+   {
+    "description": "halfwidth ideographic full stop as label separator",
+    "data": "a｡b",
+    "valid": true
+   },
+   {
+    "description": "leading dot",
+    "data": ".example",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "leading ideographic full stop",
+    "data": "。example",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "leading fullwidth full stop",
+    "data": "．example",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "leading halfwidth ideographic full stop",
+    "data": "｡example",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "trailing dot",
+    "data": "example.",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "trailing ideographic full stop",
+    "data": "example。",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "trailing fullwidth full stop",
+    "data": "example．",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "trailing halfwidth ideographic full stop",
+    "data": "example｡",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "label too long if separator ignored (full stop)",
+    "data": "παράδειγμαπαράδειγμαπαράδειγμαπαράδειγμαπαράδειγμαπα.com",
+    "valid": true
+   },
+   {
+    "description": "label too long if separator ignored (ideographic full stop)",
+    "data": "παράδειγμαπαράδειγμαπαράδειγμαπαράδειγμαπαράδειγμαπα。com",
+    "valid": true
+   },
+   {
+    "description": "label too long if separator ignored (fullwidth full stop)",
+    "data": "παράδειγμαπαράδειγμαπαράδειγμαπαράδειγμαπαράδειγμαπα．com",
+    "valid": true
+   },
+   {
+    "description": "label too long if separator ignored (halfwidth ideographic full stop)",
+    "data": "παράδειγμαπαράδειγμαπαράδειγμαπαράδειγμαπαράδειγμαπα｡com",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

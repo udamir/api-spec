@@ -1,0 +1,301 @@
+[
+ {
+  "id": "json-schema-test-suite/required.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/required.json"
+  },
+  "type": "validate",
+  "description": "required validation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "properties": {
+    "foo": {},
+    "bar": {}
+   },
+   "required": [
+    "foo"
+   ]
+  },
+  "cases": [
+   {
+    "description": "present required property is valid",
+    "data": {
+     "foo": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "non-present required property is invalid",
+    "data": {
+     "bar": 1
+    },
+    "valid": false
+   },
+   {
+    "description": "ignores arrays",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "ignores strings",
+    "data": "",
+    "valid": true
+   },
+   {
+    "description": "ignores other non-objects",
+    "data": 12,
+    "valid": true
+   },
+   {
+    "description": "ignores null",
+    "data": null,
+    "valid": true
+   },
+   {
+    "description": "ignores boolean",
+    "data": true,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/required.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/required.json"
+  },
+  "type": "validate",
+  "description": "required default validation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "properties": {
+    "foo": {}
+   }
+  },
+  "cases": [
+   {
+    "description": "not required by default",
+    "data": {},
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/required.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/required.json"
+  },
+  "type": "validate",
+  "description": "required with empty array",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "properties": {
+    "foo": {}
+   },
+   "required": []
+  },
+  "cases": [
+   {
+    "description": "property not required",
+    "data": {},
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/required.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/required.json"
+  },
+  "type": "validate",
+  "description": "required with escaped characters",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "required": [
+    "foo\nbar",
+    "foo\"bar",
+    "foo\\bar",
+    "foo\rbar",
+    "foo\tbar",
+    "foo\fbar"
+   ]
+  },
+  "cases": [
+   {
+    "description": "object with all properties present is valid",
+    "data": {
+     "foo\nbar": 1,
+     "foo\"bar": 1,
+     "foo\\bar": 1,
+     "foo\rbar": 1,
+     "foo\tbar": 1,
+     "foo\fbar": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "object with some properties missing is invalid",
+    "data": {
+     "foo\nbar": "1",
+     "foo\"bar": "1"
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/required.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/required.json"
+  },
+  "type": "validate",
+  "description": "required properties whose names are Javascript object property names",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "required": [
+    "__proto__",
+    "toString",
+    "constructor"
+   ]
+  },
+  "cases": [
+   {
+    "description": "ignores arrays",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "ignores other non-objects",
+    "data": 12,
+    "valid": true
+   },
+   {
+    "description": "none of the properties mentioned",
+    "data": {},
+    "valid": false,
+    "spectral": {
+     "draft4": true,
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "__proto__ present",
+    "data": {
+     "__proto__": "foo"
+    },
+    "valid": false,
+    "spectral": {
+     "draft4": true,
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "toString present",
+    "data": {
+     "toString": {
+      "length": 37
+     }
+    },
+    "valid": false,
+    "spectral": {
+     "draft4": true,
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "constructor present",
+    "data": {
+     "constructor": {
+      "length": 37
+     }
+    },
+    "valid": false,
+    "spectral": {
+     "draft4": true,
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "all present",
+    "data": {
+     "__proto__": 12,
+     "toString": {
+      "length": "foo"
+     },
+     "constructor": 37
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

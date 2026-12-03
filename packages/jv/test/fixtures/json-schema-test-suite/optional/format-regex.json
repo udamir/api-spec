@@ -1,0 +1,211 @@
+[
+ {
+  "id": "json-schema-test-suite/optional/format-regex.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/format-regex.json"
+  },
+  "type": "validate",
+  "description": "\\a is not an ECMA 262 control escape",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "regex"
+  },
+  "cases": [
+   {
+    "description": "when used as a pattern",
+    "data": "\\a",
+    "valid": false,
+    "spectral": {
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/format-regex.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/format-regex.json"
+  },
+  "type": "validate",
+  "description": "Python-specific regular expression syntax is not valid ECMA 262",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "regex"
+  },
+  "cases": [
+   {
+    "description": "Python named group (?P<name>...) is not ECMA 262",
+    "data": "(?P<name>x)",
+    "valid": false
+   },
+   {
+    "description": "Python named backreference (?P=name) is not ECMA 262",
+    "data": "(?P<n>a)(?P=n)",
+    "valid": false
+   },
+   {
+    "description": "inline comment group (?#...) is not ECMA 262",
+    "data": "(?#comment)a",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/format-regex.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/format-regex.json"
+  },
+  "type": "validate",
+  "description": "global inline flag groups are not valid ECMA 262",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "regex"
+  },
+  "cases": [
+   {
+    "description": "a single global inline flag (?i)",
+    "data": "(?i)abc",
+    "valid": false
+   },
+   {
+    "description": "multiple global inline flags (?ims)",
+    "data": "(?ims)abc",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/format-regex.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/format-regex.json"
+  },
+  "type": "validate",
+  "description": "ECMA 262 named groups and backreferences are valid",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "regex"
+  },
+  "cases": [
+   {
+    "description": "an ECMA 262 named group (?<name>...)",
+    "data": "(?<name>x)",
+    "valid": true
+   },
+   {
+    "description": "an ECMA 262 named backreference \\k<name>",
+    "data": "(?<n>a)\\k<n>",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/format-regex.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/format-regex.json"
+  },
+  "type": "validate",
+  "description": "ECMA 262 lookbehind is valid, including variable width",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "regex"
+  },
+  "cases": [
+   {
+    "description": "a variable-width lookbehind (ES2018)",
+    "data": "(?<=a+)b",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/format-regex.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/format-regex.json"
+  },
+  "type": "validate",
+  "description": "ECMA 262 character classes and escapes",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "regex"
+  },
+  "cases": [
+   {
+    "description": "an empty character class is valid ECMA 262",
+    "data": "[]",
+    "valid": true
+   },
+   {
+    "description": "a negated empty character class is valid ECMA 262",
+    "data": "[^]",
+    "valid": true
+   },
+   {
+    "description": "a control escape \\cA is valid ECMA 262",
+    "data": "\\cA",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

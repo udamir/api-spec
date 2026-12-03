@@ -1,0 +1,131 @@
+[
+ {
+  "id": "json-schema-test-suite/optional/content.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/content.json"
+  },
+  "type": "validate",
+  "description": "validation of string-encoded content based on media type",
+  "dialects": [
+   "draft7"
+  ],
+  "schema": {
+   "contentMediaType": "application/json"
+  },
+  "cases": [
+   {
+    "description": "a valid JSON document",
+    "data": "{\"foo\": \"bar\"}",
+    "valid": true
+   },
+   {
+    "description": "an invalid JSON document",
+    "data": "{:}",
+    "valid": false,
+    "spectral": {
+     "draft7": true
+    }
+   },
+   {
+    "description": "ignores non-strings",
+    "data": 100,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/content.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/content.json"
+  },
+  "type": "validate",
+  "description": "validation of binary string-encoding",
+  "dialects": [
+   "draft7"
+  ],
+  "schema": {
+   "contentEncoding": "base64"
+  },
+  "cases": [
+   {
+    "description": "a valid base64 string",
+    "data": "eyJmb28iOiAiYmFyIn0K",
+    "valid": true
+   },
+   {
+    "description": "an invalid base64 string (% is not a valid character)",
+    "data": "eyJmb28iOi%iYmFyIn0K",
+    "valid": false,
+    "spectral": {
+     "draft7": true
+    }
+   },
+   {
+    "description": "ignores non-strings",
+    "data": 100,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/content.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/content.json"
+  },
+  "type": "validate",
+  "description": "validation of binary-encoded media type documents",
+  "dialects": [
+   "draft7"
+  ],
+  "schema": {
+   "contentMediaType": "application/json",
+   "contentEncoding": "base64"
+  },
+  "cases": [
+   {
+    "description": "a valid base64-encoded JSON document",
+    "data": "eyJmb28iOiAiYmFyIn0K",
+    "valid": true
+   },
+   {
+    "description": "a validly-encoded invalid JSON document",
+    "data": "ezp9Cg==",
+    "valid": false,
+    "spectral": {
+     "draft7": true
+    }
+   },
+   {
+    "description": "an invalid base64 string that is valid JSON",
+    "data": "{}",
+    "valid": false,
+    "spectral": {
+     "draft7": true
+    }
+   },
+   {
+    "description": "ignores non-strings",
+    "data": 100,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

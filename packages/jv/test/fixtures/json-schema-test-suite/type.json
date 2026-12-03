@@ -1,0 +1,737 @@
+[
+ {
+  "id": "json-schema-test-suite/type.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "integer type matches integers",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "integer"
+  },
+  "cases": [
+   {
+    "description": "an integer is an integer",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "a float is not an integer",
+    "data": 1.1,
+    "valid": false
+   },
+   {
+    "description": "a string is not an integer",
+    "data": "foo",
+    "valid": false
+   },
+   {
+    "description": "a string is still not an integer, even if it looks like one",
+    "data": "1",
+    "valid": false
+   },
+   {
+    "description": "an object is not an integer",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "an array is not an integer",
+    "data": [],
+    "valid": false
+   },
+   {
+    "description": "a boolean is not an integer",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "null is not an integer",
+    "data": null,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "integer type matches integers (6)",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "integer"
+  },
+  "cases": [
+   {
+    "description": "a float with zero fractional part is an integer",
+    "data": 1,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "number type matches numbers",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "number"
+  },
+  "cases": [
+   {
+    "description": "an integer is a number",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "a float with zero fractional part is a number",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "a float is a number",
+    "data": 1.1,
+    "valid": true
+   },
+   {
+    "description": "a string is not a number",
+    "data": "foo",
+    "valid": false
+   },
+   {
+    "description": "a string is still not a number, even if it looks like one",
+    "data": "1",
+    "valid": false
+   },
+   {
+    "description": "an object is not a number",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "an array is not a number",
+    "data": [],
+    "valid": false
+   },
+   {
+    "description": "a boolean is not a number",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "null is not a number",
+    "data": null,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "string type matches strings",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "string"
+  },
+  "cases": [
+   {
+    "description": "1 is not a string",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "a float is not a string",
+    "data": 1.1,
+    "valid": false
+   },
+   {
+    "description": "a string is a string",
+    "data": "foo",
+    "valid": true
+   },
+   {
+    "description": "a string is still a string, even if it looks like a number",
+    "data": "1",
+    "valid": true
+   },
+   {
+    "description": "an empty string is still a string",
+    "data": "",
+    "valid": true
+   },
+   {
+    "description": "an object is not a string",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "an array is not a string",
+    "data": [],
+    "valid": false
+   },
+   {
+    "description": "a boolean is not a string",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "null is not a string",
+    "data": null,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "object type matches objects",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "description": "an integer is not an object",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "a float is not an object",
+    "data": 1.1,
+    "valid": false
+   },
+   {
+    "description": "a string is not an object",
+    "data": "foo",
+    "valid": false
+   },
+   {
+    "description": "an object is an object",
+    "data": {},
+    "valid": true
+   },
+   {
+    "description": "an array is not an object",
+    "data": [],
+    "valid": false
+   },
+   {
+    "description": "a boolean is not an object",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "null is not an object",
+    "data": null,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "array type matches arrays",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "array"
+  },
+  "cases": [
+   {
+    "description": "an integer is not an array",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "a float is not an array",
+    "data": 1.1,
+    "valid": false
+   },
+   {
+    "description": "a string is not an array",
+    "data": "foo",
+    "valid": false
+   },
+   {
+    "description": "an object is not an array",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "an array is an array",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "a boolean is not an array",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "null is not an array",
+    "data": null,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "boolean type matches booleans",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "boolean"
+  },
+  "cases": [
+   {
+    "description": "an integer is not a boolean",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "zero is not a boolean",
+    "data": 0,
+    "valid": false
+   },
+   {
+    "description": "a float is not a boolean",
+    "data": 1.1,
+    "valid": false
+   },
+   {
+    "description": "a string is not a boolean",
+    "data": "foo",
+    "valid": false
+   },
+   {
+    "description": "an empty string is not a boolean",
+    "data": "",
+    "valid": false
+   },
+   {
+    "description": "an object is not a boolean",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "an array is not a boolean",
+    "data": [],
+    "valid": false
+   },
+   {
+    "description": "true is a boolean",
+    "data": true,
+    "valid": true
+   },
+   {
+    "description": "false is a boolean",
+    "data": false,
+    "valid": true
+   },
+   {
+    "description": "null is not a boolean",
+    "data": null,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "null type matches only the null object",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "null"
+  },
+  "cases": [
+   {
+    "description": "an integer is not null",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "a float is not null",
+    "data": 1.1,
+    "valid": false
+   },
+   {
+    "description": "zero is not null",
+    "data": 0,
+    "valid": false
+   },
+   {
+    "description": "a string is not null",
+    "data": "foo",
+    "valid": false
+   },
+   {
+    "description": "an empty string is not null",
+    "data": "",
+    "valid": false
+   },
+   {
+    "description": "an object is not null",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "an array is not null",
+    "data": [],
+    "valid": false
+   },
+   {
+    "description": "true is not null",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "false is not null",
+    "data": false,
+    "valid": false
+   },
+   {
+    "description": "null is null",
+    "data": null,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#9",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "type as array with one item",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": [
+    "string"
+   ]
+  },
+  "cases": [
+   {
+    "description": "string is valid",
+    "data": "foo",
+    "valid": true
+   },
+   {
+    "description": "number is invalid",
+    "data": 123,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#10",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "multiple types can be specified in an array",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": [
+    "integer",
+    "string"
+   ]
+  },
+  "cases": [
+   {
+    "description": "an integer is valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "a string is valid",
+    "data": "foo",
+    "valid": true
+   },
+   {
+    "description": "a float is invalid",
+    "data": 1.1,
+    "valid": false
+   },
+   {
+    "description": "an object is invalid",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "an array is invalid",
+    "data": [],
+    "valid": false
+   },
+   {
+    "description": "a boolean is invalid",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "null is invalid",
+    "data": null,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#11",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "type: array or object",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": [
+    "array",
+    "object"
+   ]
+  },
+  "cases": [
+   {
+    "description": "array is valid",
+    "data": [
+     1,
+     2,
+     3
+    ],
+    "valid": true
+   },
+   {
+    "description": "object is valid",
+    "data": {
+     "foo": 123
+    },
+    "valid": true
+   },
+   {
+    "description": "number is invalid",
+    "data": 123,
+    "valid": false
+   },
+   {
+    "description": "string is invalid",
+    "data": "foo",
+    "valid": false
+   },
+   {
+    "description": "null is invalid",
+    "data": null,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/type.json#12",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/type.json"
+  },
+  "type": "validate",
+  "description": "type: array, object or null",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": [
+    "array",
+    "object",
+    "null"
+   ]
+  },
+  "cases": [
+   {
+    "description": "array is valid",
+    "data": [
+     1,
+     2,
+     3
+    ],
+    "valid": true
+   },
+   {
+    "description": "object is valid",
+    "data": {
+     "foo": 123
+    },
+    "valid": true
+   },
+   {
+    "description": "null is valid",
+    "data": null,
+    "valid": true
+   },
+   {
+    "description": "number is invalid",
+    "data": 123,
+    "valid": false
+   },
+   {
+    "description": "string is invalid",
+    "data": "foo",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

@@ -1,0 +1,41 @@
+[
+ {
+  "id": "json-schema-test-suite/optional/float-overflow.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/float-overflow.json"
+  },
+  "type": "validate",
+  "description": "all integers are multiples of 0.5, if overflow is handled",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "number",
+   "multipleOf": 0.5
+  },
+  "cases": [
+   {
+    "description": "valid if optional overflow handling is implemented",
+    "data": 1e+308,
+    "valid": true,
+    "spectral": {
+     "draft4": false,
+     "draft6": false,
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

@@ -1,0 +1,98 @@
+[
+ {
+  "id": "json-schema-test-suite/maxItems.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/maxItems.json"
+  },
+  "type": "validate",
+  "description": "maxItems validation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "maxItems": 2
+  },
+  "cases": [
+   {
+    "description": "shorter is valid",
+    "data": [
+     1
+    ],
+    "valid": true
+   },
+   {
+    "description": "exact length is valid",
+    "data": [
+     1,
+     2
+    ],
+    "valid": true
+   },
+   {
+    "description": "too long is invalid",
+    "data": [
+     1,
+     2,
+     3
+    ],
+    "valid": false
+   },
+   {
+    "description": "ignores non-arrays",
+    "data": "foobar",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/maxItems.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/maxItems.json"
+  },
+  "type": "validate",
+  "description": "maxItems validation with a decimal",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "maxItems": 2
+  },
+  "cases": [
+   {
+    "description": "shorter is valid",
+    "data": [
+     1
+    ],
+    "valid": true
+   },
+   {
+    "description": "too long is invalid",
+    "data": [
+     1,
+     2,
+     3
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

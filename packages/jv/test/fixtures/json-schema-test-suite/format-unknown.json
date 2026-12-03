@@ -1,0 +1,63 @@
+[
+ {
+  "id": "json-schema-test-suite/format-unknown.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-unknown.json"
+  },
+  "type": "validate",
+  "description": "unknown format",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "unknown"
+  },
+  "cases": [
+   {
+    "description": "unknown formats ignore integers",
+    "data": 12,
+    "valid": true
+   },
+   {
+    "description": "unknown formats ignore floats",
+    "data": 13.7,
+    "valid": true
+   },
+   {
+    "description": "unknown formats ignore objects",
+    "data": {},
+    "valid": true
+   },
+   {
+    "description": "unknown formats ignore arrays",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "unknown formats ignore booleans",
+    "data": false,
+    "valid": true
+   },
+   {
+    "description": "unknown formats ignore nulls",
+    "data": null,
+    "valid": true
+   },
+   {
+    "description": "unknown formats ignore strings",
+    "data": "string",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

@@ -1,0 +1,655 @@
+[
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "integer",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "integer"
+  },
+  "cases": [
+   {
+    "description": "a bignum is an integer",
+    "data": 1.2345678910111214e+52,
+    "valid": true
+   },
+   {
+    "description": "a negative bignum is an integer",
+    "data": -1.2345678910111214e+52,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "number",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "number"
+  },
+  "cases": [
+   {
+    "description": "a bignum is a number",
+    "data": 9.824928374923492e+52,
+    "valid": true
+   },
+   {
+    "description": "a negative bignum is a number",
+    "data": -9.824928374923492e+52,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "string",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "string"
+  },
+  "cases": [
+   {
+    "description": "a bignum is not a string",
+    "data": 9.824928374923492e+52,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "maximum integer comparison",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "maximum": 18446744073709552000
+  },
+  "cases": [
+   {
+    "description": "comparison works for high numbers",
+    "data": 18446744073709552000,
+    "valid": true
+   },
+   {
+    "description": "just above the maximum is invalid",
+    "data": 18446744073709552000,
+    "valid": false,
+    "spectral": {
+     "draft4": true,
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "float comparison with high precision (boolean)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "maximum": 9.727837981879871e+26,
+   "exclusiveMaximum": true
+  },
+  "cases": [
+   {
+    "description": "below the exclusive maximum is valid",
+    "data": 9.727837981879871e+26,
+    "valid": true,
+    "spectral": {
+     "draft4": false
+    }
+   },
+   {
+    "description": "comparison works for high numbers",
+    "data": 9.727837981879871e+26,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "float comparison with high precision",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "exclusiveMaximum": 9.727837981879871e+26
+  },
+  "cases": [
+   {
+    "description": "below the exclusive maximum is valid",
+    "data": 9.727837981879871e+26,
+    "valid": true,
+    "spectral": {
+     "draft6": false,
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "comparison works for high numbers",
+    "data": 9.727837981879871e+26,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "minimum integer comparison",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "minimum": -18446744073709552000
+  },
+  "cases": [
+   {
+    "description": "comparison works for very negative numbers",
+    "data": -18446744073709552000,
+    "valid": true
+   },
+   {
+    "description": "just below the minimum is invalid",
+    "data": -18446744073709552000,
+    "valid": false,
+    "spectral": {
+     "draft4": true,
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "float comparison with high precision on negative numbers (boolean)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "minimum": -9.727837981879871e+26,
+   "exclusiveMinimum": true
+  },
+  "cases": [
+   {
+    "description": "above the exclusive minimum is valid",
+    "data": -9.727837981879871e+26,
+    "valid": true,
+    "spectral": {
+     "draft4": false
+    }
+   },
+   {
+    "description": "comparison works for very negative numbers",
+    "data": -9.727837981879871e+26,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#8",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "float comparison with high precision on negative numbers",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "exclusiveMinimum": -9.727837981879871e+26
+  },
+  "cases": [
+   {
+    "description": "above the exclusive minimum is valid",
+    "data": -9.727837981879871e+26,
+    "valid": true,
+    "spectral": {
+     "draft6": false,
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "comparison works for very negative numbers",
+    "data": -9.727837981879871e+26,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#9",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "enum comparison with high precision",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    0.12345678912345678
+   ]
+  },
+  "cases": [
+   {
+    "description": "the exact decimal is valid",
+    "data": 0.12345678912345678,
+    "valid": true
+   },
+   {
+    "description": "a slightly smaller decimal is invalid",
+    "data": 0.12345678912345678,
+    "valid": false,
+    "spectral": {
+     "draft4": true,
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a slightly larger decimal is invalid",
+    "data": 0.12345678912345678,
+    "valid": false,
+    "spectral": {
+     "draft4": true,
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#10",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "const comparison with high precision",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": 0.12345678912345678
+  },
+  "cases": [
+   {
+    "description": "the exact decimal is valid",
+    "data": 0.12345678912345678,
+    "valid": true
+   },
+   {
+    "description": "a slightly smaller decimal is invalid",
+    "data": 0.12345678912345678,
+    "valid": false,
+    "spectral": {
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a slightly larger decimal is invalid",
+    "data": 0.12345678912345678,
+    "valid": false,
+    "spectral": {
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#11",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "all integers are multiples of 0.5, if overflow is handled",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "number",
+   "multipleOf": 0.5
+  },
+  "cases": [
+   {
+    "description": "valid if optional overflow handling is implemented",
+    "data": 1e+308,
+    "valid": true,
+    "spectral": {
+     "draft4": false,
+     "draft6": false,
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#12",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "uniqueItems comparison with high precision",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "uniqueItems": true
+  },
+  "cases": [
+   {
+    "description": "distinct high-precision decimals are unique",
+    "data": [
+     0.12345678912345678,
+     0.12345678912345678
+    ],
+    "valid": true,
+    "spectral": {
+     "draft4": false,
+     "draft6": false,
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "the same high-precision decimal is not unique",
+    "data": [
+     0.12345678912345678,
+     0.12345678912345678
+    ],
+    "valid": false
+   },
+   {
+    "description": "trailing zeroes do not make decimals unique",
+    "data": [
+     0.12345678912345678,
+     0.12345678912345678
+    ],
+    "valid": false
+   },
+   {
+    "description": "arrays containing distinct decimals are unique",
+    "data": [
+     [
+      0.12345678912345678
+     ],
+     [
+      0.12345678912345678
+     ]
+    ],
+    "valid": true,
+    "spectral": {
+     "draft4": false,
+     "draft6": false,
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "arrays containing the same decimal are not unique",
+    "data": [
+     [
+      0.12345678912345678
+     ],
+     [
+      0.12345678912345678
+     ]
+    ],
+    "valid": false
+   },
+   {
+    "description": "objects containing distinct decimals are unique",
+    "data": [
+     {
+      "value": 0.12345678912345678
+     },
+     {
+      "value": 0.12345678912345678
+     }
+    ],
+    "valid": true,
+    "spectral": {
+     "draft4": false,
+     "draft6": false,
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   },
+   {
+    "description": "objects containing the same decimal are not unique",
+    "data": [
+     {
+      "value": 0.12345678912345678
+     },
+     {
+      "value": 0.12345678912345678
+     }
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/bignum.json#13",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/bignum.json"
+  },
+  "type": "validate",
+  "description": "multipleOf with integers above 2^53",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "multipleOf": 3
+  },
+  "cases": [
+   {
+    "description": "3e20 is multiple of 3",
+    "data": 300000000000000000000,
+    "valid": true
+   },
+   {
+    "description": "1e20 is not multiple of 3",
+    "data": 100000000000000000000,
+    "valid": false,
+    "spectral": {
+     "draft4": true,
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]
