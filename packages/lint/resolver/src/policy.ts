@@ -1,7 +1,7 @@
 // Reference confinement (review R-14, Q27): file references stay inside a root directory, remote references reach
 // only allowed hosts. A denied reference is not read; the reason becomes the `invalid-ref` message.
 
-import { dirname, resolve } from "node:path"
+import { parentOf, resolvePath } from "./paths.ts"
 
 export interface AccessPolicy {
   /** Absolute root directory, or `null` when no file may be read. */
@@ -16,13 +16,13 @@ const REMOTE = new Set(["http", "https"])
 const schemeOf = (id: string): string | undefined => SCHEME.exec(id)?.[1]?.toLowerCase()
 
 const defaultRoot = (entrySource: string | null): string | null =>
-  entrySource === null || schemeOf(entrySource) !== undefined ? null : dirname(resolve(entrySource))
+  entrySource === null || schemeOf(entrySource) !== undefined ? null : parentOf(resolvePath(entrySource))
 
 export const createPolicy = (
   entrySource: string | null,
   options: { readonly root?: string; readonly allowRemote?: readonly string[] },
 ): AccessPolicy => ({
-  root: options.root === undefined ? defaultRoot(entrySource) : resolve(options.root),
+  root: options.root === undefined ? defaultRoot(entrySource) : resolvePath(options.root),
   hosts: new Set((options.allowRemote ?? []).map((host) => host.toLowerCase())),
 })
 
@@ -38,7 +38,9 @@ const remoteError = (id: string, policy: AccessPolicy): string | undefined => {
 
 const fileError = (id: string, policy: AccessPolicy): string | undefined => {
   if (policy.root === null) return `File reference '${id}' is not allowed: the document has no root directory`
-  return isInside(resolve(id), policy.root) ? undefined : `File reference '${id}' is outside the root '${policy.root}'`
+  return isInside(resolvePath(id), policy.root)
+    ? undefined
+    : `File reference '${id}' is outside the root '${policy.root}'`
 }
 
 /** Why the document `id` must not be read, or `undefined` when it may. */

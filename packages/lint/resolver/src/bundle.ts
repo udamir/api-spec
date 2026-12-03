@@ -12,8 +12,8 @@ import {
   type ParsedDocument,
 } from "@fast-lint/core"
 import { type Bundler, type BundlerOptions, createBundler, type ReferenceGraph } from "api-ref-bundler"
-import { join } from "node:path"
 import { createLoader, type Loader } from "./loader.ts"
+import { childOf } from "./paths.ts"
 import { type AccessPolicy, createPolicy } from "./policy.ts"
 import { causeMessage, referenceErrors } from "./ref-errors.ts"
 import { OriginMap } from "./source-map.ts"
@@ -61,7 +61,7 @@ interface Parts {
 const ENTRY_NAME = "<entry>"
 
 const entryIdOf = (entry: ParsedDocument, policy: AccessPolicy): string =>
-  entry.source ?? (policy.root === null ? `/${ENTRY_NAME}` : join(policy.root, ENTRY_NAME))
+  entry.source ?? (policy.root === null ? `/${ENTRY_NAME}` : childOf(policy.root, ENTRY_NAME))
 
 /** The entry first, then the other documents by id. */
 const ordered = (
