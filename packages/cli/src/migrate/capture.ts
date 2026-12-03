@@ -3,9 +3,10 @@
  * on the file and node where the edit was made. Derived values (version keys, history, version fragments,
  * `x-aspec-versions`, supersede links, the root index, the inventory, the header) are not content: edits of them are
  * dropped with MN-003. New files become `new: true` groups, deleted files `delete: true`, files moved with unchanged
- * content a root `rename`; `--rename` names key, file and endpoint renames (MN-004 when it matches nothing). A reorder of
- * an index-addressed array is one `update` (MN-006); a removed and an added key with the same value is RV-018 with the
- * suggested `--rename`.
+ * content a root `rename`; `--rename` names key, file and endpoint renames (MN-004 when it matches nothing). A member
+ * inserted mid-map or mid keyed array is an `add` (its position is dropped: apply appends it). A reorder of an
+ * index-addressed array, or members moved inside an ordered map or keyed array, is one `update` (MN-006); a removed and
+ * an added key with the same value is RV-018 with the suggested `--rename`.
  */
 import {
   INVENTORY_FILE,
@@ -39,6 +40,8 @@ import { contentContext, isExpectedPath, newFile, type StateFile } from './state
 import type { ChangeGroup } from './types.ts';
 
 const MARKERS = [VERSIONS_KEY, 'x-aspec-superseded-by', 'x-aspec-supersedes'];
+/** Capture drops insertion positions (MCD §7.1, D2): a member inserted mid-map is an `add`, apply appends it. */
+const CAPTURED = { positions: 'append' } as const;
 const DECODER = new TextDecoder();
 
 /** A working file read for capture: its file shape (kind, model) and its content without derived values. */
@@ -301,7 +304,7 @@ function rebasedContent(item: Captured, from: string, to: string): Json {
 function diffFinds(path: string, diff: ContentDiff): Finding[] {
   const reorders = [
     ...diff.reorders.map((pointer) => warn('MN-006', 'reorder', { file: path, pointer })),
-    ...diff.wholeNodes.map((pointer) => warn('MN-006', 'whole-node', { file: path, pointer })),
+    ...diff.wholeNodes.map((pointer) => warn('MN-006', 'moved', { file: path, pointer })),
   ];
   const hints = diff.renames.map((hint) =>
     warn('RV-018', 'remove-add', {
@@ -360,7 +363,7 @@ function changedGroup(
       renames.push(result.item);
     }
   }
-  const diff = diffContent(base, pair.working.content, contentContext(pair.working.file));
+  const diff = diffContent(base, pair.working.content, contentContext(pair.working.file), CAPTURED);
   built.findings.push(...diffFinds(path, diff));
   const lists = diff.lists;
   built.groups.set(path, { file: path, ...(renames.length > 0 ? { rename: renames } : {}), ...lists });
@@ -372,6 +375,7 @@ function moveGroup(from: string, to: string, pair: { expected: Captured; working
     rebasedContent(pair.expected, from, to),
     pair.working.content,
     contentContext(pair.working.file),
+    CAPTURED,
   );
   built.findings.push(...diffFinds(to, diff));
   const { rename, ...lists } = diff.lists;

@@ -343,6 +343,22 @@ describe('migration capture, tidy, show, status', () => {
     expect(rules(await runCli(['migration', 'capture', '--report', 'json'], repo.dir))).toEqual(['MN-012 changed']);
   });
 
+  it('captures a property inserted mid-map as an add that apply appends (D2)', async () => {
+    const repo = await started();
+    const text = (await readText(repo.dir, ORDER)).replace(
+      '    status:\n',
+      '    region:\n      type: string\n    status:\n',
+    );
+    await writeFile(join(repo.dir, ORDER), text);
+    const captured = await runCli(['migration', 'capture', '--report', 'json'], repo.dir);
+    expect(captured.exitCode).toBe(0);
+    expect(rules(captured)).toEqual([]);
+    expect(await readText(repo.dir, FILE)).toContain('path: /properties/region');
+    const order = await readText(repo.dir, ORDER);
+    expect(order.indexOf('region:')).toBeGreaterThan(order.indexOf('note:'));
+    expect((await runCli(['check'], repo.dir)).exitCode).toBe(0);
+  });
+
   it('shows a file, an endpoint resolved, a diff and the base', async () => {
     const repo = await started();
     await migrate(repo, [{ file: ORDER, add: [{ path: '/properties/flag', value: { type: 'boolean' } }] }]);

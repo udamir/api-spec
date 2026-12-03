@@ -133,12 +133,17 @@ describe('captureTree', () => {
     expect(fresh.groups).toEqual([]);
   });
 
-  it('warns when a member inserted inside an ordered map is captured as one update of the map (MN-006)', async () => {
+  it('records a member inserted inside an ordered map as an add (D2); members moved are one update (MN-006)', async () => {
     const expected = await start();
     const text = fileText(expected, ORDER).replace('    status:\n', '    region:\n      type: string\n    status:\n');
     const result = capture(expected, { [ORDER]: text });
-    expect(rulesOf(result)).toEqual(['MN-006 whole-node']);
-    expect(result.findings[0]?.location.pointer).toBe('/properties');
+    expect(rulesOf(result)).toEqual([]);
+    expect(result.groups).toEqual([{ file: ORDER, add: [{ path: '/properties/region', value: { type: 'string' } }] }]);
+    const id = '    id:\n      $ref: ../types/OrderId.yaml#/v1.0\n';
+    const moved = fileText(expected, ORDER).replace(id, '').replace('    note:\n', `${id}    note:\n`);
+    const reordered = capture(expected, { [ORDER]: moved });
+    expect(rulesOf(reordered)).toEqual(['MN-006 moved']);
+    expect(reordered.findings[0]?.location.pointer).toBe('/properties');
   });
 
   it('records a move as one root rename: referrers whose references only follow the move are not captured again', async () => {

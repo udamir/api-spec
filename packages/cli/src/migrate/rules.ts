@@ -72,14 +72,13 @@ export const MN_RULES: readonly RuleDef[] = [
     level: 'W',
     title: 'reorder-captured',
     description:
-      'Capture recorded a reorder of an index-addressed array, or a member inserted or moved inside an ordered map or keyed array (a position no add expresses), as one update of the whole node.',
+      'Capture recorded a reorder of an index-addressed array, or members moved relative to each other inside an ordered map or keyed array (an order no add expresses), as one update of the whole node. A member inserted between others is an add instead: its position is dropped and apply appends it.',
     fixability: 'manual',
     action:
-      'Avoid reorders and add members at the end, or accept that a rebase treats the node as one value (concurrent edits inside it conflict).',
+      'Avoid reorders, or accept that a rebase treats the node as one value (concurrent edits inside it conflict).',
     templates: {
       reorder: 'A reorder of an index-addressed array was captured as one update.',
-      'whole-node':
-        'A member inserted or moved inside an ordered map or keyed array was captured as one update of the whole node.',
+      moved: 'Members moved inside an ordered map or keyed array were captured as one update of the whole node.',
     },
   }),
   defineRule({
