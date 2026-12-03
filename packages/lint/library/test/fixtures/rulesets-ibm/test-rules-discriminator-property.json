@@ -13,7 +13,8 @@
       "rules": {
         "ibm-discriminator-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "discriminatorPropertyExists"
+          "export": "discriminatorPropertyExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-discriminator-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "discriminatorPropertyExists"
+          "export": "discriminatorPropertyExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -89,7 +91,8 @@
       "rules": {
         "ibm-discriminator-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "discriminatorPropertyExists"
+          "export": "discriminatorPropertyExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -136,7 +139,8 @@
       "rules": {
         "ibm-discriminator-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "discriminatorPropertyExists"
+          "export": "discriminatorPropertyExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -183,7 +187,8 @@
       "rules": {
         "ibm-discriminator-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "discriminatorPropertyExists"
+          "export": "discriminatorPropertyExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -226,7 +231,8 @@
       "rules": {
         "ibm-discriminator-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "discriminatorPropertyExists"
+          "export": "discriminatorPropertyExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -405,7 +411,8 @@
       "rules": {
         "ibm-discriminator-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "discriminatorPropertyExists"
+          "export": "discriminatorPropertyExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -592,7 +599,8 @@
       "rules": {
         "ibm-discriminator-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "discriminatorPropertyExists"
+          "export": "discriminatorPropertyExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -780,7 +788,8 @@
       "rules": {
         "ibm-discriminator-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "discriminatorPropertyExists"
+          "export": "discriminatorPropertyExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -968,7 +977,8 @@
       "rules": {
         "ibm-discriminator-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "discriminatorPropertyExists"
+          "export": "discriminatorPropertyExists",
+          "state": {"severity":"error"}
         }
       }
     },

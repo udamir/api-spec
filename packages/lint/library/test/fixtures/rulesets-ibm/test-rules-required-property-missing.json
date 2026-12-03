@@ -13,7 +13,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -133,7 +135,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -187,7 +190,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -244,7 +248,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -331,7 +336,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -430,7 +436,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -513,7 +520,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -598,7 +606,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -689,7 +698,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -782,7 +792,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -878,7 +889,8 @@
       "rules": {
         "ibm-define-required-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredPropertyMissing"
+          "export": "requiredPropertyMissing",
+          "state": {"severity":"error"}
         }
       }
     },

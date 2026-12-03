@@ -13,7 +13,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -89,7 +91,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -134,7 +137,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -179,7 +183,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -233,7 +238,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -278,7 +284,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -471,7 +478,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -661,7 +669,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -851,7 +860,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1036,7 +1046,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1225,7 +1236,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1410,7 +1422,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1599,7 +1612,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1786,7 +1800,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1975,7 +1990,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -2164,7 +2180,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -2353,7 +2370,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -2542,7 +2560,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -2734,7 +2753,8 @@
       "rules": {
         "ibm-well-defined-dictionaries": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "wellDefinedDictionaries"
+          "export": "wellDefinedDictionaries",
+          "state": {"severity":"warn"}
         }
       }
     },

@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {"/document.json":{"base":"root-document","patch":[]}},
@@ -37,7 +41,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -74,7 +82,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -111,7 +123,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -142,7 +158,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -173,7 +193,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -214,7 +238,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -277,7 +305,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -340,7 +372,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -402,7 +438,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -465,7 +505,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -532,7 +576,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -605,7 +653,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -687,7 +739,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ref-in-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noRefInExample"}
+        "ibm-no-ref-in-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noRefInExample",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {

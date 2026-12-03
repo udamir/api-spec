@@ -13,7 +13,8 @@
       "rules": {
         "ibm-no-if-unmodified-since-header": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "ifUnmodifiedSinceHeader"
+          "export": "ifUnmodifiedSinceHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"If-Unmodified-Since"}]}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-no-if-unmodified-since-header": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "ifUnmodifiedSinceHeader"
+          "export": "ifUnmodifiedSinceHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"If-Unmodified-Since"}]}
         }
       }
     },
@@ -90,7 +92,8 @@
       "rules": {
         "ibm-no-if-unmodified-since-header": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "ifUnmodifiedSinceHeader"
+          "export": "ifUnmodifiedSinceHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"If-Unmodified-Since"}]}
         }
       }
     },
@@ -138,7 +141,8 @@
       "rules": {
         "ibm-no-if-unmodified-since-header": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "ifUnmodifiedSinceHeader"
+          "export": "ifUnmodifiedSinceHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"If-Unmodified-Since"}]}
         }
       }
     },

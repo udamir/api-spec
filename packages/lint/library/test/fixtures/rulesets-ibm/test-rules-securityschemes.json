@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -39,7 +43,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -84,7 +92,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -391,7 +403,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -455,7 +471,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -519,7 +539,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -583,7 +607,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -647,7 +675,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -711,7 +743,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -775,7 +811,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -839,7 +879,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-securityschemes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"securitySchemes"}
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {

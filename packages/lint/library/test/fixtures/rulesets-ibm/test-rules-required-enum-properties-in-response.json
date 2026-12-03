@@ -13,7 +13,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -82,7 +84,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -142,7 +145,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -202,7 +206,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -273,7 +278,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -382,7 +388,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -478,7 +485,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -580,7 +588,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -673,7 +682,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -789,7 +799,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -901,7 +912,8 @@
       "rules": {
         "ibm-required-enum-properties-in-response": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requiredEnumPropertiesInResponse"
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
         }
       }
     },

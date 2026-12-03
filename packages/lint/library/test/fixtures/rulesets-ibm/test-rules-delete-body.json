@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-body-for-delete": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"deleteBody"}
+        "ibm-no-body-for-delete": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "deleteBody",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {"/document.json":{"base":"root-document","patch":[]}},
@@ -37,7 +41,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-body-for-delete": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"deleteBody"}
+        "ibm-no-body-for-delete": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "deleteBody",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {

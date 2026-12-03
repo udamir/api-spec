@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "typed-enum": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"typedEnum"}
+        "typed-enum": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "typedEnum",
+          "state": {}
+        }
       }
     },
     "documents": {
@@ -39,7 +43,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "typed-enum": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"typedEnum"}
+        "typed-enum": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "typedEnum",
+          "state": {}
+        }
       }
     },
     "documents": {
@@ -80,7 +88,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "typed-enum": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"typedEnum"}
+        "typed-enum": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "typedEnum",
+          "state": {}
+        }
       }
     },
     "documents": {

@@ -13,7 +13,8 @@
       "rules": {
         "ibm-prefer-token-pagination": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "preferTokenPagination"
+          "export": "preferTokenPagination",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-prefer-token-pagination": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "preferTokenPagination"
+          "export": "preferTokenPagination",
+          "state": {"severity":"warn"}
         }
       }
     },

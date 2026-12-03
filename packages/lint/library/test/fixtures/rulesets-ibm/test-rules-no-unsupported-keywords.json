@@ -13,7 +13,8 @@
       "rules": {
         "ibm-no-unsupported-keywords": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noUnsupportedKeywords"
+          "export": "noUnsupportedKeywords",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-no-unsupported-keywords": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noUnsupportedKeywords"
+          "export": "noUnsupportedKeywords",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -102,7 +104,8 @@
       "rules": {
         "ibm-no-unsupported-keywords": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noUnsupportedKeywords"
+          "export": "noUnsupportedKeywords",
+          "state": {"severity":"error"}
         }
       }
     },

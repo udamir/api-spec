@@ -13,7 +13,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -79,7 +81,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -214,7 +217,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -352,7 +356,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -412,7 +417,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -742,7 +748,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -821,7 +828,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -900,7 +908,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1038,7 +1047,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1188,7 +1198,8 @@
       "rules": {
         "ibm-no-nullable-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noNullableProperties"
+          "export": "noNullableProperties",
+          "state": {"severity":"warn"}
         }
       }
     },

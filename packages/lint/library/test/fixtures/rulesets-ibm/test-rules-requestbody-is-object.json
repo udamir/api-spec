@@ -13,7 +13,8 @@
       "rules": {
         "ibm-requestbody-is-object": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requestBodyIsObject"
+          "export": "requestBodyIsObject",
+          "state": {"severity":"error","functionOptions":[{"values":["object"]}]}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-requestbody-is-object": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requestBodyIsObject"
+          "export": "requestBodyIsObject",
+          "state": {"severity":"error","functionOptions":[{"values":["object"]}]}
         }
       }
     },
@@ -88,7 +90,8 @@
       "rules": {
         "ibm-requestbody-is-object": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "requestBodyIsObject"
+          "export": "requestBodyIsObject",
+          "state": {"severity":"error","functionOptions":[{"values":["object"]}]}
         }
       }
     },

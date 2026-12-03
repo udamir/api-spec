@@ -13,7 +13,8 @@
       "rules": {
         "ibm-property-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "propertyCasingConvention"
+          "export": "propertyCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-property-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "propertyCasingConvention"
+          "export": "propertyCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },
@@ -96,7 +98,8 @@
       "rules": {
         "ibm-property-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "propertyCasingConvention"
+          "export": "propertyCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },

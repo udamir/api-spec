@@ -13,7 +13,8 @@
       "rules": {
         "ibm-success-response-example": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseExampleExists"
+          "export": "responseExampleExists",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-success-response-example": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseExampleExists"
+          "export": "responseExampleExists",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -82,7 +84,8 @@
       "rules": {
         "ibm-success-response-example": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseExampleExists"
+          "export": "responseExampleExists",
+          "state": {"severity":"warn"}
         }
       }
     },

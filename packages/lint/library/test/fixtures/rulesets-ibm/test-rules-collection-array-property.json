@@ -13,7 +13,8 @@
       "rules": {
         "ibm-collection-array-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "collectionArrayProperty"
+          "export": "collectionArrayProperty",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-collection-array-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "collectionArrayProperty"
+          "export": "collectionArrayProperty",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -83,7 +85,8 @@
       "rules": {
         "ibm-collection-array-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "collectionArrayProperty"
+          "export": "collectionArrayProperty",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -206,7 +209,8 @@
       "rules": {
         "ibm-collection-array-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "collectionArrayProperty"
+          "export": "collectionArrayProperty",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -279,7 +283,8 @@
       "rules": {
         "ibm-collection-array-property": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "collectionArrayProperty"
+          "export": "collectionArrayProperty",
+          "state": {"severity":"warn"}
         }
       }
     },

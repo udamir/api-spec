@@ -13,7 +13,8 @@
       "rules": {
         "ibm-parameter-schema-or-content": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterSchemaOrContentExists"
+          "export": "parameterSchemaOrContentExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-parameter-schema-or-content": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterSchemaOrContentExists"
+          "export": "parameterSchemaOrContentExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -85,7 +87,8 @@
       "rules": {
         "ibm-parameter-schema-or-content": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterSchemaOrContentExists"
+          "export": "parameterSchemaOrContentExists",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -126,7 +129,8 @@
       "rules": {
         "ibm-parameter-schema-or-content": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterSchemaOrContentExists"
+          "export": "parameterSchemaOrContentExists",
+          "state": {"severity":"error"}
         }
       }
     },

@@ -13,7 +13,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -104,7 +106,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -165,7 +168,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -226,7 +230,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -272,7 +277,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -328,7 +334,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -382,7 +389,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -433,7 +441,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -482,7 +491,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -532,7 +542,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -587,7 +598,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -673,7 +685,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -780,7 +793,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -886,7 +900,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1014,7 +1029,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1096,7 +1112,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1179,7 +1196,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1258,7 +1276,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1349,7 +1368,8 @@
       "rules": {
         "ibm-schema-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaNamingConvention"
+          "export": "schemaNamingConvention",
+          "state": {"severity":"warn"}
         }
       }
     },

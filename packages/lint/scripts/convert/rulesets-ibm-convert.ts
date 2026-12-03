@@ -4,10 +4,11 @@
 // tested rule object, the document object passed to `spectral.run`.
 //
 // The ruleset runs from the corpus clone. Its npm dependencies are not installed there: the Spectral packages,
-// lodash and chalk resolve from the fast-lint workspace, @ibm-cloud/openapi-ruleset-utilities from the clone
-// (packages/utilities), loglevel, loglevel-plugin-prefix and minimatch (debug logging only) are replaced by
-// no-op stubs, and validator, inflected and jsonschema (used by three rule functions) are missing: those rules
-// throw, and their tests are recorded with the error and flagged.
+// lodash, chalk and validator, inflected and jsonschema (root dev dependencies of the workspace, used by three rule
+// functions) resolve from the fast-lint workspace, @ibm-cloud/openapi-ruleset-utilities from the clone
+// (packages/utilities), loglevel, loglevel-plugin-prefix and minimatch (debug logging only) are replaced by no-op
+// stubs. A package that is still missing makes its rules throw, and their tests are recorded with the error and
+// flagged.
 //
 // Usage: node scripts/convert/rulesets-ibm-convert.ts
 // Reads $FAST_LINT_TEST_CORPUS/ibm-openapi-validator, writes packages/fast-lint/test/fixtures/rulesets-ibm.
@@ -34,7 +35,7 @@ const REPO = join(CORPUS, "ibm-openapi-validator")
 const ROOT = join(REPO, "packages/ruleset")
 const OUT = join(FIXTURES, "rulesets-ibm")
 const RULES = "ibm-openapi-validator/packages/ruleset/src/rules/index.js"
-const MISSING = ["validator", "inflected", "jsonschema"]
+const MISSING: string[] = []
 
 const noop = (): undefined => undefined
 const loggers = new Map<string, Record<string, unknown>>()
@@ -59,12 +60,30 @@ let exportNames: Map<unknown, string> | undefined
 const exportsOf = (): Map<unknown, string> =>
   new Map(Object.entries(require(join(CORPUS, RULES)) as Record<string, unknown>).map(([name, value]) => [value, name]))
 
+/** True for a value JSON keeps as it is (no functions, regular expressions or undefined members). */
+const isJson = (value: unknown): boolean =>
+  value === null ||
+  ["string", "number", "boolean"].includes(typeof value) ||
+  (Array.isArray(value) && value.every(isJson)) ||
+  (typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype && Object.values(value).every(isJson))
+
+/**
+ * The rule's state when it is linted: test files change exported rules in place (`rule.severity = 'warn'`,
+ * `rule.then.functionOptions.httpMethods = [...]`), so the severity and the JSON function options are recorded.
+ */
+const ruleState = (rule: Record<string, unknown>): Record<string, unknown> => {
+  const then = (Array.isArray(rule["then"]) ? rule["then"] : [rule["then"]]) as Record<string, unknown>[]
+  const options = then.map((item) => item["functionOptions"])
+  return { severity: rule["severity"], ...(options.every(isJson) ? { functionOptions: options } : {}) }
+}
+
 /** The rule's export name in src/rules (reloaded after `jest.resetModules()`, which some tests call). */
 const ruleReference = (rule: unknown): Record<string, unknown> => {
   exportNames ??= exportsOf()
   if (!exportNames.has(rule)) exportNames = exportsOf()
   const name = exportNames.get(rule)
-  return name === undefined ? { inline: "a rule object built by the test" } : { corpus: RULES, export: name }
+  if (name === undefined) return { inline: "a rule object built by the test" }
+  return { corpus: RULES, export: name, state: ruleState(rule as Record<string, unknown>) }
 }
 
 interface LintCall {

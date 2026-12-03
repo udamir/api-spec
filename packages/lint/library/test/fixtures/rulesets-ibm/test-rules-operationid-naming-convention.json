@@ -13,7 +13,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -23,12 +24,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path has multiple path params, get",
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -77,12 +79,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path has multiple path params, get",
@@ -98,7 +100,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -131,12 +134,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path has single path param not at end, get",
@@ -152,7 +155,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -185,12 +189,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path ends with path param, post",
@@ -206,7 +210,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -222,12 +227,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › no path param, put",
@@ -243,7 +248,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -259,12 +265,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path ends with path param, put",
@@ -280,7 +286,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -296,12 +303,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path has single path param not at end, put",
@@ -317,7 +324,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -337,12 +345,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path has single path param not at end, put",
@@ -358,7 +366,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -378,12 +387,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path has multiple path params, put",
@@ -399,7 +408,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -419,12 +429,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path ends with path param, delete",
@@ -440,7 +450,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -456,12 +467,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path has single path param not at end, delete",
@@ -477,7 +488,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -497,12 +509,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path has single path param not at end, delete",
@@ -518,7 +530,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -543,12 +556,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path has multiple path params, delete",
@@ -564,7 +577,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -584,12 +598,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path ends with \"\"metadata\"\" (not singularized), patch",
@@ -605,7 +619,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -625,12 +640,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path ends with \"\"data\"\" (not singularized), patch",
@@ -646,7 +661,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -666,12 +682,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path ends with \"\"media\"\" (not singularized), patch",
@@ -687,7 +703,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -707,12 +724,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should not yield errors › path ends with \"\"criteria\"\" (not singularized), patch",
@@ -728,7 +745,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -748,12 +766,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › no path param, get",
@@ -769,7 +787,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -785,12 +804,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*list_drinks*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be list_drinks but it's serve_drinks instead",
+          "path": ["paths","/v1/drinks","get","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":79,"character":23},"end":{"line":79,"character":37}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path ends with path param, get",
@@ -806,7 +862,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -822,12 +879,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*get_drink*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.get.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be get_drink but it's consume_drink instead",
+          "path": ["paths","/v1/drinks/{drink_id}","get","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":151,"character":23},"end":{"line":151,"character":38}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path has multiple path params, get",
@@ -843,7 +937,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -876,12 +971,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*get_drink_glass or check_drink_glass*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}/glasses/{glass_id}.get.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be get_drink_glass or check_drink_glass but it's empty_glass instead",
+          "path": ["paths","/v1/drinks/{drink_id}/glasses/{glass_id}","get","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":620,"character":23},"end":{"line":620,"character":36}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › no path param, post",
@@ -897,7 +1029,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -913,12 +1046,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*create_drink*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be create_drink but it's mix_drink instead",
+          "path": ["paths","/v1/drinks","post","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":31,"character":23},"end":{"line":31,"character":34}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path ends with path param, post",
@@ -934,7 +1104,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -950,12 +1121,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*create_drink*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.post.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be create_drink but it's top_off_drink instead",
+          "path": ["paths","/v1/drinks/{drink_id}","post","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":177,"character":23},"end":{"line":177,"character":38}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path ends with path param, patch",
@@ -971,7 +1179,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -987,12 +1196,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*update_drink*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.patch.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be update_drink but it's refill_drink instead",
+          "path": ["paths","/v1/drinks/{drink_id}","patch","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":177,"character":23},"end":{"line":177,"character":37}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path ends with path param, put",
@@ -1008,7 +1254,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -1024,12 +1271,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*replace_drink*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.put.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be replace_drink but it's stole_my_drink instead",
+          "path": ["paths","/v1/drinks/{drink_id}","put","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":177,"character":23},"end":{"line":177,"character":39}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › no path param, put",
@@ -1045,7 +1329,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -1061,12 +1346,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*replace_drinks*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.put.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be replace_drinks but it's move_drinks instead",
+          "path": ["paths","/v1/drinks","put","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":144,"character":23},"end":{"line":144,"character":36}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path ends with path param, put",
@@ -1082,7 +1404,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -1098,12 +1421,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*replace_drink*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.put.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be replace_drink but it's take_a_drink instead",
+          "path": ["paths","/v1/drinks/{drink_id}","put","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":177,"character":23},"end":{"line":177,"character":37}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path has single path param not at end, put",
@@ -1119,7 +1479,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -1139,12 +1500,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*replace_drink_glasses or set_drink_glasses*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}/glasses.put.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be replace_drink_glasses or set_drink_glasses but it's smash_drink_glasses instead",
+          "path": ["paths","/v1/drinks/{drink_id}/glasses","put","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":620,"character":23},"end":{"line":620,"character":44}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path has multiple path params, put",
@@ -1160,7 +1558,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -1180,12 +1579,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*replace_drink_glass or add_drink_glass*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}/glasses/{glass_id}.put.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be replace_drink_glass or add_drink_glass but it's smash_drink_glass instead",
+          "path": ["paths","/v1/drinks/{drink_id}/glasses/{glass_id}","put","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":620,"character":23},"end":{"line":620,"character":42}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path ends with path param, delete",
@@ -1201,7 +1637,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -1221,12 +1658,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*delete_drink*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.delete.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be delete_drink but it's eliminate_drink instead",
+          "path": ["paths","/v1/drinks/{drink_id}","delete","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":177,"character":23},"end":{"line":177,"character":40}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path has single path param not at end, delete",
@@ -1242,7 +1716,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -1262,12 +1737,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*delete_drink_glasses or unset_drink_glasses*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}/glasses.delete.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be delete_drink_glasses or unset_drink_glasses but it's remove_drink_glass instead",
+          "path": ["paths","/v1/drinks/{drink_id}/glasses","delete","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":620,"character":23},"end":{"line":620,"character":43}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path has multiple path params, delete",
@@ -1283,7 +1795,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },
@@ -1303,12 +1816,49 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $ threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"inflected\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: inflected"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-operation-id-naming-convention"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^operationIds should follow naming convention: operationId should be.*$","flags":""}],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toMatch",
+          "expected": [{"$regexp":"^.*delete_drink_glass or remove_drink_glass*","flags":""}],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}/glasses/{glass_id}.delete.operationId"],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: inflected"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-id-naming-convention",
+          "message": "operationIds should follow naming convention: operationId should be delete_drink_glass or remove_drink_glass but it's smash_drink_glass instead",
+          "path": ["paths","/v1/drinks/{drink_id}/glasses/{glass_id}","delete","operationId"],
+          "severity": 1,
+          "range": {"start":{"line":620,"character":23},"end":{"line":620,"character":42}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention › Should yield errors › path has multiple path params, delete, not strict",
@@ -1324,7 +1874,8 @@
       "rules": {
         "ibm-operation-id-naming-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdNamingConvention"
+          "export": "operationIdNamingConvention",
+          "state": {"severity":"warn","functionOptions":[{"strict":false}]}
         }
       }
     },

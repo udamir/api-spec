@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-precondition-headers": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"preconditionHeader"}
+        "ibm-precondition-headers": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "preconditionHeader",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -52,7 +56,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-precondition-headers": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"preconditionHeader"}
+        "ibm-precondition-headers": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "preconditionHeader",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {

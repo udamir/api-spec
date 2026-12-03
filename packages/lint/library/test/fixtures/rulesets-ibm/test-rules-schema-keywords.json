@@ -11,7 +11,54 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-schema-keywords": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaKeywords"}
+        "ibm-schema-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaKeywords",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "keywordAllowList": [
+                  "$ref",
+                  "additionalProperties",
+                  "allOf",
+                  "anyOf",
+                  "default",
+                  "description",
+                  "discriminator",
+                  "enum",
+                  "example",
+                  "examples",
+                  "exclusiveMaximum",
+                  "exclusiveMinimum",
+                  "format",
+                  "items",
+                  "maximum",
+                  "maxItems",
+                  "maxLength",
+                  "maxProperties",
+                  "minimum",
+                  "minItems",
+                  "minLength",
+                  "minProperties",
+                  "multipleOf",
+                  "not",
+                  "oneOf",
+                  "pattern",
+                  "patternProperties",
+                  "properties",
+                  "readOnly",
+                  "required",
+                  "title",
+                  "type",
+                  "uniqueItems",
+                  "unevaluatedProperties",
+                  "writeOnly"
+                ]
+              }
+            ]
+          }
+        }
       }
     },
     "documents": {
@@ -39,7 +86,54 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-schema-keywords": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaKeywords"}
+        "ibm-schema-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaKeywords",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "keywordAllowList": [
+                  "$ref",
+                  "additionalProperties",
+                  "allOf",
+                  "anyOf",
+                  "default",
+                  "description",
+                  "discriminator",
+                  "enum",
+                  "example",
+                  "examples",
+                  "exclusiveMaximum",
+                  "exclusiveMinimum",
+                  "format",
+                  "items",
+                  "maximum",
+                  "maxItems",
+                  "maxLength",
+                  "maxProperties",
+                  "minimum",
+                  "minItems",
+                  "minLength",
+                  "minProperties",
+                  "multipleOf",
+                  "not",
+                  "oneOf",
+                  "pattern",
+                  "patternProperties",
+                  "properties",
+                  "readOnly",
+                  "required",
+                  "title",
+                  "type",
+                  "uniqueItems",
+                  "unevaluatedProperties",
+                  "writeOnly"
+                ]
+              }
+            ]
+          }
+        }
       }
     },
     "documents": {
@@ -97,7 +191,54 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-schema-keywords": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaKeywords"}
+        "ibm-schema-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaKeywords",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "keywordAllowList": [
+                  "$ref",
+                  "additionalProperties",
+                  "allOf",
+                  "anyOf",
+                  "default",
+                  "description",
+                  "discriminator",
+                  "enum",
+                  "example",
+                  "examples",
+                  "exclusiveMaximum",
+                  "exclusiveMinimum",
+                  "format",
+                  "items",
+                  "maximum",
+                  "maxItems",
+                  "maxLength",
+                  "maxProperties",
+                  "minimum",
+                  "minItems",
+                  "minLength",
+                  "minProperties",
+                  "multipleOf",
+                  "not",
+                  "oneOf",
+                  "pattern",
+                  "patternProperties",
+                  "properties",
+                  "readOnly",
+                  "required",
+                  "title",
+                  "type",
+                  "uniqueItems",
+                  "unevaluatedProperties",
+                  "writeOnly"
+                ]
+              }
+            ]
+          }
+        }
       }
     },
     "documents": {
@@ -157,7 +298,54 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-schema-keywords": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaKeywords"}
+        "ibm-schema-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaKeywords",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "keywordAllowList": [
+                  "$ref",
+                  "additionalProperties",
+                  "allOf",
+                  "anyOf",
+                  "default",
+                  "description",
+                  "discriminator",
+                  "enum",
+                  "example",
+                  "examples",
+                  "exclusiveMaximum",
+                  "exclusiveMinimum",
+                  "format",
+                  "items",
+                  "maximum",
+                  "maxItems",
+                  "maxLength",
+                  "maxProperties",
+                  "minimum",
+                  "minItems",
+                  "minLength",
+                  "minProperties",
+                  "multipleOf",
+                  "not",
+                  "oneOf",
+                  "pattern",
+                  "patternProperties",
+                  "properties",
+                  "readOnly",
+                  "required",
+                  "title",
+                  "type",
+                  "uniqueItems",
+                  "unevaluatedProperties",
+                  "writeOnly"
+                ]
+              }
+            ]
+          }
+        }
       }
     },
     "documents": {
@@ -228,7 +416,54 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-schema-keywords": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaKeywords"}
+        "ibm-schema-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaKeywords",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "keywordAllowList": [
+                  "$ref",
+                  "additionalProperties",
+                  "allOf",
+                  "anyOf",
+                  "default",
+                  "description",
+                  "discriminator",
+                  "enum",
+                  "example",
+                  "examples",
+                  "exclusiveMaximum",
+                  "exclusiveMinimum",
+                  "format",
+                  "items",
+                  "maximum",
+                  "maxItems",
+                  "maxLength",
+                  "maxProperties",
+                  "minimum",
+                  "minItems",
+                  "minLength",
+                  "minProperties",
+                  "multipleOf",
+                  "not",
+                  "oneOf",
+                  "pattern",
+                  "patternProperties",
+                  "properties",
+                  "readOnly",
+                  "required",
+                  "title",
+                  "type",
+                  "uniqueItems",
+                  "unevaluatedProperties",
+                  "writeOnly"
+                ]
+              }
+            ]
+          }
+        }
       }
     },
     "documents": {
@@ -305,7 +540,54 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-schema-keywords": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaKeywords"}
+        "ibm-schema-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaKeywords",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "keywordAllowList": [
+                  "$ref",
+                  "additionalProperties",
+                  "allOf",
+                  "anyOf",
+                  "default",
+                  "description",
+                  "discriminator",
+                  "enum",
+                  "example",
+                  "examples",
+                  "exclusiveMaximum",
+                  "exclusiveMinimum",
+                  "format",
+                  "items",
+                  "maximum",
+                  "maxItems",
+                  "maxLength",
+                  "maxProperties",
+                  "minimum",
+                  "minItems",
+                  "minLength",
+                  "minProperties",
+                  "multipleOf",
+                  "not",
+                  "oneOf",
+                  "pattern",
+                  "patternProperties",
+                  "properties",
+                  "readOnly",
+                  "required",
+                  "title",
+                  "type",
+                  "uniqueItems",
+                  "unevaluatedProperties",
+                  "writeOnly"
+                ]
+              }
+            ]
+          }
+        }
       }
     },
     "documents": {
@@ -453,7 +735,54 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-schema-keywords": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaKeywords"}
+        "ibm-schema-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaKeywords",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "keywordAllowList": [
+                  "$ref",
+                  "additionalProperties",
+                  "allOf",
+                  "anyOf",
+                  "default",
+                  "description",
+                  "discriminator",
+                  "enum",
+                  "example",
+                  "examples",
+                  "exclusiveMaximum",
+                  "exclusiveMinimum",
+                  "format",
+                  "items",
+                  "maximum",
+                  "maxItems",
+                  "maxLength",
+                  "maxProperties",
+                  "minimum",
+                  "minItems",
+                  "minLength",
+                  "minProperties",
+                  "multipleOf",
+                  "not",
+                  "oneOf",
+                  "pattern",
+                  "patternProperties",
+                  "properties",
+                  "readOnly",
+                  "required",
+                  "title",
+                  "type",
+                  "uniqueItems",
+                  "unevaluatedProperties",
+                  "writeOnly"
+                ]
+              }
+            ]
+          }
+        }
       }
     },
     "documents": {
@@ -595,7 +924,54 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-schema-keywords": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"schemaKeywords"}
+        "ibm-schema-keywords": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaKeywords",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "keywordAllowList": [
+                  "$ref",
+                  "additionalProperties",
+                  "allOf",
+                  "anyOf",
+                  "default",
+                  "description",
+                  "discriminator",
+                  "enum",
+                  "example",
+                  "examples",
+                  "exclusiveMaximum",
+                  "exclusiveMinimum",
+                  "format",
+                  "items",
+                  "maximum",
+                  "maxItems",
+                  "maxLength",
+                  "maxProperties",
+                  "minimum",
+                  "minItems",
+                  "minLength",
+                  "minProperties",
+                  "multipleOf",
+                  "not",
+                  "oneOf",
+                  "pattern",
+                  "patternProperties",
+                  "properties",
+                  "readOnly",
+                  "required",
+                  "title",
+                  "type",
+                  "uniqueItems",
+                  "unevaluatedProperties",
+                  "writeOnly"
+                ]
+              }
+            ]
+          }
+        }
       }
     },
     "documents": {

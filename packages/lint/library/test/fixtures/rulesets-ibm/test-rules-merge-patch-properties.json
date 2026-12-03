@@ -13,7 +13,8 @@
       "rules": {
         "ibm-dont-require-merge-patch-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "mergePatchProperties"
+          "export": "mergePatchProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-dont-require-merge-patch-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "mergePatchProperties"
+          "export": "mergePatchProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -89,7 +91,8 @@
       "rules": {
         "ibm-dont-require-merge-patch-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "mergePatchProperties"
+          "export": "mergePatchProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -170,7 +173,8 @@
       "rules": {
         "ibm-dont-require-merge-patch-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "mergePatchProperties"
+          "export": "mergePatchProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -245,7 +249,8 @@
       "rules": {
         "ibm-dont-require-merge-patch-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "mergePatchProperties"
+          "export": "mergePatchProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -341,7 +346,8 @@
       "rules": {
         "ibm-dont-require-merge-patch-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "mergePatchProperties"
+          "export": "mergePatchProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -437,7 +443,8 @@
       "rules": {
         "ibm-dont-require-merge-patch-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "mergePatchProperties"
+          "export": "mergePatchProperties",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -536,7 +543,8 @@
       "rules": {
         "ibm-dont-require-merge-patch-properties": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "mergePatchProperties"
+          "export": "mergePatchProperties",
+          "state": {"severity":"warn"}
         }
       }
     },

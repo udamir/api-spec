@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-content-type-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"contentTypeHeader"}
+        "ibm-no-content-type-header": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "contentTypeHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"Content-Type"}]}
+        }
       }
     },
     "documents": {"/document.json":{"base":"root-document","patch":[]}},
@@ -37,7 +41,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-content-type-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"contentTypeHeader"}
+        "ibm-no-content-type-header": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "contentTypeHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"Content-Type"}]}
+        }
       }
     },
     "documents": {
@@ -82,7 +90,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-content-type-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"contentTypeHeader"}
+        "ibm-no-content-type-header": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "contentTypeHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"Content-Type"}]}
+        }
       }
     },
     "documents": {
@@ -127,7 +139,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-content-type-header": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"contentTypeHeader"}
+        "ibm-no-content-type-header": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "contentTypeHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"Content-Type"}]}
+        }
       }
     },
     "documents": {

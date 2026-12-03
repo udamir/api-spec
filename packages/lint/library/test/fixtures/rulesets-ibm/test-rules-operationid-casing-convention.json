@@ -13,7 +13,8 @@
       "rules": {
         "ibm-operationid-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdCasingConvention"
+          "export": "operationIdCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"type":"snake"}]}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-operationid-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "operationIdCasingConvention"
+          "export": "operationIdCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"type":"snake"}]}
         }
       }
     },

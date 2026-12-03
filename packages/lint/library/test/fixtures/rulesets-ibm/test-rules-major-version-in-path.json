@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-major-version-in-path": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"majorVersionInPath"}
+        "ibm-major-version-in-path": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "majorVersionInPath",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {"/document.json":{"base":"root-document","patch":[]}},
@@ -37,7 +41,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-major-version-in-path": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"majorVersionInPath"}
+        "ibm-major-version-in-path": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "majorVersionInPath",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -80,7 +88,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-major-version-in-path": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"majorVersionInPath"}
+        "ibm-major-version-in-path": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "majorVersionInPath",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -122,7 +134,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-major-version-in-path": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"majorVersionInPath"}
+        "ibm-major-version-in-path": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "majorVersionInPath",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -161,7 +177,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-major-version-in-path": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"majorVersionInPath"}
+        "ibm-major-version-in-path": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "majorVersionInPath",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -219,7 +239,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-major-version-in-path": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"majorVersionInPath"}
+        "ibm-major-version-in-path": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "majorVersionInPath",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -268,7 +292,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-major-version-in-path": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"majorVersionInPath"}
+        "ibm-major-version-in-path": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "majorVersionInPath",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -795,7 +823,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-major-version-in-path": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"majorVersionInPath"}
+        "ibm-major-version-in-path": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "majorVersionInPath",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {

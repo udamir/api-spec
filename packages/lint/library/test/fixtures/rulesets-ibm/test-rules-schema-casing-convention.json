@@ -13,7 +13,8 @@
       "rules": {
         "ibm-schema-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaCasingConvention"
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-schema-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaCasingConvention"
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
         }
       }
     },
@@ -71,7 +73,8 @@
       "rules": {
         "ibm-schema-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaCasingConvention"
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
         }
       }
     },
@@ -108,7 +111,8 @@
       "rules": {
         "ibm-schema-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaCasingConvention"
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
         }
       }
     },
@@ -142,7 +146,8 @@
       "rules": {
         "ibm-schema-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaCasingConvention"
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
         }
       }
     },
@@ -202,7 +207,8 @@
       "rules": {
         "ibm-schema-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaCasingConvention"
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
         }
       }
     },

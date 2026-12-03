@@ -13,7 +13,8 @@
       "rules": {
         "ibm-enum-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "enumCasingConvention"
+          "export": "enumCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-enum-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "enumCasingConvention"
+          "export": "enumCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },
@@ -82,7 +84,8 @@
       "rules": {
         "ibm-enum-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "enumCasingConvention"
+          "export": "enumCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },
@@ -169,7 +172,8 @@
       "rules": {
         "ibm-enum-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "enumCasingConvention"
+          "export": "enumCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },

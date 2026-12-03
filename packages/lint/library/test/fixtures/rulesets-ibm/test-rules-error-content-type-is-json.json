@@ -13,7 +13,8 @@
       "rules": {
         "ibm-error-content-type-is-json": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorContentTypeIsJson"
+          "export": "errorContentTypeIsJson",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-error-content-type-is-json": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorContentTypeIsJson"
+          "export": "errorContentTypeIsJson",
+          "state": {"severity":"warn"}
         }
       }
     },

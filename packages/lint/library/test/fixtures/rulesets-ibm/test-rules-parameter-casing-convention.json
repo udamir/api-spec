@@ -13,7 +13,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -44,7 +55,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -114,7 +136,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -184,7 +217,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -233,7 +277,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -303,7 +358,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -373,7 +439,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -443,7 +520,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -513,7 +601,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -583,7 +682,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -653,7 +763,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -723,7 +844,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -793,7 +925,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -864,7 +1007,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -935,7 +1089,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -1006,7 +1171,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -1064,7 +1240,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -1127,7 +1314,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -1223,7 +1421,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -1286,7 +1495,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -1349,7 +1569,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -1445,7 +1676,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -1541,7 +1783,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },
@@ -1637,7 +1890,18 @@
       "rules": {
         "ibm-parameter-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "parameterCasingConvention"
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
         }
       }
     },

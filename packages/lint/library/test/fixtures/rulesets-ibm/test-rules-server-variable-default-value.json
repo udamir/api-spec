@@ -13,7 +13,8 @@
       "rules": {
         "ibm-server-variable-default-value": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "serverVariableDefaultValue"
+          "export": "serverVariableDefaultValue",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-server-variable-default-value": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "serverVariableDefaultValue"
+          "export": "serverVariableDefaultValue",
+          "state": {"severity":"warn"}
         }
       }
     },

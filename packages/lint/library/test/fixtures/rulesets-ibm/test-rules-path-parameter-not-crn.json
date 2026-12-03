@@ -13,7 +13,8 @@
       "rules": {
         "ibm-no-crn-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathParameterNotCRN"
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-no-crn-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathParameterNotCRN"
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -85,7 +87,8 @@
       "rules": {
         "ibm-no-crn-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathParameterNotCRN"
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -148,7 +151,8 @@
       "rules": {
         "ibm-no-crn-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathParameterNotCRN"
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -211,7 +215,8 @@
       "rules": {
         "ibm-no-crn-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathParameterNotCRN"
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -274,7 +279,8 @@
       "rules": {
         "ibm-no-crn-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathParameterNotCRN"
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -341,7 +347,8 @@
       "rules": {
         "ibm-no-crn-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathParameterNotCRN"
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -404,7 +411,8 @@
       "rules": {
         "ibm-no-crn-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathParameterNotCRN"
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -474,7 +482,8 @@
       "rules": {
         "ibm-no-crn-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathParameterNotCRN"
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
         }
       }
     },

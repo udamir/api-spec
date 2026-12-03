@@ -13,7 +13,8 @@
       "rules": {
         "ibm-patch-request-content-type": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "patchRequestContentType"
+          "export": "patchRequestContentType",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-patch-request-content-type": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "patchRequestContentType"
+          "export": "patchRequestContentType",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -92,7 +94,8 @@
       "rules": {
         "ibm-patch-request-content-type": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "patchRequestContentType"
+          "export": "patchRequestContentType",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -168,7 +171,8 @@
       "rules": {
         "ibm-patch-request-content-type": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "patchRequestContentType"
+          "export": "patchRequestContentType",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -236,7 +240,8 @@
       "rules": {
         "ibm-patch-request-content-type": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "patchRequestContentType"
+          "export": "patchRequestContentType",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -301,7 +306,8 @@
       "rules": {
         "ibm-patch-request-content-type": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "patchRequestContentType"
+          "export": "patchRequestContentType",
+          "state": {"severity":"warn"}
         }
       }
     },

@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-array-responses": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"arrayResponses"}
+        "ibm-no-array-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "arrayResponses",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {"/document.json":{"base":"root-document","patch":[]}},
@@ -37,7 +41,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-array-responses": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"arrayResponses"}
+        "ibm-no-array-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "arrayResponses",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -166,7 +174,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-array-responses": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"arrayResponses"}
+        "ibm-no-array-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "arrayResponses",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -241,7 +253,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-array-responses": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"arrayResponses"}
+        "ibm-no-array-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "arrayResponses",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -307,7 +323,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-array-responses": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"arrayResponses"}
+        "ibm-no-array-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "arrayResponses",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {

@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -39,7 +43,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -87,7 +95,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -135,7 +147,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -183,7 +199,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -226,7 +246,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -274,7 +298,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -332,7 +360,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -370,7 +402,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -411,7 +447,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -457,7 +497,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -498,7 +542,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -539,7 +587,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -589,7 +641,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -627,7 +683,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -673,7 +733,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -716,7 +780,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -1198,7 +1266,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -1680,7 +1752,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -2162,7 +2238,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -2644,7 +2724,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -3126,7 +3210,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -3608,7 +3696,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -3944,7 +4036,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -4280,7 +4376,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -4768,7 +4868,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -5264,7 +5368,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -6026,7 +6134,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -6788,7 +6900,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -6861,7 +6977,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -6935,7 +7055,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -7009,7 +7133,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -7082,7 +7210,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -7156,7 +7288,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -7230,7 +7366,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -7303,7 +7443,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -7378,7 +7522,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -7568,7 +7716,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -7767,7 +7919,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -7887,7 +8043,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -8007,7 +8167,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -8088,7 +8252,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -8169,7 +8337,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -8372,7 +8544,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -8576,7 +8752,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -8785,7 +8965,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -8909,7 +9093,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -9033,7 +9221,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -9118,7 +9310,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -9203,7 +9399,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -9419,7 +9619,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -9636,7 +9840,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -9848,7 +10056,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -10068,7 +10280,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -10199,7 +10415,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -10332,7 +10552,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -10422,7 +10646,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -10514,7 +10742,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -10708,7 +10940,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -10902,7 +11138,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -11105,7 +11345,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -11227,7 +11471,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -11349,7 +11597,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -11431,7 +11683,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -11513,7 +11769,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -11720,7 +11980,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -11927,7 +12191,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -12135,7 +12403,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -12348,7 +12620,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -12474,7 +12750,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -12600,7 +12880,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -12686,7 +12970,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -12772,7 +13060,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -12972,7 +13264,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -13171,7 +13467,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -13376,7 +13676,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -13498,7 +13802,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -13620,7 +13928,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -13704,7 +14016,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -13788,7 +14104,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -13992,7 +14312,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -14195,7 +14519,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -14404,7 +14732,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -14528,7 +14860,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -14652,7 +14988,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -14737,7 +15077,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -14822,7 +15166,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -15035,7 +15383,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -15244,7 +15596,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -15452,7 +15808,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -15668,7 +16028,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -15797,7 +16161,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -15926,7 +16294,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -16015,7 +16387,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -16104,7 +16480,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -16294,7 +16674,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -16484,7 +16868,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -16679,7 +17067,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -16799,7 +17191,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -16919,7 +17315,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -17000,7 +17400,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -17081,7 +17485,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -17294,7 +17702,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -17508,7 +17920,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -17730,7 +18146,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -17863,7 +18283,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -17996,7 +18420,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -18088,7 +18516,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -18180,7 +18612,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -18406,7 +18842,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -18636,7 +19076,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -18863,7 +19307,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -19090,7 +19538,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -19325,7 +19777,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -19467,7 +19923,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -19609,7 +20069,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -19708,7 +20172,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -19807,7 +20275,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -20008,7 +20480,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -20194,7 +20670,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-use-date-based-format": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"useDateBasedFormat"}
+        "ibm-use-date-based-format": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "useDateBasedFormat",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {

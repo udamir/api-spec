@@ -13,7 +13,8 @@
       "rules": {
         "ibm-accept-and-return-models": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "acceptAndReturnModels"
+          "export": "acceptAndReturnModels",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-accept-and-return-models": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "acceptAndReturnModels"
+          "export": "acceptAndReturnModels",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -83,7 +85,8 @@
       "rules": {
         "ibm-accept-and-return-models": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "acceptAndReturnModels"
+          "export": "acceptAndReturnModels",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -134,7 +137,8 @@
       "rules": {
         "ibm-accept-and-return-models": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "acceptAndReturnModels"
+          "export": "acceptAndReturnModels",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -220,7 +224,8 @@
       "rules": {
         "ibm-accept-and-return-models": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "acceptAndReturnModels"
+          "export": "acceptAndReturnModels",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -311,7 +316,8 @@
       "rules": {
         "ibm-accept-and-return-models": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "acceptAndReturnModels"
+          "export": "acceptAndReturnModels",
+          "state": {"severity":"error"}
         }
       }
     },

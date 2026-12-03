@@ -13,7 +13,8 @@
       "rules": {
         "ibm-no-duplication-description-with-ref-sibling": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "refSiblingDuplicateDescription"
+          "export": "refSiblingDuplicateDescription",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-no-duplication-description-with-ref-sibling": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "refSiblingDuplicateDescription"
+          "export": "refSiblingDuplicateDescription",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -86,7 +88,8 @@
       "rules": {
         "ibm-no-duplication-description-with-ref-sibling": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "refSiblingDuplicateDescription"
+          "export": "refSiblingDuplicateDescription",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -190,7 +193,8 @@
       "rules": {
         "ibm-no-duplication-description-with-ref-sibling": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "refSiblingDuplicateDescription"
+          "export": "refSiblingDuplicateDescription",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -298,7 +302,8 @@
       "rules": {
         "ibm-no-duplication-description-with-ref-sibling": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "refSiblingDuplicateDescription"
+          "export": "refSiblingDuplicateDescription",
+          "state": {"severity":"warn"}
         }
       }
     },

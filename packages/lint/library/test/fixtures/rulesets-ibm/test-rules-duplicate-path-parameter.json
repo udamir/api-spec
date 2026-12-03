@@ -13,7 +13,8 @@
       "rules": {
         "ibm-avoid-repeating-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "duplicatePathParameter"
+          "export": "duplicatePathParameter",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-avoid-repeating-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "duplicatePathParameter"
+          "export": "duplicatePathParameter",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -83,7 +85,8 @@
       "rules": {
         "ibm-avoid-repeating-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "duplicatePathParameter"
+          "export": "duplicatePathParameter",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -149,7 +152,8 @@
       "rules": {
         "ibm-avoid-repeating-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "duplicatePathParameter"
+          "export": "duplicatePathParameter",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -252,7 +256,8 @@
       "rules": {
         "ibm-avoid-repeating-path-parameters": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "duplicatePathParameter"
+          "export": "duplicatePathParameter",
+          "state": {"severity":"warn"}
         }
       }
     },

@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-openapi-tags-used": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"unusedTags"}
+        "ibm-openapi-tags-used": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "unusedTags",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -39,7 +43,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-openapi-tags-used": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"unusedTags"}
+        "ibm-openapi-tags-used": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "unusedTags",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {

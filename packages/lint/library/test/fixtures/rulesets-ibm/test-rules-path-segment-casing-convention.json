@@ -13,7 +13,8 @@
       "rules": {
         "ibm-path-segment-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathSegmentCasingConvention"
+          "export": "pathSegmentCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },
@@ -44,7 +45,8 @@
       "rules": {
         "ibm-path-segment-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathSegmentCasingConvention"
+          "export": "pathSegmentCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },
@@ -142,7 +144,8 @@
       "rules": {
         "ibm-path-segment-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathSegmentCasingConvention"
+          "export": "pathSegmentCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },
@@ -297,7 +300,8 @@
       "rules": {
         "ibm-path-segment-casing-convention": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "pathSegmentCasingConvention"
+          "export": "pathSegmentCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
         }
       }
     },

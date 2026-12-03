@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ambiguous-paths": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noAmbiguousPaths"}
+        "ibm-no-ambiguous-paths": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noAmbiguousPaths",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {"/document.json":{"base":"root-document","patch":[]}},
@@ -37,7 +41,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ambiguous-paths": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noAmbiguousPaths"}
+        "ibm-no-ambiguous-paths": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noAmbiguousPaths",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -71,7 +79,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ambiguous-paths": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noAmbiguousPaths"}
+        "ibm-no-ambiguous-paths": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noAmbiguousPaths",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -125,7 +137,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ambiguous-paths": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noAmbiguousPaths"}
+        "ibm-no-ambiguous-paths": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noAmbiguousPaths",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -174,7 +190,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ambiguous-paths": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noAmbiguousPaths"}
+        "ibm-no-ambiguous-paths": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noAmbiguousPaths",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -229,7 +249,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-no-ambiguous-paths": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"noAmbiguousPaths"}
+        "ibm-no-ambiguous-paths": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "noAmbiguousPaths",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {

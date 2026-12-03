@@ -13,7 +13,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -76,7 +78,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -110,7 +113,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -176,7 +180,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -359,7 +364,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -598,7 +604,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -837,7 +844,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1020,7 +1028,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1255,7 +1264,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1488,7 +1498,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1731,7 +1742,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1986,7 +1998,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -2255,7 +2268,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -2520,7 +2534,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -2795,7 +2810,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -3050,7 +3066,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -3321,7 +3338,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -3576,7 +3594,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -3847,7 +3866,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -4115,7 +4135,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -4390,7 +4411,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -4679,7 +4701,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -4966,7 +4989,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -5275,7 +5299,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -5550,7 +5575,8 @@
       "rules": {
         "ibm-error-response-schemas": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "errorResponseSchemas"
+          "export": "errorResponseSchemas",
+          "state": {"severity":"warn"}
         }
       }
     },

@@ -13,7 +13,8 @@
       "rules": {
         "ibm-no-operation-requestbody": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noOperationRequestBody"
+          "export": "noOperationRequestBody",
+          "state": {"severity":"warn","functionOptions":[{"httpMethods":["delete","get","head","options"]}]}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-no-operation-requestbody": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noOperationRequestBody"
+          "export": "noOperationRequestBody",
+          "state": {"severity":"warn","functionOptions":[{"httpMethods":["get","head","options"]}]}
         }
       }
     },
@@ -92,7 +94,8 @@
       "rules": {
         "ibm-no-operation-requestbody": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noOperationRequestBody"
+          "export": "noOperationRequestBody",
+          "state": {"severity":"warn","functionOptions":[{"httpMethods":["delete","get","head","options","POST"]}]}
         }
       }
     },
@@ -168,7 +171,8 @@
       "rules": {
         "ibm-no-operation-requestbody": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noOperationRequestBody"
+          "export": "noOperationRequestBody",
+          "state": {"severity":"warn","functionOptions":[{"httpMethods":["delete","get","head","options","POST"]}]}
         }
       }
     },
@@ -244,7 +248,8 @@
       "rules": {
         "ibm-no-operation-requestbody": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noOperationRequestBody"
+          "export": "noOperationRequestBody",
+          "state": {"severity":"warn","functionOptions":[{"httpMethods":["delete","get","head","options","POST"]}]}
         }
       }
     },
@@ -320,7 +325,8 @@
       "rules": {
         "ibm-no-operation-requestbody": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noOperationRequestBody"
+          "export": "noOperationRequestBody",
+          "state": {"severity":"warn","functionOptions":[{"httpMethods":["delete","get","head","options","POST"]}]}
         }
       }
     },
@@ -396,7 +402,8 @@
       "rules": {
         "ibm-no-operation-requestbody": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "noOperationRequestBody"
+          "export": "noOperationRequestBody",
+          "state": {"severity":"warn","functionOptions":[{"httpMethods":["delete","get","head","options","POST"]}]}
         }
       }
     },

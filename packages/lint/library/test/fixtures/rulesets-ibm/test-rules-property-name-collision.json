@@ -13,7 +13,8 @@
       "rules": {
         "ibm-avoid-property-name-collision": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "propertyNameCollision"
+          "export": "propertyNameCollision",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-avoid-property-name-collision": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "propertyNameCollision"
+          "export": "propertyNameCollision",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -83,7 +85,8 @@
       "rules": {
         "ibm-avoid-property-name-collision": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "propertyNameCollision"
+          "export": "propertyNameCollision",
+          "state": {"severity":"error"}
         }
       }
     },

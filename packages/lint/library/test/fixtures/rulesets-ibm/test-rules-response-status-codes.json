@@ -13,7 +13,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -84,7 +86,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -118,7 +121,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -165,7 +169,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -216,7 +221,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -247,7 +253,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -297,7 +304,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -344,7 +352,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -398,7 +407,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -448,7 +458,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -503,7 +514,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -564,7 +576,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -612,7 +625,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -669,7 +683,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -739,7 +754,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -822,7 +838,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -900,7 +917,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -977,7 +995,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1034,7 +1053,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1094,7 +1114,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1170,7 +1191,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1230,7 +1252,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1290,7 +1313,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1366,7 +1390,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1445,7 +1470,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1524,7 +1550,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -1596,7 +1623,8 @@
       "rules": {
         "ibm-response-status-codes": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "responseStatusCodes"
+          "export": "responseStatusCodes",
+          "state": {"severity":"warn"}
         }
       }
     },

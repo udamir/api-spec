@@ -13,7 +13,8 @@
       "rules": {
         "ibm-no-authorization-header": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "authorizationHeader"
+          "export": "authorizationHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"Authorization"}]}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-no-authorization-header": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "authorizationHeader"
+          "export": "authorizationHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"Authorization"}]}
         }
       }
     },
@@ -90,7 +92,8 @@
       "rules": {
         "ibm-no-authorization-header": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "authorizationHeader"
+          "export": "authorizationHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"Authorization"}]}
         }
       }
     },
@@ -138,7 +141,8 @@
       "rules": {
         "ibm-no-authorization-header": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "authorizationHeader"
+          "export": "authorizationHeader",
+          "state": {"severity":"warn","functionOptions":[{"headerName":"Authorization"}]}
         }
       }
     },

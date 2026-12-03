@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -20,12 +24,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should not yield errors › Recursive schema should not make the rule fail",
@@ -39,7 +43,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -172,12 +180,12 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {"results":[]}
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Schema has undefined example in examples array",
@@ -191,7 +199,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -210,12 +222,164 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.examples.0"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.examples.0"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.examples.0"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.examples.0"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "examples",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "examples",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "examples",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "examples",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › String schema has non-string example",
@@ -229,7 +393,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -248,12 +416,160 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › String schema has pattern-violating example in examples array",
@@ -267,7 +583,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -286,12 +606,164 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: does not match pattern \"^ibm-.+$\""],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.examples.0"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: does not match pattern \"^ibm-.+$\""],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.examples.0"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: does not match pattern \"^ibm-.+$\""],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.examples.0"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: does not match pattern \"^ibm-.+$\""],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.examples.0"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not match pattern \"^ibm-.+$\"",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "examples",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not match pattern \"^ibm-.+$\"",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "examples",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not match pattern \"^ibm-.+$\"",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "examples",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not match pattern \"^ibm-.+$\"",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "examples",
+            "0"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › String schema has minLength-violating example",
@@ -305,7 +777,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -324,12 +800,160 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: does not meet minimum length of 4"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: does not meet minimum length of 4"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: does not meet minimum length of 4"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: does not meet minimum length of 4"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not meet minimum length of 4",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not meet minimum length of 4",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not meet minimum length of 4",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not meet minimum length of 4",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Number schema has non-number example",
@@ -343,7 +967,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -362,12 +990,160 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) integer"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) integer"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) integer"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) integer"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) integer",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) integer",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) integer",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) integer",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Number schema has maximum-violating number example",
@@ -381,7 +1157,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -400,12 +1180,160 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: must be less than or equal to 100"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: must be less than or equal to 100"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: must be less than or equal to 100"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: must be less than or equal to 100"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: must be less than or equal to 100",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: must be less than or equal to 100",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: must be less than or equal to 100",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: must be less than or equal to 100",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Array schema has example violating nested object schema",
@@ -419,7 +1347,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -442,12 +1374,160 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: 0.metadata is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: 0.metadata is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: 0.metadata is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: 0.metadata is not of a type(s) string"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: 0.metadata is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: 0.metadata is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: 0.metadata is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: 0.metadata is not of a type(s) string",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example without required property",
@@ -461,7 +1541,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -485,12 +1569,160 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: requires property \"id\""],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: requires property \"id\""],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: requires property \"id\""],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: requires property \"id\""],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: requires property \"id\"",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: requires property \"id\"",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: requires property \"id\"",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: requires property \"id\"",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example violating deeply nested object schema",
@@ -504,7 +1736,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -527,12 +1763,160 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: other_prop.and_another_prop is not of a type(s) boolean"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: other_prop.and_another_prop is not of a type(s) boolean"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: other_prop.and_another_prop is not of a type(s) boolean"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: other_prop.and_another_prop is not of a type(s) boolean"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: other_prop.and_another_prop is not of a type(s) boolean",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: other_prop.and_another_prop is not of a type(s) boolean",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: other_prop.and_another_prop is not of a type(s) boolean",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: other_prop.and_another_prop is not of a type(s) boolean",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example that does not match oneOf",
@@ -546,7 +1930,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -583,12 +1971,168 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Schema example is not valid: is not exactly one from \"A\",\"B\" (is not allowed to have the additional property \"main_prop\")"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": [
+            "Schema example is not valid: is not exactly one from \"A\",\"B\" (is not allowed to have the additional property \"main_prop\")"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": [
+            "Schema example is not valid: is not exactly one from \"A\",\"B\" (is not allowed to have the additional property \"main_prop\")"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": [
+            "Schema example is not valid: is not exactly one from \"A\",\"B\" (is not allowed to have the additional property \"main_prop\")"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not exactly one from \"A\",\"B\" (is not allowed to have the additional property \"main_prop\")",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not exactly one from \"A\",\"B\" (is not allowed to have the additional property \"main_prop\")",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not exactly one from \"A\",\"B\" (is not allowed to have the additional property \"main_prop\")",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not exactly one from \"A\",\"B\" (is not allowed to have the additional property \"main_prop\")",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object schema has example that does not match anyOf",
@@ -602,7 +2146,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -638,12 +2186,160 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not any of \"A\",\"B\" (other_prop is not of a type(s) string)"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not any of \"A\",\"B\" (other_prop is not of a type(s) string)"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not any of \"A\",\"B\" (other_prop is not of a type(s) string)"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not any of \"A\",\"B\" (other_prop is not of a type(s) string)"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not any of \"A\",\"B\" (other_prop is not of a type(s) string)",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not any of \"A\",\"B\" (other_prop is not of a type(s) string)",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not any of \"A\",\"B\" (other_prop is not of a type(s) string)",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not any of \"A\",\"B\" (other_prop is not of a type(s) string)",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object allOf schema has primitive example",
@@ -657,7 +2353,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -683,12 +2383,160 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) object"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) object"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) object"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema example is not valid: is not of a type(s) object"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) object",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) object",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) object",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: is not of a type(s) object",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   },
   {
     "id": "ibm-openapi-validator/valid-schema-example/Spectral rule: ibm-valid-schema-example › Should yield errors › Object allOf schema has violating example",
@@ -702,7 +2550,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-valid-schema-example": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"validSchemaExample"}
+        "ibm-valid-schema-example": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validSchemaExample",
+          "state": {"severity":"warn"}
+        }
       }
     },
     "documents": {
@@ -728,11 +2580,167 @@
     "entry": "/document.json",
     "anonymous": true,
     "cwd": "ibm-openapi-validator/packages/ruleset",
-    "expect": {"match":"assertions","run":"$0","assertions":[]},
-    "spectral": {
-      "error": "Error running Nimma; $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][requestBody].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\"); $.paths[*][get,put,post,delete,options,head,patch,trace][responses][*].content[*].schema threw: ErrorWithCause(\"Function \\\"\\\" threw an exception: npm package \\\"jsonschema\\\" is not installed\")",
-      "incomplete": "rule called npm packages that are not installed: jsonschema"
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Schema example is not valid: does not match allOf schema \"A\" (other_prop is not of a type(s) string)"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": [
+            "Schema example is not valid: does not match allOf schema \"A\" (other_prop is not of a type(s) string)"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.prop.example"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": [
+            "Schema example is not valid: does not match allOf schema \"A\" (other_prop is not of a type(s) string)"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-valid-schema-example"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": [
+            "Schema example is not valid: does not match allOf schema \"A\" (other_prop is not of a type(s) string)"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.prop.example"
+          ],
+          "pass": true
+        }
+      ]
     },
-    "divergence": "Spectral not run: rule called npm packages that are not installed: jsonschema"
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not match allOf schema \"A\" (other_prop is not of a type(s) string)",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not match allOf schema \"A\" (other_prop is not of a type(s) string)",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not match allOf schema \"A\" (other_prop is not of a type(s) string)",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-valid-schema-example",
+          "message": "Schema example is not valid: does not match allOf schema \"A\" (other_prop is not of a type(s) string)",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "prop",
+            "example"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
   }
 ]

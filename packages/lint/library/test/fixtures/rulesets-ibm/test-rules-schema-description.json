@@ -13,7 +13,8 @@
       "rules": {
         "ibm-schema-description": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaDescriptionExists"
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-schema-description": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaDescriptionExists"
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -73,7 +75,8 @@
       "rules": {
         "ibm-schema-description": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaDescriptionExists"
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -113,7 +116,8 @@
       "rules": {
         "ibm-schema-description": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaDescriptionExists"
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -159,7 +163,8 @@
       "rules": {
         "ibm-schema-description": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaDescriptionExists"
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -208,7 +213,8 @@
       "rules": {
         "ibm-schema-description": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaDescriptionExists"
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -275,7 +281,8 @@
       "rules": {
         "ibm-schema-description": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaDescriptionExists"
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
         }
       }
     },
@@ -364,7 +371,8 @@
       "rules": {
         "ibm-schema-description": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "schemaDescriptionExists"
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
         }
       }
     },

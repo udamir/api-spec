@@ -11,7 +11,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {"/document.json":{"base":"root-document","patch":[]}},
@@ -37,7 +41,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -74,7 +82,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -123,7 +135,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -184,7 +200,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -241,7 +261,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -300,7 +324,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -363,7 +391,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -426,7 +458,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -489,7 +525,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -557,7 +597,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -626,7 +670,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -695,7 +743,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -770,7 +822,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -879,7 +935,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -1005,7 +1065,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -1095,7 +1159,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {
@@ -1185,7 +1253,11 @@
     "type": "lint",
     "ruleset": {
       "rules": {
-        "ibm-integer-attributes": {"corpus":"ibm-openapi-validator/packages/ruleset/src/rules/index.js","export":"integerAttributes"}
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
       }
     },
     "documents": {

@@ -13,7 +13,8 @@
       "rules": {
         "ibm-no-consecutive-path-parameter-segments": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "consecutivePathSegments"
+          "export": "consecutivePathSegments",
+          "state": {"severity":"error"}
         }
       }
     },
@@ -42,7 +43,8 @@
       "rules": {
         "ibm-no-consecutive-path-parameter-segments": {
           "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
-          "export": "consecutivePathSegments"
+          "export": "consecutivePathSegments",
+          "state": {"severity":"error"}
         }
       }
     },
