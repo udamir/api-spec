@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import type { Command } from 'commander';
 import {
   choice,
+  initConditions,
   installGit,
   parseNameMap,
   parseOperationIds,
@@ -100,6 +101,7 @@ export async function initCommand(env: CommandEnv, options: InitOptions, asOf?: 
     command: 'init',
     arguments: env.arguments,
     findings: result.findings,
+    conditions: initConditions(result.findings),
     rules: env.rules,
     referenceDate,
     plan: result.plan,

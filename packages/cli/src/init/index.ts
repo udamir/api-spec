@@ -1,5 +1,5 @@
 export { INIT_RULES } from './rules.ts';
-export { InitStop, initFinding } from './findings.ts';
+export { InitStop, initConditions, initFinding } from './findings.ts';
 export { GITKEEP, fetchText, runInit, type InitResult } from './init.ts';
 export { choice, kebabName, parseNameMap, parseOperationIds, type InitOptions } from './options.ts';
 export {

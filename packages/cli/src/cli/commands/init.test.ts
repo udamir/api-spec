@@ -92,6 +92,23 @@ describe('aspec init', () => {
     }
   });
 
+  it('exits 3 on a missing input and 2 on a refused remote reference (shared RF rules)', async () => {
+    const dir = await ordersRepo();
+    const missing = await runCli(['init', 'absent.yaml', '--report', 'json'], dir);
+    expect(missing.exitCode).toBe(3);
+    expect(missing.report?.findings.map((finding) => `${finding.rule} ${finding.message.template}`)).toEqual([
+      'RF-002 input-missing',
+    ]);
+    const source = await readFile(join(dir, 'orders.yaml'), 'utf8');
+    await writeFile(
+      join(dir, 'remote.yaml'),
+      source.replace('openapi: 3.1.0', 'openapi: 3.1.0\nx-remote:\n  $ref: https://example.test/a.yaml'),
+    );
+    const remote = await runCli(['init', 'remote.yaml', '--report', 'json'], dir);
+    expect(remote.exitCode).toBe(2);
+    expect(remote.report?.findings.map((finding) => finding.rule)).toContain('RF-001');
+  });
+
   it('exits 2 on an existing tree and 1 on unused components', async () => {
     const dir = await ordersRepo();
     await writeFile(join(dir, 'openapi.yaml'), 'openapi: 3.1.0\n');

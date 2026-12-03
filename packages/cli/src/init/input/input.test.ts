@@ -122,13 +122,13 @@ describe('bundleInput', () => {
     const result = await bundleInput(source(files), { id: 'entry.yaml', value: entry });
     expect(rules(result.errors).sort()).toEqual([
       'IN-001 syntax',
-      'RF-001 remote',
-      'RF-002 file-missing',
-      'RF-002 file-missing',
+      'RF-001 remote-refused',
+      'RF-002 input-missing',
+      'RF-002 input-missing',
       'RF-002 target-missing',
       'RF-002 target-missing',
     ]);
-    expect(result.errors.find((finding) => finding.message.template === 'remote')?.location.pointer).toBe(
+    expect(result.errors.find((finding) => finding.message.template === 'remote-refused')?.location.pointer).toBe(
       '/paths/~1a/get/responses/201',
     );
   });
@@ -155,7 +155,7 @@ describe('loadInput', () => {
 
   it('stops on a missing, unparsable or non-object entry and on version problems', async () => {
     expect(rules(await stopped(loadInput({ ...request, source: source({}), entry: 'a.yaml' })))).toEqual([
-      'RF-002 file-missing',
+      'RF-002 input-missing',
     ]);
     const unparsable = source({ 'a.yaml': 'a: [\n' });
     expect(rules(await stopped(loadInput({ ...request, source: unparsable, entry: 'a.yaml' })))).toEqual([
@@ -171,7 +171,7 @@ describe('loadInput', () => {
     ]);
     const broken = source({ 'a.yaml': `${DOC}components:\n  schemas:\n    A:\n      $ref: b.yaml\n` });
     expect(rules(await stopped(loadInput({ ...request, source: broken, entry: 'a.yaml' })))).toEqual([
-      'RF-002 file-missing',
+      'RF-002 input-missing',
     ]);
   });
 

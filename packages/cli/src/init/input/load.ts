@@ -52,7 +52,7 @@ async function readEntry(source: DocumentSource, entry: string): Promise<LoadedD
   } catch (error) {
     if (!(error instanceof DocumentRefusal)) throw error;
     if (error.reason === 'parse') throw new InitStop(error.findings);
-    throw new InitStop([initFinding('RF-002', { template: 'file-missing', file: entry })]);
+    throw new InitStop([initFinding('RF-002', { template: 'input-missing', file: entry })]);
   }
 }
 

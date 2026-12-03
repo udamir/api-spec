@@ -205,7 +205,7 @@ describe('aspec check', () => {
       maxFindings: 3,
     });
     expect(selectRules(cliRegistry(), [])).toBeUndefined();
-    expect([...(selectRules(cliRegistry(), ['RF']) ?? [])]).toEqual(['RF-001', 'RF-002', 'RF-004']);
+    expect([...(selectRules(cliRegistry(), ['RF']) ?? [])]).toEqual(['RF-001', 'RF-002', 'RF-004', 'RF-005', 'RF-006']);
   });
 
   it('gives findings in endpoint files their endpoint context', async () => {

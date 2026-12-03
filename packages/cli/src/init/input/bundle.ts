@@ -35,10 +35,10 @@ interface Reader {
 }
 
 const REFUSALS: Readonly<Record<Exclude<DocumentRefusal['reason'], 'parse'>, readonly [string, string]>> = {
-  remote: ['RF-001', 'remote'],
+  remote: ['RF-001', 'remote-refused'],
   boundary: ['RF-001', 'boundary'],
   'remote-failed': ['RF-001', 'remote-failed'],
-  missing: ['RF-002', 'file-missing'],
+  missing: ['RF-002', 'input-missing'],
 };
 
 function causeOf(site: Site): unknown {

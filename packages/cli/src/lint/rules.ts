@@ -4,37 +4,13 @@
  * are in `engineRules.ts`. Templates hold CLI-authored words only; API content goes in typed finding fields.
  */
 import { defineRule, type RuleDef } from '../report/index.ts';
-import { ENGINE_RULES } from './engineRules.ts';
+import { ENGINE_MAP, ENGINE_RULES } from './engineRules.ts';
 
 const EDIT = 'Change the node in the migration.';
 const REAPPLY = 'Re-apply the migration (aspec migration apply).';
 
+/** RF-001 and RF-002 are shared with `init` and defined with the core rules (`report/sharedRules.ts`). */
 const REFERENCE_RULES: readonly RuleDef[] = [
-  defineRule({
-    id: 'RF-001',
-    level: 'E',
-    title: 'local-boundary',
-    description: 'A reference leaves the tree: a remote URI, an absolute path, or a path above the repository root.',
-    fixability: 'manual',
-    action: 'Reference a tree file with a relative path in the migration.',
-    templates: {
-      remote: 'The reference is a remote URI.',
-      absolute: 'The reference is an absolute path.',
-      'outside-root': 'The reference leaves the repository root.',
-    },
-  }),
-  defineRule({
-    id: 'RF-002',
-    level: 'E',
-    title: 'target-exists',
-    description: 'A reference names a file that is not in the tree, or a pointer that does not exist in its target.',
-    fixability: 'manual',
-    action: 'Point the reference at an existing file and node in the migration.',
-    templates: {
-      'missing-file': 'The referenced file does not exist in the tree.',
-      'missing-pointer': 'The referenced pointer does not exist in the target file.',
-    },
-  }),
   defineRule({
     id: 'RF-004',
     level: 'E',
@@ -329,7 +305,7 @@ export const LINT_RULES: readonly RuleDef[] = [
  * guard the tree's integrity (parse, references, versions, migrations, names) never yield to the manifest.
  */
 export const CONFIGURABLE: ReadonlySet<string> = new Set([
-  ...ENGINE_RULES.map((rule) => rule.id),
+  ...ENGINE_MAP.map((rule) => rule.id),
   'EX-005',
   'IS-011',
   'IS-012',

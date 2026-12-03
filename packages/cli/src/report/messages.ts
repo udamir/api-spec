@@ -3,9 +3,11 @@
  * placeholders for numbers or fixed words; API content goes in typed finding fields.
  *
  * IN rules are the parse and configuration rules of AD §11.2 and §4.6. RT rules are runtime conditions that AD §16.7
- * gives exit codes but no rule id (an aspec addition so that every refusal is a finding with a stable id).
+ * gives exit codes but no rule id (an aspec addition so that every refusal is a finding with a stable id). The rules
+ * several command modules report (`sharedRules.ts`) ship with the core rules.
  */
 import { defineRule, type RuleDef } from './registry.ts';
+import { SHARED_RULES } from './sharedRules.ts';
 
 const PARSE_ACTION = 'Edit the file so it is a single YAML 1.2 document within the JSON data model.';
 
@@ -138,4 +140,5 @@ export const CORE_RULES: readonly RuleDef[] = [
       'symlink-outside-root': 'The path goes through a symbolic link that leads out of the repository root.',
     },
   }),
+  ...SHARED_RULES,
 ];

@@ -138,8 +138,11 @@ export const ENGINE_MAP: readonly EngineRule[] = [
   },
 ];
 
-/** The rule definitions of the engine-backed rules. */
-export const ENGINE_RULES: readonly RuleDef[] = ENGINE_MAP.map((rule) =>
+/** Engine rules defined with the core rules because `init` reports them too (`report/sharedRules.ts`). */
+const SHARED: ReadonlySet<string> = new Set(['OA-002']);
+
+/** The rule definitions of the engine-backed rules (the shared ones come from the core rules). */
+export const ENGINE_RULES: readonly RuleDef[] = ENGINE_MAP.filter((rule) => !SHARED.has(rule.id)).map((rule) =>
   defineRule({
     id: rule.id,
     level: rule.level,
