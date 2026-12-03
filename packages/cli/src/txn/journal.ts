@@ -283,11 +283,30 @@ const APPLY: Readonly<Record<Durability, (input: CommitInput) => Promise<void>>>
   atomic: applyAtomic,
 };
 
+let committing = 0;
+
+/**
+ * Whether a commit is writing files now. The process entry defers a cancellation (SIGINT, SIGTERM) until it is false,
+ * so a cancelled command leaves the old tree or the new one, not a journal to recover.
+ */
+export function commitInFlight(): boolean {
+  return committing > 0;
+}
+
 /**
  * Writes the changes under the root through the journal. A failure rolls the transaction back before it is rethrown;
  * a crash point (a simulated crash) is rethrown as it is, leaving the journal for recovery.
  */
 export async function commitJournaled(input: CommitInput): Promise<void> {
+  committing += 1;
+  try {
+    await commitSteps(input);
+  } finally {
+    committing -= 1;
+  }
+}
+
+async function commitSteps(input: CommitInput): Promise<void> {
   const folder = join(input.root, ...TXN_FOLDER.split('/'), input.id);
   await rm(folder, { recursive: true, force: true });
   const operations = await operationsOf(input.root, input.changes);

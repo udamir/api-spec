@@ -127,7 +127,7 @@ export const INIT_RULES: readonly RuleDef[] = [
       'The repository already has a tree (manifest, root, inventory or files in a tree folder); init runs once and has no --force.',
     fixability: 'manual',
     action:
-      'Make changes through migrations; to redo an unmerged or interrupted init, delete its files first (the next writing command rolls an interrupted transaction back from its journal in .aspec/txn/).',
+      'Make changes through migrations; to redo an unmerged init, delete its files first. An interrupted init needs nothing: running init again rolls it back from its journal in .aspec/txn/ before it looks for a tree.',
     condition: 'config',
     templates: { exists: 'The repository already has an aspec tree.' },
   }),

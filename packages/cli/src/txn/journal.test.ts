@@ -11,6 +11,7 @@ import {
   JOURNAL_FILE,
   TXN_FOLDER,
   commitCrashpoints,
+  commitInFlight,
   commitJournaled,
   recoverTransactions,
 } from './index.ts';
@@ -86,6 +87,18 @@ describe('commitJournaled', () => {
       await recoverTransactions(root);
       expect(await readTree(root), point).toEqual(point === 'txn-committed' ? NEW_TREE : OLD_TREE);
     }
+  });
+
+  it('tells the process entry while a commit is writing, so a cancellation waits for it', async () => {
+    const root = await oldTree();
+    expect(commitInFlight()).toBe(false);
+    const writing = commitJournaled({ root, id: 'busy', command: 'test', changes: CRASH_CHANGES });
+    expect(commitInFlight()).toBe(true);
+    await writing;
+    expect(commitInFlight()).toBe(false);
+    configureCrashpoints({ names: new Set(['txn-op-0']), mode: 'throw' });
+    await expect(commitJournaled({ root, id: 'c', command: 'test', changes: CRASH_CHANGES })).rejects.toThrow();
+    expect(commitInFlight()).toBe(false);
   });
 
   it('rolls back and rethrows when an operation fails', async () => {

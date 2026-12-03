@@ -17,7 +17,13 @@ import {
 import { writeCanonical } from '../normalize/index.ts';
 import type { Finding, PlannedOperation } from '../report/index.ts';
 import { FsStore, byteLength, type FileStore } from '../store/index.ts';
-import { runTransaction, type OverlayStore, type TransactionResult } from '../txn/index.ts';
+import {
+  recoverTransactions,
+  recoveryFindings,
+  runTransaction,
+  type OverlayStore,
+  type TransactionResult,
+} from '../txn/index.ts';
 import { getObject, getString, type JsonObject } from '../util/index.ts';
 import { convert30, type Conversion } from './convert/convert30.ts';
 import { treeExistsFindings } from './existing.ts';
@@ -214,6 +220,13 @@ export async function fetchText(url: string): Promise<string> {
 
 /** Runs `init`; a blocking finding of any step ends it with those findings and nothing written. */
 export async function runInit(options: InitOptions): Promise<InitResult> {
+  // an interrupted init is rolled back first: its half-written files are not an existing tree (AD §11.4)
+  const recovered = recoveryFindings(await recoverTransactions(options.out));
+  const result = await initSteps(options);
+  return recovered.length === 0 ? result : { ...result, findings: [...recovered, ...result.findings] };
+}
+
+async function initSteps(options: InitOptions): Promise<InitResult> {
   try {
     const exists = await treeExistsFindings(new FsStore(options.out), layoutOf(options).apiFolder);
     stopOnErrors(exists);

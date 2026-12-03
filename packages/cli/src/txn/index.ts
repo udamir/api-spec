@@ -5,6 +5,7 @@ export {
   JOURNAL_FILE,
   TXN_FOLDER,
   commitCrashpoints,
+  commitInFlight,
   commitJournaled,
   recoverTransactions,
   type CommitInput,

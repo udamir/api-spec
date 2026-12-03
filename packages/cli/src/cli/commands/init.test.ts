@@ -1,10 +1,11 @@
-import { cp, readFile, writeFile } from 'node:fs/promises';
+import { cp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../../test/support/gitSandbox.ts';
 import { runCli } from '../../../test/support/runCli.ts';
 import { tempDir } from '../../../test/support/tempDir.ts';
 import { FIXTURES } from '../../../test/support/tree.ts';
+import { configureCrashpoints } from '../../util/index.ts';
 import { configGet } from '../../vcs/index.ts';
 import { currentCommand } from './init.ts';
 
@@ -113,6 +114,24 @@ describe('aspec init', () => {
     const dir = await ordersRepo();
     await writeFile(join(dir, 'openapi.yaml'), 'openapi: 3.1.0\n');
     expect((await runCli(['init', 'orders.yaml'], dir)).exitCode).toBe(2);
+  });
+
+  it('rolls an interrupted init back when it runs again, in the folder it writes (--out)', async () => {
+    for (const out of [[], ['--out', 'repo']]) {
+      const dir = await ordersRepo();
+      const root = out.length === 0 ? dir : join(dir, 'repo');
+      configureCrashpoints({ names: new Set(['txn-op-10']), mode: 'throw' });
+      try {
+        expect((await runCli(['init', 'orders.yaml', ...out], dir)).exitCode).toBe(4);
+      } finally {
+        configureCrashpoints(undefined);
+      }
+      expect(await readdir(join(root, '.aspec/txn'))).toHaveLength(1);
+      const again = await runCli(['init', 'orders.yaml', ...out, '--report', 'json'], dir);
+      expect(again.exitCode).toBe(0);
+      expect(again.report?.findings.map((finding) => finding.rule)).toContain('RT-007');
+      expect(await readFile(join(root, 'aspec.yaml'), 'utf8')).toContain('name: orders-api');
+    }
   });
 
   it('resolves the running command for the driver wrapper', () => {
