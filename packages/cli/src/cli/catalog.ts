@@ -6,6 +6,7 @@
  * - `SCHEMAS` holds the report, manifest and migration schemas; `aspec rules` offers one option `--<name>-schema` per
  *   entry (`--report-schema`, `--manifest-schema`, `--migration-schema`, AD §11.1).
  */
+import { INIT_RULES } from '../init/index.ts';
 import { LAYOUT_RULES, MANIFEST_SCHEMA } from '../layout/index.ts';
 import { MIGRATION_SCHEMA } from '../migrate/index.ts';
 import { CORE_RULES, REPORT_SCHEMA, createRuleRegistry, type RuleDef, type RuleRegistry } from '../report/index.ts';
@@ -16,7 +17,7 @@ import type { JsonObject } from '../util/index.ts';
 /** JSON Schemas by name, printed by `aspec rules --<name>-schema`. */
 export type SchemaCatalog = Readonly<Record<string, JsonObject>>;
 
-export const RULE_SETS: readonly (readonly RuleDef[])[] = [CORE_RULES, RV_RULES, LAYOUT_RULES, TXN_RULES];
+export const RULE_SETS: readonly (readonly RuleDef[])[] = [CORE_RULES, RV_RULES, LAYOUT_RULES, TXN_RULES, INIT_RULES];
 
 export const SCHEMAS: SchemaCatalog = { report: REPORT_SCHEMA, manifest: MANIFEST_SCHEMA, migration: MIGRATION_SCHEMA };
 
