@@ -5,7 +5,7 @@
  * because assembly keeps every placed subtree's shape.
  */
 import type { SourceRange } from '../report/index.ts';
-import { formatPointer, parsePointer, sortCodePoint } from '../util/index.ts';
+import { parsePointer, sortCodePoint } from '../util/index.ts';
 
 /** `definition`: the node is written in the file; `generated`: assembly made it (containers, `operationId`). */
 export type OriginRole = 'definition' | 'generated';
@@ -44,9 +44,10 @@ function rangeOf(ranges: RangeLookup, file: string, pointer: string): SourceRang
   }
 }
 
-function resolve(stored: Stored, rest: readonly string[], ranges: RangeLookup): Origin {
-  const role: OriginRole = rest.length === 0 ? stored.role : 'definition';
-  const pointer = `${stored.pointer}${formatPointer(rest)}`;
+/** The origin of the node `rest` (a pointer suffix) below a stored one. */
+function resolve(stored: Stored, rest: string, ranges: RangeLookup): Origin {
+  const role: OriginRole = rest === '' ? stored.role : 'definition';
+  const pointer = `${stored.pointer}${rest}`;
   const range = rangeOf(ranges, stored.file, pointer);
   return { file: stored.file, pointer, role, ...(range === undefined ? {} : { range }) };
 }
@@ -74,18 +75,19 @@ export class OriginRecorder {
     const stored = new Map(this.#stored);
     const ranges = this.#ranges;
     return {
+      // Ancestors are prefixes of the pointer text (an escaped segment holds no `/`), so walking up costs no
+      // re-formatting: a lookup is linear in the pointer's length, not quadratic in its depth.
       lookup: (pointer) => {
-        const segments = parsePointer(pointer);
-        if (segments === undefined) return undefined;
-        for (let length = segments.length; length >= 0; length--) {
-          const hit = stored.get(formatPointer(segments.slice(0, length)));
-          if (hit !== undefined) return resolve(hit, segments.slice(length), ranges);
+        if (parsePointer(pointer) === undefined) return undefined;
+        for (let at = pointer; ; at = at.slice(0, Math.max(0, at.lastIndexOf('/')))) {
+          const hit = stored.get(at);
+          if (hit !== undefined) return resolve(hit, pointer.slice(at.length), ranges);
+          if (at === '') return undefined;
         }
-        return undefined;
       },
       entries: () =>
         sortCodePoint(stored.entries(), ([pointer]) => pointer).map(
-          ([pointer, item]) => [pointer, resolve(item, [], ranges)] as const,
+          ([pointer, item]) => [pointer, resolve(item, '', ranges)] as const,
         ),
     };
   }
