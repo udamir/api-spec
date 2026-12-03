@@ -190,7 +190,9 @@ describe('aspec check', () => {
     expect(dataOf(removed)).toMatchObject({ changed: ['types/OrderId.yaml'] });
     // issues-06: the files referencing the deleted file keep their dangling-reference errors
     expect(removed.exitCode).toBe(1);
-    expect(filesOf(removed)).toEqual(['api/orders/getOrder.yaml', 'schemas/Order.yaml']);
+    // and the deletion itself is an unrecorded edit of the init commit's tree (issues-09, RV-016)
+    expect(filesOf(removed)).toEqual(['api/orders/getOrder.yaml', 'schemas/Order.yaml', 'types/OrderId.yaml']);
+    expect(removed.report?.findings.map((finding) => finding.rule)).toEqual(['RF-002', 'RF-002', 'RV-016']);
     const target = await runCli(['check', '--target', 'HEAD', '--report', 'json'], repo.dir);
     expect(target.report?.referenceDate).toEqual({ date: '2026-01-01T00:00:00.000Z', source: 'head' });
   });
