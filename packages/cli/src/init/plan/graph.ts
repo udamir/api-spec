@@ -54,16 +54,16 @@ export interface SchemaGraph {
 const OPERATION = object('Operation');
 const BODY_ROOT = /^(\/callbacks\/[^/]+\/[^/]+\/[^/]+)?\/(requestBody|responses\/[^/]+)\/content\/[^/]+\/schema$/;
 
+function callbackClass(operation: JsonObject, segments: readonly string[]): UseClass {
+  const nested = getAtPointer(operation, formatPointer(segments.slice(0, 4)));
+  return useClassAt(isJsonObject(nested) ? nested : {}, formatPointer(segments.slice(4)));
+}
+
 /** The use class of a schema position inside an Operation Object. */
 export function useClassAt(operation: JsonObject, pointer: string): UseClass {
   const segments = parsePointer(pointer) ?? [];
   const [head, second] = segments;
-  if (head === 'callbacks') {
-    const nested = getAtPointer(operation, formatPointer(segments.slice(0, 4)));
-    /* v8 ignore next -- a pointer inside a callback operation always passes through that operation object */
-    const callback = isJsonObject(nested) ? nested : {};
-    return useClassAt(callback, formatPointer(segments.slice(4)));
-  }
+  if (head === 'callbacks') return callbackClass(operation, segments);
   if (head === 'requestBody') return 'request';
   if (head !== 'responses' || second === undefined) return 'parameter';
   const statuses = Object.keys(getObject(operation, 'responses') ?? {});
@@ -102,21 +102,27 @@ function endpointUses(endpoint: EndpointContent, known: ReadonlySet<string>): Us
     }));
 }
 
+/** Every component reachable from `start` through the edges (`start` included). */
+export function closureOf(start: string, edges: ReadonlyMap<string, readonly string[]>): Set<string> {
+  const seen = new Set<string>();
+  const stack = [start];
+  for (let name = stack.pop(); name !== undefined; name = stack.pop()) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    stack.push(...getOr(edges, name, []));
+  }
+  return seen;
+}
+
 function reachOf(uses: ReadonlyMap<string, readonly Use[]>, edges: ReadonlyMap<string, readonly string[]>) {
   const reach = new Map<string, Set<string>>();
   const classes = new Map<string, Set<UseClass>>();
   for (const [operationId, list] of uses)
-    for (const use of list) {
-      const seen = new Set<string>();
-      const stack = [use.component];
-      for (let name = stack.pop(); name !== undefined; name = stack.pop()) {
-        if (seen.has(name)) continue;
-        seen.add(name);
+    for (const use of list)
+      for (const name of closureOf(use.component, edges)) {
         reach.set(name, getOr(reach, name, new Set<string>()).add(operationId));
         classes.set(name, getOr(classes, name, new Set<UseClass>()).add(use.use));
-        stack.push(...getOr(edges, name, []));
       }
-    }
   return { reach, classes };
 }
 
@@ -136,7 +142,8 @@ export function buildSchemaGraph(schemas: JsonObject, endpoints: readonly Endpoi
   const { reach, classes } = reachOf(uses, edges);
   const components = stronglyConnected(names, (name) => getOr(edges, name, []));
   const selfLoop = (member: string): boolean => getOr(edges, member, []).includes(member);
-  const recursive = new Set(components.flatMap((members) => (members.length > 1 || members.some(selfLoop) ? members : [])));
+  const recursive = new Set(
+    components.flatMap((members) => (members.length > 1 || members.some(selfLoop) ? members : [])),
+  );
   return { names, edges, uses, reach, classes, recursive, mappingTargets };
 }
-

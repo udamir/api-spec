@@ -16,6 +16,7 @@ import {
   isString,
   zip,
   type Json,
+  type JsonObject,
 } from '../../util/index.ts';
 import { isRemote } from './documents.ts';
 
@@ -65,7 +66,11 @@ export function resolveRef(side: LossSide, from: Position, ref: string): Positio
 }
 
 function objectView(position: Position, keys: readonly string[]): ObjectView {
-  return { kind: 'object', keys, child: (key) => ({ doc: position.doc, pointer: childPointer(position.pointer, key) }) };
+  return {
+    kind: 'object',
+    keys,
+    child: (key) => ({ doc: position.doc, pointer: childPointer(position.pointer, key) }),
+  };
 }
 
 function withSiblings(position: Position, siblings: readonly string[], target: View): View {
@@ -79,12 +84,25 @@ function withSiblings(position: Position, siblings: readonly string[], target: V
   };
 }
 
+function arrayView(position: Position, value: readonly Json[]): View {
+  return {
+    kind: 'array',
+    items: value.map((_, index) => ({ doc: position.doc, pointer: childPointer(position.pointer, index) })),
+  };
+}
+
 /** The view of a position: references followed, siblings applied over their target. */
 export function viewOf(side: LossSide, position: Position, depth = 0): View {
-  const value = valueAt(side, position);
-  if (isJsonArray(value))
-    return { kind: 'array', items: value.map((_, index) => ({ doc: position.doc, pointer: childPointer(position.pointer, index) })) };
-  if (!isJsonObject(value)) return { kind: 'leaf', value: value ?? null };
+  const value = valueAt(side, position) ?? null;
+  if (isJsonArray(value)) return arrayView(position, value);
+  if (!isJsonObject(value)) return { kind: 'leaf', value };
+  return objectOrReference(side, { position, value, depth });
+}
+
+function objectOrReference(
+  side: LossSide,
+  { position, value, depth }: { readonly position: Position; readonly value: JsonObject; readonly depth: number },
+): View {
   const ref = getProp(value, '$ref');
   if (!isString(ref)) return objectView(position, Object.keys(value));
   const target = depth < MAX_CHAIN ? resolveRef(side, position, ref) : undefined;
@@ -92,6 +110,12 @@ export function viewOf(side: LossSide, position: Position, depth = 0): View {
   const siblings = Object.keys(value).filter((key) => key !== '$ref');
   const targetView = viewOf(side, target, depth + 1);
   return siblings.length === 0 ? targetView : withSiblings(position, siblings, targetView);
+}
+
+/** Two leaves with equal values, or two unresolved references (the bundler keeps those as written). */
+function sameLeaf(va: View, vb: View): boolean {
+  if (va.kind === 'leaf' && vb.kind === 'leaf') return deepEqual(va.value, vb.value);
+  return va.kind === 'unresolved' && vb.kind === 'unresolved';
 }
 
 export interface LossDifference {
@@ -120,13 +144,13 @@ class LossCheck {
     const key = `${a.doc}#${a.pointer}\u0000${b.doc}#${b.pointer}`;
     if (this.#seen.has(key)) return undefined;
     this.#seen.add(key);
-    const va = viewOf(this.#raw, a);
-    const vb = viewOf(this.#bundled, b);
-    if (va.kind !== vb.kind) return { raw: a, bundled: b };
-    if (va.kind === 'leaf' && vb.kind === 'leaf') return deepEqual(va.value, vb.value) ? undefined : { raw: a, bundled: b };
+    return this.#views([a, viewOf(this.#raw, a)], [b, viewOf(this.#bundled, b)]);
+  }
+
+  #views([a, va]: readonly [Position, View], [b, vb]: readonly [Position, View]): LossDifference | undefined {
     if (va.kind === 'array' && vb.kind === 'array') return this.#items([a, va.items], [b, vb.items]);
     if (va.kind === 'object' && vb.kind === 'object') return this.#members([a, va], [b, vb]);
-    return undefined;
+    return sameLeaf(va, vb) ? undefined : { raw: a, bundled: b };
   }
 
   #items(
@@ -167,5 +191,8 @@ export function lossDifference(input: {
   readonly extra: ExtraKey;
 }): LossDifference | undefined {
   const bundled: LossSide = { documents: new Map([['', input.bundled]]) };
-  return new LossCheck(input.raw, bundled, input.extra).compare({ doc: input.entry, pointer: '' }, { doc: '', pointer: '' });
+  return new LossCheck(input.raw, bundled, input.extra).compare(
+    { doc: input.entry, pointer: '' },
+    { doc: '', pointer: '' },
+  );
 }

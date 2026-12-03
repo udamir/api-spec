@@ -70,7 +70,9 @@ function unique(findings: readonly Finding[]): Finding[] {
   return [...new Map(findings.map((finding) => [finding.id, finding])).values()];
 }
 
-function provenanceOf(sourceMap: ReadonlyMap<string, { document: string; tokens: string[] }>): Map<string, SourceLocation> {
+function provenanceOf(
+  sourceMap: ReadonlyMap<string, { document: string; tokens: string[] }>,
+): Map<string, SourceLocation> {
   const out = new Map<string, SourceLocation>();
   for (const [ref, location] of sourceMap) {
     const pointer = refId(ref);
@@ -90,7 +92,10 @@ function resolverOf(source: DocumentSource, entry: { id: string; value: Json }, 
 }
 
 /** Bundles the input from its entry document (already read and parsed). */
-export async function bundleInput(source: DocumentSource, entry: { id: string; value: JsonObject }): Promise<BundledInput> {
+export async function bundleInput(
+  source: DocumentSource,
+  entry: { id: string; value: JsonObject },
+): Promise<BundledInput> {
   const reader: Reader = { documents: new Map(), findings: [] };
   const bundler = await createBundler(entry.id, resolverOf(source, entry, reader));
   const errors = unique(bundler.graph.sites.filter((site) => site.error !== undefined).flatMap(siteFindings));

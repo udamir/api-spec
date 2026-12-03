@@ -6,7 +6,7 @@
  * C30-11 and C30-12 are reported as RF-005 (information, or a warning for dropped or kept validation siblings);
  * C30-13 (media-type and parameter `example`) needs no change.
  */
-import { childContext, isSchemaContext, object, type Context } from '../../oas/index.ts';
+import { childContext, contextName, isSchemaContext, object, type Context } from '../../oas/index.ts';
 import type { Finding } from '../../report/index.ts';
 import {
   childPointer,
@@ -60,14 +60,25 @@ function partMedia(env: Env, property: string): string {
   return type === undefined ? env.media : (type.split(',')[0] ?? '').trim();
 }
 
+/** Which member of an object opens a body: `content` of request bodies and responses, `schemas` of components. */
+const BODY_MEMBERS: Readonly<Record<string, string | null>> = {
+  RequestBody: 'content',
+  Response: 'content',
+  Components: 'schemas',
+  Parameter: null,
+  Header: null,
+};
+
+function isMediaTypeMap(parent: Context): boolean {
+  return parent.kind === 'map' && contextName(parent) === 'map<MediaType>';
+}
+
 /** The environment of a child: bodies, media types and multipart parts. */
 function childEnv(parent: Context, key: string, value: Json, env: Env): Env {
-  const type = parent.kind === 'object' ? parent.type : undefined;
-  if (type === 'RequestBody' || type === 'Response') return { body: key === 'content', media: OCTET };
-  if (type === 'Parameter' || type === 'Header') return { body: false, media: OCTET };
-  if (type === 'Components') return { body: key === 'schemas', media: OCTET };
-  if (parent.kind === 'map' && parent.of.kind === 'object' && parent.of.type === 'MediaType')
-    return { body: env.body, media: bodyMedia(key), ...encodingOf(value) };
+  const type = contextName(parent);
+  const bodyMember = BODY_MEMBERS[type];
+  if (bodyMember !== undefined) return { body: key === bodyMember, media: OCTET };
+  if (isMediaTypeMap(parent)) return { body: env.body, media: bodyMedia(key), ...encodingOf(value) };
   return env;
 }
 
@@ -88,12 +99,19 @@ class Converter {
   node(value: Json, context: Context, pointer: string, env: Env): Json {
     if (isSchemaContext(context) && isJsonObject(value)) return this.#schema(value, pointer, env);
     if (isJsonArray(value))
-      return value.map((item, index) => this.node(item, childContext(context, index, item), childPointer(pointer, index), env));
+      return value.map((item, index) =>
+        this.node(item, childContext(context, index, item), childPointer(pointer, index), env),
+      );
     if (!isJsonObject(value)) return value;
     return objectFromEntries(
       Object.entries(value).map(([key, item]) => [
         key,
-        this.node(item, childContext(context, key, item), childPointer(pointer, key), childEnv(context, key, item, env)),
+        this.node(
+          item,
+          childContext(context, key, item),
+          childPointer(pointer, key),
+          childEnv(context, key, item, env),
+        ),
       ]),
     );
   }
@@ -128,7 +146,12 @@ class Converter {
     const location = this.#options.locate(pointer);
     if (result.annotationSiblings.length > 0)
       this.findings.push(
-        initFinding('RF-005', { template: 'annotation-kept', level: 'I', ...location, actual: [...result.annotationSiblings] }),
+        initFinding('RF-005', {
+          template: 'annotation-kept',
+          level: 'I',
+          ...location,
+          actual: [...result.annotationSiblings],
+        }),
       );
     if (result.validationSiblings.length === 0) return;
     const template = this.#options.keepSiblings ? 'validation-kept' : 'validation-dropped';
@@ -139,8 +162,12 @@ class Converter {
 function rootEntries(converter: Converter, doc: JsonObject): [string, Json][] {
   return Object.entries(doc).map(([key, value]): [string, Json] => {
     if (key === 'openapi') return [key, '3.1.0'];
-    if (key === 'x-webhooks') return ['webhooks', converter.node(value, PATH_ITEMS, '/x-webhooks', { body: false, media: OCTET })];
-    return [key, converter.node(value, childContext(ROOT, key, value), childPointer('', key), { body: false, media: OCTET })];
+    if (key === 'x-webhooks')
+      return ['webhooks', converter.node(value, PATH_ITEMS, '/x-webhooks', { body: false, media: OCTET })];
+    return [
+      key,
+      converter.node(value, childContext(ROOT, key, value), childPointer('', key), { body: false, media: OCTET }),
+    ];
   });
 }
 

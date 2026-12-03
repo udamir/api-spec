@@ -9,7 +9,7 @@ import { pascalCase } from '../../layout/index.ts';
 import { asciiFold } from '../../store/index.ts';
 import {
   canonicalJson,
-  childPointer,
+  formatPointer,
   getObject,
   isJsonObject,
   objectFromEntries,
@@ -38,7 +38,7 @@ export interface Lifted {
 /** Whether a status of a responses map is an error position (4xx, 5xx, ranges, or `default` next to a success). */
 export function isErrorStatus(status: string, statuses: readonly string[]): boolean {
   if (/^[45]/.test(status)) return true;
-  return status === 'default' && statuses.some((other) => /^2/.test(other));
+  return status === 'default' && statuses.some((other) => other.startsWith('2'));
 }
 
 function operationsOf(pathItem: Json): JsonObject[] {
@@ -80,7 +80,8 @@ function inlineSchemas(response: JsonObject): [string, JsonObject][] {
   });
 }
 
-function modelName(base: string, taken: Set<string>): string {
+function modelName(wanted: string, taken: Set<string>): string {
+  const base = wanted === '' ? 'Error' : wanted;
   let name = taken.has(asciiFold(base)) ? `${base}Response` : base;
   const stem = name;
   for (let suffix = 2; taken.has(asciiFold(name)); suffix++) name = `${stem}${suffix}`;
@@ -92,7 +93,10 @@ function markExamples(media: JsonObject, model: string): JsonObject {
   const examples = getObject(media, 'examples');
   if (examples === undefined) return media;
   const marked = objectFromEntries(
-    Object.entries(examples).map(([name, example]) => [name, isJsonObject(example) ? { ...example, [SHARED_EXAMPLE_MARKER]: model } : example]),
+    Object.entries(examples).map(([name, example]) => [
+      name,
+      isJsonObject(example) ? { ...example, [SHARED_EXAMPLE_MARKER]: model } : example,
+    ]),
   );
   return { ...media, examples: marked };
 }
@@ -103,21 +107,32 @@ interface LiftContext {
   readonly lifted: LiftedResponse[];
 }
 
+interface MediaLift {
+  readonly response: string;
+  readonly distinct: number;
+  readonly byText: Map<string, string>;
+}
+
+function liftMedia(lift: MediaLift, [media, item]: readonly [string, JsonObject], context: LiftContext): Json {
+  const schema = getObject(item, 'schema');
+  if (schema === undefined || refOf(schema) !== undefined) return item;
+  const text = canonicalJson(schema);
+  const base = pascalCase(lift.response) + (lift.distinct > 1 ? pascalCase(media) : '');
+  const known = lift.byText.get(text);
+  const model = known ?? modelName(base, context.taken);
+  if (known === undefined) context.schemas.push([model, schema]);
+  lift.byText.set(text, model);
+  context.lifted.push({ response: lift.response, media, model });
+  return markExamples({ ...item, schema: { $ref: schemaRef(model) } }, model);
+}
+
 function liftResponse(name: string, response: JsonObject, context: LiftContext): JsonObject {
-  const inline = inlineSchemas(response);
-  const distinct = new Set(inline.map(([, schema]) => canonicalJson(schema))).size;
-  const byText = new Map<string, string>();
-  const content = Object.entries(getObject(response, 'content') ?? {}).map(([media, item]): [string, Json] => {
-    const schema = isJsonObject(item) ? getObject(item, 'schema') : undefined;
-    if (!isJsonObject(item) || schema === undefined || refOf(schema) !== undefined) return [media, item];
-    const text = canonicalJson(schema);
-    const base = pascalCase(name) + (distinct > 1 ? pascalCase(media) : '');
-    const model = byText.get(text) ?? modelName(base || 'Error', context.taken);
-    if (!byText.has(text)) context.schemas.push([model, schema]);
-    byText.set(text, model);
-    context.lifted.push({ response: name, media, model });
-    return [media, markExamples({ ...item, schema: { $ref: schemaRef(model) } }, model)];
-  });
+  const distinct = new Set(inlineSchemas(response).map(([, schema]) => canonicalJson(schema))).size;
+  const lift: MediaLift = { response: name, distinct, byText: new Map() };
+  const content = Object.entries(getObject(response, 'content') ?? {}).map(([media, item]): [string, Json] => [
+    media,
+    isJsonObject(item) ? liftMedia(lift, [media, item], context) : item,
+  ]);
   return { ...response, content: objectFromEntries(content) };
 }
 
@@ -128,20 +143,25 @@ export function liftErrorResponses(doc: JsonObject, operations: readonly JsonObj
   const classes = responseClasses(operations);
   const schemas = getObject(components, 'schemas') ?? {};
   const context: LiftContext = { taken: new Set(Object.keys(schemas).map(asciiFold)), schemas: [], lifted: [] };
-  const lifted = sortCodePoint(Object.keys(responses)).flatMap((name): [string, Json][] => {
+  const liftable = (name: string): JsonObject | undefined => {
     const response = getObject(responses, name);
     const used = classes.get(name);
     const errorsOnly = used !== undefined && !used.has('success');
-    if (response === undefined || !errorsOnly || inlineSchemas(response).length === 0) return [];
-    return [[name, liftResponse(name, response, context)]];
+    return response !== undefined && errorsOnly && inlineSchemas(response).length > 0 ? response : undefined;
+  };
+  const lifted = sortCodePoint(Object.keys(responses)).flatMap((name): [string, Json][] => {
+    const response = liftable(name);
+    return response === undefined ? [] : [[name, liftResponse(name, response, context)]];
   });
   if (lifted.length === 0) return { doc, lifted: [], changes: [] };
-  const changes = context.lifted.map((item): PlannedChange => ({
-    type: 'promotion',
-    name: item.model,
-    source: childPointer(childPointer(childPointer(childPointer('/components/responses', item.response), 'content'), item.media), 'schema'),
-  }));
-  const uniqueChanges = [...new Map(changes.map((change) => [canonicalJson({ ...change, source: '' }), change])).values()];
+  const sources = new Map<string, string>();
+  for (const item of context.lifted)
+    if (!sources.has(item.model))
+      sources.set(
+        item.model,
+        formatPointer(['components', 'responses', item.response, 'content', item.media, 'schema']),
+      );
+  const uniqueChanges = [...sources].map(([name, source]): PlannedChange => ({ type: 'promotion', name, source }));
   return {
     doc: {
       ...doc,
@@ -155,4 +175,3 @@ export function liftErrorResponses(doc: JsonObject, operations: readonly JsonObj
     changes: uniqueChanges,
   };
 }
-

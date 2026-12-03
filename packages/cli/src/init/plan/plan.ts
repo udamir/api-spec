@@ -6,13 +6,7 @@
 import type { PlannedChange, ComponentKind } from '../../compare/index.ts';
 import type { Layout, SharingMode } from '../../layout/index.ts';
 import type { Finding } from '../../report/index.ts';
-import {
-  formatPointer,
-  getObject,
-  isJsonObject,
-  sortCodePoint,
-  type JsonObject,
-} from '../../util/index.ts';
+import { formatPointer, getObject, isJsonObject, sortCodePoint, type JsonObject } from '../../util/index.ts';
 import { emitTree, type CopyGroup, type Provenance, type TreeFileValue } from '../emit/tree.ts';
 import type { ExtractMode } from '../emit/endpoint.ts';
 import { mergeable } from '../emit/schemas.ts';
@@ -20,6 +14,7 @@ import { InitStop, initFinding } from '../findings.ts';
 import { explicitMappings, type ExplicitMapping } from './discriminators.ts';
 import { planEndpoints, type PlannedEndpoint } from './endpoints.ts';
 import { liftErrorResponses, type LiftedResponse } from './errors.ts';
+import { convertLinks } from './links.ts';
 import { buildSchemaGraph } from './graph.ts';
 import { inlineComponents } from './inline.ts';
 import { renameSchemas } from './names.ts';
@@ -65,14 +60,23 @@ const NON_SCHEMA: readonly ComponentKind[] = [
 
 type Inlined = PlannedEndpoint & { readonly content: JsonObject };
 
-function inlineEndpoints(doc: JsonObject, endpoints: readonly PlannedEndpoint[]): { endpoints: Inlined[]; used: Set<string> } {
+function inlineEndpoints(
+  doc: JsonObject,
+  endpoints: readonly PlannedEndpoint[],
+): { endpoints: Inlined[]; used: Set<string> } {
   const used = new Set<string>();
   const broken: Finding[] = [];
   const inlined = endpoints.map((endpoint): Inlined => {
     const result = inlineComponents(doc, endpoint.operation);
     for (const key of result.used) used.add(key);
     for (const item of result.broken)
-      broken.push(initFinding('RF-002', { template: 'target-missing', pointer: `${endpoint.pointer}${item.pointer}`, actual: item.ref }));
+      broken.push(
+        initFinding('RF-002', {
+          template: 'target-missing',
+          pointer: `${endpoint.pointer}${item.pointer}`,
+          actual: item.ref,
+        }),
+      );
     return { ...endpoint, content: result.value };
   });
   if (broken.length > 0) throw new InitStop(broken);
@@ -95,7 +99,10 @@ function unusedComponents(doc: JsonObject, used: ReadonlySet<string>, dropUnused
   if (unused.length > 0 && !dropUnused)
     throw new InitStop(
       unused.map((item) =>
-        initFinding('IT-001', { template: 'unused', pointer: formatPointer(['components', item.kind, item.component]) }),
+        initFinding('IT-001', {
+          template: 'unused',
+          pointer: formatPointer(['components', item.kind, item.component]),
+        }),
       ),
     );
   return unused.map((item): PlannedChange => ({ type: 'removal', kind: item.kind, component: item.component }));
@@ -149,13 +156,20 @@ export function planImport(input: JsonObject, options: PlanOptions): ImportPlan 
   const renamed = renameSchemas(explicit.doc, options.nameMap);
   if (renamed.findings.length > 0) throw new InitStop(renamed.findings);
   const promoted = promoteTargets(renamed.doc);
-  const planned = planEndpoints(promoted.doc, options.operationIds);
-  const lifted = liftErrorResponses(promoted.doc, planned.endpoints.map((endpoint) => endpoint.operation));
+  const linked = convertLinks(promoted.doc, planEndpoints(promoted.doc, options.operationIds).endpoints);
+  const planned = planEndpoints(linked.doc, options.operationIds);
+  const lifted = liftErrorResponses(
+    linked.doc,
+    planned.endpoints.map((endpoint) => endpoint.operation),
+  );
   const doc = lifted.doc;
   const inlined = inlineEndpoints(doc, planned.endpoints);
   const removals = unusedComponents(doc, inlined.used, options.dropUnused);
   const schemas = getObject(getObject(doc, 'components') ?? {}, 'schemas') ?? {};
-  const graph = buildSchemaGraph(schemas, inlined.endpoints.map((endpoint) => ({ operationId: endpoint.operationId, content: endpoint.content })));
+  const graph = buildSchemaGraph(
+    schemas,
+    inlined.endpoints.map((endpoint) => ({ operationId: endpoint.operationId, content: endpoint.content })),
+  );
   const forced = forcedFiles(schemas, inlined.endpoints);
   const placement = placeSchemas({ graph, schemas, mode: options.mode, localTypes: options.localTypes, forced });
   const tree = emitTree({
@@ -170,7 +184,15 @@ export function planImport(input: JsonObject, options: PlanOptions): ImportPlan 
   });
   return {
     files: tree.files,
-    changes: [...renamed.changes, ...promoted.changes, ...lifted.changes, ...planned.changes, ...removals, ...tree.changes],
+    changes: [
+      ...renamed.changes,
+      ...promoted.changes,
+      ...linked.changes,
+      ...lifted.changes,
+      ...planned.changes,
+      ...removals,
+      ...tree.changes,
+    ],
     findings: [...planned.findings, ...placementFindings(placement, options.mode)],
     placement,
     copyGroups: tree.copyGroups,

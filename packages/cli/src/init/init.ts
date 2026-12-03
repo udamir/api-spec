@@ -71,11 +71,19 @@ function conversionSummary(loaded: LoadedInput, conversions: readonly Conversion
   const byRule: Record<string, number> = {};
   for (const conversion of conversions) byRule[conversion.rule] = (byRule[conversion.rule] ?? 0) + 1;
   return [
-    initFinding('IT-004', { template: 'converted', vars: { count: conversions.length }, actual: { source: loaded.version, byRule } }),
+    initFinding('IT-004', {
+      template: 'converted',
+      vars: { count: conversions.length },
+      actual: { source: loaded.version, byRule },
+    }),
   ];
 }
 
-function manifestFor(options: InitOptions, init: { input: string; sourceDialect: string } | undefined, title: string | undefined) {
+function manifestFor(
+  options: InitOptions,
+  init: { input: string; sourceDialect: string } | undefined,
+  title: string | undefined,
+) {
   const name = options.name ?? kebabName(title ?? 'api');
   const text = manifestText({
     name,
@@ -98,7 +106,11 @@ interface Staged {
   readonly manifest: string;
 }
 
-async function transaction(options: InitOptions, staged: Staged, gate: InitGateResult | undefined): Promise<TransactionResult> {
+async function transaction(
+  options: InitOptions,
+  staged: Staged,
+  gate: InitGateResult | undefined,
+): Promise<TransactionResult> {
   const base: FileStore = new FsStore(options.out);
   const setup = await repositorySetup(base, options, layoutOf(options));
   if (!options.dryRun) await mkdir(options.out, { recursive: true });
@@ -109,7 +121,12 @@ async function transaction(options: InitOptions, staged: Staged, gate: InitGateR
     base,
     write: !options.dryRun,
     stage: async (overlay: OverlayStore) => {
-      for (const [path, text] of [...staged.tree, [MANIFEST_FILE, staged.manifest] as const, [GITKEEP, ''] as const, ...setup])
+      for (const [path, text] of [
+        ...staged.tree,
+        [MANIFEST_FILE, staged.manifest] as const,
+        [GITKEEP, ''] as const,
+        ...setup,
+      ])
         await overlay.write(path, text);
     },
     gate: async () => (gate === undefined || gate.ok ? { ok: true } : { ok: false, findings: gate.findings }),
@@ -128,7 +145,10 @@ function planned(result: TransactionResult): PlannedOperation[] {
 }
 
 async function importInput(options: InitOptions, input: string): Promise<InitResult> {
-  const location = locateInput(input, options, { allowRemote: options.allowRemote, fetchText: options.fetchText ?? fetchText });
+  const location = locateInput(input, options, {
+    allowRemote: options.allowRemote,
+    fetchText: options.fetchText ?? fetchText,
+  });
   const loaded = await loadInput({
     source: location.source,
     entry: location.entry,
@@ -152,7 +172,13 @@ async function importInput(options: InitOptions, input: string): Promise<InitRes
   const title = getString(getObject(converted.doc, 'info') ?? {}, 'title');
   const manifest = manifestFor(options, { input: location.recorded, sourceDialect: loaded.dialect }, title);
   const result = await transaction(options, { tree, manifest }, gate);
-  const findings = [...loaded.findings, ...converted.findings, ...conversionSummary(loaded, converted.conversions), ...plan.findings];
+  const findings = [
+    ...loaded.findings,
+    ...converted.findings,
+    ...conversionSummary(loaded, converted.conversions),
+    ...plan.findings,
+    ...gate.warnings,
+  ];
   return {
     findings: [...findings, ...result.findings],
     data: initReportData({ options, loaded, plan, changes, tree, gate, status: result.status }),
@@ -162,14 +188,22 @@ async function importInput(options: InitOptions, input: string): Promise<InitRes
 
 async function emptyTree(options: InitOptions): Promise<InitResult> {
   if (options.name === undefined)
-    throw new InitStop([initFinding('IN-006', { template: 'invalid-option', actual: '--name is required without an input' })]);
+    throw new InitStop([
+      initFinding('IN-006', { template: 'invalid-option', actual: '--name is required without an input' }),
+    ]);
   const root: JsonObject = { openapi: '3.1.0', info: { title: options.name, version: '0.1.0' }, paths: {} };
   const tree = new Map([[ROOT_FILE, writeCanonical(root, 'openapi')]]);
   const result = await transaction(options, { tree, manifest: manifestFor(options, undefined, undefined) }, undefined);
   const bytes = [...tree.values()].reduce((sum, text) => sum + byteLength(text), 0);
   return {
     findings: result.findings,
-    data: { mode: options.mode, input: null, status: result.status, files: [...tree.keys()], statistics: { endpoints: 0, files: tree.size, bytes } },
+    data: {
+      mode: options.mode,
+      input: null,
+      status: result.status,
+      files: [...tree.keys()],
+      statistics: { endpoints: 0, files: tree.size, bytes },
+    },
     plan: planned(result),
   };
 }

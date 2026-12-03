@@ -113,7 +113,11 @@ export async function loadInput(request: InputRequest): Promise<LoadedInput> {
   const entry = await readEntry(request.source, request.entry);
   if (!isJsonObject(entry.value))
     throw new InitStop([initFinding('IN-005', { template: 'not-a-document', file: request.entry })]);
-  const detected = detectVersion(entry.value, { file: request.entry, convert: request.convert, strict: request.strict });
+  const detected = detectVersion(entry.value, {
+    file: request.entry,
+    convert: request.convert,
+    strict: request.strict,
+  });
   stopOnErrors(detected.findings);
   const bundled = await bundleInput(request.source, { id: request.entry, value: entry.value });
   stopOnErrors(bundled.errors);

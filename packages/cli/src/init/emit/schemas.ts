@@ -3,7 +3,7 @@
  * placement of its target. A file-placed target becomes a relative file reference with the `#/v1.0` fragment (the
  * version layer of step 9); an inline target becomes a copy marked `x-aspec-schema: <Name>` with the reference's
  * siblings merged in; a validation sibling next to a type or error model makes the use an inline schema with both sets
- * of keywords, marked `x-aspec-derived-from`. Files are registered when first referenced and emitted from a queue.
+ * of keywords, marked `x-aspec-derived-from`. Files are registered when first referenced and written once.
  */
 import { pascalCase, fileNameOf, type SharingMode } from '../../layout/index.ts';
 import { isSchemaContext } from '../../oas/index.ts';
@@ -59,19 +59,33 @@ export interface SchemaFile {
   readonly endpoint?: string;
 }
 
+/** A component being inlined on the way here, at its content pointer in the file being written. */
+export interface ChainEntry {
+  readonly name: string;
+  readonly pointer: string;
+}
+
 export interface SchemaScope {
   /** The file being written */
   readonly from: string;
   /** The endpoint whose content (or copy) is being written */
   readonly endpoint?: string;
-  /** Components being inlined on the way here (guards against a copy of itself) */
-  readonly chain: readonly string[];
+  /** Components inlined on the way here; a reference to one of them points at its position in this file */
+  readonly chain: readonly ChainEntry[];
+  /** Content pointer of the value being written within the file */
+  readonly at: string;
 }
 
 export interface EmitterInput {
   readonly schemas: JsonObject;
   readonly kinds: ReadonlyMap<string, PlacementKind>;
   readonly mode: SharingMode;
+}
+
+interface Site {
+  readonly scope: SchemaScope;
+  /** Content pointer of the referring node in the file being written */
+  readonly pointer: string;
 }
 
 const FOLDERS: Readonly<Record<PlacementKind, string>> = {
@@ -82,6 +96,10 @@ const FOLDERS: Readonly<Record<PlacementKind, string>> = {
   'per-endpoint': 'schemas',
   inline: 'schemas',
 };
+
+function versioned(pointer: string): string {
+  return `/${BASE_VERSION}${pointer}`;
+}
 
 export class SchemaEmitter {
   /** Registered schema files by path */
@@ -121,20 +139,34 @@ export class SchemaEmitter {
     return path;
   }
 
-  /** A schema value with every component reference placed. */
-  schema(value: Json, scope: SchemaScope): Json {
-    return transform(value, SCHEMA, (node, context) => (isSchemaContext(context) ? this.#node(node, scope) : node));
+  /** The content of a registered file with every reference placed. */
+  emitted(file: SchemaFile): Json {
+    return this.schema(this.content(file.component), {
+      from: file.path,
+      chain: [{ name: file.component, pointer: '' }],
+      at: '',
+      ...(file.endpoint === undefined ? {} : { endpoint: file.endpoint }),
+    });
   }
 
-  #node(node: JsonObject, scope: SchemaScope): JsonObject {
+  /** A schema value with every component reference placed. */
+  schema(value: Json, scope: SchemaScope): Json {
+    return transform(value, SCHEMA, (node, context, pointer) =>
+      isSchemaContext(context) ? this.#node(node, { scope, pointer: `${scope.at}${pointer}` }) : node,
+    );
+  }
+
+  #node(node: JsonObject, site: Site): JsonObject {
     const ref = getProp(node, '$ref');
     const name = isString(ref) ? componentName(ref) : undefined;
-    const placed = name !== undefined && this.#input.kinds.has(name) ? this.#reference(node, name, scope) : node;
-    return rewriteNodeRefs(placed, (mapping) => this.#mappingRef(mapping, scope));
+    const placed = name !== undefined && this.#input.kinds.has(name) ? this.#reference(node, name, site) : node;
+    return rewriteNodeRefs(placed, (mapping) => this.#mappingRef(mapping, site.scope));
   }
 
   #fileRef(name: string, scope: SchemaScope): string {
-    return relativeReference(scope.from, this.pathOf(name, scope.endpoint), `/${BASE_VERSION}`);
+    const entry = scope.chain.find((item) => item.name === name);
+    if (entry !== undefined) return relativeReference(scope.from, scope.from, versioned(entry.pointer));
+    return relativeReference(scope.from, this.pathOf(name, scope.endpoint), versioned(''));
   }
 
   #mappingRef(ref: string, scope: SchemaScope): string {
@@ -142,20 +174,22 @@ export class SchemaEmitter {
     return name !== undefined && this.#input.kinds.has(name) ? this.#fileRef(name, scope) : ref;
   }
 
-  #reference(node: JsonObject, name: string, scope: SchemaScope): JsonObject {
-    const kind = this.#input.kinds.get(name);
+  #reference(node: JsonObject, name: string, site: Site): JsonObject {
     const siblings = siblingsOf(node);
-    if (kind === 'inline' && !scope.chain.includes(name)) return this.#inline(name, siblings, scope);
-    const ref = this.#fileRef(name, scope);
+    const kind = this.#input.kinds.get(name);
+    const inChain = site.scope.chain.some((item) => item.name === name);
+    if (kind === 'inline' && !inChain) return this.#inline(name, siblings, site);
+    const ref = this.#fileRef(name, site.scope);
     const target = this.content(name);
     const derived = (kind === 'type' || kind === 'error') && hasValidation(siblings) && mergeable(siblings, target);
     if (!derived) return { $ref: ref, ...siblings };
-    const copy = this.schema(target, scope);
+    const copy = this.schema(target, { ...site.scope, at: site.pointer });
     return { [DERIVED_MARKER]: ref, ...(isJsonObject(copy) ? copy : {}), ...siblings };
   }
 
-  #inline(name: string, siblings: JsonObject, scope: SchemaScope): JsonObject {
-    const copy = this.schema(this.content(name), { ...scope, chain: [...scope.chain, name] });
+  #inline(name: string, siblings: JsonObject, site: Site): JsonObject {
+    const { scope, pointer } = site;
+    const copy = this.schema(this.content(name), { ...scope, chain: [...scope.chain, { name, pointer }], at: pointer });
     this.inlined.set(scope.from, getOr(this.inlined, scope.from, new Set<string>()).add(name));
     if (scope.endpoint !== undefined)
       this.copies.set(name, getOr(this.copies, name, new Set<string>()).add(scope.endpoint));

@@ -30,7 +30,10 @@ function validName(name: string, taken: Set<string>): string {
 }
 
 /** Old name → new name for every schema that is renamed. */
-export function renamePlan(names: readonly string[], nameMap: ReadonlyMap<string, string>): ReadonlyMap<string, string> {
+export function renamePlan(
+  names: readonly string[],
+  nameMap: ReadonlyMap<string, string>,
+): ReadonlyMap<string, string> {
   const taken = new Set(names.filter((name) => !nameMap.has(name) && VALID.test(name)).map(asciiFold));
   for (const name of nameMap.values()) taken.add(asciiFold(name));
   const plan = new Map<string, string>();
@@ -69,7 +72,9 @@ export function renameSchemas(doc: JsonObject, nameMap: ReadonlyMap<string, stri
   const schemas = getObject(getObject(doc, 'components') ?? {}, 'schemas') ?? {};
   const names = Object.keys(schemas);
   const unknown = [...nameMap.keys()].filter((name) => !names.includes(name));
-  const findings = unknown.map((name) => initFinding('IN-006', { template: 'invalid-option', actual: `--name-map ${name}` }));
+  const findings = unknown.map((name) =>
+    initFinding('IN-006', { template: 'invalid-option', actual: `--name-map ${name}` }),
+  );
   const plan = renamePlan(names, nameMap);
   if (plan.size === 0) return { doc, changes: [], findings };
   const rewritten = transformObject(doc, ROOT, (node, context) => {

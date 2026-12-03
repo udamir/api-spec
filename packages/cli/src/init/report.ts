@@ -53,7 +53,10 @@ function copyGroups(plan: ImportPlan): Json {
   return plan.copyGroups.map((group) => ({
     component: group.component,
     endpoints: [...group.endpoints],
-    bundleNames: group.endpoints.length > 1 ? group.endpoints.map((endpoint) => `${pascalCase(endpoint)}${group.component}`) : [group.component],
+    bundleNames:
+      group.endpoints.length > 1
+        ? group.endpoints.map((endpoint) => `${pascalCase(endpoint)}${group.component}`)
+        : [group.component],
   }));
 }
 
@@ -70,7 +73,11 @@ export function initReportData(input: ReportInput): JsonObject {
     inputFiles: [...input.loaded.files],
     removedMarkers: [...input.loaded.removedMarkers],
     planned: input.changes.map((change) => changeJson(change, input.loaded)),
-    placement: input.plan.placement.records.map((record) => ({ ...record, reach: [...record.reach], users: [...record.users] })),
+    placement: input.plan.placement.records.map((record) => ({
+      ...record,
+      reach: [...record.reach],
+      users: [...record.users],
+    })),
     copyGroups: copyGroups(input.plan),
     discriminators: input.plan.mappings.map((mapping) => ({ pointer: mapping.pointer, added: [...mapping.added] })),
     statistics: statistics(input),

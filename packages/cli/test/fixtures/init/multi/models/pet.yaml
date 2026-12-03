@@ -1,0 +1,17 @@
+type: object
+required:
+  - id
+  - tag
+properties:
+  id:
+    type: integer
+  tag:
+    $ref: '#/$defs/Tag'
+  owner:
+    $ref: owner.yaml
+$defs:
+  Tag:
+    type: string
+    maxLength: 16
+  Nickname:
+    type: string

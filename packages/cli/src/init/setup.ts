@@ -24,7 +24,9 @@ export function manifestValue(input: ManifestInput): JsonObject {
     format: 1,
     name: input.name,
     ...(input.apiFolder === undefined ? {} : { apiFolder: input.apiFolder }),
-    ...(input.stripApiPathPrefix === undefined || input.stripApiPathPrefix === '' ? {} : { stripApiPathPrefix: input.stripApiPathPrefix }),
+    ...(input.stripApiPathPrefix === undefined || input.stripApiPathPrefix === ''
+      ? {}
+      : { stripApiPathPrefix: input.stripApiPathPrefix }),
     sharing: input.mode,
     ...(input.init === undefined ? {} : { init: { input: input.init.input, sourceDialect: input.init.sourceDialect } }),
   };
@@ -58,12 +60,16 @@ export const IGNORE_LINES: readonly string[] = ['dist/', '.aspec/'];
 
 /** Existing text with the missing lines appended (after a header when anything is added). */
 export function withLines(existing: string | undefined, lines: readonly string[], header?: string): string {
-  const present = new Set((existing ?? '').split('\n').map((line) => line.trim()));
+  const text = existing ?? '';
+  const present = new Set(text.split('\n').map((line) => line.trim()));
   const missing = lines.filter((line) => !present.has(line));
-  if (missing.length === 0 && existing !== undefined) return existing;
-  const base = existing === undefined || existing === '' ? '' : existing.endsWith('\n') ? existing : `${existing}\n`;
-  const block = [...(header === undefined || present.has(header) ? [] : [header]), ...missing];
-  return `${base}${block.join('\n')}\n`;
+  if (missing.length === 0) return text;
+  const block = header === undefined || present.has(header) ? missing : [header, ...missing];
+  return `${terminated(text)}${block.join('\n')}\n`;
+}
+
+function terminated(text: string): string {
+  return text === '' || text.endsWith('\n') ? text : `${text}\n`;
 }
 
 /** The lines `.gitattributes` lacks for the tree (what `git doctor` reports as IN-007). */

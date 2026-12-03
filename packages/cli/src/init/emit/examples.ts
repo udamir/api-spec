@@ -15,6 +15,7 @@ import {
   type Json,
   type JsonObject,
 } from '../../util/index.ts';
+import { textOf } from '../plan/refs.ts';
 
 function mediaSuffix(media: string | undefined): string {
   return media === undefined ? '' : `:${media}`;
@@ -22,13 +23,16 @@ function mediaSuffix(media: string | undefined): string {
 
 function parameterSlot(operation: JsonObject, segments: readonly string[]): string {
   const parameter = getAtPointer(operation, formatPointer(segments.slice(0, 2)));
-  const name = isJsonObject(parameter) ? `${String(getProp(parameter, 'in'))}-${String(getProp(parameter, 'name'))}` : String(segments[1]);
+  const name = isJsonObject(parameter)
+    ? `${textOf(getProp(parameter, 'in'))}-${textOf(getProp(parameter, 'name'))}`
+    : String(segments[1]);
   return `parameter-${name}${mediaSuffix(segments[2] === 'content' ? segments[3] : undefined)}`;
 }
 
 function responseSlot(segments: readonly string[]): string {
   const [, status, part, name, inner, media] = segments;
-  if (part === 'headers') return `header-${String(status)}-${String(name)}${mediaSuffix(inner === 'content' ? media : undefined)}`;
+  if (part === 'headers')
+    return `header-${String(status)}-${String(name)}${mediaSuffix(inner === 'content' ? media : undefined)}`;
   return `response-${String(status)}${mediaSuffix(name)}`;
 }
 

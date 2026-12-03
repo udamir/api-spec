@@ -54,4 +54,3 @@ export function register(program: Command, ctx: CliContext): void {
       ctx.action('git doctor', (env) => gitDoctorCommand(env));
     });
 }
-

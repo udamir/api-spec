@@ -26,7 +26,7 @@ import {
   type JsonObject,
 } from '../../util/index.ts';
 import { InitStop, initFinding } from '../findings.ts';
-import { internalPointer, nodeAt, refOf, siblingsOf } from './refs.ts';
+import { internalPointer, nodeAt, refOf, siblingsOf, textOf } from './refs.ts';
 
 export interface PlannedEndpoint {
   readonly route: Route;
@@ -67,21 +67,23 @@ export function resolvePathItem(doc: JsonObject, item: Json, depth = 0): JsonObj
   return { ...resolvePathItem(doc, target, depth + 1), ...siblingsOf(item) };
 }
 
+function itemOperations(kind: 'paths' | 'webhooks', key: string, pathItem: JsonObject): RawOperation[] {
+  return HTTP_METHODS.flatMap((method): RawOperation[] => {
+    const operation = getObject(pathItem, method);
+    if (operation === undefined) return [];
+    const upper = method.toUpperCase();
+    const route: Route =
+      kind === 'paths' ? { kind: 'path', method: upper, path: key } : { kind: 'webhook', method: upper, name: key };
+    return [{ route, pointer: childPointer(childPointer(`/${kind}`, key), method), operation, pathItem }];
+  });
+}
+
 function rawOperations(doc: JsonObject): RawOperation[] {
-  const out: RawOperation[] = [];
-  for (const kind of ['paths', 'webhooks'] as const) {
-    for (const [key, item] of Object.entries(getObject(doc, kind) ?? {})) {
-      const pathItem = resolvePathItem(doc, item);
-      for (const method of HTTP_METHODS) {
-        const operation = getObject(pathItem, method);
-        if (operation === undefined) continue;
-        const upper = method.toUpperCase();
-        const route: Route = kind === 'paths' ? { kind: 'path', method: upper, path: key } : { kind: 'webhook', method: upper, name: key };
-        out.push({ route, pointer: childPointer(childPointer(`/${kind}`, key), method), operation, pathItem });
-      }
-    }
-  }
-  return out;
+  return (['paths', 'webhooks'] as const).flatMap((kind) =>
+    Object.entries(getObject(doc, kind) ?? {}).flatMap(([key, item]) =>
+      itemOperations(kind, key, resolvePathItem(doc, item)),
+    ),
+  );
 }
 
 function parameterKey(doc: JsonObject, parameter: Json): string {
@@ -89,7 +91,7 @@ function parameterKey(doc: JsonObject, parameter: Json): string {
   const pointer = ref === undefined ? undefined : internalPointer(ref);
   const value = pointer === undefined ? parameter : (nodeAt(doc, pointer) ?? parameter);
   if (!isJsonObject(value)) return '';
-  return `${String(getProp(value, 'in'))}\u0000${String(getProp(value, 'name'))}`;
+  return `${textOf(getProp(value, 'in'))}\u0000${textOf(getProp(value, 'name'))}`;
 }
 
 function pushedDown(doc: JsonObject, raw: RawOperation): JsonObject {
@@ -98,10 +100,14 @@ function pushedDown(doc: JsonObject, raw: RawOperation): JsonObject {
   const ownKeys = new Set(own.map((parameter) => parameterKey(doc, parameter)));
   const parameters = [...own, ...inherited.filter((parameter) => !ownKeys.has(parameterKey(doc, parameter)))];
   const servers = getProp(raw.operation, 'servers') ?? getProp(raw.pathItem, 'servers');
-  const entries = Object.entries(raw.operation).filter(([key]) => key !== 'operationId' && key !== 'parameters' && key !== 'servers');
+  const entries = Object.entries(raw.operation).filter(
+    ([key]) => key !== 'operationId' && key !== 'parameters' && key !== 'servers',
+  );
   return objectFromEntries([
     ...entries,
-    ...(parameters.length > 0 || getProp(raw.operation, 'parameters') !== undefined ? [['parameters', parameters] as const] : []),
+    ...(parameters.length > 0 || getProp(raw.operation, 'parameters') !== undefined
+      ? [['parameters', parameters] as const]
+      : []),
     ...(servers === undefined ? [] : [['servers', servers] as const]),
   ]);
 }
@@ -110,7 +116,9 @@ function pathFieldsOf(doc: JsonObject): JsonObject {
   const fields: [string, Json][] = [];
   for (const [key, item] of Object.entries(getObject(doc, 'paths') ?? {})) {
     const resolved = resolvePathItem(doc, item);
-    const kept = Object.entries(resolved).filter(([name]) => PATH_FIELDS.has(name) || (name.startsWith('x-') && !name.startsWith('x-aspec-')));
+    const kept = Object.entries(resolved).filter(
+      ([name]) => PATH_FIELDS.has(name) || (name.startsWith('x-') && !name.startsWith('x-aspec-')),
+    );
     if (kept.length > 0) fields.push([key, objectFromEntries(kept)]);
   }
   return objectFromEntries(fields);
@@ -135,13 +143,18 @@ function flaggedChoice(raw: RawOperation, flagged: string): IdChoice {
 function explicitChoice(raw: RawOperation, flags: ReadonlyMap<string, string>): IdChoice {
   const flagged = flags.get(routeKey(raw.route));
   if (flagged !== undefined) return flaggedChoice(raw, flagged);
-  return { id: String(getProp(raw.operation, 'operationId')), generated: false };
+  return { id: textOf(getProp(raw.operation, 'operationId')), generated: false };
 }
 
 function chooseIds(raws: readonly RawOperation[], flags: ReadonlyMap<string, string>): IdChoice[] {
-  const missing = raws.filter((raw) => getString(raw.operation, 'operationId') === undefined && !flags.has(routeKey(raw.route)));
+  const missing = raws.filter(
+    (raw) => getString(raw.operation, 'operationId') === undefined && !flags.has(routeKey(raw.route)),
+  );
   const generated = generateOperationIds(
-    missing.map((raw) => ({ method: raw.route.method, path: raw.route.kind === 'path' ? raw.route.path : `/${raw.route.name}` })),
+    missing.map((raw) => ({
+      method: raw.route.method,
+      path: raw.route.kind === 'path' ? raw.route.path : `/${raw.route.name}`,
+    })),
   ).ids;
   const byRaw = new Map(
     zip(missing, [...generated]).map(([raw, id]): [RawOperation, IdChoice] => [
@@ -152,7 +165,11 @@ function chooseIds(raws: readonly RawOperation[], flags: ReadonlyMap<string, str
   return raws.map((raw) => byRaw.get(raw) ?? explicitChoice(raw, flags));
 }
 
-function idFindings(raws: readonly RawOperation[], choices: readonly IdChoice[], flags: ReadonlyMap<string, string>): Finding[] {
+function idFindings(
+  raws: readonly RawOperation[],
+  choices: readonly IdChoice[],
+  flags: ReadonlyMap<string, string>,
+): Finding[] {
   const routesByFold = new Map<string, string[]>();
   for (const [raw, choice] of zip(raws, choices)) pushTo(routesByFold, asciiFold(choice.id), routeText(raw.route));
   const duplicates = [...routesByFold]
@@ -160,7 +177,9 @@ function idFindings(raws: readonly RawOperation[], choices: readonly IdChoice[],
     .map(([id, routes]) => initFinding('OA-002', { template: 'duplicate', actual: { operationId: id, routes } }));
   const invalid = choices
     .filter((choice) => !fitsNameBudget(choice.id) || choice.id === '')
-    .map((choice) => initFinding('OA-002', { template: choice.id === '' ? 'invalid-id' : 'too-long', actual: choice.id }));
+    .map((choice) =>
+      initFinding('OA-002', { template: choice.id === '' ? 'invalid-id' : 'too-long', actual: choice.id }),
+    );
   const known = new Set(raws.map((raw) => routeKey(raw.route)));
   const unknown = sortCodePoint([...flags.keys()].filter((key) => !known.has(key))).map((key) =>
     initFinding('OA-002', { template: 'unknown-route', actual: key }),
@@ -180,15 +199,13 @@ export function planEndpoints(doc: JsonObject, flags: ReadonlyMap<string, string
   const choices = chooseIds(raws, flags);
   const problems = idFindings(raws, choices, flags);
   if (problems.length > 0) throw new InitStop(problems);
-  const endpoints = zip(raws, choices).map(
-    ([raw, choice]): PlannedEndpoint => ({
-      route: raw.route,
-      operationId: choice.id,
-      generated: choice.generated,
-      pointer: raw.pointer,
-      operation: pushedDown(doc, raw),
-    }),
-  );
+  const endpoints = zip(raws, choices).map(([raw, choice]): PlannedEndpoint => ({
+    route: raw.route,
+    operationId: choice.id,
+    generated: choice.generated,
+    pointer: raw.pointer,
+    operation: pushedDown(doc, raw),
+  }));
   return {
     endpoints,
     pathFields: pathFieldsOf(doc),

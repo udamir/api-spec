@@ -3,7 +3,15 @@
  * annotations only; a simple type is one scalar type with its validation keywords, without `enum`, structure,
  * composition or `$ref`. Both go to `types/`.
  */
-import { getArray, getProp, isJsonArray, isJsonObject, isString, type Json, type JsonObject } from '../../util/index.ts';
+import {
+  getArray,
+  getProp,
+  isJsonArray,
+  isJsonObject,
+  isString,
+  type Json,
+  type JsonObject,
+} from '../../util/index.ts';
 
 const SCALARS = new Set(['string', 'number', 'integer', 'boolean']);
 const ANNOTATIONS = new Set([
@@ -46,18 +54,33 @@ function onlyKeys(node: JsonObject, allowed: (key: string) => boolean): boolean 
 }
 
 function constMember(member: Json): boolean {
-  return isJsonObject(member) && getProp(member, 'const') !== undefined && onlyKeys(member, (key) => key === 'const' || ANNOTATIONS.has(key));
+  return (
+    isJsonObject(member) &&
+    getProp(member, 'const') !== undefined &&
+    onlyKeys(member, (key) => key === 'const' || ANNOTATIONS.has(key))
+  );
+}
+
+function enumKey(key: string): boolean {
+  return key === 'type' || key === 'enum' || key === 'oneOf' || ANNOTATIONS.has(key);
+}
+
+function scalarList(list: readonly Json[]): boolean {
+  return list.every((item) => !isJsonObject(item) && !isJsonArray(item));
+}
+
+/** The values of an enum shape: `enum` alone, or `oneOf` of `const` members alone. */
+function enumerated(value: JsonObject): boolean {
+  const list = getArray(value, 'enum');
+  const oneOf = getArray(value, 'oneOf');
+  if (list !== undefined) return oneOf === undefined && scalarList(list);
+  return oneOf !== undefined && oneOf.length > 0 && oneOf.every(constMember);
 }
 
 /** An enum: `enum` of scalars, or a non-empty `oneOf` of `const` members, with one scalar type and annotations only. */
 export function isEnumShape(value: Json): boolean {
   if (!isJsonObject(value) || !scalarType(getProp(value, 'type'), true)) return false;
-  const list = getArray(value, 'enum');
-  const oneOf = getArray(value, 'oneOf');
-  const byEnum = list !== undefined && oneOf === undefined && list.every((item) => !isJsonObject(item) && !isJsonArray(item));
-  const byConst = list === undefined && oneOf !== undefined && oneOf.length > 0 && oneOf.every(constMember);
-  const allowed = (key: string): boolean => key === 'type' || key === 'enum' || key === 'oneOf' || ANNOTATIONS.has(key);
-  return (byEnum || byConst) && onlyKeys(value, allowed);
+  return enumerated(value) && onlyKeys(value, enumKey);
 }
 
 /** A simple type: one scalar type with its validation keywords and annotations. */

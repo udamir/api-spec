@@ -12,6 +12,7 @@ import { asciiFold } from '../../store/index.ts';
 import {
   childPointer,
   formatPointer,
+  getAtPointer,
   getObject,
   getOr,
   isJsonArray,
@@ -68,11 +69,17 @@ function isExampleMap(context: Context): boolean {
   return context.kind === 'map' && context.of.kind === 'object' && context.of.type === 'Example';
 }
 
+/** The position part of an extracted name: `Request`, `Response201`, `HeaderXRate`, `Param<name>`, or the pointer words. */
 function positionWords(endpoint: EndpointInput, pointer: string): string {
   const segments = parsePointer(pointer) ?? [];
-  const words = segments.filter((segment) => !['content', 'schema', 'responses', 'requestBody', 'parameters'].includes(segment));
-  const role = segments[0] === 'requestBody' ? 'Request' : segments[0] === 'responses' ? 'Response' : 'Param';
-  return `${pascalCase(endpoint.operationId)}${role}${words.map(pascalCase).join('')}`;
+  const [head, second, third, fourth] = segments;
+  if (head === 'requestBody') return 'Request';
+  if (head === 'responses' && third === 'headers') return `Header${pascalCase(String(fourth))}`;
+  if (head === 'responses') return `Response${pascalCase(String(second))}`;
+  const parameter =
+    head === 'parameters' ? getAtPointer(endpoint.content, `/parameters/${String(second)}/name`) : undefined;
+  if (typeof parameter === 'string') return `Param${pascalCase(parameter)}`;
+  return segments.map(pascalCase).join('');
 }
 
 function uniqueName(base: string, taken: Set<string>): string {
@@ -83,12 +90,20 @@ function uniqueName(base: string, taken: Set<string>): string {
 }
 
 function extracted(value: Json, pointer: string, walk: Walk): Json {
-  if (walk.state.extract === 'off' || !isJsonObject(value) || value['$ref'] !== undefined || value[SCHEMA_MARKER] !== undefined)
+  if (
+    walk.state.extract === 'off' ||
+    !isJsonObject(value) ||
+    value['$ref'] !== undefined ||
+    value[SCHEMA_MARKER] !== undefined
+  )
     return value;
   const properties = getObject(value, 'properties');
   const count = properties === undefined ? -1 : Object.keys(properties).length;
   if (count < (walk.state.extract === 'all' ? 0 : EXTRACT_THRESHOLD)) return value;
-  const name = uniqueName(positionWords(walk.endpoint, pointer), walk.state.taken);
+  const name = uniqueName(
+    `${pascalCase(walk.endpoint.operationId)}${positionWords(walk.endpoint, pointer)}`,
+    walk.state.taken,
+  );
   walk.state.changes.push({ type: 'extraction', name, source: `${walk.endpoint.pointer}${pointer}` });
   return { [SCHEMA_MARKER]: name, ...value };
 }
@@ -108,8 +123,16 @@ function placeExample(walk: Walk, slot: string, [name, example]: readonly [strin
 function node(value: Json, context: Context, pointer: string, walk: Walk): Json {
   if (context.kind === 'opaque') return value;
   if (isSchemaContext(context))
-    return walk.state.emitter.schema(extracted(value, pointer, walk), { from: walk.endpoint.file, endpoint: walk.endpoint.operationId, chain: [] });
-  if (isJsonArray(value)) return value.map((item, index) => node(item, childContext(context, index, item), childPointer(pointer, index), walk));
+    return walk.state.emitter.schema(extracted(value, pointer, walk), {
+      from: walk.endpoint.file,
+      endpoint: walk.endpoint.operationId,
+      chain: [],
+      at: pointer,
+    });
+  if (isJsonArray(value))
+    return value.map((item, index) =>
+      node(item, childContext(context, index, item), childPointer(pointer, index), walk),
+    );
   return isJsonObject(value) ? objectNode(value, context, pointer, walk) : value;
 }
 
@@ -119,7 +142,10 @@ function objectNode(value: JsonObject, context: Context, pointer: string, walk: 
     return objectFromEntries(Object.entries(value).map((entry) => [entry[0], placeExample(walk, slot, entry)]));
   }
   return objectFromEntries(
-    Object.entries(value).map(([key, item]) => [key, node(item, childContext(context, key, item), childPointer(pointer, key), walk)]),
+    Object.entries(value).map(([key, item]) => [
+      key,
+      node(item, childContext(context, key, item), childPointer(pointer, key), walk),
+    ]),
   );
 }
 
@@ -131,7 +157,12 @@ function markers(route: Route): JsonObject {
 /** Writes one endpoint file (and its `_examples` file). */
 export function emitEndpoint(endpoint: EndpointInput, state: EndpointState): EmittedEndpoint {
   const folder = endpoint.file.slice(0, endpoint.file.lastIndexOf('/'));
-  const walk: Walk = { endpoint, state, examplesPath: `${folder}/_examples/${fileNameOf(endpoint.operationId)}`, slots: new Map() };
+  const walk: Walk = {
+    endpoint,
+    state,
+    examplesPath: `${folder}/_examples/${fileNameOf(endpoint.operationId)}`,
+    slots: new Map(),
+  };
   const value = { ...markers(endpoint.route), ...objectNode(endpoint.content, OPERATION, '', walk) };
   if (walk.slots.size === 0) return { value };
   const examples = objectFromEntries([...walk.slots].map(([slot, entries]) => [slot, objectFromEntries(entries)]));

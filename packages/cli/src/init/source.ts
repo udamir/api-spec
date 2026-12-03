@@ -20,16 +20,23 @@ function inside(root: string, path: string): string | undefined {
 }
 
 /** Locates the input for reading. */
-export function locateInput(input: string, roots: { readonly cwd: string; readonly out: string }, remote: {
-  readonly allowRemote: boolean;
-  readonly fetchText: FetchText;
-}): InputLocation {
+export function locateInput(
+  input: string,
+  roots: { readonly cwd: string; readonly out: string },
+  remote: {
+    readonly allowRemote: boolean;
+    readonly fetchText: FetchText;
+  },
+): InputLocation {
   if (isRemote(input)) return { source: { store: new FsStore(roots.cwd), ...remote }, entry: input, recorded: input };
   const { root, entry } = rootOf(resolve(roots.cwd, input), roots);
   return { source: { store: new FsStore(root), ...remote }, entry, recorded: entry };
 }
 
-function rootOf(absolute: string, roots: { readonly cwd: string; readonly out: string }): { root: string; entry: string } {
+function rootOf(
+  absolute: string,
+  roots: { readonly cwd: string; readonly out: string },
+): { root: string; entry: string } {
   const inOut = inside(roots.out, absolute);
   if (inOut !== undefined) return { root: roots.out, entry: inOut };
   const inCwd = inside(roots.cwd, absolute);

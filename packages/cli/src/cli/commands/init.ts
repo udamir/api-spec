@@ -55,7 +55,8 @@ export function currentCommand(argv: readonly string[] = process.argv): AspecCom
 
 /** Init options from the parsed flags. */
 export function initOptions(env: CommandEnv, input: string | undefined, flags: InitFlags): InitOptions {
-  if (flags.infer === true) throw new AspecError('config', { rule: 'IN-006', template: 'invalid-option', actual: '--infer' });
+  if (flags.infer === true)
+    throw new AspecError('config', { rule: 'IN-006', template: 'invalid-option', actual: '--infer' });
   return {
     cwd: env.cwd,
     out: resolve(env.cwd, flags.out ?? '.'),
@@ -88,7 +89,11 @@ async function gitInstall(options: InitOptions, status: Json, command: AspecComm
 
 /** The `init` command body. */
 export async function initCommand(env: CommandEnv, options: InitOptions, asOf?: string): Promise<CommandResult> {
-  const referenceDate = await resolveReferenceDate({ git: { cwd: env.cwd }, clock: env.clock, ...optional('asOf', asOf) });
+  const referenceDate = await resolveReferenceDate({
+    git: { cwd: env.cwd },
+    clock: env.clock,
+    ...optional('asOf', asOf),
+  });
   const result = await runInit(options);
   const git = await gitInstall(options, result.data['status'] ?? null, currentCommand());
   const report = buildReport({

@@ -6,6 +6,7 @@
 import { childContext, isSchemaContext, object, type Context } from '../../oas/index.ts';
 import {
   childPointer,
+  containerEntries,
   getObject,
   getProp,
   isJsonArray,
@@ -25,27 +26,34 @@ export const SCHEMA = object('Schema');
 export function transform(value: Json, context: Context, visit: Visit, pointer = ''): Json {
   if (context.kind === 'opaque') return value;
   if (isJsonArray(value))
-    return value.map((item, index) => transform(item, childContext(context, index, item), visit, childPointer(pointer, index)));
+    return value.map((item, index) =>
+      transform(item, childContext(context, index, item), visit, childPointer(pointer, index)),
+    );
   return isJsonObject(value) ? transformObject(value, context, visit, pointer) : value;
 }
 
 /** `transform` of an object node (the root of a document). */
 export function transformObject(value: JsonObject, context: Context, visit: Visit, pointer = ''): JsonObject {
   const children = objectFromEntries(
-    Object.entries(value).map(([key, item]) => [key, transform(item, childContext(context, key, item), visit, childPointer(pointer, key))]),
+    Object.entries(value).map(([key, item]) => [
+      key,
+      transform(item, childContext(context, key, item), visit, childPointer(pointer, key)),
+    ]),
   );
   return visit(children, context, pointer);
 }
 
 /** Calls `visit` for every Schema Object node (pre-order, opaque positions skipped). */
-export function eachSchema(value: Json, context: Context, visit: (node: JsonObject, pointer: string) => void, pointer = ''): void {
+export function eachSchema(
+  value: Json,
+  context: Context,
+  visit: (node: JsonObject, pointer: string) => void,
+  pointer = '',
+): void {
   if (context.kind === 'opaque') return;
   if (isSchemaContext(context) && isJsonObject(value)) visit(value, pointer);
-  if (!isJsonArray(value) && !isJsonObject(value)) return;
-  for (const [key, item] of Object.entries(value)) {
-    const segment = isJsonArray(value) ? Number(key) : key;
+  for (const [segment, item] of containerEntries(value))
     eachSchema(item, childContext(context, segment, item), visit, childPointer(pointer, segment));
-  }
 }
 
 /** The discriminator mapping values of a Schema Object node. */
@@ -65,7 +73,9 @@ function rewriteMapping(node: JsonObject, rewrite: (ref: string) => string): Jso
   const discriminator = getObject(node, 'discriminator');
   const mapping = discriminator === undefined ? undefined : getObject(discriminator, 'mapping');
   if (discriminator === undefined || mapping === undefined) return node;
-  const rewritten = objectFromEntries(Object.entries(mapping).map(([key, item]) => [key, isString(item) ? rewrite(item) : item]));
+  const rewritten = objectFromEntries(
+    Object.entries(mapping).map(([key, item]) => [key, isString(item) ? rewrite(item) : item]),
+  );
   return { ...node, discriminator: { ...discriminator, mapping: rewritten } };
 }
 

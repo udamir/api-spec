@@ -4,6 +4,7 @@
  */
 import { refId } from '../../compare/index.ts';
 import {
+  canonicalJson,
   formatPointer,
   getAtPointer,
   getProp,
@@ -15,6 +16,11 @@ import {
   type Json,
   type JsonObject,
 } from '../../util/index.ts';
+
+/** A value as text for names and keys: a string as it is, anything else as canonical JSON. */
+export function textOf(value: Json | undefined): string {
+  return isString(value) ? value : canonicalJson(value ?? null);
+}
 
 /** The pointer an internal reference names (`#/components/schemas/A` → `/components/schemas/A`), or `undefined`. */
 export function internalPointer(ref: string): string | undefined {

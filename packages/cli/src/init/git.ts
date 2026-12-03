@@ -46,7 +46,9 @@ export function wrapperScript(command: AspecCommand): string {
 
 /** The pre-commit hook: `aspec check --staged`. */
 export function hookScript(command: AspecCommand): string {
-  return ['#!/bin/sh', HOOK_MARK, `exec ${quoted(command.runtime)} ${quoted(command.script)} check --staged`, ''].join('\n');
+  return ['#!/bin/sh', HOOK_MARK, `exec ${quoted(command.runtime)} ${quoted(command.script)} check --staged`, ''].join(
+    '\n',
+  );
 }
 
 export interface InstallOptions {
@@ -109,7 +111,12 @@ const FIXTURE = {
 export async function driverTest(driver: string): Promise<'merged' | 'failed'> {
   const dir = await mkdtemp(join(tmpdir(), 'aspec-doctor-'));
   try {
-    const files = { ancestor: join(dir, 'O'), current: join(dir, 'A'), other: join(dir, 'B'), path: 'schemas/Doctor.yaml' };
+    const files = {
+      ancestor: join(dir, 'O'),
+      current: join(dir, 'A'),
+      other: join(dir, 'B'),
+      path: 'schemas/Doctor.yaml',
+    };
     await writeFile(files.ancestor, FIXTURE.ancestor);
     await writeFile(files.current, FIXTURE.current);
     await writeFile(files.other, FIXTURE.other);
@@ -123,15 +130,22 @@ export async function driverTest(driver: string): Promise<'merged' | 'failed'> {
 
 function doctorFindings(missing: readonly string[], driver: string | undefined, test: string): Finding[] {
   const findings: Finding[] = [];
-  if (missing.length > 0) findings.push(initFinding('IN-007', { template: 'attributes', file: ATTRIBUTES_FILE, actual: [...missing] }));
+  if (missing.length > 0)
+    findings.push(initFinding('IN-007', { template: 'attributes', file: ATTRIBUTES_FILE, actual: [...missing] }));
   if (driver === undefined) findings.push(initFinding('IN-007', { template: 'driver-missing' }));
   else if (test === 'failed') findings.push(initFinding('IN-007', { template: 'driver-failed', actual: driver }));
   return findings;
 }
 
 async function settingsOf(ctx: GitContext): Promise<JsonObject> {
-  const keys = { directoryRenames: 'merge.directoryRenames', diffAlgorithm: 'diff.algorithm', recursive: 'merge.aspec.recursive' };
-  const entries = await Promise.all(Object.entries(keys).map(async ([name, key]) => [name, (await configGet(ctx, key)) ?? null] as const));
+  const keys = {
+    directoryRenames: 'merge.directoryRenames',
+    diffAlgorithm: 'diff.algorithm',
+    recursive: 'merge.aspec.recursive',
+  };
+  const entries = await Promise.all(
+    Object.entries(keys).map(async ([name, key]) => [name, (await configGet(ctx, key)) ?? null] as const),
+  );
   return Object.fromEntries(entries);
 }
 
@@ -146,6 +160,11 @@ export async function doctorGit(cwd: string, layoutOf: (root: string) => Promise
   const test = driver === undefined ? 'skipped' : await driverTest(driver);
   return {
     findings: doctorFindings(missing, driver, test),
-    data: { attributes: missing.length === 0 ? 'ok' : 'missing', driver: driver ?? null, test, settings: await settingsOf(ctx) },
+    data: {
+      attributes: missing.length === 0 ? 'ok' : 'missing',
+      driver: driver ?? null,
+      test,
+      settings: await settingsOf(ctx),
+    },
   };
 }

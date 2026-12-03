@@ -112,7 +112,12 @@ function directRefs(input: PlacementInput, file: string, endpoint: boolean): rea
   return getOr(input.graph.edges, file, []);
 }
 
-function countFrom(input: PlacementInput, decisions: ReadonlyMap<string, Decision>, origin: { file: string; endpoint: boolean }, count: UserCount): void {
+function countFrom(
+  input: PlacementInput,
+  decisions: ReadonlyMap<string, Decision>,
+  origin: { file: string; endpoint: boolean },
+  count: UserCount,
+): void {
   const seen = new Set<string>();
   const stack = [...directRefs(input, origin.file, origin.endpoint)];
   for (let name = stack.pop(); name !== undefined; name = stack.pop()) {
@@ -126,20 +131,25 @@ function countFrom(input: PlacementInput, decisions: ReadonlyMap<string, Decisio
 /** Users of every schema after inlining: the endpoint and model files whose content references it. */
 export function countUsers(input: PlacementInput, decisions: ReadonlyMap<string, Decision>): Map<string, Set<string>> {
   const count: UserCount = { users: new Map() };
-  for (const operationId of input.graph.uses.keys()) countFrom(input, decisions, { file: operationId, endpoint: true }, count);
+  for (const operationId of input.graph.uses.keys())
+    countFrom(input, decisions, { file: operationId, endpoint: true }, count);
   for (const [name, decision] of decisions)
     if (FILE_KINDS.has(decision.kind)) countFrom(input, decisions, { file: name, endpoint: false }, count);
   return count.users;
 }
 
 /** Shared mode: a business schema with fewer than two users is inlined, until nothing changes. */
-function settleUsers(input: PlacementInput, decisions: Map<string, Decision>): { users: Map<string, Set<string>>; iterations: number } {
+function settleUsers(
+  input: PlacementInput,
+  decisions: Map<string, Decision>,
+): { users: Map<string, Set<string>>; iterations: number } {
   let users = countUsers(input, decisions);
   let iterations = 0;
   for (let changed = input.mode === 'shared'; changed; iterations++) {
     changed = false;
     for (const [name, decision] of decisions) {
-      if (decision.kind !== 'shared' || needsFile(input, name) !== undefined || getOr(users, name, new Set()).size >= 2) continue;
+      if (decision.kind !== 'shared' || needsFile(input, name) !== undefined || getOr(users, name, new Set()).size >= 2)
+        continue;
       decisions.set(name, { kind: 'inline', reason: 'one user' });
       changed = true;
     }

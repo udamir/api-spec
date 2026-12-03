@@ -77,22 +77,24 @@ function note(input: TreeInput, file: SchemaFile, inlined: ReadonlySet<string>):
   const origin = getOr(provenance.origins, file.component, '');
   const copy = file.endpoint === undefined ? '' : `, copy for ${file.endpoint}`;
   const why = input.mode === 'shared' ? 'one user' : 'copy';
-  const inline = sortCodePoint(inlined).map((name) => `; ${name} inline (${why})`).join('');
+  const inline = sortCodePoint(inlined)
+    .map((name) => `; ${name} inline (${why})`)
+    .join('');
   return `Import of ${provenance.input} (OpenAPI ${provenance.version}, mode ${input.mode}), component ${file.component}${origin}${copy}${inline}`;
 }
 
 function modelValue(content: Json, text: string): JsonObject {
-  return wrapModel({ version: BASE_VERSION, content, history: [{ version: BASE_VERSION, entry: baselineEntry(text) }] });
+  return wrapModel({
+    version: BASE_VERSION,
+    content,
+    history: [{ version: BASE_VERSION, entry: baselineEntry(text) }],
+  });
 }
 
 function schemaFiles(input: TreeInput, emitter: SchemaEmitter, files: Map<string, TreeFileValue>): void {
   for (const record of input.placement.records) if (FILE_KINDS.has(record.kind)) emitter.pathOf(record.component);
   for (let file = emitter.next(); file !== undefined; file = emitter.next()) {
-    const content = emitter.schema(emitter.content(file.component), {
-      from: file.path,
-      chain: [file.component],
-      ...(file.endpoint === undefined ? {} : { endpoint: file.endpoint }),
-    });
+    const content = emitter.emitted(file);
     const inlined = getOr(emitter.inlined, file.path, new Set<string>());
     files.set(file.path, { value: modelValue(content, note(input, file, inlined)), kind: 'schema-model' });
   }
@@ -127,11 +129,18 @@ function securitySchemes(input: TreeInput, files: Map<string, TreeFileValue>): v
 function sharedExampleFiles(input: TreeInput, state: EndpointState, files: Map<string, TreeFileValue>): void {
   for (const [model, examples] of sortCodePoint(state.sharedExamples, ([name]) => name)) {
     const text = `Import of ${input.provenance.input} (OpenAPI ${input.provenance.version}, mode ${input.mode}), examples of ${model}`;
-    files.set(`examples/${fileNameOf(model)}`, { value: modelValue(objectFromEntries(examples), text), kind: 'example-model' });
+    files.set(`examples/${fileNameOf(model)}`, {
+      value: modelValue(objectFromEntries(examples), text),
+      kind: 'example-model',
+    });
   }
 }
 
-function endpointFiles(input: TreeInput, state: EndpointState, files: Map<string, TreeFileValue>): TreeOutput['endpointFiles'] {
+function endpointFiles(
+  input: TreeInput,
+  state: EndpointState,
+  files: Map<string, TreeFileValue>,
+): TreeOutput['endpointFiles'] {
   return input.endpoints.map((endpoint) => {
     const file = endpointPath(endpoint.route, endpoint.operationId, input.layout);
     const emitted = emitEndpoint({ ...endpoint, file }, state);
@@ -165,4 +174,3 @@ export function emitTree(input: TreeInput): TreeOutput {
   }));
   return { files, changes: [...state.changes, ...copyChanges(emitter)], copyGroups, endpointFiles: endpoints };
 }
-

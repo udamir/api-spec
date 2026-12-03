@@ -25,7 +25,9 @@ export interface ExplicitMapping {
 }
 
 function normalized(value: Json): Json {
-  return isString(value) && !value.startsWith('#') && !value.includes('/') && !value.includes('.') ? schemaRef(value) : value;
+  return isString(value) && !value.startsWith('#') && !value.includes('/') && !value.includes('.')
+    ? schemaRef(value)
+    : value;
 }
 
 function members(node: JsonObject): string[] {
@@ -37,22 +39,35 @@ function members(node: JsonObject): string[] {
 }
 
 function explicit(node: JsonObject, discriminator: JsonObject): { node: JsonObject; added: string[] } {
-  const mapping = Object.entries(getObject(discriminator, 'mapping') ?? {}).map(([key, value]): [string, Json] => [key, normalized(value)]);
+  const mapping = Object.entries(getObject(discriminator, 'mapping') ?? {}).map(([key, value]): [string, Json] => [
+    key,
+    normalized(value),
+  ]);
   const targets = new Set(mapping.map(([, value]) => value));
   const keys = new Set(mapping.map(([key]) => key));
   const added = members(node).filter((name) => !targets.has(schemaRef(name)) && !keys.has(name));
   const unique = [...new Set(added)];
   const complete = [...mapping, ...unique.map((name): [string, Json] => [name, schemaRef(name)])];
   if (complete.length === 0) return { node, added: [] };
-  return { node: { ...node, discriminator: { ...discriminator, mapping: objectFromEntries(complete) } }, added: unique };
+  return {
+    node: { ...node, discriminator: { ...discriminator, mapping: objectFromEntries(complete) } },
+    added: unique,
+  };
 }
 
 /** The document with explicit discriminator mappings, and what was added where. */
-export function explicitMappings(doc: JsonObject): { readonly doc: JsonObject; readonly mappings: readonly ExplicitMapping[] } {
+export function explicitMappings(doc: JsonObject): {
+  readonly doc: JsonObject;
+  readonly mappings: readonly ExplicitMapping[];
+} {
   const mappings: ExplicitMapping[] = [];
   const result = transformObject(doc, ROOT, (node, context, pointer) => {
     const discriminator = getObject(node, 'discriminator');
-    if (!isSchemaContext(context) || discriminator === undefined || getString(discriminator, 'propertyName') === undefined)
+    if (
+      !isSchemaContext(context) ||
+      discriminator === undefined ||
+      getString(discriminator, 'propertyName') === undefined
+    )
       return node;
     const done = explicit(node, discriminator);
     if (done.added.length > 0) mappings.push({ pointer, added: done.added });

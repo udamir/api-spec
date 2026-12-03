@@ -1,0 +1,227 @@
+openapi: 3.0.3
+info:
+  title: Orders API
+  version: 1.2.0
+x-webhooks:
+  orderShipped:
+    post:
+      operationId: orderShipped
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+      responses:
+        '200':
+          description: Received
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPage'
+              example:
+                items: []
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOrder'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /orders/{orderId}:
+    parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/OrderId'
+    get:
+      operationId: getOrder
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{orderId}/invoice:
+    put:
+      operationId: uploadInvoice
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/pdf:
+            schema:
+              type: string
+              format: binary
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                note:
+                  type: string
+            encoding:
+              file:
+                contentType: image/png, image/jpeg
+      responses:
+        '200':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  checksum:
+                    type: string
+                    format: byte
+components:
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      example: 20
+      schema:
+        type: integer
+        minimum: 0
+        exclusiveMinimum: true
+        maximum: 100
+        exclusiveMaximum: false
+        default: 20
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    OrderId:
+      type: string
+      format: uuid
+    OrderStatus:
+      type: string
+      nullable: true
+      enum:
+        - new
+        - paid
+        - shipped
+    Money:
+      type: object
+      required:
+        - amount
+        - currency
+      properties:
+        amount:
+          type: string
+          pattern: ^-?\d+(\.\d{1,2})?$
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+    Customer:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          nullable: false
+        email:
+          type: string
+          format: email
+          nullable: true
+    Order:
+      type: object
+      required:
+        - id
+        - status
+        - total
+      properties:
+        id:
+          $ref: '#/components/schemas/OrderId'
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        total:
+          $ref: '#/components/schemas/Money'
+        customer:
+          $ref: '#/components/schemas/Customer'
+          description: Buyer of the order
+        previous:
+          $ref: '#/components/schemas/Money'
+          nullable: true
+        note:
+          type: string
+          nullable: true
+          example: Leave at the door
+    NewOrder:
+      type: object
+      required:
+        - customerId
+        - total
+      properties:
+        customerId:
+          $ref: '#/components/schemas/OrderId'
+          maxLength: 36
+        total:
+          $ref: '#/components/schemas/Money'
+        note:
+          type: string
+          maxLength: 200
+    OrderPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        nextCursor:
+          type: string
+          nullable: true
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string

@@ -110,7 +110,8 @@ function formats(entries: Entries, env: SchemaEnv, rules: string[]): Entries {
   const format = getProp(node, 'format');
   const type = getProp(node, 'type');
   if (!env.body || (type !== undefined && type !== 'string')) return entries;
-  if (format === 'binary') return applied(rules, 'C30-08', set(without(entries, 'format'), 'contentMediaType', env.media));
+  if (format === 'binary')
+    return applied(rules, 'C30-08', set(without(entries, 'format'), 'contentMediaType', env.media));
   if (format === 'byte') return applied(rules, 'C30-09', set(without(entries, 'format'), 'contentEncoding', 'base64'));
   return entries;
 }

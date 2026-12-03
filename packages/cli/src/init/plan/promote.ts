@@ -21,7 +21,16 @@ import {
 } from '../../util/index.ts';
 import { InitStop, initFinding } from '../findings.ts';
 import { componentName, internalPointer, nodeAt, schemaRef } from './refs.ts';
-import { ROOT, SCHEMA, eachSchema, rewriteNodeRefs, schemaNodeRefs, transform, transformObject, type Visit } from './walk.ts';
+import {
+  ROOT,
+  SCHEMA,
+  eachSchema,
+  rewriteNodeRefs,
+  schemaNodeRefs,
+  transform,
+  transformObject,
+  type Visit,
+} from './walk.ts';
 
 export interface Promotion {
   readonly name: string;
@@ -38,22 +47,32 @@ export interface Promoted {
 const SKIPPED = new Set(['components', 'schemas', 'properties', '$defs', 'content', 'schema', 'paths', 'webhooks']);
 const RENAMED: Readonly<Record<string, string>> = { items: 'Item', additionalProperties: 'Value' };
 
-function collectTargets(doc: JsonObject): { targets: Map<string, Json>; findings: Finding[] } {
-  const targets = new Map<string, Json>();
-  const findings: Finding[] = [];
+interface Targets {
+  readonly doc: JsonObject;
+  readonly targets: Map<string, Json>;
+  readonly findings: Finding[];
+}
+
+function addTarget(state: Targets, ref: string, pointer: string): void {
+  const target = internalPointer(ref);
+  if (target === undefined || componentName(ref) !== undefined) return;
+  const value = target === '' ? undefined : nodeAt(state.doc, target);
+  if (value !== undefined) {
+    state.targets.set(target, value);
+    return;
+  }
+  const template = target === '' ? 'root-reference' : 'target-missing';
+  state.findings.push(initFinding('RF-002', { template, pointer, actual: ref }));
+}
+
+function collectTargets(doc: JsonObject): Targets {
+  const state: Targets = { doc, targets: new Map(), findings: [] };
   eachSchema(doc, ROOT, (node, pointer) => {
-    for (const ref of schemaNodeRefs(node)) {
-      const target = internalPointer(ref);
-      if (target === undefined || componentName(ref) !== undefined) continue;
-      const value = target === '' ? undefined : nodeAt(doc, target);
-      if (value === undefined)
-        findings.push(initFinding('RF-002', { template: target === '' ? 'root-reference' : 'target-missing', pointer, actual: ref }));
-      else targets.set(target, value);
-    }
+    for (const ref of schemaNodeRefs(node)) addTarget(state, ref, pointer);
     for (const [key, value] of Object.entries(getObject(node, '$defs') ?? {}))
-      targets.set(childPointer(childPointer(pointer, '$defs'), key), value);
+      state.targets.set(childPointer(childPointer(pointer, '$defs'), key), value);
   });
-  return { targets, findings };
+  return state;
 }
 
 function words(pointer: string): string {
@@ -95,10 +114,14 @@ export function promoteTargets(doc: JsonObject): Promoted {
   const base = transformObject(doc, ROOT, visit);
   const added = found.map(({ name, value }): [string, Json] => [name, transform(value, SCHEMA, visit)]);
   const components = getObject(base, 'components') ?? {};
-  const allSchemas = { ...(getObject(components, 'schemas') ?? {}), ...objectFromEntries(added) };
+  const allSchemas = { ...getObject(components, 'schemas'), ...objectFromEntries(added) };
   return {
     doc: { ...base, components: { ...components, schemas: allSchemas } },
     promotions,
-    changes: promotions.map((promotion): PlannedChange => ({ type: 'promotion', name: promotion.name, source: promotion.pointer })),
+    changes: promotions.map((promotion): PlannedChange => ({
+      type: 'promotion',
+      name: promotion.name,
+      source: promotion.pointer,
+    })),
   };
 }

@@ -36,9 +36,12 @@ function componentKey(pointer: string): string | undefined {
   return formatPointer(segments.slice(0, 3));
 }
 
-function responseName(pointer: string): string | undefined {
+/** `x-aspec-response: <Name>` for a reference to `#/components/responses/<Name>`. */
+function responseMarker(pointer: string): JsonObject {
   const segments = parsePointer(pointer);
-  return segments?.length === 3 && segments[0] === 'components' && segments[1] === 'responses' ? segments[2] : undefined;
+  const name =
+    segments?.length === 3 && segments[0] === 'components' && segments[1] === 'responses' ? segments[2] : undefined;
+  return name === undefined ? {} : { [RESPONSE_MARKER]: name };
 }
 
 /** The context of a child before Reference Objects are recognised (the type the referenced node has). */
@@ -58,7 +61,9 @@ class Inliner {
   node(value: Json, context: Context, at: { readonly pointer: string; readonly chain: number }): Json {
     if (isSchemaContext(context) || context.kind === 'opaque') return value;
     if (isJsonArray(value))
-      return value.map((item, index) => this.node(item, rawContext(context, index), { pointer: childPointer(at.pointer, index), chain: at.chain }));
+      return value.map((item, index) =>
+        this.node(item, rawContext(context, index), { pointer: childPointer(at.pointer, index), chain: at.chain }),
+      );
     if (!isJsonObject(value)) return value;
     const ref = refOf(value);
     if (ref !== undefined) return this.#reference(value, ref, context, at);
@@ -70,24 +75,31 @@ class Inliner {
     );
   }
 
-  #reference(value: JsonObject, ref: string, context: Context, at: { readonly pointer: string; readonly chain: number }): Json {
-    const pointer = internalPointer(ref);
-    const target = pointer === undefined || at.chain >= MAX_CHAIN ? undefined : nodeAt(this.#doc, pointer);
-    if (pointer === undefined || target === undefined) {
+  #reference(
+    value: JsonObject,
+    ref: string,
+    context: Context,
+    at: { readonly pointer: string; readonly chain: number },
+  ): Json {
+    const pointer = internalPointer(ref) ?? '';
+    const target = pointer === '' || at.chain >= MAX_CHAIN ? undefined : nodeAt(this.#doc, pointer);
+    if (target === undefined) {
       this.broken.push({ pointer: at.pointer, ref });
       return value;
     }
     const key = componentKey(pointer);
     if (key !== undefined) this.used.add(key);
     const resolved = this.node(target, context, { pointer: at.pointer, chain: at.chain + 1 });
-    const name = responseName(pointer);
-    const marker = name === undefined || !isJsonObject(resolved) ? {} : { [RESPONSE_MARKER]: name };
-    return isJsonObject(resolved) ? { ...marker, ...resolved, ...siblingsOf(value) } : resolved;
+    return isJsonObject(resolved) ? { ...responseMarker(pointer), ...resolved, ...siblingsOf(value) } : resolved;
   }
 }
 
 /** Inlines every non-schema reference of a value of type `type` (an Operation, by default). */
-export function inlineComponents(doc: JsonObject, value: JsonObject, type: 'Operation' | 'PathItem' = 'Operation'): InlineResult {
+export function inlineComponents(
+  doc: JsonObject,
+  value: JsonObject,
+  type: 'Operation' | 'PathItem' = 'Operation',
+): InlineResult {
   const inliner = new Inliner(doc);
   const result = inliner.node(value, object(type), { pointer: '', chain: 0 });
   return { value: isJsonObject(result) ? result : value, used: inliner.used, broken: inliner.broken };

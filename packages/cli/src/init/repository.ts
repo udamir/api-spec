@@ -39,7 +39,11 @@ export async function repositorySetup(
 ): Promise<[string, string][]> {
   const files: [string, string][] = [[IGNORE_FILE, withLines(await readText(store, IGNORE_FILE), IGNORE_LINES)]];
   if (!options.gitSetup) return files;
-  const attributes = withLines(await readText(store, ATTRIBUTES_FILE), attributeLines(layout, options.collapseGenerated), ATTRIBUTES_HEADER);
+  const attributes = withLines(
+    await readText(store, ATTRIBUTES_FILE),
+    attributeLines(layout, options.collapseGenerated),
+    ATTRIBUTES_HEADER,
+  );
   files.push([ATTRIBUTES_FILE, attributes]);
   if (options.codeowners === undefined) return files;
   const host = await codeOwnersHost(store);
