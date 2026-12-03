@@ -103,6 +103,26 @@ describe('changed-file scope', () => {
       undefined,
     ]);
   });
+
+  it('keeps files that reference a deleted changed file through a dangling reference (issues-06)', async () => {
+    const deleted = await buildTree(withFiles(shared, { 'types/OrderId.yaml': null }));
+    const findings = [
+      at('schemas/Order.yaml'),
+      at('api/orders/getOrder.yaml'),
+      at('schemas/Money.yaml'),
+      at('types/OrderStatus.yaml'),
+    ];
+    const kept = inScope(findings, {
+      tree: deleted,
+      graph: buildGraph(deleted),
+      changed: new Set(['types/OrderId.yaml']),
+    });
+    expect(kept.map((f) => f.location.file)).toEqual(['schemas/Order.yaml', 'api/orders/getOrder.yaml']);
+    const full = buildGraph(deleted);
+    const odd = { ...full.edges[0]!, from: 'schemas/Money.yaml', ref: 'https://x', problem: 'missing-file' as const };
+    const unresolved = inScope(findings, { tree: deleted, graph: { ...full, edges: [odd] }, changed: new Set(['x']) });
+    expect(unresolved).toEqual([]);
+  });
 });
 
 function cardAlias(file: string): string | undefined {
