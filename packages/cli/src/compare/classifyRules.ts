@@ -82,7 +82,7 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
     add: B,
     remove: N,
     replace: 'B if it becomes true without schema default',
-    out: SAME,
+    out: 'B if it stops being true, else N',
     source: 'asd',
   },
   {
@@ -96,10 +96,10 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
   },
   {
     rule: 'parameter-style',
-    area: 'parameter.style, explode',
-    add: 'A for the default style, else B',
-    remove: 'A for the default style, else B',
-    replace: B,
+    area: 'parameter.style, explode (header too)',
+    add: 'A when the effective value stays (style: form for query/cookie, else simple; explode: style is form), else B',
+    remove: 'A when the effective value stays, else B',
+    replace: 'A when the effective value stays, else B',
     out: SAME,
     source: 'asd',
   },
@@ -110,7 +110,7 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
     add: B,
     remove: N,
     replace: 'B if it becomes true',
-    out: SAME,
+    out: 'B if it stops being true, else N',
     source: 'asd',
   },
   { rule: 'media-type', area: 'media type', add: N, remove: B, replace: 'per field', out: SAME, source: 'asd' },
@@ -128,7 +128,7 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
   {
     rule: 'security',
     area: 'effective security requirements',
-    add: 'N (alternative added)',
+    add: 'N (alternative added); B when it takes anonymous access away (none or `{}` before, neither after)',
     remove: 'B unless anonymous access remains or an added alternative needs less',
     replace: '-',
     out: SAME,
@@ -193,7 +193,7 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
     add: 'B if required without default, else N',
     remove: 'B (asd: risky)',
     replace: 'recurse',
-    out: 'add N, remove B if it was required, else N',
+    out: 'add N, remove B (AD §7.1 removed or renamed field, as property-exclusion)',
     source: 'asd',
   },
   {
@@ -229,7 +229,8 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
     area: 'multipleOf',
     add: B,
     remove: N,
-    replace: 'N if the old value is a multiple of the new, B if the new is a multiple of the old, else B both',
+    replace:
+      'N if the old value is a multiple of the new, B if the new is a multiple of the old (integer ratio within 1e-9), else B both',
     out: INVERTED,
     source: 'asd',
   },
@@ -397,12 +398,25 @@ function bound(change: KeywordChange, max: boolean): Verdict {
   return { class: tighter ? tighten(change.side) : loosen(change.side), rule };
 }
 
+/** Relative tolerance of an integer ratio: binary floats make `1 / 0.1` or `0.3 / 0.1` miss an integer by an ulp. */
+const RATIO_TOLERANCE = 1e-9;
+
+/**
+ * Whether `value` is a non-zero integer multiple of `divisor`, tolerant of binary floating point (`1 % 0.1` is not 0
+ * in IEEE 754, though 1 is ten times 0.1).
+ */
+function isMultiple(value: number, divisor: number): boolean {
+  const ratio = value / divisor;
+  const nearest = Math.round(ratio);
+  return Number.isFinite(ratio) && nearest !== 0 && Math.abs(ratio - nearest) <= RATIO_TOLERANCE * Math.abs(ratio);
+}
+
 function multipleOf(change: KeywordChange): Verdict {
   const { before, after } = change;
   if (change.action !== 'replace' || typeof before !== 'number' || typeof after !== 'number')
     return constraint(change, 'multiple-of');
-  if (before % after === 0) return { class: loosen(change.side), rule: 'multiple-of' };
-  if (after % before === 0) return { class: tighten(change.side), rule: 'multiple-of' };
+  if (isMultiple(before, after)) return { class: loosen(change.side), rule: 'multiple-of' };
+  if (isMultiple(after, before)) return { class: tighten(change.side), rule: 'multiple-of' };
   return { class: BREAKING, rule: 'multiple-of' };
 }
 

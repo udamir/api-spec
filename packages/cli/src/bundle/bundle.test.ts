@@ -1,4 +1,4 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { CATALOG, endpoint, model } from '../../test/support/bundleFixture.ts';
@@ -6,7 +6,7 @@ import { tempDir } from '../../test/support/tempDir.ts';
 import { buildTree, ordersFiles, ordersTree, type FileMap } from '../../test/support/tree.ts';
 import { assemble } from '../assemble/index.ts';
 import { createFinding, CORE_REGISTRY } from '../report/index.ts';
-import { getAtPointer, type JsonObject } from '../util/index.ts';
+import { CrashpointError, configureCrashpoints, getAtPointer, type JsonObject } from '../util/index.ts';
 import { parseYaml } from '../yaml/index.ts';
 import {
   BUNDLE_MANIFEST,
@@ -39,6 +39,12 @@ const OPTIONS: BundleOptions = {
   stampSource: false,
   stripExtensions: [],
 };
+
+const outputSetOf = (text: string) => [
+  { name: 'a.yaml', text },
+  { name: 'b.yaml', text },
+  { name: BUNDLE_MANIFEST, text: `{"a":"${text.trim()}"}\n` },
+];
 
 async function bundled(files: FileMap, options: Partial<BundleOptions> = {}): Promise<BundleResult> {
   return bundleTree({ tree: await buildTree(files), options: { ...OPTIONS, ...options } });
@@ -571,6 +577,27 @@ describe('outputs', () => {
     expect(await readFile(join(dir.path, 'one', 'x.yaml'), 'utf8')).toBe('x: 1\n');
     await expect(writeOutputSet(join(dir.path, 'bad'), [{ name: 'no/such/dir.yaml', text: '' }])).rejects.toThrow();
     await expect(writeSingle(join(dir.path, 'one'), 'x')).rejects.toThrow();
+  });
+
+  it('never leaves bundle.json listing outputs it does not describe, and cleans staging left by a killed run', async () => {
+    const dir = await tempDir();
+    const target = join(dir.path, 'dist');
+    await writeOutputSet(target, outputSetOf('one\n'));
+    configureCrashpoints({ names: new Set(['bundle.renamed.a.yaml']), mode: 'throw' });
+    try {
+      await expect(writeOutputSet(target, outputSetOf('two\n'))).rejects.toThrow(CrashpointError);
+    } finally {
+      configureCrashpoints(undefined);
+    }
+    expect(await readFile(join(target, 'a.yaml'), 'utf8')).toBe('two\n');
+    expect((await readdir(target)).sort()).toEqual(['a.yaml', 'b.yaml']);
+    await mkdir(join(target, '.aspec-staging-left'));
+    await writeFile(join(target, '.aspec-staging-left', BUNDLE_MANIFEST), '{}');
+    await mkdir(join(dir.path, '.dist.aspec-left'));
+    await writeOutputSet(target, outputSetOf('three\n'));
+    expect((await readdir(target)).sort()).toEqual(['a.yaml', 'b.yaml', BUNDLE_MANIFEST]);
+    expect((await readdir(dir.path)).sort()).toEqual(['dist']);
+    expect(await readFile(join(target, BUNDLE_MANIFEST), 'utf8')).toBe('{"a":"three"}\n');
   });
 
   it('names outputs and lists them in the manifest', () => {

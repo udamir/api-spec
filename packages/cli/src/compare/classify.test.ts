@@ -85,6 +85,37 @@ const callback = (schema: JsonObject, extra: JsonObject = {}): JsonObject => ({
   },
 });
 
+const webhook = (schema: JsonObject, extra: JsonObject = {}): JsonObject => ({
+  openapi: '3.1.0',
+  info: { title: 't', version: '1' },
+  webhooks: {
+    petCreated: {
+      post: {
+        operationId: 'petCreated',
+        requestBody: { content: { 'application/json': { schema } } },
+        responses: { '200': { description: 'ok' } },
+        ...extra,
+      },
+    },
+  },
+});
+
+const statusOf = (values: string[]): JsonObject => ({ type: 'string', enum: values });
+
+const pet = (status: JsonObject, required: string[], noteLength?: number): JsonObject => ({
+  type: 'object',
+  required,
+  properties: {
+    id: { type: 'string' },
+    status,
+    note: { type: 'string', ...(noteLength === undefined ? {} : { maxLength: noteLength }) },
+  },
+});
+
+const webhookReply = (schema: JsonObject): JsonObject => ({
+  responses: { '200': { description: 'ok', content: { 'application/json': { schema } } } },
+});
+
 const media = (extra: JsonObject): JsonObject => ({
   requestBody: { content: { 'application/json': { schema: { type: 'object' } }, ...extra } },
   responses: {},
@@ -104,6 +135,20 @@ const orderBothWays = (properties: JsonObject, required: string[] = []): JsonObj
     },
     withOrder({ ...orderSchema(properties), required: ['id', ...required] }),
   );
+const secretOrder = (required: string[]): JsonObject =>
+  patched(
+    orderBothWays({ token: { allOf: [{ allOf: [{ $ref: '#/components/schemas/Secret' }] }] } }, required),
+    '/components/schemas/Secret',
+    { type: 'string', writeOnly: true },
+  );
+
+const narrowedOrder = (required: string[]): JsonObject =>
+  patched(
+    orderBothWays({ code: { $ref: '#/components/schemas/Code', pattern: '^b' } }, required),
+    '/components/schemas/Code',
+    { type: 'string', pattern: '^a', readOnly: true },
+  );
+
 const request = '/requestBody/content/application~1json/schema';
 
 describe('classifyEndpoints', () => {
@@ -195,6 +240,26 @@ describe('classifyEndpoints', () => {
     const id = { type: 'string' };
     expect(rows(ordered({ id, createdAt: created }), ordered({ createdAt: created, id }))).toEqual([
       [`${reply}/properties`, 'properties-order', 'annotation'],
+    ]);
+  });
+
+  it('sees readOnly and writeOnly set through allOf parts and referenced schemas, as the render merge does', () => {
+    const reply = '/responses/200/content/application~1json/schema';
+    const stamp = { allOf: [{ $ref: '#/components/schemas/Stamp' }], description: 'when' };
+    const stamped = (required: string[] = []): JsonObject =>
+      patched(orderBothWays({ created: stamp }, required), '/components/schemas/Stamp', {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+      });
+    expect(rows(stamped(), stamped(['created']))).toEqual([
+      [`${reply}/required/[=created]`, 'required', 'non-breaking'],
+    ]);
+    expect(rows(secretOrder(['token']), secretOrder([]))).toEqual([
+      [`${request}/required/[=token]`, 'required', 'non-breaking'],
+    ]);
+    expect(rows(narrowedOrder([]), narrowedOrder(['code']))).toEqual([
+      [`${reply}/required/[=code]`, 'required', 'non-breaking'],
     ]);
   });
 
@@ -366,8 +431,24 @@ describe('classifyEndpoints', () => {
     ).toEqual([
       ['/responses/200/headers/X/description', 'annotation', 'annotation'],
       ['/responses/200/headers/X/explode', 'parameter-style', 'breaking'],
-      ['/responses/200/headers/X/required', 'body-required', 'breaking'],
+      ['/responses/200/headers/X/required', 'body-required', 'non-breaking'],
       ['/responses/200/headers/X/schema/enum', 'enum-keyword', 'non-breaking'],
+      ['/responses/200/headers/X/style', 'parameter-style', 'annotation'],
+    ]);
+    const rate = (required?: boolean): JsonObject =>
+      doc(response(headers({ X: { schema: { type: 'integer' }, ...(required === undefined ? {} : { required }) } })));
+    expect(rows(rate(true), rate(false))).toEqual([['/responses/200/headers/X/required', 'body-required', 'breaking']]);
+    expect(rows(rate(true), rate())).toEqual([['/responses/200/headers/X/required', 'body-required', 'breaking']]);
+    expect(rows(rate(false), rate(true))).toEqual([
+      ['/responses/200/headers/X/required', 'body-required', 'non-breaking'],
+    ]);
+    expect(rows(rate(false), rate())).toEqual([['/responses/200/headers/X/required', 'body-required', 'non-breaking']]);
+    const styled = (extra: JsonObject): JsonObject =>
+      doc(response(headers({ X: { schema: { type: 'string' }, ...extra } })));
+    expect(rows(styled({}), styled({ explode: false }))).toEqual([
+      ['/responses/200/headers/X/explode', 'parameter-style', 'annotation'],
+    ]);
+    expect(rows(styled({}), styled({ style: 'form' }))).toEqual([
       ['/responses/200/headers/X/style', 'parameter-style', 'breaking'],
     ]);
     const [header] = endpoint(
@@ -425,7 +506,28 @@ describe('classifyEndpoints', () => {
       rows(doc(params([{ ...limit, style: 'form' }])), doc(params([{ ...limit, style: 'spaceDelimited' }]))),
     ).toEqual([['/parameters/[in=query,name=limit]/style', 'parameter-style', 'breaking']]);
     expect(rows(doc(params([limit])), doc(params([{ ...limit, explode: false }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, explode: true }])))).toEqual([
       ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'annotation'],
+    ]);
+    expect(rows(doc(params([{ ...limit, explode: false }])), doc(params([limit])))).toEqual([
+      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([id])), doc(params([{ ...id, explode: false }])))).toEqual([
+      ['/parameters/[in=path,name=id]/explode', 'parameter-style', 'annotation'],
+    ]);
+    expect(rows(doc(params([id])), doc(params([{ ...id, explode: true }])))).toEqual([
+      ['/parameters/[in=path,name=id]/explode', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([id])), doc(params([{ ...id, style: 'form' }])))).toEqual([
+      ['/parameters/[in=path,name=id]/style', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, style: 'simple' }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/style', 'parameter-style', 'breaking'],
+    ]);
+    expect(rows(doc(params([limit])), doc(params([{ ...limit, explode: 'no' }])))).toEqual([
+      ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
     ]);
     expect(rows(doc(params([{ ...limit, explode: true }])), doc(params([{ ...limit, explode: false }])))).toEqual([
       ['/parameters/[in=query,name=limit]/explode', 'parameter-style', 'breaking'],
@@ -510,7 +612,15 @@ describe('classifyEndpoints', () => {
     expect(same([{ a: ['x'] }], [{ a: ['x', 'y'] }])).toEqual([['/security', 'security', 'breaking']]);
     expect(same([{ a: [] }], [{}])).toEqual([['/security', 'security', 'non-breaking']]);
     expect(same([{ a: [] }], [])).toEqual([['/security', 'security', 'non-breaking']]);
-    expect(same(undefined, [{ a: [] }])).toEqual([['/security', 'security', 'non-breaking']]);
+    expect(same(undefined, [{ a: [] }])).toEqual([['/security', 'security', 'breaking']]);
+    expect(same([], [{ a: [] }])).toEqual([['/security', 'security', 'breaking']]);
+    expect(same([{}], [{ a: [] }])).toEqual([['/security', 'security', 'breaking']]);
+    expect(same([{ a: [] }, {}], [{ a: [] }])).toEqual([['/security', 'security', 'breaking']]);
+    expect(same([{}], [{ a: [] }, {}])).toEqual([['/security', 'security', 'non-breaking']]);
+    expect(same([{ a: [] }], undefined)).toEqual([['/security', 'security', 'non-breaking']]);
+    expect(same([{ a: ['x'] }], [{ a: [] }])).toEqual([['/security', 'security', 'non-breaking']]);
+    const malformed = doc({ responses: {}, security: ['odd'] }, scheme);
+    expect(rows(secured([{ a: [] }]), malformed)).toEqual([['/security', 'security', 'breaking']]);
   });
 
   it('resolves a changed security scheme into every endpoint that requires it (AD §16.3)', () => {
@@ -546,8 +656,16 @@ describe('classifyEndpoints', () => {
     expect(rows(doc({ responses: {} }), doc(callback({})))).toEqual([['/callbacks/done', 'operation', 'non-breaking']]);
     const extra = patched(callback({}), '/callbacks/more', {});
     expect(rows(doc(callback({})), doc(extra))).toEqual([['/callbacks/more', 'operation', 'non-breaking']]);
-    const plain = callback({});
+    const optionalBody = callback({ type: 'string' });
     const post = '/callbacks/done/{$request.body#~1url}/post';
+    const requiredBody = patched(optionalBody, `${post}/requestBody/required`, true);
+    expect(rows(doc(requiredBody), doc(optionalBody))).toEqual([
+      [`${post}/requestBody/required`, 'body-required', 'breaking'],
+    ]);
+    expect(rows(doc(optionalBody), doc(requiredBody))).toEqual([
+      [`${post}/requestBody/required`, 'body-required', 'non-breaking'],
+    ]);
+    const plain = callback({});
     const withResponse = patched(plain, post, {
       requestBody: { content: { 'application/json': { schema: {} } } },
       responses: { '200': { description: 'ok', content: { 'application/json': { schema: { type: 'string' } } } } },
@@ -557,6 +675,32 @@ describe('classifyEndpoints', () => {
     });
     const [inner] = endpoint(doc(withResponse), doc(withTighter));
     expect(inner?.changes.map((change) => [change.class, change.context.direction])).toEqual([
+      ['breaking', 'callback'],
+    ]);
+  });
+
+  it('classifies webhooks with swapped sides, like callbacks (the provider writes the request)', () => {
+    const base = pet(statusOf(['available', 'sold']), ['id', 'status']);
+    const classes = (after: JsonObject) =>
+      endpoint(webhook(base), webhook(after)).flatMap((item) =>
+        item.changes.map((change) => [change.rule, change.class, change.context.direction]),
+      );
+    expect(classes(pet(statusOf(['available', 'sold', 'archived']), ['id', 'status']))).toEqual([
+      ['enum-value', 'breaking', 'callback'],
+    ]);
+    expect(classes(pet(statusOf(['available', 'sold']), ['id']))).toEqual([['required', 'breaking', 'callback']]);
+    expect(classes(pet(statusOf(['available', 'sold']), ['id', 'status', 'note']))).toEqual([
+      ['required', 'non-breaking', 'callback'],
+    ]);
+    expect(classes(pet(statusOf(['available', 'sold']), ['id', 'status'], 9))).toEqual([
+      ['max-bound', 'non-breaking', 'callback'],
+    ]);
+    const [answer] = endpoint(
+      webhook(base, webhookReply({ type: 'string' })),
+      webhook(base, webhookReply({ type: 'string', maxLength: 1 })),
+    );
+    expect(answer?.route).toBe('webhook POST petCreated');
+    expect(answer?.changes.map((change) => [change.class, change.context.direction])).toEqual([
       ['breaking', 'callback'],
     ]);
   });

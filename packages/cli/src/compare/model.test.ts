@@ -11,6 +11,7 @@ import {
   refId,
   requirementText,
   schemaGraph,
+  SchemaBuilder,
   type ModelNode,
 } from './index.ts';
 
@@ -63,6 +64,15 @@ describe('references', () => {
     expect([...graph.cycles.keys()].sort()).toEqual(['/a', '/b', '/e']);
     expect(graph.cycles.get('/a')).toBe(graph.cycles.get('/b'));
     expect(graph.successors.get('/components/schemas/F')).toEqual([]);
+  });
+});
+
+describe('SchemaBuilder', () => {
+  it('stops at a reference that resolves back into the schema being built, outside the known cycles', () => {
+    const doc: Json = { a: { $ref: '#/a' }, b: { items: { $ref: '#/b' } } };
+    const builder = new SchemaBuilder({ doc, graph: schemaGraph(doc, []), nodes: new NodeFactory() });
+    expect(materialize(builder.deref('/a', ''))).toEqual({ $unresolved: '#/a' });
+    expect(materialize(builder.deref('/b', ''))).toEqual({ items: { $unresolved: '#/b' } });
   });
 });
 

@@ -5,7 +5,7 @@
  * every reference is rewritten to the variant of its direction; a component used in one direction is filtered in
  * place. Unused components stay as they are.
  */
-import { getProp, isJsonObject, objectFromEntries, type Json, type JsonObject } from '../util/index.ts';
+import { getProp, isJsonArray, isJsonObject, objectFromEntries, type Json, type JsonObject } from '../util/index.ts';
 import { withoutProperties } from './projection.ts';
 import {
   componentName,
@@ -36,21 +36,36 @@ function schemasOf(doc: JsonObject): JsonObject {
   return isJsonObject(schemas) ? schemas : {};
 }
 
-function flagged(schema: JsonObject, flag: string): Set<string> {
+/**
+ * Whether a property schema sets `flag` to `true`: itself, in an `allOf` part or in the component its `$ref` names (at
+ * any depth), as compare's classifier reads it. A reference cycle is followed once.
+ */
+function carries(value: Json, flag: string, at: { readonly schemas: JsonObject; readonly seen: Set<string> }): boolean {
+  if (!isJsonObject(value)) return false;
+  if (getProp(value, flag) === true) return true;
+  const parts = getProp(value, 'allOf');
+  if (isJsonArray(parts) && parts.some((part) => carries(part, flag, at))) return true;
+  const name = componentName(getProp(value, '$ref'));
+  if (name === undefined || at.seen.has(name)) return false;
+  at.seen.add(name);
+  return carries(getProp(at.schemas, name) ?? null, flag, at);
+}
+
+function flagged(schema: JsonObject, flag: string, schemas: JsonObject): Set<string> {
   const properties = getProp(schema, 'properties');
   if (!isJsonObject(properties)) return new Set();
   return new Set(
     Object.entries(properties)
-      .filter(([, value]) => isJsonObject(value) && getProp(value, flag) === true)
+      .filter(([, value]) => carries(value, flag, { schemas, seen: new Set() }))
       .map(([name]) => name),
   );
 }
 
 /** Whether a schema holds a `readOnly` or `writeOnly` property anywhere inline. */
-function positional(schema: Json): boolean {
+function positional(schema: Json, schemas: JsonObject): boolean {
   let found = false;
   mapSchema(schema, (node) => {
-    found ||= DIRECTIONS.some((direction) => flagged(node, FLAG[direction]).size > 0);
+    found ||= DIRECTIONS.some((direction) => flagged(node, FLAG[direction], schemas).size > 0);
     return node;
   });
   return found;
@@ -92,7 +107,7 @@ function ownReferences(node: JsonObject): JsonObject {
 /** Components with positional properties and every component that reaches one. */
 function sensitive(schemas: JsonObject): Set<string> {
   const entries = Object.entries(schemas);
-  const out = new Set(entries.filter(([, schema]) => positional(schema)).map(([name]) => name));
+  const out = new Set(entries.filter(([, schema]) => positional(schema, schemas)).map(([name]) => name));
   for (let grown = true; grown;) {
     grown = false;
     for (const [name, schema] of entries) {
@@ -112,6 +127,8 @@ function uniqueName(base: string, taken: Set<string>): string {
 }
 
 interface Plan {
+  /** The component schemas the flags of referenced properties are read from */
+  readonly schemas: JsonObject;
   readonly splits: Map<string, Variants>;
   /** Components filtered in place for their only direction */
   readonly single: Map<string, Direction>;
@@ -131,7 +148,7 @@ function plan(schemas: JsonObject, used: Map<string, Set<Direction>>): Plan {
       });
     else if (only !== undefined) single.set(name, only);
   }
-  return { splits, single };
+  return { schemas, splits, single };
 }
 
 function rewrite(ref: Json, splits: ReadonlyMap<string, Variants>, direction: Direction): Json {
@@ -141,8 +158,9 @@ function rewrite(ref: Json, splits: ReadonlyMap<string, Variants>, direction: Di
 }
 
 /** One schema node for a direction: its positional properties dropped and its references moved to variants. */
-function forDirection(node: JsonObject, splits: ReadonlyMap<string, Variants>, direction: Direction): JsonObject {
-  const hidden = flagged(node, FLAG[direction]);
+function forDirection(node: JsonObject, steps: Plan, direction: Direction): JsonObject {
+  const { splits } = steps;
+  const hidden = flagged(node, FLAG[direction], steps.schemas);
   const filtered = hidden.size === 0 ? node : withoutProperties(node, hidden);
   return objectFromEntries(
     Object.entries(filtered).map(([key, value]): [string, Json] => {
@@ -157,7 +175,7 @@ function forDirection(node: JsonObject, splits: ReadonlyMap<string, Variants>, d
 }
 
 function componentEntries(schemas: JsonObject, steps: Plan): [string, Json][] {
-  const visit = (direction: Direction) => (node: JsonObject) => forDirection(node, steps.splits, direction);
+  const visit = (direction: Direction) => (node: JsonObject) => forDirection(node, steps, direction);
   return Object.entries(schemas).flatMap(([name, schema]): [string, Json][] => {
     const variants = steps.splits.get(name);
     if (variants !== undefined)
@@ -181,7 +199,7 @@ export function filterByPosition(doc: JsonObject): PositionResult {
   const operations = mapSchemas(doc, (node, site) =>
     site.direction === undefined || site.pointer.startsWith('/components/')
       ? node
-      : forDirection(node, steps.splits, site.direction),
+      : forDirection(node, steps, site.direction),
   );
   const document =
     Object.keys(schemas).length === 0

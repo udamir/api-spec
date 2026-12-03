@@ -255,13 +255,29 @@ function hasDefault(schema: ModelNode, name: string): boolean {
   return childOf(childOf(childOf(schema, 'properties'), name), 'default') !== undefined;
 }
 
+function partsOf(node: ModelNode | undefined): readonly ModelNode[] {
+  const parts = childOf(node, 'allOf');
+  return parts?.t === 'seq' || parts?.t === 'set' ? parts.items : [];
+}
+
+/**
+ * Whether a schema sets a boolean flag to `true` itself, in one of its `allOf` parts or in the target of a `$ref` kept
+ * with siblings, as the render bundle's allOf merge folds them into the property (a plain `$ref` is already its target
+ * in the effective model).
+ */
+function flagged(node: ModelNode | undefined, flag: 'readOnly' | 'writeOnly'): boolean {
+  const own = childOf(node, flag);
+  if (own?.t === 'leaf' && own.value === true) return true;
+  const target = childOf(node, '$ref');
+  return partsOf(node).some((part) => flagged(part, flag)) || (target !== undefined && flagged(target, flag));
+}
+
 /**
  * A property the data never carries at this side (AD §5.2 rule 3, §14.2 step 5): `readOnly` in data the server reads,
  * `writeOnly` in data it writes. The resolved contract drops it there, so its changes are not changes of that side.
  */
 function hidden(node: ModelNode | undefined, side: Side): boolean {
-  const flag = childOf(node, side === 'in' ? 'readOnly' : 'writeOnly');
-  return flag?.t === 'leaf' && flag.value === true;
+  return flagged(node, side === 'in' ? 'readOnly' : 'writeOnly');
 }
 
 /** The properties of a `properties` node that the data carries at this side. */
@@ -326,10 +342,13 @@ function propertyAdded(at: KeywordSite, name: string, node: ModelNode): Verdict 
   return { class: breaks ? BREAKING : NON_BREAKING, rule: 'property' };
 }
 
-function propertyRemoved(at: KeywordSite, name: string, node: ModelNode): Verdict {
-  if (isFalse(node)) return EXPOSED;
-  const breaks = at.side === 'in' || requiredNames(at.parents.before).has(name);
-  return { class: breaks ? BREAKING : NON_BREAKING, rule: 'property' };
+/**
+ * A declared property the data carries at this side is removed (or renamed, or hidden by `readOnly`/`writeOnly`):
+ * breaking in a request (its writers are rejected, asd: risky) and in a response (its readers lose it), optional or
+ * not, as an exclusion with `false` is (AD §7.1 "removed or renamed field"). Removing an exclusion exposes a field.
+ */
+function propertyRemoved(node: ModelNode): Verdict {
+  return isFalse(node) ? EXPOSED : { class: BREAKING, rule: 'property' };
 }
 
 function commonNames(list: readonly string[], other: readonly string[]): string[] {
@@ -373,7 +392,7 @@ function propertyChanges(
   if (before !== undefined && after !== undefined) return pairedProperty(walk, at, { name, path, before, after });
   if (after !== undefined) return [rel(path, at.keyword, { after }, propertyAdded(at, name, after))];
   /* v8 ignore next -- a name comes from one of the two maps */
-  return before === undefined ? [] : [rel(path, at.keyword, { before }, propertyRemoved(at, name, before))];
+  return before === undefined ? [] : [rel(path, at.keyword, { before }, propertyRemoved(before))];
 }
 
 /** A property on both sides: a schema compared keyword by keyword, or an exclusion (`false`) added or lifted. */

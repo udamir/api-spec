@@ -1,6 +1,6 @@
 /**
  * Schema positions of an OpenAPI document: a rebuilding walk that calls a visitor on every Schema Object (children
- * first) with its pointer, the data direction of its position (request or response; callbacks swap them) and whether it
+ * first) with its pointer, the data direction of its position (request or response; callbacks and webhooks swap them) and whether it
  * is a direct `oneOf`/`anyOf` branch; and helpers for component schema references.
  */
 import { ROOT_CONTEXTS, childContext, isSchemaContext, object, type Context } from '../oas/index.ts';
@@ -45,6 +45,12 @@ const DIRECTIONS: Readonly<Record<string, Direction>> = {
 
 const DIRECTED_OWNERS: ReadonlySet<string> = new Set(['Operation', 'PathItem']);
 
+/**
+ * Members whose operations swap the directions: callbacks and webhooks, whose requests the API provider writes and the
+ * consumer reads (as compare's classifier sides them).
+ */
+const INVERTING: ReadonlySet<string> = new Set(['Operation.callbacks', 'OpenAPI.webhooks']);
+
 function opposite(direction: Direction): Direction {
   return direction === 'request' ? 'response' : 'request';
 }
@@ -66,7 +72,7 @@ function childState(state: State, key: string | number, value: Json): State {
     pointer: childPointer(state.pointer, key),
     context: childContext(state.context, key, value),
     key,
-    inverted: state.inverted !== (ownerOf(state.context) === 'Operation' && key === 'callbacks'),
+    inverted: state.inverted !== INVERTING.has(`${ownerOf(state.context)}.${key}`),
     branch: typeof key === 'number' && (state.key === 'oneOf' || state.key === 'anyOf'),
     ...(direction === undefined ? {} : { direction }),
   };

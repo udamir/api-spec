@@ -125,6 +125,30 @@ describe('walk', () => {
       '/components/schemas/Pet - false',
     ]);
   });
+  it('swaps the directions of webhooks, whose requests the provider writes, as of callbacks', () => {
+    const doc: JsonObject = {
+      ...api({}),
+      webhooks: {
+        petCreated: {
+          post: {
+            requestBody: { content: { 'application/json': { schema: { type: 'object' } } } },
+            responses: {
+              '200': { description: 'ok', content: { 'application/json': { schema: { type: 'string' } } } },
+            },
+          },
+        },
+      },
+    };
+    const seen: string[] = [];
+    mapSchemas(doc, (schema, site) => {
+      seen.push(`${site.pointer} ${site.direction ?? '-'}`);
+      return schema;
+    });
+    expect(seen).toEqual([
+      '/webhooks/petCreated/post/requestBody/content/application~1json/schema response',
+      '/webhooks/petCreated/post/responses/200/content/application~1json/schema request',
+    ]);
+  });
 });
 
 describe('mergeDocument', () => {
@@ -411,6 +435,49 @@ describe('filterByPosition', () => {
     expect(getAtPointer(document, '/components/schemas/Bare')).toEqual({
       discriminator: { propertyName: 'k' },
       oneOf: [ref('Item')],
+    });
+  });
+
+  it('drops properties whose flag comes through a $ref or an allOf part, with their required names', () => {
+    const doc = api(
+      {
+        Id: { type: 'string', readOnly: true },
+        Stamp: { type: 'string', format: 'date-time', readOnly: true },
+        Key: { allOf: [{ type: 'string' }, { writeOnly: true }] },
+        Loop: { allOf: [ref('Loop')] },
+        Thing: {
+          type: 'object',
+          required: ['id', 'name', 'secret', 'created'],
+          additionalProperties: false,
+          properties: {
+            id: ref('Id'),
+            created: { allOf: [ref('Stamp')], description: 'when' },
+            name: { type: 'string' },
+            secret: ref('Key'),
+            loop: ref('Loop'),
+          },
+        },
+      },
+      operation(ref('Thing'), ref('Thing')),
+    );
+    const { document, splits } = filterByPosition(doc);
+    expect([...splits.keys()]).toEqual(['Thing']);
+    expect(getAtPointer(document, '/components/schemas/ThingRequest')).toEqual({
+      type: 'object',
+      required: ['name', 'secret'],
+      additionalProperties: false,
+      properties: { name: { type: 'string' }, secret: ref('Key'), loop: ref('Loop') },
+    });
+    expect(getAtPointer(document, '/components/schemas/ThingResponse')).toEqual({
+      type: 'object',
+      required: ['id', 'name', 'created'],
+      additionalProperties: false,
+      properties: {
+        id: ref('Id'),
+        created: { allOf: [ref('Stamp')], description: 'when' },
+        name: { type: 'string' },
+        loop: ref('Loop'),
+      },
     });
   });
 

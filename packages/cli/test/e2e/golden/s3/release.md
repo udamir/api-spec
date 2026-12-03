@@ -42,7 +42,7 @@ None.
 
 #### `schemas/Warehouse.yaml`
 
-- `zip`: renamed to `postalCode` (request **breaking**, response non-breaking)
+- `zip`: renamed to `postalCode` (**breaking**)
 - Recorded by `SHOP-104` (`v2.0`): `rename /properties/zip to postalCode`
 
 #### `types/StockMovementKind.yaml`

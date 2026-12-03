@@ -6,16 +6,24 @@
 import { codePointCompare, deepEqual, getOr, type Json } from '../util/index.ts';
 import type { EffectiveModel, SecurityFact } from './model.ts';
 import { NodeFactory, childOf, type ModelNode } from './node.ts';
-import { schemaGraph } from './refs.ts';
+import { schemaGraph, schemaRefs } from './refs.ts';
+import { object } from '../oas/index.ts';
 import { SchemaBuilder } from './schema.ts';
 import { newSchemaWalk, schemaChanges, type SchemaWalk } from './classifySchema.ts';
 import { nodeValue, operationFields, operationSite, type OperationScope } from './classifyOperation.ts';
-import { ANNOTATION, BREAKING, NON_BREAKING, sideOf, worstClass, type Verdict } from './classifyRules.ts';
+import { ANNOTATION, BREAKING, NON_BREAKING, sideOf, worstClass, type Side, type Verdict } from './classifyRules.ts';
 import type { ChangeClass, ClassifiedChange, EndpointChanges, Position } from './classifyTypes.ts';
 
-/** The schema node of a raw schema value (references stay unresolved leaves, compared by target file). */
+const SCHEMA = object('Schema');
+
+/**
+ * The schema node of a raw schema value: references to other files stay unresolved leaves (compared by target file);
+ * fragment references (`#`, `#/properties/a`) resolve inside the value, their reference cycles found from every one
+ * of them, so a recursive schema is built as a cycle.
+ */
 function schemaNode(nodes: NodeFactory, value: Json): ModelNode {
-  return new SchemaBuilder({ doc: value, graph: schemaGraph(value, []), nodes }).schema(value, '');
+  const graph = schemaGraph(value, schemaRefs(value, SCHEMA));
+  return new SchemaBuilder({ doc: value, graph, nodes }).schema(value, '');
 }
 
 /**
@@ -56,13 +64,24 @@ function needsLess(candidate: string, removed: string): boolean {
   });
 }
 
+/** Whether requirements let a client in without credentials (no requirement at all, or the empty one `{}`). */
+function isAnonymous(requirements: readonly string[]): boolean {
+  return requirements.length === 0 || requirements.includes('{}');
+}
+
+/**
+ * Effective security requirements compared as alternative sets: breaking when a client of the before side can fail
+ * the after side. Anonymous access that is taken away is breaking (api-smart-diff 2.0.2: `security add breaking`);
+ * an alternative that is removed must be covered by an added one that needs at most its schemes and scopes.
+ */
 function securityVerdict(before: readonly string[], after: readonly string[]): Verdict {
+  if (isAnonymous(after)) return { class: NON_BREAKING, rule: 'security' };
+  if (isAnonymous(before)) return { class: BREAKING, rule: 'security' };
   const kept = new Set(after);
   const removed = before.filter((item) => !kept.has(item));
   const added = after.filter((item) => !before.includes(item));
-  const anonymous = kept.has('{}') || after.length === 0;
   const covered = removed.every((item) => added.some((candidate) => needsLess(candidate, item)));
-  return { class: anonymous || covered ? NON_BREAKING : BREAKING, rule: 'security' };
+  return { class: covered ? NON_BREAKING : BREAKING, rule: 'security' };
 }
 
 function securityFacts(model: EffectiveModel): ReadonlyMap<string, readonly string[]> {
@@ -148,6 +167,14 @@ function schemeChanges(models: Models, route: string, endpoint: string | undefin
     });
 }
 
+/**
+ * The data side of a route's request: a webhook route (`webhook <METHOD> <name>`, layout `routeKey`) is sent by the
+ * provider and read by the consumer, so its sides swap as a callback's do.
+ */
+function routeSide(route: string): Side {
+  return route.startsWith('webhook ') ? 'out' : 'in';
+}
+
 function changedEndpoint(
   models: Models,
   route: string,
@@ -160,7 +187,7 @@ function changedEndpoint(
     ...(operationId === undefined ? {} : { endpoint: operationId }),
     out: [],
   };
-  if (nodes.before.hash !== nodes.after.hash) operationFields(scope, operationSite(), nodes);
+  if (nodes.before.hash !== nodes.after.hash) operationFields(scope, operationSite(routeSide(route)), nodes);
   const changes = [
     ...scope.out,
     ...securityChanges(models, route, operationId),

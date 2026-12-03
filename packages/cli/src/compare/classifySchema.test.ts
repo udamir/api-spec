@@ -41,6 +41,14 @@ describe('classifySchemaChange', () => {
       ['/multipleOf', 'multiple-of', 'breaking'],
     ]);
     expect(classes({ multipleOf: 2 }, { multipleOf: 'x' })).toEqual([['/multipleOf', 'multiple-of', 'breaking']]);
+    expect(classes({ multipleOf: 1 }, { multipleOf: 0.1 })).toEqual([['/multipleOf', 'multiple-of', 'non-breaking']]);
+    expect(classes({ multipleOf: 0.3 }, { multipleOf: 0.1 })).toEqual([['/multipleOf', 'multiple-of', 'non-breaking']]);
+    expect(classes({ multipleOf: 0.1 }, { multipleOf: 1 }, 'response')).toEqual([
+      ['/multipleOf', 'multiple-of', 'non-breaking'],
+    ]);
+    expect(classes({ multipleOf: 0.1 }, { multipleOf: 0.25 })).toEqual([['/multipleOf', 'multiple-of', 'breaking']]);
+    expect(classes({ multipleOf: 1e-12 }, { multipleOf: 1 })).toEqual([['/multipleOf', 'multiple-of', 'breaking']]);
+    expect(classes({ multipleOf: 2 }, { multipleOf: 0 })).toEqual([['/multipleOf', 'multiple-of', 'breaking']]);
     expect(classes({ type: 'string' }, { type: 'string', readOnly: true })).toEqual([
       ['/readOnly', 'boolean-flag', 'breaking'],
     ]);
@@ -126,7 +134,14 @@ describe('classifySchemaChange', () => {
       ['/required/[=c]', 'required', 'breaking'],
     ]);
     expect(classes(base, { type: 'object', properties: { a: { type: 'string' } } }, 'response')).toEqual([
-      ['/properties/b', 'property', 'non-breaking'],
+      ['/properties/b', 'property', 'breaking'],
+    ]);
+    const hiddenFromReaders = { ...base, properties: { ...base.properties, b: { type: 'string', writeOnly: true } } };
+    expect(classes(base, hiddenFromReaders, 'response')).toEqual([['/properties/b', 'property', 'breaking']]);
+    const renamed = { type: 'object', properties: { a: { type: 'string' }, c: base.properties.b } };
+    expect(classes(base, renamed, 'response')).toEqual([
+      ['/properties/b', 'property', 'breaking'],
+      ['/properties/c', 'property', 'non-breaking'],
     ]);
     expect(classes(base, { type: 'object', properties: { a: { type: 'string' } } })).toEqual([
       ['/properties/b', 'property', 'breaking'],
@@ -139,6 +154,18 @@ describe('classifySchemaChange', () => {
     );
     expect(classes(base, { type: 'object', properties: { b: base.properties.b, a: base.properties.a } })).toEqual([
       ['/properties', 'properties-order', 'annotation'],
+    ]);
+  });
+
+  it('classifies schemas that reference themselves without overflowing the stack', () => {
+    const base = { type: 'object', properties: { a: { type: 'string' } } };
+    const selfRef = { ...base, properties: { ...base.properties, self: { $ref: '#/properties/self' } } };
+    expect(classes(base, selfRef, 'response')).toEqual([['/properties/self', 'property', 'non-breaking']]);
+    expect(classes(selfRef, { ...selfRef, description: 'd' })).toEqual([['/description', 'annotation', 'annotation']]);
+    const tree = { type: 'object', properties: { kids: { type: 'array', items: { $ref: '#' } } } };
+    expect(classes(tree, { ...tree, description: 'd' })).toEqual([
+      ['/description', 'annotation', 'annotation'],
+      ['/properties/kids/items/description', 'annotation', 'annotation'],
     ]);
   });
 
