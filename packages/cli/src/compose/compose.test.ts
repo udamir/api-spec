@@ -145,6 +145,56 @@ describe('mergeDocument', () => {
     expect(getAtPointer(merged.document, '/components/schemas/Narrow/oneOf/1/properties/x')).toBe(false);
   });
 
+  it('keeps the annotations of a discriminated union of references on the union, its branches references', () => {
+    const card = { type: 'object', properties: { kind: { type: 'string' } } };
+    const union = (extra: JsonObject): JsonObject => ({
+      ...extra,
+      discriminator: { propertyName: 'kind' },
+      oneOf: [ref('Card'), ref('Bank')],
+    });
+    const doc = api({
+      Card: card,
+      Bank: card,
+      Payment: union({ description: 'A payment', 'x-note': 'n', $comment: 'c' }),
+      Bare: union({}),
+      Tight: union({ description: 'kept per branch', required: ['kind'] }),
+      Any: { description: 'any', discriminator: { propertyName: 'kind' }, anyOf: [ref('Card')] },
+      Inline: { description: 'inline branch', discriminator: { propertyName: 'kind' }, oneOf: [card] },
+      Both: {
+        description: 'two unions',
+        discriminator: { propertyName: 'kind' },
+        oneOf: [ref('Card')],
+        anyOf: [ref('Bank')],
+      },
+    });
+    const parameter = { name: 'p', in: 'query', schema: union({ title: 'in a list' }) };
+    const merged = mergeDocument({
+      ...doc,
+      paths: { '/a': { get: { parameters: [{ name: 'q', in: 'query' }, parameter] } } },
+    });
+    expect(getAtPointer(merged.document, '/paths/~1a/get/parameters/1/schema')).toEqual(union({ title: 'in a list' }));
+    const schema = (name: string): Json | undefined => getAtPointer(merged.document, `/components/schemas/${name}`);
+    expect(schema('Payment')).toEqual(union({ description: 'A payment', 'x-note': 'n', $comment: 'c' }));
+    expect(schema('Bare')).toEqual(union({}));
+    expect(schema('Any')).toEqual({
+      description: 'any',
+      discriminator: { propertyName: 'kind' },
+      anyOf: [ref('Card')],
+    });
+    // a validation sibling, inline branches or two unions: the library distributes the siblings as before
+    expect(getAtPointer(merged.document, '/components/schemas/Tight/oneOf/0/description')).toBe('kept per branch');
+    expect(getAtPointer(merged.document, '/components/schemas/Inline/oneOf/0/description')).toBe('inline branch');
+    expect(getAtPointer(merged.document, '/components/schemas/Both/description')).toBeUndefined();
+  });
+
+  it('distributes held annotations as before when the merge moves the union', () => {
+    const card = { type: 'object', properties: { kind: { type: 'string' } } };
+    const moved = { description: 'moved', discriminator: { propertyName: 'kind' }, oneOf: [ref('Card')] };
+    const merged = mergeDocument(api({ Card: card, Wrapped: { allOf: [moved, { title: 'wrapper' }] } }));
+    expect(getAtPointer(merged.document, '/components/schemas/Wrapped/allOf')).toBeUndefined();
+    expect(getAtPointer(merged.document, '/components/schemas/Wrapped/oneOf/0/description')).toBe('moved');
+  });
+
   it('maps library issues to BD-001 and BD-003', () => {
     const doc = api({
       Bad: { allOf: [{ type: 'string' }, { type: 'integer' }] },

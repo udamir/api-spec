@@ -3,7 +3,8 @@
  * `oneOf`/`anyOf` siblings merged (projections and exclusions distributed into branches), issues taken from
  * `mergeWithIssues` (never the legacy callbacks) and mapped by category: a contradiction is BD-001, a part kept
  * unmerged, an unresolved reference, a limit or a malformed value is BD-003; removals and rewrites that keep the
- * schema equivalent are not reported. Discriminator hierarchies the merge flattens are listed for BD-002.
+ * schema equivalent are not reported. Discriminator hierarchies the merge flattens are listed for BD-002. The
+ * annotations of a discriminated union of references stay on the union (`unions.ts`).
  */
 import { mergeWithIssues, type MergeIssue } from 'allof-merge';
 import {
@@ -18,6 +19,7 @@ import {
   type Json,
   type JsonObject,
 } from '../util/index.ts';
+import { holdUnionAnnotations, restoreUnionAnnotations } from './unions.ts';
 import { componentName } from './walk.ts';
 
 export interface ComposeIssue {
@@ -97,6 +99,14 @@ function issueKey(issue: ComposeIssue): string {
 
 /** Merges every `allOf`, `$ref` sibling and `oneOf`/`anyOf` sibling of an OpenAPI 3.1 document. */
 export function mergeDocument(doc: JsonObject): MergedDocument {
+  const held = holdUnionAnnotations(doc);
+  if (held.held.size === 0) return mergeOnce(doc);
+  const merged = mergeOnce(held.doc);
+  const restored = restoreUnionAnnotations(merged.document, held.held);
+  return restored === undefined ? mergeOnce(doc) : { ...merged, document: restored };
+}
+
+function mergeOnce(doc: JsonObject): MergedDocument {
   const { result, issues } = mergeWithIssues(doc, {
     mergeRefSibling: true,
     mergeCombinarySibling: true,
