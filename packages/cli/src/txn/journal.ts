@@ -68,10 +68,14 @@ async function readOrMissing(path: string): Promise<Uint8Array | undefined> {
   }
 }
 
-/** Writes a file durably: content, fsync, close. */
+/**
+ * Writes a file durably: content, fsync, close. The file is created exclusively after any entry at the path is removed,
+ * so a symbolic link planted there (a temporary name in a cloned repository) is replaced, never followed.
+ */
 async function writeDurable(path: string, bytes: Uint8Array | string): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
-  const handle = await open(path, 'w');
+  await rm(path, { force: true });
+  const handle = await open(path, 'wx');
   try {
     await handle.writeFile(bytes);
     await handle.sync();
@@ -219,7 +223,8 @@ function addFolders(folders: Set<string>, path: string): void {
 async function writeAtomic(root: string, change: StagedChange & { readonly bytes: Uint8Array }): Promise<void> {
   const target = absolute(root, change.path);
   await mkdir(dirname(target), { recursive: true });
-  await writeFile(`${target}${TEMP_SUFFIX}`, change.bytes);
+  await rm(`${target}${TEMP_SUFFIX}`, { force: true });
+  await writeFile(`${target}${TEMP_SUFFIX}`, change.bytes, { flag: 'wx' });
   await rename(`${target}${TEMP_SUFFIX}`, target);
 }
 

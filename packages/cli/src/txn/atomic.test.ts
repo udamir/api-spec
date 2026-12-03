@@ -59,7 +59,7 @@ async function oldTree(): Promise<string> {
 }
 
 function fsyncs(): number {
-  return vi.mocked(open).mock.calls.filter(([, flags]) => flags === 'w').length;
+  return vi.mocked(open).mock.calls.filter(([, flags]) => flags === 'wx').length;
 }
 
 describe('atomic commits', () => {
