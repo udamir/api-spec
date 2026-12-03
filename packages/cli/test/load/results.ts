@@ -19,6 +19,8 @@ export interface StepResult {
   readonly step: StepName;
   readonly scale: Scale;
   readonly wallMs: number;
+  /** User + system CPU time; `null` when it could not be read */
+  readonly cpuMs: number | null;
   /** `null` when the RSS could not be read */
   readonly peakRssMb: number | null;
   /** Bytes the step printed on stdout (its report) */
@@ -84,13 +86,13 @@ const STATUS_MARK: Record<StepStatus, string> = {
 /** The Markdown summary table (one row per measured step, then the pending steps). */
 export function summaryTable(results: readonly ProfileResult[]): string {
   const lines = [
-    '| Profile | Step | Scale | Wall ms | Peak RSS MB | Output bytes | Exit | Budget ms | Budget MB | Status |',
-    '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |',
+    '| Profile | Step | Scale | Wall ms | CPU ms | Peak RSS MB | Output bytes | Exit | Budget ms | Budget MB | Status |',
+    '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |',
   ];
   for (const result of results)
     for (const step of result.steps)
       lines.push(
-        `| ${step.profile} | ${step.step} | ${step.scale} | ${cell(step.wallMs)} | ${cell(step.peakRssMb)} | ${step.outputBytes} | ${step.exitCode} | ${step.budget.wallMs} | ${step.budget.rssMb} | ${STATUS_MARK[step.status]} |`,
+        `| ${step.profile} | ${step.step} | ${step.scale} | ${cell(step.wallMs)} | ${cell(step.cpuMs)} | ${cell(step.peakRssMb)} | ${step.outputBytes} | ${step.exitCode} | ${step.budget.wallMs} | ${step.budget.rssMb} | ${STATUS_MARK[step.status]} |`,
       );
   const pending = results.flatMap((result) => result.pending.map((step) => `${result.profile}: ${step}`));
   const shapes = results.map(

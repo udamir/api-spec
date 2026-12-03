@@ -75,6 +75,20 @@ const FULL_DEFAULTS: StepBudgets = {
   'merge-file': { wallMs: 300, rssMb: 512, source: 'AD UC-19 driver p95 300 ms' },
 };
 
+/**
+ * The reference-graph profiles at smoke scale (10 and 20 schemas, under 70 tree files): the size of `deep-cascade`'s
+ * smoke tree, whose steps take under a second and 200 MB; a reported condition (cycles, contradictions) must not cost
+ * more than a few seconds and 512 MB (performance-001, -002, -003, -007).
+ */
+const GRAPH_SMOKE: Partial<StepBudgets> = Object.fromEntries(
+  (['migration-apply', 'check', 'fix-plan', 'bundle', 'diff', 'changelog'] as const).map((step) => [
+    step,
+    { wallMs: 10_000, rssMb: 512, source: 'harness: a 10-20 schema graph, reported conditions within seconds' },
+  ]),
+);
+
+const SMOKE_OVERRIDES: Overrides = { 'cyclic-allof': GRAPH_SMOKE, 'deep-allof': GRAPH_SMOKE };
+
 const FULL_OVERRIDES: Overrides = {
   'huge-operation': {
     'merge-file': { wallMs: 5_000, rssMb: 1024, source: 'harness (UC-19 states no target for a 50,000-line file)' },
@@ -92,12 +106,14 @@ function table(defaults: StepBudgets, overrides: Overrides): Readonly<Record<Pro
     'deep-cascade': row('deep-cascade'),
     'many-issues': row('many-issues'),
     'long-history': row('long-history'),
+    'cyclic-allof': row('cyclic-allof'),
+    'deep-allof': row('deep-allof'),
   };
 }
 
 /** The targets no budget exceeds. */
 export const CEILINGS: Readonly<Record<Scale, Readonly<Record<ProfileName, StepBudgets>>>> = {
-  smoke: table(SMOKE_DEFAULTS, {}),
+  smoke: table(SMOKE_DEFAULTS, SMOKE_OVERRIDES),
   full: table(FULL_DEFAULTS, FULL_OVERRIDES),
 };
 
@@ -187,6 +203,8 @@ export const MEASURED: Readonly<Record<Scale, Measured>> = {
       rebase: [1146, 162],
       'merge-file': [82, 64],
     },
+    'cyclic-allof': {},
+    'deep-allof': {},
   },
   full: {
     'many-operations': {
@@ -266,6 +284,8 @@ export const MEASURED: Readonly<Record<Scale, Measured>> = {
       rebase: [2231, 260],
       'merge-file': [85, 66],
     },
+    'cyclic-allof': {},
+    'deep-allof': {},
   },
 };
 
@@ -312,6 +332,8 @@ function budgets(scale: Scale): Readonly<Record<ProfileName, StepBudgets>> {
     'deep-cascade': profile('deep-cascade'),
     'many-issues': profile('many-issues'),
     'long-history': profile('long-history'),
+    'cyclic-allof': profile('cyclic-allof'),
+    'deep-allof': profile('deep-allof'),
   };
 }
 

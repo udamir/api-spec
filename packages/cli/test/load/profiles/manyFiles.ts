@@ -60,8 +60,7 @@ function paths(size: Size): Record<string, Json> {
   return result;
 }
 
-function generate(scale: Scale): Generated {
-  const size = SIZES[scale];
+function generateSize(size: Size): Generated {
   return {
     input: contract({ title: 'many-files', paths: paths(size), schemas: schemas(size), tags: ['files'] }),
     migrations: [],
@@ -80,8 +79,19 @@ function generate(scale: Scale): Generated {
 export const MANY_FILES: Profile = {
   name: 'many-files',
   stresses: 'tree load, store, graph',
-  generate,
+  generate: (scale) => generateSize(SIZES[scale]),
   history: 'branch',
   steps: ['init', 'check', 'fix-plan', 'bundle', 'migration-capture', 'merge-file'],
   pending: [],
+  sweep: {
+    unit: 'tree files',
+    sizes: { smoke: [1000, 2000, 4000], full: [2500, 5000, 10000, 20000] },
+    generate: (n) =>
+      generateSize({
+        endpoints: Math.round(n * 0.3),
+        schemas: Math.round(n * 0.25),
+        types: Math.round(n * 0.4),
+        views: Math.round(n * 0.05),
+      }),
+  },
 };

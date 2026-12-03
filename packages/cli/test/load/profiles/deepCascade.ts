@@ -9,8 +9,7 @@ import { prng } from '../prng.ts';
 
 const LENGTH: Record<Scale, number> = { smoke: 20, full: 40 };
 
-function generate(scale: Scale): Generated {
-  const length = LENGTH[scale];
+function generateSize(length: number): Generated {
   const rng = prng('deep-cascade');
   const schemas: Record<string, Json> = {};
   for (let i = 0; i < length; i++)
@@ -52,8 +51,13 @@ function generate(scale: Scale): Generated {
 export const DEEP_CASCADE: Profile = {
   name: 'deep-cascade',
   stresses: 'cascade depth, history entries',
-  generate,
+  generate: (scale) => generateSize(LENGTH[scale]),
   history: 'branch',
   steps: ['init', 'migration-apply', 'check', 'fix-plan', 'bundle', 'diff', 'changelog', 'merge-file'],
   pending: [],
+  sweep: {
+    unit: 'chain length',
+    sizes: { smoke: [20, 40, 80], full: [40, 80, 160, 320, 640] },
+    generate: generateSize,
+  },
 };

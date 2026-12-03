@@ -1,5 +1,6 @@
 /** Every load profile, in SCENARIO.md order. */
 import { PROFILE_NAMES, type Profile, type ProfileName } from '../profile.ts';
+import { CYCLIC_ALLOF, DEEP_ALLOF } from './allOfGraphs.ts';
 import { DEEP_CASCADE } from './deepCascade.ts';
 import { HUGE_OPERATION } from './hugeOperation.ts';
 import { LONG_HISTORY } from './longHistory.ts';
@@ -18,6 +19,8 @@ export const PROFILES: Readonly<Record<ProfileName, Profile>> = {
   'deep-cascade': DEEP_CASCADE,
   'many-issues': MANY_ISSUES,
   'long-history': LONG_HISTORY,
+  'cyclic-allof': CYCLIC_ALLOF,
+  'deep-allof': DEEP_ALLOF,
 };
 
 export function isProfileName(name: string): name is ProfileName {

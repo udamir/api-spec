@@ -52,8 +52,7 @@ function paths(size: Size): Record<string, Json> {
   return result;
 }
 
-function generate(scale: Scale): Generated {
-  const size = SIZES[scale];
+function generateSize(size: Size): Generated {
   return {
     input: contract({ title: 'wide-cascade', paths: paths(size), schemas: schemas(size), tags: ['wide'] }),
     migrations: [
@@ -84,8 +83,13 @@ function generate(scale: Scale): Generated {
 export const WIDE_CASCADE: Profile = {
   name: 'wide-cascade',
   stresses: 'cascade, version derivation, diff collapsing',
-  generate,
+  generate: (scale) => generateSize(SIZES[scale]),
   history: 'branch',
   steps: ['init', 'migration-apply', 'check', 'fix-plan', 'bundle', 'diff', 'changelog', 'merge-file'],
   pending: [],
+  sweep: {
+    unit: 'endpoints',
+    sizes: { smoke: [150, 300, 600], full: [250, 500, 1000, 2000, 3000] },
+    generate: (n) => generateSize({ bases: Math.max(1, Math.round(n / 100)), viewsPerBase: 10, endpoints: n }),
+  },
 };

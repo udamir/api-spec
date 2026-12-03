@@ -54,8 +54,7 @@ export function endpointChanges(spec: ResourceSpec, label: string): ChangeGroup 
   };
 }
 
-function generate(scale: Scale): Generated {
-  const size = SIZES[scale];
+function generateSize(size: Size): Generated {
   const specs = resources({ resources: size.objects * 2, objects: size.objects, groups: size.groups }).map((spec) => ({
     ...spec,
     operations: 1,
@@ -84,7 +83,7 @@ function generate(scale: Scale): Generated {
 export const MANY_CHANGES: Profile = {
   name: 'many-changes',
   stresses: 'migration apply, capture, tidy, diff, changelog',
-  generate,
+  generate: (scale) => generateSize(SIZES[scale]),
   history: 'branch',
   steps: [
     'init',
@@ -99,4 +98,9 @@ export const MANY_CHANGES: Profile = {
     'merge-file',
   ],
   pending: [],
+  sweep: {
+    unit: 'changed files',
+    sizes: { smoke: [50, 100, 200], full: [125, 250, 500, 1000] },
+    generate: (n) => generateSize({ objects: Math.round(n / 2), enums: Math.max(1, Math.round(n / 20)), groups: 20 }),
+  },
 };

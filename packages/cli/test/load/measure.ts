@@ -1,8 +1,8 @@
 /**
- * Runs one CLI step as a child process and measures it: wall time (around the spawn), peak RSS of the child, the bytes
- * it printed and its exit code. Peak RSS comes from `/usr/bin/time -l` (macOS, bytes), `/usr/bin/time -v` (Linux,
- * kilobytes) or, when `/usr/bin/time` is missing (or `LOAD_RSS=probe`), from `process.resourceUsage().maxRSS` written by
- * a preloaded probe module at the child's exit.
+ * Runs one CLI step as a child process and measures it: wall time (around the spawn), CPU time (user + system) and peak
+ * RSS of the child, the bytes it printed and its exit code. CPU time and peak RSS come from `/usr/bin/time -l` (macOS, bytes), `/usr/bin/time -v` (Linux,
+ * kilobytes) or, when `/usr/bin/time` is missing (or `LOAD_RSS=probe`), from `process.resourceUsage()` written by a
+ * preloaded probe module at the child's exit (`maxRSS` and the user and system CPU microseconds).
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -16,7 +16,10 @@ const TIME = '/usr/bin/time';
 const PROBE_ENV = 'ASPEC_LOAD_RSS_FILE';
 const PROBE_SOURCE = `import { writeFileSync } from 'node:fs';
 process.on('exit', () => {
-  try { writeFileSync(process.env.${PROBE_ENV}, String(process.resourceUsage().maxRSS)); } catch {}
+  try {
+    const usage = process.resourceUsage();
+    writeFileSync(process.env.${PROBE_ENV}, usage.maxRSS + ' ' + (usage.userCPUTime + usage.systemCPUTime));
+  } catch {}
 });
 `;
 
@@ -37,6 +40,17 @@ export function parseTimeRss(stderr: string, method: 'time-l' | 'time-v'): numbe
   return method === 'time-l' ? Number(value) : Number(value) * 1024;
 }
 
+/** CPU time (user + system) in ms from `/usr/bin/time` output (the last report wins). */
+export function parseTimeCpu(stderr: string, method: 'time-l' | 'time-v'): number | undefined {
+  if (method === 'time-l') {
+    const match = [...stderr.matchAll(/[\d.]+ real\s+([\d.]+) user\s+([\d.]+) sys/g)].at(-1);
+    return match === undefined ? undefined : (Number(match[1]) + Number(match[2])) * 1000;
+  }
+  const user = [...stderr.matchAll(/User time \(seconds\): ([\d.]+)/g)].at(-1)?.[1];
+  const system = [...stderr.matchAll(/System time \(seconds\): ([\d.]+)/g)].at(-1)?.[1];
+  return user === undefined || system === undefined ? undefined : (Number(user) + Number(system)) * 1000;
+}
+
 /** Removes the `/usr/bin/time` report from the end of stderr. */
 export function stripTimeReport(stderr: string, method: RssMethod): string {
   if (method === 'probe') return stderr;
@@ -52,6 +66,8 @@ export interface Measured {
   readonly wallMs: number;
   /** Peak RSS in bytes, or `undefined` when it could not be read */
   readonly peakRss: number | undefined;
+  /** User + system CPU time in ms, or `undefined` when it could not be read */
+  readonly cpuMs: number | undefined;
   readonly stdout: Buffer;
   readonly stderr: string;
   readonly method: RssMethod;
@@ -78,12 +94,16 @@ function command(options: MeasureOptions, method: RssMethod, probe: { module: st
   return method === 'time-v' ? [TIME, '-v', ...run] : run;
 }
 
-async function probeRss(out: string): Promise<number | undefined> {
+/** The probe's reading: peak RSS in bytes and CPU time in ms (each `undefined` when missing). */
+export async function readProbe(out: string): Promise<{ peakRss?: number; cpuMs?: number }> {
   try {
-    const kilobytes = Number(await readFile(out, 'utf8'));
-    return Number.isFinite(kilobytes) && kilobytes > 0 ? kilobytes * 1024 : undefined;
+    const [kilobytes, micros] = (await readFile(out, 'utf8')).trim().split(' ').map(Number);
+    return {
+      ...(kilobytes !== undefined && Number.isFinite(kilobytes) && kilobytes > 0 ? { peakRss: kilobytes * 1024 } : {}),
+      ...(micros !== undefined && Number.isFinite(micros) ? { cpuMs: micros / 1000 } : {}),
+    };
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -116,11 +136,12 @@ export async function measure(options: MeasureOptions): Promise<Measured> {
     });
   });
   const wallMs = performance.now() - started;
-  const peakRss = method === 'probe' ? await probeRss(probe.out) : parseTimeRss(outcome.stderr, method);
+  const probed = method === 'probe' ? await readProbe(probe.out) : {};
   return {
     exitCode: outcome.code,
     wallMs,
-    peakRss,
+    peakRss: method === 'probe' ? probed.peakRss : parseTimeRss(outcome.stderr, method),
+    cpuMs: method === 'probe' ? probed.cpuMs : parseTimeCpu(outcome.stderr, method),
     stdout: outcome.stdout,
     stderr: stripTimeReport(outcome.stderr, method),
     method,
