@@ -25,6 +25,25 @@ describe('schemas stage', () => {
     expect(await stageFindings(SCHEMAS_STAGE, ordersFiles('isolated'))).toEqual([]);
   });
 
+  it('reports a jsonSchemaDialect other than the OpenAPI 3.1 base dialect in openapi.yaml (SC-010, issues-07)', async () => {
+    const root = shared['openapi.yaml'] ?? '';
+    const dialect = (value: string): Record<string, string> => ({
+      'openapi.yaml': root.replace('openapi: 3.1.0\n', `openapi: 3.1.0\njsonSchemaDialect: ${value}\n`),
+    });
+    const foreign = await stageFindings(
+      SCHEMAS_STAGE,
+      withFiles(shared, dialect('https://json-schema.org/draft/2019-09/schema')),
+    );
+    expect(brief(foreign)).toEqual(['SC-010 foreign-dialect openapi.yaml /jsonSchemaDialect']);
+    expect(foreign[0]).toMatchObject({
+      actual: 'https://json-schema.org/draft/2019-09/schema',
+      expected: 'https://spec.openapis.org/oas/3.1/dialect/base',
+      location: { range: { startLine: 3 } },
+    });
+    const base = withFiles(shared, dialect('https://spec.openapis.org/oas/3.1/dialect/base'));
+    expect(await stageFindings(SCHEMAS_STAGE, base)).toEqual([]);
+  });
+
   it('reports schema identifiers and foreign dialects (SC-010)', async () => {
     const files = withFiles(shared, {
       'schemas/A.yaml': modelFile({

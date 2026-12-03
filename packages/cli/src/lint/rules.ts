@@ -35,7 +35,8 @@ const SCHEMA_RULES: readonly RuleDef[] = [
     id: 'SC-010',
     level: 'E',
     title: 'schema-identifiers',
-    description: 'A schema uses $id, $anchor, $dynamicRef, $dynamicAnchor, or a $schema other than the 3.1 dialect.',
+    description:
+      'A schema uses $id, $anchor, $dynamicRef, $dynamicAnchor, or a $schema other than the 3.1 dialect; or openapi.yaml sets a jsonSchemaDialect other than the OpenAPI 3.1 base dialect.',
     fixability: 'manual',
     action: 'Remove the keyword in the migration; reference files instead.',
     templates: {
@@ -44,6 +45,7 @@ const SCHEMA_RULES: readonly RuleDef[] = [
       'dynamic-ref': 'The schema uses $dynamicRef.',
       'dynamic-anchor': 'The schema declares $dynamicAnchor.',
       'foreign-schema': 'The schema declares a $schema other than the JSON Schema 2020-12 dialect.',
+      'foreign-dialect': 'The document declares a jsonSchemaDialect other than the OpenAPI 3.1 base dialect.',
     },
   }),
   defineRule({

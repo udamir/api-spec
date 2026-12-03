@@ -200,6 +200,21 @@ describe('aspec bundle', () => {
     expect(typeof register).toBe('function');
   });
 
+  it('refuses a tree whose openapi.yaml declares a foreign jsonSchemaDialect (SC-010, issues-07)', async () => {
+    const files = ordersFiles('shared');
+    const root = (files['openapi.yaml'] ?? '').replace(
+      'openapi: 3.1.0\n',
+      'openapi: 3.1.0\njsonSchemaDialect: https://json-schema.org/draft/2019-09/schema\n',
+    );
+    const cwd = await repository({ ...files, 'openapi.yaml': root });
+    const refused = await runCli(['bundle', '--out', 'out.yaml'], cwd);
+    expect(refused.exitCode).toBe(1);
+    expect(refused.report?.findings.map((item) => `${item.rule} ${item.message.template}`)).toContain(
+      'SC-010 foreign-dialect',
+    );
+    expect(await readdir(cwd)).not.toContain('out.yaml');
+  });
+
   it('stops on an edit no migration records (RV-016 from the check stage)', async () => {
     const repo = await ordersRepo();
     const order = 'schemas/Order.yaml';

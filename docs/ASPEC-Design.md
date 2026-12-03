@@ -1098,7 +1098,7 @@ Rule selectors are a rule ID (`RV-001`), a family wildcard (`NM-*`) or a family.
 6. **Composition analysis.** The `allOf` and projection merge of the render bundle runs in memory, so a tree that would fail `bundle` fails `check`.
 7. **Version and history rules.** RV rules against the migration, the history entries, the inventory and, with `--target`, the target.
 
-**Changed-file scope.** `--changed-since <ref>` and `--staged` build the full graph and report findings whose locations are in changed files or reference them transitively. `--staged` reads the index, so it checks exactly what will be committed. **Cache.** Parse and per-file results are keyed by content hash, graph rules by the closure of changed files, engine results by document digest; `--no-cache` gives the same report.
+**Changed-file scope.** `--changed-since <ref>` and `--staged` build the full graph and report findings whose locations are in changed files or reference them transitively; a deleted file counts as changed, so the files whose references it leaves dangling stay in scope, and a finding that blocks a mandatory step is always reported. `--staged` reads the index, so it checks exactly what will be committed. **Cache.** Parse and per-file results are keyed by content hash, graph rules by the closure of changed files, engine results by document digest; `--no-cache` gives the same report.
 
 ### 11.3 Rules
 
@@ -1126,7 +1126,7 @@ The rule families of the reference linting design apply to the assembled documen
 | RV-018 | W | A change with no effect at the base, or a `remove` and an `add` of the same content in one migration (probably a rename or move; use `rename`) | `migration tidy` |
 | RV-019 | E | A change's precondition fails at the base (adding an existing node, removing or updating a missing one) | Fix the change; after a rebase, resolve |
 | RV-020 | E | A `conflict:` block remains in the migration | `aspec resolve` |
-| ME-004 to ME-011 | E/W | Projection shape: a sibling loosens its target; a field required and excluded; `false` outside a projection; a validation sibling next to a reference into `types/` | Per rule |
+| ME-004 to ME-011 | E/W | Projection shape: a sibling loosens its target; a field required and excluded (required by the projection or by its target); `false` outside a projection; a validation sibling next to a reference into `types/` | Per rule |
 | IS-002 | E | Isolated mode: an endpoint references a `schemas/` file other than an error model (from an error response) or its own recursive file | Inline the schema in the migration |
 | IS-003 | E | A file that is used as an enum is not a pure enum | Manual |
 | IS-009 | E | An error model reached from a request, a parameter or a success response | Use an inline copy, or split the model |
@@ -1134,7 +1134,7 @@ The rule families of the reference linting design apply to the assembled documen
 | IS-011 | W | A header parameter OpenAPI ignores or that carries credentials (`Authorization`, `Accept`, `Content-Type`, `lint.credentialHeaderPatterns`) | Use a security scheme or media types |
 | IS-012 | W | Members of a copy group (same `x-aspec-schema`) differ structurally | Apply the change to all members, or rename the marker of the one that diverges on purpose |
 | IS-015 | I | Response copies (same `x-aspec-response`) differ | Same |
-| SC-010 | E | `$id`, `$anchor`, `$dynamicRef`, `$dynamicAnchor`, or a foreign `$schema` | Manual |
+| SC-010 | E | `$id`, `$anchor`, `$dynamicRef`, `$dynamicAnchor`, or a foreign `$schema`; a `jsonSchemaDialect` in `openapi.yaml` other than the 3.1 base dialect (§5.8) | Manual |
 | SC-011 | N | A discriminator with implicit mapping values | Safe: make them explicit |
 | SC-012 | E | A validation sibling next to a reference to a type or error model | Inline schema with `x-aspec-derived-from` |
 | SC-013 | E | A `default` not valid against its schema | Manual |
