@@ -267,15 +267,36 @@ function requiredNames(schema: ModelNode): Set<string> {
   return new Set(membersOf(childOf(schema, 'required')).filter(isString));
 }
 
+/**
+ * Whether a schema declares a property, in its own `properties` or in the target of its `$ref`. An unresolved target
+ * (a raw view or projection) or a cycle may declare it.
+ */
+function declares(schema: ModelNode, name: string): boolean {
+  const own = childOf(childOf(schema, 'properties'), name);
+  if (own !== undefined) return !isFalse(own);
+  const target = childOf(schema, '$ref');
+  if (target === undefined) return false;
+  return target.t !== 'map' || declares(target, name);
+}
+
+/**
+ * An exclusion is a constraint only when the property is declared on the other side: excluding a property the other
+ * side never declared (a field added to a base schema and excluded from one projection) is as breaking as adding an
+ * optional property, that is not at all (AD §7.1).
+ */
+function exclusion(other: ModelNode, name: string, cls: ChangeClass): Verdict {
+  return { class: declares(other, name) ? cls : NON_BREAKING, rule: 'property-exclusion' };
+}
+
 function propertyAdded(at: KeywordSite, name: string, node: ModelNode): Verdict {
-  if (isFalse(node)) return { class: tighten(at.side), rule: 'property-exclusion' };
+  if (isFalse(node)) return exclusion(at.parents.before, name, tighten(at.side));
   const breaks =
     at.side === 'in' && requiredNames(at.parents.after).has(name) && childOf(node, 'default') === undefined;
   return { class: breaks ? BREAKING : NON_BREAKING, rule: 'property' };
 }
 
 function propertyRemoved(at: KeywordSite, name: string, node: ModelNode): Verdict {
-  if (isFalse(node)) return { class: loosen(at.side), rule: 'property-exclusion' };
+  if (isFalse(node)) return exclusion(at.parents.after, name, loosen(at.side));
   const breaks = at.side === 'in' || requiredNames(at.parents.before).has(name);
   return { class: breaks ? BREAKING : NON_BREAKING, rule: 'property' };
 }

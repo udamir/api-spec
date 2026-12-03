@@ -29,6 +29,17 @@ const body = (schema: JsonObject, extra: JsonObject = {}): JsonObject => ({
   responses: { '200': { description: 'ok' } },
 });
 
+const orderSchema = (extra: JsonObject): JsonObject => ({
+  description: 'An order',
+  type: 'object',
+  properties: { id: { type: 'string' }, ...extra },
+});
+
+const withOrder = (schema: JsonObject): JsonObject => ({ components: { schemas: { Order: schema } } });
+
+const orderRequest = (properties?: JsonObject): JsonObject =>
+  body({ $ref: '#/components/schemas/Order', description: 'x', ...(properties ? { properties } : {}) });
+
 const encoded = (encoding?: JsonObject): JsonObject => ({
   requestBody: { content: { 'multipart/form-data': { ...(encoding ? { encoding } : {}), example: 1 } } },
   responses: {},
@@ -91,6 +102,19 @@ describe('classifyEndpoints', () => {
     expect(endpoint(a, empty).map((item) => [item.status, item.class])).toEqual([['removed', 'breaking']]);
     expect(endpoint({ ...empty, ...anonymousPath }, empty)[0]?.operationId).toBeUndefined();
     expect(endpoint(empty, { ...empty, ...anonymousPath })[0]?.changes[0]?.context).toEqual({ route: 'GET /x' });
+  });
+
+  it('does not break a request that excludes a property the base schema gains (add-field with --in)', () => {
+    const before = doc(orderRequest(), withOrder(orderSchema({})));
+    const after = doc(orderRequest({ tracking: false }), withOrder(orderSchema({ tracking: { type: 'string' } })));
+    const pointer = '/requestBody/content/application~1json/schema';
+    expect(rows(before, after)).toEqual([
+      [`${pointer}/$ref/properties/tracking`, 'property', 'non-breaking'],
+      [`${pointer}/properties/tracking`, 'property-exclusion', 'non-breaking'],
+    ]);
+    const exposed = doc(orderRequest(), withOrder(orderSchema({ tracking: { type: 'string' } })));
+    expect(rows(exposed, after)).toEqual([[`${pointer}/properties/tracking`, 'property-exclusion', 'breaking']]);
+    expect(rows(after, exposed)).toEqual([[`${pointer}/properties/tracking`, 'property-exclusion', 'non-breaking']]);
   });
 
   it('marks endpoints that become deprecated', () => {

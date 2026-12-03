@@ -271,7 +271,10 @@ async function mergedModified(ctx: StageContext, git: GitContext, base: BaseTree
   }
 }
 
-/** RV-009: the target changed files the migration or its cascade touches since the base. */
+/**
+ * RV-009: the target changed files the migration or its cascade touches since the base. The inventory is not one of
+ * them: it merges as an append-only list (AD §9.5), so every migration merged meanwhile would otherwise block the branch.
+ */
 export async function targetMoved(input: {
   git: GitContext;
   expected: ExpectedOk;
@@ -279,7 +282,7 @@ export async function targetMoved(input: {
 }): Promise<string[]> {
   const base = input.expected.base.commit;
   if (base === undefined || base === input.target.commit) return [];
-  const touched = new Set(input.expected.changed);
+  const touched = new Set(input.expected.changed.filter((path) => path !== INVENTORY_FILE));
   const changed = await diffNameStatus(input.git, base, input.target.commit);
   return sortCodePoint(
     new Set(

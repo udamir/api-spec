@@ -156,6 +156,12 @@ describe('classifySchemaChange', () => {
     expect(
       classes({ type: 'object', properties: { a: false } }, { type: 'object', properties: { a: { type: 'string' } } }),
     ).toEqual([['/properties/a', 'schema-shape', 'non-breaking']]);
+    expect(classes({ type: 'object', properties: {} }, { type: 'object', properties: { id: false } })).toEqual([
+      ['/properties/id', 'property-exclusion', 'non-breaking'],
+    ]);
+    expect(
+      classes({ type: 'object', properties: { id: false } }, { type: 'object', properties: {} }, 'response'),
+    ).toEqual([['/properties/id', 'property-exclusion', 'non-breaking']]);
     expect(classes({ type: 'object', properties: { a: true } }, { type: 'object', properties: { a: {} } })).toEqual([]);
     expect(classes({ type: 'string' }, true)).toEqual([['', 'schema-shape', 'non-breaking']]);
     expect(classes(true, { type: 'string' })).toEqual([['', 'schema-shape', 'breaking']]);

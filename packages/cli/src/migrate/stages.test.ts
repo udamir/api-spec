@@ -185,6 +185,11 @@ describe('migration-rules', () => {
       join(repo.dir, 'schemas/Schedule.yaml'),
       (await readText(repo.dir, 'schemas/Schedule.yaml')).replace('endTs:\n', 'end:\n'),
     );
+    // another migration merged on the target appends to the inventory, which merges as an append-only list
+    await repo.write({
+      'migrations.yaml':
+        '# Generated\nmigrations:\n  - $ref: ./migrations/LB-1.yaml\n  - $ref: ./migrations/LB-2.yaml\n',
+    });
     await repo.commit('main moves');
     await repo.checkout('feature');
     const target = await runCli(['check', '--target', 'main', '--report', 'json'], repo.dir);
