@@ -113,6 +113,23 @@ describe('nodes', () => {
       b: 'c',
     });
   });
+
+  it('normalizes discriminator mapping values and writes aliased files as their stand-in', () => {
+    const value = {
+      oneOf: [{ $ref: './Card.yaml#/v1.0/inner' }],
+      discriminator: { propertyName: 'k', mapping: { a: './Card.yaml#/v1.0', b: './Bank.yaml', c: 1, d: 'https://x' } },
+      properties: { discriminator: 'plain', other: { discriminator: { propertyName: 'k' } } },
+    };
+    const alias = (file: string): string | undefined => (file === 'schemas/Card.yaml' ? 'copy:1' : undefined);
+    expect(normalizeRefs(value, 'schemas/Payment.yaml', alias)).toEqual({
+      oneOf: [{ $ref: 'copy:1#/inner' }],
+      discriminator: {
+        propertyName: 'k',
+        mapping: { a: 'copy:1#', b: 'schemas/Bank.yaml#', c: 1, d: 'https://x' },
+      },
+      properties: { discriminator: 'plain', other: { discriminator: { propertyName: 'k' } } },
+    });
+  });
 });
 
 describe('document validator', () => {

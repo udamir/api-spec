@@ -1,6 +1,6 @@
 /**
  * Sharing-mode rules (AD §4.5, §11.3): in isolated mode an endpoint references only error models (from error
- * responses) and recursive files in `schemas/` (IS-002); an error model is never reached from a request, a parameter
+ * responses), recursive files and its own copy files (`schemas/<Op><Name>.yaml`) in `schemas/` (IS-002); an error model is never reached from a request, a parameter
  * or a success response (IS-009); header parameters OpenAPI ignores or that carry credentials (IS-011).
  */
 import { closures, type ResolvedEdge } from '../../graph/index.ts';
@@ -8,7 +8,7 @@ import { filesOfKind, type Manifest, type Tree } from '../../layout/index.ts';
 import type { Finding } from '../../report/index.ts';
 import { childPointer, getOr, getProp, isJsonObject, isString } from '../../util/index.ts';
 import { treeFinding } from '../finding.ts';
-import { errorModels, isErrorUse, recursiveFiles } from '../models.ts';
+import { endpointCopyFiles, errorModels, isErrorUse, recursiveFiles } from '../models.ts';
 import { fileNodes } from '../nodes.ts';
 import type { Stage, StageContext } from '../types.ts';
 
@@ -27,9 +27,11 @@ function isolatedFindings(ctx: StageContext): Finding[] {
   const graph = ctx.graph();
   const errors = errorModels(ctx.tree, graph);
   const recursive = recursiveFiles(ctx.tree, graph);
+  const copies = endpointCopyFiles(ctx.tree, graph);
   return endpointEdges(ctx).flatMap((edge) => {
     const target = edge.target.file;
-    const allowed = recursive.has(target) || (errors.has(target) && isErrorUse(edge.use));
+    const own = copies.get(target) === edge.from;
+    const allowed = own || recursive.has(target) || (errors.has(target) && isErrorUse(edge.use));
     const shared = ctx.tree.files.get(target)?.folder === 'schemas';
     return shared && !allowed ? [edgeFinding(ctx.tree, edge, 'IS-002', 'shared-schema')] : [];
   });

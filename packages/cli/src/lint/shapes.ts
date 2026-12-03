@@ -12,7 +12,7 @@ import {
   type Json,
   type JsonObject,
 } from '../util/index.ts';
-import { normalizeRefs } from './nodes.ts';
+import { normalizeRefs, type RefAlias } from './nodes.ts';
 
 /** Keywords that annotate a schema without changing what it accepts (AD §5.3 list plus `example`, `externalDocs`). */
 export const ANNOTATIONS: ReadonlySet<string> = new Set([
@@ -40,14 +40,14 @@ function structure(value: Json): Json {
 }
 
 /** The structural shape of a schema in a file: canonical JSON without annotations, references normalized. */
-export function structuralShape(value: Json, file: string): string {
-  return canonicalJson(structure(normalizeRefs(value, file)));
+export function structuralShape(value: Json, file: string, alias?: RefAlias): string {
+  return canonicalJson(structure(normalizeRefs(value, file, alias)));
 }
 
 /** The full shape of a node in a file without one marker key: canonical JSON, references normalized. */
-export function fullShape(value: JsonObject, file: string, marker: string): string {
+export function fullShape(value: JsonObject, file: string, marker: string, alias?: RefAlias): string {
   const own = objectFromEntries(Object.entries(value).filter(([key]) => key !== marker));
-  return canonicalJson(normalizeRefs(own, file));
+  return canonicalJson(normalizeRefs(own, file, alias));
 }
 
 /** A schema with a `$ref` and at least one sibling that is not an annotation: a projection (AD §5.3). */

@@ -38,6 +38,31 @@ describe('sharing stage', () => {
     ]);
   });
 
+  it('allows the endpoint copy files of isolated mode: schemas/<Op><Name>.yaml reached by that endpoint only', async () => {
+    const payment = {
+      oneOf: [{ $ref: '../../schemas/GetXCard.yaml#/v1.0' }],
+      discriminator: { propertyName: 'kind', mapping: { Card: '../../schemas/GetXCard.yaml#/v1.0' } },
+    };
+    const files = withFiles(isolated, {
+      'schemas/GetXCard.yaml': modelFile({ type: 'object' }),
+      'schemas/GetXShared.yaml': modelFile({ type: 'object' }),
+      'schemas/GetYOther.yaml': modelFile({ type: 'object' }),
+      'api/x/getX.yaml': endpointFile('GET /x', {
+        responses: {
+          '200': { description: 'x', content: { 'application/json': { schema: payment } } },
+          ...response('201', '../../schemas/GetXShared.yaml#/v1.0'),
+          ...response('202', '../../schemas/GetYOther.yaml#/v1.0'),
+        },
+      }),
+      'api/y/getY.yaml': endpointFile('GET /y', { responses: response('200', '../../schemas/GetXShared.yaml#/v1.0') }),
+    });
+    expect(brief(await stageFindings(SHARING_STAGE, files))).toEqual([
+      'IS-002 shared-schema api/x/getX.yaml /responses/201/content/application~1json/schema/$ref',
+      'IS-002 shared-schema api/x/getX.yaml /responses/202/content/application~1json/schema/$ref',
+      'IS-002 shared-schema api/y/getY.yaml /responses/200/content/application~1json/schema/$ref',
+    ]);
+  });
+
   it('reports an error model reached from a request or a success response (IS-009)', async () => {
     const files = withFiles(shared, {
       'examples/Errors.yaml': modelFile({ a: { value: { code: 1, message: 'm' } } }),
