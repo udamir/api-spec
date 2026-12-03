@@ -137,10 +137,12 @@ function ruleChanges(at: At, rule: Rule): ClassifiedChange[] {
   return differing(at.pointer, { before, after }, each === undefined ? fieldRule(rule.fields) : () => each);
 }
 
-/** The field changes of a security scheme defined on both sides. */
+/**
+ * The field changes of a security scheme defined on both sides; none when one side does not define it (a requirement
+ * naming an undefined scheme: the definition added or removed is a document-level change).
+ */
 export function schemeChangesOf(name: string, pair: Pair): ClassifiedChange[] {
   const { before, after } = pair;
-  /* v8 ignore next -- callers pass schemes defined on both sides */
   if (before === undefined || after === undefined) return [];
   const pointer = `/components/securitySchemes/${name}`;
   if (entriesOf(before).size === 0 || entriesOf(after).size === 0)

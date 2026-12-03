@@ -85,6 +85,9 @@ const writeOnly = (requiredProperty: boolean) =>
 
 const mediaAt = (key: string) => `/requestBody/content/${key.replace('/', '~1')}`;
 
+const requiredScheme = (schemes: JsonObject): JsonObject =>
+  doc({ security: [{ k: [] }], responses: {} }, { components: { securitySchemes: schemes } });
+
 describe('media types and schemas', () => {
   it('maps media types by key, by type without parameters and by one wildcard pair (asd)', () => {
     expect(rows(doc(media('*/*')), doc(media('text/plain')))).toEqual([[mediaAt('*/*'), 'media-type', 'breaking']]);
@@ -280,6 +283,10 @@ const fields = (before: JsonObject, after: JsonObject) =>
   ]);
 
 describe('security scheme fields (asd securitySchemeRules)', () => {
+  it('resolves no scheme change into an endpoint whose required scheme is defined on one side only', () => {
+    expect(rows(requiredScheme({}), requiredScheme({ k: { type: 'http', scheme: 'basic' } }))).toEqual([]);
+  });
+
   it('classifies HTTP scheme names case-insensitively and other fields by their rule', () => {
     expect(fields({ type: 'http', scheme: 'Bearer' }, { type: 'http', scheme: 'bearer' })).toEqual([
       ['/scheme', 'annotation'],
