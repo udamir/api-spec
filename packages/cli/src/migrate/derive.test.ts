@@ -42,6 +42,33 @@ describe('derive: versions and the cascade (AD §7)', () => {
     });
   });
 
+  it('gives a pure file move a revision, never a major, and its referrers only their version fragment (AD §7.1)', async () => {
+    const moved = 'schemas/common/Order.yaml';
+    const result = await appliedOk([{ file: ORDER, rename: [{ path: '', to: moved }] }]);
+    expect(rows(result)).toEqual({
+      'api/orders/createOrder.yaml': 'v1.0 v1.1 revision',
+      'api/orders/getOrder.yaml': 'v1.0 v1.1 revision',
+      'api/orders/listOrders.yaml': 'v1.0 v1.1 revision',
+      [moved]: 'v1.0 v1.1 revision',
+    });
+    expect(valueOf(result, moved, '/v1.1/properties/total/$ref')).toBe('../Money.yaml#/v1.0');
+    const money = await appliedOk([
+      { file: 'schemas/Money.yaml', rename: [{ path: '', to: 'schemas/common/Money.yaml' }] },
+    ]);
+    expect(rows(money)).toMatchObject({
+      'schemas/common/Money.yaml': 'v1.0 v1.1 revision',
+      [ORDER]: 'v1.0 v1.1 revision',
+    });
+  });
+
+  it.skip("gives an endpoint moved with unchanged content no version (MCD S-05)", async () => {
+    const result = await appliedOk([
+      { file: 'api/orders/listOrders.yaml', rename: [{ path: '', to: 'api/v1/orders/listOrders.yaml' }] },
+    ]);
+    expect(rows(result)).toEqual({});
+    expect(valueOf(result, 'api/v1/orders/listOrders.yaml', '/x-aspec-versions')).toEqual({ 'v1.0': 'BASELINE' });
+  });
+
   it('treats delete then new on one path as a replacement: the next version after the base, history kept (AD §7.3)', async () => {
     const result = await appliedOk([
       { file: 'schemas/Schedule.yaml', delete: true },

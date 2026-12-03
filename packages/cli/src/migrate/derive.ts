@@ -50,7 +50,7 @@ import {
 } from '../util/index.ts';
 import { diffContent } from './diff.ts';
 import type { EngineResult } from './engine.ts';
-import { mapSites, refSites, refTarget, withVersion, type RefSite } from './refs.ts';
+import { mapSites, pointRef, refSites, refTarget, withVersion, type RefSite } from './refs.ts';
 import { replayLists, sameContent } from './replay.ts';
 import { contentContext, type StateFile, type TreeState } from './state.ts';
 import type { ChangeGroup } from './types.ts';
@@ -266,6 +266,22 @@ function versionAfter(base: string, move: FileMove): string {
   return formatVersion(move.move === 'major' ? nextMajor(parsed) : nextRevision(parsed));
 }
 
+/**
+ * The file with every reference written as it would be at the base: from the file's base path to the base path of its
+ * target. A reference only re-based or re-pointed by a file move (AD §7.1: a reference move) then compares equal to
+ * the base's, and a pure move is no change of content.
+ */
+function asAtBase(input: DeriveInput, path: string, file: StateFile): StateFile {
+  const origin = input.applied.origin.get(path) ?? path;
+  const content = mapSites(file.content, refSites(file, contentContext(file)), (site) => {
+    const target = refTarget(path, site.ref);
+    if (target === undefined) return site.ref;
+    const baseTarget = input.applied.origin.get(target) ?? target;
+    return origin === path && baseTarget === target ? site.ref : pointRef(origin, baseTarget, site.ref);
+  });
+  return content === file.content ? file : { ...file, content };
+}
+
 /** The version and move of one model file: `new`, unchanged (no move) or the classified move. */
 function moveOf(
   input: DeriveInput,
@@ -277,7 +293,7 @@ function moveOf(
   if (base?.model === undefined) return { version: BASE_VERSION, move: 'new' };
   const changed = input.applied.origin.get(path) !== path || !deepEqualOrdered(base.content, file.content);
   if (!changed) return { version: base.model.version };
-  const move = classify(state, path, { before: base, after: file });
+  const move = classify(state, path, { before: base, after: asAtBase(input, path, file) });
   const settled = move.move === 'none' ? { ...move, move: 'revision' as const } : move;
   return { version: versionAfter(base.model.version, settled), move: settled };
 }
