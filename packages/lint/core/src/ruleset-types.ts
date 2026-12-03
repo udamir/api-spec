@@ -71,6 +71,23 @@ export type RuleFunction = ((
   context: FunctionContext,
 ) => FunctionOutput | Promise<FunctionOutput>) & {
   validator?: (options: unknown) => void
+  /**
+   * Declares the function memoizable: two calls of one rule clause on the same input object whose `memoKey(path)` is
+   * equal return the same results relative to `context.path` (every result path starts with `context.path`), so the
+   * engine may answer the second call from the first and rebase its paths. `() => ""` declares a function that
+   * depends on its input and options only. Functions without it are never memoized.
+   */
+  memoKey?: (path: JsonPath) => string
+}
+
+/**
+ * The shape of an invalid-option error thrown by a function's `validator` (or by the function itself): Spectral's
+ * `RulesetFunctionValidationError`, with `path` starting with `functionOptions`. Validators may throw an
+ * `AggregateError` of them. Loaders recognise it with `isFunctionOptionsError` without importing the functions.
+ */
+export interface FunctionOptionsErrorShape extends Error {
+  readonly code: "invalid-function-options"
+  readonly path: readonly string[]
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -95,7 +112,19 @@ interface RuleBase {
   readonly name: string
   readonly description: string | null
   readonly message: string | null
+  /** The rule's severity; -1 (`off`): its results are dropped, so the engine does not run it. */
   readonly severity: SeverityOrOff
+  /**
+   * `false`: the rule does not run (Spectral's `Rule#enabled === false`: disabled by an `extends` mode, by `rule: false`
+   * or `rule: "off"`, or not recommended under the `recommended` mode); absent or `true`: it runs. Independent of
+   * `severity`: a disabled rule keeps its severity. A rule named by a location override runs anyway (Spectral enables
+   * every rule that has overrides), with the override's severity where it applies.
+   */
+  readonly enabled?: boolean
+  /**
+   * Spectral's `recommended` (`false`: left out by the `recommended` extends mode). Metadata only: loaders turn it into
+   * `enabled`; the engine never reads it.
+   */
   readonly recommended: boolean
   readonly formats: readonly Format[] | null
   readonly documentationUrl: string | null

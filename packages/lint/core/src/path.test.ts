@@ -1,14 +1,19 @@
+import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
 import {
   escapePointerToken,
   fromPointer,
   getPath,
   isPathPrefix,
+  pathToPointer,
   printDotPath,
   toFragmentPointer,
   toPointer,
   unescapePointerToken,
 } from "./path.ts"
+
+const require = createRequire(import.meta.url)
+const stoplightJson = require("@stoplight/json") as { pathToPointer(path: readonly (string | number)[]): string }
 
 describe("pointers", () => {
   it("escapes and unescapes tokens", () => {
@@ -32,6 +37,18 @@ describe("pointers", () => {
   it("prints Spectral fragment pointers", () => {
     expect(toFragmentPointer([])).toBe("#")
     expect(toFragmentPointer(["paths", "/a b#c", 1])).toBe("#/paths/~1a%20b%23c/1")
+  })
+
+  it("prints URI fragment pointers as @stoplight/json does", () => {
+    const paths: (string | number)[][] = [
+      [],
+      ["paths", "/pets/{id}", "get"],
+      ["a~1b", "c~0d", "~01", "a/b~c"],
+      [0, "1", "x y", "é", "😀", "–", "#frag", "a?b=c&d", "%", "{}", "[0]", "$ref", "a:b", "'q'", '"dq"'],
+      ["ABCXYZ", "abcxyz", "0123456789", "_.!~*'()-", "\ud800"],
+    ]
+    for (const path of paths) expect(pathToPointer(path)).toBe(stoplightJson.pathToPointer(path))
+    expect(pathToPointer(["$", "a:b", "{x}"])).toBe("#/%24/a%3Ab/%7Bx%7D")
   })
 
   it("reads values by path", () => {

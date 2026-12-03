@@ -83,6 +83,17 @@ export interface ParsedDocument {
   keyOrder?(path: JsonPath): readonly string[] | undefined
   /** Suppressions written in comments, which the data does not carry. */
   readonly directives?: readonly SuppressionDirective[]
+  /**
+   * The Spectral parser whose data, diagnostics and ranges a text document reproduces. Spectral's `Yaml` parser drops
+   * the `closest` argument of `getRangeForJsonPath`, so Spectral-identical ranges come from
+   * `locate(path, parser !== "yaml")`. Absent for documents that are not JSON or YAML text (ProtoAPI).
+   */
+  readonly parser?: "json" | "yaml"
+  /**
+   * For a document built from several files of which only some are linted (a protobuf module and its imports, D-08):
+   * true for a result source in one of the document's own files. Absent: every source is the document's own.
+   */
+  isOwnSource?(source: string | null | undefined): boolean
 }
 
 /** Reads the text of a file or URL that another document references. */

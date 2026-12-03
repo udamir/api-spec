@@ -43,6 +43,26 @@ export const toFragmentPointer = (path: JsonPath): string => {
   return out
 }
 
+// `@stoplight/json`'s ENCODABLE_CHAR, en dashes included (`A–Z` and `0–9` are three characters each, not ranges)
+// oxlint-disable-next-line no-misleading-character-class -- copied verbatim for parity
+const URI_ENCODABLE = /[^a-zA–Z0–9_.!~*'()/\-\u{D800}-\u{DFFF}]/gu
+
+const encodeUriToken = (segment: Segment): string =>
+  typeof segment === "number" ? String(segment) : escapePointerToken(segment).replace(URI_ENCODABLE, encodeURIComponent)
+
+/**
+ * `@stoplight/json` 3.21.7 `pathToPointer`: a URI fragment pointer (`#/paths/~1pets`) whose tokens are escaped (`~0`,
+ * `~1`), then every character `encodeURIComponent` encodes (`$`, `:`, `{`, `}`, spaces, non-ASCII, …) is
+ * percent-encoded except `_.!~*'()/-`, the en dash and lone surrogates. Spectral prints result paths and matches
+ * override paths with it.
+ */
+export const pathToPointer = (path: JsonPath): string => {
+  if (path.length === 0) return "#"
+  let out = "#"
+  for (const segment of path) out += `/${encodeUriToken(segment)}`
+  return out
+}
+
 /** Value at `path` (own members only), or `undefined`. */
 export const getPath = (root: unknown, path: JsonPath): unknown => {
   let value = root

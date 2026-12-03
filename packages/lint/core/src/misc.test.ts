@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { itemAt } from "./array.ts"
-import { errorMessage, FastLintError } from "./errors.ts"
+import { errorMessage, FastLintError, isFunctionOptionsError } from "./errors.ts"
 import { codePointCompare, compareRanges, numericCollator, sign, textCollator } from "./order.ts"
 import { EMPTY_RANGE, LineMap, lineStarts, range } from "./range.ts"
 import { isSeverityValue, SEVERITY, severityName, toSeverity } from "./severity.ts"
@@ -12,6 +12,14 @@ describe("errors", () => {
     expect(error.name).toBe("FastLintError")
     expect(errorMessage(error)).toBe("boom")
     expect(errorMessage(42)).toBe("42")
+  })
+
+  it("recognises function option errors by shape", () => {
+    const error = Object.assign(new Error("bad"), { code: "invalid-function-options", path: ["functionOptions"] })
+    expect(isFunctionOptionsError(error)).toBe(true)
+    expect(isFunctionOptionsError(Object.assign(new Error("bad"), { code: "invalid-function-options" }))).toBe(false)
+    expect(isFunctionOptionsError(Object.assign(new Error("bad"), { code: "other", path: [] }))).toBe(false)
+    expect(isFunctionOptionsError({ code: "invalid-function-options", path: [] })).toBe(false)
   })
 })
 

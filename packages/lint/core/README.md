@@ -11,9 +11,11 @@ Shared types and helpers of every fast-lint package. No runtime dependencies; ru
 | `Position`, `Range`, `Location` | 0-based positions, ranges with exclusive end, ranges in a named source |
 | `LintResult` | Spectral's `IRuleResult` (`code`, `message`, `path`, `severity`, `source?`, `range`) plus `documentationUrl?` |
 | `Format`, `FormatFamily` | Spectral's format predicate with `displayName`; `openapi`, `asyncapi`, `protoapi`, `json-schema`, `unknown` |
-| `ParsedDocument`, `DocumentIndex`, `ReadFile` | what every adapter returns: data, diagnostics, `locate(path, closest)`, `keyOrder(path)`, the document index |
-| `RuleFunction`, `FunctionContext`, `FunctionResult`, `DocumentView`, `InventoryView`, `RuleView` | Spectral's rule-function contract |
+| `ParsedDocument`, `DocumentIndex`, `ReadFile` | what every adapter returns: data, diagnostics, `locate(path, closest)`, `keyOrder(path)`, the document index; optionally `parser` (`json` or `yaml`: the Spectral parser a text document reproduces, so Spectral-identical ranges come from `locate(path, parser !== "yaml")`) and `isOwnSource(source)` (documents built from several files of which only some are linted, D-08) |
+| `RuleFunction`, `FunctionContext`, `FunctionResult`, `DocumentView`, `InventoryView`, `RuleView` | Spectral's rule-function contract; a function may declare `memoKey(path)` (calls on the same input object with equal keys give the same results relative to `context.path`, whose paths all start with it; `() => ""`: input and options only), and the engine memoizes only functions that declare it |
+| `FunctionOptionsErrorShape` | an invalid-option error of a function's `validator`: `code: "invalid-function-options"`, `message`, `path` starting with `functionOptions` (Spectral's `RulesetFunctionValidationError`) |
 | `SpectralRule`, `ThenClause`, `GivenTarget` | a compiled Spectral rule (`given` per format, `then` functions) |
+| `Rule` (`SpectralRule` or `NativeRule`) members `severity`, `enabled`, `recommended` | a rule runs unless `enabled === false` (Spectral's `Rule#enabled`: disabled by an `extends` mode, `rule: false` or `rule: "off"`, or not recommended under the `recommended` mode) or its severity is -1 (`off`, whose results Spectral drops); a rule named by a location override runs anyway. `enabled` is independent of `severity` (a disabled rule keeps its severity). `recommended` is metadata only: loaders turn it into `enabled` |
 | `NativeRule`, `ModelNode`, `NativeRuleContext`, `NativeReport`, `Scope` | a rule subscribed to model kinds |
 | `Ruleset`, `ParserOptions`, `LocationOverride` | a compiled ruleset for one document |
 
@@ -26,8 +28,10 @@ Shared types and helpers of every fast-lint package. No runtime dependencies; ru
 | `objectFromEntries`, `setOwn` | build objects with any key, `__proto__` included |
 | `itemAt` | indexed read after a bounds check (throws `RangeError` outside) |
 | `toPointer`, `fromPointer`, `toFragmentPointer`, `escapePointerToken`, `unescapePointerToken` | JSON Pointers (RFC 6901) and Spectral's `#/...` fragments |
+| `pathToPointer` | `@stoplight/json` 3.21.7 `pathToPointer`: `#/…` with tokens escaped (`~0`, `~1`) and every other character `encodeURIComponent` encodes percent-encoded (`$`, `:`, `{`, `}`, spaces, `#`, `%`, non-ASCII, …) except `_.!~*'()/-`, the en dash and lone surrogates: Spectral's result paths and override paths |
 | `getPath`, `isPathPrefix`, `printDotPath` | path access and Spectral's dot printing |
 | `LineMap`, `lineStarts`, `LineEndings`, `range`, `EMPTY_RANGE` | offsets to line/character; the line index is built lazily in one linear pass; line endings are `"any"` (`\n`, `\r\n`, lone `\r`; the default, JSON) or `"lf"` (`\n` only, `@stoplight/yaml`); `LineMap.starts` exposes the line starts |
 | `toSeverity`, `isSeverityValue`, `severityName`, `SEVERITY` | Spectral severity values |
 | `codePointCompare`, `textCollator`, `numericCollator`, `compareRanges`, `sign` | deterministic ordering |
 | `FastLintError`, `errorMessage` | the error type crossing packages (`code` + message) |
+| `isFunctionOptionsError(error)` | true for an `Error` with `code: "invalid-function-options"` and an array `path` (`FunctionOptionsErrorShape`), whichever package threw it |

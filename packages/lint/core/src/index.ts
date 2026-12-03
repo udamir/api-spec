@@ -1,7 +1,7 @@
 export type * from "./types.ts"
 export type * from "./ruleset-types.ts"
 export { itemAt } from "./array.ts"
-export { errorMessage, FastLintError, type ErrorCode } from "./errors.ts"
+export { errorMessage, FastLintError, isFunctionOptionsError, type ErrorCode } from "./errors.ts"
 export {
   getArray,
   getObject,
@@ -22,6 +22,7 @@ export {
   fromPointer,
   getPath,
   isPathPrefix,
+  pathToPointer,
   printDotPath,
   toFragmentPointer,
   toPointer,
