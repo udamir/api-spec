@@ -81,6 +81,17 @@ describe('names stage', () => {
     const findings = await stageFindings(NAMES_STAGE, withFiles(shared, { 'openapi.yaml': root }));
     expect(brief(findings)).toEqual(['TR-016 root-index openapi.yaml ']);
     expect(findings[0]?.level).toBe('N');
+    // only the routes that differ, not the whole index twice
+    expect([findings[0]?.actual, findings[0]?.expected]).toEqual([
+      { paths: { '/orders/{orderId}': { get: { $ref: 'api/orders/other.yaml' } } } },
+      { paths: { '/orders/{orderId}': { get: { $ref: 'api/orders/getOrder.yaml' } } } },
+    ]);
+    const moved = (shared['openapi.yaml'] ?? '').replace('  /orders/{orderId}:\n', '  /orders/{id}:\n');
+    const [drift] = await stageFindings(NAMES_STAGE, withFiles(shared, { 'openapi.yaml': moved }));
+    expect([drift?.actual, drift?.expected]).toEqual([
+      { paths: { '/orders/{id}': { get: { $ref: 'api/orders/getOrder.yaml' } } } },
+      { paths: { '/orders/{orderId}': { get: { $ref: 'api/orders/getOrder.yaml' } } } },
+    ]);
     expect(await stageFindings(NAMES_STAGE, withFiles(shared, { 'openapi.yaml': null }))).toEqual([]);
     const malformed = withFiles(shared, { 'api/x/getX.yaml': endpointFile('get x', ok) });
     expect(brief(await stageFindings(NAMES_STAGE, malformed))).toEqual([]);
