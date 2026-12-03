@@ -5,6 +5,7 @@
 import type { Json } from '../../util/index.ts';
 import { mdEscape, mdFencedBlock, mdInlineCode } from '../sanitize.ts';
 import type { Finding, Location, Report } from '../types.ts';
+import { dataLines } from './text.ts';
 
 /** Above this many findings the list is collapsed in a `<details>` block. */
 export const MD_COLLAPSE_AFTER = 20;
@@ -50,6 +51,8 @@ export function renderMarkdown(report: Report): string {
     '',
     `${total} findings: E ${byLevel.E}, N ${byLevel.N}, W ${byLevel.W}, I ${byLevel.I}. Exit ${report.exit.code} (${report.exit.condition}).`,
   ];
+  const summary = dataLines(report);
+  if (summary.length > 0) out.push('', mdFencedBlock(summary.join('\n')));
   const lines = report.findings.flatMap(findingLines);
   if (lines.length > 0) out.push('', ...wrapFindings(report, lines));
   const truncated = report.summary.truncated;

@@ -26,7 +26,7 @@ import {
   type Manifest,
   type Tree,
 } from '../../layout/index.ts';
-import { parseInventory, parseMigration, tagFindings } from '../../migrate/index.ts';
+import { migrationStages, parseInventory, parseMigration, tagFindings } from '../../migrate/index.ts';
 import {
   CORE_REGISTRY,
   buildReport,
@@ -55,6 +55,7 @@ export interface CheckFlags {
   readonly endpoint?: readonly string[];
   readonly level?: readonly string[];
   readonly maxFindings?: string;
+  readonly verifyHistory?: boolean;
 }
 
 const LEVELS: readonly Level[] = ['E', 'N', 'W', 'I'];
@@ -234,7 +235,14 @@ async function checkSources(env: CommandEnv, flags: CheckFlags, sources: Sources
     manifest,
     store: sources.store,
     referenceDate: referenceDate.date,
-    stages: CHECK_STAGES,
+    stages: withStages(
+      CHECK_STAGES,
+      migrationStages({
+        git: sources.git,
+        ...optional('target', flags.target),
+        ...optional('verifyHistory', flags.verifyHistory),
+      }),
+    ),
     rules: env.rules,
     ...optional('selected', selectRules(env.rules, flags.rules)),
     ...optional('changed', changed),
@@ -363,6 +371,7 @@ export function addCheckOptions(command: Command): Command {
     .option('--staged', 'check the index (what the next commit holds) and report the staged changes')
     .option('--as-of <date>', 'reference date for lint exceptions (ISO 8601)')
     .option('--target <ref>', 'reference date: the later of HEAD and the target commit')
+    .option('--verify-history', 'replay every inventory migration from the init commit (RV-017)')
     .option('--file <glob>', 'report findings in matching files only (repeatable)', collect)
     .option('--endpoint <id>', 'report findings of this endpoint only: operationId or route (repeatable)', collect)
     .option('--level <levels>', 'report findings of these levels only (E,N,W,I)', collect)

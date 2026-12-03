@@ -1,6 +1,17 @@
 /** Plain-text renderer (default on a terminal). Untrusted values are stripped of controls. */
 import { stripControls, untrustedText } from '../sanitize.ts';
+import { getProp, isJsonArray, isJsonObject, isString } from '../../util/index.ts';
 import type { Finding, Location, Report } from '../types.ts';
+
+/**
+ * Summary lines a command puts in `data.lines` (an array of strings: API content, so untrusted), shown under the
+ * header by the text and Markdown renderers.
+ */
+export function dataLines(report: Report): string[] {
+  const data = report.data;
+  const lines = data !== undefined && isJsonObject(data) ? getProp(data, 'lines') : undefined;
+  return lines !== undefined && isJsonArray(lines) ? lines.filter((line) => isString(line)) : [];
+}
 
 function where(location: Location): string {
   if (location.file === undefined) return '(no file)';
@@ -46,5 +57,9 @@ function footerLines(report: Report): string[] {
 }
 
 export function renderText(report: Report): string {
-  return [...headerLines(report), ...report.findings.flatMap(findingLines), ...footerLines(report)].join('\n') + '\n';
+  const summary = dataLines(report).map((line) => untrustedText(line));
+  return (
+    [...headerLines(report), ...summary, ...report.findings.flatMap(findingLines), ...footerLines(report)].join('\n') +
+    '\n'
+  );
 }

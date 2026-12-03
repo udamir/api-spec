@@ -1,0 +1,106 @@
+/**
+ * The findings the `migration` command adds (MCD §11): MN-001..MN-009. Templates hold CLI-authored words only; files,
+ * paths and values go in typed fields. The RV family stays in `revision`.
+ */
+import { createRuleRegistry, defineRule, type RuleDef } from '../report/index.ts';
+import { RV_RULES } from '../revision/index.ts';
+import { TXN_RULES } from '../txn/index.ts';
+
+const NEW = 'aspec migration new <tag> "<title>"';
+
+export const MN_RULES: readonly RuleDef[] = [
+  defineRule({
+    id: 'MN-001',
+    level: 'E',
+    title: 'missing-tag',
+    description: '`migration new` was run without a tag or a title argument.',
+    fixability: 'manual',
+    action: `Give the tag and the title: ${NEW}.`,
+    condition: 'config',
+    templates: { 'missing-tag': 'migration new needs a tag and a title.' },
+  }),
+  defineRule({
+    id: 'MN-002',
+    level: 'E',
+    title: 'no-open-migration',
+    description: 'The branch has no open migration: no migration file outside the inventory at its base.',
+    fixability: 'manual',
+    action: `Start one: ${NEW}.`,
+    condition: 'missing',
+    templates: {
+      'no-migration': 'There is no open migration.',
+      'migration-missing': 'The migration file does not exist or does not parse.',
+    },
+  }),
+  defineRule({
+    id: 'MN-003',
+    level: 'W',
+    title: 'derived-edit',
+    description:
+      'Capture found edits of derived values (version keys, history, version fragments, x-aspec-versions, supersede links, the root index, the inventory, the header) and ignored them.',
+    fixability: 'safe',
+    action: 'None needed; apply restores them.',
+    templates: { derived: 'An edit of a derived value was ignored; apply derives it.' },
+  }),
+  defineRule({
+    id: 'MN-004',
+    level: 'E',
+    title: 'rename-unmatched',
+    description: 'A --rename names no removal and addition in the captured differences.',
+    fixability: 'manual',
+    action: 'Check the path and the new name of the --rename.',
+    templates: {
+      unmatched: 'The rename matches no removal and addition in the captured edits.',
+      malformed: 'The rename is not <file>#<pointer>=<key>, <old file>=<new file> or <route>=<route>.',
+    },
+  }),
+  defineRule({
+    id: 'MN-005',
+    level: 'E',
+    title: 'unparsable-tree-file',
+    description: 'A tree file has conflict markers or does not parse, so its edits cannot be captured.',
+    fixability: 'manual',
+    action: 'Resolve the file, or drop it with aspec migration apply --discard <file>.',
+    templates: { unparsable: 'The tree file has conflict markers or does not parse.' },
+  }),
+  defineRule({
+    id: 'MN-006',
+    level: 'W',
+    title: 'reorder-captured',
+    description: 'Capture recorded a reorder of an index-addressed array as one update of the whole array.',
+    fixability: 'manual',
+    action: 'Avoid reorders, or accept that a rebase treats the array as one value.',
+    templates: { reorder: 'A reorder of an index-addressed array was captured as one update.' },
+  }),
+  defineRule({
+    id: 'MN-007',
+    level: 'E',
+    title: 'watch-edit',
+    description: 'Uncaptured tree edits appeared while apply --watch was running; watch mode never discards them.',
+    fixability: 'manual',
+    action: 'Record them (aspec migration capture) or drop them (aspec migration apply --discard).',
+    templates: { uncaptured: 'Uncaptured tree edits appeared during apply --watch.' },
+  }),
+  defineRule({
+    id: 'MN-008',
+    level: 'E',
+    title: 'empty-migration',
+    description: '`prepare` was run on a migration without changes.',
+    fixability: 'manual',
+    action: 'Write the change, or delete the branch.',
+    templates: { empty: 'The migration has no changes.' },
+  }),
+  defineRule({
+    id: 'MN-009',
+    level: 'E',
+    title: 'base-missing',
+    description: 'The base commit of the migration is not available locally.',
+    fixability: 'manual',
+    action: 'Fetch it: git fetch.',
+    condition: 'missing',
+    templates: { 'base-missing': 'The base commit of the migration is not available.' },
+  }),
+];
+
+/** Every rule the migrate module reports: the RV family, the MN rules and the transaction rules. */
+export const MIGRATE_REGISTRY = createRuleRegistry([...RV_RULES, ...MN_RULES, ...TXN_RULES]);

@@ -1,0 +1,334 @@
+/**
+ * The check stages of the apply engine (AD §11.2 steps 2 and 7; the slots `recorded-changes`, `migration-rules` and
+ * `history` the lint pipeline leaves open):
+ * - `recorded-changes` (RV-016): on a ticket branch the checked store (working tree, index or a commit) against the
+ *   expected tree of the open migration; on the target branch (no open migration) against the first parent with the
+ *   migrations the commit added;
+ * - `migration-rules`: RV-002 (version mismatch), RV-003 (history replay), RV-005 (merged migration modified), RV-006,
+ *   RV-009 (with a target), RV-011 (examples invalid in files the migration wrote), RV-012, RV-013 (derived values),
+ *   RV-018, RV-019, RV-020;
+ * - `history` (`--verify-history`, RV-017): the inventory replayed from the init commit.
+ */
+import { INVENTORY_FILE, MIGRATIONS_FOLDER, type Layout, type TreeFile } from '../layout/index.ts';
+import type { Stage, StageContext, StageOutcome } from '../lint/index.ts';
+import { createFinding, type Finding } from '../report/index.ts';
+import { GitTreeStore, gitBlobId, type FileStore } from '../store/index.ts';
+import { childPointer, deepEqualOrdered, sortCodePoint, type Json } from '../util/index.ts';
+import { getNode } from '../paths/index.ts';
+import { diffNameStatus, isWorkTree, revParse, runGit, text, type GitContext } from '../vcs/index.ts';
+import { applyToBase, layoutOf, readBase, type BaseTree, type Expected, type ExpectedOk } from './expected.ts';
+import { migrationGate } from './gate.ts';
+import { openMigration, resolveTarget, type OpenMigration } from './open.ts';
+import { replayLists, sameContent } from './replay.ts';
+import { MIGRATE_REGISTRY } from './rules.ts';
+import { contentContext, type StateFile } from './state.ts';
+import { locatedChanges, replay, treeDifferences } from './verify.ts';
+import { parseMigration } from './format.ts';
+import type { Migration } from './types.ts';
+import { migrationPath, parseInventory } from './inventory.ts';
+
+export interface MigrationStageOptions {
+  /** The repository; without it the stages report `unsupported` */
+  readonly git?: GitContext;
+  /** `--verify-history` */
+  readonly verifyHistory?: boolean;
+  /** `--target`: RV-009 and the open-migration lookup */
+  readonly target?: string;
+}
+
+const RECORDED_RULES = ['RV-005', 'RV-016'];
+const MIGRATION_RULES = [
+  'RV-002',
+  'RV-003',
+  'RV-005',
+  'RV-006',
+  'RV-009',
+  'RV-011',
+  'RV-012',
+  'RV-013',
+  'RV-018',
+  'RV-019',
+  'RV-020',
+];
+
+interface Branch {
+  readonly kind: 'branch';
+  readonly open: OpenMigration;
+  readonly expected: Expected;
+}
+
+interface TargetBranch {
+  readonly kind: 'target';
+  /** The expected files of the parent plus the migrations added, or the failure */
+  readonly expected?: Expected | { readonly ok: true; readonly files: ReadonlyMap<string, Uint8Array> };
+}
+
+type Situation = Branch | TargetBranch | { readonly kind: 'none'; readonly reason: string };
+
+function unsupported(reason: string): StageOutcome {
+  return { findings: [], state: 'unsupported', reason };
+}
+
+async function addedMigrations(
+  store: FileStore,
+  parentTags: readonly string[],
+): Promise<{ file: string; migration: Migration }[]> {
+  const bytes = await store.read(INVENTORY_FILE);
+  const tags = bytes === undefined ? [] : parseInventory(bytes).tags;
+  const known = new Set(parentTags);
+  const out: { file: string; migration: Migration }[] = [];
+  for (const tag of tags.filter((item) => !known.has(item))) {
+    const file = migrationPath(tag);
+    const source = await store.read(file);
+    const migration = source === undefined ? undefined : parseMigration(source, { file }).migration;
+    if (migration !== undefined) out.push({ file, migration });
+  }
+  return out;
+}
+
+/** Target-branch mode: the parent commit's tree plus the migrations this commit adds (AD §11.2 step 2). */
+async function targetSituation(ctx: StageContext, git: GitContext, layout: Layout): Promise<Situation> {
+  const parent = await revParse(git, ctx.store.kind === 'git-index' ? 'HEAD' : 'HEAD^1');
+  if (parent === undefined) return { kind: 'target' };
+  const base = await readBase(git, parent, layout);
+  const migrations = await addedMigrations(ctx.store, base.inventory);
+  return { kind: 'target', expected: await replay({ base, migrations, layout }) };
+}
+
+async function situationOf(ctx: StageContext, options: MigrationStageOptions): Promise<Situation> {
+  const git = options.git;
+  if (git === undefined || !(await isWorkTree(git)))
+    return { kind: 'none', reason: 'migration verification needs a git repository' };
+  const target = options.target === undefined ? undefined : await resolveTarget(git, options.target);
+  const open = await openMigration({ store: ctx.store, git, ...(target === undefined ? {} : { target }) });
+  const layout = layoutOf(ctx.manifest);
+  if (!open.ok) {
+    const none = open.findings.every((item) => item.rule === 'MN-002' && item.message.template === 'no-migration');
+    return none
+      ? targetSituation(ctx, git, layout)
+      : { kind: 'none', reason: 'the open migration does not parse or is not unique' };
+  }
+  const base = await readBase(git, open.migration.base, layout).catch(() => undefined);
+  if (base === undefined)
+    return { kind: 'none', reason: 'the base commit of the migration is not available (git fetch)' };
+  return { kind: 'branch', open, expected: applyToBase({ base, migration: open.migration, file: open.file, layout }) };
+}
+
+function memo(options: MigrationStageOptions): (ctx: StageContext) => Promise<Situation> {
+  const cache = new WeakMap<StageContext['tree'], Promise<Situation>>();
+  return (ctx) => {
+    const known = cache.get(ctx.tree);
+    if (known !== undefined) return known;
+    const created = situationOf(ctx, options);
+    cache.set(ctx.tree, created);
+    return created;
+  };
+}
+
+async function recordedChanges(ctx: StageContext, situation: Situation): Promise<StageOutcome> {
+  if (situation.kind === 'none') return unsupported(situation.reason);
+  const expected = situation.expected;
+  if (expected === undefined) return { findings: [] };
+  if (!expected.ok) return unsupported('the migration does not apply; see migration-rules');
+  const findings = await treeDifferences({ files: expected.files, store: ctx.store, layout: layoutOf(ctx.manifest) });
+  return { findings: 'applied' in expected ? locatedChanges(findings, expected) : findings };
+}
+
+function rv(rule: string, input: { template: string; file: string; pointer?: string }): Finding {
+  return createFinding(MIGRATE_REGISTRY.require(rule), {
+    template: input.template,
+    file: input.file,
+    pointer: input.pointer ?? '',
+  });
+}
+
+/** RV-018: changes without effect at the base; a remove and an add of the same value in one group. */
+function ineffective(open: OpenMigration, expected: ExpectedOk): Finding[] {
+  const noEffect = expected.applied.noEffect.map((ref) =>
+    createFinding(MIGRATE_REGISTRY.require('RV-018'), {
+      template: 'no-effect',
+      file: open.file,
+      pointer: `/changes/${ref.group}/${ref.list}/${ref.index}`,
+      change: ref,
+    }),
+  );
+  const pairs = open.migration.changes.flatMap((group, index) =>
+    (group.remove ?? []).flatMap((removed, at) => {
+      const base = expected.base.state.get(group.file);
+      if (base === undefined) return [];
+      const value = locate(base, removed.path);
+      const added = (group.add ?? []).some((item) => value !== undefined && deepEqualOrdered(item.value, value));
+      return added
+        ? [rv('RV-018', { template: 'remove-add', file: open.file, pointer: `/changes/${index}/remove/${at}` })]
+        : [];
+    }),
+  );
+  return [...noEffect, ...pairs];
+}
+
+function locate(file: StateFile, path: string): Json | undefined {
+  const found = getNode({ root: file.content, context: contentContext(file), path });
+  return found.ok ? found.value : undefined;
+}
+
+/** RV-003 for a model file whose latest entry is this migration's and does not replay on the base content. */
+/** The latest entry of a model file and its base, when the entry is this migration's change of an existing file. */
+function ownEntry(expected: ExpectedOk, file: { path: string; checked: TreeFile; tag: string }) {
+  const record = file.checked.model?.history.at(-1);
+  const origin = expected.applied.origin.get(file.path);
+  const base = origin === undefined ? undefined : expected.base.state.get(origin);
+  const own = record?.entry.tag === file.tag && record.entry.new !== true;
+  return own && base?.model !== undefined ? { record, base, model: base.model } : undefined;
+}
+
+function replayFinding(expected: ExpectedOk, file: { path: string; checked: TreeFile; tag: string }): Finding[] {
+  const { path, checked } = file;
+  const own = ownEntry(expected, file);
+  if (own === undefined) return [];
+  const context = contentContext({ kind: checked.kind, content: checked.content, model: own.model });
+  const replayed = replayLists(own.base.content, context, own.record.entry);
+  if (replayed !== undefined && sameContent(replayed, checked.content, { kind: checked.kind, model: true })) return [];
+  return [rv('RV-003', { template: 'replay', file: path, pointer: childPointer('/migrations', own.record.version) })];
+}
+
+/** RV-002 (version mismatch) and RV-003 (the latest entry does not replay) for model files the migration moved. */
+function versionRules(ctx: StageContext, expected: ExpectedOk, tag: string): Finding[] {
+  return [...expected.derived.state].flatMap(([path, final]) => {
+    const checked = ctx.tree.files.get(path);
+    if (final.model === undefined || checked?.model === undefined) return [];
+    if (checked.model.version !== final.model.version)
+      return [
+        rv('RV-002', { template: 'version-mismatch', file: path, pointer: childPointer('', checked.model.version) }),
+      ];
+    return replayFinding(expected, { path, checked, tag });
+  });
+}
+
+/** RV-005: a migration merged at the base that the branch modified or deleted. */
+async function mergedModified(ctx: StageContext, git: GitContext, base: BaseTree): Promise<Finding[]> {
+  if (base.commit === undefined) return [];
+  const store = await GitTreeStore.open(git, base.commit);
+  try {
+    const findings: Finding[] = [];
+    for (const tag of base.inventory) {
+      const file = migrationPath(tag);
+      const bytes = await ctx.store.read(file);
+      if (bytes === undefined || gitBlobId(bytes) !== store.blobId(file))
+        findings.push(rv('RV-005', { template: 'merged-modified', file }));
+    }
+    return findings;
+  } finally {
+    await store.close();
+  }
+}
+
+/** RV-009: the target changed files the migration or its cascade touches since the base. */
+export async function targetMoved(input: {
+  git: GitContext;
+  expected: ExpectedOk;
+  target: { ref: string; commit: string };
+}): Promise<string[]> {
+  const base = input.expected.base.commit;
+  if (base === undefined || base === input.target.commit) return [];
+  const touched = new Set(input.expected.changed);
+  const changed = await diffNameStatus(input.git, base, input.target.commit);
+  return sortCodePoint(
+    new Set(
+      changed
+        .flatMap((item) => [item.path, ...(item.from === undefined ? [] : [item.from])])
+        .filter((path) => touched.has(path)),
+    ),
+  );
+}
+
+function examples(ctx: StageContext, expected: ExpectedOk): Finding[] {
+  const written = new Set(expected.changed);
+  return ctx.earlier
+    .filter((item) => item.rule === 'EX-005' && item.location.file !== undefined && written.has(item.location.file))
+    .map((item) =>
+      createFinding(MIGRATE_REGISTRY.require('RV-011'), {
+        template: 'invalid',
+        ...(item.location.file === undefined ? {} : { file: item.location.file }),
+        pointer: item.location.pointer ?? '',
+        ...(item.location.range === undefined ? {} : { range: item.location.range }),
+        ...(item.actual === undefined ? {} : { actual: item.actual }),
+      }),
+    );
+}
+
+async function migrationRules(
+  ctx: StageContext,
+  situation: Situation,
+  options: MigrationStageOptions,
+): Promise<StageOutcome> {
+  if (situation.kind === 'none') return unsupported(situation.reason);
+  if (situation.kind === 'target') return { findings: [] };
+  const { open, expected } = situation;
+  if (!expected.ok) return { findings: expected.findings };
+  /* v8 ignore next -- a branch situation exists only with a repository */
+  const git = options.git ?? { cwd: '.' };
+  const gate = await migrationGate({ expected, layout: layoutOf(ctx.manifest), tag: open.migration.tag });
+  const target = options.target === undefined ? undefined : await resolveTarget(git, options.target);
+  const moved = target === undefined ? [] : await targetMoved({ git, expected, target });
+  return {
+    findings: [
+      ...gate.blocking,
+      ...ineffective(open, expected),
+      ...versionRules(ctx, expected, open.migration.tag),
+      ...(await mergedModified(ctx, git, expected.base)),
+      ...moved.map((file) => rv('RV-009', { template: 'target-changed', file })),
+      ...examples(ctx, expected),
+    ],
+  };
+}
+
+/** The commit that started the tree: the one that created `migrations/.gitkeep`, else the first with `aspec.yaml`. */
+export async function initCommit(git: GitContext): Promise<string | undefined> {
+  for (const path of [`${MIGRATIONS_FOLDER}/.gitkeep`, 'aspec.yaml']) {
+    const output = await runGit(git, ['log', '--diff-filter=A', '--format=%H', 'HEAD', '--', path], {
+      okExitCodes: [128],
+    });
+    const commits = text(output)
+      .split('\n')
+      .filter((line) => line !== '');
+    const oldest = commits.at(-1);
+    if (oldest !== undefined) return oldest;
+  }
+  return undefined;
+}
+
+async function history(ctx: StageContext, options: MigrationStageOptions): Promise<StageOutcome> {
+  if (options.verifyHistory !== true) return unsupported('history verification runs with --verify-history');
+  if (options.git === undefined || !(await isWorkTree(options.git)))
+    return unsupported('history verification needs a git repository');
+  const start = await initCommit(options.git);
+  if (start === undefined) return unsupported('no init commit found');
+  const layout = layoutOf(ctx.manifest);
+  const base = await readBase(options.git, start, layout);
+  const migrations = await addedMigrations(ctx.store, base.inventory);
+  const result = await replay({ base, migrations, layout });
+  if (!result.ok) return { findings: result.findings };
+  return { findings: await treeDifferences({ files: result.files, store: ctx.store, layout, rule: 'RV-017' }) };
+}
+
+/** The three stages, sharing one computation of the open migration's expected tree per check run. */
+export function migrationStages(options: MigrationStageOptions): readonly Stage[] {
+  const situation = memo(options);
+  return [
+    {
+      id: 'recorded-changes',
+      rules: RECORDED_RULES,
+      needs: [],
+      mandatory: false,
+      run: async (ctx) => recordedChanges(ctx, await situation(ctx)),
+    },
+    {
+      id: 'migration-rules',
+      rules: MIGRATION_RULES,
+      needs: [],
+      mandatory: false,
+      run: async (ctx) => migrationRules(ctx, await situation(ctx), options),
+    },
+    { id: 'history', rules: ['RV-017'], needs: [], mandatory: false, run: (ctx) => history(ctx, options) },
+  ];
+}

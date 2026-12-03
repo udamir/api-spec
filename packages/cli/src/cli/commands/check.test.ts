@@ -202,7 +202,8 @@ describe('aspec check', () => {
     await repo.git(['add', 'types/OrderId.yaml']);
     await repo.write({ 'types/OrderStatus.yaml': modelFile({ type: 'string', default: 1 }) });
     const staged = await runCli(['check', '--staged', '--report', 'json'], repo.dir);
-    expect(filesOf(staged)).toEqual(['types/OrderId.yaml']);
+    expect(new Set(filesOf(staged))).toEqual(new Set(['types/OrderId.yaml']));
+    expect(staged.report?.findings.map((finding) => finding.rule)).toContain('RV-016');
     expect(dataOf(staged)).toMatchObject({ changed: ['types/OrderId.yaml'] });
   });
 
