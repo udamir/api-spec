@@ -24,9 +24,14 @@
     "@fast-lint/rulesets": "workspace:*",
     "@fast-lint/model": "workspace:*",
     "@fast-lint/adapters": "workspace:*",
-    "@fast-lint/query": "workspace:*"
+    "@fast-lint/validator": "workspace:*",
+    "@fast-lint/compat": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@fast-lint/engine": "workspace:*",
+    "@fast-lint/resolver": "workspace:*"
   }
 }
