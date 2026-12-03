@@ -165,6 +165,41 @@ describe('run', () => {
     }
   });
 
+  it('recovers an interrupted transaction before a writing command and adds RT-007 to its report', async () => {
+    const dir = await tempDir();
+    await writeFile(join(dir.path, 'new.yaml'), 'half-written');
+    await mkdir(join(dir.path, '.aspec/txn/t1'), { recursive: true });
+    const operations = [{ index: 0, path: 'new.yaml', before: null, after: 'h' }];
+    await writeFile(
+      join(dir.path, '.aspec/txn/t1/journal.json'),
+      JSON.stringify({ format: 'aspec-txn/1', id: 't1', command: 'init', state: 'applying', operations, done: [] }),
+    );
+    const warning = defineRule({
+      id: 'ZZ-002',
+      level: 'W',
+      title: 'z',
+      description: 'z',
+      fixability: 'manual',
+      action: 'a',
+      templates: { t: 'T.' },
+    });
+    const warned: CommandBody = async (env) => {
+      const finding = (await import('../report/index.ts')).createFinding(warning, { template: 't' });
+      return { report: buildReport({ command: 'init', findings: [finding], rules: env.rules }) };
+    };
+    const options = { commands: [fakeCommand(warned, 'init')], ruleSets: [[warning]] };
+    const result = await runCli(['init'], dir.path, options);
+    expect(result.exitCode).toBe(0);
+    expect(result.report?.findings.map((item) => item.rule)).toEqual(['RT-007', 'ZZ-002']);
+    expect(result.report?.counts).toEqual({
+      total: 2,
+      byLevel: { E: 0, N: 0, W: 1, I: 1 },
+      byRule: { 'RT-007': 1, 'ZZ-002': 1 },
+    });
+    await expect(readFile(join(dir.path, 'new.yaml'))).rejects.toThrow();
+    expect((await runCli(['init'], dir.path, options)).report?.findings).toHaveLength(1);
+  });
+
   it('uses rule sets given in options for exit conditions', async () => {
     const dir = await tempDir();
     const rule = defineRule({

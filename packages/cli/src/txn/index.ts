@@ -13,4 +13,4 @@ export {
 } from './journal.ts';
 export { OverlayStore, type PlannedFile, type StagedChange } from './overlay.ts';
 export { TXN_RULES } from './rules.ts';
-export { runTransaction, type TransactionInput, type TransactionResult } from './transaction.ts';
+export { recoveryFindings, runTransaction, type TransactionInput, type TransactionResult } from './transaction.ts';

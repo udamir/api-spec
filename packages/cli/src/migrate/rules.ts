@@ -100,6 +100,16 @@ export const MN_RULES: readonly RuleDef[] = [
     condition: 'missing',
     templates: { 'base-missing': 'The base commit of the migration is not available.' },
   }),
+  defineRule({
+    id: 'MN-010',
+    level: 'E',
+    title: 'interrupted-before-capture',
+    description:
+      'Capture found an interrupted transaction and rolled it back: the working tree is back where the interrupted command started, so comparing it now would record that command being undone.',
+    fixability: 'manual',
+    action: 'Run the interrupted command again (aspec migration apply), then capture.',
+    templates: { 'rolled-back': 'An interrupted transaction was rolled back; capture recorded nothing.' },
+  }),
 ];
 
 /** Every rule the migrate module reports: the RV family, the MN rules and the transaction rules. */

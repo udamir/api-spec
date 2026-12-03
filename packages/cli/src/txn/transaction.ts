@@ -61,7 +61,8 @@ async function staleInputs(base: FileStore, inputs: ReadonlyMap<string, Sha256 |
   return stale;
 }
 
-function recoveryFindings(recovered: readonly Recovered[]): Finding[] {
+/** RT-007 for each recovered transaction. */
+export function recoveryFindings(recovered: readonly Recovered[]): Finding[] {
   return recovered.map((item) =>
     createFinding(RULES.require('RT-007'), {
       template: 'recovered',

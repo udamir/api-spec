@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { migrationText, ordersRepo, readText } from '../../test/support/migrate.ts';
 import { runCli, type CliRun } from '../../test/support/runCli.ts';
-import { isJsonObject, type JsonObject } from '../util/index.ts';
+import { configureCrashpoints, isJsonObject, type JsonObject } from '../util/index.ts';
 import type { ChangeGroup } from './types.ts';
 
 const FILE = 'migrations/LB-3101.yaml';
@@ -105,6 +105,34 @@ describe('migration apply', () => {
       rule: 'RF-002',
       location: { file: ORDER, change: { group: 0, list: 'add', index: 0 } },
     });
+  });
+
+  it('recovers an interrupted apply before capture compares the tree, so the migration keeps its changes', async () => {
+    const repo = await started();
+    const changes: ChangeGroup[] = [{ file: 'schemas/Money.yaml', add: [{ path: '/description', value: 'Changed' }] }];
+    await migrate(repo, changes);
+    const before = await readText(repo.dir, FILE);
+    const tree = await readText(repo.dir, 'api/orders/createOrder.yaml');
+    const crashedApply = async (): Promise<string[]> => {
+      configureCrashpoints({ names: new Set(['txn-op-3']), mode: 'throw' });
+      try {
+        return rules(await runCli(['migration', 'apply', '--report', 'json'], repo.dir));
+      } finally {
+        configureCrashpoints(undefined);
+      }
+    };
+    expect(await crashedApply()).toEqual(['RT-001 exception']);
+    expect(await readText(repo.dir, 'api/orders/createOrder.yaml')).not.toBe(tree);
+    const captured = await runCli(['migration', 'capture', '--no-apply', '--report', 'json'], repo.dir);
+    expect(rules(captured)).toEqual(['MN-010 rolled-back', 'RT-007 recovered']);
+    expect(captured.exitCode).toBe(1);
+    expect(await readText(repo.dir, FILE)).toBe(before);
+    expect(await readText(repo.dir, 'api/orders/createOrder.yaml')).toBe(tree);
+    expect(await crashedApply()).toEqual(['RT-001 exception']);
+    const applied = await runCli(['migration', 'apply', '--report', 'json'], repo.dir);
+    expect(rules(applied)).toContain('RT-007 recovered');
+    expect(applied.exitCode).toBe(0);
+    expect(await readText(repo.dir, 'schemas/Money.yaml')).toContain('Changed');
   });
 
   it('refuses a root rename to a name check would refuse (TR-003) or one colliding after case folding (TR-004)', async () => {
