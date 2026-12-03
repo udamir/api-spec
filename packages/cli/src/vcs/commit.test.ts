@@ -1,8 +1,12 @@
+import { chmod, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../test/support/gitSandbox.ts';
 import { AspecError } from '../util/index.ts';
-import { commitTree, configSet, formatMessage, runGit, text, writeTree } from './index.ts';
+import { commitTree, configSet, formatMessage, runGit, text, treeWithFiles, writeTree } from './index.ts';
 
+const bytes = (value: string): Uint8Array => new TextEncoder().encode(value);
 const identity = { name: 'Bot', email: 'bot@example.invalid', date: '2026-02-01T00:00:00Z' };
 
 describe('formatMessage', () => {
@@ -44,5 +48,44 @@ describe('commitTree', () => {
     const tree = await writeTree(repo);
     const commit = await commitTree(repo, { tree, parents: [], message: 'root' });
     expect(text(await runGit(repo, ['cat-file', 'commit', commit]))).toContain('author Configured');
+  });
+});
+
+describe('treeWithFiles', () => {
+  it('keeps the mode a written file has in the modes commit, else in the base, else writes a regular file', async () => {
+    const repo = await gitSandbox();
+    await repo.write({ 'run.sh': '#!/bin/sh\n', 'tool.sh': '#!/bin/sh\n' });
+    await chmod(join(repo.dir, 'run.sh'), 0o755);
+    const base = await repo.commit('base');
+    await repo.write({ 'real.txt': 'x\n' });
+    await symlink('real.txt', join(repo.dir, 'link'));
+    await chmod(join(repo.dir, 'tool.sh'), 0o755);
+    const other = await repo.commit('other');
+    const folder = await mkdtemp(join(tmpdir(), 'aspec-tree-'));
+    try {
+      const files = new Map([
+        ['run.sh', bytes('#!/bin/sh\necho\n')],
+        ['tool.sh', bytes('#!/bin/sh\necho\n')],
+        ['link', bytes('real.txt')],
+        ['new.txt', bytes('new\n')],
+      ]);
+      const tree = await treeWithFiles(repo, { base, files, modes: other, index: join(folder, 'index') });
+      const listed = text(await runGit(repo, ['ls-tree', tree]))
+        .trim()
+        .split('\n');
+      expect(listed.map((line) => `${line.split(' ')[0]} ${line.split('\t')[1]}`)).toEqual([
+        '120000 link',
+        '100644 new.txt',
+        '100755 run.sh',
+        '100755 tool.sh',
+      ]);
+      const plain = await treeWithFiles(repo, { base, files, index: join(folder, 'plain') });
+      const modes = text(await runGit(repo, ['ls-tree', plain, '--', 'run.sh', 'tool.sh', 'link']))
+        .trim()
+        .split('\n');
+      expect(modes.map((line) => line.split(' ')[0])).toEqual(['100644', '100755', '100644']);
+    } finally {
+      await rm(folder, { recursive: true, force: true });
+    }
   });
 });

@@ -1,11 +1,13 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
+import { gitSandbox } from '../../../test/support/gitSandbox.ts';
 import { migrationText, ordersRepo, readText } from '../../../test/support/migrate.ts';
 import { reviewHistory, type ReviewHistory } from '../../../test/support/review.ts';
 import { runCli } from '../../../test/support/runCli.ts';
 import { createFinding, createRuleRegistry } from '../../report/index.ts';
 import { RV_RULES } from '../../revision/index.ts';
+import type { Json } from '../../util/index.ts';
 import type { ExpectedTreeProvider, RecordedChangeCheck } from '../../review/index.ts';
 import { changelogModule } from './changelog.ts';
 import { diffModule } from './diff.ts';
@@ -32,6 +34,55 @@ describe('aspec diff', () => {
     expect(md.stdout).toContain('### 6. Endpoints');
     const json = await runCli(['diff', '--base', 'HEAD~1', '--head', 'HEAD', '--report', 'json'], history.repo.dir);
     expect(JSON.parse(json.stdout)).toMatchObject({ command: 'diff', exit: { code: 0 }, data: { verdict: {} } });
+  });
+
+  it('names the model of a change inside a reference cycle, not the internal cycle index', async () => {
+    const repo = await gitSandbox();
+    const pet = { $ref: '#/components/schemas/Pet' };
+    const body = { content: { 'application/json': { schema: pet } } };
+    const part = (name: string): Json => ({
+      allOf: [pet, { type: 'object', properties: { [name]: { type: 'string' } } }],
+    });
+    const source = {
+      openapi: '3.1.0',
+      info: { title: 'Pets', version: '1' },
+      paths: {
+        '/pets': {
+          post: {
+            operationId: 'createPet',
+            requestBody: body,
+            responses: { '201': { description: 'Created', ...body } },
+          },
+        },
+      },
+      components: {
+        schemas: {
+          Pet: {
+            type: 'object',
+            required: ['petType'],
+            properties: { petType: { type: 'string' } },
+            discriminator: {
+              propertyName: 'petType',
+              mapping: { cat: '#/components/schemas/Cat', dog: '#/components/schemas/Dog' },
+            },
+          },
+          Cat: part('meow'),
+          Dog: part('bark'),
+        },
+      },
+    };
+    await writeFile(join(repo.dir, 'pets.yaml'), JSON.stringify(source));
+    const init = await runCli(['init', 'pets.yaml', '--mode', 'shared', '--as-of', '2026-01-01'], repo.dir);
+    expect(init.exitCode, init.stdout).toBe(0);
+    await repo.commit('init');
+    const dog = await readText(repo.dir, 'schemas/Dog.yaml');
+    await writeFile(
+      join(repo.dir, 'schemas/Dog.yaml'),
+      dog.replace('type: object\n', 'type: object\n      required:\n        - bark\n'),
+    );
+    const md = await runCli(['diff', '--base', 'HEAD', '--report', 'md'], repo.dir);
+    expect(md.stdout).not.toContain('$cycle');
+    expect(md.stdout).toContain('model `Dog`');
   });
 
   it('refuses bad option combinations with IN-006', async () => {

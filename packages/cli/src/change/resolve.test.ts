@@ -107,14 +107,18 @@ describe('resolve: item conflicts', () => {
     ]);
   });
 
-  it('keeps a K4 or K5 change for --take migration and replaces it for --value-file', () => {
+  it('replaces a K4 or K5 change for --value-file, and does not keep it (the gate would refuse it again)', () => {
     const k4 = block('g7', { kind: 'K4', change: { group: 0, list: 'update', index: 0 }, target: 'Theirs' });
-    expect(resolved(migration([UPDATE], [k4]), 'g7', { take: 'migration' }).changes).toEqual([UPDATE]);
+    expect(resolveConflict(migration([UPDATE], [k4]), 'g7', { take: 'migration' })).toEqual({
+      ok: false,
+      template: 'not-applicable',
+    });
     expect(resolved(migration([UPDATE], [k4]), 'g7', { take: 'value', value: 'Other' }).changes).toEqual([
       { file: FILE, update: [{ path: '/description', value: 'Other' }] },
     ]);
     const k5 = { ...k4, id: 'h8', kind: 'K5' as const };
-    expect(resolved(migration([UPDATE], [k5]), 'h8', { take: 'migration' }).changes).toEqual([UPDATE]);
+    expect(resolveConflict(migration([UPDATE], [k5]), 'h8', { take: 'migration' })).toMatchObject({ ok: false });
+    expect(resolved(migration([UPDATE], [k5]), 'h8', { take: 'drop' }).changes).toEqual([]);
   });
 
   it('relocates the blocks that remain and records a repeated id once', () => {
@@ -181,7 +185,8 @@ describe('resolve: group conflicts', () => {
       'drop',
     ]);
     expect(offeredChoices(K1)).toEqual(['target', 'migration', 'value', 'drop']);
-    expect(offeredChoices({ ...K1, kind: 'K5' })).toEqual(['target', 'migration', 'value', 'drop']);
+    expect(offeredChoices({ ...K1, kind: 'K4' })).toEqual(['target', 'value', 'drop']);
+    expect(offeredChoices({ ...K1, kind: 'K5' })).toEqual(['target', 'value', 'drop']);
   });
 });
 

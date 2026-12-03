@@ -11,7 +11,7 @@ import { readManifest } from '../layout/index.ts';
 import { CORE_REGISTRY, buildReport } from '../report/index.ts';
 import { FsStore } from '../store/index.ts';
 import { text } from '../vcs/index.ts';
-import { commitPrepared, identityAt } from './commit.ts';
+import { commitPrepared, identityAt, landPrepared } from './commit.ts';
 import { runPrepare } from './prepare.ts';
 
 describe('workflow units', () => {
@@ -52,12 +52,15 @@ describe('workflow units', () => {
     const commit = await commitPrepared({
       git: repo,
       head,
-      paths: [],
+      files: new Map(),
+      modes: other,
       parents: [head, other],
       message: 'LB-1: t',
       trailers: [],
       identity: { name: 'A', email: 'a@example.invalid', date: '2026-01-01T00:00:00Z' },
     });
+    expect(await repo.rev()).toBe(head);
+    await landPrepared(repo, { head, commit, paths: [] });
     expect(text(await repo.git(['log', '-1', '--format=%P %T', commit])).trim()).toBe(
       `${head} ${other} ${text(await repo.git(['rev-parse', `${head}^{tree}`])).trim()}`,
     );

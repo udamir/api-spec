@@ -97,6 +97,8 @@ const HANDLERS: Readonly<Record<string, (reader: Reader) => void>> = {
   oneOf: member('oneOf', 'oneOf option'),
   anyOf: member('anyOf', 'anyOf option'),
   discriminator,
+  /** A member of a reference cycle, by its model name (`compare`'s `$cycle/<name>`) */
+  $cycle: named('model'),
   content: (reader) => void next(reader),
   requestBody: (reader) => void reader.parts.push({ word: 'request' }),
   parameters: (reader) => void reader.parts.push(parameterPart(next(reader))),

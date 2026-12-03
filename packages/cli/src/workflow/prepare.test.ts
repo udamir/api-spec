@@ -152,6 +152,58 @@ describe('aspec prepare', () => {
     expect(await git(repo, ['status', '--porcelain'])).toBe('');
   });
 
+  it('carries the target files when the migration is based on a tip HEAD does not contain', async () => {
+    const repo = await originRepo();
+    await repo.git(['checkout', '--quiet', '-b', 'b', '--track', 'origin/main']);
+    await moveMain(repo, { 'README.md': '# Orders API\n', '.ci.yml': 'ci: true\n' });
+    await repo.git(['fetch', '--quiet', 'origin']);
+    const tip = await repo.rev('origin/main');
+    await writeFile(join(repo.dir, 'migrations/LB-2.yaml'), migrationText('LB-2', tip, SCHEDULE_NOTE));
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    await repo.commit('LB-2');
+    const head = await repo.rev();
+    const run = await prepare(repo);
+    expect(run.exitCode).toBe(0);
+    expect(await git(repo, ['log', '-1', '--format=%P'])).toBe(`${head} ${tip}`);
+    expect(await git(repo, ['show', 'HEAD:.ci.yml'])).toBe('ci: true');
+    expect(await readText(repo.dir, 'README.md')).toBe('# Orders API\n');
+    expect(await git(repo, ['status', '--porcelain'])).toBe('');
+    expect(await mergeIntoMain(repo, 'b')).toBe(0);
+    expect(await git(repo, ['show', 'main:.ci.yml'])).toBe('ci: true');
+    expect(await git(repo, ['show', 'main:README.md'])).toBe('# Orders API');
+    expect(await readText(repo.dir, 'schemas/Schedule.yaml')).toContain('note:');
+  });
+
+  it('measures carried files from the migration base when HEAD and the target share no history', async () => {
+    const repo = await originRepo();
+    await repo.git(['checkout', '--quiet', '--orphan', 'b']);
+    await repo.commit('unrelated copy');
+    await writeFile(join(repo.dir, 'migrations/LB-2.yaml'), migrationText('LB-2', repo.base, SCHEDULE_NOTE));
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    await repo.commit('LB-2');
+    const head = await repo.rev();
+    const run = await prepare(repo);
+    expect(rules(run)).toEqual([]);
+    expect(await git(repo, ['log', '-1', '--format=%P'])).toBe(`${head} ${repo.base}`);
+  });
+
+  it('carries a force-added file under an ignored folder that the target changed', async () => {
+    const repo = await originRepo();
+    expect((await ticket(repo, { branch: 'b', tag: 'LB-2', changes: SCHEDULE_NOTE })).exitCode).toBe(0);
+    await repo.checkout('main');
+    await repo.write({ 'dist/openapi.yaml': 'bundle v2\n' });
+    await repo.git(['add', '--force', 'dist/openapi.yaml']);
+    await repo.commit('publish bundle', { all: false });
+    await repo.git(['push', '--quiet', 'origin', 'main']);
+    await repo.checkout('b');
+    const run = await prepare(repo);
+    expect(rules(run)).toEqual([]);
+    expect(run.exitCode).toBe(0);
+    expect(await git(repo, ['show', 'HEAD:dist/openapi.yaml'])).toBe('bundle v2');
+    expect(await mergeIntoMain(repo, 'b')).toBe(0);
+    expect(await git(repo, ['show', 'main:dist/openapi.yaml'])).toBe('bundle v2');
+  });
+
   it('stops with RV-009 when the target changed a file the migration touches', async () => {
     const repo = await originRepo();
     expect((await ticket(repo, { branch: 'a', tag: 'LB-1', changes: GET_ORDER_SUMMARY })).exitCode).toBe(0);

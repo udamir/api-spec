@@ -597,7 +597,7 @@ describe('classifyEndpoints', () => {
     expect(endpoint(tree({}), tree({}))).toEqual([]);
     const result = rows(tree({}), tree({ name: { type: 'string', maxLength: 1 } }));
     expect(result).toEqual([
-      ['/requestBody/content/application~1json/schema/$cycle/1/properties/name', 'property', 'non-breaking'],
+      ['/requestBody/content/application~1json/schema/$cycle/Leaf/properties/name', 'property', 'non-breaking'],
     ]);
     const self = (extra: JsonObject): JsonObject =>
       doc(
@@ -651,6 +651,27 @@ describe('classifyEndpoints', () => {
       expect(new Set(rows(pairOf('x'), pairOf(description)).map((row) => row[2]))).toEqual(
         new Set(description === 'x' ? [] : ['annotation']),
       );
+    const nested = (extra: JsonObject): JsonObject =>
+      doc(
+        {
+          requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/N' } } } },
+          responses: {},
+        },
+        {
+          components: {
+            schemas: {
+              N: {
+                type: 'object',
+                properties: { b: { $ref: '#/components/schemas/N/$defs/B' } },
+                $defs: { B: { type: 'object', properties: { up: { $ref: '#/components/schemas/N' }, ...extra } } },
+              },
+            },
+          },
+        },
+      );
+    expect(rows(nested({}), nested({ name: { type: 'string' } })).map((row) => row[0])).toEqual([
+      expect.stringMatching(/\/\$cycle\/\d+\/properties\/name$/),
+    ]);
     const cycleToPlain = rows(self({}), doc(body({ type: 'object' })));
     expect(cycleToPlain.map((row) => row[1])).toContain('property');
   });

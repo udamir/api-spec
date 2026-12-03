@@ -6,7 +6,6 @@
  */
 import { mkdir, rm } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { mapLimit } from '../store/index.ts';
 import {
   commitTree,
   committerDate,
@@ -14,6 +13,7 @@ import {
   revParse,
   runGit,
   text,
+  treeWithFiles,
   updateRef,
   type GitContext,
   type Identity,
@@ -21,34 +21,22 @@ import {
 } from '../vcs/index.ts';
 import type { Strategy } from './types.ts';
 
-const EMPTY_OID = '0'.repeat(40);
-
 /** The full ref HEAD points to (`refs/heads/<name>`), `undefined` on a detached HEAD. */
 export async function headRef(git: GitContext): Promise<string | undefined> {
   const output = await runGit(git, ['symbolic-ref', '--quiet', 'HEAD'], { okExitCodes: [1] });
   return output.exitCode === 0 ? firstLine(output) : undefined;
 }
 
-async function blobOf(git: GitContext, bytes: Uint8Array): Promise<string> {
-  return firstLine(await runGit(git, ['hash-object', '-w', '--stdin'], { input: bytes }));
-}
-
-/** The tree of `base` with `files` written over it (`null` removes a file). */
+/** The tree of `base` with `files` written over it (`null` removes a file), modes from `modes`, else from `base`. */
 export async function treeWith(
   git: GitContext,
-  input: { readonly base: string; readonly files: ReadonlyMap<string, Uint8Array | null> },
+  input: { readonly base: string; readonly files: ReadonlyMap<string, Uint8Array | null>; readonly modes?: string },
 ): Promise<string> {
   const pathOut = firstLine(await runGit(git, ['rev-parse', '--git-path', 'aspec/rebase-index']));
   const index = resolve(git.cwd, pathOut);
   await mkdir(dirname(index), { recursive: true });
-  const env = { GIT_INDEX_FILE: index };
   try {
-    await runGit(git, ['read-tree', input.base], { env });
-    const entries = await mapLimit([...input.files], 16, async ([path, bytes]) =>
-      bytes === null ? `0 ${EMPTY_OID}\t${path}\0` : `100644 ${await blobOf(git, bytes)}\t${path}\0`,
-    );
-    await runGit(git, ['update-index', '-z', '--index-info'], { env, input: entries.join('') });
-    return firstLine(await runGit(git, ['write-tree'], { env }));
+    return await treeWithFiles(git, { ...input, index });
   } finally {
     await rm(index, { force: true });
   }
@@ -77,7 +65,8 @@ export interface CommitInput {
 
 /** The rebase commit (no ref moves). */
 export async function rebaseCommit(git: GitContext, input: CommitInput): Promise<string> {
-  const tree = await treeWith(git, { base: input.target, files: input.files });
+  // the branch's own files are written from the head: they keep the head's modes
+  const tree = await treeWith(git, { base: input.target, files: input.files, modes: input.head });
   const parents = input.strategy === 'merge' ? [input.head, input.target] : [input.target];
   const identity = await rebaseIdentity(git, { head: input.head, target: input.target });
   return commitTree(git, { tree, parents, message: input.message, trailers: input.trailers, identity });

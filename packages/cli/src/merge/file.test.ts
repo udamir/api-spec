@@ -53,6 +53,33 @@ function rules(result: Merged): string[] {
   return result.conflicts.map((conflict) => `${conflict.rule}@${conflict.path}`);
 }
 
+/** A migration file with one group on `getOrder` holding `items` in `list`. */
+function migrationWith(items: readonly Json[], list = 'update'): string {
+  return serializeYaml({
+    migration: 'TK-1',
+    tag: 'TK-1',
+    title: 'T',
+    base: 'aaaa',
+    changes: [{ file: 'api/orders/getOrder.yaml', [list]: items }],
+  });
+}
+
+function summary(value: string): Json {
+  return { path: '/summary', value };
+}
+
+function note(name: string, type: string): Json {
+  return { path: `/properties/${name}`, value: { type } };
+}
+
+function secured(security: Json): JsonObject {
+  return object({ security, responses: { '200': { description: 'ok' } } });
+}
+
+function bearer(scopes: readonly string[]): Json {
+  return [{ bearerAuth: scopes }];
+}
+
 const LIMIT = { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100 } };
 const TENANT = { name: 'X-Tenant-Id', in: 'header', schema: { type: 'string' } };
 const OP = object({ parameters: [LIMIT, TENANT], responses: { '200': { description: 'ok' } } });
@@ -572,6 +599,53 @@ describe('mergeFile: file kinds', () => {
       path: 'migrations/LB-1.yaml',
     });
     expect(bases.conflicts.map((c) => [c.path, c.derived])).toEqual([['/base', true]]);
+  });
+
+  it('conflicts on a change item both sides edited or one removed, by its path (never two items on one path)', () => {
+    const path = 'migrations/TK-1.yaml';
+    const edited = run({
+      base: migrationWith([summary('Get one order')]),
+      current: migrationWith([summary('Fetch an order')]),
+      incoming: migrationWith([summary('Read the order by id')]),
+      path,
+    });
+    expect(edited.clean).toBe(false);
+    expect(rules(edited)).toEqual(['MG-001@/changes/[file=api~1orders~1getOrder.yaml]/update/[path=~1summary]/value']);
+    expect(take(edited.text, 'current')).toBe(migrationWith([summary('Fetch an order')]));
+    expect(take(edited.text, 'incoming')).toBe(migrationWith([summary('Read the order by id')]));
+    const removed = run({
+      base: migrationWith([note('note2', 'string'), note('note3', 'string')], 'add'),
+      current: migrationWith([note('note2', 'integer'), note('note3', 'string')], 'add'),
+      incoming: migrationWith([note('note3', 'string')], 'add'),
+      path,
+    });
+    expect(rules(removed)).toEqual([
+      'MG-002@/changes/[file=api~1orders~1getOrder.yaml]/add/[path=~1properties~1note2]',
+    ]);
+  });
+
+  it('conflicts when one side replaced a list element the other removed, or both replaced it differently', () => {
+    const removed = mergeEndpoints(secured(bearer([])), secured(bearer(['orders:read'])), secured([]));
+    expect(removed.clean).toBe(false);
+    expect(removed.conflicts.map((conflict) => conflict.rule)).toEqual(['MG-002']);
+    expect(content(take(removed.text, 'current'))['security']).toEqual(bearer(['orders:read']));
+    expect(content(take(removed.text, 'incoming'))['security']).toEqual([]);
+    expect(content(take(removed.text, 'base'))['security']).toEqual(bearer([]));
+    const both = mergeEndpoints(
+      secured(bearer([])),
+      secured(bearer(['orders:read'])),
+      secured(bearer(['orders:write'])),
+    );
+    expect(both.conflicts.map((conflict) => conflict.rule)).toEqual(['MG-001']);
+    expect(content(take(both.text, 'incoming'))['security']).toEqual(bearer(['orders:write']));
+    const same = mergeEndpoints(
+      secured(bearer([])),
+      secured(bearer(['orders:read'])),
+      secured(bearer(['orders:read'])),
+    );
+    expect(same.clean).toBe(true);
+    const dropped = mergeEndpoints(secured(bearer([])), secured([]), secured([]));
+    expect(dropped.clean).toBe(true);
   });
 
   it('merges the inventory as an append-only list', () => {

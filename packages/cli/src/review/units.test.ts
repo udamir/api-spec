@@ -78,6 +78,12 @@ describe('API context text', () => {
     expect(placeOf('/parameters/0/schema/items')).toEqual([{ word: 'parameter', value: '0[]' }]);
     expect(placeOf('/items')).toEqual([{ word: '[]' }]);
     expect(placeOf('/parameters')).toEqual([{ word: 'parameter' }]);
+    expect(placeOf('/requestBody/content/application~1json/schema/$cycle/Dog/allOf/1/required/[=bark]')).toEqual([
+      { word: 'request' },
+      { word: 'model', value: 'Dog' },
+      { word: 'allOf part', value: '2' },
+      { word: 'required', value: 'bark' },
+    ]);
     expect(placeOf('/parameters/[in=query,name=limit]/schema/maximum')).toEqual([
       { word: 'query parameter', value: 'limit' },
       { value: 'maximum' },

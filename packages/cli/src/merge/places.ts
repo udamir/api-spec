@@ -1,7 +1,7 @@
 /**
  * Where a node sits in a file and how it merges (AD §12.2 step 3): its identity path, its OpenAPI context and its
  * merge shape. Identity paths are JSON Pointers whose array segments are identities, never positions: parameters by
- * `(in, name)`, servers by URL, tags by name, migration groups by `file`, composition members and the inventory by
+ * `(in, name)`, servers by URL, tags by name, migration groups by `file`, change items by `path`, composition members and the inventory by
  * `$ref`, set and sequence members by value, anything else by structural hash (AD §6.3 selector syntax, plus
  * `[#<hash>]`). The version key of a model file is the slot `{version}`, so content keeps its identity when the
  * version moves.
@@ -184,7 +184,16 @@ function fieldId(item: Json, member: string): string {
   return isString(value) ? formatSelector({ kind: 'fields', fields: [[member, value]] }) : hashId(item);
 }
 
-const MEMBER_IDENTITY: Readonly<Record<string, string>> = { ChangeGroup: 'file', Schema: '$ref', Reference: '$ref' };
+/**
+ * Natural keys of list elements: migration groups by `file`, change items by `path` (so a value edit is an edit of the
+ * item and a removal against an edit is MG-002, never a second item on the same path), composition members by `$ref`.
+ */
+const MEMBER_IDENTITY: Readonly<Record<string, string>> = {
+  ChangeGroup: 'file',
+  ChangeItem: 'path',
+  Schema: '$ref',
+  Reference: '$ref',
+};
 
 function listId(context: Context, of: Context, item: Json, index: number): string {
   if (of.kind !== 'object') return hashId(item);

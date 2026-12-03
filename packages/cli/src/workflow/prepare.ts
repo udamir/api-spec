@@ -26,6 +26,7 @@ import {
   isExpectedPath,
   layoutOf,
   openMigration,
+  preparedFiles,
   preparedState,
   rebaseInProgress,
   resolveTarget,
@@ -44,9 +45,9 @@ import type { DiffReport } from '../review/index.ts';
 import { FsStore, type FileStore } from '../store/index.ts';
 import { OverlayStore, runTransaction, type TransactionResult } from '../txn/index.ts';
 import { optional, sha256 } from '../util/index.ts';
-import { resolveReferenceDate, resolveRef, restoreModes, type GitContext } from '../vcs/index.ts';
+import { mergeBase, resolveReferenceDate, resolveRef, restoreModes, type GitContext } from '../vcs/index.ts';
 import { carriedFiles } from './carry.ts';
-import { commitPrepared, identityAt } from './commit.ts';
+import { commitPrepared, identityAt, landPrepared } from './commit.ts';
 import { mrFiles, type RenderReport } from './reports.ts';
 
 export interface PrepareHooks {
@@ -163,35 +164,52 @@ interface Prepared {
   readonly carried: ReadonlyMap<string, Uint8Array | null>;
 }
 
-/** The migration on the target tip: the same when the base is the tip, else re-based, re-applied, files carried. */
+/**
+ * Where the carried files are measured from: the merge base of HEAD and the target tip, as a merge of the two would
+ * (HEAD may lack the tip even when the migration is based on it); the migration's base for unrelated histories.
+ */
+async function carryBase(git: GitContext, open: OpenMigration, target: Target): Promise<string> {
+  const base = (await mergeBase(git, 'HEAD', target.commit)) ?? open.migration.base;
+  /* v8 ignore next -- the expected tree was computed, so the migration had a base */
+  return base ?? '';
+}
+
+/** The migration based on the tip: the same when it is, else re-based and re-applied there. */
+async function rebased(
+  input: PrepareInput,
+  step: { open: OpenMigration; expected: ExpectedOk; target: Target },
+): Promise<{ open: OpenMigration; expected: Expected }> {
+  const { open, target } = step;
+  if (open.migration.base === target.commit) return { open, expected: step.expected };
+  const migration = { ...open.migration, base: target.commit };
+  const moved: OpenMigration = { ...open, migration, text: writeMigration(migration, open.text) };
+  const expected = await computeExpected({ git: input.git, migration, file: open.file, manifest: input.manifest });
+  return { open: moved, expected };
+}
+
+/**
+ * The migration on the target tip (re-based and re-applied unless the base is the tip), and every file outside the
+ * tree the target changed since its merge base with HEAD, taken from the target: the prepare commit gets the tip as a
+ * parent whenever HEAD lacks it, so its tree must hold those changes or a merge would revert them.
+ */
 async function onTarget(
   input: PrepareInput,
   step: { open: OpenMigration; expected: ExpectedOk; target: Target },
 ): Promise<Step<{ prepared: Prepared }>> {
-  const { open, target } = step;
-  if (open.migration.base === target.commit) return { ok: true, prepared: { ...step, carried: new Map() } };
-  const migration = { ...open.migration, base: target.commit };
-  const moved: OpenMigration = { ...open, migration, text: writeMigration(migration, open.text) };
-  const layout = layoutOf(input.manifest);
-  const expected: Expected = await computeExpected({
-    git: input.git,
-    migration,
-    file: open.file,
-    manifest: input.manifest,
-  });
-  const context = { target, migration: moved };
+  const { target } = step;
+  const { open, expected } = await rebased(input, step);
+  const context = { target, migration: open };
   if (!expected.ok)
     return { ok: false, refusal: { ...context, findings: expected.findings, next: `edit ${open.file}` } };
+  const layout = layoutOf(input.manifest);
   const carried = await carriedFiles({
     git: input.git,
     root: input.root,
-    /* v8 ignore next -- the expected tree was computed, so the migration had a base */
-    base: open.migration.base ?? '',
+    base: await carryBase(input.git, step.open, target),
     target: target.commit,
     covered: (path) => path === open.file || isExpectedPath(path, layout),
   });
-  if (carried.conflicts.length === 0)
-    return { ok: true, prepared: { target, open: moved, expected, carried: carried.files } };
+  if (carried.conflicts.length === 0) return { ok: true, prepared: { target, open, expected, carried: carried.files } };
   const findings = targetChanged(carried.conflicts, target);
   return { ok: false, refusal: { ...context, findings, next: `aspec rebase --target ${target.ref}` } };
 }
@@ -229,22 +247,32 @@ async function write(input: PrepareInput, prepared: Prepared, staged: OverlaySto
   });
 }
 
+/** The prepare commit made, not landed yet: the ref moves only after the transaction wrote the working tree. */
+interface Made {
+  readonly head: string;
+  readonly commit: string;
+  readonly paths: readonly string[];
+}
+
 /**
- * Commits the prepared tree unless HEAD is already the prepare commit of this migration for the target tip; the target
- * tip becomes the second parent unless HEAD already contains it. `undefined` when nothing is committed.
+ * The commit of the prepared tree, made before anything is written (so a failure leaves the working tree as it was),
+ * unless HEAD is already the prepare commit of this migration for the target tip; the target tip becomes the second
+ * parent unless HEAD already contains it. `undefined` when nothing is committed.
  */
-async function commitStep(input: PrepareInput, prepared: Prepared): Promise<string | undefined> {
+async function commitStep(input: PrepareInput, prepared: Prepared): Promise<Made | undefined> {
   const { git } = input;
   const { target, open, expected } = prepared;
   const head = await resolveRef(git, 'HEAD');
   const layout = layoutOf(input.manifest);
   const state = await preparedState({ git, head, expected, migration: open, target, layout, others: prepared.carried });
   if (state.prepared) return undefined;
+  const all = new Map([...prepared.carried, ...preparedFiles(expected, open)]);
   const date = await resolveReferenceDate({ git, target: target.commit, clock: input.clock });
-  return commitPrepared({
+  const commit = await commitPrepared({
     git,
     head,
-    paths: state.paths,
+    files: new Map(state.paths.map((path) => [path, all.get(path) ?? null])),
+    modes: target.commit,
     parents: state.contains ? [head] : [head, target.commit],
     message: `${open.migration.tag}: ${open.migration.title}`,
     trailers: [
@@ -253,6 +281,7 @@ async function commitStep(input: PrepareInput, prepared: Prepared): Promise<stri
     ],
     identity: await identityAt(git, date.date),
   });
+  return { head, commit, paths: state.paths };
 }
 
 function writtenOutside(result: TransactionResult): boolean {
@@ -276,12 +305,14 @@ async function finish(input: PrepareInput, prepared: Prepared, original: OpenMig
     render: input.hooks.render,
   });
   for (const [path, text] of reports.files) await staged.write(path, text);
+  const made = await commitStep(input, prepared);
   const transaction = await write(input, prepared, staged, original.text);
   if (transaction.status === 'refused')
     return refused({ ...context, findings: transaction.findings, next: 'aspec prepare' });
   // the carried files were written as bytes: a target executable or symbolic link gets its mode back (AD §9.5)
   await restoreModes(input.git, target.commit, [...prepared.carried.keys()]);
-  const commit = await commitStep(input, prepared);
+  if (made !== undefined) await landPrepared(input.git, made);
+  const commit = made?.commit;
   const applied = writtenOutside(transaction);
   return {
     status: transaction.status === 'committed' || commit !== undefined ? 'prepared' : 'up-to-date',

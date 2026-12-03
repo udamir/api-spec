@@ -37,10 +37,12 @@ import {
   lsTree,
   resolveRef,
   restoreModes,
+  revParse,
   statusPorcelain,
   type GitContext,
   type StatusEntry,
 } from '../vcs/index.ts';
+import { branchFiles } from './carry.ts';
 import { targetEvents, targetMigrations } from './events.ts';
 import { ruleConflicts } from './gate.ts';
 import { headRef, moveBranch, rebaseCommit } from './git.ts';
@@ -104,6 +106,12 @@ interface Session {
 
 function isTreePath(path: string, layout: Layout): boolean {
   return path === INVENTORY_FILE || treeFolderOf(path, layout) !== undefined;
+}
+
+/** The branch's committed files outside the tree and the migration, which the rebase commit keeps. */
+function branchFilesOf(input: RebaseInput, at: { head: string; target: string; base: string; file: string }) {
+  const layout = layoutOf(input.manifest);
+  return branchFiles(input.git, { ...at, covered: (path) => path === at.file || isTreePath(path, layout) });
 }
 
 interface Working {
@@ -231,9 +239,9 @@ async function finish(session: Session, migration: Migration): Promise<RebaseOut
   if (rules.gate.blocking.length > 0)
     return refused(rules.gate.blocking, { expected: result, gate: rules.gate, state });
   const text = writeMigration(replayed, session.text);
-  const files = new Map<string, Uint8Array | null>(
-    result.changed.map((path) => [path, result.files.get(path) ?? null]),
-  );
+  const kept = await branchFilesOf(input, { ...state, target: state.target.commit, file: state.migration });
+  const files = new Map<string, Uint8Array | null>(kept.files);
+  for (const path of result.changed) files.set(path, result.files.get(path) ?? null);
   files.set(state.migration, ENCODER.encode(text));
   const commit = await rebaseCommit(input.git, {
     target: state.target.commit,
@@ -287,15 +295,22 @@ async function preconditions(input: RebaseInput): Promise<Started | { readonly f
   return { file: open.file, migration: open.migration, text: open.text, target, branch };
 }
 
-/** Refusals of the working tree: uncaptured edits (RV-016) and changes outside the tree (RB-004). */
+/**
+ * Refusals of the working tree and the branch: uncaptured edits (RV-016), changes outside the tree (RB-004 `dirty`),
+ * and committed files outside the tree both the branch and the target changed (RB-004 `committed`).
+ */
 async function workingRefusals(
   input: RebaseInput,
-  at: { started: Started; original: ExpectedOk; working: Working },
+  at: { started: Started; original: ExpectedOk; working: Working; base: string },
 ): Promise<Finding[]> {
   const { git, root, manifest } = input;
-  const edits = await uncapturedFiles({ git, root, manifest, file: at.started.file, expected: at.original });
+  const { file, target } = at.started;
+  const edits = await uncapturedFiles({ git, root, manifest, file, expected: at.original });
   const dirty = at.working.dirty.length === 0 ? [] : [rbFinding('RB-004', 'dirty', { actual: [...at.working.dirty] })];
-  return [...edits.map((file) => unrecordedFinding({ file, template: 'changed' })), ...dirty];
+  const head = await resolveRef(git, 'HEAD');
+  const both = (await branchFilesOf(input, { head, target: target.commit, base: at.base, file })).conflicts;
+  const committed = both.length === 0 ? [] : [rbFinding('RB-004', 'committed', { actual: [...both] })];
+  return [...edits.map((path) => unrecordedFinding({ file: path, template: 'changed' })), ...dirty, ...committed];
 }
 
 /** `aspec rebase`: starts a rebase onto the target. */
@@ -308,8 +323,10 @@ export async function startRebase(input: RebaseInput): Promise<RebaseOutcome> {
   const base = await readBase(input.git, migration.base, layout);
   const original = applyToBase({ base, migration, file, layout });
   if (!original.ok) return refused(original.findings);
+  /* v8 ignore next -- readBase refused a migration without a base */
+  const oldBase = migration.base ?? '';
   const working = await workingTree(input, { file, target: target.commit, layout });
-  const refusals = await workingRefusals(input, { started, original, working });
+  const refusals = await workingRefusals(input, { started, original, working, base: oldBase });
   if (refusals.length > 0) return refused(refusals);
   const targetTree = await readBase(input.git, target.commit, layout);
   const events = targetEvents(
@@ -321,8 +338,7 @@ export async function startRebase(input: RebaseInput): Promise<RebaseOutcome> {
     phase: 'conflicts',
     migration: file,
     target: { ref: target.ref, commit: target.commit },
-    /* v8 ignore next -- readBase refused a migration without a base */
-    base: migration.base ?? '',
+    base: oldBase,
     head: await resolveRef(input.git, 'HEAD'),
     branch: started.branch,
     strategy: input.strategy ?? 'rebase',
@@ -378,10 +394,20 @@ export async function continueRebase(input: RebaseInput): Promise<RebaseOutcome>
   return finish(session, open.migration);
 }
 
-/** `aspec rebase --abort`: restores every file the rebase changed and ends it. */
+/**
+ * A crash between the branch move and the removal of the state leaves the branch on the rebase commit: move it back
+ * (compare-and-swap) and make the index the old head's tree again before the files are restored.
+ */
+async function unland(input: RebaseInput, state: RebaseState): Promise<void> {
+  if (state.commit === undefined || (await revParse(input.git, state.branch)) !== state.commit) return;
+  await moveBranch(input.git, { branch: state.branch, from: state.commit, to: state.head });
+}
+
+/** `aspec rebase --abort`: moves the branch back if it moved, restores every file the rebase changed and ends it. */
 export async function abortRebase(input: RebaseInput): Promise<RebaseOutcome> {
   const state = await inProgress(input);
   if (!('phase' in state)) return refused([state]);
+  await unland(input, state);
   const head = await GitTreeStore.open(input.git, state.head);
   try {
     const moved = state.commit === undefined ? [] : await changedBetween(input.git, state.head, state.commit);
