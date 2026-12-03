@@ -44,8 +44,20 @@ const FIXED_ROLES: readonly (readonly [string, TreeFolder])[] = [
   [FIXED_FOLDERS.types, 'types'],
 ];
 
-/** The tree folder of a repository path, or `undefined` for a file outside the tree. */
+/** Names operating systems and editors drop next to files (Finder, Explorer, backups, vim swap and emacs lock files). */
+const DROPPINGS = /^(?:\.DS_Store|Thumbs\.db|desktop\.ini|\..+\.sw[a-p]|\.#.*|.*~)$/;
+
+/**
+ * Whether a path is a file an operating system or editor dropped into a folder: never committed in practice, so it is
+ * no tree file (not an unrecorded change, not a file of the wrong kind) wherever it lies.
+ */
+export function isDropping(path: string): boolean {
+  return DROPPINGS.test(path.slice(path.lastIndexOf('/') + 1));
+}
+
+/** The tree folder of a repository path, or `undefined` for a file outside the tree (or a dropping in a tree folder). */
 export function treeFolderOf(path: string, layout: Layout): TreeFolder | undefined {
+  if (isDropping(path)) return undefined;
   if (path === ROOT_FILE) return 'root';
   if (path.startsWith(`${layout.apiFolder}/`)) return 'api';
   return FIXED_ROLES.find(([folder]) => path.startsWith(`${folder}/`))?.[1];

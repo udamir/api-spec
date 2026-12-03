@@ -150,6 +150,17 @@ describe('migration apply', () => {
     expect(rules(checked)).toContain('RV-006 breaking');
   });
 
+  it('ignores operating-system droppings in tree folders: no RV-014 or RV-016, apply is not blocked', async () => {
+    const repo = await started();
+    await writeFile(join(repo.dir, 'api/.DS_Store'), 'finder');
+    await writeFile(join(repo.dir, 'schemas/Order.yaml~'), 'backup');
+    await migrate(repo, [{ file: ORDER, add: [{ path: '/description', value: 'An order' }] }]);
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    const check = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(rules(check)).toEqual([]);
+    expect(check.exitCode).toBe(0);
+  });
+
   it('refuses a root rename to a name check would refuse (TR-003) or one colliding after case folding (TR-004)', async () => {
     const repo = await started();
     await migrate(repo, [{ file: 'schemas/Schedule.yaml', rename: [{ path: '', to: 'schemas/CON.yaml' }] }]);
