@@ -4,7 +4,7 @@
  * branch, refusals (rebase in progress, none in progress, detached HEAD, no target, dirty tree, uncaptured edits), and
  * crash safety at every boundary of the transactions a rebase writes.
  */
-import { writeFile } from 'node:fs/promises';
+import { chmod, lstat, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { readText, treeTexts } from '../../test/support/migrate.ts';
@@ -104,6 +104,22 @@ describe('rebase: strategies and git', () => {
     expect(run.exitCode).toBe(0);
     expect((await repo.git(['ls-tree', '--name-only', 'HEAD'])).stdout.toString()).not.toContain('README.md');
     expect((await repo.git(['status', '--porcelain'])).stdout.toString()).toBe('');
+  });
+});
+
+describe('rebase: file modes', () => {
+  it('writes the target executables and symbolic links with their git mode', async () => {
+    const repo = await rebaseRepo({ feature: MINE, target: [ELSEWHERE] });
+    await repo.checkout('main');
+    await repo.write({ 'scripts/release.sh': '#!/bin/sh\necho release\n' });
+    await chmod(join(repo.dir, 'scripts/release.sh'), 0o755);
+    await symlink('scripts/release.sh', join(repo.dir, 'release'));
+    await repo.commit('release script');
+    await repo.checkout('feature');
+    expect((await aspec(repo, ['rebase', '--target', 'main'])).exitCode).toBe(0);
+    expect((await repo.git(['status', '--porcelain'])).stdout.toString()).toBe('');
+    expect((await lstat(join(repo.dir, 'release'))).isSymbolicLink()).toBe(true);
+    expect((await stat(join(repo.dir, 'scripts/release.sh'))).mode & 0o111).not.toBe(0);
   });
 });
 
