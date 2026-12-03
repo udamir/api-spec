@@ -98,6 +98,7 @@ export async function readBase(git: GitContext, commit: string | undefined, layo
   const store = await GitTreeStore.open(git, commit).catch((error: unknown) => {
     /* v8 ignore next -- a missing commit is RT-002; anything else is rethrown as it is */
     if (isAspecError(error) && error.seed.rule === 'RT-002') throw baseMissing(commit, error);
+    /* v8 ignore next -- a failure other than a missing commit is rethrown as it is */
     throw error;
   });
   try {

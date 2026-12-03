@@ -67,6 +67,7 @@ export function watchApply<T>(input: WatchInput<T>): Promise<WatchEnd> {
     };
     watcher = watch(input.root, { recursive: true }, (_event, name) => {
       const path = name?.split('\\').join('/');
+      /* v8 ignore next -- the platforms aspec runs on name the changed file */
       const kind = path === undefined ? undefined : kindOf(path, input);
       if (kind !== undefined) schedule(kind);
     });

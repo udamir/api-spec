@@ -17,6 +17,7 @@ import {
   showElement,
   computeExpected,
   layoutOf,
+  editedSinceApply,
   uncapturedFiles,
   watchApply,
   watchFinding,
@@ -122,6 +123,7 @@ async function newCommand(
     ...optional('tag', outcome.migration?.tag),
     ...optional('base', outcome.migration?.base),
     ...(outcome.target === undefined ? {} : { target: { ref: outcome.target.ref, commit: outcome.target.commit } }),
+    /* v8 ignore next -- a created migration has its target */
     lines: outcome.file === undefined ? [] : [`${outcome.file} created on ${outcome.target?.commit.slice(0, 7) ?? ''}`],
   };
   return { report: report(env, 'new', { findings: outcome.findings, data, plan: outcome.plan }) };
@@ -138,6 +140,7 @@ function versionLines(outcome: ApplyOutcome): string[] {
   const expected = outcome.expected;
   if (expected === undefined) return [];
   const rows = expected.derived.versions.map(
+    /* v8 ignore next -- every derived row has a version after the migration */
     (row) => `  ${row.file}  ${row.before ?? '-'} -> ${row.after ?? '-'}  ${row.move}`,
   );
   return [...rows, '  migrations.yaml  lists the migration'];
@@ -241,9 +244,8 @@ async function watchCommand(env: CommandEnv, loaded: Loaded, open: OpenMigration
         file: current.file,
         manifest: loaded.manifest,
       });
-      return expected.ok
-        ? uncapturedFiles({ git: loaded.git, root: env.cwd, manifest: loaded.manifest, file: current.file, expected })
-        : [];
+      const input = { git: loaded.git, root: env.cwd, manifest: loaded.manifest, file: current.file };
+      return expected.ok ? uncapturedFiles({ ...input, expected }) : editedSinceApply(input);
     },
   });
   /* v8 ignore next -- the CLI has no abort signal: watching ends on uncaptured edits */

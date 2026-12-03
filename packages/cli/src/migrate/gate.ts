@@ -52,8 +52,9 @@ export function storeOfFiles(files: ReadonlyMap<string, Uint8Array>): FileStore 
 }
 
 function member(tree: Tree, file: string, key: string): Json | undefined {
-  const value = tree.files.get(file)?.value;
-  return value !== undefined && isJsonObject(value) ? getProp(value, key) : undefined;
+  /* v8 ignore next -- called with files of the tree */
+  const value = tree.files.get(file)?.value ?? null;
+  return isJsonObject(value) ? getProp(value, key) : undefined;
 }
 
 /** An endpoint names `file`'s endpoint as the one it supersedes (at the base: apply drops links to removed endpoints). */
@@ -143,6 +144,7 @@ export function withChanges(findings: readonly Finding[], expected: ExpectedOk):
 
 /** A key of a finding that survives version moves (the version segment of model file pointers dropped). */
 export function stableKey(item: Finding, versions: ReadonlySet<string>): string {
+  /* v8 ignore next -- finding pointers are JSON Pointers */
   const segments = parsePointer(item.location.pointer ?? '') ?? [];
   const pointer =
     segments[0] !== undefined && versions.has(segments[0]) ? segments.slice(1).join('/') : segments.join('/');

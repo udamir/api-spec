@@ -36,6 +36,7 @@ function objectDifference(expected: JsonObject, actual: JsonObject, pointer: str
     const found = firstDifference(getProp(expected, key), getProp(actual, key), childPointer(pointer, key));
     if (found !== undefined) return found;
   }
+  /* v8 ignore next -- the objects differ (checked by the caller); with equal members their order does */
   return Object.keys(expected).join('\u0000') === Object.keys(actual).join('\u0000')
     ? undefined
     : { pointer, expected, actual };
@@ -147,6 +148,7 @@ export function locatedChanges(findings: readonly Finding[], expected: ExpectedO
     const version = expected.derived.state.get(file)?.model?.version;
     const change = changeAt(expected.applied.origins, {
       file,
+      /* v8 ignore next -- RV-016 findings carry a pointer */
       pointer: item.location.pointer ?? '',
       ...(version === undefined ? {} : { version }),
     });

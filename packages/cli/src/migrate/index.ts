@@ -37,6 +37,7 @@ export {
 export { diffEdits, migrationJson, writeMigration } from './write.ts';
 export {
   APPLIED_RECORD,
+  editedSinceApply,
   migrationDigest,
   readRecord,
   runApply,

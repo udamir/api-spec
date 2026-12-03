@@ -27,6 +27,7 @@ function parentAndKey(pointer: string): { parent: string; key: string } | undefi
 
 function nodeAt(value: Json, pointer: string): Json | undefined {
   let node: Json | undefined = value;
+  /* v8 ignore next -- edit pointers are JSON Pointers */
   for (const segment of parsePointer(pointer) ?? []) {
     if (node === undefined) return undefined;
     if (isJsonArray(node)) node = node[Number(segment)];
@@ -35,18 +36,14 @@ function nodeAt(value: Json, pointer: string): Json | undefined {
   return node;
 }
 
-function arrayWith(
-  container: readonly Json[],
-  key: string,
-  edit: { child: Json | undefined; insert: boolean },
-): Json | undefined {
+function arrayWith(container: readonly Json[], key: string, edit: { child: Json | undefined }): Json | undefined {
   const index = key === '-' ? container.length : Number(key);
   if (!Number.isInteger(index) || index < 0 || index > container.length) return undefined;
   if (edit.child === undefined) return container.toSpliced(index, 1);
-  return container.toSpliced(index, edit.insert ? 0 : 1, edit.child);
+  return container.toSpliced(index, 0, edit.child);
 }
 
-function withChild(container: Json, key: string, edit: { child: Json | undefined; insert: boolean }): Json | undefined {
+function withChild(container: Json, key: string, edit: { child: Json | undefined }): Json | undefined {
   if (isJsonArray(container)) return arrayWith(container, key, edit);
   if (!isJsonObject(container)) return undefined;
   const kept = Object.entries(container).filter(([name]) => name !== key);
@@ -54,6 +51,7 @@ function withChild(container: Json, key: string, edit: { child: Json | undefined
 }
 
 function replaced(value: Json, edit: TreeEdit): Json | undefined {
+  /* v8 ignore next -- replace edits carry a value */
   return nodeAt(value, edit.pointer) === undefined ? undefined : setAtPointer(value, edit.pointer, edit.value ?? null);
 }
 
@@ -67,7 +65,7 @@ export function editValue(value: Json, edit: TreeEdit): Json | undefined {
   const at = parentAndKey(edit.pointer);
   const parent = at === undefined ? undefined : nodeAt(value, at.parent);
   if (at === undefined || parent === undefined) return undefined;
-  const next = withChild(parent, at.key, { child: childOf(edit), insert: edit.op === 'add' });
+  const next = withChild(parent, at.key, { child: childOf(edit) });
   if (next === undefined) return undefined;
   return at.parent === '' ? next : setAtPointer(value, at.parent, next);
 }

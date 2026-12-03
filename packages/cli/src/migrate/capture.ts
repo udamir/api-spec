@@ -17,7 +17,7 @@ import {
 } from '../layout/index.ts';
 import { identityPath, renameNode } from '../paths/index.ts';
 import { createFinding, type Finding } from '../report/index.ts';
-import { VERSIONS_KEY, historyJson, isModelShape, parseVersion } from '../revision/index.ts';
+import { VERSIONS_KEY, historyJson, parseVersion } from '../revision/index.ts';
 import {
   canonicalJson,
   childPointer,
@@ -76,25 +76,25 @@ function markers(file: Pick<StateFile, 'kind' | 'content'>): string {
   return canonicalJson(MARKERS.map((key) => getProp(content, key) ?? null));
 }
 
-/** The value under the version key of a model-shaped value, else the value. */
-function unwrapped(value: Json): Json {
-  const key = isModelShape(value) ? modelKey(value) : undefined;
-  return key === undefined || !isJsonObject(value) ? value : (getProp(value, key) ?? null);
+/** The version key and content of a model-shaped value (one version key). */
+function versionEntry(value: Json): readonly [string, Json] | undefined {
+  const entries = isJsonObject(value) ? Object.entries(value).filter(([key]) => parseVersion(key) !== undefined) : [];
+  return entries.length === 1 ? entries[0] : undefined;
 }
 
-function modelKey(value: Json): string | undefined {
-  return isJsonObject(value) ? Object.keys(value).find((key) => parseVersion(key) !== undefined) : undefined;
+/** The value under the version key of a model-shaped value, else the value. */
+function unwrapped(value: Json): Json {
+  const entry = versionEntry(value);
+  return entry === undefined ? value : entry[1];
 }
 
 /** The working value read with the shape of `like` (the expected file, or a new file's own shape). */
 function asFile(value: Json, like: StateFile): { file: StateFile; derived: boolean } {
   if (like.model === undefined) return { file: { ...like, content: value }, derived: false };
-  const key = isModelShape(value) ? modelKey(value) : undefined;
-  const content = unwrapped(value);
   const history = isJsonObject(value) ? getProp(value, 'migrations') : undefined;
-  const derived =
-    key !== like.model.version || canonicalJson(history ?? null) !== canonicalJson(historyJson(like.model.history));
-  return { file: { ...like, content }, derived };
+  const sameHistory = canonicalJson(history ?? null) === canonicalJson(historyJson(like.model.history));
+  const derived = versionEntry(value)?.[0] !== like.model.version || !sameHistory;
+  return { file: { ...like, content: unwrapped(value) }, derived };
 }
 
 function captured(value: Json, like: StateFile, header: { working: boolean; expected: boolean }): Captured {
@@ -183,6 +183,7 @@ function keyRenameSpec(text: string, hash: number, equals: number): RenameSpec |
 /** Parses a `--rename` value (MCD §7.2); `undefined` when it has none of the three forms. */
 export function parseRename(text: string): RenameSpec | undefined {
   const route = ROUTE.exec(text);
+  /* v8 ignore next -- both groups of the pattern always match */
   if (route !== null) return { kind: 'route', from: route[1] ?? '', to: route[2] ?? '', text };
   const hash = text.indexOf('#');
   const equals = text.lastIndexOf('=');
@@ -306,6 +307,7 @@ function keyRename(
     spec.to,
   );
   if (!renamed.ok) return undefined;
+  /* v8 ignore next -- the pointer was resolved above */
   const parent = parsePointer(spec.pointer)?.slice(0, -1) ?? [];
   const context = contentContext(pair.working.file);
   const inWorking = identityPath(pair.working.content, context, formatPointer([...parent, spec.to]));
@@ -350,7 +352,7 @@ function moveGroup(from: string, to: string, pair: { expected: Captured; working
 }
 
 function routeOf(item: Captured): string | undefined {
-  const route = item.file.kind === 'endpoint' ? endpointRoute(item.file.content) : undefined;
+  const route = endpointRoute(item.file.content);
   return typeof route === 'object' ? formatRoute(route) : undefined;
 }
 

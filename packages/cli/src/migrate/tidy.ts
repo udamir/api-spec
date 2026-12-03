@@ -123,8 +123,9 @@ export function tidyMigration(input: TidyInput): TidyResult {
   const reference = applyToBase(input);
   if (!reference.ok) return { ok: false, expected: reference, equivalent: true };
   const folded = foldGroups(input.migration.changes, contextResolver(input.base, input.layout));
-  /* v8 ignore next 2 -- the fallback and the refusal (exit 4) guard against a fold that changes the result */
+  /* v8 ignore next -- the fallback guards against a fold that changes the result */
   const result = attempt(input, folded, reference) ?? attempt(input, input.migration.changes, reference);
+  /* v8 ignore next -- the refusal (exit 4) when not even the unfolded migration is equivalent */
   if (result === undefined) return { ok: false, expected: reference, equivalent: false };
   const changed = canonicalJson(migrationJson(result.migration)) !== canonicalJson(migrationJson(input.migration));
   return { ok: true, ...result, changed };

@@ -145,6 +145,18 @@ function differing(a: ReadonlyMap<string, Sha256>, b: ReadonlyMap<string, Sha256
   return sortCodePoint([...paths].filter((path) => a.get(path) !== b.get(path)));
 }
 
+/** Files that changed since the last apply (or since HEAD when there is no record for this migration). */
+export async function editedSinceApply(input: {
+  readonly git: GitContext;
+  readonly root: string;
+  readonly manifest: Manifest;
+  readonly file: string;
+}): Promise<readonly string[]> {
+  const layout = layoutOf(input.manifest);
+  const previous = await previousHashes({ ...input, layout });
+  return previous === undefined ? [] : differing(previous, await treeHashes(new FsStore(input.root), layout));
+}
+
 /**
  * Uncaptured edits: files that changed since the last apply (or since HEAD when there is no record for this migration)
  * and hold content the expected tree does not (what capture would record). A file that only differs in derived values
@@ -158,10 +170,8 @@ export async function uncapturedFiles(input: {
   readonly expected: ExpectedOk;
 }): Promise<readonly string[]> {
   const layout = layoutOf(input.manifest);
-  const previous = await previousHashes({ ...input, layout });
-  if (previous === undefined) return [];
   const working = new FsStore(input.root);
-  const edited = differing(previous, await treeHashes(working, layout));
+  const edited = await editedSinceApply(input);
   const out: string[] = [];
   for (const path of edited)
     if (isContentEdit(compareFile(path, await working.read(path), { expected: input.expected, layout })))
