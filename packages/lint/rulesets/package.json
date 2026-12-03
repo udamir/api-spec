@@ -1,7 +1,7 @@
 {
   "name": "@fast-lint/rulesets",
   "version": "0.1.0",
-  "description": "Built-in rulesets: spectral:oas, spectral:asyncapi, protoapi (buf lint)",
+  "description": "Built-in rulesets: spectral:oas, spectral:asyncapi, fast-lint:protoapi (buf lint)",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -19,10 +19,15 @@
     "build": "vp pack"
   },
   "dependencies": {
+    "@asyncapi/specs": "6.11.1",
     "@fast-lint/core": "workspace:*",
     "@fast-lint/functions": "workspace:*",
-    "@fast-lint/model": "workspace:*",
-    "@fast-lint/validator": "workspace:*"
+    "@fast-lint/model": "workspace:*"
+  },
+  "devDependencies": {
+    "@fast-lint/adapters": "workspace:*",
+    "@fast-lint/engine": "workspace:*",
+    "@fast-lint/resolver": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"
