@@ -21,3 +21,12 @@ export function containerEntries(value: Json): readonly (readonly [string | numb
   if (isJsonArray(value)) return value.map((item, index) => [index, item] as const);
   return isJsonObject(value) ? Object.entries(value) : [];
 }
+
+/** Pairs of the elements at the same index of two arrays, as long as the shorter one. */
+export function zip<A, B>(a: readonly A[], b: readonly B[]): (readonly [A, B])[] {
+  const right = b[Symbol.iterator]();
+  return a.flatMap((item) => {
+    const next = right.next();
+    return next.done === true ? [] : [[item, next.value] as const];
+  });
+}

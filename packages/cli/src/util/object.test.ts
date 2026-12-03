@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { containerEntries, getOr, optional } from './index.ts';
+import { containerEntries, getOr, optional, zip } from './index.ts';
 
 describe('optional', () => {
   it('adds a member only for a defined value', () => {
@@ -24,5 +24,15 @@ describe('getOr and containerEntries', () => {
     ]);
     expect(containerEntries({ a: 1 })).toEqual([['a', 1]]);
     expect(containerEntries('x')).toEqual([]);
+  });
+});
+
+describe('zip', () => {
+  it('pairs elements up to the shorter array', () => {
+    expect(zip([1, 2, 3], ['a', 'b'])).toEqual([
+      [1, 'a'],
+      [2, 'b'],
+    ]);
+    expect(zip([1], ['a', 'b'])).toEqual([[1, 'a']]);
   });
 });

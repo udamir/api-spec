@@ -50,5 +50,5 @@ export {
   type PointerSegment,
 } from './pointer.ts';
 export { resolveSetting, type ResolvedSetting, type SettingLayers, type SettingSource } from './settings.ts';
-export { containerEntries, getOr, optional } from './object.ts';
+export { containerEntries, getOr, optional, zip } from './object.ts';
 export { compileJsonSchema, type SchemaValidator, type SchemaViolation } from './schema.ts';
