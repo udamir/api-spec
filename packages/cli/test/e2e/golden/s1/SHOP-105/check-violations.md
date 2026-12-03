@@ -2,46 +2,10 @@
 
 9 findings: E 6, N 1, W 2, I 0. Exit 1 (findings).
 
-- **E** RV\-016 `api/orders/archive/archiveOrder.yaml`: The file differs from the tree the migration produces. Fix (conditional): Record the edit \(aspec migration capture\) or drop it \(aspec migration apply \-\-discard\).
+- **E** RV\-016 `api/orders/archive/archiveOrder.yaml`: Only the order of the members differs from the tree the migration produces. Fix (conditional): Record the edit \(aspec migration capture\) or drop it \(aspec migration apply \-\-discard\).
   - pointer `/requestBody/content/application~1json/schema`
-  - actual:
-
-    ~~~
-    {
-      "$id": "https://shop.example.com/schemas/archive-request",
-      "description": "Why the order is archived",
-      "type": "object",
-      "required": [
-        "reason"
-      ],
-      "properties": {
-        "reason": {
-          "type": "string",
-          "maxLength": 200
-        }
-      }
-    }
-    ~~~
-
-  - expected:
-
-    ~~~
-    {
-      "description": "Why the order is archived",
-      "type": "object",
-      "required": [
-        "reason"
-      ],
-      "properties": {
-        "reason": {
-          "type": "string",
-          "maxLength": 200
-        }
-      },
-      "$id": "https://shop.example.com/schemas/archive-request"
-    }
-    ~~~
-
+  - actual `["$id","description","type","required","properties"]`
+  - expected `["description","type","required","properties","$id"]`
   - run `aspec migration capture`
 - **E** SC\-010 `api/orders/archive/archiveOrder.yaml` line 20: The schema declares $id. Fix (manual): Remove the keyword in the migration; reference files instead.
   - pointer `/requestBody/content/application~1json/schema/$id`

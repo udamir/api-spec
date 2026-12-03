@@ -241,6 +241,7 @@ export const RV_RULES: readonly RuleDef[] = [
     action: 'Record the edit (aspec migration capture) or drop it (aspec migration apply --discard).',
     templates: {
       changed: 'The file differs from the tree the migration produces.',
+      order: 'Only the order of the members differs from the tree the migration produces.',
       added: 'The file is not produced by the migration.',
       removed: 'A file the migration produces is missing.',
       header: 'The generated-file header is missing or changed.',
