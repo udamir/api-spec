@@ -48,7 +48,7 @@ export const SHARED_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'target-exists',
     description:
-      'A reference does not resolve: it names a file that does not exist (in the tree, or next to the input contract), or a pointer that does not exist in its target.',
+      'A reference does not resolve: it names a file that does not exist (in the tree, or next to the input contract), a pointer that does not exist in its target, or a chain of references that leads back to itself without content.',
     fixability: 'manual',
     action:
       'Point the reference at an existing file and node in the migration; for init input, fix the input contract or re-run with the option the finding names.',
@@ -58,6 +58,7 @@ export const SHARED_RULES: readonly RuleDef[] = [
       'input-missing': 'The input file does not exist.',
       'target-missing': 'The reference target does not exist.',
       'root-reference': 'A schema reference names the whole document.',
+      loop: 'The reference leads back to itself through references only: it has no content.',
     },
   }),
 ];

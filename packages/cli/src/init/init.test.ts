@@ -5,6 +5,7 @@ import { initOptions } from '../../test/support/initOptions.ts';
 import { tempDir } from '../../test/support/tempDir.ts';
 import { FIXTURES, ordersFiles } from '../../test/support/tree.ts';
 import { assemble } from '../assemble/index.ts';
+import { buildGraph, directionFindings, fileCycles } from '../graph/index.ts';
 import { loadTree } from '../layout/index.ts';
 import { FsStore } from '../store/index.ts';
 import { isJsonObject, type JsonObject } from '../util/index.ts';
@@ -167,10 +168,12 @@ describe('init on a multi-file input', () => {
         location: { file: 'contract/models/pet.yaml', pointer: '/$defs/Tag' },
       });
       expect(await readFile(join(dir, 'examples/NotFound.yaml'), 'utf8')).toContain('message: no such pet');
-      const cycles = result.findings.filter((finding) => finding.rule === 'RV-015');
-      expect(cycles.length).toBeGreaterThan(0);
-      expect(cycles.every((finding) => finding.level === 'W')).toBe(true);
+      // the mutually recursive pet and owner schemas are a recursive group in schemas/: no RV-015 in init or check (D6)
+      expect(result.findings.filter((finding) => finding.rule === 'RV-015')).toEqual([]);
       const tree = await loadTree(new FsStore(dir));
+      const graph = buildGraph(tree);
+      expect(fileCycles(tree, graph).length).toBeGreaterThan(0);
+      expect(directionFindings(tree, graph)).toEqual([]);
       expect(assemble(tree).document['paths']).toBeDefined();
     });
   }

@@ -13,6 +13,7 @@ import {
   bundleComponents,
   bundleState,
   bundleTree,
+  compositionFindings,
   entryDocument,
   hoistMarkers,
   lookupSourceMap,
@@ -174,12 +175,30 @@ describe('bundleTree on the catalog tree', () => {
     expect(result.outputs[0]?.text.startsWith('{\n  "openapi"')).toBe(true);
   });
 
-  it('is deterministic and verifies byte equality', async () => {
+  it("reuses check's preparation and merge of the same tree once, with the same outputs (performance-005)", async () => {
+    const fresh = await bundleTree({ tree: await buildTree(CATALOG), options: OPTIONS });
+    const tree = await buildTree(CATALOG);
+    const findings = compositionFindings(tree, []);
+    const reused = await bundleTree({ tree, options: OPTIONS });
+    expect(reused.outputs.map((output) => output.text)).toEqual(fresh.outputs.map((output) => output.text));
+    expect(reused.findings.filter((finding) => finding.rule.startsWith('BD-0'))).toEqual(
+      fresh.findings.filter((finding) => finding.rule.startsWith('BD-0')),
+    );
+    expect(findings).toEqual([]);
+    const other = await buildTree(CATALOG);
+    compositionFindings(other, ['x-*']);
+    const again = await bundleTree({ tree: other, options: OPTIONS });
+    expect(again.outputs.map((output) => output.text)).toEqual(fresh.outputs.map((output) => output.text));
+    const [first] = again.outputs;
+    expect(first?.map).toBe(first?.map);
+  });
+
+  it('is deterministic and verifies equality of every output document (its JSON digest)', async () => {
     const tree = await buildTree(CATALOG);
     const input = { tree, options: OPTIONS };
     const first = await bundleTree(input);
     expect(await verifyBundle(input, first)).toEqual([]);
-    const tampered = { ...first, outputs: first.outputs.map((output) => ({ ...output, text: `${output.text}#` })) };
+    const tampered = { ...first, outputs: first.outputs.map((output) => ({ ...output, digest: `${output.digest}#` })) };
     const findings = await verifyBundle(input, tampered);
     expect(findings.map((finding) => [finding.rule, finding.actual])).toEqual([
       ['BD-005', { file: 'catalog.yaml' }],
@@ -300,6 +319,28 @@ describe('the check stage', () => {
     const skipped = await bundled(missing, { skipCheck: true });
     expect([...new Set(skipped.findings.map((finding) => finding.rule))]).toEqual(['BD-004']);
     expect(skipped.blocked).toBe(true);
+  });
+
+  it('stops at a reference loop, even with --skip-check (RF-002 loop, never an exception)', async () => {
+    const looped = { ...CATALOG, 'schemas/Item/summary.yaml': model('  $ref: ./summary.yaml#/v1.0\n') };
+    for (const skipCheck of [false, true]) {
+      const result = await bundled(looped, { skipCheck });
+      expect([result.blocked, result.outputs.length]).toEqual([true, 0]);
+      expect(result.findings.map((finding) => [finding.rule, finding.message.template, finding.location.file])).toEqual(
+        [['RF-002', 'loop', 'schemas/Item/summary.yaml']],
+      );
+      expect((await bundleState({ tree: await buildTree(looped), options: { ...OPTIONS, skipCheck } })).blocked).toBe(
+        true,
+      );
+    }
+    const pair = {
+      ...CATALOG,
+      'schemas/Item/summary.yaml': model('  $ref: ./Item.yaml#/v1.0\n'),
+      'schemas/Item/Item.yaml': model('  $ref: ./summary.yaml#/v1.0\n'),
+    };
+    expect((await bundled(pair, { skipCheck: true })).findings.map((finding) => finding.related)).toEqual([
+      [{ file: 'schemas/Item/summary.yaml', pointer: '/v1.0/$ref', role: 'loop-member' }],
+    ]);
   });
 
   it('runs the injected check hook first', async () => {

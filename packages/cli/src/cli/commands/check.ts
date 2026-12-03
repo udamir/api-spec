@@ -201,13 +201,15 @@ export const MIGRATION_FILES_CHECK: Stage = {
 
 /**
  * Composition analysis (AD §11.2 step 6, BD-001..BD-003): the render bundle's allOf and projection merge, in memory,
- * through the bundle module (`lint` sits beside `bundle`, so the CLI plugs it into the lint slot).
+ * through the bundle module (`lint` sits beside `bundle`, so the CLI plugs it into the lint slot). Mandatory: a tree
+ * whose composition cannot be analyzed would fail `bundle` (AD §11.2 step 6), so an internal failure here makes the
+ * analysis incomplete (exit 6), never a pass (performance-002).
  */
 export const COMPOSITION_CHECK: Stage = {
   id: 'composition',
   rules: ['BD-001', 'BD-002', 'BD-003'],
   needs: [PARSED_TREE, RESOLVED_REFERENCES],
-  mandatory: false,
+  mandatory: true,
   run: (ctx) => ({ findings: compositionFindings(ctx.tree, ctx.manifest.bundle.stripExtensions) }),
 };
 
