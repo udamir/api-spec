@@ -1,9 +1,11 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { CATALOG, model } from '../../../test/support/bundleFixture.ts';
 import { gitSandbox } from '../../../test/support/gitSandbox.ts';
 import { endpointFile, modelFile, treeDir, withFiles } from '../../../test/support/lint.ts';
 import { runCli, type CliRun } from '../../../test/support/runCli.ts';
 import { ordersFiles } from '../../../test/support/tree.ts';
+import { runGit } from '../../vcs/index.ts';
 import { isJsonArray, isJsonObject, type JsonObject } from '../../util/index.ts';
 import { cliRegistry } from '../catalog.ts';
 import { collect, reportFilter, selectRules } from './check.ts';
@@ -205,6 +207,27 @@ describe('aspec check', () => {
     expect(new Set(filesOf(staged))).toEqual(new Set(['types/OrderId.yaml']));
     expect(staged.report?.findings.map((finding) => finding.rule)).toContain('RV-016');
     expect(dataOf(staged)).toMatchObject({ changed: ['types/OrderId.yaml'] });
+  });
+
+  it('checks the index git gives the pre-commit hook of `git commit -a`', async () => {
+    const repo = await gitSandbox();
+    await repo.write(shared);
+    await repo.commit('base');
+    await repo.write({ 'schemas/Money.yaml': `${shared['schemas/Money.yaml'] ?? ''}garbage: [\n` });
+    const next = join(repo.dir, '.git', 'index.lock');
+    await repo.git(['read-tree', 'HEAD']);
+    await runGit(repo, ['read-tree', 'HEAD'], { env: { GIT_INDEX_FILE: next } });
+    await runGit(repo, ['add', 'schemas/Money.yaml'], { env: { GIT_INDEX_FILE: next } });
+    const saved = process.env['GIT_INDEX_FILE'];
+    process.env['GIT_INDEX_FILE'] = next;
+    try {
+      const hook = await runCli(['check', '--staged', '--report', 'json'], repo.dir);
+      expect(hook.exitCode).not.toBe(0);
+      expect(filesOf(hook)).toContain('schemas/Money.yaml');
+    } finally {
+      if (saved === undefined) delete process.env['GIT_INDEX_FILE'];
+      else process.env['GIT_INDEX_FILE'] = saved;
+    }
   });
 
   it('collects repeatable options and validates filters and selections', () => {

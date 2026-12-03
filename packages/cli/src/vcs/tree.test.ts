@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../test/support/gitSandbox.ts';
+import { tempDir } from '../../test/support/tempDir.ts';
 import {
   diffNameStatus,
   lsIndex,
@@ -8,6 +10,7 @@ import {
   parseNameStatus,
   parseTreeRecord,
   readFileAt,
+  runGit,
 } from './index.ts';
 
 describe('lsTree / readFileAt', () => {
@@ -56,6 +59,41 @@ describe('lsIndex', () => {
     await repo.git(['merge', 'other'], [1]);
     const stages = (await lsIndex(repo)).map((entry) => entry.stage);
     expect(stages).toEqual([1, 2, 3]);
+  });
+});
+
+describe('lsIndex in a hook', () => {
+  const saved = process.env['GIT_INDEX_FILE'];
+  afterEach(() => {
+    if (saved === undefined) delete process.env['GIT_INDEX_FILE'];
+    else process.env['GIT_INDEX_FILE'] = saved;
+  });
+
+  it('reads the temporary index git gives a hook (`git commit -a`), not .git/index', async () => {
+    const repo = await gitSandbox();
+    await repo.write({ 'f.txt': 'one\n' });
+    await repo.commit('one');
+    await repo.write({ 'f.txt': 'two\n' });
+    const next = join(repo.dir, '.git', 'next-index-1.lock');
+    const env = { GIT_INDEX_FILE: next };
+    await runGit(repo, ['read-tree', 'HEAD'], { env });
+    await runGit(repo, ['add', 'f.txt'], { env });
+    const staged = (await runGit(repo, ['hash-object', 'f.txt'])).stdout.toString().trim();
+    const committed = (await lsIndex(repo))[0]?.oid;
+    expect(committed).not.toBe(staged);
+    process.env['GIT_INDEX_FILE'] = next;
+    expect((await lsIndex(repo))[0]?.oid).toBe(staged);
+  });
+
+  it('ignores an index outside the repository (aspec run by a hook of another repository)', async () => {
+    const repo = await gitSandbox();
+    await repo.write({ 'f.txt': 'one\n' });
+    await repo.commit('one');
+    const expected = await lsIndex(repo);
+    process.env['GIT_INDEX_FILE'] = join((await tempDir()).path, 'index');
+    expect(await lsIndex(repo)).toEqual(expected);
+    process.env['GIT_INDEX_FILE'] = '';
+    expect(await lsIndex(repo)).toEqual(expected);
   });
 });
 

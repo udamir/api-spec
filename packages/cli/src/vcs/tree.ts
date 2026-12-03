@@ -1,5 +1,7 @@
 /** Reading trees, the index and differences between commits. Paths are repository-relative with `/`. */
-import { runGit, splitNul, text, type GitContext } from './exec.ts';
+import { realpathSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
+import { firstLine, runGit, splitNul, text, type GitContext } from './exec.ts';
 import { resolveRef } from './refs.ts';
 
 export interface TreeEntry {
@@ -38,9 +40,34 @@ export interface IndexEntry {
   readonly path: string;
 }
 
-/** Entries of the index (`git ls-files --stage`), including conflict stages. */
+function realPath(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
+/**
+ * The index git hands a hook (`GIT_INDEX_FILE`: the temporary index of `git commit -a` or `git commit <paths>`), when
+ * it lies inside this repository's git directory; `runGit` drops inherited `GIT_*` variables, so it is passed on
+ * explicitly. An index of another repository (aspec run from a hook elsewhere) is ignored. A relative value is
+ * relative to the process directory, where git started the hook.
+ */
+async function hookIndexEnv(ctx: GitContext): Promise<Record<string, string>> {
+  const value = process.env['GIT_INDEX_FILE'];
+  if (value === undefined || value === '') return {};
+  const file = realPath(resolve(value));
+  const gitDir = realPath(firstLine(await runGit(ctx, ['rev-parse', '--absolute-git-dir'])));
+  return file.startsWith(gitDir + sep) ? { GIT_INDEX_FILE: file } : {};
+}
+
+/**
+ * Entries of the index (`git ls-files --stage`), including conflict stages: the index the next commit is made from,
+ * so inside a pre-commit hook the one git gave the hook.
+ */
 export async function lsIndex(ctx: GitContext): Promise<readonly IndexEntry[]> {
-  const output = await runGit(ctx, ['ls-files', '--stage', '-z']);
+  const output = await runGit(ctx, ['ls-files', '--stage', '-z'], { env: await hookIndexEnv(ctx) });
   return splitNul(text(output)).map(parseIndexRecord);
 }
 
