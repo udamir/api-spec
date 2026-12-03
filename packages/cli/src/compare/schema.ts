@@ -17,6 +17,7 @@ import {
   isJsonArray,
   isJsonObject,
   isString,
+  objectFromEntries,
   sha256,
   type Json,
   type JsonObject,
@@ -90,8 +91,18 @@ export function isFalseSchema(value: Json): boolean {
 }
 
 type CycleMode =
-  | { readonly component: number; readonly slots: string[] }
-  | { readonly component: number; readonly index: ReadonlyMap<string, number> };
+  | { readonly members: readonly string[]; readonly slots: string[] }
+  | { readonly members: readonly string[]; readonly index: ReadonlyMap<string, number> };
+
+/** One colour refinement step of a member: its shape and the colours of the members its slots reference. */
+function refine(
+  input: { shape: ReadonlyMap<string, Sha256>; slots: ReadonlyMap<string, readonly string[]> },
+  colour: ReadonlyMap<string, Sha256>,
+  member: string,
+): Sha256 {
+  const slots = getOr(input.slots, member, []).map((slot) => getOr(colour, slot, ''));
+  return sha256(`W${getOr(input.shape, member, '')}|${slots.join(',')}`);
+}
 
 interface PendingFact {
   readonly owner: ModelNode;
@@ -123,7 +134,7 @@ export class SchemaBuilder {
     this.usedIds.add(id);
     const target = getAtPointer(this.#doc, id);
     if (target === undefined) return this.nodes.leaf({ $unresolved: `#${id}` }, src);
-    if (this.#graph.cyclic.has(id)) return this.#cyclic(id, src);
+    if (this.#graph.cycles.has(id)) return this.#cyclic(id, src);
     const hit = this.#memo.get(id);
     if (hit !== undefined) return hit;
     const saved = this.#cycle;
@@ -135,33 +146,37 @@ export class SchemaBuilder {
   }
 
   #cyclic(id: string, src: string): ModelNode {
-    const component = getOr(this.#graph.component, id, -1);
+    const members = getOr(this.#graph.cycles, id, [id]);
     const mode = this.#cycle;
-    if (mode?.component === component) {
-      if ('slots' in mode) {
-        mode.slots.push(id);
-        return this.nodes.cycle(-1, src);
-      }
-      return this.nodes.cycle(getOr(mode.index, id, -1), src);
-    }
+    if (mode?.members === members) return this.#slot(mode, id, src);
+    if (!this.#members.has(id)) this.#buildCycle(members);
     const built = this.#members.get(id);
-    if (built !== undefined) return built;
-    this.#buildCycle(component);
-    return this.#members.get(id) ?? this.nodes.leaf({ $unresolved: `#${id}` }, src);
+    /* v8 ignore next -- building a cycle stores a node for every member */
+    return built ?? this.nodes.leaf({ $unresolved: `#${id}` }, src);
   }
 
-  /** Shapes (content with placeholder slots) and the slots of every member of a component. */
-  #shapes(
-    component: number,
-    members: readonly string[],
-  ): { shape: Map<string, Sha256>; slots: Map<string, readonly string[]> } {
+  /** A reference to a member of the cycle being built: a placeholder while shaping, the member index when final. */
+  #slot(mode: CycleMode, id: string, src: string): ModelNode {
+    if ('slots' in mode) {
+      mode.slots.push(id);
+      return this.nodes.cycle(-1, src);
+    }
+    return this.nodes.cycle(getOr(mode.index, id, -1), src);
+  }
+
+  #content(member: string): ModelNode {
+    return this.schema(getOr(this.#graph.targets, member, null), member);
+  }
+
+  /** Shapes (content with placeholder slots) and the slots of every member of a cycle. */
+  #shapes(members: readonly string[]): { shape: Map<string, Sha256>; slots: Map<string, readonly string[]> } {
     const shape = new Map<string, Sha256>();
     const slots = new Map<string, readonly string[]>();
     this.#pending = [];
     for (const member of members) {
-      const mode = { component, slots: [] as string[] };
+      const mode = { members, slots: [] as string[] };
       this.#cycle = mode;
-      shape.set(member, this.schema(getAtPointer(this.#doc, member) ?? null, member).hash);
+      shape.set(member, this.#content(member).hash);
       slots.set(member, mode.slots);
     }
     return { shape, slots };
@@ -174,22 +189,14 @@ export class SchemaBuilder {
   ): string[] {
     let colour = new Map(input.shape);
     for (let round = 0; round < members.length; round++) {
-      const next = new Map(
-        members.map((member) => [
-          member,
-          sha256(
-            `W${getOr(input.shape, member, '')}|${getOr(input.slots, member, [])
-              .map((slot) => getOr(colour, slot, ''))
-              .join(',')}`,
-          ),
-        ]),
-      );
+      const next = new Map(members.map((member) => [member, refine(input, colour, member)]));
       const stable = new Set(next.values()).size === new Set(colour.values()).size;
       colour = next;
       if (stable && round > 0) break;
     }
-    const smallest = [...colour.values()].sort(codePointCompare)[0];
-    const root = members.find((member) => colour.get(member) === smallest) ?? '';
+    const root = members.reduce((best, member) =>
+      codePointCompare(getOr(colour, member, ''), getOr(colour, best, '')) < 0 ? member : best,
+    );
     const order: string[] = [];
     const stack = [root];
     for (let member = stack.pop(); member !== undefined; member = stack.pop()) {
@@ -204,38 +211,45 @@ export class SchemaBuilder {
     return order;
   }
 
-  #buildCycle(component: number): void {
-    const members = this.#graph.components[component] ?? [];
+  #buildCycle(members: readonly string[]): void {
     const savedCycle = this.#cycle;
     const savedPending = this.#pending;
-    const order = SchemaBuilder.numbering(members, this.#shapes(component, members));
+    const order = SchemaBuilder.numbering(members, this.#shapes(members));
     const index = new Map(order.map((member, at) => [member, at]));
     this.#pending = [];
-    const content = order.map((member) => {
-      this.#cycle = { component, index };
-      return this.schema(getAtPointer(this.#doc, member) ?? null, member);
-    });
+    this.#cycle = { members, index };
+    const content = order.map((member): [string, ModelNode] => [member, this.#content(member)]);
     this.#cycle = savedCycle;
+    const nodes = content.map(([, node]) => node);
     const table = {
-      members: content,
+      members: nodes,
       hash: NodeFactory.digest(
         'T',
-        content.map((node) => node.hash),
+        nodes.map((node) => node.hash),
       ),
     };
-    content.forEach((node, at) => this.#members.set(order[at] ?? '', this.nodes.member(node, table, at)));
-    for (const fact of this.#pending)
-      this.#record(fact, (n) => this.#members.get(order[n] ?? '')?.hash ?? '', table.hash);
+    const built = content.map(([member, node], at) => [member, this.nodes.member(node, table, at)] as const);
+    for (const [member, node] of built) this.#members.set(member, node);
+    const hashes = new Map(built.map(([, node], at) => [at, node.hash]));
+    for (const fact of this.#pending) this.#record(fact, hashes, table.hash);
     this.#pending = savedPending;
   }
 
-  #record(fact: PendingFact, cycleHash: (n: number) => Sha256, table?: Sha256): void {
-    const values = Object.fromEntries(
-      Object.entries(fact.values).map(([key, value]) => [key, isString(value) ? value : cycleHash(value.cycle)]),
+  #record(fact: PendingFact, hashes: ReadonlyMap<number, Sha256>, table?: Sha256): void {
+    const values = objectFromEntries(
+      Object.entries(fact.values).map(([key, value]) => [
+        key,
+        isString(value) ? value : getOr(hashes, value.cycle, ''),
+      ]),
     );
     const owner = table === undefined ? fact.owner.hash : sha256(`Y${fact.owner.hash}|${table}`);
-    const recorded: DiscriminatorFact = { owner, propertyName: fact.propertyName, values };
-    this.facts.set(canonicalJson({ owner, propertyName: fact.propertyName, values }), recorded);
+    this.facts.set(canonicalJson({ owner, propertyName: fact.propertyName, values }), {
+      owner,
+      propertyName: fact.propertyName,
+      values: Object.fromEntries(
+        Object.entries(values).filter((entry): entry is [string, string] => isString(entry[1])),
+      ),
+    });
   }
 
   /** The node of a schema value at `src`. */
@@ -275,7 +289,7 @@ export class SchemaBuilder {
   }
 
   #fact(fact: PendingFact): void {
-    if (this.#cycle === undefined) this.#record(fact, () => '');
+    if (this.#cycle === undefined) this.#record(fact, new Map());
     else if (!('slots' in this.#cycle)) this.#pending?.push(fact);
   }
 

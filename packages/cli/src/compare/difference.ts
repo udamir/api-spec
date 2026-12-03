@@ -61,11 +61,6 @@ function here(before: At, after: At): PointerPair {
   return { before: before.pointer, after: after.pointer };
 }
 
-/** Where the walk ends without finding a deeper difference: here outside cycles, nothing inside (the pair is equal). */
-function settle(before: At, after: At, walk: Walk): PointerPair | undefined {
-  return walk.pairing === undefined ? here(before, after) : undefined;
-}
-
 interface CycleWalk {
   readonly before: At;
   readonly after: At;
@@ -127,18 +122,17 @@ function protectedOrder(
   return moved[0];
 }
 
-function entriesOf(node: ModelNode): readonly ModelEntry[] {
-  return node.t === 'map' || node.t === 'omap' ? node.entries : [];
+interface Pair<T> {
+  readonly before: At;
+  readonly after: At;
+  readonly b: readonly T[];
+  readonly a: readonly T[];
 }
 
-function itemsOf(node: ModelNode): readonly ModelNode[] {
-  return node.t === 'seq' || node.t === 'set' ? node.items : [];
-}
-
-function memberDifferences(before: At, after: At, walk: Walk): PointerPair | undefined {
-  const a = entriesOf(after.node);
-  const afterByKey = new Map(a);
-  for (const entry of entriesOf(before.node)) {
+function memberDifferences(pair: Pair<ModelEntry>, walk: Walk): PointerPair | undefined {
+  const { before, after } = pair;
+  const afterByKey = new Map(pair.a);
+  for (const entry of pair.b) {
     const other = afterByKey.get(entry[0]);
     const from = childAt(walk, 'before', before, entry);
     if (other === undefined) return { before: from.pointer, after: after.pointer };
@@ -148,30 +142,29 @@ function memberDifferences(before: At, after: At, walk: Walk): PointerPair | und
         : difference(from, childAt(walk, 'after', after, [entry[0], other]), walk);
     if (found !== undefined) return found;
   }
-  const beforeKeys = new Set(entriesOf(before.node).map(([key]) => key));
-  const added = a.find(([key]) => !beforeKeys.has(key));
+  const beforeKeys = new Set(pair.b.map(([key]) => key));
+  const added = pair.a.find(([key]) => !beforeKeys.has(key));
   return added === undefined
     ? undefined
     : { before: before.pointer, after: childAt(walk, 'after', after, added).pointer };
 }
 
-function mapDifference(before: At, after: At, walk: Walk): PointerPair | undefined {
-  const moved =
-    before.node.t === 'omap' ? protectedOrder(before, entriesOf(before.node), after, entriesOf(after.node)) : undefined;
-  return moved ?? memberDifferences(before, after, walk) ?? settle(before, after, walk);
+function mapDifference(pair: Pair<ModelEntry>, ordered: boolean, walk: Walk): PointerPair | undefined {
+  const moved = ordered ? protectedOrder(pair.before, pair.b, pair.after, pair.a) : undefined;
+  return moved ?? memberDifferences(pair, walk);
 }
 
 /** The items a list comparison walks: all items of a sequence, only the unmatched items of a set. */
-function unmatched(node: ModelNode, other: ModelNode): readonly ModelNode[] {
-  if (node.t !== 'set') return itemsOf(node);
-  const hashes = new Set(itemsOf(other).map((item) => item.hash));
-  return itemsOf(node).filter((item) => !hashes.has(item.hash));
+function unmatched(items: readonly ModelNode[], other: readonly ModelNode[], set: boolean): readonly ModelNode[] {
+  if (!set) return items;
+  const hashes = new Set(other.map((item) => item.hash));
+  return items.filter((item) => !hashes.has(item.hash));
 }
 
-function listDifference(before: At, after: At, walk: Walk): PointerPair | undefined {
-  const set = before.node.t === 'set';
-  const b = unmatched(before.node, after.node);
-  const a = unmatched(after.node, before.node);
+function listDifference(pair: Pair<ModelNode>, set: boolean, walk: Walk): PointerPair | undefined {
+  const { before, after } = pair;
+  const b = unmatched(pair.b, pair.a, set);
+  const a = unmatched(pair.a, pair.b, set);
   const position = (side: Side, parent: At, index: number, node: ModelNode): At =>
     set ? { node, pointer: node.src } : childAt(walk, side, parent, [index, node]);
   for (let index = 0; index < Math.max(b.length, a.length); index++) {
@@ -185,7 +178,7 @@ function listDifference(before: At, after: At, walk: Walk): PointerPair | undefi
     const found = difference(position('before', before, index, x), position('after', after, index, y), walk);
     if (found !== undefined) return found;
   }
-  return settle(before, after, walk);
+  return undefined;
 }
 
 function cycleReference(before: At, after: At, walk: Walk): PointerPair | undefined {
@@ -199,8 +192,11 @@ function shapeDifference(before: At, after: At, walk: Walk): PointerPair | undef
   const { node: b } = before;
   const { node: a } = after;
   if (b.t === 'cycle' || b.t !== a.t) return cycleReference(before, after, walk);
-  if (b.t === 'map' || b.t === 'omap') return mapDifference(before, after, walk);
-  return b.t === 'seq' || b.t === 'set' ? listDifference(before, after, walk) : here(before, after);
+  if ('entries' in b && 'entries' in a)
+    return mapDifference({ before, after, b: b.entries, a: a.entries }, b.t === 'omap', walk);
+  if ('items' in b && 'items' in a)
+    return listDifference({ before, after, b: b.items, a: a.items }, b.t === 'set', walk);
+  return here(before, after);
 }
 
 function difference(before: At, after: At, walk: Walk): PointerPair | undefined {
@@ -216,5 +212,6 @@ function difference(before: At, after: At, walk: Walk): PointerPair | undefined 
 export function firstDifference(before: ModelNode, after: ModelNode, docs: SourceDocs = {}): PointerPair | undefined {
   if (before.hash === after.hash) return undefined;
   const found = difference({ node: before, pointer: before.src }, { node: after, pointer: after.src }, { docs });
+  /* v8 ignore next -- defensive: tables whose members all pair equally differ only in their entry; never report "equal" */
   return found ?? { before: before.src, after: after.src };
 }

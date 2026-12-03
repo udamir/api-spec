@@ -195,8 +195,6 @@ class DocumentBuilder {
 
   #object(value: JsonObject, context: Context & { kind: 'object' }, src: string): ModelNode {
     if (context.type === 'PathItem') return this.pathItem(value, src);
-    if (context.type === 'Operation' || context.type === 'Endpoint')
-      return this.operation(value, src, { parameters: [] });
     const own = context.type === 'Link' ? this.#link(value) : value;
     return this.nodes.map(this.#members(own, context, src), src);
   }
@@ -291,8 +289,9 @@ function routeOf(kind: 'paths' | 'webhooks', method: string, key: string): strin
 
 /** A Path Item of `paths`/`webhooks`, its own `$ref` resolved with siblings winning. */
 function pathItemSite(builder: DocumentBuilder, value: Json, src: string): Site {
-  if (!isJsonObject(value) || !isString(getProp(value, '$ref'))) return { value, src };
-  const target = builder.resolve(objectFromEntries([['$ref', getProp(value, '$ref') ?? null]]), src);
+  const ref = isJsonObject(value) ? getProp(value, '$ref') : undefined;
+  if (!isJsonObject(value) || !isString(ref)) return { value, src };
+  const target = builder.resolve({ $ref: ref }, src);
   const siblings = Object.entries(value).filter(([key]) => key !== '$ref');
   return {
     value: isJsonObject(target.value)
@@ -312,11 +311,15 @@ interface PathScope {
 
 function recordOperation(
   builder: DocumentBuilder,
-  at: PathScope & { readonly method: string; readonly site: Site; readonly pushed: Pushed },
+  at: PathScope & {
+    readonly method: string;
+    readonly site: Site & { readonly value: JsonObject };
+    readonly pushed: Pushed;
+  },
   into: Collected,
 ): void {
   const { site } = at;
-  const operation = isJsonObject(site.value) ? site.value : {};
+  const operation = site.value;
   const route = routeOf(at.kind, at.method, at.key);
   into.operations.set(route, builder.operation(operation, site.src, at.pushed));
   const operationId = getProp(operation, 'operationId');
@@ -336,10 +339,10 @@ function collectPathItem(builder: DocumentBuilder, scope: PathScope, raw: Json, 
   const rest: ModelEntry[] = [];
   for (const [member, value] of Object.entries(site.value)) {
     if (TREE_ONLY(member) || PATH_ONLY.has(member)) continue;
-    const memberSite = { value, src: childPointer(site.src, member) };
+    const src = childPointer(site.src, member);
     if (METHODS.has(member) && isJsonObject(value))
-      recordOperation(builder, { ...scope, method: member, site: memberSite, pushed }, into);
-    else rest.push([member, builder.value(value, childContext(object('PathItem'), member, {}), memberSite.src)]);
+      recordOperation(builder, { ...scope, method: member, site: { value, src }, pushed }, into);
+    else rest.push([member, builder.value(value, childContext(object('PathItem'), member, {}), src)]);
   }
   return rest.length === 0 ? [] : [[scope.key, builder.nodes.map(rest, site.src)]];
 }
@@ -388,10 +391,10 @@ function unusedComponents(builder: DocumentBuilder, doc: JsonObject): Map<string
   }
   const used = new Set(builder.usedComponents);
   for (const [kind, context] of Object.entries(NON_SCHEMA_COMPONENTS)) {
-    for (const name of sortCodePoint(Object.keys(components(doc, kind)))) {
+    for (const [name, value] of sortCodePoint(Object.entries(components(doc, kind)), ([key]) => key)) {
       const id = formatPointer(['components', kind, name]);
       if (used.has(id)) continue;
-      const site = builder.resolve(getAtPointer(doc, id) ?? null, id);
+      const site = builder.resolve(value, id);
       unused.set(`${kind}/${name}`, builder.value(site.value, context, site.src));
     }
   }

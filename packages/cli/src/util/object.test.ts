@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { optional } from './index.ts';
+import { containerEntries, getOr, optional } from './index.ts';
 
 describe('optional', () => {
   it('adds a member only for a defined value', () => {
@@ -7,5 +7,22 @@ describe('optional', () => {
     expect(Object.keys(optional('a', undefined))).toEqual([]);
     expect(optional('a', null)).toEqual({ a: null });
     expect({ ...optional('a', 0), ...optional('b', '') }).toEqual({ a: 0, b: '' });
+  });
+});
+
+describe('getOr and containerEntries', () => {
+  it('reads map entries with a fallback', () => {
+    const map = new Map([['a', 1]]);
+    expect(getOr(map, 'a', 0)).toBe(1);
+    expect(getOr(map, 'b', 0)).toBe(0);
+  });
+
+  it('lists the entries of JSON containers', () => {
+    expect(containerEntries(['x', 'y'])).toEqual([
+      [0, 'x'],
+      [1, 'y'],
+    ]);
+    expect(containerEntries({ a: 1 })).toEqual([['a', 1]]);
+    expect(containerEntries('x')).toEqual([]);
   });
 });

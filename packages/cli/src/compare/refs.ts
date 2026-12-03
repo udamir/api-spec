@@ -80,33 +80,35 @@ export function schemaRefs(value: Json, context: Context): ReadonlySet<string> {
 export interface SchemaGraph {
   /** Referenced ids in code-point order per id */
   readonly successors: ReadonlyMap<string, readonly string[]>;
-  /** Component index of every id */
-  readonly component: ReadonlyMap<string, number>;
-  /** Members of every component, sorted */
-  readonly components: readonly (readonly string[])[];
-  /** Ids on a reference cycle (a component of two or more, or a self reference) */
-  readonly cyclic: ReadonlySet<string>;
+  /** The members of the reference cycle of every id on one (the same array for all members of a cycle) */
+  readonly cycles: ReadonlyMap<string, readonly string[]>;
+  /** The target value of every id that resolves */
+  readonly targets: ReadonlyMap<string, Json>;
 }
 
-/** The schema reference graph reachable from `roots` in `doc`. */
+/** Every id on a reference cycle, mapped to the members of its cycle (a component of two, or a self reference). */
+function cyclesOf(successors: ReadonlyMap<string, readonly string[]>): Map<string, readonly string[]> {
+  const next = (id: string): readonly string[] => getOr(successors, id, []);
+  const cycles = new Map<string, readonly string[]>();
+  for (const members of stronglyConnected(successors.keys(), next)) {
+    if (members.length === 1 && !members.some((member) => next(member).includes(member))) continue;
+    for (const member of members) cycles.set(member, members);
+  }
+  return cycles;
+}
+
+/** The schema reference graph reachable from `roots` in `doc`, with its reference cycles. */
 export function schemaGraph(doc: Json, roots: Iterable<string>): SchemaGraph {
   const successors = new Map<string, readonly string[]>();
+  const targets = new Map<string, Json>();
   const work = [...roots];
   for (let id = work.pop(); id !== undefined; id = work.pop()) {
     if (successors.has(id)) continue;
     const target = getAtPointer(doc, id);
+    if (target !== undefined) targets.set(id, target);
     const next = target === undefined ? [] : sortCodePoint(schemaRefs(target, SCHEMA));
     successors.set(id, next);
     work.push(...next.filter((item) => !successors.has(item)));
   }
-  const next = (id: string): readonly string[] => getOr(successors, id, []);
-  const components = stronglyConnected(successors.keys(), next);
-  const component = new Map<string, number>();
-  const cyclic = new Set<string>();
-  components.forEach((members, index) => {
-    for (const member of members) component.set(member, index);
-    if (members.length > 1 || members.some((member) => next(member).includes(member)))
-      for (const member of members) cyclic.add(member);
-  });
-  return { successors, component, components, cyclic };
+  return { successors, cycles: cyclesOf(successors), targets };
 }

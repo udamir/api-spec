@@ -94,13 +94,28 @@ function keyed(
   maps: readonly [ReadonlyMap<string, ModelNode>, ReadonlyMap<string, ModelNode>],
 ): GateDifference[] {
   const [before, after] = maps;
-  return sortCodePoint(new Set([...before.keys(), ...after.keys()])).flatMap((key): GateDifference[] => {
-    const b = before.get(key);
-    const a = after.get(key);
-    if (b !== undefined && a !== undefined) return pair(sides, { kind, key }, [b, a]);
-    if (b !== undefined) return [{ kind, key, before: located(b.src, sides.beforeOrigins), detail: 'missing-after' }];
-    return a === undefined ? [] : [{ kind, key, after: located(a.src, sides.afterOrigins), detail: 'added-after' }];
+  const missing = [...before].filter(([key]) => !after.has(key));
+  const added = [...after].filter(([key]) => !before.has(key));
+  const both = [...before].flatMap(([key, node]) => {
+    const other = after.get(key);
+    return other === undefined ? [] : pair(sides, { kind, key }, [node, other]);
   });
+  const differences: GateDifference[] = [
+    ...missing.map(([key, node]): GateDifference => ({
+      kind,
+      key,
+      before: located(node.src, sides.beforeOrigins),
+      detail: 'missing-after',
+    })),
+    ...added.map(([key, node]): GateDifference => ({
+      kind,
+      key,
+      after: located(node.src, sides.afterOrigins),
+      detail: 'added-after',
+    })),
+    ...both,
+  ];
+  return sortCodePoint(differences, (difference) => difference.key);
 }
 
 /** Unused components: schemas are covered by the name inventory; planned removals are expected to be gone. */
@@ -138,18 +153,22 @@ function securityDifferences(sides: Sides): GateDifference[] {
   });
 }
 
-function touches(pointer: string | undefined, conflict: string): boolean {
-  return (
-    pointer !== undefined &&
-    (pointer === conflict || pointer.startsWith(`${conflict}/`) || conflict.startsWith(`${pointer}/`))
-  );
+function touches(pointer: string, conflict: string): boolean {
+  return `${pointer}/`.startsWith(`${conflict}/`) || conflict.startsWith(`${pointer}/`);
+}
+
+function pointersOf(differences: readonly GateDifference[], side: 'before' | 'after'): string[] {
+  return differences.flatMap((difference) => {
+    const location = difference[side];
+    return location === undefined ? [] : [location.pointer];
+  });
 }
 
 /** `$ref` siblings without a single-keyword intersection on a reported difference, named as their own kind. */
 function conflictDifferences(sides: Sides, differences: readonly GateDifference[]): GateDifference[] {
   const sideConflicts = (side: 'before' | 'after'): GateDifference[] =>
     sides[side].refSiblingConflicts
-      .filter((conflict) => differences.some((difference) => touches(difference[side]?.pointer, conflict.pointer)))
+      .filter((conflict) => pointersOf(differences, side).some((pointer) => touches(pointer, conflict.pointer)))
       .map((conflict) => ({
         kind: 'ref-sibling-conflict',
         key: conflict.keyword,
