@@ -1,7 +1,8 @@
 import { join } from 'node:path';
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { gitSandbox } from '../../test/support/gitSandbox.ts';
 import { tempDir } from '../../test/support/tempDir.ts';
+import { AnswerStream } from './catFile.ts';
 import { openCatFile, parseBatchAnswer } from './index.ts';
 
 const decode = (bytes: Uint8Array | undefined): string | undefined =>
@@ -19,6 +20,24 @@ describe('parseBatchAnswer', () => {
   it('answers missing and ambiguous objects with undefined', () => {
     expect(parseBatchAnswer(Buffer.from('x missing\n'))).toEqual({ consumed: 10, value: undefined });
     expect(parseBatchAnswer(Buffer.from('x ambiguous\n'))).toEqual({ consumed: 12, value: undefined });
+  });
+});
+
+describe('AnswerStream (code-006)', () => {
+  it('joins the chunks of a large body once, when all its bytes are there', () => {
+    const stream = new AnswerStream();
+    const body = 'y'.repeat(1_000_000);
+    const text = Buffer.from(`abc blob ${body.length}\n${body}\nx missing\n0`);
+    const concat = vi.spyOn(Buffer, 'concat');
+    try {
+      const answers = [];
+      for (let at = 0; at < text.length; at += 1000) answers.push(...stream.push(text.subarray(at, at + 1000)));
+      expect(answers.map((value) => decode(value)?.length)).toEqual([body.length, undefined]);
+      expect(concat.mock.calls.length).toBeLessThanOrEqual(4);
+    } finally {
+      concat.mockRestore();
+    }
+    expect(stream.push(Buffer.from(' blob 1\nz\n')).map(decode)).toEqual(['z']);
   });
 });
 

@@ -37,11 +37,46 @@ export function parseBatchAnswer(buffer: Buffer): Parsed | undefined {
   return { consumed: total, value: new Uint8Array(buffer.subarray(end + 1, end + 1 + size)) };
 }
 
+/** The bytes the answer at the start of `buffer` needs, once its header is there. */
+function answerLength(buffer: Buffer): number {
+  const end = buffer.indexOf(NEWLINE);
+  if (end < 0) return 0;
+  return end + 1 + Number(buffer.subarray(0, end).toString('utf8').split(' ').at(-1)) + 1;
+}
+
+/**
+ * The answers in a stream of `cat-file --batch` output chunks. Chunks are kept apart until the answer they belong to is
+ * complete, then joined once: reading a large object costs linear time, not one copy of the body per chunk.
+ */
+export class AnswerStream {
+  #chunks: Buffer[] = [];
+  #length = 0;
+  /** Bytes the next answer needs before parsing is worth trying again */
+  #needed = 0;
+
+  /** The answers the chunk completes, in order. */
+  push(chunk: Buffer): (Uint8Array | undefined)[] {
+    this.#chunks.push(chunk);
+    this.#length += chunk.length;
+    if (this.#length < this.#needed) return [];
+    let buffer = Buffer.concat(this.#chunks, this.#length);
+    const answers: (Uint8Array | undefined)[] = [];
+    for (let answer = parseBatchAnswer(buffer); answer !== undefined; answer = parseBatchAnswer(buffer)) {
+      answers.push(answer.value);
+      buffer = buffer.subarray(answer.consumed);
+    }
+    this.#chunks = [buffer];
+    this.#length = buffer.length;
+    this.#needed = answerLength(buffer);
+    return answers;
+  }
+}
+
 class BatchReader implements CatFileReader {
   readonly #process: ChildProcessWithoutNullStreams;
   readonly #queue: Pending[] = [];
   readonly #exited: Promise<AspecError>;
-  #buffer: Buffer = Buffer.alloc(0);
+  readonly #answers = new AnswerStream();
   #failure: AspecError | undefined;
 
   constructor(ctx: GitContext) {
@@ -72,14 +107,9 @@ class BatchReader implements CatFileReader {
   }
 
   #receive(chunk: Buffer): void {
-    this.#buffer = this.#buffer.length === 0 ? chunk : Buffer.concat([this.#buffer, chunk]);
-    for (let pending = this.#queue[0]; pending !== undefined; pending = this.#queue[0]) {
-      const answer = parseBatchAnswer(this.#buffer);
-      if (answer === undefined) return;
-      this.#buffer = this.#buffer.subarray(answer.consumed);
-      this.#queue.shift();
-      pending.resolve(answer.value);
-    }
+    const answers = this.#answers.push(chunk);
+    // git answers only what was asked, in order: every answer has its pending read
+    this.#queue.splice(0, answers.length).forEach((pending, index) => pending.resolve(answers[index]));
   }
 
   #fail(failure: AspecError): void {
