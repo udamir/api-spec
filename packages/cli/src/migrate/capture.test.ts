@@ -117,6 +117,15 @@ describe('captureTree', () => {
     expect(scoped.groups.map((group) => group.file)).toEqual(['types/Kind.yaml']);
   });
 
+  it('warns about an edited version fragment of a reference (MN-003) and records nothing for it (cycles-12)', async () => {
+    const expected = await start();
+    const order = fileText(expected, ORDER);
+    expect(order).toContain('./Money.yaml#/v1.0');
+    const result = capture(expected, { [ORDER]: order.replace('./Money.yaml#/v1.0', './Money.yaml#/v9.9') });
+    expect(rulesOf(result)).toEqual(['MN-003 derived']);
+    expect(result.groups).toEqual([]);
+  });
+
   it('refuses a file with several version keys (MN-005) and records nothing for it', async () => {
     const expected = await start();
     const text = fileText(expected, ORDER);

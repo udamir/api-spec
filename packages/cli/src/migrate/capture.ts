@@ -33,7 +33,7 @@ import {
 import { hasHeader, parseYamlBytes } from '../yaml/index.ts';
 import { diffContent, type ContentDiff } from './diff.ts';
 import { sameBytes, type ExpectedOk } from './expected.ts';
-import { mapRefs, pointRef, refTarget, withoutVersion } from './refs.ts';
+import { mapRefs, pointRef, refSites, refTarget, withoutVersion } from './refs.ts';
 import { sameContent } from './replay.ts';
 import { MIGRATE_REGISTRY } from './rules.ts';
 import { contentContext, isExpectedPath, newFile, type StateFile } from './state.ts';
@@ -100,13 +100,22 @@ function asFile(value: Json, like: StateFile): { file: StateFile; derived: boole
   return { file: { ...like, content: unwrapped(value) }, derived };
 }
 
+/** Whether a reference differs from the expected one at the same place only in its version fragment (cycles-12). */
+function fragmentEdited(file: StateFile, like: StateFile): boolean {
+  const expected = new Map(refSites(like, contentContext(like)).map((site) => [site.pointer, site.ref]));
+  return refSites(file, contentContext(file)).some((site) => {
+    const before = expected.get(site.pointer);
+    return before !== undefined && before !== site.ref && withoutVersion(before) === withoutVersion(site.ref);
+  });
+}
+
 function captured(value: Json, like: StateFile, header: { working: boolean; expected: boolean }): Captured {
   const { file, derived } = asFile(value, like);
   const markersDiffer = markers(file) !== markers(like);
   return {
     file,
     content: strippedContent(file),
-    derived: derived || markersDiffer || header.working !== header.expected,
+    derived: derived || markersDiffer || header.working !== header.expected || fragmentEdited(file, like),
   };
 }
 
