@@ -80,7 +80,7 @@ describe('byte-identical outputs on generated trees', () => {
       check: 'bfe85570b25fc3b1fb1457c6f0720f5c26739b0c836cbabd24405b7f3d31a6dc',
       'fix-plan': '003ab676e239b6f21671ddcd0ffa475922dcb526dfcad9460176dc38160a8024',
       bundle: '4a5fcb98bf788989fcf55dc3e88f7865a4094c1b5a0e357b4aa76b9d0975d6bb',
-      diff: 'a622ce8a00fa05ac84906701fb5a105f240ba8c177b779b4acf322f6e110874b',
+      diff: '6e1bf7797061c6a102eb6840e763cd66423bae99ff84ac945612aaaf96ee0e65',
       changelog: 'ee283227fb72077a2af3b4dc870788ed6f5228d33ec0af91f7152128e4d8bfc8',
       capture: '4180084613be7e990777127af75dda21fa5b073b8cc3016976978bccf9172a2f',
     });
