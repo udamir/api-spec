@@ -133,6 +133,14 @@ describe('captureTree', () => {
     expect(fresh.groups).toEqual([]);
   });
 
+  it('warns when a member inserted inside an ordered map is captured as one update of the map (MN-006)', async () => {
+    const expected = await start();
+    const text = fileText(expected, ORDER).replace('    status:\n', '    region:\n      type: string\n    status:\n');
+    const result = capture(expected, { [ORDER]: text });
+    expect(rulesOf(result)).toEqual(['MN-006 whole-node']);
+    expect(result.findings[0]?.location.pointer).toBe('/properties');
+  });
+
   it('records a move as one root rename: referrers whose references only follow the move are not captured again', async () => {
     const expected = await start();
     const money = fileText(expected, 'schemas/Money.yaml');

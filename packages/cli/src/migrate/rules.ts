@@ -71,10 +71,16 @@ export const MN_RULES: readonly RuleDef[] = [
     id: 'MN-006',
     level: 'W',
     title: 'reorder-captured',
-    description: 'Capture recorded a reorder of an index-addressed array as one update of the whole array.',
+    description:
+      'Capture recorded a reorder of an index-addressed array, or a member inserted or moved inside an ordered map or keyed array (a position no add expresses), as one update of the whole node.',
     fixability: 'manual',
-    action: 'Avoid reorders, or accept that a rebase treats the array as one value.',
-    templates: { reorder: 'A reorder of an index-addressed array was captured as one update.' },
+    action:
+      'Avoid reorders and add members at the end, or accept that a rebase treats the node as one value (concurrent edits inside it conflict).',
+    templates: {
+      reorder: 'A reorder of an index-addressed array was captured as one update.',
+      'whole-node':
+        'A member inserted or moved inside an ordered map or keyed array was captured as one update of the whole node.',
+    },
   }),
   defineRule({
     id: 'MN-007',

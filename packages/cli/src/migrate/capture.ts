@@ -299,7 +299,10 @@ function rebasedContent(item: Captured, from: string, to: string): Json {
 }
 
 function diffFinds(path: string, diff: ContentDiff): Finding[] {
-  const reorders = diff.reorders.map((pointer) => warn('MN-006', 'reorder', { file: path, pointer }));
+  const reorders = [
+    ...diff.reorders.map((pointer) => warn('MN-006', 'reorder', { file: path, pointer })),
+    ...diff.wholeNodes.map((pointer) => warn('MN-006', 'whole-node', { file: path, pointer })),
+  ];
   const hints = diff.renames.map((hint) =>
     warn('RV-018', 'remove-add', {
       file: path,
