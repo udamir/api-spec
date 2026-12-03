@@ -29,6 +29,15 @@ describe('mrReport', () => {
     await expect(normalized(mrReport(input), history)).toMatchFileSnapshot('./__golden__/mr.md');
   });
 
+  it('nests the diff sections under the API diff heading', () => {
+    const lines = mrReport(input).split('\n');
+    const at = lines.indexOf('### API diff');
+    expect(lines.slice(at, at + 3)).toEqual(['### API diff', '', '#### 3. Policy and provenance']);
+    expect(lines.filter((line) => /^### \d/.test(line))).toEqual([]);
+    expect(lines).toContain('#### 6. Endpoints');
+    expect(lines.filter((line) => line.startsWith('##### '))).not.toEqual([]);
+  });
+
   it('renders without a migration or changelog entry, and never links unusual text', () => {
     const text = mrReport({
       verdict: diff.verdict,

@@ -9,43 +9,43 @@
 
 ### API diff
 
-### 3. Policy and provenance
+#### 3. Policy and provenance
 
 None.
 
-### 4. Models
+#### 4. Models
 
 None.
 
-### 5. Copy groups and response groups
+#### 5. Copy groups and response groups
 
-#### Response group `BadRequest`
+##### Response group `BadRequest`
 
 - Added (1): `createOrderV2` `/responses/400`
 
-### 6. Endpoints
+#### 6. Endpoints
 
-#### `POST /api/v1/orders` (`createOrder`): deprecated, non-breaking
+##### `POST /api/v1/orders` (`createOrder`): deprecated, non-breaking
 
 - Superseded by `createOrderV2`
 - response `409`: added (non-breaking)
 - Revisions: `v1.3` (`SHOP-105`)
 
-#### `POST /api/v2/orders` (`createOrderV2`): added, non-breaking
+##### `POST /api/v2/orders` (`createOrderV2`): added, non-breaking
 
 - New version of `createOrder`
 - Groups: `BadRequest`
 - Revisions: `v1.0` (`SHOP-105`)
 
-#### Document
+##### Document
 
 - Files: `openapi.yaml`
 
-### 7. Renames and moves
+#### 7. Renames and moves
 
 None.
 
-### 8. Decisions
+#### 8. Decisions
 
 None.
 

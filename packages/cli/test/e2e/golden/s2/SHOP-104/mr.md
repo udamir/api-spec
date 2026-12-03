@@ -8,35 +8,35 @@
 
 ### API diff
 
-### 3. Policy and provenance
+#### 3. Policy and provenance
 
 None.
 
-### 4. Models
+#### 4. Models
 
 | Model | Version | Move | Endpoints |
 | --- | --- | --- | --- |
 | `schemas/Warehouse.yaml` | `v1.0` → `v2.0` | **major**, code owner | 0 |
 
-#### `schemas/Warehouse.yaml`
+##### `schemas/Warehouse.yaml`
 
 - `postalCode`: added (non-breaking)
 - `zip`: removed (request **breaking**, response non-breaking)
 - Recorded by `SHOP-104` (`v2.0`): `rename /properties/zip to postalCode`
 
-### 5. Copy groups and response groups
+#### 5. Copy groups and response groups
 
 None.
 
-### 6. Endpoints
+#### 6. Endpoints
 
 None.
 
-### 7. Renames and moves
+#### 7. Renames and moves
 
 None.
 
-### 8. Decisions
+#### 8. Decisions
 
 - `SHOP-104` `454ce909bb84` (K1) `schemas/Order.yaml` `/properties/note/description`: took the target's value (no API change)
 

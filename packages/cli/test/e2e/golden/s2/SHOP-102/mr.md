@@ -9,40 +9,40 @@
 
 ### API diff
 
-### 3. Policy and provenance
+#### 3. Policy and provenance
 
 None.
 
-### 4. Models
+#### 4. Models
 
 | Model | Version | Move | Endpoints |
 | --- | --- | --- | --- |
 | `types/StockMovementKind.yaml` | `v1.0` | new | 1 |
 
-#### `types/StockMovementKind.yaml`
+##### `types/StockMovementKind.yaml`
 
 - Recorded by `SHOP-102` (`v1.0`): `new`
 - Reaches 1: `getStockHistory`
 
-### 5. Copy groups and response groups
+#### 5. Copy groups and response groups
 
 None.
 
-### 6. Endpoints
+#### 6. Endpoints
 
-#### `GET /api/v1/stock/{sku}/history` (`getStockHistory`): added, non-breaking
+##### `GET /api/v1/stock/{sku}/history` (`getStockHistory`): added, non-breaking
 
 - Revisions: `v1.0` (`SHOP-102`)
 
-#### Document
+##### Document
 
 - Files: `openapi.yaml`
 
-### 7. Renames and moves
+#### 7. Renames and moves
 
 None.
 
-### 8. Decisions
+#### 8. Decisions
 
 None.
 
