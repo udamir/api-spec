@@ -198,53 +198,6 @@
       "results": [
         {
           "code": "SchemaTypeAndFormat",
-          "message": "Schema with type: string has unrecognized format: email",
-          "path": ["paths","/test1","post","parameters","0","schema","allOf","0","properties","prop5","format"],
-          "severity": 0,
-          "range": {"start":{"line":38,"character":32},"end":{"line":38,"character":39}}
-        },
-        {
-          "code": "SchemaTypeAndFormat",
-          "message": "Schema with type: integer has unrecognized format: int52",
-          "path": ["paths","/test1","post","parameters","0","schema","properties","prop1","format"],
-          "severity": 0,
-          "range": {"start":{"line":14,"character":28},"end":{"line":14,"character":35}}
-        },
-        {
-          "code": "SchemaTypeAndFormat",
-          "message": "Schema with type: string has unrecognized format: special",
-          "path": [
-            "paths",
-            "/test1",
-            "post",
-            "parameters",
-            "0",
-            "schema",
-            "properties",
-            "prop2",
-            "properties",
-            "prop3",
-            "format"
-          ],
-          "severity": 0,
-          "range": {"start":{"line":21,"character":32},"end":{"line":21,"character":41}}
-        },
-        {
-          "code": "SchemaTypeAndFormat",
-          "message": "Schema with type: boolean should not specify format",
-          "path": ["paths","/test1","post","parameters","0","schema","properties","prop3","format"],
-          "severity": 0,
-          "range": {"start":{"line":27,"character":28},"end":{"line":27,"character":39}}
-        },
-        {
-          "code": "SchemaTypeAndFormat",
-          "message": "Schema with type: number should specify format",
-          "path": ["paths","/test1","post","parameters","0","schema","properties","prop4"],
-          "severity": 0,
-          "range": {"start":{"line":29,"character":24},"end":{"line":30,"character":34}}
-        },
-        {
-          "code": "SchemaTypeAndFormat",
           "message": "Schema with type: string has unrecognized format: guid",
           "path": ["paths","/test1","post","responses","200","schema","allOf","0","properties","id","format"],
           "severity": 0,
@@ -289,6 +242,53 @@
           "path": ["paths","/test1","post","responses","200","schema","properties","propZZ","format"],
           "severity": 0,
           "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: integer has unrecognized format: int52",
+          "path": ["paths","/test1","post","parameters","0","schema","properties","prop1","format"],
+          "severity": 0,
+          "range": {"start":{"line":14,"character":28},"end":{"line":14,"character":35}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: string has unrecognized format: special",
+          "path": [
+            "paths",
+            "/test1",
+            "post",
+            "parameters",
+            "0",
+            "schema",
+            "properties",
+            "prop2",
+            "properties",
+            "prop3",
+            "format"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":21,"character":32},"end":{"line":21,"character":41}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: boolean should not specify format",
+          "path": ["paths","/test1","post","parameters","0","schema","properties","prop3","format"],
+          "severity": 0,
+          "range": {"start":{"line":27,"character":28},"end":{"line":27,"character":39}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: number should specify format",
+          "path": ["paths","/test1","post","parameters","0","schema","properties","prop4"],
+          "severity": 0,
+          "range": {"start":{"line":29,"character":24},"end":{"line":30,"character":34}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: string has unrecognized format: email",
+          "path": ["paths","/test1","post","parameters","0","schema","allOf","0","properties","prop5","format"],
+          "severity": 0,
+          "range": {"start":{"line":38,"character":32},"end":{"line":38,"character":39}}
         }
       ]
     }

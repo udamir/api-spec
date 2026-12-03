@@ -92,17 +92,17 @@
       "results": [
         {
           "code": "XmsClientName",
-          "message": "Value of 'x-ms-client-name' cannot be the same as 'name' Property/Model.",
-          "path": ["paths","/api/Paths","put","parameters","1"],
-          "severity": 0,
-          "range": {"start":{"line":15,"character":10},"end":{"line":21,"character":38}}
-        },
-        {
-          "code": "XmsClientName",
           "message": "Value of 'x-ms-client-name' cannot be the same as 'length' Property/Model.",
           "path": ["paths","/api/Paths","put","responses","200","schema","properties","length"],
           "severity": 0,
           "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "XmsClientName",
+          "message": "Value of 'x-ms-client-name' cannot be the same as 'name' Property/Model.",
+          "path": ["paths","/api/Paths","put","parameters","1"],
+          "severity": 0,
+          "range": {"start":{"line":15,"character":10},"end":{"line":21,"character":38}}
         }
       ]
     }

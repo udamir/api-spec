@@ -3,8 +3,6 @@
 
 const STATE =
   "fixture: the upstream test changes the rule or relies on module state in ways the fixture does not record"
-const ORDER =
-  "engine: the same results in another order, or other match paths, for this source-less document (not from the ruleset load)"
 export const CYCLES =
   "resolver: circular references are cut where json-ref-resolver keeps them (D-09), so the rule's `$ref` checks see other nodes"
 
@@ -43,10 +41,4 @@ export const KNOWN: Readonly<Record<string, string>> = {
     STATE,
   "ibm-openapi-validator/operationid-naming-convention/Spectral rule: ibm-operation-id-naming-convention \u203a Should yield errors \u203a path has multiple path params, delete":
     STATE,
-  "azure-openapi-validator/header-disallowed/HeaderDisallowed should find errors": ORDER,
-  "azure-openapi-validator/parameter-names-convention/ParameterNamesConvention should find errors": ORDER,
-  "azure-openapi-validator/parameter-names-unique/ParameterNamesUnique should find errors": ORDER,
-  "azure-openapi-validator/path-param-schema/PathParameterSchema should find oas3 errors": ORDER,
-  "azure-openapi-validator/schema-type-and-format/az-schema-type-and-format should find errors": ORDER,
-  "azure-openapi-validator/xms-client-name/XmsClientName: invalid combinations (x-ms-client-name matches name)": ORDER,
 }

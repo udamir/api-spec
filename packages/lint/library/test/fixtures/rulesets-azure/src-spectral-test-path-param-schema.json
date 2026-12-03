@@ -306,13 +306,6 @@
         },
         {
           "code": "PathParameterSchema",
-          "message": "Path parameter should specify characters allowed (pattern).",
-          "path": ["paths","/bar/{p2}/baz/{p3}","get","parameters","1","schema"],
-          "severity": 0,
-          "range": {"start":{"line":23,"character":21},"end":{"line":25,"character":29}}
-        },
-        {
-          "code": "PathParameterSchema",
           "message": "Path parameter should specify a maximum length (maxLength) and characters allowed (pattern).",
           "path": ["paths","/foo/{p1}","parameters","0","schema"],
           "severity": 0,
@@ -324,6 +317,13 @@
           "path": ["paths","/foo/{p1}","parameters","0","schema","type"],
           "severity": 0,
           "range": {"start":{"line":9,"character":20},"end":{"line":9,"character":29}}
+        },
+        {
+          "code": "PathParameterSchema",
+          "message": "Path parameter should specify characters allowed (pattern).",
+          "path": ["paths","/bar/{p2}/baz/{p3}","get","parameters","1","schema"],
+          "severity": 0,
+          "range": {"start":{"line":23,"character":21},"end":{"line":25,"character":29}}
         }
       ]
     }

@@ -143,7 +143,8 @@ const provenance = (actual: unknown): string | null => {
 /** Called by a suite's lint shim: stores what the run used and gives the test tracked results. */
 export const recordRun = (data: Record<string, unknown>, results: unknown): unknown => {
   const index = current.runs.length
-  current.runs.push({ run: `$${index}`, ...data })
+  // a copy: upstream tests sort or change the results array they receive (Azure's `results.sort(...)`)
+  current.runs.push({ run: `$${index}`, ...structuredClone(data) })
   return track(results, `$${index}`)
 }
 

@@ -83,13 +83,6 @@
       "results": [
         {
           "code": "ParameterNamesUnique",
-          "message": "Duplicate parameter name (ignoring case) with parameters.0.",
-          "path": ["paths","/test1/{p1}","get","parameters","0","name"],
-          "severity": 0,
-          "range": {"start":{"line":24,"character":20},"end":{"line":24,"character":24}}
-        },
-        {
-          "code": "ParameterNamesUnique",
           "message": "Duplicate parameter name (ignoring case) with parameters.2.",
           "path": ["paths","/test1/{p1}","get","parameters","1","name"],
           "severity": 0,
@@ -97,17 +90,24 @@
         },
         {
           "code": "ParameterNamesUnique",
-          "message": "Duplicate parameter name (ignoring case) with get.parameters.2.",
-          "path": ["paths","/test1/{p1}","get","parameters","3","name"],
-          "severity": 0,
-          "range": {"start":{"line":37,"character":20},"end":{"line":37,"character":24}}
-        },
-        {
-          "code": "ParameterNamesUnique",
           "message": "Duplicate parameter name (ignoring case) with parameters.0.",
           "path": ["paths","/test1/{p1}","parameters","1","name"],
           "severity": 0,
           "range": {"start":{"line":11,"character":18},"end":{"line":11,"character":22}}
+        },
+        {
+          "code": "ParameterNamesUnique",
+          "message": "Duplicate parameter name (ignoring case) with parameters.0.",
+          "path": ["paths","/test1/{p1}","get","parameters","0","name"],
+          "severity": 0,
+          "range": {"start":{"line":24,"character":20},"end":{"line":24,"character":24}}
+        },
+        {
+          "code": "ParameterNamesUnique",
+          "message": "Duplicate parameter name (ignoring case) with get.parameters.2.",
+          "path": ["paths","/test1/{p1}","get","parameters","3","name"],
+          "severity": 0,
+          "range": {"start":{"line":37,"character":20},"end":{"line":37,"character":24}}
         }
       ]
     }

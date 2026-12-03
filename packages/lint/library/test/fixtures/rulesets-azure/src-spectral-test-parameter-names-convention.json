@@ -120,13 +120,6 @@
       "results": [
         {
           "code": "ParameterNamesConvention",
-          "message": "Parameter name \"resource-id\" should be camel case.",
-          "path": ["paths","/test1/{test-id}","get","parameters","0","name"],
-          "severity": 0,
-          "range": {"start":{"line":37,"character":20},"end":{"line":37,"character":33}}
-        },
-        {
-          "code": "ParameterNamesConvention",
           "message": "Parameter name \"$skip\" should not begin with '$' or '@'.",
           "path": ["paths","/test1/{test-id}","get","parameters","1","name"],
           "severity": 0,
@@ -166,6 +159,13 @@
           "path": ["paths","/test1/{test-id}","parameters","4","name"],
           "severity": 0,
           "range": {"start":{"line":28,"character":18},"end":{"line":28,"character":28}}
+        },
+        {
+          "code": "ParameterNamesConvention",
+          "message": "Parameter name \"resource-id\" should be camel case.",
+          "path": ["paths","/test1/{test-id}","get","parameters","0","name"],
+          "severity": 0,
+          "range": {"start":{"line":37,"character":20},"end":{"line":37,"character":33}}
         }
       ]
     }

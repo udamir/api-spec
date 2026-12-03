@@ -68,13 +68,6 @@
       "results": [
         {
           "code": "HeaderDisallowed",
-          "message": "Header parameter \"Content-Type\" should not be defined explicitly.",
-          "path": ["paths","/test1","get","parameters","0","name"],
-          "severity": 0,
-          "range": {"start":{"line":14,"character":20},"end":{"line":14,"character":34}}
-        },
-        {
-          "code": "HeaderDisallowed",
           "message": "Header parameter \"undefined\" should not be defined explicitly.",
           "path": ["paths","/test1","get","parameters","1","name"],
           "severity": 0,
@@ -86,6 +79,13 @@
           "path": ["paths","/test1","parameters","0","name"],
           "severity": 0,
           "range": {"start":{"line":6,"character":18},"end":{"line":6,"character":33}}
+        },
+        {
+          "code": "HeaderDisallowed",
+          "message": "Header parameter \"Content-Type\" should not be defined explicitly.",
+          "path": ["paths","/test1","get","parameters","0","name"],
+          "severity": 0,
+          "range": {"start":{"line":14,"character":20},"end":{"line":14,"character":34}}
         }
       ]
     }
