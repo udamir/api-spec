@@ -5,7 +5,17 @@
  */
 import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { migrationPath, writeMigration } from '../../src/migrate/index.ts';
+import { readManifest } from '../../src/layout/index.ts';
+import {
+  applyToBase,
+  baseOfExpected,
+  baseOfStore,
+  layoutOf,
+  migrationPath,
+  writeMigration,
+  type Migration,
+} from '../../src/migrate/index.ts';
+import { FsStore } from '../../src/store/index.ts';
 import { childPointer, getAtPointer, type Json } from '../../src/util/index.ts';
 import { parseYaml, serializeYaml } from '../../src/yaml/index.ts';
 import { gitSandbox, type GitSandbox } from '../support/gitSandbox.ts';
@@ -38,6 +48,10 @@ export interface Workspace {
   /** Measured after init */
   tree?: { readonly files: number; readonly bytes: number; readonly largest: FileInfo };
   merge?: MergeInputs;
+  /** The init commit on `main` (histories `branch` and `merged`) */
+  base?: string;
+  /** Tag of the open migration on the ticket branch (history `branch`) */
+  open?: string;
   remove(): Promise<void>;
 }
 
@@ -118,12 +132,100 @@ export async function afterInit(workspace: Workspace): Promise<void> {
     const path = join(dir, edit.file);
     await writeFile(path, applyEdit(await readFile(path, 'utf8'), edit));
   }
-  for (const migration of generated.migrations) {
-    const path = join(dir, migrationPath(migration.tag));
-    await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, writeMigration(migration));
-  }
+  await HISTORIES[workspace.profile.history ?? 'none'](workspace);
   workspace.tree = await measureTree(dir);
+}
+
+async function writeMigrationFile(dir: string, migration: Migration): Promise<void> {
+  const path = join(dir, migrationPath(migration.tag));
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, writeMigration(migration));
+}
+
+/** The migrations as authored files, nothing committed. */
+async function noHistory(workspace: Workspace): Promise<void> {
+  for (const migration of workspace.generated.migrations) await writeMigrationFile(workspace.dir, migration);
+}
+
+/** The init commit on `main`, branch `feature` checked out, the profile's migration open on it. */
+async function branchHistory(workspace: Workspace): Promise<void> {
+  const base = await workspace.repo.commit('init');
+  workspace.base = base;
+  await workspace.repo.branch('feature');
+  for (const migration of workspace.generated.migrations) {
+    await writeMigrationFile(workspace.dir, { ...migration, base });
+    workspace.open ??= migration.tag;
+  }
+}
+
+/** The init commit on `main`, then every migration applied in memory, written and committed in order. */
+async function mergedHistory(workspace: Workspace): Promise<void> {
+  const { dir, repo } = workspace;
+  workspace.base = await repo.commit('init');
+  const store = new FsStore(dir);
+  const { manifest } = await readManifest(store);
+  if (manifest === undefined) throw new Error('init wrote no valid aspec.yaml');
+  const layout = layoutOf(manifest);
+  let base = await baseOfStore(store, layout);
+  for (const authored of workspace.generated.migrations) {
+    const migration = { ...authored, base: await repo.rev('HEAD') };
+    const file = migrationPath(migration.tag);
+    const expected = applyToBase({ base, migration, file, layout });
+    if (!expected.ok) throw new Error(`${migration.tag} does not apply: ${expected.findings[0]?.rule ?? ''}`);
+    for (const path of expected.changed) {
+      const bytes = expected.files.get(path);
+      if (bytes === undefined) await rm(join(dir, path), { force: true });
+      else await writeFile(join(dir, path), bytes);
+    }
+    await writeMigrationFile(dir, migration);
+    await repo.commit(migration.tag);
+    base = await baseOfExpected(expected, layout);
+  }
+}
+
+const HISTORIES: Readonly<Record<NonNullable<Profile['history']>, (workspace: Workspace) => Promise<void>>> = {
+  none: noHistory,
+  branch: branchHistory,
+  merged: mergedHistory,
+};
+
+/** The mark `migration capture`'s edit adds to a description; the captured migration must hold it. */
+export const CAPTURE_MARK = '(captured by the load harness)';
+
+/**
+ * The edit `migration capture` records: the first `description` (or string leaf) of the capture file gets
+ * `CAPTURE_MARK`. Without an open migration, an empty one (`CAPTURE-1`, based on the init commit) is written first,
+ * as `migration new` would.
+ */
+export async function prepareCapture(workspace: Workspace): Promise<void> {
+  if (workspace.base === undefined) throw new Error('migration capture needs the init commit (history branch)');
+  if (workspace.open === undefined) {
+    const tag = 'CAPTURE-1';
+    await writeMigrationFile(workspace.dir, {
+      migration: tag,
+      tag,
+      title: 'Captured edit',
+      base: workspace.base,
+      changes: [],
+    });
+    workspace.open = tag;
+  }
+  const file = workspace.profile.captureFile ?? workspace.generated.expectedFiles[0];
+  if (file === undefined) throw new Error('no file to edit for migration capture');
+  const path = join(workspace.dir, file);
+  const parsed = parseYaml(await readFile(path, 'utf8'), { file });
+  if (!parsed.ok) throw new Error(`${file} does not parse`);
+  const pointer = editablePointers(parsed.value)[0];
+  if (pointer === undefined) throw new Error(`${file}: no string leaf to edit`);
+  await writeFile(path, serializeYaml(edited(parsed.value, pointer, CAPTURE_MARK), { header: parsed.hasHeader }));
+}
+
+/** The open migration file after capture: it must record the edit. */
+export async function checkCaptured(workspace: Workspace): Promise<void> {
+  const tag = workspace.open;
+  if (tag === undefined) throw new Error('no open migration');
+  const text = await readFile(join(workspace.dir, migrationPath(tag)), 'utf8');
+  if (!text.includes(CAPTURE_MARK)) throw new Error(`${tag} does not record the captured edit`);
 }
 
 export interface MergeInputs {

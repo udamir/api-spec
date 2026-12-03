@@ -18,20 +18,36 @@ export const PROFILE_NAMES = [
 export type ProfileName = (typeof PROFILE_NAMES)[number];
 
 /** Steps the harness runs today. */
-export const STEP_NAMES = ['init', 'check', 'check-md', 'check-sarif', 'fix-plan', 'bundle', 'merge-file'] as const;
+export const STEP_NAMES = [
+  'init',
+  'migration-apply',
+  'check',
+  'check-md',
+  'check-sarif',
+  'fix-plan',
+  'bundle',
+  'diff',
+  'changelog',
+  'verify-history',
+  'migration-capture',
+  'migration-tidy',
+  'merge-file',
+] as const;
 export type StepName = (typeof STEP_NAMES)[number];
 
 /** Steps registered for a profile but waiting for their command (reported as `it.todo`). */
-export const PENDING_STEPS = [
-  'migration apply',
-  'migration capture',
-  'migration tidy',
-  'diff',
-  'changelog',
-  'rebase',
-  'check --verify-history',
-] as const;
+export const PENDING_STEPS = ['rebase'] as const;
 export type PendingStep = (typeof PENDING_STEPS)[number];
+
+/**
+ * What the harness does after init, unmeasured:
+ * - `none`: nothing is committed; the profile's migrations are written as authored files;
+ * - `branch`: the tree is committed on `main` (the init commit), branch `feature` is checked out and the profile's
+ *   migration is written open on it with `base:` the init commit (the ticket branch of MCD §5);
+ * - `merged`: the tree is committed on `main` and every migration is applied in order and committed, one commit each
+ *   (the merged history `changelog` and `check --verify-history` read).
+ */
+export type History = 'none' | 'branch' | 'merged';
 
 /** A textual edit of a tree file after `init` (the many-issues profile plants problems this way). */
 export interface TreeEdit {
@@ -67,6 +83,10 @@ export interface Profile {
   readonly exits?: Partial<Readonly<Record<StepName, number>>>;
   /** Steps registered as pending until their command exists */
   readonly pending: readonly PendingStep[];
+  /** The history set up after init (default `none`) */
+  readonly history?: History;
+  /** The tree file `migration capture` edits (default: the first expected file) */
+  readonly captureFile?: string;
 }
 
 export const DEFAULT_STEPS: readonly StepName[] = ['init', 'check', 'fix-plan', 'bundle', 'merge-file'];

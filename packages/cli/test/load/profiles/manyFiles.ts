@@ -81,5 +81,7 @@ export const MANY_FILES: Profile = {
   name: 'many-files',
   stresses: 'tree load, store, graph',
   generate,
-  pending: ['migration capture'],
+  history: 'branch',
+  steps: ['init', 'check', 'fix-plan', 'bundle', 'migration-capture', 'merge-file'],
+  pending: [],
 };

@@ -223,11 +223,11 @@ describe('results', () => {
         budget: budgetOf('smoke', 'deep-cascade', step),
         status: 'ok',
       })),
-      pending: ['diff'],
+      pending: ['rebase'],
     };
     const table = summaryTable([result]);
     expect(table).toContain('| deep-cascade | init | smoke | 12.3 | – | 5 | 0 | 60000 | 1536 | ok |');
     expect(table).toContain('- **deep-cascade**: chain 20, treeFiles 63');
-    expect(table).toContain('Pending (registered, waiting for their command): deep-cascade: diff.');
+    expect(table).toContain('Pending (registered, waiting for their command): deep-cascade: rebase.');
   });
 });

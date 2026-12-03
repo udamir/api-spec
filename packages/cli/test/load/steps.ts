@@ -10,7 +10,15 @@ import { measure, type Measured } from './measure.ts';
 import { INIT_LAYOUT } from './openapi.ts';
 import type { StepName } from './profile.ts';
 import { megabytes, type StepResult, type StepStatus } from './results.ts';
-import { afterInit, directoryBytes, INPUT_FILE, prepareMerge, type Workspace } from './workspace.ts';
+import {
+  afterInit,
+  checkCaptured,
+  directoryBytes,
+  INPUT_FILE,
+  prepareCapture,
+  prepareMerge,
+  type Workspace,
+} from './workspace.ts';
 
 export interface StepDef {
   args(workspace: Workspace): readonly string[];
@@ -43,6 +51,7 @@ export const STEPS: Readonly<Record<StepName, StepDef>> = {
       return ws.tree?.bytes;
     },
   },
+  'migration-apply': { args: () => ['migration', 'apply', ...JSON_REPORT] },
   check: { args: () => ['check', ...JSON_REPORT] },
   'check-md': { args: () => ['check', '--report', 'md'] },
   'check-sarif': { args: () => ['check', '--report', 'sarif'] },
@@ -51,6 +60,20 @@ export const STEPS: Readonly<Record<StepName, StepDef>> = {
     args: () => ['bundle', '--out-dir', 'dist', '--verify', ...JSON_REPORT],
     after: (ws, run) => (run.exitCode === 0 ? directoryBytes(join(ws.dir, 'dist')) : Promise.resolve(undefined)),
   },
+  diff: { args: () => ['diff', '--base', 'main', ...JSON_REPORT] },
+  changelog: {
+    args: (ws) => ['changelog', ...(ws.open === undefined ? [] : ['--migration', ws.open]), ...JSON_REPORT],
+  },
+  'verify-history': { args: () => ['check', '--verify-history', ...JSON_REPORT] },
+  'migration-capture': {
+    before: prepareCapture,
+    args: () => ['migration', 'capture', ...JSON_REPORT],
+    after: async (ws) => {
+      await checkCaptured(ws);
+      return undefined;
+    },
+  },
+  'migration-tidy': { args: () => ['migration', 'tidy', ...JSON_REPORT] },
   'merge-file': {
     before: mergeBefore,
     args: (ws) => {

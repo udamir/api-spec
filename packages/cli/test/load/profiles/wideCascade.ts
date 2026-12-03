@@ -85,5 +85,7 @@ export const WIDE_CASCADE: Profile = {
   name: 'wide-cascade',
   stresses: 'cascade, version derivation, diff collapsing',
   generate,
-  pending: ['migration apply', 'diff', 'changelog'],
+  history: 'branch',
+  steps: ['init', 'migration-apply', 'check', 'fix-plan', 'bundle', 'diff', 'changelog', 'merge-file'],
+  pending: [],
 };

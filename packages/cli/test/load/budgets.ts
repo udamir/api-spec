@@ -22,19 +22,43 @@ const smoke = (wallMs: number, rssMb = 1536): Budget => ({ wallMs, rssMb, source
 
 const SMOKE_DEFAULTS: StepBudgets = {
   init: smoke(60_000),
+  'migration-apply': smoke(60_000),
   check: smoke(60_000),
   'check-md': smoke(60_000),
   'check-sarif': smoke(60_000),
   'fix-plan': smoke(60_000),
   bundle: smoke(60_000),
+  diff: smoke(60_000),
+  changelog: smoke(60_000),
+  'verify-history': smoke(60_000),
+  'migration-capture': smoke(60_000),
+  'migration-tidy': smoke(60_000),
   'merge-file': smoke(10_000, 512),
 };
 
 const GIB = 2048;
 const AD_CHECK: Budget = { wallMs: 30_000, rssMb: GIB, source: 'AD §17.5 check cold 30 s, 2 GiB' };
 
+const AD_APPLY: Budget = {
+  wallMs: 60_000,
+  rssMb: GIB,
+  source: 'AD §17.5 migration preview (apply + reports) 60 s, 2 GiB',
+};
+
 const FULL_DEFAULTS: StepBudgets = {
   init: { wallMs: 120_000, rssMb: GIB, source: 'harness; AD §17.5 2 GiB' },
+  'migration-apply': AD_APPLY,
+  'migration-capture': { ...AD_APPLY, source: 'harness (capture re-applies: AD §17.5 apply 60 s), 2 GiB' },
+  'migration-tidy': {
+    ...AD_APPLY,
+    source: 'harness (tidy applies twice to prove equivalence: AD §17.5 apply 60 s), 2 GiB',
+  },
+  diff: { wallMs: 60_000, rssMb: GIB, source: 'AD §17.5 diff 60 s, 2 GiB' },
+  changelog: { wallMs: 60_000, rssMb: GIB, source: 'harness (AD §17.5 diff 60 s per merged range), 2 GiB' },
+  'verify-history': {
+    ...AD_CHECK,
+    source: 'harness (AD §17.5 measured 12.1 s for 1,000 migrations; check 30 s), 2 GiB',
+  },
   check: AD_CHECK,
   'check-md': AD_CHECK,
   'check-sarif': AD_CHECK,

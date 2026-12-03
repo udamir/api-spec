@@ -66,5 +66,7 @@ export const MANY_OPERATIONS: Profile = {
   name: 'many-operations',
   stresses: 'init, check, bundle, assemble',
   generate,
-  pending: ['diff'],
+  history: 'branch',
+  steps: ['init', 'check', 'fix-plan', 'bundle', 'diff', 'merge-file'],
+  pending: [],
 };

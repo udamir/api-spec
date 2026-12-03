@@ -53,5 +53,7 @@ export const DEEP_CASCADE: Profile = {
   name: 'deep-cascade',
   stresses: 'cascade depth, history entries',
   generate,
-  pending: ['migration apply', 'diff', 'changelog'],
+  history: 'branch',
+  steps: ['init', 'migration-apply', 'check', 'fix-plan', 'bundle', 'diff', 'changelog', 'merge-file'],
+  pending: [],
 };

@@ -1,7 +1,7 @@
 /**
  * `long-history`: 500 migrations (full scale), each adding a property to one of the object schemas and describing it.
- * Until the apply engine exists the migrations are written as files only: no inventory, no applied history entries,
- * no merge commits (the merged state is the pending steps' work).
+ * After init every migration is applied and committed on `main`, one commit each (history `merged`): the inventory,
+ * the history entries and the commits `changelog` and `check --verify-history` read.
  */
 import type { Migration } from '../../../src/migrate/index.ts';
 import { allPaths, contract } from '../openapi.ts';
@@ -57,5 +57,7 @@ export const LONG_HISTORY: Profile = {
   name: 'long-history',
   stresses: 'changelog, check --verify-history, rebase replay',
   generate,
-  pending: ['changelog', 'check --verify-history', 'rebase'],
+  history: 'merged',
+  steps: ['init', 'check', 'fix-plan', 'bundle', 'changelog', 'verify-history', 'merge-file'],
+  pending: ['rebase'],
 };

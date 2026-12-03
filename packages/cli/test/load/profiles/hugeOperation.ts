@@ -100,7 +100,19 @@ function generate(scale: Scale): Generated {
   };
   return {
     input: contract({ title: 'huge-operation', paths, schemas, tags: ['huge'] }),
-    migrations: [],
+    migrations: [
+      {
+        migration: 'HUGE-1',
+        tag: 'HUGE-1',
+        title: 'Rename the huge operation',
+        changes: [
+          {
+            file: 'api/huge/documents/createHugeDocument.yaml',
+            update: [{ path: '/summary', value: 'Create a huge document (HUGE-1)' }],
+          },
+        ],
+      },
+    ],
     edits: [],
     expectedFiles: ['api/huge/documents/createHugeDocument.yaml'],
     shape: { endpoints: 1, depth: size.depth, propertiesPerSchema: size.properties },
@@ -111,5 +123,7 @@ export const HUGE_OPERATION: Profile = {
   name: 'huge-operation',
   stresses: 'parse, serializer, effective model, merge driver on one file',
   generate,
-  pending: ['migration apply', 'migration capture', 'diff'],
+  history: 'branch',
+  steps: ['init', 'migration-apply', 'check', 'fix-plan', 'bundle', 'diff', 'migration-capture', 'merge-file'],
+  pending: [],
 };
