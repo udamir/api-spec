@@ -11,7 +11,7 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 
 ### 2. Migrations
 
-- Recorded-change verification (RV-016): not computed in this build.
+- Recorded-change verification (RV-016): not computed.
 - `SHOP-1`: `Add the archived order status`
 - `SHOP-2`: `Describe amounts, cancel orders, deprecate the order list`
 - `SHOP-3`: `Rename getOrder to fetchOrder, drop order cancelling, relax the summary rule`

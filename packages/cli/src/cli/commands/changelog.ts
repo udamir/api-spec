@@ -1,10 +1,11 @@
 /**
  * `aspec changelog [--from <tag|release|commit>] [--to <…>] [--migration <tag>] [--by ticket|endpoint|model]`
  * (AD §13.2): rendered from the inventory in merge order. The report's `data` is the changelog (`aspec-changelog/1`);
- * `--report md` (and the default text output) renders it. An unmerged `--migration` needs the apply engine's expected
- * tree (IN-006 `not-available` until it is wired). Exits 0 whenever the report was produced (AD §16.7).
+ * `--report md` (and the default text output) renders it. An unmerged `--migration` is rendered from the apply engine's
+ * expected tree (`expectedTreeStore`). Exits 0 whenever the report was produced (AD §16.7).
  */
 import { Option, type Command } from 'commander';
+import { expectedTreeStore } from '../../migrate/index.ts';
 import { buildReport } from '../../report/index.ts';
 import {
   buildChangelog,
@@ -51,7 +52,7 @@ export async function changelogCommand(
   return { report, formats: { md: render, text: render } };
 }
 
-/** The command module with the apply engine's expected-tree hook (none until the integrator wires it). */
+/** The command module with the given expected-tree hook (none: an unmerged `--migration` is IN-006 `not-available`). */
 export function changelogModule(hooks: ChangelogHooks = {}): CommandModule {
   return {
     register(program: Command, ctx: CliContext): void {
@@ -73,4 +74,5 @@ export function changelogModule(hooks: ChangelogHooks = {}): CommandModule {
   };
 }
 
-export const register = changelogModule().register;
+/** `changelog` wired to the apply engine's expected tree. */
+export const register = changelogModule({ expectedTree: expectedTreeStore }).register;

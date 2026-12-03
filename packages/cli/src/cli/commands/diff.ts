@@ -3,12 +3,12 @@
  *
  * Both sides are bundled from git objects (the head defaults to the working tree) and compared with the classifier;
  * the report's `data` is the diff (`aspec-diff/1`), `--report md` (and the default text output) renders its sections.
- * `--migration <tag>` diffs one migration against its base through the expected-tree hook of the apply engine; without
- * it the option is IN-006 `not-available`. The recorded-change verification (RV-016) runs through its hook when wired;
- * its findings are the report's findings. `diff` exits 0 whenever the report was produced (AD §16.7).
+ * `--migration <tag>` diffs one migration against its base through the expected-tree hook (the apply engine's
+ * `expectedTreeStore`); the recorded-change verification (RV-016, `rangeRecordedChanges`) runs through its hook and its
+ * findings are the report's findings. Without hooks (`diffModule()`) the first is IN-006 `not-available`. `diff` exits 0 whenever the report was produced (AD §16.7).
  */
 import type { Command } from 'commander';
-import { migrationPath, parseMigration } from '../../migrate/index.ts';
+import { expectedTreeStore, migrationPath, parseMigration, rangeRecordedChanges } from '../../migrate/index.ts';
 import { buildReport, type Finding } from '../../report/index.ts';
 import {
   diffSides,
@@ -104,7 +104,7 @@ export async function diffCommand(env: CommandEnv, flags: DiffFlags, hooks: Revi
   return result(env, outcome);
 }
 
-/** The command module with the apply engine's hooks (none until the integrator wires them). */
+/** The command module with the given hooks (none: `--migration` is IN-006 `not-available`, RV-016 not computed). */
 export function diffModule(hooks: ReviewHooks = {}): CommandModule {
   return {
     register(program: Command, ctx: CliContext): void {
@@ -121,4 +121,5 @@ export function diffModule(hooks: ReviewHooks = {}): CommandModule {
   };
 }
 
-export const register = diffModule().register;
+/** `diff` wired to the apply engine: the expected tree of a migration and the recorded-change verification. */
+export const register = diffModule({ expectedTree: expectedTreeStore, recordedChanges: rangeRecordedChanges }).register;

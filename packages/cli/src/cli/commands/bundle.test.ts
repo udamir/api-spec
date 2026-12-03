@@ -1,7 +1,8 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { CATALOG, model } from '../../../test/support/bundleFixture.ts';
+import { migrationText, ordersRepo, readText } from '../../../test/support/migrate.ts';
 import { runCli } from '../../../test/support/runCli.ts';
 import { tempDir } from '../../../test/support/tempDir.ts';
 import { ordersFiles, type FileMap } from '../../../test/support/tree.ts';
@@ -148,5 +149,21 @@ describe('aspec bundle', () => {
     const passing = await runCli(['bundle'], cwd, { commands: [bundleModule(hook([], [optional]))] });
     expect([passing.exitCode, passing.report?.coverage]).toEqual([0, [optional]]);
     expect(typeof register).toBe('function');
+  });
+
+  it('stops on an edit no migration records (RV-016 from the check stage)', async () => {
+    const repo = await ordersRepo();
+    const order = 'schemas/Order.yaml';
+    const changes = [{ file: order, add: [{ path: '/description', value: 'An order' }] }];
+    await writeFile(join(repo.dir, 'migrations/LB-3101.yaml'), migrationText('LB-3101', repo.base, changes));
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    const clean = await runCli(['bundle', '--out', 'out.yaml'], repo.dir);
+    expect(clean.report?.coverage).toContainEqual(expect.objectContaining({ stage: 'check/recorded-changes' }));
+    expect(clean.report?.findings.filter((item) => item.rule === 'RV-016')).toEqual([]);
+    await writeFile(join(repo.dir, order), (await readText(repo.dir, order)).replace('An order', 'Edited'));
+    const stopped = await runCli(['bundle', '--out', 'stopped.yaml'], repo.dir);
+    expect(stopped.exitCode).toBe(1);
+    expect(stopped.report?.findings.map((item) => item.rule)).toContain('RV-016');
+    expect(await readdir(repo.dir)).not.toContain('stopped.yaml');
   });
 });

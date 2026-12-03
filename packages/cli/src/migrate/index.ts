@@ -132,3 +132,4 @@ export {
   type NewOutcome,
   type TidyOutcome,
 } from './workflow.ts';
+export { expectedTreeStore, rangeRecordedChanges } from './review.ts';

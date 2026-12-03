@@ -1,4 +1,7 @@
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
+import { migrationText, ordersRepo, readText } from '../../../test/support/migrate.ts';
 import { reviewHistory, type ReviewHistory } from '../../../test/support/review.ts';
 import { runCli } from '../../../test/support/runCli.ts';
 import { createFinding, createRuleRegistry } from '../../report/index.ts';
@@ -37,9 +40,11 @@ describe('aspec diff', () => {
     expect(none.report?.findings[0]?.message.template).toBe('invalid-option');
     const both = await runCli(['diff', '--migration', 'SHOP-1', '--head', 'HEAD'], history.repo.dir);
     expect(both.report?.findings[0]?.message.template).toBe('conflicting-options');
-    const unwired = await runCli(['diff', '--migration', 'SHOP-1'], history.repo.dir);
+    const unwired = await runCli(['diff', '--migration', 'SHOP-1'], history.repo.dir, { commands: [diffModule()] });
     expect(unwired.exitCode).toBe(2);
     expect(unwired.report?.findings[0]?.message.template).toBe('not-available');
+    const unverified = await runCli(['diff', '--base', history.init], history.repo.dir, { commands: [diffModule()] });
+    expect(unverified.stdout).toContain('- Recorded-change verification (RV-016): not computed.');
     const option = await runCli(['diff', '--base', '-x'], history.repo.dir);
     expect(option.exitCode).toBe(2);
   });
@@ -102,12 +107,40 @@ describe('aspec changelog', () => {
     await history.repo.write({
       'migrations/SHOP-8.yaml': 'migration: SHOP-8\ntag: SHOP-8\ntitle: Later\nchanges: []\n',
     });
-    const refused = await runCli(['changelog', '--migration', 'SHOP-8'], history.repo.dir);
+    const refused = await runCli(['changelog', '--migration', 'SHOP-8'], history.repo.dir, {
+      commands: [changelogModule()],
+    });
     expect(refused.exitCode).toBe(2);
     const run = await runCli(['changelog', '--migration', 'SHOP-8'], history.repo.dir, {
       commands: [changelogModule({ expectedTree })],
     });
     expect(run.exitCode).toBe(0);
     expect(run.stdout).toContain('(not merged)');
+  });
+});
+
+describe('diff and changelog wired to the apply engine', () => {
+  const ORDER = 'schemas/Order.yaml';
+
+  it('diffs an open migration against its expected tree and verifies recorded changes over a range', async () => {
+    const repo = await ordersRepo();
+    const changes = [{ file: ORDER, add: [{ path: '/description', value: 'An order' }] }];
+    await writeFile(join(repo.dir, 'migrations/LB-3101.yaml'), migrationText('LB-3101', repo.base, changes));
+    const migration = await runCli(['diff', '--migration', 'LB-3101', '--report', 'md'], repo.dir);
+    expect(migration.exitCode).toBe(0);
+    expect(migration.stdout).toContain('`expected tree`');
+    expect(migration.stdout).toContain('`schemas/Order.yaml` | `v1.0` → `v1.1`');
+    const changelog = await runCli(['changelog', '--migration', 'LB-3101'], repo.dir);
+    expect(changelog.exitCode).toBe(0);
+    expect(changelog.stdout).toContain('(not merged)');
+    expect((await runCli(['migration', 'apply'], repo.dir)).exitCode).toBe(0);
+    const passed = await runCli(['diff', '--base', 'main'], repo.dir);
+    expect(passed.stdout).toContain('- Recorded-change verification (RV-016): passed.');
+    await writeFile(join(repo.dir, ORDER), (await readText(repo.dir, ORDER)).replace('An order', 'Edited'));
+    const edited = await runCli(['diff', '--base', 'main', '--report', 'json'], repo.dir);
+    expect(edited.exitCode).toBe(0);
+    expect(edited.report?.findings.map((item) => [item.rule, item.location.pointer])).toEqual([
+      ['RV-016', '/v1.1/description'],
+    ]);
   });
 });

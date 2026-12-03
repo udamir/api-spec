@@ -63,7 +63,7 @@ function verdictLines(diff: DiffReport): string[] {
 
 function recordedLines(diff: DiffReport, findings: readonly Finding[]): string[] {
   const { recorded } = diff.migrations;
-  if (!recorded.computed) return ['- Recorded-change verification (RV-016): not computed in this build.'];
+  if (!recorded.computed) return ['- Recorded-change verification (RV-016): not computed.'];
   if (findings.length === 0) return ['- Recorded-change verification (RV-016): passed.'];
   return findings.map((finding) => {
     const { file, pointer } = finding.location;

@@ -1,8 +1,8 @@
 /**
- * What the review commands need from the apply engine, injected by the CLI (the engine is a separate module): the
- * expected tree of a migration (its base tree with the migration applied) and the recorded-change verification
- * (RV-016). Until they are wired, `diff --migration` reports IN-006 `not-available` and the diff says the verification
- * was not computed.
+ * What the review commands need from the apply engine, injected by the CLI (`migrate`'s `expectedTreeStore` and
+ * `rangeRecordedChanges`): the expected tree of a migration (its base tree with the migration applied) and the
+ * recorded-change verification (RV-016). Without them `diff --migration` reports IN-006 `not-available` and the diff
+ * says the verification was not computed (also for `--migration`, whose head is the expected tree itself).
  */
 import type { Migration } from '../migrate/index.ts';
 import type { Finding } from '../report/index.ts';

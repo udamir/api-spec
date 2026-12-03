@@ -310,14 +310,17 @@ export interface TreeCheck {
 
 /**
  * `bundle`'s check stage (AD §14.2 step 1): the full `check` of the loaded tree (no filters, no changed-file scope) at
- * the reference date. Coverage stage ids are prefixed `check/`. `stages` defaults to `CHECK_STAGES`.
+ * the reference date, recorded-change verification (RV-016) and the migration rules included. Coverage stage ids are
+ * prefixed `check/`. `stages` defaults to `CHECK_STAGES` with the apply engine's `migrationStages`.
  */
 export async function checkLoadedTree(
   env: CommandEnv,
   loaded: { readonly tree: Tree; readonly manifest: Manifest; readonly store: FileStore },
-  stages: readonly Stage[] = CHECK_STAGES,
+  given?: readonly Stage[],
 ): Promise<TreeCheck> {
-  const referenceDate = await resolveReferenceDate({ git: { cwd: env.cwd }, clock: env.clock });
+  const git = { cwd: env.cwd };
+  const stages = given ?? withStages(CHECK_STAGES, migrationStages({ git }));
+  const referenceDate = await resolveReferenceDate({ git, clock: env.clock });
   const { tree, manifest, store } = loaded;
   const result = await runCheck({ tree, manifest, store, referenceDate: referenceDate.date, stages, rules: env.rules });
   return { findings: [...result.policyFindings, ...result.findings], coverage: stageCoverage(result, 'check/') };
