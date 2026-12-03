@@ -11,7 +11,7 @@ import { CHANGE_LISTS } from '../../src/revision/index.ts';
 import { isJsonObject, type Json } from '../../src/util/index.ts';
 import { serializeYaml } from '../../src/yaml/index.ts';
 import { tempDir } from '../support/tempDir.ts';
-import { BUDGETS, budgetOf, withinBudget } from './budgets.ts';
+import { BUDGETS, CEILINGS, FLOOR_MS, HEADROOM, MEASURED, budgetOf, withinBudget } from './budgets.ts';
 import { measure, parseTimeRss, rssMethod, stripTimeReport } from './measure.ts';
 import { DEFAULT_STEPS, PROFILE_NAMES, SCALES, STEP_NAMES, type Generated } from './profile.ts';
 import { PROFILES, selectProfiles } from './profiles/index.ts';
@@ -145,6 +145,24 @@ describe('budgets', () => {
     expect(BUDGETS.full['many-operations'].check.source).toMatch(/AD §17\.5/);
   });
 
+  it('are about 1.5 times the measured values, never above the targets', () => {
+    const cases = SCALES.flatMap((scale) =>
+      PROFILE_NAMES.flatMap((name) => STEP_NAMES.map((step) => ({ scale, name, step }))),
+    );
+    for (const { scale, name, step } of cases) {
+      const budget = budgetOf(scale, name, step);
+      const ceiling = CEILINGS[scale][name][step];
+      const [wallMs, rssMb] = MEASURED[scale][name][step] ?? [ceiling.wallMs, ceiling.rssMb / HEADROOM];
+      const wall = Math.max(Math.ceil(wallMs * HEADROOM), wallMs + FLOOR_MS[scale]);
+      expect(budget.wallMs).toBe(Math.min(ceiling.wallMs, wall));
+      expect(budget.rssMb).toBe(Math.min(ceiling.rssMb, Math.ceil(rssMb * HEADROOM)));
+    }
+    // every step a profile runs was measured at both scales
+    for (const profile of Object.values(PROFILES))
+      for (const step of profile.steps ?? DEFAULT_STEPS)
+        for (const scale of SCALES) expect(MEASURED[scale][profile.name][step], `${scale} ${step}`).toBeDefined();
+  });
+
   it('hold when time and memory are within', () => {
     const budget = { wallMs: 100, rssMb: 10, source: 'test' };
     expect([withinBudget(budget, 100, 10), withinBudget(budget, 101, 1), withinBudget(budget, 1, 11)]).toEqual([
@@ -226,7 +244,8 @@ describe('results', () => {
       pending: ['impact'],
     };
     const table = summaryTable([result]);
-    expect(table).toContain('| deep-cascade | init | smoke | 12.3 | – | 5 | 0 | 60000 | 1536 | ok |');
+    const { wallMs, rssMb } = budgetOf('smoke', 'deep-cascade', 'init');
+    expect(table).toContain(`| deep-cascade | init | smoke | 12.3 | – | 5 | 0 | ${wallMs} | ${rssMb} | ok |`);
     expect(table).toContain('- **deep-cascade**: chain 20, treeFiles 63');
     expect(table).toContain('Pending (registered, waiting for their command): deep-cascade: impact.');
   });
