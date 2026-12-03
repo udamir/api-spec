@@ -103,11 +103,15 @@ export interface DoctorResult {
   readonly data: JsonObject;
 }
 
+/**
+ * The three-way fixture of the driver test. Keys are in canonical (code-point) order, so the semantic merge of
+ * `aspec merge-file` (which writes canonical YAML) and the `git merge-file` fallback give the same text.
+ */
 const FIXTURE = {
-  ancestor: 'a: 1\nkeep: 0\nkeep2: 0\nb: 1\n',
-  current: 'a: 2\nkeep: 0\nkeep2: 0\nb: 1\n',
-  other: 'a: 1\nkeep: 0\nkeep2: 0\nb: 2\n',
-  merged: 'a: 2\nkeep: 0\nkeep2: 0\nb: 2\n',
+  ancestor: 'a: 1\nk1: 0\nk2: 0\nz: 1\n',
+  current: 'a: 2\nk1: 0\nk2: 0\nz: 1\n',
+  other: 'a: 1\nk1: 0\nk2: 0\nz: 2\n',
+  merged: 'a: 2\nk1: 0\nk2: 0\nz: 2\n',
 };
 
 /** Runs a driver command on the fixture; `merged` when it exits 0 with the expected result. */

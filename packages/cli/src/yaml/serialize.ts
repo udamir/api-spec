@@ -93,6 +93,12 @@ export function canonicalStyles(document: Document): void {
   });
 }
 
+/**
+ * Node creation from values: an object or array met twice is written twice, never as an anchor and alias (tree files
+ * refuse anchors, IN-003, and bundle outputs are read by tools that may not resolve them).
+ */
+export const NODE_OPTIONS = { aliasDuplicateObjects: false } as const;
+
 /** Canonical text of a document (styles reset in place); `header` prepends the generated-file header. */
 export function stringifyDocument(document: Document, header = false): string {
   canonicalStyles(document);
@@ -107,5 +113,5 @@ export interface SerializeOptions {
 
 /** Canonical YAML text of a JSON value, keys in the value's order. */
 export function serializeYaml(value: Json, options: SerializeOptions = {}): string {
-  return stringifyDocument(new Document(value, { version: '1.2' }), options.header === true);
+  return stringifyDocument(new Document(value, { version: '1.2', ...NODE_OPTIONS }), options.header === true);
 }

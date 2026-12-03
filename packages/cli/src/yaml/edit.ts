@@ -19,7 +19,7 @@ import type { Finding } from '../report/index.ts';
 import { childPointer, parsePointer, type Json } from '../util/index.ts';
 import { hasHeader, stripHeader } from './header.ts';
 import { parseYaml } from './parse.ts';
-import { stringifyDocument } from './serialize.ts';
+import { NODE_OPTIONS, stringifyDocument } from './serialize.ts';
 
 export type YamlEdit =
   /** Replace the node at the pointer, or add a map member that does not exist (at the end of the map). */
@@ -85,13 +85,13 @@ function setIn(target: Target, value: Json): EditFailure | undefined {
   if (isMap(parent)) {
     const index = memberIndex(parent, segment);
     const pair = parent.items[index];
-    if (pair === undefined) parent.items.push(document.createPair(segment, value));
-    else pair.value = keepComments(pair.value, document.createNode(value));
+    if (pair === undefined) parent.items.push(document.createPair(segment, value, NODE_OPTIONS));
+    else pair.value = keepComments(pair.value, document.createNode(value, NODE_OPTIONS));
     return undefined;
   }
   const index = elementIndex(segment) ?? -1;
   if (index < 0 || index >= parent.items.length) return 'missing';
-  parent.items[index] = keepComments(parent.items[index], document.createNode(value));
+  parent.items[index] = keepComments(parent.items[index], document.createNode(value, NODE_OPTIONS));
   return undefined;
 }
 
@@ -100,7 +100,7 @@ function insertIn(target: Target, value: Json, before: string | undefined): Edit
   if (isMap(parent)) return insertMember({ document, parent, segment }, value, before);
   const index = segment === '-' ? parent.items.length : (elementIndex(segment) ?? -1);
   if (index < 0 || index > parent.items.length) return 'missing';
-  parent.items.splice(index, 0, document.createNode(value));
+  parent.items.splice(index, 0, document.createNode(value, NODE_OPTIONS));
   return undefined;
 }
 
@@ -112,7 +112,7 @@ function insertMember(
   const { document, parent, segment } = target;
   if (memberIndex(parent, segment) >= 0) return 'exists';
   const at = before === undefined ? -1 : memberIndex(parent, before);
-  parent.items.splice(at < 0 ? parent.items.length : at, 0, document.createPair(segment, value));
+  parent.items.splice(at < 0 ? parent.items.length : at, 0, document.createPair(segment, value, NODE_OPTIONS));
   return undefined;
 }
 
@@ -146,7 +146,7 @@ function editMember(
 }
 
 function replaceRoot(document: Document, value: Json): undefined {
-  document.contents = keepComments(document.contents, document.createNode(value));
+  document.contents = keepComments(document.contents, document.createNode(value, NODE_OPTIONS));
   return undefined;
 }
 

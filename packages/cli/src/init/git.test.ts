@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { access, chmod, constants, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vite-plus/test';
 import { gitSandbox } from '../../test/support/gitSandbox.ts';
 import { tempDir } from '../../test/support/tempDir.ts';
@@ -93,6 +94,11 @@ describe('git doctor', () => {
       test: 'merged',
       settings: { directoryRenames: 'true', diffAlgorithm: 'histogram', recursive: 'aspec-inner' },
     });
+  });
+
+  it('passes with the real aspec merge-file driver', async () => {
+    const main = fileURLToPath(new URL('../cli/main.ts', import.meta.url));
+    expect(await driverTest(`"${process.execPath}" "${main}" merge-file %O %A %B %P`)).toBe('merged');
   });
 
   it('reports a driver that does not merge (IN-007)', async () => {

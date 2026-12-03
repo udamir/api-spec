@@ -10,6 +10,13 @@ describe('serializeYaml', () => {
     expect(serializeYaml(value)).toBe('a:\n  b:\n    - 1\n    - c: x\n  e: {}\n  l: []\nz: null\nt: true\nf: 1.5\n');
   });
 
+  it('writes an object met twice in full, never as an anchor and alias', () => {
+    const shared = { error: { code: '1' } };
+    const text = serializeYaml({ a: shared, b: [shared, shared] });
+    expect(text).toBe("a:\n  error:\n    code: '1'\nb:\n  - error:\n      code: '1'\n  - error:\n      code: '1'\n");
+    expect(parseYaml(text).findings).toEqual([]);
+  });
+
   it('keeps the value key order', () => {
     expect(serializeYaml({ z: 1, a: 2 })).toBe('z: 1\na: 2\n');
   });

@@ -650,7 +650,7 @@ Exported for `fix` and later commands: `runCheckCommand(env, flags)` → `CheckR
 
 | Helper                                                                          | Use                                                                                                                                           |
 | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `modelFile(content, version?)`, `endpointFile(route, body)`, `plainFile(value)` | Canonical tree file text with the header from JSON values (do not reuse one object twice in a value: the serializer writes an alias, IN-003). |
+| `modelFile(content, version?)`, `endpointFile(route, body)`, `plainFile(value)` | Canonical tree file text with the header from JSON values. |
 | `withFiles(base, changes)`                                                      | A file map with files replaced; `null` removes one.                                                                                           |
 | `checkFiles(files, options)`, `stageFindings(stage, files)`, `CHECK_RULES`      | `runCheck` on a file map (manifest from `aspec.yaml`); one stage's findings.                                                                  |
 | `brief(findings)`                                                               | `rule template file pointer` lines, sorted, for assertions.                                                                                   |

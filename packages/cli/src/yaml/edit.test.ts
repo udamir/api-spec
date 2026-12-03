@@ -65,6 +65,13 @@ changes:
     expect(out).toContain('add: []');
   });
 
+  it('writes a value that holds one object twice without an alias', () => {
+    const shared = { c: 1 };
+    expect(text(editYaml('a: 1\n', [{ op: 'set', pointer: '/a', value: { p: shared, q: shared } }]))).toBe(
+      'a:\n  p:\n    c: 1\n  q:\n    c: 1\n',
+    );
+  });
+
   it('inserts at an array index and replaces an element or the root', () => {
     expect(text(editYaml('l: [a, c]\n', [{ op: 'insert', pointer: '/l/1', value: 'b' }]))).toBe(
       'l:\n  - a\n  - b\n  - c\n',
