@@ -54,6 +54,7 @@ const SEVERITY: Readonly<Record<BuildIssueCode, Severity>> = {
 }
 
 const ZERO: Range = { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } }
+const FILE_START = { start: { line: 0, column: 0 }, end: { line: 0, column: 0 } }
 
 const toRange = (location: ProtoLocation): Range => ({
   start: { line: location.start.line, character: location.start.column },
@@ -96,7 +97,11 @@ export const protoDocument = (input: ProtoDocumentInput): ProtoDocument => {
   const sourceOf = (file: string): string => files.get(file) ?? file
   const ownFiles = [...input.own].map(sourceOf).sort(codePointCompare)
   const ownSet = new Set(ownFiles)
-  const entry = (path: JsonPath): ProtoLocation | undefined => sourceMap[`#${toPointer(path)}`]
+  // a file root is where buf puts annotations without a location: line 1, column 1 (the map's entry starts at `syntax`)
+  const entry = (path: JsonPath): ProtoLocation | undefined => {
+    const found = sourceMap[`#${toPointer(path)}`]
+    return found !== undefined && path.length === 2 && path[0] === "files" ? { ...found, ...FILE_START } : found
+  }
   const at = (location: ProtoLocation): Location => ({ source: sourceOf(location.file), range: toRange(location) })
   const closestEntry = (path: JsonPath): ProtoLocation | undefined => {
     const target = refTarget(path)
