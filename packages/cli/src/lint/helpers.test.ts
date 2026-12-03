@@ -105,6 +105,10 @@ describe('changed-file scope', () => {
   });
 });
 
+function cardAlias(file: string): string | undefined {
+  return file === 'schemas/Card.yaml' ? 'copy:1' : undefined;
+}
+
 describe('nodes', () => {
   it('normalizes resolvable references to repository paths and keeps the others', () => {
     const value = { a: [{ $ref: '../types/OrderId.yaml#/v1.0' }, { $ref: 'https://x/y' }, { $ref: 1 }], b: 'c' };
@@ -120,8 +124,7 @@ describe('nodes', () => {
       discriminator: { propertyName: 'k', mapping: { a: './Card.yaml#/v1.0', b: './Bank.yaml', c: 1, d: 'https://x' } },
       properties: { discriminator: 'plain', other: { discriminator: { propertyName: 'k' } } },
     };
-    const alias = (file: string): string | undefined => (file === 'schemas/Card.yaml' ? 'copy:1' : undefined);
-    expect(normalizeRefs(value, 'schemas/Payment.yaml', alias)).toEqual({
+    expect(normalizeRefs(value, 'schemas/Payment.yaml', cardAlias)).toEqual({
       oneOf: [{ $ref: 'copy:1#/inner' }],
       discriminator: {
         propertyName: 'k',
