@@ -75,6 +75,20 @@ describe('git install', () => {
     expect(await configGet(repo, 'rerere.enabled')).toBe('true');
   });
 
+  it('keeps a pre-commit hook it cannot read, and reports it (code-005)', async () => {
+    const repo = await gitSandbox();
+    const hook = join(repo.dir, '.git/hooks/pre-commit');
+    await writeFile(hook, '#!/bin/sh\necho mine\n');
+    await chmod(hook, 0o200);
+    try {
+      const result = await installGit({ cwd: repo.dir, command: await command(), hook: true });
+      expect(result['hook']).toBe('kept-unreadable');
+    } finally {
+      await chmod(hook, 0o644);
+    }
+    expect(await readFile(hook, 'utf8')).toBe('#!/bin/sh\necho mine\n');
+  });
+
   it('keeps a foreign pre-commit hook and refuses outside a repository', async () => {
     const repo = await gitSandbox();
     await writeFile(join(repo.dir, '.git/hooks/pre-commit'), '#!/bin/sh\necho mine\n');
