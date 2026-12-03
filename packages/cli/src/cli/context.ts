@@ -5,6 +5,7 @@
  */
 import type { Command } from 'commander';
 import type { Report, RuleRegistry } from '../report/index.ts';
+import type { ReportFormat } from '../report/render/index.ts';
 import type { SchemaCatalog } from './catalog.ts';
 import type { CliIo } from './io.ts';
 
@@ -24,6 +25,11 @@ export interface CommandResult {
   readonly report: Report;
   /** A document the command produces (a schema, a diff): written to standard output, the report then goes to stderr or files */
   readonly document?: string;
+  /**
+   * Command-specific renderers that replace the generic one for a format (`diff` and `changelog` render their own
+   * Markdown); the JSON report stays the source of truth.
+   */
+  readonly formats?: Readonly<Partial<Record<ReportFormat, (report: Report) => string>>>;
 }
 
 export type CommandBody = (env: CommandEnv) => Promise<CommandResult>;

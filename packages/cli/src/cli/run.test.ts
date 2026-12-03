@@ -24,6 +24,10 @@ const passing: CommandBody = async (env) => ({
   report: buildReport({ command: 'fake', arguments: env.arguments, rules: env.rules, data: { cwd: env.cwd } }),
 });
 
+const own: CommandBody = async (env) => ({
+  ...(await passing(env)),
+  formats: { md: (report) => `# own ${report.command}\n` },
+});
 const withDocument: CommandBody = async (env) => ({ ...(await passing(env)), document: 'DOC\n' });
 const missing: CommandBody = () =>
   Promise.reject(new AspecError('missing', { rule: 'RT-002', template: 'file-missing' }));
@@ -123,6 +127,14 @@ describe('run', () => {
     const loud = await runCli(['fake', '--report', 'text'], dir.path, { commands: [fakeCommand(withDocument)] });
     expect(loud.stdout).toBe('DOC\n');
     expect(loud.stderr).toContain('aspec fake: passed');
+  });
+
+  it('uses a command-specific renderer for a format and the generic one for the others', async () => {
+    const dir = await tempDir();
+    const md = await runCli(['fake', '--report', 'md'], dir.path, { commands: [fakeCommand(own)] });
+    expect(md.stdout).toBe('# own fake\n');
+    const text = await runCli(['fake'], dir.path, { commands: [fakeCommand(own)] });
+    expect(text.stdout).toContain('aspec fake: passed');
   });
 
   it('turns thrown errors into findings with their exit codes', async () => {

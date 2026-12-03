@@ -9,7 +9,7 @@ export default defineConfig({
   fmt: {
     singleQuote: true,
     printWidth: 120,
-    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**'],
+    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**', 'src/**/__golden__/**'],
   },
   lint: {
     ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**'],

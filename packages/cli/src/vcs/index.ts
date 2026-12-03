@@ -15,6 +15,7 @@ export {
   type GitOutput,
   type GitRunOptions,
 } from './exec.ts';
+export { firstParentLog, parseLogRecord, type LogEntry } from './log.ts';
 export {
   currentBranch,
   isAncestor,

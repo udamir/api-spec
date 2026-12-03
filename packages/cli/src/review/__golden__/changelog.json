@@ -1,0 +1,402 @@
+{
+  "schema": "aspec-changelog/1",
+  "by": "ticket",
+  "to": "HEAD",
+  "entries": [
+    {
+      "tag": "SHOP-1",
+      "title": "Add the archived order status",
+      "commit": "<sha:shop-1>",
+      "partial": false,
+      "endpoints": [
+        {
+          "route": "GET /orders",
+          "operationId": "listOrders",
+          "status": "changed",
+          "class": "breaking",
+          "changes": [
+            {
+              "text": "response 200 → items[] → status: enum value archived added (breaking)",
+              "place": [
+                {
+                  "word": "response",
+                  "value": "200"
+                },
+                {
+                  "value": "items[]"
+                },
+                {
+                  "value": "status"
+                }
+              ],
+              "subject": {
+                "word": "enum value",
+                "value": "archived"
+              },
+              "verb": "added",
+              "class": "breaking",
+              "action": "add",
+              "keyword": "enum",
+              "rule": "enum-value",
+              "pointer": "/responses/200/content/application~1json/schema/properties/items/items/properties/status/enum/[=archived]",
+              "after": "archived"
+            }
+          ]
+        },
+        {
+          "route": "GET /orders/{orderId}",
+          "operationId": "getOrder",
+          "status": "changed",
+          "class": "breaking",
+          "changes": [
+            {
+              "text": "response 200 → status: enum value archived added (breaking)",
+              "place": [
+                {
+                  "word": "response",
+                  "value": "200"
+                },
+                {
+                  "value": "status"
+                }
+              ],
+              "subject": {
+                "word": "enum value",
+                "value": "archived"
+              },
+              "verb": "added",
+              "class": "breaking",
+              "action": "add",
+              "keyword": "enum",
+              "rule": "enum-value",
+              "pointer": "/responses/200/content/application~1json/schema/properties/status/enum/[=archived]",
+              "after": "archived"
+            }
+          ]
+        },
+        {
+          "route": "POST /orders",
+          "operationId": "createOrder",
+          "status": "changed",
+          "class": "breaking",
+          "changes": [
+            {
+              "text": "response 201 → status: enum value archived added (breaking)",
+              "place": [
+                {
+                  "word": "response",
+                  "value": "201"
+                },
+                {
+                  "value": "status"
+                }
+              ],
+              "subject": {
+                "word": "enum value",
+                "value": "archived"
+              },
+              "verb": "added",
+              "class": "breaking",
+              "action": "add",
+              "keyword": "enum",
+              "rule": "enum-value",
+              "pointer": "/responses/201/content/application~1json/schema/properties/status/enum/[=archived]",
+              "after": "archived"
+            }
+          ]
+        }
+      ],
+      "versions": [
+        {
+          "operationId": "listOrders",
+          "route": "GET /orders",
+          "version": "v1.1"
+        },
+        {
+          "operationId": "getOrder",
+          "route": "GET /orders/{orderId}",
+          "version": "v1.1"
+        },
+        {
+          "operationId": "createOrder",
+          "route": "POST /orders",
+          "version": "v1.1"
+        }
+      ],
+      "added": [],
+      "deprecated": [],
+      "removed": [],
+      "models": [
+        {
+          "file": "types/OrderStatus.yaml",
+          "before": "v1.0",
+          "after": "v2.0",
+          "move": "major"
+        }
+      ],
+      "resolutions": []
+    },
+    {
+      "tag": "SHOP-2",
+      "title": "Describe amounts, cancel orders, deprecate the order list",
+      "commit": "<sha:shop-2>",
+      "partial": false,
+      "endpoints": [
+        {
+          "route": "DELETE /orders/{orderId}",
+          "operationId": "cancelOrder",
+          "status": "added",
+          "class": "non-breaking",
+          "changes": [
+            {
+              "text": "endpoint: added (non-breaking)",
+              "place": [
+                {
+                  "word": "endpoint"
+                }
+              ],
+              "verb": "added",
+              "class": "non-breaking",
+              "action": "add",
+              "keyword": "operation",
+              "rule": "operation",
+              "pointer": ""
+            }
+          ]
+        },
+        {
+          "route": "GET /orders",
+          "operationId": "listOrders",
+          "status": "deprecated",
+          "class": "annotation",
+          "changes": [
+            {
+              "text": "deprecated: added (documentation)",
+              "place": [
+                {
+                  "value": "deprecated"
+                }
+              ],
+              "verb": "added",
+              "class": "annotation",
+              "action": "add",
+              "keyword": "deprecated",
+              "rule": "deprecated",
+              "pointer": "/deprecated",
+              "after": true
+            }
+          ]
+        },
+        {
+          "route": "GET /orders/{orderId}",
+          "operationId": "getOrder",
+          "status": "changed",
+          "class": "annotation",
+          "changes": [
+            {
+              "text": "response 200 → total → amount → description: added (documentation)",
+              "place": [
+                {
+                  "word": "response",
+                  "value": "200"
+                },
+                {
+                  "value": "total"
+                },
+                {
+                  "value": "amount"
+                },
+                {
+                  "value": "description"
+                }
+              ],
+              "verb": "added",
+              "class": "annotation",
+              "action": "add",
+              "keyword": "description",
+              "rule": "annotation",
+              "pointer": "/responses/200/content/application~1json/schema/properties/total/properties/amount/description",
+              "after": "Amount"
+            }
+          ]
+        },
+        {
+          "route": "POST /orders",
+          "operationId": "createOrder",
+          "status": "changed",
+          "class": "annotation",
+          "changes": [
+            {
+              "text": "request → total → amount → description: added (documentation)",
+              "place": [
+                {
+                  "word": "request"
+                },
+                {
+                  "value": "total"
+                },
+                {
+                  "value": "amount"
+                },
+                {
+                  "value": "description"
+                }
+              ],
+              "verb": "added",
+              "class": "annotation",
+              "action": "add",
+              "keyword": "description",
+              "rule": "annotation",
+              "pointer": "/requestBody/content/application~1json/schema/properties/total/properties/amount/description",
+              "after": "Amount in cents"
+            },
+            {
+              "text": "response 201 → total → amount → description: added (documentation)",
+              "place": [
+                {
+                  "word": "response",
+                  "value": "201"
+                },
+                {
+                  "value": "total"
+                },
+                {
+                  "value": "amount"
+                },
+                {
+                  "value": "description"
+                }
+              ],
+              "verb": "added",
+              "class": "annotation",
+              "action": "add",
+              "keyword": "description",
+              "rule": "annotation",
+              "pointer": "/responses/201/content/application~1json/schema/properties/total/properties/amount/description",
+              "after": "Amount in cents"
+            }
+          ]
+        }
+      ],
+      "versions": [
+        {
+          "operationId": "cancelOrder",
+          "route": "DELETE /orders/{orderId}",
+          "version": "v1.0"
+        },
+        {
+          "operationId": "listOrders",
+          "route": "GET /orders",
+          "version": "v1.2"
+        },
+        {
+          "operationId": "getOrder",
+          "route": "GET /orders/{orderId}",
+          "version": "v1.2"
+        },
+        {
+          "operationId": "createOrder",
+          "route": "POST /orders",
+          "version": "v1.2"
+        }
+      ],
+      "added": [
+        "DELETE /orders/{orderId}"
+      ],
+      "deprecated": [
+        "GET /orders"
+      ],
+      "removed": [],
+      "models": [],
+      "resolutions": []
+    },
+    {
+      "tag": "SHOP-3",
+      "title": "Rename getOrder to fetchOrder, drop order cancelling, relax the summary rule",
+      "commit": "<sha:shop-3>",
+      "partial": false,
+      "endpoints": [
+        {
+          "route": "DELETE /orders/{orderId}",
+          "operationId": "cancelOrder",
+          "status": "removed",
+          "class": "breaking",
+          "changes": [
+            {
+              "text": "endpoint: removed (breaking)",
+              "place": [
+                {
+                  "word": "endpoint"
+                }
+              ],
+              "verb": "removed",
+              "class": "breaking",
+              "action": "remove",
+              "keyword": "operation",
+              "rule": "operation",
+              "pointer": ""
+            }
+          ]
+        },
+        {
+          "route": "GET /orders/{orderId}",
+          "operationId": "fetchOrder",
+          "status": "changed",
+          "class": "breaking",
+          "changes": [
+            {
+              "text": "operationId: changed from getOrder to fetchOrder (breaking)",
+              "place": [
+                {
+                  "value": "operationId"
+                }
+              ],
+              "verb": "changed",
+              "class": "breaking",
+              "action": "replace",
+              "keyword": "operationId",
+              "rule": "operation-id",
+              "pointer": "/operationId",
+              "before": "getOrder",
+              "after": "fetchOrder"
+            }
+          ]
+        }
+      ],
+      "versions": [
+        {
+          "operationId": "listOrders",
+          "route": "GET /orders",
+          "version": "v1.3"
+        },
+        {
+          "operationId": "fetchOrder",
+          "route": "GET /orders/{orderId}",
+          "version": "v1.3"
+        }
+      ],
+      "added": [],
+      "deprecated": [],
+      "removed": [
+        "DELETE /orders/{orderId}"
+      ],
+      "models": [],
+      "resolutions": [
+        {
+          "id": "decision:SHOP-3:c0ffee000001",
+          "migration": "SHOP-3",
+          "conflict": "c0ffee000001",
+          "kind": "K1",
+          "file": "api/orders/listOrders.yaml",
+          "path": "/responses/400/description",
+          "take": "target",
+          "targetMigration": "SHOP-2",
+          "note": "Kept the wording of the target",
+          "class": "none"
+        }
+      ]
+    }
+  ],
+  "endpoints": [],
+  "models": []
+}

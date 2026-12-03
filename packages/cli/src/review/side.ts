@@ -1,0 +1,133 @@
+/**
+ * One side of a diff: the tree of a store (a commit, the working tree or an expected tree) with its manifest,
+ * inventory, migration files and, when the tree bundles, the effective model of its generator bundle (AD §13.1: both
+ * sides are bundled with the head's aspec, the bundle's built-in check only: load errors and missing files).
+ */
+import { bundleTree } from '../bundle/index.ts';
+import { buildModel, type EffectiveModel } from '../compare/index.ts';
+import {
+  DEFAULT_LAYOUT,
+  INVENTORY_FILE,
+  MANIFEST_FILE,
+  MIGRATIONS_FOLDER,
+  effectiveLayout,
+  loadTree,
+  parseManifest,
+  type Layout,
+  type Manifest,
+  type Tree,
+} from '../layout/index.ts';
+import { parseInventory, parseMigration, tagOfPath, type Migration } from '../migrate/index.ts';
+import { GitTreeStore, type FileStore } from '../store/index.ts';
+import type { Json } from '../util/index.ts';
+import type { GitContext } from '../vcs/index.ts';
+import { parseYamlBytes } from '../yaml/index.ts';
+import type { SideInfo } from './types.ts';
+
+export interface Side {
+  readonly info: SideInfo;
+  readonly manifest?: Manifest;
+  /** The parsed manifest as written (for the policy section), when it parses */
+  readonly manifestValue?: Json;
+  /** `undefined` without `aspec.yaml` */
+  readonly tree?: Tree;
+  /** The effective model of the bundle; the empty API without a tree; `undefined` when the tree does not bundle */
+  readonly model?: EffectiveModel;
+  /** Inventory tags in merge order */
+  readonly inventory: readonly string[];
+  /** Parsed migration files by tag */
+  readonly migrations: ReadonlyMap<string, Migration>;
+  /** The files outside the tree folders the diff reads: the manifest, the inventory and the migration files */
+  readonly extra: ReadonlyMap<string, Uint8Array>;
+}
+
+export interface SideLabel {
+  readonly rev: string;
+  readonly commit?: string;
+}
+
+const EMPTY_API = { openapi: '3.1.0', info: { title: '', version: '' }, paths: {} };
+
+/** The side of a revision without a tree (before `init`). */
+export function emptySide(label: SideLabel): Side {
+  return {
+    info: { ...label, state: 'no-tree' },
+    model: buildModel(EMPTY_API),
+    inventory: [],
+    migrations: new Map(),
+    extra: new Map(),
+  };
+}
+
+function layoutOf(manifest: Manifest | undefined): Layout {
+  if (manifest === undefined) return DEFAULT_LAYOUT;
+  const layout = effectiveLayout(manifest);
+  return { apiFolder: layout.apiFolder.value, stripApiPathPrefix: layout.stripApiPathPrefix.value };
+}
+
+async function extraFiles(store: FileStore): Promise<Map<string, Uint8Array>> {
+  const paths = [MANIFEST_FILE, INVENTORY_FILE, ...(await store.list(MIGRATIONS_FOLDER))];
+  const out = new Map<string, Uint8Array>();
+  for (const path of paths.filter((item) => item.endsWith('.yaml'))) {
+    const bytes = await store.read(path);
+    if (bytes !== undefined) out.set(path, bytes);
+  }
+  return out;
+}
+
+function migrationsOf(extra: ReadonlyMap<string, Uint8Array>): Map<string, Migration> {
+  const out = new Map<string, Migration>();
+  for (const [path, bytes] of extra) {
+    const tag = tagOfPath(path);
+    const migration = tag === undefined ? undefined : parseMigration(bytes, { file: path }).migration;
+    if (migration !== undefined) out.set(migration.tag, migration);
+  }
+  return out;
+}
+
+async function bundledModel(tree: Tree, manifest: Manifest): Promise<EffectiveModel | undefined> {
+  const options = {
+    name: manifest.name,
+    outputs: ['generator'] as const,
+    allof: 'keep' as const,
+    format: 'yaml' as const,
+    skipCheck: false,
+    stampSource: false,
+    stripExtensions: manifest.bundle.stripExtensions,
+  };
+  const result = await bundleTree({ tree, options });
+  const output = result.outputs[0];
+  return result.blocked || output === undefined ? undefined : buildModel(output.document);
+}
+
+/** Loads a side from a store; without `aspec.yaml` the side has no tree. */
+export async function loadSide(store: FileStore, label: SideLabel): Promise<Side> {
+  const bytes = await store.read(MANIFEST_FILE);
+  if (bytes === undefined) return emptySide(label);
+  const { manifest } = parseManifest(bytes);
+  const parsed = parseYamlBytes(bytes, { file: MANIFEST_FILE });
+  const tree = await loadTree(store, { layout: layoutOf(manifest) });
+  const extra = await extraFiles(store);
+  const inventoryBytes = extra.get(INVENTORY_FILE);
+  const model = manifest === undefined ? undefined : await bundledModel(tree, manifest);
+  return {
+    info: { ...label, state: model === undefined ? 'unbundled' : 'tree' },
+    ...(manifest === undefined ? {} : { manifest }),
+    ...(parsed.ok ? { manifestValue: parsed.value } : {}),
+    tree,
+    ...(model === undefined ? {} : { model }),
+    inventory: inventoryBytes === undefined ? [] : parseInventory(inventoryBytes).tags,
+    migrations: migrationsOf(extra),
+    extra,
+  };
+}
+
+/** Loads the side of a git revision (read from git objects, no checkout). */
+export async function loadRevision(git: GitContext, rev: string): Promise<Side> {
+  const store = await GitTreeStore.open(git, rev);
+  try {
+    return await loadSide(store, { rev, commit: store.commit });
+  } finally {
+    await store.close();
+  }
+}

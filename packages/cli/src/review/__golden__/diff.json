@@ -1,0 +1,506 @@
+{
+  "schema": "aspec-diff/1",
+  "base": {
+    "rev": "<sha:init>",
+    "commit": "<sha:init>",
+    "state": "tree"
+  },
+  "head": {
+    "rev": "<sha:shop-3>",
+    "commit": "<sha:shop-3>",
+    "state": "tree"
+  },
+  "status": "complete",
+  "verdict": {
+    "text": "Breaking: 0 endpoints added, 0 removed, 3 changed (1 deprecated).",
+    "initialImport": false,
+    "partial": false,
+    "highestClass": "breaking",
+    "endpoints": {
+      "added": 0,
+      "removed": 0,
+      "changed": 3,
+      "deprecated": 1
+    },
+    "noApiChangeFiles": {
+      "formatting": 0,
+      "treeOnly": 0
+    },
+    "noApiChange": false,
+    "approvalRequired": true,
+    "policyApprovalRequired": true,
+    "codeOwnerRequired": true
+  },
+  "migrations": {
+    "recorded": {
+      "computed": false,
+      "findings": 0
+    },
+    "items": [
+      {
+        "tag": "SHOP-1",
+        "title": "Add the archived order status",
+        "file": "migrations/SHOP-1.yaml",
+        "status": "merged"
+      },
+      {
+        "tag": "SHOP-2",
+        "title": "Describe amounts, cancel orders, deprecate the order list",
+        "file": "migrations/SHOP-2.yaml",
+        "status": "merged"
+      },
+      {
+        "tag": "SHOP-3",
+        "title": "Rename getOrder to fetchOrder, drop order cancelling, relax the summary rule",
+        "file": "migrations/SHOP-3.yaml",
+        "status": "merged"
+      }
+    ],
+    "inventoryChanged": true
+  },
+  "policy": [
+    {
+      "id": "policy:manifest:/lint",
+      "type": "manifest",
+      "file": "aspec.yaml",
+      "pointer": "/lint",
+      "area": "lint",
+      "after": {
+        "severities": {
+          "OA-011": "off"
+        }
+      },
+      "approvalRequired": true
+    },
+    {
+      "id": "policy:marker:api/orders/listOrders.yaml#/responses/400/x-aspec-response",
+      "type": "marker-removed",
+      "file": "api/orders/listOrders.yaml",
+      "pointer": "/responses/400/x-aspec-response",
+      "area": "marker",
+      "before": "BadRequest",
+      "approvalRequired": true
+    }
+  ],
+  "models": [
+    {
+      "id": "model:types/OrderStatus.yaml",
+      "file": "types/OrderStatus.yaml",
+      "name": "OrderStatus",
+      "status": "modified",
+      "before": "v1.0",
+      "after": "v2.0",
+      "move": "major",
+      "codeOwner": true,
+      "fields": [
+        {
+          "pointer": "/enum/[=archived]",
+          "kind": "loosened",
+          "keyword": "enum",
+          "request": "non-breaking",
+          "response": "breaking",
+          "after": "archived"
+        }
+      ],
+      "recorded": [
+        {
+          "version": "v2.0",
+          "tag": "SHOP-1",
+          "changes": [
+            "add /enum/-"
+          ]
+        }
+      ],
+      "endpoints": [
+        "createOrder",
+        "fetchOrder",
+        "listOrders"
+      ],
+      "cascade": [
+        "api/orders/createOrder.yaml",
+        "api/orders/listOrders.yaml"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "group:copy:Money",
+      "kind": "copy",
+      "name": "Money",
+      "change": {
+        "members": [
+          {
+            "file": "api/orders/createOrder.yaml",
+            "pointer": "/requestBody/content/application~1json/schema/properties/total",
+            "operationId": "createOrder"
+          },
+          {
+            "file": "api/orders/createOrder.yaml",
+            "pointer": "/responses/201/content/application~1json/schema/properties/total",
+            "operationId": "createOrder"
+          }
+        ],
+        "edits": [
+          {
+            "pointer": "/properties/amount/description",
+            "action": "add",
+            "after": "Amount in cents"
+          }
+        ]
+      },
+      "diverging": [
+        {
+          "members": [
+            {
+              "file": "api/orders/fetchOrder.yaml",
+              "pointer": "/responses/200/content/application~1json/schema/properties/total",
+              "operationId": "fetchOrder"
+            }
+          ],
+          "edits": [
+            {
+              "pointer": "/properties/amount/description",
+              "action": "add",
+              "after": "Amount"
+            }
+          ]
+        }
+      ],
+      "notUpdated": [
+        {
+          "file": "api/orders/listOrders.yaml",
+          "pointer": "/responses/200/content/application~1json/schema/properties/items/items/properties/total",
+          "operationId": "listOrders"
+        }
+      ],
+      "added": [],
+      "removed": []
+    },
+    {
+      "id": "group:response:BadRequest",
+      "kind": "response",
+      "name": "BadRequest",
+      "diverging": [],
+      "notUpdated": [],
+      "added": [],
+      "removed": [
+        {
+          "file": "api/orders/listOrders.yaml",
+          "pointer": "/responses/400",
+          "operationId": "listOrders"
+        }
+      ]
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "endpoint:GET /orders",
+      "route": "GET /orders",
+      "routeKey": "GET /orders",
+      "operationId": "listOrders",
+      "status": "deprecated",
+      "class": "breaking",
+      "changes": [
+        {
+          "text": "deprecated: added (documentation)",
+          "place": [
+            {
+              "value": "deprecated"
+            }
+          ],
+          "verb": "added",
+          "class": "annotation",
+          "action": "add",
+          "keyword": "deprecated",
+          "rule": "deprecated",
+          "pointer": "/deprecated",
+          "after": true
+        },
+        {
+          "text": "response 200 → items[] → status: enum value archived added (breaking)",
+          "place": [
+            {
+              "word": "response",
+              "value": "200"
+            },
+            {
+              "value": "items[]"
+            },
+            {
+              "value": "status"
+            }
+          ],
+          "subject": {
+            "word": "enum value",
+            "value": "archived"
+          },
+          "verb": "added",
+          "class": "breaking",
+          "action": "add",
+          "keyword": "enum",
+          "rule": "enum-value",
+          "pointer": "/responses/200/content/application~1json/schema/properties/items/items/properties/status/enum/[=archived]",
+          "after": "archived"
+        }
+      ],
+      "versions": [
+        {
+          "version": "v1.1",
+          "tag": "SHOP-1"
+        },
+        {
+          "version": "v1.2",
+          "tag": "SHOP-2"
+        },
+        {
+          "version": "v1.3",
+          "tag": "SHOP-3"
+        }
+      ],
+      "groups": [
+        "BadRequest"
+      ],
+      "files": [
+        "api/orders/listOrders.yaml"
+      ]
+    },
+    {
+      "id": "endpoint:GET /orders/{}",
+      "route": "GET /orders/{orderId}",
+      "routeKey": "GET /orders/{}",
+      "operationId": "fetchOrder",
+      "status": "changed",
+      "class": "breaking",
+      "changes": [
+        {
+          "text": "operationId: changed from getOrder to fetchOrder (breaking)",
+          "place": [
+            {
+              "value": "operationId"
+            }
+          ],
+          "verb": "changed",
+          "class": "breaking",
+          "action": "replace",
+          "keyword": "operationId",
+          "rule": "operation-id",
+          "pointer": "/operationId",
+          "before": "getOrder",
+          "after": "fetchOrder"
+        },
+        {
+          "text": "response 200 → status: enum value archived added (breaking)",
+          "place": [
+            {
+              "word": "response",
+              "value": "200"
+            },
+            {
+              "value": "status"
+            }
+          ],
+          "subject": {
+            "word": "enum value",
+            "value": "archived"
+          },
+          "verb": "added",
+          "class": "breaking",
+          "action": "add",
+          "keyword": "enum",
+          "rule": "enum-value",
+          "pointer": "/responses/200/content/application~1json/schema/properties/status/enum/[=archived]",
+          "after": "archived"
+        },
+        {
+          "text": "response 200 → total → amount → description: added (documentation)",
+          "place": [
+            {
+              "word": "response",
+              "value": "200"
+            },
+            {
+              "value": "total"
+            },
+            {
+              "value": "amount"
+            },
+            {
+              "value": "description"
+            }
+          ],
+          "verb": "added",
+          "class": "annotation",
+          "action": "add",
+          "keyword": "description",
+          "rule": "annotation",
+          "pointer": "/responses/200/content/application~1json/schema/properties/total/properties/amount/description",
+          "after": "Amount"
+        }
+      ],
+      "versions": [
+        {
+          "version": "v1.1",
+          "tag": "SHOP-1"
+        },
+        {
+          "version": "v1.2",
+          "tag": "SHOP-2"
+        },
+        {
+          "version": "v1.3",
+          "tag": "SHOP-3"
+        }
+      ],
+      "groups": [
+        "Money"
+      ],
+      "files": [
+        "api/orders/fetchOrder.yaml",
+        "api/orders/getOrder.yaml"
+      ]
+    },
+    {
+      "id": "endpoint:POST /orders",
+      "route": "POST /orders",
+      "routeKey": "POST /orders",
+      "operationId": "createOrder",
+      "status": "changed",
+      "class": "breaking",
+      "changes": [
+        {
+          "text": "request → total → amount → description: added (documentation)",
+          "place": [
+            {
+              "word": "request"
+            },
+            {
+              "value": "total"
+            },
+            {
+              "value": "amount"
+            },
+            {
+              "value": "description"
+            }
+          ],
+          "verb": "added",
+          "class": "annotation",
+          "action": "add",
+          "keyword": "description",
+          "rule": "annotation",
+          "pointer": "/requestBody/content/application~1json/schema/properties/total/properties/amount/description",
+          "after": "Amount in cents"
+        },
+        {
+          "text": "response 201 → status: enum value archived added (breaking)",
+          "place": [
+            {
+              "word": "response",
+              "value": "201"
+            },
+            {
+              "value": "status"
+            }
+          ],
+          "subject": {
+            "word": "enum value",
+            "value": "archived"
+          },
+          "verb": "added",
+          "class": "breaking",
+          "action": "add",
+          "keyword": "enum",
+          "rule": "enum-value",
+          "pointer": "/responses/201/content/application~1json/schema/properties/status/enum/[=archived]",
+          "after": "archived"
+        },
+        {
+          "text": "response 201 → total → amount → description: added (documentation)",
+          "place": [
+            {
+              "word": "response",
+              "value": "201"
+            },
+            {
+              "value": "total"
+            },
+            {
+              "value": "amount"
+            },
+            {
+              "value": "description"
+            }
+          ],
+          "verb": "added",
+          "class": "annotation",
+          "action": "add",
+          "keyword": "description",
+          "rule": "annotation",
+          "pointer": "/responses/201/content/application~1json/schema/properties/total/properties/amount/description",
+          "after": "Amount in cents"
+        }
+      ],
+      "versions": [
+        {
+          "version": "v1.1",
+          "tag": "SHOP-1"
+        },
+        {
+          "version": "v1.2",
+          "tag": "SHOP-2"
+        }
+      ],
+      "groups": [
+        "Money"
+      ],
+      "files": [
+        "api/orders/createOrder.yaml"
+      ]
+    }
+  ],
+  "document": {
+    "changes": [],
+    "files": [
+      "openapi.yaml"
+    ]
+  },
+  "renames": [
+    {
+      "id": "rename:operation:api/orders/fetchOrder.yaml",
+      "kind": "operation",
+      "from": "getOrder",
+      "to": "fetchOrder",
+      "fromFile": "api/orders/getOrder.yaml",
+      "toFile": "api/orders/fetchOrder.yaml",
+      "breakingForClients": true
+    }
+  ],
+  "decisions": [
+    {
+      "id": "decision:SHOP-3:c0ffee000001",
+      "migration": "SHOP-3",
+      "conflict": "c0ffee000001",
+      "kind": "K1",
+      "file": "api/orders/listOrders.yaml",
+      "path": "/responses/400/description",
+      "take": "target",
+      "targetMigration": "SHOP-2",
+      "note": "Kept the wording of the target",
+      "class": "breaking"
+    }
+  ],
+  "unclassified": [],
+  "ledger": {
+    "files": 11,
+    "nodes": 16,
+    "api": 8,
+    "sections": {
+      "endpoints": 18,
+      "renames": 2,
+      "policy": 3,
+      "migrations": 4,
+      "models": 6,
+      "groups": 2
+    }
+  }
+}

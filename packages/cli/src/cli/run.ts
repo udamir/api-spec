@@ -113,7 +113,8 @@ async function environment(session: Session, globals: GlobalOptions): Promise<Co
 }
 
 async function writeTarget(session: Session, result: CommandResult, target: ReportTarget): Promise<boolean> {
-  const text = renderReport(result.report, target.format, session.rules);
+  const own = result.formats?.[target.format];
+  const text = own === undefined ? renderReport(result.report, target.format, session.rules) : own(result.report);
   if (target.file === undefined) {
     if (result.document === undefined) session.io.stdout(text);
     else session.io.stderr(text);
