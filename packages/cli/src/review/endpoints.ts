@@ -6,7 +6,7 @@
  */
 import type { ClassifiedChange, EndpointChanges } from '../compare/index.ts';
 import { filesOfKind, formatRoute, nameOfFile, routeKey, type Tree, type TreeFile } from '../layout/index.ts';
-import { optional, pushTo, sortCodePoint } from '../util/index.ts';
+import { getAtPointer, isString, optional, pushTo, sortCodePoint } from '../util/index.ts';
 import type { ChangedFile } from './files.ts';
 import type { Groups } from './groups.ts';
 import type { Side } from './side.ts';
@@ -71,6 +71,36 @@ function newVersions(before: TreeFile | undefined, after: TreeFile | undefined) 
     .map((line) => ({ version: line.version, tag: line.tag }));
 }
 
+export interface SupersedeLinks {
+  readonly supersedes?: string;
+  readonly supersededBy?: string;
+}
+
+function link(file: TreeFile, key: string): string | undefined {
+  const value = getAtPointer(file.value, `/${key}`);
+  return isString(value) ? value : undefined;
+}
+
+/** The supersede links of an endpoint file (AD §9.6): `x-aspec-supersedes`, `x-aspec-superseded-by`. */
+export function supersedeLinks(file: TreeFile | undefined): SupersedeLinks {
+  return file === undefined
+    ? {}
+    : {
+        ...optional('supersedes', link(file, 'x-aspec-supersedes')),
+        ...optional('supersededBy', link(file, 'x-aspec-superseded-by')),
+      };
+}
+
+/** Supersede links the change wrote: present at the head and not the same at the base. */
+function newLinks(before: TreeFile | undefined, after: TreeFile | undefined): SupersedeLinks {
+  const was = supersedeLinks(before);
+  const now = supersedeLinks(after);
+  return {
+    ...optional('supersedes', now.supersedes === was.supersedes ? undefined : now.supersedes),
+    ...optional('supersededBy', now.supersededBy === was.supersededBy ? undefined : now.supersededBy),
+  };
+}
+
 function groupNames(groups: readonly GroupItem[], files: readonly string[]): string[] {
   const touched = (group: GroupItem): boolean =>
     [
@@ -111,6 +141,7 @@ function apiItem(context: Context, changes: EndpointChanges): EndpointItem {
     class: changes.class,
     changes: changes.changes.map(apiChange),
     versions: newVersions(context.before.get(changes.route), context.after.get(changes.route)),
+    ...newLinks(context.before.get(changes.route), context.after.get(changes.route)),
     groups: groupNames(context.input.groups.items, files),
     files,
   };
@@ -128,6 +159,7 @@ function fileItem(context: Context, key: string): EndpointItem {
     class: 'none',
     changes: [],
     versions: newVersions(context.before.get(key), context.after.get(key)),
+    ...newLinks(context.before.get(key), context.after.get(key)),
     groups: groupNames(context.input.groups.items, files),
     files,
   };

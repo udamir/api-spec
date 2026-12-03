@@ -41,6 +41,9 @@
               "pointer": "/responses/200/content/application~1json/schema/properties/items/items/properties/status/enum/[=archived]",
               "after": "archived"
             }
+          ],
+          "versions": [
+            "v1.1"
           ]
         },
         {
@@ -72,6 +75,9 @@
               "pointer": "/responses/200/content/application~1json/schema/properties/status/enum/[=archived]",
               "after": "archived"
             }
+          ],
+          "versions": [
+            "v1.1"
           ]
         },
         {
@@ -103,10 +109,13 @@
               "pointer": "/responses/201/content/application~1json/schema/properties/status/enum/[=archived]",
               "after": "archived"
             }
+          ],
+          "versions": [
+            "v1.1"
           ]
         }
       ],
-      "versions": [
+      "revisions": [
         {
           "operationId": "listOrders",
           "route": "GET /orders",
@@ -123,6 +132,7 @@
           "version": "v1.1"
         }
       ],
+      "newVersions": [],
       "added": [],
       "deprecated": [],
       "removed": [],
@@ -162,6 +172,9 @@
               "rule": "operation",
               "pointer": ""
             }
+          ],
+          "versions": [
+            "v1.0"
           ]
         },
         {
@@ -185,6 +198,9 @@
               "pointer": "/deprecated",
               "after": true
             }
+          ],
+          "versions": [
+            "v1.2"
           ]
         },
         {
@@ -218,6 +234,9 @@
               "pointer": "/responses/200/content/application~1json/schema/properties/total/properties/amount/description",
               "after": "Amount"
             }
+          ],
+          "versions": [
+            "v1.2"
           ]
         },
         {
@@ -275,10 +294,13 @@
               "pointer": "/responses/201/content/application~1json/schema/properties/total/properties/amount/description",
               "after": "Amount in cents"
             }
+          ],
+          "versions": [
+            "v1.2"
           ]
         }
       ],
-      "versions": [
+      "revisions": [
         {
           "operationId": "cancelOrder",
           "route": "DELETE /orders/{orderId}",
@@ -300,6 +322,7 @@
           "version": "v1.2"
         }
       ],
+      "newVersions": [],
       "added": [
         "DELETE /orders/{orderId}"
       ],
@@ -336,7 +359,8 @@
               "rule": "operation",
               "pointer": ""
             }
-          ]
+          ],
+          "versions": []
         },
         {
           "route": "GET /orders/{orderId}",
@@ -360,10 +384,13 @@
               "before": "getOrder",
               "after": "fetchOrder"
             }
+          ],
+          "versions": [
+            "v1.3"
           ]
         }
       ],
-      "versions": [
+      "revisions": [
         {
           "operationId": "listOrders",
           "route": "GET /orders",
@@ -375,6 +402,7 @@
           "version": "v1.3"
         }
       ],
+      "newVersions": [],
       "added": [],
       "deprecated": [],
       "removed": [

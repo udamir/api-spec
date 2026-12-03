@@ -103,6 +103,11 @@ describe('bundleTree on the catalog tree', () => {
     });
     const render = await bundled(CATALOG, { allof: 'keep', outputs: ['render'] });
     expect(documentOf(render, 'render')).toEqual(generator);
+    expect(getAtPointer(result.assembled ?? {}, '/components/schemas/ItemSummary')).toEqual({
+      $ref: '#/components/schemas/Item',
+      required: ['name'],
+      properties: { secret: false, name: { maxLength: 32 } },
+    });
   });
 
   it('maps output pointers back to tree files', async () => {
@@ -229,6 +234,7 @@ describe('the check stage', () => {
     const result = await bundled(broken);
     expect(result.blocked).toBe(true);
     expect(result.outputs).toEqual([]);
+    expect(result.assembled).toBeUndefined();
     expect(result.findings.map((finding) => finding.rule)).toContain('IN-001');
     const missing = { ...CATALOG };
     delete missing['types/ItemStatus.yaml'];

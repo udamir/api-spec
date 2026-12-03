@@ -1,7 +1,10 @@
 /**
  * One side of a diff: the tree of a store (a commit, the working tree or an expected tree) with its manifest,
- * inventory, migration files and, when the tree bundles, the effective model of its generator bundle (AD §13.1: both
- * sides are bundled with the head's aspec, the bundle's built-in check only: load errors and missing files).
+ * inventory, migration files and, when the tree bundles, the effective model of the bundle (AD §13.1: both sides are
+ * bundled with the head's aspec, the bundle's built-in check only: load errors and missing files). The model is built
+ * from the assembled document the outputs are normalized from, where a projection is still a `$ref` with siblings: the
+ * effective model merges it into the referenced schema (AD §16.3), so changes are named at the resolved contract and
+ * `allOf` stays for real compositions (the generator output writes every projection as an `allOf`).
  */
 import { bundleTree } from '../bundle/index.ts';
 import { buildModel, type EffectiveModel } from '../compare/index.ts';
@@ -96,8 +99,7 @@ async function bundledModel(tree: Tree, manifest: Manifest): Promise<EffectiveMo
     stripExtensions: manifest.bundle.stripExtensions,
   };
   const result = await bundleTree({ tree, options });
-  const output = result.outputs[0];
-  return result.blocked || output === undefined ? undefined : buildModel(output.document);
+  return result.blocked || result.assembled === undefined ? undefined : buildModel(result.assembled);
 }
 
 /** Loads a side from a store; without `aspec.yaml` the side has no tree. */

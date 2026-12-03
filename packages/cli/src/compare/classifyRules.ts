@@ -189,7 +189,7 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
   },
   {
     rule: 'property',
-    area: 'properties name',
+    area: 'properties name (readOnly properties are not part of requests, writeOnly ones not of responses)',
     add: 'B if required without default, else N',
     remove: 'B (asd: risky)',
     replace: 'recurse',
@@ -199,11 +199,11 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
   {
     rule: 'property-exclusion',
     area: 'property excluded with false',
-    add: B,
+    add: 'B if the other side declares the property, else N',
     remove: N,
-    replace: '-',
-    out: INVERTED,
-    source: 'asd 2.0.2',
+    replace: 'B when a declared property becomes false, N when false becomes a schema',
+    out: SAME,
+    source: 'AD §7.1 (removed field), asd 2.0.2',
   },
   { rule: 'properties-order', area: 'properties order', add: '-', remove: '-', replace: A, out: SAME, source: 'POC' },
   {

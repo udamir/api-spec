@@ -72,7 +72,12 @@ describe('changelog', () => {
   it('renders one merged migration with --migration', async () => {
     const one = await buildChangelog({ cwd: history.repo.dir, by: 'ticket', migration: 'SHOP-1' });
     expect(one.entries).toMatchObject([
-      { tag: 'SHOP-1', models: [{ file: 'types/OrderStatus.yaml', move: 'major' }], versions: [{}, {}, {}] },
+      {
+        tag: 'SHOP-1',
+        models: [{ file: 'types/OrderStatus.yaml', move: 'major' }],
+        revisions: [{}, {}, {}],
+        newVersions: [],
+      },
     ]);
   });
 

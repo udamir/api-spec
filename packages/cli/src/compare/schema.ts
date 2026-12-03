@@ -3,8 +3,11 @@
  * once and shared by identity; a reference cycle (strongly connected component) is canonicalized once as a table whose
  * members reference each other as `{"$cycle": n}`, numbered from a name-independent root found by colour refinement, so
  * renamed copies of recursive schemas hash identically. `$ref` siblings are intersected with the target where the
- * intersection is one keyword (bounds, `required`, `enum`, equal values); an overlap without one is kept as written and
- * recorded as a `ref-sibling-conflict`.
+ * intersection is one keyword, as the render bundle merges a projection: bounds, `required`, `enum`, `type`, `allOf`,
+ * equal values, annotations (the projection's `description`, `title`, ... win; `examples` are joined; `deprecated`,
+ * `readOnly`, `writeOnly` are true when either side is) and `properties` member by member (exclusions, tightened
+ * properties, new properties of an open target). An overlap without one is kept as written and recorded as a
+ * `ref-sibling-conflict`.
  */
 import { childContext, object, type Context } from '../oas/index.ts';
 import {
@@ -45,9 +48,14 @@ const FOLD_MAX: ReadonlySet<string> = new Set([
   'exclusiveMinimum',
   'minContains',
 ]);
+/** Annotations a projection overrides: the use site's value wins, as in the render bundle's merge. */
+const OVERRIDES: ReadonlySet<string> = new Set(['title', 'description', '$comment', 'example', 'externalDocs', 'xml']);
+/** Flags whose intersection is `true` when either side says so. */
+const FLAGS: ReadonlySet<string> = new Set(['deprecated', 'readOnly', 'writeOnly', 'uniqueItems']);
+/** Target keywords that decide about property names `properties` does not list. */
+const PROPERTY_CONTEXT: readonly string[] = ['additionalProperties', 'patternProperties', 'unevaluatedProperties'];
 /** Siblings whose meaning depends on adjacent keywords: a `$ref` with one of them is kept unmerged. */
 const SIBLING_BLOCKERS: ReadonlySet<string> = new Set([
-  'properties',
   'patternProperties',
   'additionalProperties',
   'unevaluatedProperties',
@@ -387,27 +395,68 @@ export class SchemaBuilder {
     const target = entries.find(([key]) => key === '$ref')?.[1];
     const siblings = entries.filter(([key]) => key !== '$ref');
     if (target?.t !== 'map' || siblings.some(([key]) => blocksMerge(key))) return undefined;
-    return this.#intersectAll(new Map(target.entries), siblings, src);
+    const merged = this.#intersectMap(target.entries, siblings, src);
+    for (const keyword of merged.conflicts) this.conflicts.push({ pointer: src, keyword });
+    return merged.node;
   }
 
-  #intersectAll(merged: Map<string, ModelNode>, siblings: readonly ModelEntry[], src: string): ModelNode | undefined {
+  /** A schema map with sibling keywords folded in, or the keywords that have no single-keyword intersection. */
+  #intersectMap(
+    target: readonly ModelEntry[],
+    siblings: readonly ModelEntry[],
+    src: string,
+  ): { readonly node?: ModelNode; readonly conflicts: readonly string[] } {
+    const merged = new Map(target);
     const conflicts: string[] = [];
-    for (const [key, node] of siblings) {
-      const folded = this.#intersect(key, merged.get(key), node, childPointer(src, key));
+    for (const [key, sibling] of siblings) {
+      const folded = this.#intersect({ key, own: merged.get(key), sibling, src: childPointer(src, key), merged });
       if (folded === undefined) conflicts.push(key);
       else merged.set(key, folded);
     }
-    for (const keyword of conflicts) this.conflicts.push({ pointer: src, keyword });
-    return conflicts.length === 0 ? this.nodes.map([...merged], src) : undefined;
+    if (conflicts.length > 0) return { conflicts };
+    return { node: this.nodes.map(this.#closed(merged, src), src), conflicts };
   }
 
-  #intersect(key: string, own: ModelNode | undefined, sibling: ModelNode, src: string): ModelNode | undefined {
-    if (own === undefined || own.hash === sibling.hash) return sibling;
+  #intersect(at: Fold): ModelNode | undefined {
+    const { key, own, sibling, src } = at;
+    if (key === 'properties') return this.#intersectProperties(at);
+    if (own === undefined || own.hash === sibling.hash || OVERRIDES.has(key)) return sibling;
+    if (FLAGS.has(key)) return flagOf(own) === true ? own : sibling;
+    return this.#bound(key, own, sibling, src) ?? this.#fold(key, own, sibling, src);
+  }
+
+  /** Bounds: the smaller maximum, the larger minimum. */
+  #bound(key: string, own: ModelNode, sibling: ModelNode, src: string): ModelNode | undefined {
     const a = numberOf(own);
     const b = numberOf(sibling);
-    if (a !== undefined && b !== undefined && (FOLD_MIN.has(key) || FOLD_MAX.has(key)))
-      return this.nodes.leaf(FOLD_MIN.has(key) ? Math.min(a, b) : Math.max(a, b), src);
+    if (a === undefined || b === undefined) return undefined;
+    if (FOLD_MIN.has(key)) return this.nodes.leaf(Math.min(a, b), src);
+    return FOLD_MAX.has(key) ? this.nodes.leaf(Math.max(a, b), src) : undefined;
+  }
+
+  #fold(key: string, own: ModelNode, sibling: ModelNode, src: string): ModelNode | undefined {
+    if (key === 'allOf') return this.#concat(own, sibling, src);
+    if (key === 'type') return this.#types(own, sibling, src);
     return this.#foldList(key, valuesOf(own), valuesOf(sibling), src);
+  }
+
+  /** `allOf`: both lists of parts apply. */
+  #concat(own: ModelNode, sibling: ModelNode, src: string): ModelNode | undefined {
+    return own.t === 'seq' && sibling.t === 'seq' ? this.nodes.seq([...own.items, ...sibling.items], src) : undefined;
+  }
+
+  /** `type`: the types both allow (a one-member list is the single type); none in common is a conflict. */
+  #types(own: ModelNode, sibling: ModelNode, src: string): ModelNode | undefined {
+    const allowed = new Set(typesOf(sibling).map(canonicalJson));
+    const both = typesOf(own).filter((item) => allowed.has(canonicalJson(item)));
+    const [only] = both;
+    if (only === undefined) return undefined;
+    if (both.length === typesOf(own).length) return own;
+    if (both.length === 1) return this.nodes.leaf(only, src);
+    return this.nodes.set(
+      both.map((item, index) => this.nodes.leaf(item, childPointer(src, index))),
+      src,
+    );
   }
 
   #foldList(
@@ -420,10 +469,87 @@ export class SchemaBuilder {
     const leaves = (items: readonly Json[]): ModelNode[] =>
       items.map((item, index) => this.nodes.leaf(item, childPointer(src, index)));
     if (key === 'required') return this.nodes.set(leaves([...new Set([...x, ...y].map(String))]), src);
+    const seen = new Set(x.map(canonicalJson));
+    if (key === 'examples')
+      return this.nodes.seq(leaves([...x, ...y.filter((item) => !seen.has(canonicalJson(item)))]), src);
     if (key !== 'enum') return undefined;
     const keep = new Set(y.map(canonicalJson));
     return this.nodes.seq(leaves(x.filter((item) => keep.has(canonicalJson(item)))), src);
   }
+
+  /**
+   * `properties`: each sibling property intersected with the target's; a property the target does not declare is added
+   * only where nothing else in the target decides about undeclared names (`additionalProperties`, ...), unless it is an
+   * exclusion. Target order first, new names after.
+   */
+  #intersectProperties(at: Fold): ModelNode | undefined {
+    const { own, sibling, src, merged } = at;
+    const base = own === undefined ? [] : own.t === 'omap' ? own.entries : undefined;
+    if (base === undefined || sibling.t !== 'omap') return undefined;
+    const open = isOpen(merged);
+    const properties = new Map(base);
+    for (const [name, node] of sibling.entries) {
+      const next = this.#intersectProperty(properties.get(name), node, { open, src: childPointer(src, name) });
+      if (next === undefined) return undefined;
+      properties.set(name, next);
+    }
+    return this.nodes.map([...properties], src, true);
+  }
+
+  /** A sibling property: intersected with the target's, or new (in an open target, or an exclusion). */
+  #intersectProperty(
+    current: ModelNode | undefined,
+    node: ModelNode,
+    at: { readonly open: boolean; readonly src: string },
+  ): ModelNode | undefined {
+    if (current !== undefined) return this.#intersectSchemas(current, node, at.src);
+    return at.open || isFalseNode(node) ? node : undefined;
+  }
+
+  /** Two schemas as one: `true` and `false` absorb, maps fold keyword by keyword. */
+  #intersectSchemas(target: ModelNode, sibling: ModelNode, src: string): ModelNode | undefined {
+    const absorbed = absorb(target, sibling);
+    if (absorbed !== undefined) return absorbed;
+    if (target.t !== 'map' || sibling.t !== 'map' || sibling.entries.some(([key]) => blocksMerge(key)))
+      return undefined;
+    return this.#intersectMap(target.entries, sibling.entries, src).node;
+  }
+
+  /** In a closed object a `false` property that is not required is no property at all (as `#properties` builds it). */
+  #closed(merged: Map<string, ModelNode>, src: string): ModelEntry[] {
+    const properties = merged.get('properties');
+    const closed = flagOf(merged.get('additionalProperties')) === false && !merged.has('patternProperties');
+    if (!closed || properties?.t !== 'omap') return [...merged];
+    const required = new Set((valuesOf(merged.get('required')) ?? []).map(String));
+    const kept = properties.entries.filter(([name, node]) => !isFalseNode(node) || required.has(name));
+    if (kept.length === properties.entries.length) return [...merged];
+    merged.set('properties', this.nodes.map(kept, childPointer(src, 'properties'), true));
+    return [...merged];
+  }
+}
+
+/** One sibling keyword folded into the merged keywords of its target. */
+interface Fold {
+  readonly key: string;
+  readonly own: ModelNode | undefined;
+  readonly sibling: ModelNode;
+  readonly src: string;
+  /** The target's keywords with the siblings folded so far */
+  readonly merged: ReadonlyMap<string, ModelNode>;
+}
+
+/** `true` and `false` absorb: `x ∧ true = x`, `x ∧ false = false`, and equal schemas are one. */
+function absorb(target: ModelNode, sibling: ModelNode): ModelNode | undefined {
+  if (target.hash === sibling.hash || isTrueNode(sibling) || isFalseNode(target)) return target;
+  return isFalseNode(sibling) || isTrueNode(target) ? sibling : undefined;
+}
+
+/** Whether no target keyword decides about property names `properties` does not list. */
+function isOpen(merged: ReadonlyMap<string, ModelNode>): boolean {
+  return !PROPERTY_CONTEXT.some((key) => {
+    const node = merged.get(key);
+    return node !== undefined && !isTrueNode(node);
+  });
 }
 
 /** A sibling keyword whose meaning depends on adjacent keywords, or a `$` keyword other than `$comment`. */
@@ -435,6 +561,25 @@ function numberOf(node: ModelNode): number | undefined {
   return node.t === 'leaf' && typeof node.value === 'number' ? node.value : undefined;
 }
 
-function valuesOf(node: ModelNode): Json[] | undefined {
-  return 'items' in node ? node.items.map((item) => (item.t === 'leaf' ? item.value : null)) : undefined;
+function flagOf(node: ModelNode | undefined): Json | undefined {
+  return node?.t === 'leaf' ? node.value : undefined;
+}
+
+function valuesOf(node: ModelNode | undefined): Json[] | undefined {
+  return node !== undefined && 'items' in node
+    ? node.items.map((item) => (item.t === 'leaf' ? item.value : null))
+    : undefined;
+}
+
+/** The members of a `type` keyword: a list, or one type. */
+function typesOf(node: ModelNode): Json[] {
+  return valuesOf(node) ?? [flagOf(node)].filter((item): item is Json => item !== undefined);
+}
+
+function isFalseNode(node: ModelNode): boolean {
+  return node.t === 'leaf' && node.value === false;
+}
+
+function isTrueNode(node: ModelNode): boolean {
+  return node.t === 'map' && node.entries.length === 0;
 }

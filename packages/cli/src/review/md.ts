@@ -48,7 +48,7 @@ export function classMd(value: Parameters<typeof classLabel>[0]): string {
   return value === 'breaking' ? `**${label}**` : label;
 }
 
-function partMd(part: Part): string {
+export function partMd(part: Part): string {
   return [part.word, part.value === undefined ? undefined : code(part.value)]
     .filter((item) => item !== undefined)
     .join(' ');
@@ -60,6 +60,16 @@ export function changeMd(change: ApiChange): string {
   const shown = values === undefined ? '' : ` from ${code(values.before)} to ${code(values.after)}`;
   const what = change.subject === undefined ? '' : `${partMd(change.subject)} `;
   return `${change.place.map(partMd).join(' → ')}: ${what}${change.verb}${shown} (${classMd(change.class)})`;
+}
+
+/**
+ * The change lines worth showing under an endpoint whose heading already says what happened to it: an added or removed
+ * endpoint's whole-endpoint line and a deprecated endpoint's `deprecated` flag are left out.
+ */
+export function shownChanges(status: string, changes: readonly ApiChange[]): readonly ApiChange[] {
+  if (status === 'added' || status === 'removed') return changes.filter((change) => change.pointer !== '');
+  if (status === 'deprecated') return changes.filter((change) => change.pointer !== '/deprecated');
+  return changes;
 }
 
 /** A side of the diff: `rev` (`abc1234`). */
