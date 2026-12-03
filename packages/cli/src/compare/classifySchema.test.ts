@@ -157,6 +157,31 @@ describe('classifySchemaChange', () => {
     ]);
   });
 
+  it('code-003: a required property added with a default does not break requests', () => {
+    const base = { type: 'object', properties: { a: { type: 'string' } } };
+    const withDefault = {
+      type: 'object',
+      required: ['b'],
+      properties: { a: { type: 'string' }, b: { type: 'string', default: 'x' } },
+    };
+    const withoutDefault = {
+      type: 'object',
+      required: ['b'],
+      properties: { a: { type: 'string' }, b: { type: 'string' } },
+    };
+    expect(classes(base, withDefault).filter(([pointer]) => pointer === '/properties/b')).toEqual([
+      ['/properties/b', 'property', 'non-breaking'],
+    ]);
+    expect(classes(base, withoutDefault).filter(([pointer]) => pointer === '/properties/b')).toEqual([
+      ['/properties/b', 'property', 'breaking'],
+    ]);
+  });
+
+  it('code-003: an empty (true) schema that gains keywords tightens: non-breaking in a response', () => {
+    expect(classes({}, { type: 'string' }, 'response').map(([, , cls]) => cls)).toEqual(['non-breaking']);
+    expect(classes({}, { type: 'string' }, 'request').map(([, , cls]) => cls)).toEqual(['breaking']);
+  });
+
   it('classifies schemas that reference themselves without overflowing the stack', () => {
     const base = { type: 'object', properties: { a: { type: 'string' } } };
     const selfRef = { ...base, properties: { ...base.properties, self: { $ref: '#/properties/self' } } };
