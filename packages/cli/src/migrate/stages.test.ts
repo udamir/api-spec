@@ -5,7 +5,8 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
-import { migrationText, ordersRepo, readText } from '../../test/support/migrate.ts';
+import { gitSandbox } from '../../test/support/gitSandbox.ts';
+import { migrationText, ordersRepo, readText, SCHEDULE } from '../../test/support/migrate.ts';
 import { runCli, type CliRun } from '../../test/support/runCli.ts';
 import { treeDir } from '../../test/support/lint.ts';
 import { fixtureFiles } from '../../test/support/tree.ts';
@@ -89,6 +90,20 @@ describe('recorded-changes (RV-016)', () => {
     const clean = await runCli(['check', '--verify-history', '--report', 'json'], repo.dir);
     expect(found(clean, 'RV-017')).toEqual([]);
     expect(stage(clean, 'history')).toMatchObject({ state: 'completed' });
+  });
+
+  it('verifies nothing on the init commit, whose parent holds no tree (committed or staged)', async () => {
+    const repo = await gitSandbox();
+    await repo.write({ 'contract/openapi.yaml': 'openapi: 3.1.0\n' });
+    await repo.commit('contract');
+    await repo.write({ ...fixtureFiles('orders/shared'), 'schemas/Schedule.yaml': SCHEDULE });
+    await repo.git(['add', '-A']);
+    const staged = await runCli(['check', '--staged', '--report', 'json'], repo.dir);
+    expect(found(staged, 'RV-016')).toEqual([]);
+    await repo.commit('init');
+    const committed = await runCli(['check', '--report', 'json'], repo.dir);
+    expect(found(committed, 'RV-016')).toEqual([]);
+    expect(stage(committed, 'recorded-changes')).toMatchObject({ state: 'completed' });
   });
 
   it('reports unsupported without a repository, without the base, and with an open migration that does not parse', async () => {

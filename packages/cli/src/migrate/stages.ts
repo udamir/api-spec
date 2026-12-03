@@ -9,7 +9,7 @@
  *   RV-018, RV-019, RV-020;
  * - `history` (`--verify-history`, RV-017): the inventory replayed from the init commit.
  */
-import { INVENTORY_FILE, MIGRATIONS_FOLDER, type Layout, type TreeFile } from '../layout/index.ts';
+import { INVENTORY_FILE, MANIFEST_FILE, MIGRATIONS_FOLDER, type Layout, type TreeFile } from '../layout/index.ts';
 import type { Stage, StageContext, StageOutcome } from '../lint/index.ts';
 import { createFinding, type Finding } from '../report/index.ts';
 import { GitTreeStore, gitBlobId, type FileStore } from '../store/index.ts';
@@ -96,10 +96,23 @@ async function addedMigrations(
   return out;
 }
 
-/** Target-branch mode: the parent commit's tree plus the migrations this commit adds (AD §11.2 step 2). */
+/** Whether a commit holds a tree (its `aspec.yaml`): the parent of the init commit does not. */
+async function hasTree(git: GitContext, commit: string): Promise<boolean> {
+  const store = await GitTreeStore.open(git, commit);
+  try {
+    return store.blobId(MANIFEST_FILE) !== undefined;
+  } finally {
+    await store.close();
+  }
+}
+
+/**
+ * Target-branch mode: the parent commit's tree plus the migrations this commit adds (AD §11.2 step 2). The init
+ * commit (no parent, or a parent without a tree) imported the tree: there is nothing to verify against.
+ */
 async function targetSituation(ctx: StageContext, git: GitContext, layout: Layout): Promise<Situation> {
   const parent = await revParse(git, ctx.store.kind === 'git-index' ? 'HEAD' : 'HEAD^1');
-  if (parent === undefined) return { kind: 'target' };
+  if (parent === undefined || !(await hasTree(git, parent))) return { kind: 'target' };
   const base = await readBase(git, parent, layout);
   const migrations = await addedMigrations(ctx.store, base.inventory);
   return { kind: 'target', expected: await replay({ base, migrations, layout }) };
