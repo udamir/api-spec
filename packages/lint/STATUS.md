@@ -11,7 +11,7 @@ Work is planned in waves; each wave ends with `pnpm verify` green and a local co
 | 2 | `functions` (Spectral's 38 functions, buf lint functions), `engine`; integration (core contract: typed `parser`/`isOwnSource`, `memoKey`, rule `enabled`, `pathToPointer`, `FunctionOptionsErrorShape`; dependency cleanup, NOTICE, D-26 to D-32) | done (`pnpm verify` green: 132 files, 1592 tests, 100 % coverage) |
 | 3 | `rulesets` (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`), `loader`, `compat`; integration (loader and compat import `@fast-lint/rulesets` by name, `compileBuiltinRuleset` renamed apart from the loader's `compileRuleset`, adapters and query fixes, D-33 to D-40) | done (`pnpm verify` green: 160 files, 4,831 tests passed and 49 skipped, 100 % coverage) |
 | 4 | `fast-lint` library, `cli`, converted third-party suites, corpus differential; integration (parity fixes in query, resolver, engine, loader, functions; Azure fixtures re-recorded; `--ignore-references`; D-41 to D-45) | done (`pnpm verify` green: 178 files, 5,065 tests passed and 50 skipped, 100 % coverage) |
-| 5 | result cache, worker pool, performance budgets, benchmark (`BENCHMARK.md`) | not started |
+| 5 | result cache, worker pool, performance budgets, benchmark (`BENCHMARK.md`) | in progress: result cache and worker pool done (below); budgets and `BENCHMARK.md` remain |
 
 ## Converters started early
 
@@ -48,6 +48,43 @@ Every suite below has a runner (in the package that holds its fixtures, the thir
 - **Coverage**: 100 % of `packages/fast-lint/src` and `packages/cli/src` (except `main.ts`).
 - **Needs owner confirmation**: D-41 (usage errors exit 2), D-42 (CLI keeps Spectral's "no ruleset" error for JSON/YAML), D-43 (cross-process cache is Node's compile cache, no serialized IR), D-44 (CLI in `@fast-lint/cli`, `fast-lint` has no bin).
 
+## Wave 5: result cache and worker pool
+
+- **Result cache** (`packages/fast-lint/src/result-cache.ts`, `fingerprint.ts`, `modules.ts`; fast-lint README "Result cache"; D-46, D-47): per JSON/YAML entry document in `<cache>/<version>/results`; key = document text hash + trace of every file the bundle read (hashes) or probed and missed + ruleset fingerprint (built-in name, or every ruleset file and, for code rulesets, every module loaded while loading) + options + fast-lint version, Node/V8/ICU/Unicode versions (from source: per process). Verified on read, atomic writes, corrupt/foreign/stale entries ignored; protobuf modules, text, compiled ruleset objects, `buf.yaml` rulesets and anything remote are not cached. Library: `createLinter({ cache: dir })`; CLI: on by default with `--cache`, `--no-cache`, `--cache-dir` (alias `--cache-location`), `FAST_LINT_CACHE=0`, `FAST_LINT_CACHE_DIR` (one directory with the compile cache).
+- **Worker pool** (`files.ts`, `pool.ts`, `serve.ts`, `worker.ts`, `wire.ts`; fast-lint README "Worker threads"; D-48): `Linter.lintFiles(inputs)` yields each input's results in input order; `workers` option (library default 1), CLI `--workers <n|auto>` (default `auto`: one per twelve documents, at most CPUs − 1, in-thread below two). Hits answered in the main thread; workers load the ruleset once (JS rulesets through the compat hook of their thread), take the largest inputs first, write cache entries under the main thread's keys; a failed worker's input is linted again in the main thread (same error as without workers).
+- **Equality**: `packages/fast-lint/test/workers.corpus.test.ts` (sample; `FAST_LINT_FULL=1`: 82 corpus documents with the Stripe split) and CLI tests check results, `rules()` and every reporter's output byte-identical between one thread, workers, a cold and a warm cache.
+- **Measured** (corpus, 82 documents, 56 MB, `extends: [spectral:oas, spectral:asyncapi]`, `dist`, Apple M5 Pro, Node 26.13, median of 3; CPU = user + system):
+
+  | Run | `--workers 1` | `2` | `4` | `auto` (6) |
+  |---|---|---|---|---|
+  | `--no-cache` | 3.71 s, CPU 5.2 s | 2.26 s, CPU 6.9 s | 1.48 s, CPU 8.9 s | 1.33 s, CPU 10.5 s |
+  | cold result cache | 3.83 s, CPU 5.4 s | 2.29 s, CPU 6.8 s | 1.55 s, CPU 9.1 s | 1.40 s, CPU 10.7 s |
+  | warm (all hits) | 0.15 s, CPU 0.21 s | | | 0.15 s, CPU 0.21 s |
+  | one document changed | 0.42 s, CPU 0.73 s | 0.42 s | 0.42 s | 0.42 s |
+
+  A worker costs about 0.85 s CPU to start (modules, both rulesets, document schemas); 14 workers: 1.79 s, CPU 17 s. The largest unit (GitHub, 11.6 MB) bounds the wall time (R-43).
+- **Needs owner confirmation**: D-46 (result cache on by default in the CLI; the directory is trusted), D-47 (code fingerprint by recorded module loads), D-48 (CLI default `--workers auto`; a crashed worker's input linted again in the main thread instead of a `tool-error` result).
+- **Next**: start workers while the main thread probes the cache and load their ruleset eagerly; a persistent pool for hosts that call `lintFiles` repeatedly; cache entries for protobuf modules (needs the module's file listing and protoapi's version in the key).
+
+## Startup, native document schemas, browser embedding
+
+- **validator**: ajv-errors' `errorMessage` interpreted natively (`kw-error-message.ts`, with ajv-errors' quirks and Ajv's count-based subschema validity), and the evaluated properties Ajv 2019-09/2020-12 merge at run time replayed (`eval-props.ts`, `eval-run.ts`: compile-time state per keyword, `var props` operations run where Ajv's code runs them, variables per function frame and code location, Ajv's compile order for calls). The OpenAPI 2.0–3.2 and AsyncAPI document schemas no longer load Ajv; Ajv stays the test oracle and the lazy fallback for rare user schemas (D-13, D-31). `oasDocumentSchema` has no fallback path any more. A `properties` index speeds up objects with many declared properties.
+- **core**: `textCollator`/`numericCollator` compare printable ASCII without ICU (ICU's root collation, checked against `Intl.Collator` on 50,000 generated pairs); ICU's collator is created on first use (about 5 ms of every start before). **reporters**: the `pretty` emoji expression is compiled on first use (about 7 ms of every start before).
+- **resolver**: `node:path` replaced by POSIX path functions with `path.posix` results (`src/paths.ts`); `pnpm check:arch` now checks that no module on the `fast-lint/embed` path imports a Node built-in. `node scripts/browser-embed.ts` bundles `fast-lint/embed` with vite-plus for the browser (one file, any Node built-in import fails the build: 2,144 KiB, 356 KiB gzip) and lints an OpenAPI 3.1 document with `spectral:oas` in headless Chromium 158 through Playwright (root dev dependency `playwright` 1.65.2; Playwright's Chromium or the installed Chrome): 8 results, identical to the same bundle in Node.
+- **Parity after the switch**: Spectral rule scenarios 600 (597 identical, 3 D-06), parser-js 168 (166, 2 D-07), full corpus differential 81 documents / 13,565 results (76 identical, 16 D-06 + 14 D-20), functions corpus 79 documents / 8,648 results and third-party 2,622 documents / 24,775 results with 0 differences, oasExample 18,554 checks 0 differences, `oasDocumentSchema` on 20,000 generated 2.0–3.2 documents against Spectral's precompiled validators 0 differences, generated validator differentials 46,050 + 38,804 (`errorMessage`) + 2,727 (run-time evaluated properties) checks against Ajv: all unchanged or equal.
+- **Startup** (`node scripts/bench-startup.ts`: Apple M5 Pro, Node 26.13, `dist`, 11-line OpenAPI document, median of 20 runs after 3 warm-up runs; `node -e 0`: 34 ms):
+
+  | Ruleset | Compile cache warm, result cache missed | Both caches warm | `--no-cache` | Before (wave 4: compile cache warm / off) |
+  |---|---|---|---|---|
+  | project YAML ruleset (one rule) | 56 ms | 53 ms | 64 ms | 64 / 74 ms |
+  | `extends: spectral:oas` (OpenAPI 3.0) | 74 ms | 57 ms | 81 ms | 125 / 135 ms |
+  | `extends: [[spectral:oas, all]]` | 74 ms | 56 ms | 82 ms | 129 / 137 ms |
+  | `extends: spectral:oas` (OpenAPI 3.1) | 74 ms | 55 ms | 82 ms | about 190 ms (Ajv 2020 compile) |
+
+  On a loaded machine, the same session against a build of the previous commit: `spectral:oas` 139 → 79 ms (compile cache warm), 147 → 91 ms (`--no-cache`).
+- **Warm per-document lint** (`node scripts/bench-corpus-lint.ts`: 79 corpus documents, built-in rulesets, 5 warm rounds after one, median of 3 runs): 3,042 ms per round before, 3,090 ms after (+1.6 %, inside the run-to-run spread of 2,983–3,065 ms); the document-schema check alone is about 1.3 ms per document slower than Ajv's generated code (OpenAPI 2.0 always takes the error pass, see the validator README).
+- **Needs owner confirmation**: D-49 (Ajv kept as the optional lazy fallback for user schemas: `unevaluatedItems` evaluated at run time, `errorMessage` templates, `errorMessage` in example schemas, rather than removed), D-50 (ajv-errors' crash on `Object.prototype` names not reproduced; the theoretical verdict-first deviation of the replay; validator README "Known deviations"), D-51 (`playwright` as a root dev dependency).
+
 ## Parity after wave 4 integration
 
 Every suite runs through the real built-in rulesets behind the loader (`pnpm test`; counts printed by the runners with `--reporter=verbose`).
@@ -79,9 +116,7 @@ Every third-party difference is listed with its cause in `packages/loader/test/t
 
 ## Requests for the next wave
 
-- **validator** (and `oasDocumentSchema` in functions): interpret ajv-errors' `errorMessage` natively (or ship a precompiled OpenAPI schema validator), so `oas3-schema` no longer loads Ajv at startup (about 55 ms of the 125 ms for `spectral:oas`, D-13, D-31).
-- **resolver**: no `node:path` in the bundle path, so `fast-lint/embed` runs in browsers without a polyfill.
-- **reporters and core**: lazy module-level setup (the `pretty` emoji expression, the `en` collators): about 12 ms of every start.
+- Done (see "Startup, native document schemas, browser embedding"): the validator's native `errorMessage` (and run-time evaluated properties), the resolver without `node:path`, the lazy setup of reporters and core.
 - **protoapi** (for full buf parity): name-token spans, the leading comment separate from `description`, explicit default-valued options.
 
 ## Converted suites committed
@@ -103,10 +138,10 @@ YAML rulesets through the migrator path (relative `extends` in string/array/tupl
 - **Loader.** Emit disabled rules with `enabled: false` (core rule IR; the engine reads `enabled`, never `recommended`), including Spectral's rule that every rule named by an override is enabled. Scoped `given` targets must be exclusive: Spectral keeps only the last matching alias target, the engine applies every matching one. `LocationOverride.source` must be the exact result source (the engine compares sources exactly; Spectral matches the glob again). Apply `parserOptions` only to the entry's parser diagnostics (done in the engine; the loader fills them in). Pass the module's own import paths as the buf functions' `files` option. `then` is a key of the IR: object literals with it need `// oxlint-disable-next-line unicorn/no-thenable` comments, and no module may export a function named `then` (its namespace object becomes thenable).
 - **Engine contract with the functions** (already met by the engine; keep it): `document.formats` holds `@fast-lint/model`'s format objects (the OpenAPI and AsyncAPI functions compare formats by identity); one stable `documentInventory` per document, whose `unresolved` is the raw bundled document and whose `resolved` holds the targets at `context.path` by identity (`oasExample` validates in place); graph nodes named `${source}${pointer}` (`unreferencedReusableObject`); `getRangeForJsonPath(path, false)` returns undefined without a source-map entry (buf `SYNTAX_SPECIFIED`); results of proto rules outside own files are dropped (`isOwnSource`).
 - **Compat.** `defineFunction` covers only the schema subset Spectral's own functions use; custom functions that pass arbitrary JSON Schemas to `createRulesetFunction` need a general implementation (the validator package can serve).
-- **Validator.** A per-call option to skip meta-schema validation; native ajv-errors `errorMessage` (then `oasDocumentSchema` no longer needs the Ajv fallback, D-13, D-31).
+- **Validator.** A per-call option to skip meta-schema validation; native ajv-errors `errorMessage` (done in wave 5: `oasDocumentSchema` no longer uses Ajv, D-13, D-31).
 - **IBM suite.** Needs `inflected`, `validator` and `jsonschema` as root dev dependencies to record its remaining 68 cases (done in wave 3).
 
-The loader items are met in wave 3 (`enabled: false`, exclusive targets, exact override sources, the buf `files` option); the compat item is met by compat's `createRulesetFunction` over `@fast-lint/validator`; the validator and protoapi items remain open (see "Requests for the next wave").
+The loader items are met in wave 3 (`enabled: false`, exclusive targets, exact override sources, the buf `files` option); the compat item is met by compat's `createRulesetFunction` over `@fast-lint/validator`; the validator's native `errorMessage` is met in wave 5; the meta-schema option and the protoapi items remain open (see "Requests for the next wave").
 
 ## Known gaps
 
