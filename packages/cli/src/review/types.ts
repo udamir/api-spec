@@ -123,6 +123,8 @@ export type RecordedEntry = {
   readonly version: string;
   readonly tag: string;
   readonly changes: readonly string[];
+  /** Only `$ref` updates of a file the migration does not name: written by the cascade (a file moved, a version moved) */
+  readonly cascade?: true;
 };
 
 export type ModelMove = 'none' | 'revision' | 'major' | 'new' | 'deleted';

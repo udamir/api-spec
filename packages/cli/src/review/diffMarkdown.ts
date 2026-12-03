@@ -139,7 +139,8 @@ function fieldLine(field: FieldChange): string {
 function modelDetails(item: ModelItem): string[] {
   const fields = item.fields.map(fieldLine);
   const recorded = item.recorded.map(
-    (entry) => `- Recorded by ${code(entry.tag)} (${code(entry.version)}): ${listMd(entry.changes)}`,
+    (entry) =>
+      `- ${entry.cascade === true ? 'Reference updates by' : 'Recorded by'} ${code(entry.tag)} (${code(entry.version)}): ${listMd(entry.changes)}`,
   );
   const lines = [
     ...(item.from === undefined ? [] : [`- Renamed from ${code(item.from)}`]),
