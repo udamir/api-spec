@@ -72,10 +72,6 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 - Groups: `Money`
 - Revisions: `v1.1` (`SHOP-1`), `v1.2` (`SHOP-2`)
 
-#### Document
-
-- Files: `openapi.yaml`
-
 ### 7. Renames and moves
 
 - operation `getOrder` → `fetchOrder` (`api/orders/getOrder.yaml` → `api/orders/fetchOrder.yaml`): generated clients change a name or path.

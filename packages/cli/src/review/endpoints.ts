@@ -2,7 +2,8 @@
  * Section 6 (AD §13.1): every endpoint whose resolved contract changed, with each classified change in API context,
  * its new endpoint versions (`x-aspec-versions` lines), deprecation or removal, and the changed groups it belongs to.
  * Endpoint files that changed without a contract change (reference and version lines only) are `tree-only` items
- * (`files-only` when a side does not bundle). Document-level changes (`openapi.yaml`, security schemes) form one item.
+ * (`files-only` when a side does not bundle). Document-level changes (`openapi.yaml`, security schemes) form one item;
+ * an `openapi.yaml` whose only change is the derived route index is listed apart (`index`), as no document change.
  */
 import type { ClassifiedChange, EndpointChanges } from '../compare/index.ts';
 import { filesOfKind, formatRoute, nameOfFile, routeKey, type Tree, type TreeFile } from '../layout/index.ts';
@@ -22,6 +23,8 @@ export interface EndpointsInput {
   readonly groups: Groups;
   /** Both sides bundled: endpoint files without API changes are `tree-only`, otherwise `files-only` */
   readonly bundled: boolean;
+  /** Document files whose only changed nodes are the derived route index */
+  readonly indexOnly: ReadonlySet<string>;
 }
 
 const ENDPOINT_KINDS: ReadonlySet<string> = new Set(['endpoint', 'endpoint-examples']);
@@ -166,11 +169,13 @@ function fileItem(context: Context, key: string): EndpointItem {
 }
 
 function documentItem(input: EndpointsInput): DocumentItem | undefined {
-  const files = input.files
+  const changed = input.files
     .filter((file) => DOCUMENT_KINDS.has(file.kind) && !file.formattingOnly)
     .map((file) => file.path);
-  if (files.length === 0 && input.document.length === 0) return undefined;
-  return { changes: input.document.map(apiChange), files };
+  if (changed.length === 0 && input.document.length === 0) return undefined;
+  const index = changed.filter((path) => input.indexOnly.has(path));
+  const files = changed.filter((path) => !index.includes(path));
+  return { changes: input.document.map(apiChange), files, ...(index.length === 0 ? {} : { index }) };
 }
 
 /** The endpoint items in route order, and the document item. */

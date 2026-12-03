@@ -37,10 +37,6 @@ None.
 - Groups: `BadRequest`
 - Revisions: `v1.0` (`SHOP-105`)
 
-##### Document
-
-- Files: `openapi.yaml`
-
 #### 7. Renames and moves
 
 None.

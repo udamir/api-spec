@@ -211,6 +211,8 @@ export type EndpointItem = {
 export type DocumentItem = {
   readonly changes: readonly ApiChange[];
   readonly files: readonly string[];
+  /** Files whose only change is the derived route index of `openapi.yaml` (the endpoints added, removed or moved) */
+  readonly index?: readonly string[];
 };
 
 export type RenameItem = {

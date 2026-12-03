@@ -38,10 +38,6 @@ None.
 - No API change, only version and reference updates: `listOrders`
 - Revisions: `listOrders` `v1.3` (`SHOP-3`)
 
-##### Document
-
-- Files: `openapi.yaml`
-
 #### 7. Renames and moves
 
 - operation `getOrder` → `fetchOrder` (`api/orders/getOrder.yaml` → `api/orders/fetchOrder.yaml`): generated clients change a name or path.

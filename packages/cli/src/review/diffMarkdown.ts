@@ -272,7 +272,8 @@ function quietLines(diff: DiffReport): string[] {
 
 function documentLines(diff: DiffReport): string[] {
   const { document } = diff;
-  if (document === undefined) return [];
+  // a route index update alone is derived from the endpoints listed above: no document change to show
+  if (document === undefined || (document.changes.length === 0 && document.files.length === 0)) return [];
   return [
     '#### Document',
     '',

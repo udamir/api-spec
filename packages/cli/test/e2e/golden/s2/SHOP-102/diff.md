@@ -39,10 +39,6 @@ None.
 
 - Revisions: `v1.0` (`SHOP-102`)
 
-#### Document
-
-- Files: `openapi.yaml`
-
 ### 7. Renames and moves
 
 None.

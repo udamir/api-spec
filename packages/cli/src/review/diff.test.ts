@@ -49,6 +49,18 @@ describe('diff over a migration history', () => {
     );
   });
 
+  it('does not show a derived route index update of openapi.yaml as a document change', async () => {
+    const diff = diffSides({
+      base: await loadRevision(history.repo, history.shop1),
+      head: await loadRevision(history.repo, history.shop2),
+    });
+    expect(diff.document).toEqual({ changes: [], files: [], index: ['openapi.yaml'] });
+    expect(diff.unclassified).toEqual([]);
+    const md = renderDiffMarkdown(diff);
+    expect(md).not.toContain('#### Document');
+    expect(md).not.toContain('- Files: `openapi.yaml`');
+  });
+
   it('assigns every changed file, node and API change to a section (section 9 empty)', async () => {
     const steps = [history.init, history.shop1, history.shop2, history.shop3];
     for (const [index, base] of steps.slice(0, -1).entries()) {

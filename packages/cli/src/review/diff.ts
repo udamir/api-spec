@@ -7,7 +7,7 @@ import type { Finding } from '../report/index.ts';
 import { optional } from '../util/index.ts';
 import { decisionsSection } from './decisions.ts';
 import { endpointsSection } from './endpoints.ts';
-import { nodeEntries } from './entries.ts';
+import { nodeEntries, type NodeEntry } from './entries.ts';
 import { changedFiles, type ChangedFile } from './files.ts';
 import { buildGroups } from './groups.ts';
 import { assignLedger } from './ledger.ts';
@@ -66,6 +66,13 @@ function bothModels(base: Side, head: Side): { before: EffectiveModel; after: Ef
   return base.model === undefined || head.model === undefined ? undefined : { before: base.model, after: head.model };
 }
 
+/** Files whose changed nodes are all the derived route index of `openapi.yaml`. */
+function indexOnlyFiles(nodes: readonly NodeEntry[]): Set<string> {
+  const roles = new Map<string, Set<string>>();
+  for (const node of nodes) roles.set(node.file, (roles.get(node.file) ?? new Set()).add(node.role));
+  return new Set([...roles].filter(([, set]) => set.size === 1 && set.has('root-index')).map(([file]) => file));
+}
+
 interface Analysis {
   readonly listed: Listed;
   readonly ledger: ReturnType<typeof assignLedger>;
@@ -84,7 +91,8 @@ function analyse(input: DiffInput): Analysis {
   const endpointMoves = renames.items.filter((item) => item.kind !== 'model');
   const groups = buildGroups(base.tree, head.tree, new Map(endpointMoves.map((item) => [item.fromFile, item.toFile])));
   const bundled = models !== undefined;
-  const endpoints = endpointsSection({ api, document, files, base, head, groups, bundled });
+  const indexOnly = indexOnlyFiles(nodes);
+  const endpoints = endpointsSection({ api, document, files, base, head, groups, bundled, indexOnly });
   const listed: Listed = {
     files,
     migrations: migrationsSection({ base, head, files, ...optional('recorded', input.recorded) }),
