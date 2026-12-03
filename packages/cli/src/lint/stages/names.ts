@@ -173,9 +173,15 @@ function indexDrift(actual: JsonObject, expected: JsonObject): { actual: JsonObj
   return { actual: side(0), expected: side(1) };
 }
 
+/**
+ * TR-016: the root index differs from the one derived from the endpoint files. Not decided while a file of the API
+ * folder does not parse (IN-001..IN-004): its route is unknown, so its index entry is not drift and re-applying would
+ * drop it.
+ */
 function rootIndexFindings(tree: Tree): Finding[] {
   const root = tree.files.get(ROOT_FILE);
   if (root?.parsed !== true) return [];
+  if ([...tree.files.values()].some((file) => file.folder === 'api' && !file.parsed)) return [];
   const endpoints = filesOfKind(tree, 'endpoint').flatMap((file) =>
     file.route === undefined ? [] : [{ file: file.path, route: file.route }],
   );

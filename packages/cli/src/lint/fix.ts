@@ -68,6 +68,8 @@ function siblingRemovals(_tree: Tree, finding: Finding, where: At): Choices {
 }
 
 function requiredChoices(tree: Tree, finding: Finding, where: At): Choices {
+  if (finding.message.template === 'target-required-excluded')
+    return [['Drop the exclusion of the field', remove(where)]];
   const name = finding.actual;
   const required = getAtPointer(tree.files.get(where.file)?.value ?? null, where.pointer);
   if (!isString(name) || !isJsonArray(required)) return [];

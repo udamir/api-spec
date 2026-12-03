@@ -45,6 +45,32 @@ describe('versions stage', () => {
     expect(brief(await stageFindings(VERSIONS_STAGE, files))).toEqual(['RV-008 single-use schemas/Payment.yaml ']);
   });
 
+  it('does not report the members of a discriminated oneOf/anyOf with an implicit mapping (issues-19)', async () => {
+    const branch = { type: 'object', properties: { kind: { type: 'string' } } };
+    const files = withFiles(shared, {
+      'schemas/Order.yaml': (shared['schemas/Order.yaml'] ?? '').replace(
+        '    note:\n',
+        '    payment:\n      $ref: ./Payment.yaml#/v1.0\n    note:\n',
+      ),
+      'schemas/Payment.yaml': modelFile({
+        oneOf: [{ $ref: './Card.yaml#/v1.0' }, { $ref: 'https://example.invalid/x' }],
+        anyOf: [{ $ref: './Cash.yaml#/v1.0' }],
+        allOf: [{ $ref: './Fee.yaml#/v1.0' }],
+        discriminator: { propertyName: 'kind' },
+        properties: { plain: { oneOf: [{ $ref: './Tip.yaml#/v1.0' }] } },
+      }),
+      'schemas/Card.yaml': modelFile(branch),
+      'schemas/Cash.yaml': modelFile(branch),
+      'schemas/Fee.yaml': modelFile(branch),
+      'schemas/Tip.yaml': modelFile(branch),
+    });
+    expect(brief(await stageFindings(VERSIONS_STAGE, files))).toEqual([
+      'RV-008 single-use schemas/Fee.yaml ',
+      'RV-008 single-use schemas/Payment.yaml ',
+      'RV-008 single-use schemas/Tip.yaml ',
+    ]);
+  });
+
   it('does not report the endpoint copy files of isolated mode (schemas/<Op><Name>.yaml, one endpoint)', async () => {
     const isolated = ordersFiles('isolated');
     const getOrder = isolated['api/orders/getOrder.yaml'] ?? '';

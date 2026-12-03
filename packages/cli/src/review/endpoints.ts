@@ -165,7 +165,6 @@ function againstSuperseded(input: EndpointsInput, changes: EndpointChanges, supe
   if (model === undefined) return undefined;
   const before = operationNamed(model, supersedes);
   const after = model.operations.get(changes.route);
-  /* v8 ignore next -- an added endpoint's route is in the head model */
   if (before === undefined || after === undefined) return undefined;
   const shown = operationChanges(model, changes.route, [before, after]);
   return shown.length === 0 ? undefined : shown;

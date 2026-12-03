@@ -35,7 +35,8 @@ const SCHEMA_RULES: readonly RuleDef[] = [
     id: 'SC-010',
     level: 'E',
     title: 'schema-identifiers',
-    description: 'A schema uses $id, $anchor, $dynamicRef, $dynamicAnchor, or a $schema other than the 3.1 dialect.',
+    description:
+      'A schema uses $id, $anchor, $dynamicRef, $dynamicAnchor, or a $schema other than the 3.1 dialect; or openapi.yaml sets a jsonSchemaDialect other than the OpenAPI 3.1 base dialect.',
     fixability: 'manual',
     action: 'Remove the keyword in the migration; reference files instead.',
     templates: {
@@ -44,6 +45,7 @@ const SCHEMA_RULES: readonly RuleDef[] = [
       'dynamic-ref': 'The schema uses $dynamicRef.',
       'dynamic-anchor': 'The schema declares $dynamicAnchor.',
       'foreign-schema': 'The schema declares a $schema other than the JSON Schema 2020-12 dialect.',
+      'foreign-dialect': 'The document declares a jsonSchemaDialect other than the OpenAPI 3.1 base dialect.',
     },
   }),
   defineRule({
@@ -96,11 +98,12 @@ const PROJECTION_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'projection-required',
     description:
-      'A projection requires a field it excludes (false), or a field neither the target nor the projection defines.',
+      'A projection requires a field it excludes (false), excludes a field its target requires, or requires a field neither the target nor the projection defines.',
     fixability: 'manual',
     action: EDIT,
     templates: {
       'required-excluded': 'A field is required and excluded in the same projection.',
+      'target-required-excluded': 'A projection excludes a field its target requires.',
       'required-undefined': 'A required field is defined neither by the target nor by the projection.',
     },
   }),

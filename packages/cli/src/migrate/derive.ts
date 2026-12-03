@@ -402,7 +402,6 @@ function groupEntry(base: StateFile, final: StateFile, group: ChangeGroup): Chan
   const replayed = replayLists(base.content, context, lists);
   if (replayed === undefined) return undefined;
   const rest = diffContent(replayed, final.content, context).lists;
-  /* v8 ignore next -- after a replay of the group only the cascade's reference strings differ (updates) */
   if (rest.remove !== undefined || rest.add !== undefined) return undefined;
   return nonEmpty({ ...lists, update: [...(lists.update ?? []), ...(rest.update ?? [])] });
 }

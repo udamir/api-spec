@@ -126,6 +126,26 @@ describe('check pipeline', () => {
     expect(reaching.findings).toEqual([]);
   });
 
+  it('keeps a dangling reference to a deleted changed file in scope, and its referrers (issues-06)', async () => {
+    const files = withFiles(shared, { 'types/OrderId.yaml': null });
+    const scoped = await checkFiles(files, { changed: new Set(['types/OrderId.yaml']) });
+    expect(brief(scoped.findings)).toEqual([
+      'RF-002 missing-file api/orders/getOrder.yaml /parameters/0/schema/$ref',
+      'RF-002 missing-file schemas/Order.yaml /v1.0/properties/id/$ref',
+    ]);
+    expect(scoped.outOfScope).toBe(0);
+  });
+
+  it('keeps the findings that block a mandatory stage, whatever the scope', async () => {
+    const files = withFiles(shared, { 'types/OrderId.yaml': null });
+    const scoped = await checkFiles(files, { changed: new Set(['types/Unrelated.yaml']) });
+    expect(brief(scoped.findings)).toEqual([
+      'RF-002 missing-file api/orders/getOrder.yaml /parameters/0/schema/$ref',
+      'RF-002 missing-file schemas/Order.yaml /v1.0/properties/id/$ref',
+    ]);
+    expect(scoped.stages.find((stage) => stage.id === 'values')?.state).toBe('blocked');
+  });
+
   it('substitutes stages by id and appends new ones', () => {
     const extra: Stage = { ...REFERENCES_STAGE, id: 'extra' };
     const replaced: Stage = { ...REFERENCES_STAGE, rules: [] };

@@ -188,6 +188,9 @@ describe('aspec check', () => {
     await repo.remove(['types/OrderId.yaml']);
     const removed = await runCli(['check', '--changed-since', 'HEAD', '--report', 'json'], repo.dir);
     expect(dataOf(removed)).toMatchObject({ changed: ['types/OrderId.yaml'] });
+    // issues-06: the files referencing the deleted file keep their dangling-reference errors
+    expect(removed.exitCode).toBe(1);
+    expect(filesOf(removed)).toEqual(['api/orders/getOrder.yaml', 'schemas/Order.yaml']);
     const target = await runCli(['check', '--target', 'HEAD', '--report', 'json'], repo.dir);
     expect(target.report?.referenceDate).toEqual({ date: '2026-01-01T00:00:00.000Z', source: 'head' });
   });

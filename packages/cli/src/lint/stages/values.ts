@@ -2,8 +2,14 @@
  * Values against their schemas, on the assembled document (AD §11.3 SC-013, EX rules): a schema `default` and every
  * schema `examples` item validate against the schema; media type, parameter and header `example` and `examples/*\/value`
  * validate against the position's `schema`. Findings map back through the origin index to the tree file and line.
+ *
+ * A value at a position of an operation or webhook validates against the position-filtered document the render bundle
+ * publishes (AD §5.2 rule 3, §14.2 step 5, compose's `filterByPosition`): `readOnly` properties are not part of a
+ * request and `writeOnly` properties not part of a response (swapped in callbacks and webhooks), so neither is
+ * required there. Component schemas (`examples`, `default`) are neutral and validate against the assembled document.
  */
 import type { Assembled } from '../../assemble/index.ts';
+import { filterByPosition } from '../../compose/index.ts';
 import type { Tree } from '../../layout/index.ts';
 import { ROOT_CONTEXTS, isSchemaContext, walkContexts, type ContextNode } from '../../oas/index.ts';
 import type { Finding } from '../../report/index.ts';
@@ -14,14 +20,15 @@ import {
   isJsonArray,
   isJsonObject,
   isString,
+  optional,
   type Json,
-  type SchemaViolation,
+  type JsonObject,
 } from '../../util/index.ts';
 import { cached } from '../cache.ts';
 import { originLocation, treeFinding } from '../finding.ts';
 import { PARSED_TREE, RESOLVED_REFERENCES } from '../requirements.ts';
 import type { Stage } from '../types.ts';
-import { documentValidator, type DocumentValidator } from '../validator.ts';
+import { documentValidator, type DocumentValidator, type ValueViolation } from '../validator.ts';
 
 interface Check {
   readonly rule: 'SC-013' | 'EX-005';
@@ -79,13 +86,18 @@ interface Scope {
 }
 
 /** The violations of every check: `null` when its schema does not compile. */
-type Outcome = readonly SchemaViolation[] | null;
+type Outcome = readonly ValueViolation[] | null;
 
-function violationOf(value: Json): SchemaViolation | undefined {
+/** The cache entries' kind; `values-v2` since violations name the missing property and positions are filtered. */
+const CACHE_KIND = 'values-v2';
+
+function violationOf(value: Json): ValueViolation | undefined {
   if (!isJsonObject(value)) return undefined;
   const pointer = getProp(value, 'pointer');
   const keyword = getProp(value, 'keyword');
-  return isString(pointer) && isString(keyword) ? { pointer, keyword } : undefined;
+  const property = getProp(value, 'property');
+  if (!isString(pointer) || !isString(keyword) || (property !== undefined && !isString(property))) return undefined;
+  return { pointer, keyword, ...optional('property', property) };
 }
 
 function outcomeOf(value: Json): Outcome | undefined {
@@ -108,8 +120,21 @@ function cachedOutcomes(checks: readonly Check[]): (value: Json) => readonly Out
   };
 }
 
-function validated(validator: DocumentValidator, checks: readonly Check[]): Outcome[] {
-  return checks.map((check) => validator.validate(check.schema, check.value) ?? null);
+/** Whether a schema pointer is a component's (neutral) rather than at a position of an operation or webhook. */
+function isNeutral(pointer: string): boolean {
+  return pointer.startsWith('/components/');
+}
+
+function validated(document: JsonObject, checks: readonly Check[]): Outcome[] {
+  const neutral = documentValidator(document);
+  let positioned: DocumentValidator | undefined;
+  const validatorOf = (check: Check): DocumentValidator =>
+    isNeutral(check.schema) ? neutral : (positioned ??= documentValidator(filterByPosition(document).document));
+  return checks.map((check) => validatorOf(check).validate(check.schema, check.value) ?? null);
+}
+
+function violationJson(violation: ValueViolation): Json {
+  return { pointer: violation.pointer, keyword: violation.keyword, ...optional('property', violation.property) };
 }
 
 function checkFinding(scope: Scope, check: Check, violations: Outcome): Finding[] {
@@ -120,7 +145,7 @@ function checkFinding(scope: Scope, check: Check, violations: Outcome): Finding[
     treeFinding(scope.tree, check.rule, {
       template,
       ...originLocation(scope.assembled, check.at),
-      actual: { value: check.value, violations: violations.map((v) => ({ pointer: v.pointer, keyword: v.keyword })) },
+      actual: { value: check.value, violations: violations.map(violationJson) },
       related,
     }),
   ];
@@ -137,11 +162,11 @@ export const VALUES_STAGE: Stage = {
     const checks = [...walkContexts(assembled.document, ROOT_CONTEXTS.openapi)].flatMap(checksOf);
     const outcomes = await cached(
       ctx.cache,
-      { kind: 'values', input: assembled.document },
+      { kind: CACHE_KIND, input: assembled.document },
       {
-        compute: () => validated(documentValidator(assembled.document), checks),
+        compute: () => validated(assembled.document, checks),
         accept: cachedOutcomes(checks),
-        store: (list) => list.map((outcome) => (outcome === null ? null : outcome.map((item) => ({ ...item })))),
+        store: (list) => list.map((outcome) => (outcome === null ? null : outcome.map(violationJson))),
       },
     );
     return { findings: checks.flatMap((check, index) => checkFinding(scope, check, outcomes[index] ?? null)) };

@@ -38,6 +38,33 @@ describe('engine stage', () => {
     expect(summary?.context?.endpoint).toBe('getOrder');
   });
 
+  it('locates a path-level problem at the endpoint files of the path, not at openapi.yaml (issues-11)', async () => {
+    const operation = {
+      summary: 's',
+      tags: ['orders'],
+      responses: { '200': { description: 'x' }, '400': { description: 'x' } },
+    };
+    const files = withFiles(shared, {
+      'api/things/listThings.yaml': endpointFile('GET /things/', operation),
+      'api/things/createThing.yaml': endpointFile('POST /things/', operation),
+    });
+    const [slash, ...rest] = await stageFindings(ENGINE_STAGE, files);
+    expect(rest).toEqual([]);
+    expect(slash?.rule).toBe('OA-005');
+    expect(slash?.location).toMatchObject({
+      file: 'api/things/listThings.yaml',
+      pointer: '/x-aspec-endpoint',
+      range: { startLine: 2 },
+    });
+    expect(slash?.related).toEqual([
+      expect.objectContaining({ file: 'api/things/createThing.yaml', pointer: '/x-aspec-endpoint', role: 'endpoint' }),
+    ]);
+    expect(slash?.context?.endpoint).toBe('listThings');
+    const single = withFiles(shared, { 'api/things/listThings.yaml': endpointFile('GET /things/', operation) });
+    const [alone] = await stageFindings(ENGINE_STAGE, single);
+    expect([alone?.location.file, alone?.related]).toEqual(['api/things/listThings.yaml', undefined]);
+  });
+
   it('is blocked while a reference does not resolve', async () => {
     const files = withFiles(shared, { [GET]: (shared[GET] ?? '').replace('OrderId.yaml', 'Nope.yaml') });
     const result = await checkFiles(files, { stages: [REFERENCES_STAGE, ENGINE_STAGE] });

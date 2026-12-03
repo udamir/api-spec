@@ -111,6 +111,20 @@ describe('fix planner', () => {
     expect(plan.fixes.every((fix) => fix.kind === 'manual' && fix.sha256 !== undefined)).toBe(true);
   });
 
+  it('drops the exclusion of a field the target requires (ME-007 target-required-excluded)', async () => {
+    const files = withFiles(shared, {
+      'schemas/Base.yaml': modelFile({ type: 'object', required: ['a'], properties: { a: { type: 'string' } } }),
+      'schemas/View.yaml': modelFile({ properties: { v: { $ref: './Base.yaml#/v1.0', properties: { a: false } } } }),
+    });
+    const fix = (await planOf(files)).plan.fixes.find((item) => item.rule === 'ME-007');
+    expect(fix?.choices?.map((choice) => [choice.label, choice.changes])).toEqual([
+      [
+        'Drop the exclusion of the field',
+        { file: 'schemas/View.yaml', remove: [{ path: '/properties/v/properties/a' }] },
+      ],
+    ]);
+  });
+
   it('plans conditional fixes only when selected with --only, and only the selected rules', async () => {
     const tree = await buildTree(petFiles());
     const findings = (await checkFiles(petFiles())).findings.filter((finding) => finding.rule === 'SC-011');

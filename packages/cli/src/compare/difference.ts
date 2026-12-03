@@ -212,6 +212,5 @@ function difference(before: At, after: At, walk: Walk): PointerPair | undefined 
 export function firstDifference(before: ModelNode, after: ModelNode, docs: SourceDocs = {}): PointerPair | undefined {
   if (before.hash === after.hash) return undefined;
   const found = difference({ node: before, pointer: before.src }, { node: after, pointer: after.src }, { docs });
-  /* v8 ignore next -- defensive: tables whose members all pair equally differ only in their entry; never report "equal" */
   return found ?? { before: before.src, after: after.src };
 }

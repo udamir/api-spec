@@ -7,6 +7,7 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { stripControls } from '../report/index.ts';
 import { optional, type Json } from '../util/index.ts';
 import { fallbackMerge } from './fallback.ts';
 import { mergeFile, type FileMergeResult } from './file.ts';
@@ -218,9 +219,14 @@ export async function mainDriver(
   return outcome.exitCode;
 }
 
+/** A repository path for the terminal: no escape sequences, controls or line breaks (the path is untrusted). */
+function displayPath(path: string): string {
+  return stripControls(path).replaceAll(/[\t\n]/g, ' ');
+}
+
 /** One line about a merge that left conflicts. */
 export function summary(outcome: DriverOutcome): string {
-  if (outcome.fallback !== undefined)
-    return `${outcome.path}: merged line by line (${outcome.fallback}); conflicts remain`;
-  return `${outcome.path}: ${outcome.conflicts.length} conflict(s)`;
+  const path = displayPath(outcome.path);
+  if (outcome.fallback !== undefined) return `${path}: merged line by line (${outcome.fallback}); conflicts remain`;
+  return `${path}: ${outcome.conflicts.length} conflict(s)`;
 }

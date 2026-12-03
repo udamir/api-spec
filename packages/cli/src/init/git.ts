@@ -80,9 +80,24 @@ async function requireRepository(ctx: GitContext): Promise<void> {
   if (!(await isWorkTree(ctx))) throw new AspecError('missing', { rule: 'RT-002', template: 'not-a-repository' });
 }
 
+function isMissing(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'ENOENT';
+}
+
+/** The hook's text, `undefined` when there is none, `null` when one exists but cannot be read. */
+async function existingHook(path: string): Promise<string | null | undefined> {
+  try {
+    return await readFile(path, 'utf8');
+  } catch (error) {
+    return isMissing(error) ? undefined : null;
+  }
+}
+
+/** Writes the hook unless another one is there: a hook aspec did not write, or cannot read, is kept. */
 async function installHook(gitDir: string, command: AspecCommand): Promise<string> {
   const path = join(gitDir, 'hooks', 'pre-commit');
-  const existing = await readFile(path, 'utf8').catch(() => undefined);
+  const existing = await existingHook(path);
+  if (existing === null) return 'kept-unreadable';
   if (existing !== undefined && !existing.includes(HOOK_MARK)) return 'kept-existing';
   await mkdir(join(gitDir, 'hooks'), { recursive: true });
   await writeFile(path, hookScript(command));

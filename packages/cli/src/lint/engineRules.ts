@@ -56,7 +56,8 @@ export const ENGINE_MAP: readonly EngineRule[] = [
     id: 'OA-007',
     level: 'E',
     title: 'security-links',
-    description: 'A security requirement names an undefined scheme or an undefined scope.',
+    description:
+      'An operation has no security requirement while the document declares none, or a security requirement names an undefined scheme or an undefined scope.',
     redocly: ['security-defined', 'security-scopes-defined'],
   },
   {
@@ -98,7 +99,7 @@ export const ENGINE_MAP: readonly EngineRule[] = [
     id: 'SC-001',
     level: 'E',
     title: 'schema-type',
-    description: 'A schema keyword does not apply to the schema type (properties on a string, items on an object).',
+    description: 'A schema keyword does not apply to the schema type (items on an object, properties on an array).',
     redocly: ['no-schema-type-mismatch'],
   },
   {

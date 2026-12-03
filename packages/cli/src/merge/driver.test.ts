@@ -216,6 +216,22 @@ describe('summary and mergeRecord', () => {
     expect(summary(outcome)).toBe('x.yaml: merged line by line (markers); conflicts remain');
   });
 
+  it('strips terminal controls and line breaks from the path (code-002)', () => {
+    const path = `a\u001b]0;owned\u0007b\u001b[31m\nc\td\u202e.yaml`;
+    const conflicted: DriverOutcome = {
+      exitCode: 1,
+      path,
+      clean: false,
+      conflicts: [],
+      events: [],
+      operation: { kind: 'none' },
+    };
+    expect(summary(conflicted)).toBe('ab c d.yaml: 0 conflict(s)');
+    expect(summary({ ...conflicted, fallback: 'markers' })).toBe(
+      'ab c d.yaml: merged line by line (markers); conflicts remain',
+    );
+  });
+
   it('records the fallback and the events', () => {
     expect(mergeRecord(outcome)).toEqual({
       clean: false,

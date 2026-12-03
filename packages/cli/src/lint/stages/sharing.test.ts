@@ -87,6 +87,24 @@ describe('sharing stage', () => {
     expect(findings[1]?.related).toEqual([{ file: 'schemas/errors/Error.yaml', role: 'error-model' }]);
   });
 
+  it('leaves a reference into another endpoint file to RV-015, not IS-009 (issues-18)', async () => {
+    const files = withFiles(shared, {
+      'api/x/getX.yaml': endpointFile('GET /x', {
+        responses: {
+          '200': {
+            description: 'x',
+            content: {
+              'application/json': {
+                schema: { $ref: '../orders/createOrder.yaml#/requestBody/content/application~1json/schema' },
+              },
+            },
+          },
+        },
+      }),
+    });
+    expect(await stageFindings(SHARING_STAGE, files)).toEqual([]);
+  });
+
   it('reports header parameters OpenAPI ignores or that carry credentials (IS-011)', async () => {
     const files = withFiles(shared, {
       'aspec.yaml': `${shared['aspec.yaml'] ?? ''}lint:\n  credentialHeaderPatterns:\n    - api-?key\n    - '('\n`,
