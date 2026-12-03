@@ -1,6 +1,7 @@
 /**
  * `aspec changelog` (AD §13.2): rendered from the migrations in the inventory, in merge order. Each migration's change
- * is the diff of the commit that appended its inventory line against that commit's first parent; an unmerged migration
+ * is the diff from the first parent of the commit that appended its inventory line to the commit before the next
+ * migration's listing commit (or the end of the range: migrations-006); an unmerged migration
  * (`--migration <tag>`) is diffed against its expected tree. Per ticket: title, endpoints changed with their class
  * (breaking first), new endpoint versions, deprecations, removals, model versions moved, recorded resolutions.
  * `--by endpoint` lists every endpoint's versions with their tickets (`x-aspec-versions`), `--by model` every model
@@ -95,9 +96,11 @@ class SideCache {
 
 const CLASS_ORDER: Readonly<Record<EndpointItem['class'], number>> = {
   breaking: 0,
-  'non-breaking': 1,
-  annotation: 2,
-  none: 3,
+  risky: 1,
+  deprecated: 2,
+  'non-breaking': 3,
+  annotation: 4,
+  none: 5,
 };
 
 interface EntryInput {
@@ -201,6 +204,8 @@ export function entryOf(input: EntryInput): ChangelogEntry {
 
 interface Context {
   readonly git: GitContext;
+  /** The end of the range: the last migration's change ends here */
+  readonly revision: string;
   readonly options: ChangelogOptions;
   readonly commits: ReadonlyMap<string, InventoryCommit>;
   readonly sides: SideCache;
@@ -208,7 +213,7 @@ interface Context {
 
 async function mergedEntry(context: Context, tag: string, record: InventoryCommit): Promise<ChangelogEntry> {
   const base = await context.sides.get(record.parent);
-  const head = await context.sides.get(record.commit);
+  const head = await context.sides.get(record.end ?? context.revision);
   const migration = head.migrations.get(tag);
   const diff = diffSides({ base, head });
   return entryOf({
@@ -340,7 +345,7 @@ export async function buildChangelog(options: ChangelogOptions): Promise<Changel
   const range = await rangeOf(git, options);
   const commits = await inventoryCommits(git, range.revision);
   const sides = new SideCache(git);
-  const context: Context = { git, options, commits, sides };
+  const context: Context = { git, options, commits, sides, revision: range.revision };
   let list: ChangelogEntry[] = [];
   try {
     if (options.by !== 'model') list = await entries(context, range.tags);

@@ -14,7 +14,8 @@ import {
 import { buildGraph, reach } from '../graph/index.ts';
 import { filesOfKind, type Tree, type TreeFile } from '../layout/index.ts';
 import { CHANGE_LISTS, type ChangeLists, type ModelFile } from '../revision/index.ts';
-import { childPointer, optional, sortCodePoint } from '../util/index.ts';
+import { childPointer, deepEqual, optional, sortCodePoint, type Json } from '../util/index.ts';
+import { isCascadeEntry, withCanonicalRefs } from './refMoves.ts';
 import type { NodeEntry } from './entries.ts';
 import type { ChangedFile } from './files.ts';
 import { nameOf, type Renames } from './renames.ts';
@@ -36,7 +37,8 @@ function changeKey(change: ClassifiedChange): string {
 }
 
 /**
- * Request class / response class → kind: a tightening breaks writers (requests), a loosening readers (responses).
+ * Request class / response class → kind: a tightening breaks writers (requests), a loosening readers (responses) or
+ * surprises them (risky); a deprecation is documentation with its own class.
  * `none`: the field is not part of data at that position (`readOnly` in requests, `writeOnly` in responses).
  */
 const BY_CLASSES: ReadonlyMap<string, FieldKind> = new Map<string, FieldKind>([
@@ -51,6 +53,12 @@ const BY_CLASSES: ReadonlyMap<string, FieldKind> = new Map<string, FieldKind>([
   ['annotation/breaking', 'loosened'],
   ['non-breaking/none', 'loosened'],
   ['none/breaking', 'loosened'],
+  ['non-breaking/risky', 'loosened'],
+  ['annotation/risky', 'loosened'],
+  ['none/risky', 'loosened'],
+  ['deprecated/deprecated', 'documentation'],
+  ['deprecated/none', 'documentation'],
+  ['none/deprecated', 'documentation'],
 ]);
 
 /** The kind a change has whatever its classes: a reference move, a property added, removed or excluded. */
@@ -115,19 +123,46 @@ export function entryChanges(entry: ChangeLists & { readonly new?: true; readonl
   return [...created, ...renames, ...items];
 }
 
-function recorded(before: ModelFile | undefined, after: ModelFile | undefined): RecordedEntry[] {
-  const known = new Set(before?.history.map((record) => record.version));
-  return (after?.history ?? [])
+function recorded(input: ModelsInput, sides: Sides): RecordedEntry[] {
+  const { before, after } = sides;
+  const known = new Set(before?.model?.history.map((record) => record.version));
+  const files = [after?.path, before?.path].filter((path) => path !== undefined);
+  return (after?.model?.history ?? [])
     .filter((record) => !known.has(record.version))
-    .map((record) => ({ version: record.version, tag: record.entry.tag, changes: entryChanges(record.entry) }));
+    .map((record) => {
+      const migration = input.head.migrations.get(record.entry.tag);
+      const cascade = isCascadeEntry(record, { files, ...optional('migration', migration) });
+      return {
+        version: record.version,
+        tag: record.entry.tag,
+        changes: entryChanges(record.entry),
+        ...(cascade ? { cascade: true as const } : {}),
+      };
+    });
 }
 
-function moveOf(file: ChangedFile, before: TreeFile | undefined, after: TreeFile | undefined): ModelMove {
+/**
+ * Both contents with their references as the head file writes them, a moved model file at its new path
+ * (migrations-007): re-pointing a reference to a moved file is no change of the target.
+ */
+function compared(input: ModelsInput, sides: { before: TreeFile; after: TreeFile }): { before: Json; after: Json } {
+  const moved = new Map([...input.renames.models].map(([head, base]) => [base, head]));
+  const to = sides.after.path;
+  return {
+    before: withCanonicalRefs(sides.before.content, { from: sides.before.path, to, moved }),
+    after: withCanonicalRefs(sides.after.content, { from: to, to, moved: new Map() }),
+  };
+}
+
+function moveOf(input: ModelsInput, file: ChangedFile, sides: Sides): ModelMove {
+  const { before, after } = sides;
   if (after === undefined) return 'deleted';
   if (before === undefined) return 'new';
   if (file.formattingOnly) return 'none';
   const role = after.kind === 'example-model' ? 'example' : 'model';
-  return fileVersionMove({ role, before: before.content, after: after.content }).move;
+  const contents = compared(input, { before, after });
+  const move = fileVersionMove({ role, ...contents }).move;
+  return move === 'none' && !deepEqual(before.content, after.content) ? 'revision' : move;
 }
 
 class Reach {
@@ -198,10 +233,12 @@ export function withRenames(fields: readonly FieldChange[], renames: ReadonlyMap
   return out;
 }
 
-function fieldsOf(file: ChangedFile, sides: Sides): FieldChange[] {
+function fieldsOf(input: ModelsInput, file: ChangedFile, sides: Sides): FieldChange[] {
   const { before, after } = sides;
   if (file.formattingOnly || before === undefined || after?.kind !== 'schema-model') return [];
-  return withRenames(fieldChanges(before, after), recordedRenames(before.model, after.model));
+  const contents = compared(input, { before, after });
+  const changes = fieldChanges({ ...before, content: contents.before }, { ...after, content: contents.after });
+  return withRenames(changes, recordedRenames(before.model, after.model));
 }
 
 /** Name, status and versions of a model item. */
@@ -218,7 +255,7 @@ function identity(file: ChangedFile, sides: Sides) {
 }
 
 function modelItem(input: ModelsInput, file: ChangedFile, sides: Sides, reached: Reach): ModelItem {
-  const move = moveOf(file, sides.before, sides.after);
+  const move = moveOf(input, file, sides);
   const tree = sides.after === undefined ? input.base.tree : input.head.tree;
   return {
     id: `model:${file.path}`,
@@ -226,8 +263,8 @@ function modelItem(input: ModelsInput, file: ChangedFile, sides: Sides, reached:
     ...identity(file, sides),
     move,
     codeOwner: move === 'major',
-    fields: fieldsOf(file, sides),
-    recorded: recorded(sides.before?.model, sides.after?.model),
+    fields: fieldsOf(input, file, sides),
+    recorded: recorded(input, sides),
     endpoints: reached.endpoints(tree, file.path),
     cascade: cascadeOf(input.nodes, file.path),
   };

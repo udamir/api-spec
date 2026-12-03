@@ -207,7 +207,7 @@ describe('S1: five tasks branch from the same master commit', () => {
       },
       { file: 'schemas/Warehouse.yaml', rename: [{ path: '/properties/zip', to: 'postalCode' }] },
     ]);
-    expect(Object.keys(yamlValue(await fileAt(t4, 'schemas/Warehouse.yaml')))).toEqual(['v2.0', 'migrations']);
+    expect(Object.keys(yamlValue(await fileAt(t4, 'schemas/Warehouse.yaml')))).toEqual(['v1.1', 'migrations']);
   });
 
   it('S1 T5 SHOP-105: a captured $ref to ../../schemas/Missing.yaml#/v1.0 fails check with RF-002 at its file, pointer and line', () => {
@@ -333,7 +333,7 @@ const VERDICTS: Readonly<Record<string, Readonly<Record<string, Json>>>> = {
   'SHOP-102': { highestClass: 'non-breaking', added: 1, deprecated: 0, changed: 0 },
   'SHOP-103': { highestClass: 'non-breaking', added: 0, deprecated: 0, changed: 4 },
   'SHOP-104': { highestClass: 'none', added: 0, deprecated: 0, changed: 0 },
-  'SHOP-105': { highestClass: 'non-breaking', added: 1, deprecated: 1, changed: 1 },
+  'SHOP-105': { highestClass: 'deprecated', added: 1, deprecated: 1, changed: 1 },
 };
 
 function verdictOf(mr: ReadonlyMap<string, string>): JsonObject {
@@ -565,7 +565,7 @@ describe('S3: after the queue', () => {
 
   it('S3 diff --base v1.0.0 matches the golden release report: 2 endpoints added, 1 deprecated, no breaking change', async () => {
     expect(field(s.release.diff, 'verdict')).toMatchObject({
-      highestClass: 'non-breaking',
+      highestClass: 'deprecated',
       endpoints: { added: 2, removed: 0, deprecated: 1 },
     });
     for (const name of ['s3/release.md', 's3/release.json'])

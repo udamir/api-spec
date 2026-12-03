@@ -13,4 +13,4 @@ From the start to `HEAD`.
 ### `types/OrderStatus.yaml`
 
 - `v1.0` `BASELINE`
-- `v2.0` `SHOP-1`: `Add the archived order status` (`add /enum/-`)
+- `v2.0` `SHOP-1`: `Add the archived order status` (`add /enum/-`, `add /maxLength`)

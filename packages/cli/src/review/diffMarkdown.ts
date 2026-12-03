@@ -139,7 +139,8 @@ function fieldLine(field: FieldChange): string {
 function modelDetails(item: ModelItem): string[] {
   const fields = item.fields.map(fieldLine);
   const recorded = item.recorded.map(
-    (entry) => `- Recorded by ${code(entry.tag)} (${code(entry.version)}): ${listMd(entry.changes)}`,
+    (entry) =>
+      `- ${entry.cascade === true ? 'Reference updates by' : 'Recorded by'} ${code(entry.tag)} (${code(entry.version)}): ${listMd(entry.changes)}`,
   );
   const lines = [
     ...(item.from === undefined ? [] : [`- Renamed from ${code(item.from)}`]),
@@ -256,6 +257,11 @@ function collapse(items: readonly EndpointItem[]): EndpointItem[][] {
   return [...groups.values()];
 }
 
+/** `deprecated, risky`; a deprecated endpoint whose worst change is the deprecation says it once. */
+function statusAndClass(item: EndpointItem): string {
+  return item.status === item.class ? item.status : `${item.status}, ${classMd(item.class)}`;
+}
+
 function endpointBlock(items: readonly EndpointItem[]): string[] {
   const [first] = items;
   /* v8 ignore next -- collapse never yields an empty group */
@@ -264,7 +270,7 @@ function endpointBlock(items: readonly EndpointItem[]): string[] {
   const count = items.length === 1 ? '' : `${items.length} endpoints: `;
   const more = items.length > 20 ? `, and ${items.length - 20} more` : '';
   const body = [...endpointBody(first), ...versionsLine(items)];
-  const heading = `#### ${count}${titles}${more}: ${first.status}, ${classMd(first.class)}`;
+  const heading = `#### ${count}${titles}${more}: ${statusAndClass(first)}`;
   return body.length === 0 ? [heading] : [heading, '', ...body];
 }
 

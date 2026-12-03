@@ -4,9 +4,9 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 
 ### 1. Verdict
 
-**Breaking: 0 endpoints added, 0 removed, 3 changed (1 deprecated).**
+**Risky: 0 endpoints added, 0 removed, 3 changed (1 deprecated).**
 
-- Highest class: **breaking**
+- Highest class: risky
 - Approval required: **yes** (policy change, major model version)
 
 ### 2. Migrations
@@ -29,8 +29,9 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 
 #### `types/OrderStatus.yaml`
 
-- enum value `archived`: loosened (request non-breaking, response **breaking**)
-- Recorded by `SHOP-1` (`v2.0`): `add /enum/-`
+- enum value `archived`: loosened (request non-breaking, response risky)
+- `maxLength`: tightened (request **breaking**, response non-breaking)
+- Recorded by `SHOP-1` (`v2.0`): `add /enum/-`, `add /maxLength`
 - Reaches 3: `createOrder`, `fetchOrder`, `listOrders`
 - Cascade: 2 endpoint files moved their reference: `api/orders/createOrder.yaml`, `api/orders/listOrders.yaml`
 
@@ -50,24 +51,27 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 
 ### 6. Endpoints
 
-#### `GET /orders` (`listOrders`): deprecated, **breaking**
+#### `GET /orders` (`listOrders`): deprecated, risky
 
-- response `200` → `items[]` → `status`: enum value `archived` added (**breaking**)
+- response `200` → `items[]` → `status`: enum value `archived` added (risky)
+- response `200` → `items[]` → `status` → `maxLength`: added (non-breaking)
 - Groups: `BadRequest`
 - Revisions: `v1.1` (`SHOP-1`), `v1.2` (`SHOP-2`), `v1.3` (`SHOP-3`)
 
-#### `GET /orders/{orderId}` (`fetchOrder`): changed, **breaking**
+#### `GET /orders/{orderId}` (`fetchOrder`): changed, risky
 
-- `operationId`: changed from `getOrder` to `fetchOrder` (**breaking**)
-- response `200` → `status`: enum value `archived` added (**breaking**)
+- `operationId`: changed from `getOrder` to `fetchOrder` (documentation)
+- response `200` → `status`: enum value `archived` added (risky)
+- response `200` → `status` → `maxLength`: added (non-breaking)
 - response `200` → `total` → `amount` → `description`: added (documentation)
 - Groups: `Money`
 - Revisions: `v1.1` (`SHOP-1`), `v1.2` (`SHOP-2`), `v1.3` (`SHOP-3`)
 
-#### `POST /orders` (`createOrder`): changed, **breaking**
+#### `POST /orders` (`createOrder`): changed, risky
 
 - request → `total` → `amount` → `description`: added (documentation)
-- response `201` → `status`: enum value `archived` added (**breaking**)
+- response `201` → `status`: enum value `archived` added (risky)
+- response `201` → `status` → `maxLength`: added (non-breaking)
 - response `201` → `total` → `amount` → `description`: added (documentation)
 - Groups: `Money`
 - Revisions: `v1.1` (`SHOP-1`), `v1.2` (`SHOP-2`)
@@ -78,7 +82,7 @@ Base `<sha:init>` (`<sha:init>`) → head `<sha:shop-3>` (`<sha:shop-3>`): compl
 
 ### 8. Decisions
 
-- `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (**breaking**); the target's change came from `SHOP-2`; note `Kept the wording of the target`
+- `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (risky); the target's change came from `SHOP-2`; note `Kept the wording of the target`
 
 ### 9. Unclassified
 

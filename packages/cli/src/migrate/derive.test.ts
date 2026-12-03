@@ -19,7 +19,7 @@ function rows(expected: ExpectedOk): Record<string, string> {
 }
 
 describe('derive: versions and the cascade (AD §7)', () => {
-  it('moves a type, the schemas that reference it and every endpoint that reaches them', async () => {
+  it('moves a type, the schemas that reference it and every endpoint that reaches them; a risky-only change is a revision (D1)', async () => {
     const result = await appliedOk([
       { file: 'types/OrderStatus.yaml', add: [{ path: '/enum/-', value: 'cancelled' }] },
     ]);
@@ -28,14 +28,14 @@ describe('derive: versions and the cascade (AD §7)', () => {
       'api/orders/getOrder.yaml': 'v1.0 v1.1 revision',
       'api/orders/listOrders.yaml': 'v1.0 v1.1 revision',
       [ORDER]: 'v1.0 v1.1 revision',
-      'types/OrderStatus.yaml': 'v1.0 v2.0 major',
+      'types/OrderStatus.yaml': 'v1.0 v1.1 revision',
     });
     expect(valueOf(result, ORDER, '/migrations/v1.1')).toEqual({
       tag: 'LB-1',
       file: ORDER,
-      update: [{ path: '/properties/status/$ref', value: '../types/OrderStatus.yaml#/v2.0' }],
+      update: [{ path: '/properties/status/$ref', value: '../types/OrderStatus.yaml#/v1.1' }],
     });
-    expect(valueOf(result, 'types/OrderStatus.yaml', '/migrations/v2.0')).toEqual({
+    expect(valueOf(result, 'types/OrderStatus.yaml', '/migrations/v1.1')).toEqual({
       tag: 'LB-1',
       file: 'types/OrderStatus.yaml',
       add: [{ path: '/enum/-', value: 'cancelled' }],

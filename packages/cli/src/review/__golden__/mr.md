@@ -30,9 +30,9 @@ None.
 
 ##### `DELETE /orders/{orderId}` (`cancelOrder`): removed, **breaking**
 
-##### `GET /orders/{orderId}` (`fetchOrder`): changed, **breaking**
+##### `GET /orders/{orderId}` (`fetchOrder`): changed, documentation
 
-- `operationId`: changed from `getOrder` to `fetchOrder` (**breaking**)
+- `operationId`: changed from `getOrder` to `fetchOrder` (documentation)
 - Revisions: `v1.3` (`SHOP-3`)
 
 - No API change, only version and reference updates: `listOrders`
@@ -49,8 +49,8 @@ None.
 ### Changelog entry
 
 - **breaking**: `DELETE /orders/{orderId}` (`cancelOrder`) removed
-- **breaking**: `GET /orders/{orderId}` (`fetchOrder`) changed, now `v1.3`
-  - `operationId`: changed from `getOrder` to `fetchOrder` (**breaking**)
+- documentation: `GET /orders/{orderId}` (`fetchOrder`) changed, now `v1.3`
+  - `operationId`: changed from `getOrder` to `fetchOrder` (documentation)
 - Removed: `DELETE /orders/{orderId}`
 - Endpoint revisions without an API change: `listOrders v1.3`
 - Resolution: `SHOP-3` `c0ffee000001` (K1) `api/orders/listOrders.yaml` `/responses/400/description`: took the target's value (no API change); the target's change came from `SHOP-2`; note `Kept the wording of the target`

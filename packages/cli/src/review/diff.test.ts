@@ -78,7 +78,7 @@ describe('diff over a migration history', () => {
 
   it('covers each section of AD §13.1', () => {
     expect(full.verdict).toMatchObject({
-      highestClass: 'breaking',
+      highestClass: 'risky',
       approvalRequired: true,
       policyApprovalRequired: true,
       codeOwnerRequired: true,
@@ -170,7 +170,7 @@ describe('diff of shared-mode trees', () => {
     const diff = await diffOf(base, head);
     expect(diff.unclassified).toEqual([]);
     const order = diff.models.find((item) => item.file === 'schemas/Order.yaml');
-    expect(order).toMatchObject({ before: 'v1.0', after: 'v1.1', move: 'major', recorded: [{ tag: 'SHOP-7' }] });
+    expect(order).toMatchObject({ before: 'v1.0', after: 'v1.1', move: 'revision', recorded: [{ tag: 'SHOP-7' }] });
     expect(order?.cascade).toEqual([
       'api/orders/createOrder.yaml',
       'api/orders/getOrder.yaml',
@@ -183,13 +183,50 @@ describe('diff of shared-mode trees', () => {
       move: 'none',
     });
     expect(diff.renames).toMatchObject([{ kind: 'model', from: 'Money', to: 'Amount', breakingForClients: true }]);
-    expect(diff.document?.changes.map((change) => change.keyword)).toEqual(['info', 'securitySchemes']);
+    expect(diff.document?.changes.map((change) => change.keyword)).toEqual(['info', 'description']);
     expect(diff.verdict.noApiChangeFiles.formatting).toBe(1);
     const md = renderDiffMarkdown(diff);
     expect(md).toContain('#### Document');
     expect(md).toContain('- Renamed from `schemas/Money.yaml`');
     expect(md).toContain('- model `Money` → `Amount`');
     expect(md).toContain('- No API change in 1 reformatted file');
+  });
+
+  it('migrations-007: gives the referrers of a pure model-file move a revision, no breaking field and no approval', async () => {
+    let head = replaced(base, 'schemas/Order.yaml', 'v1.0:\n', 'v1.1:\n');
+    head = replaced(head, 'schemas/Order.yaml', './Money.yaml#/v1.0', './Amount.yaml#/v1.0');
+    head = replaced(
+      head,
+      'schemas/Order.yaml',
+      '    note: Import of contracts/orders.yaml (OpenAPI 3.1.0, mode shared), component Order; Customer inline (one user)\n',
+      '    note: Import of contracts/orders.yaml (OpenAPI 3.1.0, mode shared), component Order; Customer inline (one user)\n  v1.1:\n    tag: SHOP-8\n    file: schemas/Order.yaml\n    update:\n      - path: /properties/total/$ref\n        value: ./Amount.yaml#/v1.0\n',
+    );
+    head = replaced(head, 'api/orders/createOrder.yaml', 'schemas/Money.yaml#/v1.0', 'schemas/Amount.yaml#/v1.0');
+    const { 'schemas/Money.yaml': money, ...rest } = head;
+    head = {
+      ...rest,
+      'schemas/Amount.yaml': money ?? '',
+      'migrations/SHOP-8.yaml':
+        "migration: SHOP-8\ntag: SHOP-8\ntitle: Move Money\nchanges:\n  - file: schemas/Money.yaml\n    rename:\n      - path: ''\n        to: schemas/Amount.yaml\n",
+    };
+    for (const path of ['api/orders/listOrders.yaml', 'api/orders/getOrder.yaml', 'api/orders/createOrder.yaml'])
+      head = replaced(
+        replaced(head, path, 'Order.yaml#/v1.0', 'Order.yaml#/v1.1'),
+        path,
+        '  v1.0: BASELINE\n',
+        '  v1.0: BASELINE\n  v1.1: SHOP-8\n',
+      );
+    const diff = await diffOf(base, head);
+    const order = diff.models.find((item) => item.file === 'schemas/Order.yaml');
+    expect(order).toMatchObject({ before: 'v1.0', after: 'v1.1', move: 'revision', codeOwner: false, fields: [] });
+    expect(order?.recorded).toEqual([
+      { version: 'v1.1', tag: 'SHOP-8', changes: ['update /properties/total/$ref'], cascade: true },
+    ]);
+    expect(diff.verdict).toMatchObject({ approvalRequired: false, codeOwnerRequired: false, highestClass: 'none' });
+    const md = renderDiffMarkdown(diff);
+    expect(md).not.toContain('major');
+    expect(md).not.toContain('Recorded by `SHOP-8`');
+    expect(md).toContain('- Reference updates by `SHOP-8` (`v1.1`): `update /properties/total/$ref`');
   });
 
   it('collapses endpoints with the same change and reports examples, moves and markers', async () => {

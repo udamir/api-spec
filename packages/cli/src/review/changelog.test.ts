@@ -21,6 +21,9 @@ function version(text: string | undefined, tag: string): string {
   return (text ?? '').replace('  v1.0: BASELINE\n', `  v1.0: BASELINE\n  v1.1: ${tag}\n`);
 }
 
+const readOrdersMigration = (title: string): string =>
+  `migration: M-1\ntag: M-1\ntitle: ${title}\nchanges:\n  - file: api/orders/getOrder.yaml\n    update:\n      - path: /summary\n        value: Read an order\n`;
+
 describe('changelog', () => {
   let history: ReviewHistory;
 
@@ -159,17 +162,59 @@ describe('changelog of a history that starts with migrations', () => {
   });
 });
 
+describe('changelog of a migration made in several commits (migrations-006)', () => {
+  it('attributes every commit up to the next listing to the migration, not only the commit that listed it', async () => {
+    const repo = await gitSandbox();
+    const tree = ordersFiles('shared');
+    await repo.write({ ...tree, 'migrations.yaml': inventory([]) });
+    await repo.commit('init');
+    await repo.write({ 'migrations/M-1.yaml': readOrdersMigration('Started') });
+    await repo.commit('migration new');
+    await repo.write({ 'migrations.yaml': inventory(['M-1']) });
+    const listing = await repo.commit('first apply: nothing yet');
+    await repo.write({
+      'migrations/M-1.yaml': readOrdersMigration('Read orders'),
+      'api/orders/getOrder.yaml': version(tree['api/orders/getOrder.yaml'], 'M-1').replace(
+        'summary: Get',
+        'summary: Read',
+      ),
+    });
+    await repo.commit('the change');
+    await repo.write({
+      'migrations.yaml': inventory(['M-1', 'M-2']),
+      'migrations/M-2.yaml': 'migration: M-2\ntag: M-2\ntitle: Next\nchanges: []\n',
+    });
+    await repo.commit('next migration listed');
+    await repo.write({
+      'api/orders/listOrders.yaml': version(tree['api/orders/listOrders.yaml'], 'M-2').replace(
+        'summary: List',
+        'summary: Page',
+      ),
+    });
+    await repo.commit('the next change');
+    const changelog = await buildChangelog({ cwd: repo.dir, by: 'ticket' });
+    expect(
+      changelog.entries.map((entry) => [entry.tag, entry.commit, entry.endpoints.map((item) => item.operationId)]),
+    ).toEqual([
+      ['M-1', listing, ['getOrder']],
+      ['M-2', expect.any(String), ['listOrders']],
+    ]);
+    expect(changelog.entries[0]?.title).toBe('Read orders');
+    expect(renderChangelogMarkdown(changelog)).not.toContain('No API change');
+  });
+});
+
 describe('inventory history', () => {
   it('finds the commit that appended each line, through removals and root commits', async () => {
     const repo = await gitSandbox();
     await repo.write({ 'migrations.yaml': inventory(['A-1']) });
     const root = await repo.commit('root');
     await repo.remove(['migrations.yaml']);
-    await repo.commit('removed');
+    const removed = await repo.commit('removed');
     await repo.write({ 'migrations.yaml': inventory(['A-1', 'A-2']) });
     const back = await repo.commit('back');
     const commits = await inventoryCommits(repo, 'HEAD');
-    expect(commits.get('A-1')).toEqual({ commit: root, tags: ['A-1'] });
+    expect(commits.get('A-1')).toEqual({ commit: root, tags: ['A-1'], end: removed });
     expect(commits.get('A-2')?.commit).toBe(back);
     expect(await inventoryAt(repo, 'HEAD~1')).toEqual([]);
     const treeless = await buildChangelog({ cwd: repo.dir, by: 'endpoint' });

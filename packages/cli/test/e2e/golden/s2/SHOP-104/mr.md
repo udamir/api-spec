@@ -16,12 +16,12 @@ None.
 
 | Model | Version | Move | Endpoints |
 | --- | --- | --- | --- |
-| `schemas/Warehouse.yaml` | `v1.0` → `v2.0` | **major**, code owner | 0 |
+| `schemas/Warehouse.yaml` | `v1.0` → `v1.1` | revision | 0 |
 
 ##### `schemas/Warehouse.yaml`
 
-- `zip`: renamed to `postalCode` (**breaking**)
-- Recorded by `SHOP-104` (`v2.0`): `rename /properties/zip to postalCode`
+- `zip`: renamed to `postalCode` (request risky, response non-breaking)
+- Recorded by `SHOP-104` (`v1.1`): `rename /properties/zip to postalCode`
 
 #### 5. Copy groups and response groups
 
@@ -41,7 +41,7 @@ None.
 
 ### Changelog entry
 
-- Model `schemas/Warehouse.yaml`: `v1.0` → `v2.0` (major)
+- Model `schemas/Warehouse.yaml`: `v1.0` → `v1.1` (revision)
 - Resolution: `SHOP-104` `454ce909bb84` (K1) `schemas/Order.yaml` `/properties/note/description`: took the target's value (no API change); the target's change came from `SHOP-103`
 
 ### Validation

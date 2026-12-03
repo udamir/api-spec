@@ -43,12 +43,12 @@ From `v1.0.0` to `HEAD`.
 
 ### `SHOP-104`: `Customer comment and warehouse postal code` (`<sha:merge:SHOP-104>`)
 
-- Model `schemas/Warehouse.yaml`: `v1.0` → `v2.0` (major)
+- Model `schemas/Warehouse.yaml`: `v1.0` → `v1.1` (revision)
 - Resolution: `SHOP-104` `454ce909bb84` (K1) `schemas/Order.yaml` `/properties/note/description`: took the target's value (no API change); the target's change came from `SHOP-103`
 
 ### `SHOP-105`: `Order confirmations need an e-mail address` (`<sha:merge:SHOP-105>`)
 
-- non-breaking: `POST /api/v1/orders` (`createOrder`) deprecated, now `v1.3`, superseded by `createOrderV2`
+- deprecated: `POST /api/v1/orders` (`createOrder`) deprecated, now `v1.3`, superseded by `createOrderV2`
   - response `409`: added (non-breaking)
 - non-breaking: `POST /api/v2/orders` (`createOrderV2`) added, now `v1.0`, new version of `createOrder`
   - Against `createOrder`: request: required `customerEmail` added (**breaking**)

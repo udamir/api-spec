@@ -1,5 +1,5 @@
 /**
- * The change classifier (AD §7.1, §16.3): breaking, non-breaking or annotation, for one schema value at a position
+ * The change classifier (AD §7.1, §16.3): the five classes of api-smart-diff 2.0.2, for one schema value at a position
  * (model files), for every endpoint of two effective models, for the document level, and the version move of a file.
  * Consumed by migration apply (versions, RV-006), diff, changelog and rebase (K5).
  */
@@ -9,9 +9,10 @@ import { NodeFactory, childOf, type ModelNode } from './node.ts';
 import { schemaGraph, schemaRefs } from './refs.ts';
 import { object } from '../oas/index.ts';
 import { SchemaBuilder } from './schema.ts';
-import { newSchemaWalk, schemaChanges, type SchemaWalk } from './classifySchema.ts';
+import { lensOf, newSchemaWalk, schemaChanges, type SchemaWalk } from './classifySchema.ts';
 import { nodeValue, operationFields, operationSite, type OperationScope } from './classifyOperation.ts';
 import { ANNOTATION, BREAKING, NON_BREAKING, sideOf, worstClass, type Side, type Verdict } from './classifyRules.ts';
+import { schemeChangesOf, schemeVerdict } from './classifySecurity.ts';
 import type { ChangeClass, ClassifiedChange, EndpointChanges, Position } from './classifyTypes.ts';
 
 const SCHEMA = object('Schema');
@@ -33,7 +34,7 @@ function schemaNode(nodes: NodeFactory, value: Json): ModelNode {
 export function classifySchemaChange(before: Json, after: Json, position: Position): ClassifiedChange[] {
   const nodes = new NodeFactory();
   const pair = { before: schemaNode(nodes, before), after: schemaNode(nodes, after) };
-  return schemaChanges(newSchemaWalk(), pair, sideOf(position)).map((item) => ({
+  return schemaChanges(newSchemaWalk(), pair, lensOf(sideOf(position))).map((item) => ({
     class: item.class,
     action: item.action,
     keyword: item.keyword,
@@ -150,7 +151,8 @@ function schemeNames(requirements: readonly string[]): Set<string> {
 /**
  * Changes of the security schemes an endpoint requires on both sides (AD §16.3: non-schema components are resolved into
  * their uses): a client of the endpoint now sends another header or token, so it is the endpoint's change, classified
- * like the scheme's (documentation-only edits stay document-level). Requirement changes are `securityChanges`'.
+ * field by field like the scheme's (documentation-only edits stay document-level). Requirement changes are
+ * `securityChanges`'.
  */
 function schemeChanges(models: Models, route: string, endpoint: string | undefined): ClassifiedChange[] {
   const before = schemeNames(getOr(models.security.before, route, []));
@@ -158,13 +160,11 @@ function schemeChanges(models: Models, route: string, endpoint: string | undefin
   return [...after]
     .filter((name) => before.has(name))
     .sort(codePointCompare)
-    .flatMap((name) => {
-      const pair = pairOf(models.before.schemes.get(name), models.after.schemes.get(name));
-      if (pair.before?.hash === pair.after?.hash) return [];
-      const change = documentChange(`/components/securitySchemes/${name}`, pair, schemeVerdict(pair));
-      if (change.class === ANNOTATION) return [];
-      return [{ ...change, context: { ...(endpoint === undefined ? {} : { endpoint }), route } }];
-    });
+    .flatMap((name) =>
+      schemeChangesOf(name, pairOf(models.before.schemes.get(name), models.after.schemes.get(name)))
+        .filter((change) => change.class !== ANNOTATION)
+        .map((change) => ({ ...change, context: { ...(endpoint === undefined ? {} : { endpoint }), route } })),
+    );
 }
 
 /**
@@ -233,13 +233,15 @@ const ROOT_ANNOTATIONS: ReadonlySet<string> = new Set([
   'tags',
   'externalDocs',
   'openapi',
+  '$self',
   'jsonSchemaDialect',
   '~paths',
   '~webhooks',
 ]);
 
 function entriesOf(node: ModelNode): ReadonlyMap<string, ModelNode> {
-  return new Map(node.t === 'map' || node.t === 'omap' ? node.entries : []);
+  /* v8 ignore next -- the model's root (`buildModel`) is always a map */
+  return new Map(node.t === 'map' ? node.entries : []);
 }
 
 function documentChange(
@@ -283,17 +285,6 @@ function rootVerdict(key: string): Verdict & { readonly keyword: string } {
   return { class: annotation ? ANNOTATION : BREAKING, rule: annotation ? 'annotation' : 'uncovered', keyword: key };
 }
 
-function schemeVerdict(pair: {
-  readonly before?: ModelNode;
-  readonly after?: ModelNode;
-}): Verdict & { keyword: string } {
-  if (pair.before === undefined) return { class: NON_BREAKING, rule: 'security-scheme', keyword: 'securitySchemes' };
-  if (pair.after === undefined) return { class: BREAKING, rule: 'security-scheme', keyword: 'securitySchemes' };
-  const fields = differingKeys(entriesOf(pair.before), entriesOf(pair.after)).map((item) => item.key);
-  const documentation = fields.every((key) => key === 'description' || key.startsWith('x-'));
-  return { class: documentation ? ANNOTATION : BREAKING, rule: 'security-scheme', keyword: 'securitySchemes' };
-}
-
 /**
  * Document-level changes: root fields (`info`, `servers`, `tags`, path-level fields are annotations; root `security`
  * is classified per endpoint, so here it is an annotation) and security scheme definitions.
@@ -302,8 +293,10 @@ export function classifyDocument(before: EffectiveModel, after: EffectiveModel):
   const root = differingKeys(entriesOf(before.root), entriesOf(after.root)).map((item) =>
     documentChange(`/${item.key}`, item, rootVerdict(item.key)),
   );
-  const schemes = differingKeys(before.schemes, after.schemes).map((item) =>
-    documentChange(`/components/securitySchemes/${item.key}`, item, schemeVerdict(item)),
+  const schemes = differingKeys(before.schemes, after.schemes).flatMap((item) =>
+    item.before === undefined || item.after === undefined
+      ? [documentChange(`/components/securitySchemes/${item.key}`, item, schemeVerdict())]
+      : schemeChangesOf(item.key, item),
   );
   return [...root, ...schemes];
 }
