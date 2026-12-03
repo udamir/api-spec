@@ -129,6 +129,20 @@ const orderBothWays = (properties: JsonObject, required: string[] = []): JsonObj
     },
     withOrder({ ...orderSchema(properties), required: ['id', ...required] }),
   );
+const secretOrder = (required: string[]): JsonObject =>
+  patched(
+    orderBothWays({ token: { allOf: [{ allOf: [{ $ref: '#/components/schemas/Secret' }] }] } }, required),
+    '/components/schemas/Secret',
+    { type: 'string', writeOnly: true },
+  );
+
+const narrowedOrder = (required: string[]): JsonObject =>
+  patched(
+    orderBothWays({ code: { $ref: '#/components/schemas/Code', pattern: '^b' } }, required),
+    '/components/schemas/Code',
+    { type: 'string', pattern: '^a', readOnly: true },
+  );
+
 const request = '/requestBody/content/application~1json/schema';
 
 describe('classifyEndpoints', () => {
@@ -220,6 +234,26 @@ describe('classifyEndpoints', () => {
     const id = { type: 'string' };
     expect(rows(ordered({ id, createdAt: created }), ordered({ createdAt: created, id }))).toEqual([
       [`${reply}/properties`, 'properties-order', 'annotation'],
+    ]);
+  });
+
+  it('sees readOnly and writeOnly set through allOf parts and referenced schemas, as the render merge does', () => {
+    const reply = '/responses/200/content/application~1json/schema';
+    const stamp = { allOf: [{ $ref: '#/components/schemas/Stamp' }], description: 'when' };
+    const stamped = (required: string[] = []): JsonObject =>
+      patched(orderBothWays({ created: stamp }, required), '/components/schemas/Stamp', {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+      });
+    expect(rows(stamped(), stamped(['created']))).toEqual([
+      [`${reply}/required/[=created]`, 'required', 'non-breaking'],
+    ]);
+    expect(rows(secretOrder(['token']), secretOrder([]))).toEqual([
+      [`${request}/required/[=token]`, 'required', 'non-breaking'],
+    ]);
+    expect(rows(narrowedOrder([]), narrowedOrder(['code']))).toEqual([
+      [`${reply}/required/[=code]`, 'required', 'non-breaking'],
     ]);
   });
 

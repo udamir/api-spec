@@ -248,13 +248,29 @@ function hasDefault(schema: ModelNode, name: string): boolean {
   return childOf(childOf(childOf(schema, 'properties'), name), 'default') !== undefined;
 }
 
+function partsOf(node: ModelNode | undefined): readonly ModelNode[] {
+  const parts = childOf(node, 'allOf');
+  return parts?.t === 'seq' || parts?.t === 'set' ? parts.items : [];
+}
+
+/**
+ * Whether a schema sets a boolean flag to `true` itself, in one of its `allOf` parts or in the target of a `$ref` kept
+ * with siblings, as the render bundle's allOf merge folds them into the property (a plain `$ref` is already its target
+ * in the effective model).
+ */
+function flagged(node: ModelNode | undefined, flag: 'readOnly' | 'writeOnly'): boolean {
+  const own = childOf(node, flag);
+  if (own?.t === 'leaf' && own.value === true) return true;
+  const target = childOf(node, '$ref');
+  return partsOf(node).some((part) => flagged(part, flag)) || (target !== undefined && flagged(target, flag));
+}
+
 /**
  * A property the data never carries at this side (AD §5.2 rule 3, §14.2 step 5): `readOnly` in data the server reads,
  * `writeOnly` in data it writes. The resolved contract drops it there, so its changes are not changes of that side.
  */
 function hidden(node: ModelNode | undefined, side: Side): boolean {
-  const flag = childOf(node, side === 'in' ? 'readOnly' : 'writeOnly');
-  return flag?.t === 'leaf' && flag.value === true;
+  return flagged(node, side === 'in' ? 'readOnly' : 'writeOnly');
 }
 
 /** The properties of a `properties` node that the data carries at this side. */
