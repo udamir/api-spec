@@ -157,7 +157,7 @@ describe('document validator', () => {
   it('returns sorted unique violations, nothing for a valid value, undefined when the schema does not compile', () => {
     const validator = documentValidator(document);
     expect(validator.validate('/components/schemas/a~1b', { x: 1 })).toEqual([
-      { pointer: '', keyword: 'required' },
+      { pointer: '', keyword: 'required', property: 'y' },
       { pointer: '/x', keyword: 'type' },
     ]);
     expect(validator.validate('/components/schemas/a~1b', { x: 'a', y: 1 })).toEqual([]);

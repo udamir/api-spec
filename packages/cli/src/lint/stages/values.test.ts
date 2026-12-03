@@ -6,6 +6,10 @@ import { VALUES_STAGE } from './values.ts';
 
 const shared = ordersFiles('shared');
 
+function media(example: Json): Json {
+  return { 'application/json': { schema: { $ref: '../../schemas/Account.yaml#/v1.0' }, example } };
+}
+
 function schema(): Json {
   return { $ref: '../../types/OrderId.yaml#/v1.0' };
 }
@@ -74,5 +78,71 @@ describe('values stage', () => {
       'EX-005 invalid examples/Ids.yaml /v1.0/bad/value',
       'EX-005 invalid types/OrderStatus.yaml /v1.0/examples/1',
     ]);
+  });
+
+  describe('position of the example (issues-04)', () => {
+    const account = modelFile({
+      type: 'object',
+      required: ['id', 'name', 'secret'],
+      properties: {
+        id: { type: 'string', readOnly: true },
+        name: { type: 'string' },
+        secret: { type: 'string', writeOnly: true },
+        created: { allOf: [{ $ref: './Stamp.yaml#/v1.0' }] },
+      },
+      examples: [{ id: 'a', name: 'n', secret: 's' }],
+    });
+    const files = withFiles(shared, {
+      'schemas/Stamp.yaml': modelFile({ type: 'string', readOnly: true }),
+      'schemas/Account.yaml': account,
+      'api/accounts/createAccount.yaml': endpointFile('POST /accounts', {
+        requestBody: { content: media({ name: 'n', secret: 's' }) },
+        responses: { '201': { description: 'x', content: media({ id: 'a', name: 'n' }) } },
+        callbacks: {
+          created: {
+            '{$request.body#/url}': {
+              post: {
+                requestBody: { content: media({ id: 'a', name: 'n' }) },
+                responses: { '200': { description: 'x', content: media({ name: 'n', secret: 's' }) } },
+              },
+            },
+          },
+        },
+      }),
+    });
+
+    it('does not require readOnly fields in requests nor writeOnly fields in responses (callbacks swapped)', async () => {
+      expect(await stageFindings(VALUES_STAGE, files)).toEqual([]);
+    });
+
+    it('still requires them on the other side, and names the missing property', async () => {
+      const swapped = withFiles(files, {
+        'api/accounts/getAccount.yaml': endpointFile('GET /accounts/{id}', {
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { '200': { description: 'x', content: media({ name: 'n', secret: 's' }) } },
+        }),
+        'api/accounts/updateAccount.yaml': endpointFile('PUT /accounts/{id}', {
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: { content: media({ id: 'a' }) },
+          responses: { '204': { description: 'x' } },
+        }),
+      });
+      const findings = await stageFindings(VALUES_STAGE, swapped);
+      expect(brief(findings)).toEqual([
+        'EX-005 invalid api/accounts/getAccount.yaml /responses/200/content/application~1json/example',
+        'EX-005 invalid api/accounts/updateAccount.yaml /requestBody/content/application~1json/example',
+      ]);
+      expect(findings[0]?.actual).toEqual({
+        value: { name: 'n', secret: 's' },
+        violations: [{ pointer: '', keyword: 'required', property: 'id' }],
+      });
+      expect(findings[1]?.actual).toEqual({
+        value: { id: 'a' },
+        violations: [
+          { pointer: '', keyword: 'required', property: 'name' },
+          { pointer: '', keyword: 'required', property: 'secret' },
+        ],
+      });
+    });
   });
 });

@@ -252,7 +252,7 @@ describe('S0: baseline on master', () => {
   it('S0.4 check gives the same report from the cache (.aspec/cache) and with --no-cache (AD §11.2)', async () => {
     const warm = await ws.aspec(['check'], { reports: { json: 's0/check-warm.json' } });
     const uncached = await ws.aspec(['check', '--no-cache'], { reports: { json: 's0/check-no-cache.json' } });
-    expect(await readdir(join(ws.work.dir, '.aspec', 'cache'))).toEqual(['engine', 'values']);
+    expect(await readdir(join(ws.work.dir, '.aspec', 'cache'))).toEqual(['engine', 'values-v2']);
     // the same run but for the arguments: the report file and --no-cache
     const warmText = (await readFile(ws.reportPath('s0/check-warm.json'), 'utf8')).replace('check-warm.json', '<file>');
     const uncachedText = (await readFile(ws.reportPath('s0/check-no-cache.json'), 'utf8'))

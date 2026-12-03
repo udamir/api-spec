@@ -87,7 +87,7 @@ describe('aspec check with and without the cache (AD §11.2)', () => {
       const args = ['check', '--as-of', '2026-01-01', '--report', 'json'];
       const cold = await runCli(args, dir);
       const written = await cacheFiles(dir);
-      expect(written.map((file) => file.split('/')[0])).toEqual(['engine', 'values']);
+      expect(written.map((file) => file.split('/')[0])).toEqual(['engine', 'values-v2']);
       const warm = await runCli(args, dir);
       const uncached = await runCli([...args, '--no-cache'], dir);
       expect(warm.stdout).toBe(cold.stdout);
@@ -128,11 +128,16 @@ describe('aspec check with and without the cache (AD §11.2)', () => {
     const dir = await treeDir(findingTree());
     const args = ['check', '--as-of', '2026-01-01', '--report', 'json'];
     const cold = await runCli(args, dir);
-    const [values = ''] = (await cacheFiles(dir)).filter((file) => file.startsWith('values/'));
+    const [values = ''] = (await cacheFiles(dir)).filter((file) => file.startsWith('values-v2/'));
     const path = join(dir, CHECK_CACHE_DIR, values);
     const entry = json(await readFile(path, 'utf8'));
     if (!isJsonArray(entry)) throw new Error('not a list');
-    for (const element of [7, [1], [{ pointer: '/a', keyword: 1 }]]) {
+    for (const element of [
+      7,
+      [1],
+      [{ pointer: '/a', keyword: 1 }],
+      [{ pointer: '', keyword: 'required', property: 1 }],
+    ]) {
       await writeFile(path, JSON.stringify([element, ...entry.slice(1)]));
       expect((await runCli(args, dir)).stdout, JSON.stringify(element)).toBe(cold.stdout);
     }
@@ -142,7 +147,7 @@ describe('aspec check with and without the cache (AD §11.2)', () => {
     const dir = await treeDir({ ...ordersFiles('shared') });
     const args = ['check', '--as-of', '2026-01-01', '--report', 'json'];
     const cold = await runCli(args, dir);
-    const [values = ''] = (await cacheFiles(dir)).filter((file) => file.startsWith('values/'));
+    const [values = ''] = (await cacheFiles(dir)).filter((file) => file.startsWith('values-v2/'));
     const path = join(dir, CHECK_CACHE_DIR, values);
     expect(await readFile(path, 'utf8')).toBe('[[]]\n');
     await writeFile(path, '[null]\n');
@@ -164,6 +169,6 @@ describe('aspec check with and without the cache (AD §11.2)', () => {
     const dir = await treeDir({ ...ordersFiles('shared') });
     const run = await runCli(['bundle'], dir);
     expect(run.exitCode).toBe(0);
-    expect((await cacheFiles(dir)).map((file) => file.split('/')[0])).toEqual(['engine', 'values']);
+    expect((await cacheFiles(dir)).map((file) => file.split('/')[0])).toEqual(['engine', 'values-v2']);
   });
 });

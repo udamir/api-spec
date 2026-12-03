@@ -32,7 +32,7 @@ export {
   VERSIONS_STAGE,
   withStages,
 } from './stages/index.ts';
-export { documentRef, documentValidator, type DocumentValidator } from './validator.ts';
+export { documentRef, documentValidator, type DocumentValidator, type ValueViolation } from './validator.ts';
 export type {
   CheckInput,
   CheckResult,
