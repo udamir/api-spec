@@ -60,7 +60,7 @@ Spectral's `IRuleResult` (`code`, `message`, `path`, `severity`, `source`, `rang
 | `signal` | none | an aborted run rejects with `FastLintError("aborted")` |
 | `loader` | `{}` | `@fast-lint/loader` options for ruleset files (`allowRemote` for remote rulesets, D-33; `ignoreRuleProperties`; `io`) |
 | `cache` | none | cache directory: results of JSON and YAML documents read from files are kept in `<cache>/<version>/results` and reused while nothing they depend on changed ([Result cache](#result-cache)) |
-| `workers` | `1` | worker threads of `lintFiles`: a number, or `"auto"` ([Worker threads](#worker-threads)) |
+| `workers` | `1` | worker threads of `lintFiles`, and of the build of one large protobuf module: a number, or `"auto"` ([Worker threads](#worker-threads)) |
 
 Protobuf modules without a given ruleset always use their own `buf.yaml` lint section (`fast-lint:protoapi`, buf's v1 defaults without one, D-38); a discovered Spectral ruleset applies to JSON and YAML documents only.
 
@@ -86,6 +86,8 @@ There is one entry file per document, ruleset and options (an edit replaces it, 
 ### Worker threads
 
 `linter.lintFiles(inputs)` lints several inputs and yields each input's results, as `lint` gives them, in input order (`for await`, or `Array.fromAsync`); it rejects at the first input, in input order, whose lint fails, with the error `lint` gives. Cache hits are answered first in the calling thread; the other inputs go to `workers` worker threads (`node:worker_threads`, design 02 §2.10, D-48) when there are at least two of them: each worker loads and compiles the ruleset once (JavaScript rulesets through the compat module hook of its own thread), takes whole inputs one at a time, the largest first, and writes the cache entries of its documents. `"auto"`: one worker per twelve inputs to lint, at most the available parallelism minus one. Parsed documents (`{ document }`), compiled ruleset objects and custom loader `io` cannot cross threads: such inputs, and every input with such options, are linted in the calling thread. A worker that fails or exits loses its current input only, which is linted again in the calling thread; `signal` stops the workers. `rules()` afterwards is what a run in one thread gives.
+
+One protobuf module is one unit, but a large one (several MiB of `.proto` files) is built in up to `workers` threads (`"auto"`: every core, at most 8) and merged into the document one build gives (`@fast-lint/adapters`, "Large modules"); the rules then run in the calling thread. googleapis (7,466 files): 3.3 s with `--workers auto` against 9.9 s in one thread.
 
 ## Embedding API (design 02 §2.12)
 

@@ -11,8 +11,10 @@ import { isInside, nodeProtoIO, relativePosix, tryReadFile } from "./io.ts"
 import type { ProtoIO } from "./io.ts"
 import { findProtoModules } from "./modules.ts"
 import type { ProtoModule } from "./modules.ts"
+import { loadInChunks } from "./parallel.ts"
+import type { ChunkOptions } from "./parallel.ts"
 
-export interface LoadProtoOptions {
+export interface LoadProtoOptions extends ChunkOptions {
   readonly io?: ProtoIO
   /** What protoapi emits of imported files (default `user`: own and imported user files in full). */
   readonly imports?: ImportsMode
@@ -37,14 +39,21 @@ const readOwn = async (io: ProtoIO, module: ProtoModule) => {
   return { sources, files }
 }
 
+const searchedOf = (module: ProtoModule): string[] => [...new Set([...module.roots, ...module.importPaths])]
+
 /**
  * Builds the ProtoAPI document of a module: its own files are the entries, imports are read from its roots and the
  * other modules of its workspace (then protoapi's bundle). Locations use `tabWidth: 1`, so columns are UTF-16 offsets.
+ * A large module is built in chunks in worker threads (`workers`), to the same document.
  */
 export const loadProtoModule = async (module: ProtoModule, options: LoadProtoOptions = {}): Promise<ProtoDocument> => {
+  const own = module.files.map((file) => [importPathOf(file, module.roots), file] as const)
+  own.sort((a, b) => codePointCompare(a[0], b[0]))
+  const merged = await loadInChunks({ own, searched: searchedOf(module), lint: module.lint }, options)
+  if (merged !== undefined) return merged
   const io = options.io ?? nodeProtoIO
   const { sources, files } = await readOwn(io, module)
-  const searched = [...new Set([...module.roots, ...module.importPaths])]
+  const searched = searchedOf(module)
   const loader = async (importPath: string): Promise<string | undefined> => {
     for (const root of searched) {
       const path = join(root, importPath)
@@ -66,7 +75,14 @@ export const loadProtoModule = async (module: ProtoModule, options: LoadProtoOpt
   const allowBuf = module.lint?.allowCommentIgnores ?? true
   const directives = collectDirectives({ comments, sourceMap: result.sourceMap, allowBuf, document: result.document })
   stripDirectiveLines(result.document)
-  return protoDocument({ result, files, own: new Set(entry), lint: module.lint, directives })
+  return protoDocument({
+    result,
+    sourceMap: result.sourceMap,
+    files,
+    own: new Set(entry),
+    lint: module.lint,
+    directives,
+  })
 }
 
 /** The ProtoAPI documents of every module of an input (a directory, or `.proto` files and directories), in order. */

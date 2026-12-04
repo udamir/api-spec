@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { parseYaml } from "@fast-lint/adapters"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
-import { isProtoPath, protoUnits, readInput, readText, unitOf } from "./input.ts"
+import { isProtoPath, MAX_PROTO_WORKERS, protoUnits, protoWorkers, readInput, readText, unitOf } from "./input.ts"
 import { discoverChoice, loadChoice, rulesetFor } from "./select.ts"
 
 let base = ""
@@ -66,6 +66,16 @@ describe("input", () => {
     expect(isProtoPath("/a/buf.yaml")).toBe(true)
     expect(isProtoPath("/a/buf.work.yaml")).toBe(true)
     expect(isProtoPath("/a/b.yaml")).toBe(false)
+  })
+
+  it("builds a protobuf module in as many threads as `workers` allows", () => {
+    expect([protoWorkers(undefined), protoWorkers(3), protoWorkers("auto", 4), protoWorkers("auto", 64)]).toEqual([
+      1,
+      3,
+      4,
+      MAX_PROTO_WORKERS,
+    ])
+    expect(protoWorkers("auto")).toBeGreaterThanOrEqual(1)
   })
 
   it("reports unreadable inputs", async () => {

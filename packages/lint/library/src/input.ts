@@ -2,6 +2,7 @@
 // protobuf module), text, or a document parsed by the host.
 
 import { readFile, stat } from "node:fs/promises"
+import { availableParallelism } from "node:os"
 import { basename, dirname, extname, resolve } from "node:path"
 import { errorMessage, FastLintError, type ParsedDocument } from "@fast-lint/core"
 import { loadProtoModules, parseDocument, type ProtoDocument } from "@fast-lint/adapters"
@@ -31,11 +32,21 @@ export const isProtoPath = (path: string): boolean => extname(path) === ".proto"
 const unreadable = (error: unknown): FastLintError =>
   new FastLintError("document-unreadable", errorMessage(error), { cause: error })
 
+/**
+ * Threads beyond which building one protobuf module gets no faster (googleapis, 7,466 files: 8 threads 3.3 s, 10 and 15
+ * threads 3.4–3.5 s): this thread merges and receives the chunks alone.
+ */
+export const MAX_PROTO_WORKERS = 8
+
+/** Threads that may build one protobuf module: `workers`; for `"auto"` every core up to `MAX_PROTO_WORKERS`. */
+export const protoWorkers = (option: LintOptions["workers"], parallelism = availableParallelism()): number =>
+  option === "auto" ? Math.min(parallelism, MAX_PROTO_WORKERS) : (option ?? 1)
+
 /** The protobuf modules of `.proto` files, directories, and the directories of buf configuration files. */
-export const protoUnits = async (paths: readonly string[]): Promise<Unit[]> => {
+export const protoUnits = async (paths: readonly string[], options: LintOptions = {}): Promise<Unit[]> => {
   const inputs = paths.map((path) => (BUF_FILES.has(basename(path)) ? dirname(path) : path))
   try {
-    return (await loadProtoModules(inputs)).map(unitOf)
+    return (await loadProtoModules(inputs, { workers: protoWorkers(options.workers) })).map(unitOf)
   } catch (error) {
     throw unreadable(error)
   }
@@ -58,7 +69,7 @@ const readPath = async (path: string, options: LintOptions): Promise<Unit[]> => 
   } catch (error) {
     throw unreadable(error)
   }
-  if (directory || isProtoPath(file)) return protoUnits([file])
+  if (directory || isProtoPath(file)) return protoUnits([file], options)
   return [unitOf(parseDocument(await readText(file, options.encoding), file))]
 }
 
@@ -78,7 +89,11 @@ export const cachedPath = (input: LintInput, options: LintOptions): string | und
 export const readInput = (input: LintInput, options: LintOptions): Promise<Unit[]> => {
   if (typeof input === "string") return readPath(input, options)
   if ("file" in input) return readPath(input.file, options)
-  if ("proto" in input) return protoUnits(input.proto.map((path) => resolve(options.cwd ?? process.cwd(), path)))
+  if ("proto" in input)
+    return protoUnits(
+      input.proto.map((path) => resolve(options.cwd ?? process.cwd(), path)),
+      options,
+    )
   if ("text" in input) return Promise.resolve([unitOf(parseDocument(input.text, input.source ?? null))])
   return Promise.resolve([unitOf(input.document)])
 }

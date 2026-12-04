@@ -149,5 +149,5 @@ export const loadBufImage = async (input: BufImageInput): Promise<ProtoDocument>
   const allowBuf = input.allowCommentIgnores ?? true
   const directives = collectDirectives({ comments, sourceMap: result.sourceMap, allowBuf, document: result.document })
   stripDirectiveLines(result.document)
-  return protoDocument({ result, files, own: new Set(own), lint: undefined, directives })
+  return protoDocument({ result, sourceMap: result.sourceMap, files, own: new Set(own), lint: undefined, directives })
 }

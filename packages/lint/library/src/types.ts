@@ -64,7 +64,8 @@ export interface LintOptions {
   readonly cache?: string
   /**
    * Worker threads of `lintFiles` (default 1: every document in this thread). `"auto"`: one per twelve documents to lint,
-   * at most one fewer than the available parallelism; fewer than two means this thread.
+   * at most one fewer than the available parallelism; fewer than two means this thread. Also the threads that may build
+   * one large protobuf module (several MiB, `@fast-lint/adapters` "Large modules"); `"auto"` there: every core, at most 8.
    */
   readonly workers?: number | "auto"
 }

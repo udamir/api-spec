@@ -11,9 +11,11 @@ import type {
   Severity,
   SuppressionDirective,
 } from "@fast-lint/core"
-import type { BuildIssue, BuildIssueCode, BuildResult, Location as ProtoLocation, SourceMap } from "protoapi"
+import type { BuildIssue, BuildIssueCode, Location as ProtoLocation, SourceMap } from "protoapi"
 import type { BufLintConfig } from "./buf-config.ts"
 import { pointerPath } from "./directives.ts"
+import { lookupPacked, unpackSourceMaps } from "./packed-map.ts"
+import type { PackedSourceMap } from "./packed-map.ts"
 
 /** A ProtoAPI document of one module or image. */
 export interface ProtoDocument extends ParsedDocument {
@@ -75,7 +77,9 @@ const refTarget = (path: JsonPath): JsonPath | undefined => {
 }
 
 export interface ProtoDocumentInput {
-  readonly result: BuildResult
+  readonly result: { readonly document: unknown; readonly issues: readonly BuildIssue[] }
+  /** The build's source map, or the packed maps of a module built in chunks (`parallel.ts`): looked up in place. */
+  readonly sourceMap: SourceMap | readonly PackedSourceMap[]
   readonly files: ReadonlyMap<string, string>
   /** Import paths of the own files. */
   readonly own: ReadonlySet<string>
@@ -91,15 +95,28 @@ const hasRefs = (document: unknown): boolean => {
   )
 }
 
+const isPacked = (sourceMap: SourceMap | readonly PackedSourceMap[]): sourceMap is readonly PackedSourceMap[] =>
+  Array.isArray(sourceMap)
+
+/** Looks a pointer up in the build's source map, or in the packed maps of its chunks. */
+const sourceMapLookup = (
+  sourceMap: SourceMap | readonly PackedSourceMap[],
+): ((pointer: string) => ProtoLocation | undefined) => {
+  if (!isPacked(sourceMap)) return (pointer) => sourceMap[pointer]
+  return (pointer) => lookupPacked(sourceMap, pointer)
+}
+
 export const protoDocument = (input: ProtoDocumentInput): ProtoDocument => {
   const { result, files } = input
-  const sourceMap = result.sourceMap
+  const lookup = sourceMapLookup(input.sourceMap)
+  const given = input.sourceMap
+  let sourceMap: SourceMap | undefined
   const sourceOf = (file: string): string => files.get(file) ?? file
   const ownFiles = [...input.own].map(sourceOf).sort(codePointCompare)
   const ownSet = new Set(ownFiles)
   // a file root is where buf puts annotations without a location: line 1, column 1 (the map's entry starts at `syntax`)
   const entry = (path: JsonPath): ProtoLocation | undefined => {
-    const found = sourceMap[`#${toPointer(path)}`]
+    const found = lookup(`#${toPointer(path)}`)
     return found !== undefined && path.length === 2 && path[0] === "files" ? { ...found, ...FILE_START } : found
   }
   const at = (location: ProtoLocation): Location => ({ source: sourceOf(location.file), range: toRange(location) })
@@ -132,7 +149,10 @@ export const protoDocument = (input: ProtoDocumentInput): ProtoDocument => {
     data: result.document,
     diagnostics: result.issues.map(diagnostic),
     index: { hasRefs: hasRefs(result.document) },
-    sourceMap,
+    get sourceMap(): SourceMap {
+      sourceMap ??= isPacked(given) ? unpackSourceMaps(given) : given
+      return sourceMap
+    },
     issues: result.issues,
     files,
     ownFiles,

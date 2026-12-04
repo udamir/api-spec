@@ -2,7 +2,7 @@ import { defineConfig } from "vite-plus"
 
 export default defineConfig({
   pack: {
-    entry: ["src/index.ts"],
+    entry: { index: "src/index.ts", "proto-chunk-worker": "src/proto/chunk-worker.ts" },
     format: ["esm"],
     platform: "node",
     target: "node22",
