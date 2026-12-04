@@ -1,6 +1,6 @@
 # Benchmark
 
-fast-lint's command (built `dist`, commit `ebcd063`) against Spectral, the speclint prototype, vacuum, Redocly, buf and protolint, measured on 2026-12-03. Every number is a fresh process per run (or one process per input for loops), so it includes Node's or the Go runtime's start, module loading and ruleset construction: what a CI job pays. The scripts are in [`bench/`](bench/), the raw samples in [`bench/results/`](bench/results/) (`summary.md` is the table of every case).
+fast-lint's command (built `dist`, commit `ebcd063`) against Spectral, the speclint prototype, vacuum, Redocly, buf and protolint, measured on 2026-12-03; the protobuf rows, the fast-lint and speclint-poc rows of one document per process and the fast-lint and buf startup rows were measured again on 2026-12-04 at commit `cd9a442` (protobuf modules built in worker threads, the `IMPORT_USED` fix, faster example locations; see "Changes since `ebcd063`"). Every number is a fresh process per run (or one process per input for loops), so it includes Node's or the Go runtime's start, module loading and ruleset construction: what a CI job pays. The scripts are in [`bench/`](bench/), the raw samples in [`bench/results/`](bench/results/) (`summary.md` is the table of every case).
 
 **Like-for-like** means the same rules on the same inputs with the same results expected: fast-lint, Spectral and speclint-poc with `spectral:oas`/`spectral:asyncapi` (all rules), and fast-lint and buf with the same `buf.yaml`. Every other comparison runs different rules (vacuum's own implementations of 47 of the 57 `spectral:oas` rules, each tool's recommended ruleset, protolint's default set) and only says how long each tool takes to do its own job on the same files.
 
@@ -10,20 +10,20 @@ Median wall time; CPU is user + system of the process (all threads). fast-lint r
 
 | Tool | Rules | Large document (GitHub, 11.6 MB) | Corpus, 81 documents | Trivial document (startup) |
 |---|---|---|---|---|
-| **fast-lint** | `spectral:oas` all | **0.86 s** (CPU 1.22 s) | **3.50 s** (CPU 4.97 s) with `--workers 1`; 1.28 s with `--workers auto` (CPU 9.7 s); 0.15 s from a warm result cache | **84 ms**; 58 ms with warm caches |
+| **fast-lint** | `spectral:oas` all | 0.66 s (CPU 1.03 s) | **3.50 s** (CPU 4.97 s) with `--workers 1`; 1.28 s with `--workers auto` (CPU 9.7 s); 0.15 s from a warm result cache | **90 ms**; 63 ms with warm caches |
 | Spectral 6.17.1 | same, like-for-like | 11.39 s (CPU 13.97 s) | 34.97 s (CPU 42.2 s) | 264 ms |
-| speclint-poc | same, like-for-like | 0.62 s (CPU 1.03 s) | 21.86 s (CPU 32.9 s; one process per document, it lints one file per process) | 208 ms |
+| speclint-poc | same, like-for-like | **0.63 s** (CPU 1.08 s) | 21.86 s (CPU 32.9 s; one process per document, it lints one file per process) | 208 ms |
 | vacuum 0.43.0 | 47 of the 57 `spectral:oas` rules, vacuum's code (not like-for-like) | 1.54 s (CPU 3.69 s) | 17.59 s (CPU 54.0 s) on the 62 OpenAPI documents (fast-lint on the same 62: 3.58 s) | 69 ms |
 | Redocly CLI 2.87.0 | Redocly `recommended` (different rules) | 0.96 s (CPU 1.45 s) | 4.16 s (CPU 5.4 s) | 95 ms |
 
 | Tool (protobuf) | Rules | googleapis, 7,466 files, 71 MB | Trivial module (startup) |
 |---|---|---|---|
-| **fast-lint** | `buf.yaml` STANDARD | 9.93 s (CPU 12.3 s, 2.4 GB) | 85 ms |
-| buf 1.75.0 | same, like-for-like | **4.36 s** (CPU 17.6 s, 4.5 GB) | **64 ms** |
-| protolint 0.59.1 | protolint defaults (different rules) | did not finish (killed after 27 CPU-minutes); without the two 4 MB `compute.proto` files: 34.1 s (fast-lint 9.24 s, buf 3.81 s) | 7 ms |
+| **fast-lint** | `buf.yaml` STANDARD | **3.21 s** (CPU 16.9 s, 2.8 GB; 9.93 s before, in one thread) | 90 ms |
+| buf 1.75.0 | same, like-for-like | 4.14 s (CPU 17.0 s, 5.1 GB) | **69 ms** |
+| protolint 0.59.1 | protolint defaults (different rules) | did not finish (killed after 27 CPU-minutes); without the two 4 MB `compute.proto` files: 34.1 s (fast-lint 3.07 s, buf 3.79 s) | 7 ms |
 
-- **Same results where expected.** fast-lint and Spectral agree on every document of the corpus except three (13,553 against 13,565 results, explained below); speclint-poc gives 13,549. On googleapis fast-lint gives 89,707 results and buf 89,529: the difference is 175 false `IMPORT_USED` reports of fast-lint (a bug, below) and 8 ProtoAPI build diagnostics.
-- **Where fast-lint is not the fastest.** speclint-poc lints the GitHub document faster (0.62 s against 0.86 s). buf is 2.3 times faster than fast-lint on googleapis in wall time (it uses every core; fast-lint lints one protobuf module in one thread), though fast-lint uses less CPU and half the memory. vacuum and protolint start faster.
+- **Same results where expected.** fast-lint and Spectral agree on every document of the corpus except three (13,553 against 13,565 results, explained below); speclint-poc gives 13,549. On googleapis fast-lint gives 89,537 results and buf 89,529: every buf rule gives the same results by rule, file and line; the difference is 8 ProtoAPI build diagnostics (below).
+- **Where fast-lint is not the fastest.** speclint-poc lints the GitHub document 30 ms faster (0.63 s against 0.66 s; it was 0.62 s against 0.86 s before `cd9a442`). buf and protolint start faster, and buf lints buf's 63 small test modules faster one process each (startup). On googleapis fast-lint now builds the module in 8 worker threads and is 1.3 times faster than buf in wall time (3.21 s against 4.14 s) with the same CPU and 55% of the memory. vacuum starts faster.
 - **Scale.** On the 747-file Stripe split fast-lint takes 0.47 s; Spectral did not finish in 31 minutes, speclint-poc ran out of its 8 GB heap, vacuum (Spectral rule names) stopped with a rule timeout.
 
 ## Setup
@@ -32,7 +32,7 @@ Median wall time; CPU is user + system of the process (all threads). fast-lint r
 |---|---|
 | Machine | Apple M5 Pro, 15 cores, 24 GB, macOS 26.3 (25D2125); no other heavy process during the reported runs |
 | Node | 26.13.1 (fast-lint, Spectral, speclint-poc, Redocly) |
-| fast-lint | commit `ebcd063`, `packages/cli/dist/main.mjs` (`pnpm build`) |
+| fast-lint | commit `ebcd063`, `packages/cli/dist/main.mjs` (`pnpm build`); re-measured rows: commit `cd9a442` |
 | Spectral | `@stoplight/spectral-cli` 6.17.1 (spectral-core 1.24.1, spectral-rulesets 1.23.1) |
 | speclint-poc | `../speclint-poc` working tree of 2026-12-03 (no commit), `poc/p8-one.ts fv <file>`: Spectral's ruleset objects with every rule, speclint's engine, parser and optimizations O1–O7 (its `PROFILE.md`) |
 | vacuum | `@quobix/vacuum` 0.43.0 (Go binary) |
@@ -69,18 +69,18 @@ Remote references: Spectral and vacuum fetch `http(s)` references by default; fa
 
 | Tool | Ruleset | Wall | CPU | Max RSS | Results |
 |---|---|---|---|---|---|
-| fast-lint `--no-cache` | `spectral:oas` all | 84 ms | 90 ms | 69 MB | 5 |
-| fast-lint, compile and result cache warm | `spectral:oas` all | 58 ms | 50 ms | 58 MB | 5 |
+| fast-lint `--no-cache` | `spectral:oas` all | 90 ms | 90 ms | 70 MB | 5 |
+| fast-lint, compile and result cache warm | `spectral:oas` all | 63 ms | 60 ms | 61 MB | 5 |
 | Spectral | `spectral:oas` all | 264 ms | 310 ms | 129 MB | 5 |
 | speclint-poc | `spectral:oas` all | 208 ms | 290 ms | 136 MB | 5 |
 | vacuum | 47 Spectral rule names | 69 ms | 70 ms | 47 MB | 4 |
 | vacuum | recommended | 66 ms | 60 ms | 46 MB | 0 |
 | Redocly | recommended | 95 ms | 100 ms | 77 MB | 2 |
-| fast-lint `--no-cache` | trivial proto module, STANDARD | 85 ms | 80 ms | 72 MB | 0 |
-| buf | trivial proto module, STANDARD | 64 ms | 60 ms | 51 MB | 0 |
+| fast-lint `--no-cache` | trivial proto module, STANDARD | 90 ms | 90 ms | 74 MB | 0 |
+| buf | trivial proto module, STANDARD | 69 ms | 70 ms | 51 MB | 0 |
 | protolint | trivial proto module, defaults | 7 ms | < 10 ms | 17 MB | 0 |
 
-`node -e 0` takes 34 ms on this machine (fast-lint README, Startup).
+`node -e 0` takes 34 ms on this machine (fast-lint README, Startup). The 2026-12-04 startup rows run about 5 ms slower for fast-lint and buf alike (the machine, not a change: buf is the same binary).
 
 ## One document per process
 
@@ -88,19 +88,19 @@ fast-lint with `--no-cache`. vacuum is not run on the AsyncAPI 2.6 document (uns
 
 | Document | fast-lint | Spectral | speclint-poc | vacuum (47 Spectral rule names) |
 |---|---|---|---|---|
-| streetlights-mqtt, AsyncAPI 2.6, 6.6 KB | 100 ms, CPU 110 ms, 76 MB, 7 results | 314 ms, 380 ms, 148 MB, 7 | 229 ms, 330 ms, 144 MB, 7 | unsupported |
-| Box, OpenAPI 3.0 JSON, 1.5 MB | 264 ms, 450 ms, 116 MB, 97 | 1.63 s, 2.20 s, 407 MB, 97 | 311 ms, 550 ms, 196 MB, 97 | 201 ms, 510 ms, 251 MB, 217 |
-| Stripe, OpenAPI 3.0 YAML, 3.6 MB | 441 ms, 670 ms, 225 MB, 830 | 2.94 s, 3.27 s, 335 MB, 830 | 446 ms, 760 ms, 278 MB, 830 | 468 ms, 1.07 s, 574 MB, 1,300 |
-| GitHub, OpenAPI 3.0 JSON, 11.6 MB | 858 ms, 1.22 s, 236 MB, 687 | 11.39 s, 13.97 s, 1,984 MB, 687 | 619 ms, 1.03 s, 311 MB, 687 | 1.54 s, 3.69 s, 1,831 MB, 573 |
+| streetlights-mqtt, AsyncAPI 2.6, 6.6 KB | 103 ms, CPU 110 ms, 79 MB, 7 results | 314 ms, 380 ms, 148 MB, 7 | 239 ms, 350 ms, 145 MB, 7 | unsupported |
+| Box, OpenAPI 3.0 JSON, 1.5 MB | 232 ms, 430 ms, 118 MB, 97 | 1.63 s, 2.20 s, 407 MB, 97 | 322 ms, 570 ms, 198 MB, 97 | 201 ms, 510 ms, 251 MB, 217 |
+| Stripe, OpenAPI 3.0 YAML, 3.6 MB | 460 ms, 720 ms, 224 MB, 830 | 2.94 s, 3.27 s, 335 MB, 830 | 461 ms, 800 ms, 290 MB, 830 | 468 ms, 1.07 s, 574 MB, 1,300 |
+| GitHub, OpenAPI 3.0 JSON, 11.6 MB | 659 ms, 1.03 s, 235 MB, 687 | 11.39 s, 13.97 s, 1,984 MB, 687 | 631 ms, 1.08 s, 318 MB, 687 | 1.54 s, 3.69 s, 1,831 MB, 573 |
 
 Recommended rulesets (not like-for-like: different rules):
 
 | Document | fast-lint (`spectral:oas`/`spectral:asyncapi`) | Spectral (same) | vacuum recommended | Redocly recommended |
 |---|---|---|---|---|
-| streetlights-mqtt | 99 ms, 7 results | 311 ms, 7 | unsupported | 98 ms, 0 |
-| Box | 264 ms, 29 | 1.62 s, 29 | 212 ms, CPU 560 ms, 2,854 | 228 ms, CPU 350 ms, 293 |
-| Stripe | 437 ms, 452 | 2.87 s, 452 | 530 ms, CPU 1.21 s, 14,615 | 318 ms, CPU 530 ms, 1,534 |
-| GitHub | 852 ms, 634 | 11.43 s, 634 | 1.70 s, CPU 4.02 s, 2,016 MB, 33,224 | 961 ms, CPU 1.45 s, 522 MB, 2,335 |
+| streetlights-mqtt | 105 ms, 7 results | 311 ms, 7 | unsupported | 98 ms, 0 |
+| Box | 230 ms, 29 | 1.62 s, 29 | 212 ms, CPU 560 ms, 2,854 | 228 ms, CPU 350 ms, 293 |
+| Stripe | 455 ms, 452 | 2.87 s, 452 | 530 ms, CPU 1.21 s, 14,615 | 318 ms, CPU 530 ms, 1,534 |
+| GitHub | 659 ms, 634 | 11.43 s, 634 | 1.70 s, CPU 4.02 s, 2,016 MB, 33,224 | 961 ms, CPU 1.45 s, 522 MB, 2,335 |
 
 ## Whole corpus
 
@@ -152,18 +152,19 @@ One entry document whose schemas are spread over 746 files. 5 runs, except Spect
 
 | Input | Tool | Rules | Wall | CPU | Max RSS | Results |
 |---|---|---|---|---|---|---|
-| googleapis (7,466 files) | fast-lint `--no-cache` | STANDARD (`buf.yaml`) | 9.93 s | 12.27 s | 2,479 MB | 89,707 |
-| | buf | STANDARD | 4.36 s | 17.55 s | 4,637 MB | 89,529 |
+| googleapis (7,466 files) | fast-lint `--no-cache` (`--workers auto`: 8 threads) | STANDARD (`buf.yaml`) | 3.21 s | 16.85 s | 2,838 MB | 89,537 |
+| | fast-lint at `ebcd063` (one thread) | STANDARD | 9.93 s | 12.27 s | 2,479 MB | 89,707 |
+| | buf | STANDARD | 4.14 s | 16.95 s | 5,059 MB | 89,529 |
 | | protolint | defaults | did not finish: killed after 27 CPU-minutes; `compute/v1/compute.proto` alone ran 10 CPU-minutes without finishing | | | |
-| googleapis without the two `compute.proto` (7,464 files) | fast-lint `--no-cache` | STANDARD | 9.24 s | 11.44 s | 2,121 MB | 77,234 |
-| | buf | STANDARD | 3.81 s | 15.89 s | 4,235 MB | 77,060 |
+| googleapis without the two `compute.proto` (7,464 files) | fast-lint `--no-cache` | STANDARD | 3.07 s | 16.51 s | 2,920 MB | 77,064 |
+| | buf | STANDARD | 3.79 s | 15.77 s | 4,255 MB | 77,060 |
 | | protolint | defaults (not like-for-like) | 34.12 s | 99.93 s | 954 MB | 93,826 |
-| buf lint test modules (63), one process per module | fast-lint `--no-cache` | each module's `buf.yaml` | 5.81 s | 5.94 s | 114 MB | 718 |
-| | fast-lint, all 63 in one process | each module's `buf.yaml` | 0.29 s | 0.44 s | 138 MB | 718 |
-| | buf | each module's `buf.yaml` | 4.28 s | 3.89 s | 98 MB | 896 |
+| buf lint test modules (63), one process per module | fast-lint `--no-cache` | each module's `buf.yaml` | 5.77 s | 6.02 s | 113 MB | 718 |
+| | fast-lint, all 63 in one process | each module's `buf.yaml` | 0.28 s | 0.42 s | 131 MB | 718 |
+| | buf | each module's `buf.yaml` | 4.11 s | 3.94 s | 97 MB | 896 |
 | | protolint | defaults (not like-for-like) | 0.96 s | 0.97 s | 30 MB | 2,323 |
 
-fast-lint lints one protobuf module in one thread (`--workers` parallelizes across documents and modules, and googleapis is one module); buf checks files in parallel.
+fast-lint builds a large protobuf module (several MiB) in up to `--workers` threads (`auto`: every core, at most 8): its own files are cut into contiguous chunks of about equal size, each built with its imports in a worker thread, and merged into the document one build gives (same members, key order, issues and locations; `@fast-lint/adapters` README, "Large modules"); the rules run in the main thread. buf checks files in parallel. The buf test modules are below the size where a module is split.
 
 ## Result counts
 
@@ -179,7 +180,16 @@ fast-lint's own differential tests compare every result (path, message, range, o
 
 **vacuum** with the 47 Spectral rule names gives 13,023–13,025 results on the 62 OpenAPI documents against Spectral's 13,407 for all 57 rules: vacuum implements the rules itself, misses 10 of them, and its counts change from run to run (also with its recommended ruleset), which the timeout of `oas3-valid-schema-example` on `oas-pandascore_co.yaml` explains at least in part.
 
-**fast-lint against buf** on googleapis: equal for every rule except `IMPORT_USED` (fast-lint 652, buf 482 on the 7,464-file set) and fast-lint's `protoapi-build` (4 ProtoAPI diagnostics such as "[packed] applies only to repeated numeric and enum fields"). The `IMPORT_USED` difference is a fast-lint bug: 175 reports `Import "google/api/field_info.proto" is unused.` where the file sets the option through a field path (`(google.api.field_info).format = IPV4_OR_IPV6`), and 5 unused `google/api/field_behavior.proto` imports that buf reports and fast-lint does not. On buf's own test modules, run with each module's `buf.yaml` (not with the configuration of buf's Go tests, which fast-lint's parity suite uses), 9 of 63 modules differ (718 against 896): buf v2 policy files (`policy_*`), protovalidate's `PROTOVALIDATE` rule and its build (`protovalidate*`), the nested v2 workspace `v2/ignores`, and `comments` (83 against 100 `COMMENT_*` results, not investigated).
+**fast-lint against buf** on googleapis (7,466 files, both with the `buf.yaml` above), compared by rule, file and line: every one of the 23 buf rules that report gives the same results (e.g. `ENUM_VALUE_PREFIX` 58,019, `RPC_RESPONSE_STANDARD_NAME` 9,976, `IMPORT_USED` 484); the only difference is fast-lint's `protoapi-build`, 8 ProtoAPI diagnostics buf does not give (4 on the 7,464-file set): `[packed] applies only to repeated numeric and enum fields`, annotation conflicts such as `required from google.api (false) is kept, prefix (true) is dropped`, and invalid `@pattern` comment tags in `compute.proto`. By column, the name-token rules differ (`FIELD_LOWER_SNAKE_CASE`, `ONEOF_LOWER_SNAKE_CASE`, `SERVICE_SUFFIX`: buf points at the name, ProtoAPI has no name spans, so fast-lint points at the declaration). Before `cd9a442`, `IMPORT_USED` gave 175 false reports (`Import "google/api/field_info.proto" is unused.` where a file sets `(google.api.field_info).format` and protoapi lifts it into `format`) and missed 5 unused `google/api/field_behavior.proto` imports (used only by AIP comment prefixes such as `Output only.`, which protoapi also lifts), and the results buf gives no location (a file without a `PACKAGE_SAME_*` option, `FILE_LOWER_SNAKE_CASE`) were at the file's first statement instead of line 1. On buf's own test modules, run with each module's `buf.yaml` (not with the configuration of buf's Go tests, which fast-lint's parity suite uses), 9 of 63 modules differ (718 against 896): buf v2 policy files (`policy_*`), protovalidate's `PROTOVALIDATE` rule and its build (`protovalidate*`), the nested v2 workspace `v2/ignores`, and `comments` (83 against 100 `COMMENT_*` results, not investigated).
+
+## Changes since `ebcd063`
+
+Profiled per phase in fresh processes (`--cpu-prof`); each change keeps the outputs identical (googleapis, the corpus with `FAST_LINT_FULL=1`, the parity suites).
+
+| Case | Before | After | What the profile showed, and the change |
+|---|---|---|---|
+| googleapis, fast-lint | 9.93 s, CPU 12.3 s | 3.21 s, CPU 16.9 s | 63% of the time was protoapi's build of the module (6.5 s; 25% in its symbol visibility check, which walks every file of the `google` package per name lookup: quadratic, to fix in protoapi), 13% the rules, 4% a reference-graph walk of the document. Now: the module is built in 8 worker threads (1.4 s wall; the main thread merges and lints), the reference walk is skipped for ProtoAPI (never dereferenced), IMPORT_USED and the casing rules are cheaper (rules 0.93 → 0.41 s). The main thread's 0.9 s of rules and reports is the rest. |
+| GitHub, fast-lint | 0.86 s (0.93 s at the start of this work) | 0.66 s | 52% of the time was mapping each example's schema to the raw document (`rawPointer`: every `$ref` followed was URI-decoded and walked again at every site, 0.24 s); now resolved once per reference text and document. What remains against speclint-poc (0.63 s) is the example validation in `@fast-lint/validator` (0.25 s: the validator per document, 60 ms of it building cycle cuts the resolver already knows; `nodeAt`; the validation itself) and the walk of the shared subtrees. |
 
 ## Failures and what was not measured
 

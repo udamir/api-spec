@@ -1,48 +1,48 @@
-## startup (2026-12-03; n = measured runs, after one unmeasured warm-up run)
+## startup (2026-12-04; n = measured runs, after one unmeasured warm-up run)
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
-| fast-lint --no-cache | trivial.yaml | 84 ms (84 ms–86 ms, n=10) | 90 ms | 69 MB | 5 | 0 |  |
-| fast-lint warm caches | trivial.yaml | 58 ms (57 ms–61 ms, n=10) | 50 ms | 58 MB | 5 | 0 |  |
+| fast-lint --no-cache | trivial.yaml | 90 ms (89 ms–92 ms, n=10) | 90 ms | 70 MB | 5 | 0 |  |
+| fast-lint warm caches | trivial.yaml | 63 ms (61 ms–65 ms, n=10) | 60 ms | 61 MB | 5 | 0 |  |
 | spectral | trivial.yaml | 264 ms (262 ms–272 ms, n=10) | 310 ms | 129 MB | 5 | 0 |  |
 | speclint-poc | trivial.yaml | 208 ms (205 ms–221 ms, n=10) | 290 ms | 136 MB | 5 | 0 |  |
 | vacuum same rules | trivial.yaml | 69 ms (65 ms–72 ms, n=10) | 70 ms | 47 MB | 4 | 0 |  |
 | vacuum recommended | trivial.yaml | 66 ms (64 ms–73 ms, n=10) | 60 ms | 46 MB | 0 | 0 |  |
 | redocly recommended | trivial.yaml | 95 ms (94 ms–106 ms, n=10) | 100 ms | 77 MB | 2 | 0 |  |
-| fast-lint proto --no-cache | trivial proto module | 85 ms (84 ms–91 ms, n=10) | 80 ms | 72 MB | 0 | 0 |  |
-| buf | trivial proto module | 64 ms (63 ms–68 ms, n=10) | 60 ms | 51 MB | 0 | 0 |  |
+| fast-lint proto --no-cache | trivial proto module | 90 ms (89 ms–91 ms, n=10) | 90 ms | 74 MB | 0 | 0 |  |
+| buf | trivial proto module | 69 ms (68 ms–71 ms, n=10) | 70 ms | 51 MB | 0 | 0 |  |
 | protolint | trivial proto module | 7 ms (6 ms–7 ms, n=10) | 0 ms | 17 MB | 0 | 0 |  |
 
-## per-file (2026-12-03; n = measured runs, after one unmeasured warm-up run)
+## per-file (2026-12-04; n = measured runs, after one unmeasured warm-up run)
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
-| aas-v2.6.0-streetlights-mqtt.yml fast-lint | aas-v2.6.0-streetlights-mqtt.yml | 100 ms (99 ms–101 ms, n=5) | 110 ms | 76 MB | 7 | 0 |  |
+| aas-v2.6.0-streetlights-mqtt.yml fast-lint | aas-v2.6.0-streetlights-mqtt.yml | 103 ms (103 ms–105 ms, n=5) | 110 ms | 79 MB | 7 | 0 |  |
 | aas-v2.6.0-streetlights-mqtt.yml spectral | aas-v2.6.0-streetlights-mqtt.yml | 314 ms (310 ms–315 ms, n=5) | 380 ms | 148 MB | 7 | 0 |  |
-| aas-v2.6.0-streetlights-mqtt.yml speclint-poc | aas-v2.6.0-streetlights-mqtt.yml | 229 ms (229 ms–231 ms, n=5) | 330 ms | 144 MB | 7 | 0 |  |
-| aas-v2.6.0-streetlights-mqtt.yml fast-lint recommended | aas-v2.6.0-streetlights-mqtt.yml | 99 ms (98 ms–101 ms, n=5) | 100 ms | 76 MB | 7 | 0 |  |
+| aas-v2.6.0-streetlights-mqtt.yml speclint-poc | aas-v2.6.0-streetlights-mqtt.yml | 239 ms (235 ms–240 ms, n=5) | 350 ms | 145 MB | 7 | 0 |  |
+| aas-v2.6.0-streetlights-mqtt.yml fast-lint recommended | aas-v2.6.0-streetlights-mqtt.yml | 105 ms (104 ms–105 ms, n=5) | 110 ms | 79 MB | 7 | 0 |  |
 | aas-v2.6.0-streetlights-mqtt.yml spectral recommended | aas-v2.6.0-streetlights-mqtt.yml | 311 ms (308 ms–322 ms, n=5) | 370 ms | 148 MB | 7 | 0 |  |
 | aas-v2.6.0-streetlights-mqtt.yml redocly | aas-v2.6.0-streetlights-mqtt.yml | 98 ms (98 ms–101 ms, n=5) | 110 ms | 78 MB | 0 | 0 |  |
-| oas-box_com.json fast-lint | oas-box_com.json | 264 ms (263 ms–266 ms, n=5) | 450 ms | 116 MB | 97 | 1 |  |
+| oas-box_com.json fast-lint | oas-box_com.json | 232 ms (231 ms–240 ms, n=5) | 430 ms | 118 MB | 97 | 1 |  |
 | oas-box_com.json spectral | oas-box_com.json | 1.63 s (1.62 s–1.63 s, n=5) | 2.20 s | 407 MB | 97 | 1 |  |
-| oas-box_com.json speclint-poc | oas-box_com.json | 311 ms (308 ms–314 ms, n=5) | 550 ms | 196 MB | 97 | 0 |  |
-| oas-box_com.json fast-lint recommended | oas-box_com.json | 264 ms (263 ms–265 ms, n=5) | 450 ms | 117 MB | 29 | 1 |  |
+| oas-box_com.json speclint-poc | oas-box_com.json | 322 ms (321 ms–333 ms, n=5) | 570 ms | 198 MB | 97 | 0 |  |
+| oas-box_com.json fast-lint recommended | oas-box_com.json | 230 ms (229 ms–252 ms, n=5) | 420 ms | 119 MB | 29 | 1 |  |
 | oas-box_com.json spectral recommended | oas-box_com.json | 1.62 s (1.60 s–1.62 s, n=5) | 2.19 s | 408 MB | 29 | 1 |  |
 | oas-box_com.json redocly | oas-box_com.json | 228 ms (225 ms–229 ms, n=5) | 350 ms | 147 MB | 293 | 1 |  |
 | oas-box_com.json vacuum same rules | oas-box_com.json | 201 ms (193 ms–204 ms, n=5) | 510 ms | 251 MB | 217 | 1 |  |
 | oas-box_com.json vacuum | oas-box_com.json | 212 ms (208 ms–213 ms, n=5) | 560 ms | 275 MB | 2,854 | 1 |  |
-| oas-stripe_com.yaml fast-lint | oas-stripe_com.yaml | 441 ms (439 ms–442 ms, n=5) | 670 ms | 225 MB | 830 | 0 |  |
+| oas-stripe_com.yaml fast-lint | oas-stripe_com.yaml | 460 ms (453 ms–465 ms, n=5) | 720 ms | 224 MB | 830 | 0 |  |
 | oas-stripe_com.yaml spectral | oas-stripe_com.yaml | 2.94 s (2.92 s–3.03 s, n=5) | 3.27 s | 335 MB | 830 | 0 |  |
-| oas-stripe_com.yaml speclint-poc | oas-stripe_com.yaml | 446 ms (446 ms–452 ms, n=5) | 760 ms | 278 MB | 830 | 0 |  |
-| oas-stripe_com.yaml fast-lint recommended | oas-stripe_com.yaml | 437 ms (437 ms–445 ms, n=5) | 670 ms | 224 MB | 452 | 0 |  |
+| oas-stripe_com.yaml speclint-poc | oas-stripe_com.yaml | 461 ms (457 ms–463 ms, n=5) | 800 ms | 290 MB | 830 | 0 |  |
+| oas-stripe_com.yaml fast-lint recommended | oas-stripe_com.yaml | 455 ms (450 ms–460 ms, n=5) | 710 ms | 222 MB | 452 | 0 |  |
 | oas-stripe_com.yaml spectral recommended | oas-stripe_com.yaml | 2.87 s (2.85 s–2.94 s, n=5) | 3.19 s | 333 MB | 452 | 0 |  |
 | oas-stripe_com.yaml redocly | oas-stripe_com.yaml | 318 ms (311 ms–326 ms, n=5) | 530 ms | 230 MB | 1,534 | 1 |  |
 | oas-stripe_com.yaml vacuum same rules | oas-stripe_com.yaml | 468 ms (464 ms–470 ms, n=5) | 1.07 s | 574 MB | 1,300 | 1 |  |
 | oas-stripe_com.yaml vacuum | oas-stripe_com.yaml | 530 ms (522 ms–541 ms, n=5) | 1.21 s | 654 MB | 14,615 | 1 |  |
-| oas-github_com_api_github_com.json fast-lint | oas-github_com_api_github_com.json | 858 ms (850 ms–861 ms, n=5) | 1.22 s | 236 MB | 687 | 1 |  |
+| oas-github_com_api_github_com.json fast-lint | oas-github_com_api_github_com.json | 659 ms (654 ms–660 ms, n=5) | 1.03 s | 235 MB | 687 | 1 |  |
 | oas-github_com_api_github_com.json spectral | oas-github_com_api_github_com.json | 11.39 s (11.37 s–11.40 s, n=5) | 13.97 s | 1984 MB | 687 | 1 |  |
-| oas-github_com_api_github_com.json speclint-poc | oas-github_com_api_github_com.json | 619 ms (612 ms–625 ms, n=5) | 1.03 s | 311 MB | 687 | 0 |  |
-| oas-github_com_api_github_com.json fast-lint recommended | oas-github_com_api_github_com.json | 852 ms (849 ms–859 ms, n=5) | 1.23 s | 235 MB | 634 | 1 |  |
+| oas-github_com_api_github_com.json speclint-poc | oas-github_com_api_github_com.json | 631 ms (630 ms–642 ms, n=5) | 1.08 s | 318 MB | 687 | 0 |  |
+| oas-github_com_api_github_com.json fast-lint recommended | oas-github_com_api_github_com.json | 659 ms (649 ms–670 ms, n=5) | 1.04 s | 236 MB | 634 | 1 |  |
 | oas-github_com_api_github_com.json spectral recommended | oas-github_com_api_github_com.json | 11.43 s (11.34 s–11.81 s, n=5) | 14.03 s | 1985 MB | 634 | 1 |  |
 | oas-github_com_api_github_com.json redocly | oas-github_com_api_github_com.json | 961 ms (951 ms–997 ms, n=5) | 1.45 s | 522 MB | 2,335 | 1 |  |
 | oas-github_com_api_github_com.json vacuum same rules | oas-github_com_api_github_com.json | 1.54 s (1.52 s–1.57 s, n=5) | 3.69 s | 1831 MB | 573 | 0 |  |
@@ -78,16 +78,16 @@
 | vacuum recommended | Stripe split (747 files) | 1.55 s (1.16 s–2.41 s, n=5) | 3.27 s | 613 MB | 10,505 / 10,506 / 10,507 / 10,508 | 1 |  |
 | redocly recommended | Stripe split (747 files) | 336 ms (320 ms–350 ms, n=5) | 580 ms | 241 MB | 1,534 | 1 |  |
 
-## proto (2026-12-03; n = measured runs, after one unmeasured warm-up run)
+## proto (2026-12-04; n = measured runs, after one unmeasured warm-up run)
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
-| fast-lint modules | buf lint testdata (63 modules), one process per module | 5.81 s (5.73 s–6.12 s, n=5) | 5.94 s | 114 MB | 718 | 1, 0 |  |
-| fast-lint modules one process | buf lint testdata (63 modules), one process | 289 ms (285 ms–291 ms, n=5) | 440 ms | 138 MB | 718 | 1 |  |
-| buf modules | buf lint testdata (63 modules), one process per module | 4.28 s (4.14 s–4.44 s, n=5) | 3.89 s | 98 MB | 896 | 100, 0 |  |
+| fast-lint modules | buf lint testdata (63 modules), one process per module | 5.77 s (5.71 s–5.95 s, n=5) | 6.02 s | 113 MB | 718 | 1, 0 |  |
+| fast-lint modules one process | buf lint testdata (63 modules), one process | 279 ms (275 ms–287 ms, n=5) | 420 ms | 131 MB | 718 | 1 |  |
+| buf modules | buf lint testdata (63 modules), one process per module | 4.11 s (4.06 s–4.33 s, n=5) | 3.94 s | 97 MB | 896 | 100, 0 |  |
 | protolint modules | buf lint testdata (63 modules), one process per module | 956 ms (950 ms–1.04 s, n=5) | 970 ms | 30 MB | 2,323 | 1, 0 |  |
-| fast-lint googleapis | googleapis (7,466 files) | 9.93 s (9.67 s–10.42 s, n=5) | 12.27 s | 2479 MB | 89,707 | 1 |  |
-| buf googleapis | googleapis (7,466 files) | 4.36 s (4.26 s–4.48 s, n=5) | 17.55 s | 4637 MB | 89,529 | 100 |  |
-| fast-lint googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 9.24 s (8.89 s–9.57 s, n=5) | 11.44 s | 2121 MB | 77,234 | 1 |  |
-| buf googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 3.81 s (3.68 s–3.99 s, n=5) | 15.89 s | 4235 MB | 77,060 | 100 |  |
+| fast-lint googleapis | googleapis (7,466 files) | 3.21 s (3.15 s–3.35 s, n=5) | 16.85 s | 2838 MB | 89,537 | 1 |  |
+| buf googleapis | googleapis (7,466 files) | 4.14 s (4.06 s–4.26 s, n=5) | 16.95 s | 5059 MB | 89,529 | 100 |  |
+| fast-lint googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 3.07 s (3.01 s–3.12 s, n=5) | 16.51 s | 2920 MB | 77,064 | 1 |  |
+| buf googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 3.79 s (3.69 s–3.84 s, n=5) | 15.77 s | 4255 MB | 77,060 | 100 |  |
 | protolint googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 34.12 s (34.00 s–34.24 s, n=5) | 99.93 s | 954 MB | 93,826 | 1 |  |
