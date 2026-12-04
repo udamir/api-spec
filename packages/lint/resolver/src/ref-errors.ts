@@ -9,6 +9,7 @@ import {
   type JsonPath,
   type LintResult,
   type ParsedDocument,
+  type UnresolvedReference,
 } from "@fast-lint/core"
 import { type RefErrorDetail, type RefErrorType, type ReferenceGraph, type Site } from "api-ref-bundler"
 import { existingDepth, isRef } from "./walk.ts"
@@ -106,24 +107,55 @@ const diagnostic = (path: JsonPath, message: string, document: ParsedDocument): 
   }
 }
 
-/** One diagnostic per distinct message, at the `$ref` member of the first site that has it. */
-export const referenceErrors = (
+interface FailedSite {
+  readonly site: Site
+  readonly message: string
+  readonly document: ParsedDocument
+}
+
+/** Every failing reference with json-ref-resolver's message, at its site, in Spectral's report order. */
+const failedSites = (
   graph: ReferenceGraph,
   documents: ReadonlyMap<string, ParsedDocument>,
-  loadErrors: ReadonlyMap<string, string> = new Map(),
-): LintResult[] => {
-  const seen = new Set<string>()
-  const out: LintResult[] = []
+  loadErrors: ReadonlyMap<string, string>,
+): FailedSite[] => {
+  const out: FailedSite[] = []
   for (const { site, error, type } of failures(graph, documents)) {
     // json-ref-resolver reads the file of an external reference before it parses the pointer
     const failedLoad = type === "invalid-pointer" ? loadErrors.get(error.document) : undefined
-    const message = failedLoad ?? MESSAGES[type](site, error)
     const document = documents.get(site.document)
     // a site lies in a document that was read
     /* v8 ignore next */
-    if (seen.has(message) || document === undefined) continue
-    seen.add(message)
-    out.push(diagnostic([...sitePath(site), "$ref"], message, document))
+    if (document === undefined) continue
+    out.push({ site, message: failedLoad ?? MESSAGES[type](site, error), document })
   }
   return out
+}
+
+/** The reference diagnostics of a graph: Spectral's (one per distinct message) and one per site (design 13 F7). */
+export interface ReferenceFailures {
+  readonly errors: LintResult[]
+  readonly unresolved: UnresolvedReference[]
+}
+
+/**
+ * `errors`: one diagnostic per distinct message, at the `$ref` member of the first site that has it (Spectral's
+ * dedupe); `unresolved`: every failing site, at the object holding the `$ref`, with the same message.
+ */
+export const referenceFailures = (
+  graph: ReferenceGraph,
+  documents: ReadonlyMap<string, ParsedDocument>,
+  loadErrors: ReadonlyMap<string, string> = new Map(),
+): ReferenceFailures => {
+  const seen = new Set<string>()
+  const errors: LintResult[] = []
+  const unresolved: UnresolvedReference[] = []
+  for (const { site, message, document } of failedSites(graph, documents, loadErrors)) {
+    const path = sitePath(site)
+    unresolved.push({ source: document.source, path, ref: site.ref, message })
+    if (seen.has(message)) continue
+    seen.add(message)
+    errors.push(diagnostic([...path, "$ref"], message, document))
+  }
+  return { errors, unresolved }
 }

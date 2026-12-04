@@ -10,14 +10,16 @@ import {
   type JsonPath,
   type LintResult,
   type ParsedDocument,
+  type UnresolvedReference,
 } from "@fast-lint/core"
 import { type Bundler, type BundlerOptions, createBundler, type ReferenceGraph } from "api-ref-bundler"
 import { createLoader, type Loader } from "./loader.ts"
 import { childOf } from "./paths.ts"
 import { type AccessPolicy, createPolicy } from "./policy.ts"
-import { causeMessage, referenceErrors } from "./ref-errors.ts"
+import { causeMessage, referenceFailures } from "./ref-errors.ts"
 import { OriginMap } from "./source-map.ts"
 import type { Bundle, BundleOptions, Origin } from "./types.ts"
+import { writtenRefIn } from "./written.ts"
 
 /** Spectral's resolver semantics: json-ref-resolver cycle cuts, `$ref` resolved everywhere, siblings ignored. */
 export const GRAPH_OPTIONS: BundlerOptions = {
@@ -54,6 +56,7 @@ interface Parts {
   readonly documents: ReadonlyMap<string, ParsedDocument>
   readonly missing: readonly string[]
   readonly errors: readonly LintResult[]
+  readonly unresolved: readonly UnresolvedReference[]
   readonly bundler: Bundler | null
   readonly ignoresReferences: boolean
 }
@@ -76,12 +79,14 @@ const ordered = (
 /** The entry with more diagnostics; methods stay bound to the entry. */
 const withDiagnostics = (entry: ParsedDocument, diagnostics: readonly LintResult[]): ParsedDocument => {
   const keyOrder = entry.keyOrder?.bind(entry)
+  const locateKey = entry.locateKey?.bind(entry)
   return {
     source: entry.source,
     data: entry.data,
     diagnostics,
     index: entry.index,
     locate: (path, closest) => entry.locate(path, closest),
+    ...(locateKey === undefined ? {} : { locateKey }),
     ...(keyOrder === undefined ? {} : { keyOrder }),
     ...(entry.directives === undefined ? {} : { directives: entry.directives }),
   }
@@ -115,8 +120,10 @@ const ownBundle = (parts: Parts): Bundle => {
     sources: parts.documents,
     missing: parts.missing,
     referenceErrors: parts.errors,
+    unresolved: parts.unresolved,
     origin,
     isEntryOrigin: () => true,
+    writtenRef: (path) => writtenRefIn(entry, path),
   }
   return register(bundle, {
     entryId: parts.entryId,
@@ -151,6 +158,10 @@ const mergedDocument = (parts: Parts, data: unknown, map: OriginMap): ParsedDocu
       const origin = map.written(path)
       return documents.get(origin.document)?.locate(origin.path, closest)
     },
+    locateKey: (path, closest) => {
+      const origin = map.written(path)
+      return documents.get(origin.document)?.locateKey?.(origin.path, closest)
+    },
     keyOrder: keyOrderOf(data, map, documents),
     ...(entry.directives === undefined ? {} : { directives: entry.directives }),
   }
@@ -171,8 +182,13 @@ const mergedBundle = (parts: Parts, bundler: Bundler): Bundle => {
     sources: documents,
     missing: parts.missing,
     referenceErrors: parts.errors,
+    unresolved: parts.unresolved,
     origin,
     isEntryOrigin: (path) => map.inEntry(path),
+    writtenRef: (path) => {
+      const written = map.written(path)
+      return writtenRefIn(documents.get(written.document), written.path)
+    },
   }
   return register(bundle, { entryId, bundler, originMap: map, documents, ignoresReferences: false })
 }
@@ -209,18 +225,20 @@ export const bundle = async (entry: ParsedDocument, options: BundleOptions): Pro
   const entryId = entryIdOf(entry, policy)
   const data = entry.data
   const ignoresReferences = options.references === "ignore"
-  const single = { entry, entryId, missing: [], errors: [], bundler: null, ignoresReferences }
+  const single = { entry, entryId, missing: [], errors: [], unresolved: [], bundler: null, ignoresReferences }
   if (ignoresReferences || !entry.index.hasRefs || !isObjectLike(data))
     return ownBundle({ ...single, documents: new Map([[entryId, entry]]) })
   const loader = createLoader({ entryId, entry, entryData: data, options, policy })
   const bundler = await createBundler(entryId, loader.resolver, GRAPH_OPTIONS)
   const loadErrors = await pointerFileErrors(bundler.graph, loader)
   const documents = ordered(loader.documents, entryId, entry)
+  const failures = referenceFailures(bundler.graph, documents, loadErrors)
   const parts: Parts = {
     ...single,
     documents,
     missing: [...loader.missing].sort(codePointCompare),
-    errors: referenceErrors(bundler.graph, documents, loadErrors),
+    errors: failures.errors,
+    unresolved: failures.unresolved,
     bundler,
   }
   return hasExternalTargets(bundler.graph, entryId) ? mergedBundle(parts, bundler) : ownBundle(parts)

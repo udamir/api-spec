@@ -8,6 +8,8 @@ import type {
   LintResult,
   ParsedDocument,
   ReadFile,
+  UnresolvedReference,
+  WrittenReference,
 } from "@fast-lint/core"
 import type { EntryDereference } from "./ref-map.ts"
 
@@ -54,10 +56,21 @@ export interface Bundle {
   readonly missing: readonly string[]
   /** `invalid-ref` diagnostics with json-ref-resolver's wording, also part of `document.diagnostics`. */
   readonly referenceErrors: readonly LintResult[]
+  /**
+   * Every reference that cannot be resolved, one per referencing site (not de-duplicated), at the object holding the
+   * `$ref` in the file it is written in, with the `invalid-ref` message (design 13 F7).
+   */
+  readonly unresolved: readonly UnresolvedReference[]
   /** Where the node at a bundle path is written. A node that replaced a `$ref` maps to that `$ref`. */
   origin(path: JsonPath): Origin
   /** True when the node at a bundle path is written in the entry document (Spectral's scope for unresolved rules). */
   isEntryOrigin(path: JsonPath): boolean
+  /**
+   * The `$ref` as written at the node of a bundle path: for a reference the bundle rewrote (an external `$ref` now a
+   * bundle pointer) or replaced by its content (an inlined target, an alias slot), the text before bundling, its file
+   * and the path of the object that holds it there; undefined where no `$ref` is written (design 13 F4).
+   */
+  writtenRef(path: JsonPath): WrittenReference | undefined
 }
 
 /** Where a node is written, as Spectral's `DocumentInventory.findAssociatedItemForPath` maps it. */
