@@ -1,0 +1,64 @@
+/* the host's chrome, on api-doc-viewer's tokens so it follows the same light / dark values */
+:root { color-scheme: light dark; }
+html, body { margin: 0; height: 100%; }
+body {
+  --x-bg: #fff; --x-panel: #f6f7f9; --x-text: #1f2328; --x-muted: #656d76; --x-border: #d8dee4; --x-accent: #0969da;
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--x-bg); color: var(--x-text);
+}
+html[data-theme='dark'] body { --x-bg: #14171d; --x-panel: #1b1f27; --x-text: #e6e8eb; --x-muted: #9aa3ad; --x-border: #2e3440; --x-accent: #58a6ff; }
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+.x-head { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--x-border); background: var(--x-panel); white-space: nowrap; overflow-x: auto; }
+.x-title { font-size: 14px; margin-right: 6px; }
+.x-grow { flex: 1; }
+.x-muted { color: var(--x-muted); }
+.x-chip { font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--x-border); color: var(--x-muted); }
+.x-head button, .x-select, .x-btn { font: inherit; color: inherit; background: var(--x-bg); border: 1px solid var(--x-border); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+.x-head button:disabled { opacity: 0.5; cursor: default; }
+.x-seg { display: inline-flex; }
+.x-seg button { border-radius: 0; }
+.x-seg button:first-child { border-radius: 6px 0 0 6px; }
+.x-seg button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.x-seg button[aria-pressed='true'] { background: var(--x-accent); border-color: var(--x-accent); color: #fff; }
+.x-icon { padding: 3px 7px !important; }
+.x-check { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+
+.x-pick { position: relative; }
+.x-pick-btn { display: inline-flex; align-items: center; gap: 6px; }
+.x-branch { color: var(--x-muted); }
+.x-caret { color: var(--x-muted); font-size: 10px; }
+.x-pop { position: absolute; z-index: 50; top: calc(100% + 4px); left: 0; min-width: 380px; max-height: 70vh; overflow: auto; background: var(--x-bg); border: 1px solid var(--x-border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 4px; }
+.x-pop-r { left: auto; right: 0; min-width: 460px; }
+.x-ver { display: flex; align-items: center; gap: 8px; border-radius: 6px; padding: 2px 6px 2px 2px; }
+.x-ver:hover, .x-ver-on { background: var(--x-panel); }
+.x-ver-main { flex: 1; text-align: left; border: 0 !important; background: none !important; padding: 6px 8px !important; }
+.x-ver-name { font-weight: 600; font-family: ui-monospace, monospace; }
+.x-ver-on .x-ver-name { color: var(--x-accent); }
+.x-ver-sub, .x-ver-meta { color: var(--x-muted); font-size: 12px; }
+
+.x-bar { display: flex; align-items: center; gap: 16px; padding: 5px 14px; border-bottom: 1px solid var(--x-border); background: var(--x-panel); flex-wrap: wrap; min-height: 28px; }
+.x-bar[hidden] { display: none; }
+.x-counts { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.x-sev { font-size: 12px; padding: 0 8px; border-radius: 10px; border: 1px solid currentColor; }
+.x-file { display: inline-flex; gap: 6px; align-items: baseline; }
+.x-file code { font-size: 12px; }
+.x-files { margin-left: auto; }
+.x-file-h { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 600; padding: 8px 8px 2px; border-top: 1px solid var(--x-border); }
+.x-file-h:first-child { border-top: 0; }
+.x-chg { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 3px 8px 3px 16px; cursor: pointer; border-radius: 4px; }
+.x-chg:hover { background: var(--x-panel); }
+.x-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; transform: translateY(1px); }
+.x-sev-b { color: #cf222e; } .x-sev-r { color: #bc4c00; } .x-sev-n { color: #1a7f37; } .x-sev-d { color: #9a6700; } .x-sev-a { color: #8250df; } .x-sev-u { color: #656d76; }
+html[data-theme='dark'] .x-sev-b { color: #ff7b72; } html[data-theme='dark'] .x-sev-r { color: #ffa657; } html[data-theme='dark'] .x-sev-n { color: #3fb950; }
+html[data-theme='dark'] .x-sev-d { color: #d29922; } html[data-theme='dark'] .x-sev-a { color: #bc8cff; }
+
+.x-viewer { flex: 1; min-height: 0; position: relative; }
+.x-fatal { padding: 40px; color: #cf222e; }
+
+/* the schema tree's connecting lines, darker than api-doc-viewer's default so the structure reads at a glance */
+.lb-theme { --fl-line: #6b7280; }
+[data-theme='dark'] .lb-theme, .lb-theme[data-theme='dark'] { --fl-line: #8a94a6; }
+
+/* the host's changes bar (api-doc-viewer's standalone component) between the bar and the viewer */
+.x-cb.av-root { display: block; height: auto; flex: none; overflow: visible; padding: 0 14px; border-bottom: 1px solid var(--x-border); background: var(--x-bg); } /* .av-root is a full-height shell: here only its variables are wanted */
+.x-cb.av-root[hidden] { display: none; }
