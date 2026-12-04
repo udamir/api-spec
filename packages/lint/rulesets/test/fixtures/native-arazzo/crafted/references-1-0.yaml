@@ -1,0 +1,244 @@
+arazzo: 1.0.1
+info:
+  title: References
+  version: 1.0.0
+  description: Workflows with <script>alert(1)</script> and <img onerror=x> and [a](javascript:alert(1))
+sourceDescriptions:
+  - name: petstore
+    type: openapi
+    url: petstore.yaml
+  - name: petstore
+    type: openapi
+    url: other.yaml
+  - name: flows
+    type: arazzo
+    url: flows.arazzo.yaml
+  - name: broken
+    type: graphql
+    url: broken.graphql
+  - name: untyped
+    url: untyped.yaml
+  - just-a-string
+workflows:
+  - workflowId: first
+    summary: First
+    description: First workflow
+    dependsOn: [second, missing, $sourceDescriptions.nowhere.flow, $sourceDescriptions.flows.other, second, first]
+    inputs:
+      type: object
+      required: [token, absent]
+      properties:
+        token:
+          type: string
+          enum: [a, a, 1]
+        count:
+          type: integer
+          minimum: 1
+          exclusiveMinimum: 0
+          properties:
+            nested:
+              type: string
+    parameters:
+      - name: page
+        in: query
+        value: 1
+      - name: page
+        in: query
+        value: 2
+      - reference: $components.parameters.limit
+      - reference: $components.parameters.limit
+      - name: noIn
+        value: x
+    steps:
+      - stepId: one
+        description: Step <script>bad()</script>
+        operationId: $sourceDescriptions.petstore.listPets
+        workflowId: second
+        operationPath: '{$sourceDescriptions.petstore.url}#/paths/~1pets/get'
+        requestBody:
+          contentType: application/json
+          payload: { a: 1 }
+          replacements:
+            - target: /a
+              value: 1
+            - target: /a
+              value: 2
+        parameters:
+          - name: limit
+            value: $inputs.count
+          - name: limit
+            in: header
+            value: 3
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $statusCode == 200
+          - condition: $.items
+            context: $response.body
+            type: jsonpath
+          - condition: //item
+            context: $response.bodyx
+            type: xpath
+          - condition: x
+            type:
+              type: xpath
+              version: xpath-30
+            context: $response.body
+        onSuccess:
+          - name: next
+            type: goto
+            stepId: two
+          - name: next
+            type: goto
+            stepId: nowhere
+          - name: both
+            type: goto
+            stepId: two
+            workflowId: second
+          - reference: $components.successActions.done
+          - reference: $components.successActions.done
+          - reference: $components.successActions.missing
+        onFailure:
+          - name: retry
+            type: retry
+            retryAfter: 1
+            workflowId: $sourceDescriptions.petstore.flow
+            criteria:
+              - condition: $statusCode == 500
+              - condition: $statusCode == 500
+          - name: retry
+            type: end
+            stepId: anywhere
+          - name: bad-ref
+            type: goto
+            workflowId: $sourceDescriptions.broken
+          - name: wrong-source
+            type: goto
+            workflowId: $sourceDescriptions.nowhere.flow
+        outputs:
+          id: $response.body#/id
+          bad name: $response.body
+          weird: $unknown.thing
+          embedded: 'Pet {$response.body#/name} of {$inputs.count}'
+          faker: $faker.name
+          ref: $steps.two.outputs.result
+          missing: $steps.nowhere.outputs.result
+          wrongKey: $steps.two.outputs.absent
+          wf: $workflows.second.outputs.total
+          wfMissing: $workflows.nowhere.outputs.total
+          wfKey: $workflows.second.outputs.absent
+      - stepId: two
+        operationId: listPets
+        x-security:
+          - schemeName: petstore_auth
+            scheme:
+              type: http
+              scheme: Bearer
+            values: {}
+          - scheme:
+              type: http
+              scheme: basic
+            values:
+              username: u
+          - scheme:
+              type: oauth2
+              flows:
+                password:
+                  tokenUrl: https://example.com/token
+                  scopes: {}
+            values:
+              clientId: c
+          - scheme:
+              type: apiKey
+              name: key
+              in: header
+            values:
+              apiKey: k
+          - scheme:
+              type: mutualTLS
+            values: {}
+          - scheme:
+              type: magic
+            values: {}
+        outputs:
+          result: $response.body
+      - stepId: two
+        workflowId: missing-workflow
+        requestBody:
+          payload: {}
+        parameters:
+          - name: x
+            value: y
+      - stepId: three
+        x-operation:
+          url: https://example.com
+          method: GET
+        x-security:
+          - schemeName: other
+            values: {}
+      - stepId: four
+        workflowId: $sourceDescriptions.petstore
+      - stepId: five
+        workflowId: $sourceDescriptions.flows.child
+      - stepId: six
+        operationPath: '{$sourceDescriptions.nowhere.url}#/paths/~1pets/get'
+      - stepId: seven
+        operationId: $sourceDescriptions.unknown.op
+    successActions:
+      - name: finish
+        type: end
+      - name: finish
+        type: goto
+        workflowId: second
+    outputs:
+      total: $steps.two.outputs.result
+      'a/b': $steps.one.outputs.id
+    x-security:
+      - schemeName: plain
+        values: {}
+      - schemeName: $sourceDescriptions.petstore.auth
+        values: {}
+  - workflowId: second
+    dependsOn: [first]
+    steps:
+      - stepId: only
+        operationId: getPet
+        dependsOn: [one]
+    outputs:
+      total: $steps.only.outputs.total
+  - workflowId: second
+    steps:
+      - stepId: a
+        operationId: x
+      - description: no id
+        operationId: y
+      - stepId: a
+        operationId: z
+components:
+  inputs:
+    shared:
+      type: string
+      enum: [1, 2, 2]
+      maximum: 3
+      exclusiveMaximum: 4
+      items:
+        type: string
+  parameters:
+    limit:
+      name: limit
+      value: 10
+  successActions:
+    done:
+      name: done
+      type: goto
+      stepId: two
+      criteria:
+        - condition: $steps.two.outputs.result != null
+        - condition: $steps.zzz.outputs.result != null
+  failureActions:
+    stop:
+      name: stop
+      type: retry
+      stepId: nowhere
+      criteria:
+        - condition: $statusCode == 503
+        - condition: $statusCode == 503

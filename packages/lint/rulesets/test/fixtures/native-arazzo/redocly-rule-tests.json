@@ -1,0 +1,3105 @@
+{
+ "redocly": "2.87.0",
+ "cases": [
+  {
+   "file": "arazzo/__tests__/criteria-unique.test.ts",
+   "name": "should report when the duplicated criteria exists",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: create-event\n        description: >-\n          Create a new special event.\n        operationPath: $sourceDescriptions.museum-api#/paths/~1special-events/post\n        requestBody:\n          payload:\n            name: 'Mermaid Treasure Identification and Analysis'\n            location: 'Under the seaaa 🦀 🎶 🌊.'\n            eventDescription: 'Join us as we review and classify a rare collection of 20 thingamabobs, gadgets, gizmos, whoosits, and whatsits, kindly donated by Ariel.'\n            dates:\n              - '2023-09-05'\n              - '2023-09-08'\n            price: 0\n        successCriteria:\n          - condition: $statusCode == 200\n          - condition: $statusCode == 200\n          - context: $response.body\n            condition: $[?@.name == \"Mermaid Treasure Identification and Analysis\"]\n            type: jsonpath\n          - context: $response.body\n            condition: $[?@.name == \"Mermaid Treasure Identification and Analysis\"]\n            type: jsonpath\n        onSuccess:\n          - name: 'onSuccessActionName'\n            type: 'goto'\n            stepId: 'buy-ticket'\n            criteria:\n              - condition: $response.body.open == true\n              - condition: $response.body.open == true\n        onFailure:\n          - name: 'onFailureActionName'\n            type: 'goto'\n            stepId: 'buy-ticket'\n            criteria:\n              - condition: $response.body.open == true\n              - condition: $response.body.open == true\n        outputs:\n          createdEventId: $response.body.eventId\n          name: $response.body.name\n  - workflowId: get-museum-hours-2\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "criteria-unique": "error"
+    }
+   },
+   "expectedCount": 4,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "criteria-unique",
+     "severity": "error",
+     "message": "The Step SuccessCriteria items must be unique.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 33,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "criteria-unique",
+     "severity": "error",
+     "message": "The Step SuccessCriteria items must be unique.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/3",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 37,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "criteria-unique",
+     "severity": "error",
+     "message": "The SuccessAction criteria items must be unique.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0/criteria/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 46,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "criteria-unique",
+     "severity": "error",
+     "message": "The FailureAction criteria items must be unique.",
+     "pointer": "#/workflows/0/steps/0/onFailure/0/criteria/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 53,
+      "col": 17
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/no-criteria-xpath.test.ts",
+   "name": "should report when the `xpath` criteria exists",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: create-event\n        description: >-\n          Create a new special event.\n        operationPath: $sourceDescriptions.museum-api#/paths/~1special-events/post\n        requestBody:\n          payload:\n            name: 'Mermaid Treasure Identification and Analysis'\n            location: 'Under the seaaa 🦀 🎶 🌊.'\n            eventDescription: 'Join us as we review and classify a rare collection of 20 thingamabobs, gadgets, gizmos, whoosits, and whatsits, kindly donated by Ariel.'\n            dates:\n              - '2023-09-05'\n              - '2023-09-08'\n            price: 0\n        successCriteria:\n          - condition: $statusCode == 201\n          - context: $response.body\n            condition: $[?@.name == \"Mermaid Treasure Identification and Analysis\"]\n            type:\n              type: jsonpath\n              version: draft-goessner-dispatch-jsonpath-00\n          - context: $response.body\n            condition: $.name == 'Orca Identification and Analysis'\n            type: xpath\n          - context: $response.body\n            condition: $.name == 'Mermaid Treasure Identification and Analysis'\n            type:\n              type: xpath\n              version: xpath-30\n        outputs:\n          createdEventId: $response.body.eventId\n          name: $response.body.name\n  - workflowId: get-museum-hours-2\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "no-criteria-xpath": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "no-criteria-xpath",
+     "severity": "error",
+     "message": "The `xpath` type criteria is not supported by Respect.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/2/type",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 40,
+      "col": 19
+     }
+    },
+    {
+     "ruleId": "no-criteria-xpath",
+     "severity": "error",
+     "message": "The `xpath` type criteria is not supported by Respect.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/3/type",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 44,
+      "col": 15
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/no-step-requestBody-with-workflowId.test.ts",
+   "name": "reports the requestBody of a step that uses workflowId",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: create-order\n    inputs:\n      type: object\n      properties:\n        customerName:\n          type: string\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        requestBody:\n          payload:\n            customerName: $inputs.customerName\n  - workflowId: order-for-ada\n    steps:\n      - stepId: create-order\n        workflowId: create-order\n        requestBody:\n          payload:\n            customerName: Ada"
+   },
+   "rules": {
+    "rules": {
+     "no-step-requestBody-with-workflowId": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "no-step-requestBody-with-workflowId",
+     "severity": "error",
+     "message": "The `requestBody` of a step that uses `workflowId` is not passed to the workflow. Use `parameters` to pass inputs to the workflow.",
+     "pointer": "#/workflows/1/steps/0/requestBody",
+     "source": "arazzo.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 26,
+      "col": 9
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/no-step-requestBody-with-workflowId.test.ts",
+   "name": "does not report a step that passes parameters to a workflow",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: create-order\n    inputs:\n      type: object\n      properties:\n        customerName:\n          type: string\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        requestBody:\n          payload:\n            customerName: $inputs.customerName\n  - workflowId: order-for-ada\n    steps:\n      - stepId: create-order\n        workflowId: create-order\n        parameters:\n          - name: customerName\n            value: Ada"
+   },
+   "rules": {
+    "rules": {
+     "no-step-requestBody-with-workflowId": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/no-x-security-scheme-name-without-openapi.test.ts",
+   "name": "should report when the `schemeName` is used in `x-security` in a step without OpenAPI operation",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    steps:\n      - stepId: step-with-openapi-operation\n        operationId: museum-api.getMuseumHours\n        x-security:\n          - schemeName: MuseumPlaceholderAuth\n            values:\n              email: todd@example.com\n              password: 123456\n          - scheme:\n              type: apiKey\n              name: api-key\n              in: header\n            values:\n              token: some-token\n        successCriteria:\n          - condition: $statusCode == 200\n      - stepId: step-without-openapi-operation-and-security-scheme-name\n        x-operation:\n          method: GET\n          url: https://api.example.com/v1/users\n        x-security:\n          - schemeName: MuseumPlaceholderAuth\n            values:\n              email: todd@example.com\n              password: 123456\n          - scheme:\n              type: apiKey\n              name: api-key\n              in: header\n            values:\n              token: some-token\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "no-x-security-scheme-name-without-openapi": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "no-x-security-scheme-name-without-openapi",
+     "severity": "error",
+     "message": "The `schemeName` can be only used in Step with OpenAPI operation, please use `scheme` instead.",
+     "pointer": "#/workflows/0/steps/1/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 33,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should report on undefined outputs in parameters",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    steps:\n      - stepId: get-museum-hours\n        operationId: museum-api.getMuseumHours\n        parameters:\n          - in: header\n            name: Secret\n            value: Basic Og==\n          - in: header\n            name: Something\n            value: $steps.get-museum-hours.outputs.not-defined-output-used-in-parameters\n          - reference: $components.parameters.notify\n            value: $workflows.get-museum-hours.outputs.not-defined-output-used-in-parameters\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.not-defined-output-used-in-parameters\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/parameters/1/value",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 21,
+      "col": 20
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Workflow \"get-museum-hours\" referenced in runtime expression \"$workflows.get-museum-hours.outputs.not-defined-output-used-in-parameters\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/parameters/2/value",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 23,
+      "col": 20
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should report on undefined outputs in success and failure action parameters",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.1.0'\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        successCriteria:\n          - condition: $statusCode == 201\n        outputs:\n          orderId: $response.body#/id\n        onSuccess:\n          - name: load-order\n            type: goto\n            workflowId: load-order\n            parameters:\n              - name: orderId\n                value: $steps.create-order.outputs.not-defined-output\n        onFailure:\n          - name: load-order\n            type: goto\n            workflowId: load-order\n            parameters:\n              - name: orderId\n                value: $steps.create-order.outputs.orderId\n  - workflowId: load-order\n    inputs:\n      type: object\n      properties:\n        orderId:\n          type: string\n    steps:\n      - stepId: get-order\n        operationId: cafe-api.getOrderById\n        parameters:\n          - in: path\n            name: orderId\n            value: $inputs.orderId\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"not-defined-output\" is not defined in step \"create-order\". Available outputs: [ orderId ].",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0/parameters/0/value",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 24,
+      "col": 24
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should report on undefined outputs in requestBody",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    steps:\n      - stepId: get-museum-hours\n        operationId: museum-api.postMuseumHours\n        requestBody:\n          contentType: application/json\n          payload:\n            name: 'Mermaid Treasure Identification and Analysis'\n            broken: $steps.buy-ticket.outputs.broken-in-payload\n            listItems:\n              - $steps.buy-ticket.outputs.broken-in-list-items\n            parent:\n              nestedChild:\n                moreNestedChild: $steps.buy-ticket.outputs.broken-in-more-nested-child\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"buy-ticket\" referenced in runtime expression \"$steps.buy-ticket.outputs.broken-in-payload\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/requestBody/payload/broken",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 19,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"buy-ticket\" referenced in runtime expression \"$steps.buy-ticket.outputs.broken-in-list-items\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/requestBody/payload/listItems/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 21,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"buy-ticket\" referenced in runtime expression \"$steps.buy-ticket.outputs.broken-in-more-nested-child\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/requestBody/payload/parent/nestedChild/moreNestedChild",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 24,
+      "col": 34
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should report on undefined outputs in criteria",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    steps:\n      - stepId: get-museum-hours\n        operationId: museum-api.getMuseumHours\n        onFailure:\n          - name: failure-action-1\n            type: end\n            criteria:\n              - condition: $statusCode == $steps.get-museum-hours.outputs.broken-in-simple-failure-criteria\n              - context: $response.body\n                condition: $[?@.name == $steps.get-museum-hours.outputs.broken-in-jsonpath-failure-criteria]\n                type: jsonpath\n              - context: $response.body\n                condition: $.name == $steps.get-museum-hours.outputs.broken-in-xpath-failure-criteria\n                type: xpath\n        onSuccess:\n          - name: success-action-1\n            type: end\n            criteria:\n              - condition: $statusCode == $steps.get-museum-hours.outputs.broken-in-simple-success-criteria\n              - context: $response.body\n                condition: $[?@.name == $steps.get-museum-hours.outputs.broken-in-jsonpath-success-criteria]\n                type: jsonpath\n              - context: $response.body\n                condition: $.name == $steps.get-museum-hours.outputs.broken-in-xpath-success-criteria\n                type: xpath\n        successCriteria:\n          - condition: $statusCode == $steps.get-museum-hours.outputs.broken-in-simple-success-criteria\n          - context: $response.body\n            condition: $[?@.name == $steps.get-museum-hours.outputs.broken-in-jsonpath-success-criteria]\n            type: jsonpath\n          - context: $response.body\n            condition: $.name == $steps.get-museum-hours.outputs.broken-in-xpath-success-criteria\n            type: xpath\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-simple-success-criteria\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/0/",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 38,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-jsonpath-success-criteria\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/1/",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 39,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-xpath-success-criteria\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/2/",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 42,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-simple-success-criteria\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0/criteria/0/",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 30,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-jsonpath-success-criteria\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0/criteria/1/",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 31,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-xpath-success-criteria\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0/criteria/2/",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 34,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-simple-failure-criteria\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/onFailure/0/criteria/0/",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 19,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-jsonpath-failure-criteria\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/onFailure/0/criteria/1/",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 20,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-xpath-failure-criteria\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/onFailure/0/criteria/2/",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 23,
+      "col": 17
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should report on undefined outputs in outputs",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    steps:\n      - stepId: get-museum-hours\n        operationId: museum-api.getMuseumHours\n        outputs:\n          brokenFromStep: $steps.buy-ticket.outputs.broken-in-outputs\n          brokenFromWorkflow: $workflows.get-museum-hours.outputs.broken-in-outputs\n    outputs:\n      brokenFromStep: $steps.buy-ticket.outputs.broken-in-outputs\n      brokenFromWorkflow: $workflows.get-museum-hours.outputs.broken-in-outputs\n"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"buy-ticket\" referenced in runtime expression \"$steps.buy-ticket.outputs.broken-in-outputs\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/outputs/brokenFromStep",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 19,
+      "col": 23
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"broken-in-outputs\" is not defined in workflow \"get-museum-hours\". Available outputs: [ brokenFromStep, brokenFromWorkflow ].",
+     "pointer": "#/workflows/0/outputs/brokenFromWorkflow",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 20,
+      "col": 27
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"buy-ticket\" referenced in runtime expression \"$steps.buy-ticket.outputs.broken-in-outputs\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/outputs/brokenFromStep",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 16,
+      "col": 27
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"broken-in-outputs\" is not defined in workflow \"get-museum-hours\". Available outputs: [ brokenFromStep, brokenFromWorkflow ].",
+     "pointer": "#/workflows/0/steps/0/outputs/brokenFromWorkflow",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 31
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should report on undefined outputs in extendedSecurity",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    steps:\n      - stepId: get-museum-hours\n        operationId: museum-api.getMuseumHours\n        x-security:\n          - scheme:\n              type: http\n              scheme: basic\n            values:\n              username: $steps.get-museum-hours.outputs.broken-in-username\n              password: $workflows.get-museum-hours.outputs.broken-in-password\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-username\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/x-security/0/values/username",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 20,
+      "col": 25
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Workflow \"get-museum-hours\" referenced in runtime expression \"$workflows.get-museum-hours.outputs.broken-in-password\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/x-security/0/values/password",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 21,
+      "col": 25
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should report on undefined outputs in extendedOperation",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    steps:\n      - stepId: get-museum-hours\n        operationId: museum-api.getMuseumHours\n        x-operation:\n          url: $steps.get-museum-hours.outputs.broken-in-url\n          method: post\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"get-museum-hours\" referenced in runtime expression \"$steps.get-museum-hours.outputs.broken-in-url\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/x-operation/url",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 16,
+      "col": 16
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should report on undefined outputs in step",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    steps:\n      - stepId: get-museum-hours\n        operationId: museum-api.getMuseumHours\n        outputs:\n          broken: $steps.buy-ticket.outputs.broken-in-outputs\n          brokenFromWorkflow: $workflows.get-museum-hours.outputs.broken-in-outputs"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"buy-ticket\" referenced in runtime expression \"$steps.buy-ticket.outputs.broken-in-outputs\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/outputs/broken",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 16,
+      "col": 19
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Workflow \"get-museum-hours\" referenced in runtime expression \"$workflows.get-museum-hours.outputs.broken-in-outputs\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/outputs/brokenFromWorkflow",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 31
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should report on undefined outputs in workflow",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    steps:\n      - stepId: get-museum-hours\n        operationId: museum-api.getMuseumHours\n    outputs:\n      broken: $steps.buy-ticket.outputs.broken-in-outputs\n      brokenFromWorkflow: $workflows.get-museum-hours.outputs.broken-in-outputs"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"buy-ticket\" referenced in runtime expression \"$steps.buy-ticket.outputs.broken-in-outputs\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/outputs/broken",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 16,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"broken-in-outputs\" is not defined in workflow \"get-museum-hours\". Available outputs: [ broken, brokenFromWorkflow ].",
+     "pointer": "#/workflows/0/outputs/brokenFromWorkflow",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 27
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should NOT report errors for nested property access when top-level key is defined",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: events-crud\n    steps:\n      - stepId: list-events\n        operationId: museum-api.listEvents\n        outputs:\n          events: $response.body\n      - stepId: create-event\n        operationId: museum-api.createEvent\n        requestBody:\n          contentType: application/json\n          payload:\n            dates:\n              - $steps.list-events.outputs.events.0.dates.0\n              - $steps.list-events.outputs.events.0.dates.1"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should NOT report errors for direct array index access on outputs",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: events-crud\n    steps:\n      - stepId: list-events\n        operationId: museum-api.listEvents\n        outputs:\n          events: $response.body\n      - stepId: create-event\n        operationId: museum-api.createEvent\n        parameters:\n          - in: query\n            name: eventId\n            value: $steps.list-events.outputs.events.0"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should NOT report errors for JSON Pointer syntax with # delimiter",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: replacements\n    steps:\n      - stepId: first-step\n        operationId: museum-api.getSpecialEvent\n        outputs:\n          event: $response.body\n      - stepId: second-step\n        operationId: museum-api.buyMuseumTickets\n        requestBody:\n          contentType: application/json\n          payload: $steps.first-step.outputs.event\n          replacements:\n            - target: /location\n              value: $steps.first-step.outputs.event#/name"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should report error when output key before JSON Pointer is not defined",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: replacements\n    steps:\n      - stepId: first-step\n        operationId: museum-api.getSpecialEvent\n        outputs:\n          event: $response.body\n      - stepId: second-step\n        operationId: museum-api.buyMuseumTickets\n        requestBody:\n          contentType: application/json\n          payload:\n            value: $steps.first-step.outputs.notDefined#/name"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"notDefined\" is not defined in step \"first-step\". Available outputs: [ event ].",
+     "pointer": "#/workflows/0/steps/1/requestBody/payload/value",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 22,
+      "col": 20
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should check step outputs within the workflow when two workflows share a stepId",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: list-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n        outputs:\n          hasNextPage: $response.body#/page/hasNextPage\n    outputs:\n      hasNextPage: $steps.list-menu-items.outputs.hasNextPage\n  - workflowId: get-menu-cursor\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n        outputs:\n          endCursor: $response.body#/page/endCursor\n    outputs:\n      endCursor: $steps.list-menu-items.outputs.endCursor\n      hasNextPage: $steps.list-menu-items.outputs.hasNextPage"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"hasNextPage\" is not defined in step \"list-menu-items\". Available outputs: [ endCursor ].",
+     "pointer": "#/workflows/1/outputs/hasNextPage",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 20
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should check a reusable action against the steps of every workflow",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: list-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n        onSuccess:\n          - reference: $components.successActions.end-on-last-page\n        outputs:\n          hasNextPage: $response.body#/page/hasNextPage\n          limit: $response.body#/page/limit\n  - workflowId: get-menu-cursor\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n        outputs:\n          endCursor: $response.body#/page/endCursor\n          limit: $response.body#/page/limit\ncomponents:\n  successActions:\n    end-on-last-page:\n      name: end-on-last-page\n      type: end\n      criteria:\n        - condition: $steps.list-menu-items.outputs.hasNextPage == false\n        - condition: $steps.list-menu-items.outputs.total == 0"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"total\" is not defined in step \"list-menu-items\". Available outputs: [ hasNextPage, limit, endCursor ].",
+     "pointer": "#/components/successActions/end-on-last-page/criteria/1/",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 33,
+      "col": 11
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/outputs-defined.test.ts",
+   "name": "should NOT report a step that two workflows share through $ref",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: list-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n        outputs:\n          hasNextPage: $response.body#/page/hasNextPage\n    outputs:\n      hasNextPage: $steps.list-menu-items.outputs.hasNextPage\n  - workflowId: list-menu-again\n    steps:\n      - $ref: '#/workflows/0/steps/0'\n    outputs:\n      hasNextPage: $steps.list-menu-items.outputs.hasNextPage"
+   },
+   "rules": {
+    "rules": {
+     "outputs-defined": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/parameters-unique.test.ts",
+   "name": "should report on `parameters` duplication",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        parameters:\n          - in: header\n            name: Secret\n            value: Basic Og==\n          - in: header\n            name: Secret\n            value: Basic Og==\n          - reference: $components.parameters.notify\n            value: 12\n          - reference: $components.parameters.notify\n            value: 12\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "parameters-unique": "error"
+    }
+   },
+   "expectedCount": 3,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `name` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/parameters/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `name` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/steps/0/parameters/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 29,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `reference` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/steps/0/parameters/3",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 34,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/parameters-unique.test.ts",
+   "name": "should report on success and failure action `parameters` duplication",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.1.0'\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        successCriteria:\n          - condition: $statusCode == 201\n        onSuccess:\n          - name: load-order\n            type: goto\n            workflowId: load-order\n            parameters:\n              - name: orderId\n                value: $response.body#/id\n              - name: orderId\n                value: $response.body#/id\n        onFailure:\n          - name: load-order\n            type: goto\n            workflowId: load-order\n            parameters:\n              - reference: $components.parameters.orderId\n              - reference: $components.parameters.orderId\n  - workflowId: load-order\n    inputs:\n      type: object\n      properties:\n        orderId:\n          type: string\n    steps:\n      - stepId: get-order\n        operationId: cafe-api.getOrderById\n        parameters:\n          - in: path\n            name: orderId\n            value: $inputs.orderId\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "parameters-unique": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `name` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0/parameters/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 23,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `reference` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/steps/0/onFailure/0/parameters/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 31,
+      "col": 17
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/requestBody-replacements-unique.test.ts",
+   "name": "should report when the `replacement` is not unique amongst all `replacements` in the RequestBody",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: create-event\n        description: >-\n          Create a new special event.\n        operationPath: $sourceDescriptions.museum-api#/paths/~1special-events/post\n        requestBody:\n          replacements:\n            - target: $randomString\n              value: $randomString\n            - target: $randomString\n              value: $randomString\n          payload:\n            name: 'Mermaid Treasure Identification and Analysis'\n            location: 'Under the seaaa 🦀 🎶 🌊.'\n            eventDescription: 'Join us as we review and classify a rare collection of 20 thingamabobs, gadgets, gizmos, whoosits, and whatsits, kindly donated by Ariel.'\n            dates:\n              - '2023-09-05'\n              - '2023-09-08'\n            price: 0\n        successCriteria:\n          - condition: $statusCode == 201\n          - context: $response.body\n            condition: $[?@.name == \"Mermaid Treasure Identification and Analysis\"]\n            type: jsonpath\n        outputs:\n          createdEventId: $response.body.eventId\n          name: $response.body.name\n  - workflowId: get-museum-hours-2\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "requestBody-replacements-unique": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "requestBody-replacements-unique",
+     "severity": "error",
+     "message": "Every `replacement` in `requestBody` must be unique.",
+     "pointer": "#/workflows/0/steps/0/requestBody/replacements/1/target",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 23
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/source-description-type.test.ts",
+   "name": "should report on sourceDescription with type `none`",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\n  - name: api\n    type: none\n    x-serverUrl: 'http://localhost/api'\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "sourceDescription-type": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "sourceDescription-type",
+     "severity": "error",
+     "message": "The `type` property of the `sourceDescription` object must be either `openapi` or `arazzo`.",
+     "pointer": "#/sourceDescriptions/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 10,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/source-description-type.test.ts",
+   "name": "should not report on sourceDescription with type `none`",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\n  - name: api\n    type: none\n    x-serverUrl: 'http://localhost/api'\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "sourceDescription-type": "off"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/source-description-type.test.ts",
+   "name": "accepts asyncapi sourceDescription type in Arazzo 1.1",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.1.0'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: museum-events\n    type: asyncapi\n    url: asyncapi.yaml\nworkflows:\n  - workflowId: events\n    steps:\n      - stepId: await\n        channelPath: $sourceDescriptions.museum-events#/channels/eventCreated\n        action: receive\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "sourceDescription-type": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/source-description-type.test.ts",
+   "name": "rejects asyncapi sourceDescription type in Arazzo 1.0",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: museum-events\n    type: asyncapi\n    url: asyncapi.yaml\nworkflows:\n  - workflowId: events\n    steps:\n      - stepId: await\n        operationId: museum-api.getEvents\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "arazzo1Rules": {
+     "sourceDescription-type": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "sourceDescription-type",
+     "severity": "error",
+     "message": "The `type` property of the `sourceDescription` object must be either `openapi` or `arazzo`.",
+     "pointer": "#/sourceDescriptions/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 6,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/sourceDescription-name-unique.test.ts",
+   "name": "should report an error when sourceDescription `name` is not unique among all sourceDescriptions",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "sourceDescription-name-unique": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "sourceDescription-name-unique",
+     "severity": "error",
+     "message": "The `name` must be unique amongst all SourceDescriptions.",
+     "pointer": "#/sourceDescriptions/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 10,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/sourceDescription-name-unique.test.ts",
+   "name": "should leave `null` items of sourceDescriptions to the struct rule",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Redocly Cafe ordering workflows\n  version: 1.0.0\nsourceDescriptions:\n  - null\n  - null\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: list-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: listMenuItems"
+   },
+   "rules": {
+    "rules": {
+     "struct": "error",
+     "sourceDescription-name-unique": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `ArazzoSourceDescription` (object) but got `null`",
+     "pointer": "#/sourceDescriptions/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 6,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `ArazzoSourceDescription` (object) but got `null`",
+     "pointer": "#/sourceDescriptions/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 7,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/sourceDescription-name-unique.test.ts",
+   "name": "should report an empty `name` that is not unique",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Redocly Cafe ordering workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: ''\n    type: openapi\n    url: cafe.yaml\n  - name: ''\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: list-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: listMenuItems"
+   },
+   "rules": {
+    "rules": {
+     "sourceDescription-name-unique": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "sourceDescription-name-unique",
+     "severity": "error",
+     "message": "The `name` must be unique amongst all SourceDescriptions.",
+     "pointer": "#/sourceDescriptions/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 9,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/sourceDescriptions-not-empty.test.ts",
+   "name": "should not report an error when sourceDescriptions have at least one entry.",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "sourceDescriptions-not-empty": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/sourceDescriptions-not-empty.test.ts",
+   "name": "should report an error when sourceDescriptions is empty list.",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions: []\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "sourceDescriptions-not-empty": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "sourceDescriptions-not-empty",
+     "severity": "error",
+     "message": "The `sourceDescriptions` list must have at least one entry.",
+     "pointer": "#/sourceDescriptions",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 6,
+      "col": 21
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-action-mutually-exclusive-fields.test.ts",
+   "name": "reports success and failure actions that use stepId and workflowId together",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n        onSuccess:\n          - name: continue-to-order\n            type: goto\n            stepId: create-order\n            workflowId: place-order\n      - stepId: create-order\n        operationId: cafe-api.createOrder\ncomponents:\n  failureActions:\n    retry-after-refresh:\n      name: retry-after-refresh\n      type: retry\n      stepId: list-menu-items\n      workflowId: place-order"
+   },
+   "rules": {
+    "rules": {
+     "spec-action-mutually-exclusive-fields": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-action-mutually-exclusive-fields",
+     "severity": "error",
+     "message": "An action can only use one of the following mutually exclusive fields: `stepId`, `workflowId`.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0/stepId",
+     "source": "arazzo.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 17,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "spec-action-mutually-exclusive-fields",
+     "severity": "error",
+     "message": "An action can only use one of the following mutually exclusive fields: `stepId`, `workflowId`.",
+     "pointer": "#/components/failureActions/retry-after-refresh/stepId",
+     "source": "arazzo.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 26,
+      "col": 7
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-action-mutually-exclusive-fields.test.ts",
+   "name": "does not report actions that use a single target",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.1.0'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n        onSuccess:\n          - name: continue-to-order\n            type: goto\n            stepId: create-order\n        onFailure:\n          - name: refresh-menu\n            type: retry\n            workflowId: refresh-menu\n          - name: stop\n            type: end\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n  - workflowId: refresh-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems"
+   },
+   "rules": {
+    "rules": {
+     "spec-action-mutually-exclusive-fields": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-action-stepId-defined.test.ts",
+   "name": "should report an action with a stepId that is not a step of the current workflow",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.0.1\ninfo:\n  title: Redocly Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    failureActions:\n      - name: start-over\n        type: goto\n        stepId: list-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: listMenuItems\n        onFailure:\n          - name: retry-after-orders\n            type: retry\n            stepId: list-orders\n      - stepId: create-order\n        operationId: createOrder\n        onSuccess:\n          - name: check-order\n            type: goto\n            stepId: get-order\n          - reference: $components.successActions.check-order\n  - workflowId: track-order\n    steps:\n      - stepId: get-order\n        operationId: getOrderById\n        onSuccess:\n          - reference: $components.successActions.check-order\ncomponents:\n  successActions:\n    check-order:\n      name: check-order\n      type: goto\n      stepId: get-order"
+   },
+   "rules": {
+    "rules": {
+     "spec-action-stepId-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-action-stepId-defined",
+     "severity": "error",
+     "message": "The `stepId` \"list-orders\" must reference a step defined in the current workflow.",
+     "pointer": "#/workflows/0/steps/0/onFailure/0/stepId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 21,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "spec-action-stepId-defined",
+     "severity": "error",
+     "message": "The `stepId` \"get-order\" must reference a step defined in the current workflow.",
+     "pointer": "#/workflows/0/steps/1/onSuccess/0/stepId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 27,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "spec-action-stepId-defined",
+     "severity": "error",
+     "message": "The `stepId` \"get-order\" must reference a step defined in the current workflow.",
+     "pointer": "#/workflows/0/steps/1/onSuccess/1/reference",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 28,
+      "col": 24
+     }
+    },
+    {
+     "ruleId": "spec-action-stepId-defined",
+     "severity": "error",
+     "message": "The `stepId` \"list-menu\" must reference a step defined in the current workflow.",
+     "pointer": "#/workflows/0/failureActions/0/stepId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 14,
+      "col": 17
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-action-stepId-defined.test.ts",
+   "name": "should check the steps and the actions behind a $ref",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.0.1\ninfo:\n  title: Redocly Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu-items\n        operationId: listMenuItems\n        onSuccess:\n          $ref: '#/x-shared/continue-to-order'\n      - $ref: '#/x-shared/create-order-step'\n  - workflowId: repeat-order\n    steps:\n      - stepId: list-orders\n        operationId: listOrders\n        onSuccess:\n          $ref: '#/x-shared/continue-to-order'\n        onFailure:\n          - reference: $components.failureActions.retry-menu\ncomponents:\n  failureActions:\n    retry-menu:\n      $ref: '#/x-shared/retry-menu'\nx-shared:\n  continue-to-order:\n    - name: continue-to-order\n      type: goto\n      stepId: create-order\n  create-order-step:\n    stepId: create-order\n    operationId: createOrder\n  retry-menu:\n    name: retry-menu\n    type: retry\n    stepId: list-menu-items"
+   },
+   "rules": {
+    "rules": {
+     "spec-action-stepId-defined": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-action-stepId-defined",
+     "severity": "error",
+     "message": "The `stepId` \"create-order\" must reference a step defined in the current workflow.",
+     "pointer": "#/x-shared/continue-to-order/0/stepId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 33,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-action-stepId-defined",
+     "severity": "error",
+     "message": "The `stepId` \"list-menu-items\" must reference a step defined in the current workflow.",
+     "pointer": "#/workflows/1/steps/0/onFailure/0/reference",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 24,
+      "col": 24
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-action-stepId-defined.test.ts",
+   "name": "should not report actions that reference a step of the current workflow",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.1.0\ninfo:\n  title: Redocly Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    failureActions:\n      - name: start-over\n        type: goto\n        stepId: list-menu-items\n    steps:\n      - stepId: list-menu-items\n        operationId: listMenuItems\n        onFailure:\n          - name: retry-after-order\n            type: retry\n            stepId: create-order\n      - stepId: create-order\n        operationId: createOrder\n        onSuccess:\n          - reference: $components.successActions.back-to-menu\n          - name: track-order\n            type: goto\n            workflowId: track-order\n          - name: finish\n            type: end\n            stepId: get-order\n  - workflowId: track-order\n    steps:\n      - stepId: get-order\n        operationId: getOrderById\ncomponents:\n  successActions:\n    back-to-menu:\n      name: back-to-menu\n      type: goto\n      stepId: list-menu-items"
+   },
+   "rules": {
+    "rules": {
+     "spec-action-stepId-defined": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-action-workflowId-defined.test.ts",
+   "name": "reports actions whose workflowId does not reference an existing workflow",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\n  - name: payments\n    type: arazzo\n    url: payments.arazzo.yaml\nworkflows:\n  - workflowId: place-order\n    successActions:\n      - name: continue-to-payment\n        type: goto\n        workflowId: pay-for-order\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        onSuccess:\n          - name: review-order\n            type: goto\n            workflowId: $sourceDescriptions.cafe-api.review-order\n        onFailure:\n          - name: refund-order\n            type: goto\n            workflowId: $sourceDescriptions.payments\n          # The spec-sourceDescriptions-defined rule reports a source description that is not defined.\n          - name: notify-kitchen\n            type: goto\n            workflowId: $sourceDescriptions.kitchen.notify\ncomponents:\n  failureActions:\n    retry-after-refresh:\n      name: retry-after-refresh\n      type: retry\n      workflowId: refresh-menu"
+   },
+   "rules": {
+    "rules": {
+     "spec-action-workflowId-defined": "error"
+    }
+   },
+   "expectedCount": 4,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-action-workflowId-defined",
+     "severity": "error",
+     "message": "The source description `cafe-api` must have the `arazzo` type to contain workflows.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0/workflowId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 24,
+      "col": 25
+     }
+    },
+    {
+     "ruleId": "spec-action-workflowId-defined",
+     "severity": "error",
+     "message": "The reference `$sourceDescriptions.payments` must have the form `$sourceDescriptions.<name>.<workflowId>`.",
+     "pointer": "#/workflows/0/steps/0/onFailure/0/workflowId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 28,
+      "col": 25
+     }
+    },
+    {
+     "ruleId": "spec-action-workflowId-defined",
+     "severity": "error",
+     "message": "The workflow `pay-for-order` is not defined in `workflows`.",
+     "pointer": "#/workflows/0/successActions/0/workflowId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "spec-action-workflowId-defined",
+     "severity": "error",
+     "message": "The workflow `refresh-menu` is not defined in `workflows`.",
+     "pointer": "#/components/failureActions/retry-after-refresh/workflowId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 38,
+      "col": 19
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-action-workflowId-defined.test.ts",
+   "name": "does not report actions that reference a workflow of the document or of an Arazzo source description",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\n  - name: payments\n    type: arazzo\n    url: payments.arazzo.yaml\n  - name: loyalty\n    url: loyalty.arazzo.yaml\nworkflows:\n  - workflowId: place-order\n    successActions:\n      - name: continue-to-payment\n        type: goto\n        workflowId: $sourceDescriptions.payments.pay-for-order\n      # The sourceDescription-type rule reports a source description without a type.\n      - name: add-loyalty-points\n        type: goto\n        workflowId: $sourceDescriptions.loyalty.add-points\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        onSuccess:\n          # The workflowId of an end action is not relevant.\n          - name: finish\n            type: end\n            workflowId: review-order\n        onFailure:\n          - reference: $components.failureActions.retry-after-refresh\n  - workflowId: refresh-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\ncomponents:\n  failureActions:\n    retry-after-refresh:\n      name: retry-after-refresh\n      type: retry\n      workflowId: refresh-menu"
+   },
+   "rules": {
+    "rules": {
+     "spec-action-workflowId-defined": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-no-invalid-runtime-expressions.test.ts",
+   "name": "reports the values that do not follow the Arazzo 1.0 runtime expression syntax",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu\n        operationPath: '{$sourceDescription.cafe-api.url}#/paths/~1menu/get'\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        parameters:\n          - reference: $component.parameters.page\n        successCriteria:\n          - context: $response\n            condition: ^2\n            type: regex\n        outputs:\n          orderId: $resposne.body#/id\n          status: $response.body.status\n          authorization: Bearer {$resposne.body#/token}\n          customerId: '{ $resposne.body#/customerId }'\n    outputs:\n      orderId: $message.payload#/id\n      total: $steps.create-order.total\n      orderSchema: $components.schemas.Order\ncomponents:\n  parameters:\n    page:\n      name: page\n      in: query\n      value: 1"
+   },
+   "rules": {
+    "rules": {
+     "spec-no-invalid-runtime-expressions": "error"
+    }
+   },
+   "expectedCount": 8,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.payload#/id` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/outputs/orderId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 28,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescription.cafe-api.url` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/operationPath",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 24
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$component.parameters.page` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/1/parameters/0/reference",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 24
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/1/successCriteria/0/context",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 19,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$resposne.body#/id` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/1/outputs/orderId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 23,
+      "col": 20
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.body.status` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/1/outputs/status",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 24,
+      "col": 19
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$resposne.body#/token` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/1/outputs/authorization",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 25,
+      "col": 26
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$resposne.body#/customerId` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/1/outputs/customerId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 23
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-no-invalid-runtime-expressions.test.ts",
+   "name": "reports the values that do not follow the Arazzo 1.1 runtime expression syntax",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.1.0'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: account-events\n    type: asyncapi\n    url: asyncapi.yaml\nworkflows:\n  - workflowId: welcome-customer\n    steps:\n      - stepId: receive-signup\n        operationId: account-events.receiveUserSignedUp\n        action: receive\n        parameters:\n          - name: channel\n            value:\n              context: $inputs\n              selector: $.channel\n              type: jsonpath\n        outputs:\n          email: $message.payload#/email\n          customerName: $message.payload.customerName\n          account:\n            context: $message\n            selector: $.account\n            type: jsonpath\n    outputs:\n      description: $self\n      email: $steps.receive-signup.outputs.email\n      total: $steps.receive-signup.total\n      orderSchema: $components.schemas.Order"
+   },
+   "rules": {
+    "rules": {
+     "spec-no-invalid-runtime-expressions": "error"
+    }
+   },
+   "expectedCount": 5,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.receive-signup.total` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/outputs/total",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 31,
+      "col": 14
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$components.schemas.Order` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/outputs/orderSchema",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 32,
+      "col": 20
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$inputs` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/parameters/0/value/context",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 18,
+      "col": 24
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.payload.customerName` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/customerName",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 23,
+      "col": 25
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/account/context",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 25,
+      "col": 22
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-no-invalid-runtime-expressions.test.ts",
+   "name": "does not report valid runtime expressions and parameter values in Arazzo %s [1.0.1]",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    inputs:\n      type: object\n      properties:\n        customerName:\n          type: string\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        parameters:\n          - reference: $components.parameters.page\n          - name: coupon\n            in: query\n            value: $5-off\n        successCriteria:\n          - condition: $statusCode == 201\n          - context: $response.body\n            condition: $.id\n            type: jsonpath\n        outputs:\n          orderId: $response.body#/id\n          firstItemId: $response.body#/orderItems/0/menuItemId\n          requestId: $response.header.X-Request-Id\n          customerName: $inputs.customerName\n          customerEmail: $inputs.customer#/email\n          couponCode: $inputs._coupon\n          method: $method\n          kind: beverage\n          authorization: Bearer {$response.body#/token}\n          customerId: '{ $response.body#/customerId }'\n          correlationId: $faker.string.uuid()\n          orderLabel: order-{$faker.string.uuid()}\n          nextPage: $response.body#/@odata.nextLink\n          members: $response.body#/hydra:member\n          filter: $request.query.$filter\n          userId: $request.path.user.id\n      - stepId: get-order\n        operationPath: '{$sourceDescriptions.cafe-api.url}#/paths/~1orders~1{orderId}/get'\n    outputs:\n      orderId: $steps.create-order.outputs.orderId\n      orderValue: $steps.create-order.outputs.order.id#/value\n      customerName: $workflows.place-order.inputs.customer#/name\n      apiUrl: $sourceDescriptions.cafe-api.url\ncomponents:\n  parameters:\n    page:\n      name: page\n      in: query\n      value: 1"
+   },
+   "rules": {
+    "rules": {
+     "spec-no-invalid-runtime-expressions": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-no-invalid-runtime-expressions.test.ts",
+   "name": "does not report valid runtime expressions and parameter values in Arazzo %s [1.1.0]",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.1.0'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    inputs:\n      type: object\n      properties:\n        customerName:\n          type: string\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        parameters:\n          - reference: $components.parameters.page\n          - name: coupon\n            in: query\n            value: $5-off\n        successCriteria:\n          - condition: $statusCode == 201\n          - context: $response.body\n            condition: $.id\n            type: jsonpath\n        outputs:\n          orderId: $response.body#/id\n          firstItemId: $response.body#/orderItems/0/menuItemId\n          requestId: $response.header.X-Request-Id\n          customerName: $inputs.customerName\n          customerEmail: $inputs.customer#/email\n          couponCode: $inputs._coupon\n          method: $method\n          kind: beverage\n          authorization: Bearer {$response.body#/token}\n          customerId: '{ $response.body#/customerId }'\n          correlationId: $faker.string.uuid()\n          orderLabel: order-{$faker.string.uuid()}\n          nextPage: $response.body#/@odata.nextLink\n          members: $response.body#/hydra:member\n          filter: $request.query.$filter\n          userId: $request.path.user.id\n      - stepId: get-order\n        operationPath: '{$sourceDescriptions.cafe-api.url}#/paths/~1orders~1{orderId}/get'\n    outputs:\n      orderId: $steps.create-order.outputs.orderId\n      orderValue: $steps.create-order.outputs.order.id#/value\n      customerName: $workflows.place-order.inputs.customer#/name\n      apiUrl: $sourceDescriptions.cafe-api.url\ncomponents:\n  parameters:\n    page:\n      name: page\n      in: query\n      value: 1"
+   },
+   "rules": {
+    "rules": {
+     "spec-no-invalid-runtime-expressions": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-outputs-invalid-map-name.test.ts",
+   "name": "reports step and workflow output names that do not match the pattern",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        successCriteria:\n          - condition: $statusCode == 201\n        outputs:\n          order id: $response.body#/id\n          order.status_v2-raw: $response.body#/status\n    outputs:\n      order/id: $steps.create-order.outputs.order.status_v2-raw"
+   },
+   "rules": {
+    "rules": {
+     "spec-outputs-invalid-map-name": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-outputs-invalid-map-name",
+     "severity": "error",
+     "message": "The output name \"order/id\" does not match the regular expression \"^[a-zA-Z0-9\\.\\-_]+$\".",
+     "pointer": "#/workflows/0/outputs/order~1id",
+     "source": "arazzo.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 20,
+      "col": 7
+     }
+    },
+    {
+     "ruleId": "spec-outputs-invalid-map-name",
+     "severity": "error",
+     "message": "The output name \"order id\" does not match the regular expression \"^[a-zA-Z0-9\\.\\-_]+$\".",
+     "pointer": "#/workflows/0/steps/0/outputs/order id",
+     "source": "arazzo.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 17,
+      "col": 11
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-outputs-invalid-map-name.test.ts",
+   "name": "reports an Arazzo 1.1 output name that holds a Selector Object",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.1.0'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        successCriteria:\n          - condition: $statusCode == 201\n        outputs:\n          order id:\n            context: $response.body\n            selector: $.id\n            type: jsonpath"
+   },
+   "rules": {
+    "rules": {
+     "spec-outputs-invalid-map-name": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-outputs-invalid-map-name",
+     "severity": "error",
+     "message": "The output name \"order id\" does not match the regular expression \"^[a-zA-Z0-9\\.\\-_]+$\".",
+     "pointer": "#/workflows/0/steps/0/outputs/order id",
+     "source": "arazzo.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 17,
+      "col": 11
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-outputs-invalid-map-name.test.ts",
+   "name": "does not report output names that match the pattern",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        successCriteria:\n          - condition: $statusCode == 201\n        outputs:\n          orderId: $response.body#/id\n          order.status_v2-raw: $response.body#/status\n    outputs:\n      orderId: $steps.create-order.outputs.orderId"
+   },
+   "rules": {
+    "rules": {
+     "spec-outputs-invalid-map-name": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-querystring-parameters.test.ts",
+   "name": "should report querystring parameters that are repeated or mixed with query parameters",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.1.0\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: list-menu\n    parameters:\n      - in: querystring\n        name: filters\n        value: search=latte\n    steps:\n      - stepId: mixed-with-query\n        operationId: cafe-api.listMenuItems\n        parameters:\n          - in: query\n            name: limit\n            value: 1\n      - stepId: second-querystring\n        operationId: cafe-api.listMenuItems\n        parameters:\n          - reference: $components.parameters.paging\ncomponents:\n  parameters:\n    paging:\n      in: querystring\n      name: paging\n      value: limit=1"
+   },
+   "rules": {
+    "arazzo1_1Rules": {
+     "spec-querystring-parameters": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "snapshot",
+   "problems": [
+    {
+     "ruleId": "spec-querystring-parameters",
+     "severity": "error",
+     "message": "Parameters with `in: query` cannot be used together with `in: querystring` in the same step, including the parameters of its workflow.",
+     "pointer": "#/workflows/0/steps/0/parameters/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    },
+    {
+     "ruleId": "spec-querystring-parameters",
+     "severity": "error",
+     "message": "Parameters with `in: querystring` should be defined only once per step, including the parameters of its workflow.",
+     "pointer": "#/workflows/0/steps/1/parameters/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-querystring-parameters.test.ts",
+   "name": "should accept a step parameter that replaces the querystring parameter of its workflow",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.1.0\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: list-menu\n    parameters:\n      - in: querystring\n        name: filters\n        value: search=latte\n    steps:\n      - stepId: replace-querystring\n        operationId: cafe-api.listMenuItems\n        parameters:\n          - in: querystring\n            name: filters\n            value: search=tiramisu\n      - stepId: run-workflow\n        workflowId: list-drinks\n        parameters:\n          - name: search\n            value: latte\n  - workflowId: list-drinks\n    steps:\n      - stepId: query-only\n        operationId: cafe-api.listMenuItems\n        parameters:\n          - in: query\n            name: search\n            value: latte"
+   },
+   "rules": {
+    "arazzo1_1Rules": {
+     "spec-querystring-parameters": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-querystring-parameters.test.ts",
+   "name": "should not fail on parameters of a wrong type",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.1.0\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: list-menu\n    parameters:\n      - reference: 1\n      - null\n    steps:\n      - stepId: parameters-as-mapping\n        operationId: cafe-api.listMenuItems\n        parameters:\n          in: querystring\n          name: filters\n          value: search=latte\ncomponents:\n  parameters: not-a-mapping"
+   },
+   "rules": {
+    "arazzo1_1Rules": {
+     "spec-querystring-parameters": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-sourceDescriptions-defined.test.ts",
+   "name": "reports the references to a source description that is not defined",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: create-order\n        operationPath: '{$sourceDescriptions.bakery-api.url}#/paths/~1orders/post'\n      - stepId: track-order\n        workflowId: $sourceDescriptions.delivery-workflows.track-order\n        onSuccess:\n          - name: send-receipt\n            type: goto\n            workflowId: $sourceDescriptions.billing-workflows.send-receipt\n        onFailure:\n          - name: refund-order\n            type: goto\n            workflowId: $sourceDescriptions.billing-workflows.refund-order"
+   },
+   "rules": {
+    "rules": {
+     "spec-sourceDescriptions-defined": "error"
+    }
+   },
+   "expectedCount": 4,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-sourceDescriptions-defined",
+     "severity": "error",
+     "message": "Source description `bakery-api` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/0/operationPath",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 24
+     }
+    },
+    {
+     "ruleId": "spec-sourceDescriptions-defined",
+     "severity": "error",
+     "message": "Source description `delivery-workflows` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/1/workflowId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 15,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "spec-sourceDescriptions-defined",
+     "severity": "error",
+     "message": "Source description `billing-workflows` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/1/onSuccess/0/workflowId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 19,
+      "col": 25
+     }
+    },
+    {
+     "ruleId": "spec-sourceDescriptions-defined",
+     "severity": "error",
+     "message": "Source description `billing-workflows` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/1/onFailure/0/workflowId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 23,
+      "col": 25
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-sourceDescriptions-defined.test.ts",
+   "name": "reports the references added in Arazzo 1.1",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.1.0'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: wait-for-order\n        channelPath: '{$sourceDescriptions.order-events.url}#/channels/orderReady'\n        action: receive\n        dependsOn:\n          - $sourceDescriptions.kitchen-workflows.prepare-order.steps.cook"
+   },
+   "rules": {
+    "rules": {
+     "spec-sourceDescriptions-defined": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-sourceDescriptions-defined",
+     "severity": "error",
+     "message": "Source description `order-events` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/0/channelPath",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-sourceDescriptions-defined",
+     "severity": "error",
+     "message": "Source description `kitchen-workflows` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/0/dependsOn/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 16,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-sourceDescriptions-defined.test.ts",
+   "name": "does not report the references to defined source descriptions",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\n  - name: delivery-workflows\n    type: arazzo\n    url: delivery.arazzo.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu-items\n        operationId: $sourceDescriptions.cafe-api.listMenuItems\n      - stepId: create-order\n        operationPath: '{$sourceDescriptions.cafe-api.url}#/paths/~1orders/post'\n      - stepId: get-order\n        operationId: getOrderById\n      - stepId: track-order\n        workflowId: $sourceDescriptions.delivery-workflows.track-order\n        onFailure:\n          - name: retry-delivery\n            type: goto\n            workflowId: $sourceDescriptions.delivery-workflows.retry-delivery"
+   },
+   "rules": {
+    "rules": {
+     "spec-sourceDescriptions-defined": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-sourceDescriptions-defined.test.ts",
+   "name": "does not report the workflowId of an action with the end type",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: create-order\n        operationId: $sourceDescriptions.cafe-api.createOrder\n        onSuccess:\n          - name: finish\n            type: end\n            workflowId: $sourceDescriptions.delivery-workflows.track-order\n        onFailure:\n          - name: stop\n            type: end\n            workflowId: $sourceDescriptions.delivery-workflows.cancel-delivery"
+   },
+   "rules": {
+    "rules": {
+     "spec-sourceDescriptions-defined": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-dependsOn-defined.test.ts",
+   "name": "should report a dependsOn value that does not reference a defined step",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.1.0\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\n  - name: loyalty\n    type: arazzo\n    url: loyalty.arazzo.yaml\nworkflows:\n  - workflowId: browse-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n  - workflowId: place-order\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n      - stepId: get-order\n        operationId: cafe-api.getOrderById\n        dependsOn:\n          - submit-order\n          - list-menu-items\n          - $workflows.checkout.steps.create-order\n          - $workflows.browse-menu.steps.create-order\n          - $steps.create-order\n          - $sourceDescriptions.loyalty.earn-points"
+   },
+   "rules": {
+    "arazzo1_1Rules": {
+     "spec-step-dependsOn-defined": "error"
+    }
+   },
+   "expectedCount": 6,
+   "oracle": "snapshot",
+   "problems": [
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The step `submit-order` is not defined in the current workflow.",
+     "pointer": "#/workflows/1/steps/1/dependsOn/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    },
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The step `list-menu-items` is not defined in the current workflow.",
+     "pointer": "#/workflows/1/steps/1/dependsOn/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    },
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The workflow `checkout` is not defined in `workflows`.",
+     "pointer": "#/workflows/1/steps/1/dependsOn/2",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    },
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The step `create-order` is not defined in the workflow `browse-menu`.",
+     "pointer": "#/workflows/1/steps/1/dependsOn/3",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    },
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The value `$steps.create-order` must be a `stepId` of the current workflow, or have the form `$workflows.<workflowId>.steps.<stepId>` or `$sourceDescriptions.<name>.<workflowId>.steps.<stepId>`.",
+     "pointer": "#/workflows/1/steps/1/dependsOn/4",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    },
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The value `$sourceDescriptions.loyalty.earn-points` must be a `stepId` of the current workflow, or have the form `$workflows.<workflowId>.steps.<stepId>` or `$sourceDescriptions.<name>.<workflowId>.steps.<stepId>`.",
+     "pointer": "#/workflows/1/steps/1/dependsOn/5",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-dependsOn-defined.test.ts",
+   "name": "should not report a step of the current workflow, of another workflow, or of another Arazzo document",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.1.0\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\n  - name: loyalty\n    type: arazzo\n    url: loyalty.arazzo.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: get-order\n        operationId: cafe-api.getOrderById\n        dependsOn:\n          - create-order\n          - $workflows.browse-menu.steps.list-menu-items\n          - $workflows.browse-menu.steps.list.items\n          - $workflows.menu.photos.steps.get-photo\n          - $sourceDescriptions.loyalty.earn-points.steps.add-points\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n  - workflowId: browse-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n      - stepId: list.items\n        operationId: cafe-api.listMenuItems\n  - workflowId: menu.photos\n    steps:\n      - stepId: get-photo\n        operationId: cafe-api.getMenuItemPhoto"
+   },
+   "rules": {
+    "arazzo1_1Rules": {
+     "spec-step-dependsOn-defined": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-dependsOn-defined.test.ts",
+   "name": "should skip a `null` item of workflows, of steps, and of dependsOn",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.1.0\ninfo:\n  title: Redocly Cafe\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - null\n  - workflowId: browse-menu\n    steps: null\n  - workflowId: place-order\n    steps:\n      - null\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n        dependsOn:\n          - null\n          - $workflows.browse-menu.steps.list-menu-items"
+   },
+   "rules": {
+    "arazzo1_1Rules": {
+     "spec-step-dependsOn-defined": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "snapshot",
+   "problems": [
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The step `list-menu-items` is not defined in the workflow `browse-menu`.",
+     "pointer": "#/workflows/2/steps/1/dependsOn/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-mutually-exclusive-fields.test.ts",
+   "name": "reports a 1.0 step that uses operationId and workflowId together",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n        workflowId: place-order\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "arazzo1Rules": {
+     "spec-step-mutually-exclusive-fields": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-step-mutually-exclusive-fields",
+     "severity": "error",
+     "message": "A step can only use one of the following mutually exclusive fields: `operationId`, `workflowId`.",
+     "pointer": "#/workflows/0/steps/0/operationId",
+     "source": "arazzo.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 13,
+      "col": 9
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-mutually-exclusive-fields.test.ts",
+   "name": "reports a 1.1 step that uses channelPath and operationId together",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.1.0'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: account-events\n    type: asyncapi\n    url: asyncapi.yaml\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu-items\n        channelPath: $sourceDescriptions.account-events#/channels/userSignedup\n        operationId: cafe-api.listMenuItems\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "spec-step-mutually-exclusive-fields": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-step-mutually-exclusive-fields",
+     "severity": "error",
+     "message": "A step can only use one of the following mutually exclusive fields: `operationId`, `channelPath`.",
+     "pointer": "#/workflows/0/steps/0/operationId",
+     "source": "arazzo.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 17,
+      "col": 9
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-mutually-exclusive-fields.test.ts",
+   "name": "does not report a step that uses a single operation field",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.1.0'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu-items\n        operationId: cafe-api.listMenuItems\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "spec-step-mutually-exclusive-fields": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-operationId-resolved.test.ts",
+   "name": "reports the steps whose operationId does not resolve to an operation",
+   "entry": "Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus/redocly-cli/resources/arazzo.yaml",
+   "documents": {
+    "Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus/redocly-cli/resources/arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe-split/cafe.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu-items\n        operationId: listMenuItems\n      - stepId: create-order\n        operationId: $sourceDescriptions.cafe-api.createOrder\n      - stepId: get-order\n        operationId: cafe-api.getOrderById\n      - stepId: unknown-operation\n        operationId: brewCoffee\n      - stepId: unknown-operation-in-source\n        operationId: $sourceDescriptions.cafe-api.brewCoffee\n      - stepId: unknown-source\n        operationId: $sourceDescriptions.bakery-api.listMenuItems"
+   },
+   "rules": {
+    "rules": {
+     "spec-step-operationId-resolved": "error"
+    }
+   },
+   "expectedCount": 3,
+   "oracle": "snapshot",
+   "problems": [
+    {
+     "ruleId": "spec-step-operationId-resolved",
+     "severity": "error",
+     "message": "The operation `brewCoffee` is not defined in any of the source descriptions.",
+     "pointer": "#/workflows/0/steps/3/operationId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    },
+    {
+     "ruleId": "spec-step-operationId-resolved",
+     "severity": "error",
+     "message": "The operation `brewCoffee` is not defined in the source description `cafe-api`.",
+     "pointer": "#/workflows/0/steps/4/operationId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    },
+    {
+     "ruleId": "spec-step-operationId-resolved",
+     "severity": "error",
+     "message": "The source description `bakery-api` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/5/operationId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-operationId-resolved.test.ts",
+   "name": "reports a plain operationId that several source descriptions define",
+   "entry": "Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus/redocly-cli/resources/arazzo.yaml",
+   "documents": {
+    "Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus/redocly-cli/resources/arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe-split/cafe.yaml\n  - name: cafe-bundled-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu-items\n        operationId: listMenuItems\n      - stepId: list-menu-items-from-one-source\n        operationId: $sourceDescriptions.cafe-api.listMenuItems"
+   },
+   "rules": {
+    "rules": {
+     "spec-step-operationId-resolved": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "snapshot",
+   "problems": [
+    {
+     "ruleId": "spec-step-operationId-resolved",
+     "severity": "error",
+     "message": "The operation `listMenuItems` is defined in several source descriptions: cafe-api, cafe-bundled-api. Use `$sourceDescriptions.<name>.listMenuItems` to pick one.",
+     "pointer": "#/workflows/0/steps/0/operationId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-operationId-resolved.test.ts",
+   "name": "does not report when the source description cannot be loaded",
+   "entry": "Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus/redocly-cli/resources/arazzo.yaml",
+   "documents": {
+    "Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus/redocly-cli/resources/arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: missing-cafe.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: unknown-operation\n        operationId: brewCoffee"
+   },
+   "rules": {
+    "rules": {
+     "spec-step-operationId-resolved": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-operationId-resolved.test.ts",
+   "name": "does not load the source descriptions when the rule is off",
+   "entry": "Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus/redocly-cli/resources/arazzo.yaml",
+   "documents": {
+    "Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus/redocly-cli/resources/arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cafe workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe-split/cafe.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: list-menu-items\n        operationId: listMenuItems"
+   },
+   "rules": {
+    "rules": {
+     "spec-step-operationId-resolved": "off"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-parameters-in-required.test.ts",
+   "name": "reports parameters without `in` that reach a step without workflowId",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-order\n    parameters:\n      - name: limit\n        value: 10\n      - reference: $components.parameters.orderId\n    steps:\n      - stepId: get-order\n        operationId: cafe-api.getOrderById\n        parameters:\n          - name: orderId\n            value: $inputs.orderId\n          - name: Accept\n            in: header\n            value: application/json\n      - stepId: list-order-items\n        operationPath: '{$sourceDescriptions.cafe-api.url}#/paths/~1orders~1{orderId}~1items/get'\n        parameters:\n          - reference: $components.parameters.orderId\n      - stepId: list-menu-items\n        x-operation:\n          url: https://cafe.example.com/menu\n          method: get\n        parameters:\n          - name: limit\n            value: 10\n      - stepId: pay-for-order\n        workflowId: pay-for-order\ncomponents:\n  parameters:\n    orderId:\n      name: orderId\n      value: $inputs.orderId"
+   },
+   "rules": {
+    "rules": {
+     "spec-step-parameters-in-required": "error"
+    }
+   },
+   "expectedCount": 5,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-step-parameters-in-required",
+     "severity": "error",
+     "message": "A workflow parameter must define the `in` field, unless all steps of the workflow use `workflowId`.",
+     "pointer": "#/workflows/0/parameters/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 12,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-step-parameters-in-required",
+     "severity": "error",
+     "message": "A workflow parameter must define the `in` field, unless all steps of the workflow use `workflowId`.",
+     "pointer": "#/workflows/0/parameters/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 14,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-step-parameters-in-required",
+     "severity": "error",
+     "message": "A step parameter must define the `in` field, unless the step uses `workflowId`.",
+     "pointer": "#/workflows/0/steps/0/parameters/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 19,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "spec-step-parameters-in-required",
+     "severity": "error",
+     "message": "A step parameter must define the `in` field, unless the step uses `workflowId`.",
+     "pointer": "#/workflows/0/steps/1/parameters/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 27,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "spec-step-parameters-in-required",
+     "severity": "error",
+     "message": "A step parameter must define the `in` field, unless the step uses `workflowId`.",
+     "pointer": "#/workflows/0/steps/2/parameters/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 33,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-parameters-in-required.test.ts",
+   "name": "does not report parameters with `in` or parameters that only reach workflowId steps",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-order\n    parameters:\n      - name: limit\n        in: query\n        value: 10\n    steps:\n      - stepId: get-order\n        operationId: cafe-api.getOrderById\n        parameters:\n          - name: orderId\n            in: path\n            value: $inputs.orderId\n          - reference: $components.parameters.accept\n      - stepId: pay-for-order\n        workflowId: pay-for-order\n        parameters:\n          - name: orderId\n            value: $inputs.orderId\n          - reference: $components.parameters.amount\n  - workflowId: pay-for-order\n    steps:\n      - stepId: list-orders\n        operationId: cafe-api.listOrders\n  - workflowId: order-and-pay\n    parameters:\n      - name: orderId\n        value: $inputs.orderId\n    steps:\n      - stepId: get-order\n        workflowId: get-order\n      - stepId: pay-for-order\n        workflowId: pay-for-order\ncomponents:\n  parameters:\n    accept:\n      name: Accept\n      in: header\n      value: application/json\n    amount:\n      name: amount\n      value: 10"
+   },
+   "rules": {
+    "rules": {
+     "spec-step-parameters-in-required": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-workflowId-defined.test.ts",
+   "name": "reports steps whose workflowId does not reference an existing workflow",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: place-order\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder\n  - workflowId: order-and-pay\n    steps:\n      - stepId: order\n        workflowId: submit-order\n      - stepId: pay\n        workflowId: $sourceDescriptions.payments\n      - stepId: review\n        workflowId: $sourceDescriptions.cafe-api.review-order"
+   },
+   "rules": {
+    "rules": {
+     "spec-step-workflowId-defined": "error"
+    }
+   },
+   "expectedCount": 3,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "spec-step-workflowId-defined",
+     "severity": "error",
+     "message": "The workflow `submit-order` is not defined in `workflows`.",
+     "pointer": "#/workflows/1/steps/0/workflowId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "spec-step-workflowId-defined",
+     "severity": "error",
+     "message": "The reference `$sourceDescriptions.payments` must have the form `$sourceDescriptions.<name>.<workflowId>`.",
+     "pointer": "#/workflows/1/steps/1/workflowId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 19,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "spec-step-workflowId-defined",
+     "severity": "error",
+     "message": "The source description `cafe-api` must have the `arazzo` type to contain workflows.",
+     "pointer": "#/workflows/1/steps/2/workflowId",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 21,
+      "col": 21
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/spec-step-workflowId-defined.test.ts",
+   "name": "does not report steps that reference a workflow of the document or of an Arazzo source description",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\n  - name: payments\n    type: arazzo\n    url: payments.arazzo.yaml\nworkflows:\n  - workflowId: order-and-pay\n    steps:\n      - stepId: order\n        workflowId: place-order\n      - stepId: pay\n        workflowId: $sourceDescriptions.payments.pay-for-order\n  - workflowId: place-order\n    steps:\n      - stepId: create-order\n        operationId: cafe-api.createOrder"
+   },
+   "rules": {
+    "rules": {
+     "spec-step-workflowId-defined": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/step-onFailure-unique.test.ts",
+   "name": "should report when the action `name` or `reference` is not unique amongst all onFailure actions in the step",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n        onFailure:\n          - name: test\n            workflowId: events-crud\n            type: goto\n          - name: test\n            workflowId: events-crud\n            type: goto\n          - reference: $steps.test.outputs.createdEventId\n          - reference: $steps.test.outputs.createdEventId  \n  - workflowId: get-museum-hours-2\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "step-onFailure-unique": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "step-onFailure-unique",
+     "severity": "error",
+     "message": "The action `name` must be unique amongst listed `onFailure` actions.",
+     "pointer": "#/workflows/0/steps/0/onFailure/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 28,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "step-onFailure-unique",
+     "severity": "error",
+     "message": "The action `reference` must be unique amongst listed `onFailure` actions.",
+     "pointer": "#/workflows/0/steps/0/onFailure/3",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 32,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/step-onSuccess-unique.test.ts",
+   "name": "should report when the action `name` or `reference` is not unique amongst all onSuccess actions in the step",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n        onSuccess:\n          - name: test\n            workflowId: events-crud\n            type: goto\n          - name: test\n            workflowId: events-crud\n            type: goto\n          - reference: $steps.test.outputs.createdEventId\n          - reference: $steps.test.outputs.createdEventId  \n  - workflowId: get-museum-hours-2\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "step-onSuccess-unique": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "step-onSuccess-unique",
+     "severity": "error",
+     "message": "The action `name` must be unique amongst listed `onSuccess` actions.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 28,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "step-onSuccess-unique",
+     "severity": "error",
+     "message": "The action `reference` must be unique amongst listed `onSuccess` actions.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/3",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 32,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/stepId-unique.test.ts",
+   "name": "should report when the `stepId` is not unique amongst all steps described in the workflow",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n  - workflowId: get-museum-hours-2\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "stepId-unique": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "stepId-unique",
+     "severity": "error",
+     "message": "The `stepId` must be unique amongst all steps described in the workflow.",
+     "pointer": "#/workflows/1/steps/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 37,
+      "col": 9
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/stepId-unique.test.ts",
+   "name": "should leave a malformed `steps` list to the struct rule",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Redocly Cafe ordering workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: list-menu\n    steps: {}\n  - workflowId: place-order\n    steps:\n      - null\n  - workflowId: get-order\n    steps:\n      - stepId: get-order\n        operationId: getOrderById\n      - stepId: get-order\n        operationId: getOrderById"
+   },
+   "rules": {
+    "rules": {
+     "struct": "error",
+     "stepId-unique": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `Steps` (array) but got `object`",
+     "pointer": "#/workflows/0/steps",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 11,
+      "col": 12
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `Step` (object) but got `null`",
+     "pointer": "#/workflows/1/steps/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 14,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "stepId-unique",
+     "severity": "error",
+     "message": "The `stepId` must be unique amongst all steps described in the workflow.",
+     "pointer": "#/workflows/2/steps/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 19,
+      "col": 9
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/workflow-dependsOn.test.ts",
+   "name": "should report on dependsOn unique violation",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    dependsOn:\n      - get-museum-hours-2\n      - get-museum-hours-3\n      - get-museum-hours-2\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n  - workflowId: get-museum-hours-2\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n  - workflowId: get-museum-hours-3\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "workflow-dependsOn": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "workflow-dependsOn",
+     "severity": "error",
+     "message": "Every workflow in dependsOn must be unique.",
+     "pointer": "#/workflows/0/dependsOn",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 14,
+      "col": 7
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/workflow-dependsOn.test.ts",
+   "name": "should not report on dependsOn unique violation",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    dependsOn:\n      - get-museum-hours-2\n      - get-museum-hours-3\n      - get-museum-hours-2\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n  - workflowId: get-museum-hours-2\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n  - workflowId: get-museum-hours-3\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "workflow-dependsOn": "off"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/workflow-dependsOn.test.ts",
+   "name": "should not report when different workflows depend on the same workflow",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.0.1\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: auth\n    steps:\n      - stepId: login\n        operationId: museum-api.login\n  - workflowId: a\n    dependsOn:\n      - auth\n    steps:\n      - stepId: get-museum-hours\n        operationId: museum-api.getMuseumHours\n  - workflowId: b\n    dependsOn:\n      - auth\n    steps:\n      - stepId: get-museum-hours\n        operationId: museum-api.getMuseumHours"
+   },
+   "rules": {
+    "rules": {
+     "workflow-dependsOn": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/workflow-dependsOn.test.ts",
+   "name": "should report on not existing workflows in dependsOn",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: 1.0.1\ninfo:\n  title: Redocly Museum API Test Workflow\n  description: >-\n    Use the Museum API with Arazzo as an example of describing multi-step workflows.\n    Built with love by Redocly.\n  version: 1.0.0\n\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: ../openapi.yaml\n  - name: tickets-from-museum-api\n    type: arazzo\n    url: museum-tickets.arazzo.yaml\n\nworkflows:\n  - workflowId: get-museum-hours\n    dependsOn:\n      - events-crud\n      - events-crus\n      - $sourceDescriptions.tickets-from-museum-apis.get-museum-tickets\n    description: >-\n      This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n        outputs:\n          schedule: $response.body\n      - stepId: buy-ticket\n        description: >-\n          Buy a ticket for the museum by calling an external workflow from another Arazzo file.\n        workflowId: $sourceDescriptions.tickets-from-museum-api.get-museum-tickets\n        outputs:\n          ticketId: $outputs.ticketId\n  - workflowId: events-crud\n    description: >-\n      This workflow demonstrates how to list, create, update, and delete special events at the museum.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: list-events\n        description: >-\n          Request the list of events.\n        operationPath: $sourceDescriptions.museum-api#/paths/~1special-events/get\n        outputs:\n          events: $response.body"
+   },
+   "rules": {
+    "rules": {
+     "workflow-dependsOn": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "workflow-dependsOn",
+     "severity": "error",
+     "message": "Workflow events-crus must be defined in workflows.",
+     "pointer": "#/workflows/0/dependsOn/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 21,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "workflow-dependsOn",
+     "severity": "error",
+     "message": "SourceDescription tickets-from-museum-apis must be defined in sourceDescriptions.",
+     "pointer": "#/workflows/0/dependsOn/2",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 22,
+      "col": 9
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/workflow-dependsOn.test.ts",
+   "name": "should leave a `null` item of sourceDescriptions to the struct rule",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Redocly Cafe ordering workflows\n  version: 1.0.0\nsourceDescriptions:\n  - null\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - workflowId: list-menu\n    steps:\n      - stepId: list-menu-items\n        operationId: listMenuItems"
+   },
+   "rules": {
+    "rules": {
+     "struct": "error",
+     "workflow-dependsOn": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `ArazzoSourceDescription` (object) but got `null`",
+     "pointer": "#/sourceDescriptions/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 6,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/workflow-dependsOn.test.ts",
+   "name": "should leave a `null` item of workflows and of dependsOn to the struct rule",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Redocly Cafe ordering workflows\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: cafe.yaml\nworkflows:\n  - null\n  - workflowId: list-menu\n    dependsOn:\n      - null\n      - place-order\n    steps:\n      - stepId: list-menu-items\n        operationId: listMenuItems"
+   },
+   "rules": {
+    "rules": {
+     "struct": "error",
+     "workflow-dependsOn": "error"
+    }
+   },
+   "expectedCount": null,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `Workflow` (object) but got `null`",
+     "pointer": "#/workflows/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 10,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `string` but got `null`.",
+     "pointer": "#/workflows/1/dependsOn/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "workflow-dependsOn",
+     "severity": "error",
+     "message": "Workflow place-order must be defined in workflows.",
+     "pointer": "#/workflows/1/dependsOn/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 14,
+      "col": 9
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/workflowId-unique.test.ts",
+   "name": "should report on workflowId unique violation",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "workflowId-unique": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "workflowId-unique",
+     "severity": "error",
+     "message": "Every workflow must have a unique `workflowId`.",
+     "pointer": "#/workflows/1/get-museum-hours",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 24,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/workflowId-unique.test.ts",
+   "name": "should not report on workflowId unique violation",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200\n  - workflowId: get-museum-hours\n    description: This workflow demonstrates how to get the museum opening hours and buy tickets.\n    parameters:\n      - in: header\n        name: Authorization\n        value: Basic Og==\n    steps:\n      - stepId: get-museum-hours\n        description: >-\n          Get museum hours by resolving request details with getMuseumHours operationId from openapi.yaml description.\n        operationId: museum-api.getMuseumHours\n        successCriteria:\n          - condition: $statusCode == 200"
+   },
+   "rules": {
+    "rules": {
+     "workflowId-unique": "off"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/x-security-scheme-required-values.test.ts",
+   "name": "should report when required values are missing for Basic Auth x-security schema",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    x-security:\n      - scheme:\n          type: http\n          scheme: basic\n        values:\n          token: some-token\n    steps:\n      - stepId: step-with-openapi-operation\n        operationId: museum-api.getMuseumHours\n        x-security:\n          - schemeName: MuseumPlaceholderAuth\n            values:\n              email: todd@example.com\n              password: 123456\n          - scheme:\n              type: http\n              scheme: basic\n            values:\n              token: some-token"
+   },
+   "rules": {
+    "rules": {
+     "x-security-scheme-required-values": "error"
+    }
+   },
+   "expectedCount": 4,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `username` is required when using the basic authentication security schema.",
+     "pointer": "#/workflows/0/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `password` is required when using the basic authentication security schema.",
+     "pointer": "#/workflows/0/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `username` is required when using the basic authentication security schema.",
+     "pointer": "#/workflows/0/steps/0/x-security/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `password` is required when using the basic authentication security schema.",
+     "pointer": "#/workflows/0/steps/0/x-security/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/x-security-scheme-required-values.test.ts",
+   "name": "should accept an HTTP scheme regardless of its casing",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    steps:\n      - stepId: step-with-openapi-operation\n        operationId: museum-api.getMuseumHours\n        x-security:\n          - scheme:\n              type: http\n              scheme: Basic\n            values:\n              username: todd@example.com\n              password: 123456"
+   },
+   "rules": {
+    "rules": {
+     "x-security-scheme-required-values": "error"
+    }
+   },
+   "expectedCount": 0,
+   "oracle": "cli",
+   "problems": []
+  },
+  {
+   "file": "arazzo/__tests__/x-security-scheme-required-values.test.ts",
+   "name": "should report when required values are missing for Bearer Auth x-security schema",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    x-security:\n      - scheme:\n          type: http\n          scheme: bearer\n        values:\n          some-token: some-token\n    steps:\n      - stepId: step-with-openapi-operation\n        operationId: museum-api.getMuseumHours\n        x-security:\n          - schemeName: MuseumPlaceholderAuth\n            values:\n              email: todd@example.com\n              password: 123456\n          - scheme:\n              type: http\n              scheme: bearer\n            values:\n              some-token: some-token"
+   },
+   "rules": {
+    "rules": {
+     "x-security-scheme-required-values": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `token` is required when using the bearer authentication security schema.",
+     "pointer": "#/workflows/0/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `token` is required when using the bearer authentication security schema.",
+     "pointer": "#/workflows/0/steps/0/x-security/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/x-security-scheme-required-values.test.ts",
+   "name": "should report when required values are missing for API-Key Auth x-security schema",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    x-security:\n      - scheme:\n          type: apiKey\n          name: api-key\n          in: header\n        values:\n          some-token: some-token\n    steps:\n      - stepId: step-with-openapi-operation\n        operationId: museum-api.getMuseumHours\n        x-security:\n          - schemeName: MuseumPlaceholderAuth\n            values:\n              email: todd@example.com\n              password: 123456\n          - scheme:\n              type: apiKey\n              name: api-key\n              in: header\n            values:\n              some-token: some-token"
+   },
+   "rules": {
+    "rules": {
+     "x-security-scheme-required-values": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `apiKey` is required when using the apiKey authentication security schema.",
+     "pointer": "#/workflows/0/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `apiKey` is required when using the apiKey authentication security schema.",
+     "pointer": "#/workflows/0/steps/0/x-security/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 27,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/x-security-scheme-required-values.test.ts",
+   "name": "should report when required values are missing for OAuth2 Auth x-security schema",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    x-security:\n      - scheme:\n          type: oauth2\n          flows:\n            implicit:\n              authorizationUrl: https://example.org/api/oauth/dialog\n              scopes:\n                write:pets: modify pets in your account\n                read:pets: read your pets\n            values:\n              some-token: some-token\n    steps:\n      - stepId: step-with-openapi-operation\n        operationId: museum-api.getMuseumHours\n        x-security:\n          - schemeName: MuseumPlaceholderAuth\n            values:\n              email: todd@example.com\n              password: 123456\n          - scheme:\n              type: oauth2\n              flows:\n                implicit:\n                  authorizationUrl: https://example.org/api/oauth/dialog\n                  scopes:\n                    write:pets: modify pets in your account\n                    read:pets: read your pets\n            values:\n              some-token: some-token"
+   },
+   "rules": {
+    "rules": {
+     "x-security-scheme-required-values": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `values` of an oauth2 security scheme must have `accessToken`.",
+     "pointer": "#/workflows/0/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `values` of an oauth2 security scheme must have `accessToken`.",
+     "pointer": "#/workflows/0/steps/0/x-security/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 31,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/x-security-scheme-required-values.test.ts",
+   "name": "should accept the credentials of a declared OAuth2 flow instead of the access token",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Redocly Cafe orders\n  version: 1.0.0\nsourceDescriptions:\n  - name: cafe-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: list-orders\n    x-security:\n      - scheme:\n          type: oauth2\n          flows:\n            clientCredentials:\n              tokenUrl: https://api.cafe.redocly.com/oauth2/token\n              scopes:\n                orders:read: Read access to orders\n        values:\n          clientId: $inputs.clientId\n          clientSecret: $inputs.clientSecret\n    steps:\n      - stepId: list-orders\n        operationId: cafe-api.listOrders\n        x-security:\n          - scheme:\n              type: oauth2\n              flows:\n                password:\n                  tokenUrl: https://api.cafe.redocly.com/oauth2/token\n                  scopes:\n                    orders:read: Read access to orders\n            values:\n              username: $inputs.username"
+   },
+   "rules": {
+    "rules": {
+     "x-security-scheme-required-values": "error"
+    }
+   },
+   "expectedCount": 1,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `values` of an oauth2 security scheme must have `accessToken`, or `username` and `password` for the password flow.",
+     "pointer": "#/workflows/0/steps/0/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/x-security-scheme-required-values.test.ts",
+   "name": "should report when required values are missing for Digest Auth x-security schema",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    x-security:\n      - scheme:\n          type: http\n          scheme: digest\n        values:\n          token: some-token\n    steps:\n      - stepId: step-with-openapi-operation\n        operationId: museum-api.getMuseumHours\n        x-security:\n          - schemeName: MuseumPlaceholderAuth\n            values:\n              email: todd@example.com\n              password: 123456\n          - scheme:\n              type: http\n              scheme: digest\n            values:\n              token: some-token"
+   },
+   "rules": {
+    "rules": {
+     "x-security-scheme-required-values": "error"
+    }
+   },
+   "expectedCount": 4,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `username` is required when using the digest authentication security schema.",
+     "pointer": "#/workflows/0/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `password` is required when using the digest authentication security schema.",
+     "pointer": "#/workflows/0/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `username` is required when using the digest authentication security schema.",
+     "pointer": "#/workflows/0/steps/0/x-security/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `password` is required when using the digest authentication security schema.",
+     "pointer": "#/workflows/0/steps/0/x-security/1",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "file": "arazzo/__tests__/x-security-scheme-required-values.test.ts",
+   "name": "should report when unsupported auth type is used",
+   "entry": "arazzo.yaml",
+   "documents": {
+    "arazzo.yaml": "arazzo: '1.0.1'\ninfo:\n  title: Cool API\n  version: 1.0.0\n  description: A cool API\nsourceDescriptions:\n  - name: museum-api\n    type: openapi\n    url: openapi.yaml\nworkflows:\n  - workflowId: get-museum-hours\n    x-security:\n      - scheme:\n          type: http\n          scheme: PrivateToken\n        values:\n          some-token: some-token\n    steps:\n      - stepId: step-with-openapi-operation\n        operationId: museum-api.getMuseumHours\n        x-security:\n          - scheme:\n              type: http\n              scheme: PrivateToken\n            values:\n              some-token: some-token"
+   },
+   "rules": {
+    "rules": {
+     "x-security-scheme-required-values": "error"
+    }
+   },
+   "expectedCount": 2,
+   "oracle": "cli",
+   "problems": [
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `PrivateToken` authentication security schema is not supported.",
+     "pointer": "#/workflows/0/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `PrivateToken` authentication security schema is not supported.",
+     "pointer": "#/workflows/0/steps/0/x-security/0",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 22,
+      "col": 13
+     }
+    }
+   ]
+  }
+ ]
+}

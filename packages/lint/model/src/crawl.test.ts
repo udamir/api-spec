@@ -30,7 +30,7 @@ describe("scope operations", () => {
 })
 
 describe("documents without a kind tree", () => {
-  it.each([[{ $schema: "http://json-schema.org/draft-07/schema#", type: "object" }], [{ arazzo: "1.0.0" }], [42]])(
+  it.each([[{ $schema: "http://json-schema.org/draft-07/schema#", type: "object" }], [{ arazzo: "2.0.0" }], [42]])(
     "%j has an empty model",
     (doc) => {
       const model = buildModel(doc)
@@ -45,7 +45,8 @@ describe("documents without a kind tree", () => {
 
   it("uses the formats it is given", () => {
     expect(buildModel({ openapi: "3.1.0" }, [jsonSchemaLoose]).family).toBe("json-schema")
-    expect(buildModel({ openapi: "3.1.0" }, [arazzo1_0]).root()).toBeUndefined()
+    expect(buildModel({ openapi: "3.1.0" }, [arazzo1_0]).root()?.kind).toBe("arazzo:Document")
+    expect(buildModel({ openapi: "3.1.0" }, [jsonSchemaLoose]).root()).toBeUndefined()
     expect(buildModel({ openapi: "3.1.0" }, new Set([oas3_1])).root()?.kind).toBe("oas:Document")
     expect(treeKey([oas3_1])).toBe("openapi 3.1")
     expect(treeFor("openapi 9.9")).toBeUndefined()

@@ -261,6 +261,11 @@ export interface NativeRuleContext {
   referencedFrom?(node: ModelNode): ModelNode | undefined
   /** Every reference of the bundle that cannot be resolved, one per site (F7). Set by `@fast-lint/engine`. */
   unresolvedReferences?(): readonly UnresolvedReference[]
+  /**
+   * The parsed document a URL names, relative to the entry (an Arazzo source description's `url`), when the host has
+   * loaded it; undefined when it cannot be read (Redocly's `collectSourceDescriptionOperationIds`). Optional.
+   */
+  sourceDocument?(url: string): unknown
 }
 
 export interface NativeRule<S = unknown> extends RuleBase {

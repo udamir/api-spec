@@ -160,7 +160,22 @@ export const jsonSchemaDraft2020_12: Format = draft("draft2020-12", "JSON Schema
 
 export const arazzo1_0: Format = define("Arazzo 1.0.x", matches("arazzo", /^1\.0(?:\.[0-9]*)?$/), {
   family: "arazzo",
-  version: null,
+  version: "1.0",
+})
+
+// Not Spectral formats (spectral-formats 1.9.0 has Arazzo 1.0 only): Arazzo 1.1, and Arazzo 1.x for the catalog's
+// `arazzo1` version, which Redocly's `arazzo1` and `arazzo1_1` sections share (`getMajorSpecVersion`).
+
+/** Arazzo 1.1.x: a plain object whose `arazzo` member is `1.1` or starts with `1.1.` (Redocly's `detectSpec`). */
+export const arazzo1_1: Format = define("Arazzo 1.1.x", matches("arazzo", /^1\.1(?:\.|$)/), {
+  family: "arazzo",
+  version: "1.1",
+})
+
+/** Arazzo 1.x: an `arazzo` member `1.0` or `1.1`, or one that starts with `1.0.` or `1.1.` (Redocly's `detectSpec`). */
+export const arazzo1: Format = define("Arazzo 1.x", matches("arazzo", /^1\.[01](?:\.|$)/), {
+  family: "arazzo",
+  version: "1",
 })
 
 /** ProtoAPI 0.x: a plain object whose `protoapi` member is a string `0.<minor>[.<patch>]`. */

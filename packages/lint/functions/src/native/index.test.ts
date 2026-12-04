@@ -2,10 +2,13 @@ import { describe, expect, it } from "vite-plus/test"
 import { hasVendorFacet, NATIVE_GROUPS, nativeRules } from "./index.ts"
 
 describe("the native entry", () => {
-  it("has every group's rules by canonical id, each once", () => {
+  it("has every group's rules by canonical id, one implementation per group", () => {
     const ids = Object.values(NATIVE_GROUPS).flatMap((group) => Object.keys(group))
-    expect(new Set(ids).size).toBe(ids.length)
-    expect(Object.keys(nativeRules).sort()).toEqual([...ids].sort())
+    expect(Object.keys(nativeRules).sort()).toEqual([...new Set(ids)].sort())
+    // the cross-format rules on Arazzo are the `arazzo` group's implementations beside the schema and meta groups'
+    expect(nativeRules["typed-enum"]).toEqual([NATIVE_GROUPS.schema["typed-enum"], NATIVE_GROUPS.arazzo["typed-enum"]])
+    for (const [id, implementations] of Object.entries(nativeRules))
+      expect(implementations.length).toBe(ids.filter((item) => item === id).length)
     expect(nativeRules["server-security-defined"]).toEqual([NATIVE_GROUPS.asyncapi["server-security-defined"]])
   })
 })

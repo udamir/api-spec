@@ -110,6 +110,8 @@ const NO_REFERENCE = new Set([
   "no-duplicated-tag-names",
   "no-illogical-composition-keywords",
   "sourceDescriptions-not-empty",
+  "outputs-defined",
+  "parameters-unique",
 ])
 
 /** A result as Redocly's normalized problem. */

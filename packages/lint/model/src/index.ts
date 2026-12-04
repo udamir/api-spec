@@ -1,4 +1,4 @@
-// Public API: format detection, the kind model of OpenAPI, AsyncAPI and ProtoAPI documents, canonical helpers.
+// Public API: format detection, the kind model of OpenAPI, AsyncAPI, Arazzo and ProtoAPI documents, canonical helpers.
 
 export {
   aas2,
@@ -13,7 +13,9 @@ export {
   aas3_0,
   aas3_1,
   ALL_FORMATS,
+  arazzo1,
   arazzo1_0,
+  arazzo1_1,
   asyncApi2,
   asyncapi2,
   detectDialect,

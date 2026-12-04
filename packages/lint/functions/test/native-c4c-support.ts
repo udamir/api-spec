@@ -3,7 +3,15 @@
 // `finalize`, the context's `root`, `nodes` and `writtenRef`) and lists the reports as `pointer message`, with
 // ` (key)` for a report on the key and ` <from pointer>` for a related `from` place.
 
-import type { JsonPath, ModelNode, NativePlace, NativeReport, NativeRule, WrittenReference } from "@fast-lint/core"
+import type {
+  Format,
+  JsonPath,
+  ModelNode,
+  NativePlace,
+  NativeReport,
+  NativeRule,
+  WrittenReference,
+} from "@fast-lint/core"
 import { buildModel, detectFormats } from "@fast-lint/model"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../src/native/schema/implementation.ts"
 import { assertNativeStyle } from "./message-style.ts"
@@ -24,6 +32,10 @@ export interface RunOptions {
   readonly native?: boolean
   /** Add a report's suggestions (` suggest=a|b`) and own documentation URL (` docs=<url>`). */
   readonly extras?: boolean
+  /** The formats detected among (default: every format of `ALL_FORMATS`). */
+  readonly formats?: readonly Format[]
+  /** The host's loaded source descriptions (`NativeRuleContext.sourceDocument`). */
+  readonly sourceDocument?: (url: string) => unknown
 }
 
 const extrasOf = (report: NativeReport): string => {
@@ -33,7 +45,7 @@ const extrasOf = (report: NativeReport): string => {
 
 /** The reports of a rule on a document. */
 export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] => {
-  const formats = detectFormats(data)
+  const formats = options.formats === undefined ? detectFormats(data) : detectFormats(data, options.formats)
   const model = buildModel(data, formats)
   const reports: string[] = []
   let current: ModelNode | undefined
@@ -50,6 +62,7 @@ export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {
     nodes: (kind: string) => model.nodes(kind),
     root: data,
     writtenRef: (at: ModelNode | JsonPath) => options.writtenRef?.("kind" in at ? at.path : at),
+    ...(options.sourceDocument === undefined ? {} : { sourceDocument: options.sourceDocument }),
   }
   const state: unknown = rule.create?.()
   model.visit((node) => {

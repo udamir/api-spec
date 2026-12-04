@@ -1,17 +1,18 @@
 # @fast-lint/model
 
-Format detection (Spectral's formats plus ProtoAPI), kind trees for OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1 and ProtoAPI 0.1, canonical kinds and properties, and the model crawl that follows references (design 02 §2.6, 03 §3.1–3.3, 04 §4.1–4.3; review R-04, R-17, R-18, R-19, R-48, R-51, Q12–Q14).
+Format detection (Spectral's formats plus ProtoAPI and Arazzo 1.1), kind trees for OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1 and ProtoAPI 0.1, canonical kinds and properties, and the model crawl that follows references (design 02 §2.6, 03 §3.1–3.3, 04 §4.1–4.3; review R-04, R-17, R-18, R-19, R-48, R-51, Q12–Q14).
 
 ## Exports
 
 | Export | Semantics |
 |---|---|
 | `oas2`, `oas3`, `oas3_0`, `oas3_1`, `oas3_2`, `aas2`, `aas2_0` … `aas2_6`, `aas3`, `aas3_0`, `aas3_1`, `asyncApi2`, `asyncapi2`, `jsonSchema`, `jsonSchemaLoose`, `jsonSchemaDraft4`, `jsonSchemaDraft6`, `jsonSchemaDraft7`, `jsonSchemaDraft2019_09`, `jsonSchemaDraft2020_12`, `arazzo1_0` | every format of `@stoplight/spectral-formats` 1.9.0 (Spectral 6.17.1) under its name, with the same `displayName` and detection; `asyncApi2` and `asyncapi2` are the same object as `aas2` |
+| `arazzo1`, `arazzo1_1` | not Spectral formats, not in `ALL_FORMATS`: `Arazzo 1.x` (an `arazzo` member `1.0`, `1.1` or starting with `1.0.`, `1.1.`, as Redocly's `detectSpec`; the catalog's `arazzo1` version) and `Arazzo 1.1.x`; `arazzo1_0` is Spectral's (version `1.0`) |
 | `extractDraftVersion($schema)`, `detectDialect(document)` | Spectral's helpers: `draft4` … `draft2020-12` or null |
 | `protoapi` | `ProtoAPI 0.x`: a plain object whose `protoapi` is a string `0.<minor>[.<patch>]` |
 | `ALL_FORMATS` | every format above (Spectral's export order, then `protoapi`) |
 | `detectFormats(data, formats = ALL_FORMATS, source = null): ReadonlySet<Format>` | the formats that match, in the order given; empty when none does (Spectral then sets `document.formats` to null and reports `unrecognized-format`) |
-| `familyOf(formats): FormatFamily` | `protoapi`, `openapi`, `asyncapi`, `arazzo`, `json-schema` in that priority, else `unknown` (custom formats); Arazzo has no kind tree |
+| `familyOf(formats): FormatFamily` | `protoapi`, `openapi`, `asyncapi`, `arazzo`, `json-schema` in that priority, else `unknown` (custom formats) |
 | `versionOf(formats): string \| null` | the most specific version of the family's formats: `"2.0"`, `"3.1"`, `"2.6"`, `"3.0"`; the major (`"3"`, `"2"`, `"0"`) when only the major format matched; the draft for JSON Schema; null otherwise |
 | `buildModel(data, formats = detectFormats(data), options = {}): Model` | the model of a raw, bundled document (all references local); the kind tree is chosen by `familyOf`/`versionOf` of `formats` |
 | `ModelOptions` | `tagServices`: OpenAPI tags are `Service`s (off); `summaryFallback`: `description` falls back to `summary` (off) |
@@ -30,7 +31,7 @@ Naming is ASCII-only and locale-independent (R-48): only `A`–`Z` and `a`–`z`
 
 ## The model
 
-`Model.visit(visitor)` runs the crawl on its first call and calls `visitor(node)` for every node in crawl order (pre-order, document key order, a reference target right after its referencing site); later calls replay the same order. `Model.nodes(kind)` returns the nodes of a format kind (`oas:Operation`) or a canonical kind (`Operation`), and `Model.references()` the collector; both run the crawl when it has not run. `Model.root()` is the document node (canonical `Api`), undefined for a family without a kind tree (JSON Schema, Arazzo, unknown).
+`Model.visit(visitor)` runs the crawl on its first call and calls `visitor(node)` for every node in crawl order (pre-order, document key order, a reference target right after its referencing site); later calls replay the same order. `Model.nodes(kind)` returns the nodes of a format kind (`oas:Operation`) or a canonical kind (`Operation`), and `Model.references()` the collector; both run the crawl when it has not run. `Model.root()` is the document node (canonical `Api`), undefined for a family without a kind tree (JSON Schema, unknown).
 
 Nodes implement the core `ModelNode`: `kind`, `canonical` (a set, R-17), `family`, `value` (the raw node), `key`, `scope`, `path`, `pointer()` (plain JSON Pointer), `parent(kind?)` (nearest ancestor, optionally of a format or canonical kind) and `get(property)`. All nodes share one class and hidden shape; a node's path is built on first read from the path of the nearest node above it.
 
@@ -56,6 +57,7 @@ Version differences are parameters of the tree builders, not runtime branches (0
 | OpenAPI 3.x | the above without Items, plus Server, ServerVariable, RequestBody, MediaType, Encoding, Example, Link, Callback, Components, Discriminator |
 | AsyncAPI 2.x, 3.x | `asyncapi:` Document, Info, Contact, License, Tag, ExternalDocs, Server, ServerVariable, Channel, Operation, OperationTrait, Message, MessageTrait, MessageExample, Parameter, CorrelationId, Schema, Bindings, SecurityScheme, SecurityRequirement (2.x), OAuthFlows, OAuthFlow, Components, Reply and ReplyAddress (3.x), ExampleValue, DefaultValue, EnumValue, Reference |
 | ProtoAPI 0.x | `proto:` Document, File, Service, Method, Request, Response, Message, Field, Oneof, Enum, EnumValue, Extension (R-51) |
+| Arazzo 1.0, 1.1 | `arazzo:` Document, Info, SourceDescription, Workflow, Step, Parameter, ReusableObject, SuccessAction, FailureAction, Criterion, RequestBody, Replacement, Components, Schema (workflow and component inputs, JSON Schema 2020-12) with ExampleValue, DefaultValue, EnumValue, ExternalDocs, Reference; 1.1 adds ActionParameter (action `parameters`) and Selector (Selector Objects as output, parameter and replacement values). A parameter list item with a truthy `reference`, and an action list item without a truthy `type` and `name`, is a ReusableObject (Redocly's typing). Canonical kinds: Api (Document) and the schema labels (Type, Field, Enum, EnumValue); `name`: workflowId, stepId, the `name` member, or the component key of a schema |
 
 | Version parameter | Effect |
 |---|---|
@@ -65,6 +67,7 @@ Version differences are parameters of the tree builders, not runtime branches (0
 | OpenAPI 3.2 | media type `itemSchema`, `itemEncoding`, `prefixEncoding` (and nested encodings), `components.mediaTypes`, security scheme `deprecated`; a later 3.x minor uses the 3.2 tree |
 | AsyncAPI 2.3+ / 2.4+ / 2.5+ | `components.servers` and `components.channels` / `components.serverVariables` and operation `security` / server `tags`; a later 2.x minor uses 2.6 |
 | AsyncAPI 3.0, 3.1 | one tree (3.1 adds no member that holds kinds); a later 3.x minor uses it |
+| Arazzo 1.0 / 1.1 | 1.1: action `parameters`, Selector Objects; Arazzo 1.x without a known minor uses the 1.1 tree |
 
 Every schema position mounts the same recursive Schema tree of the dialect: parameter, header and media type schemas, request and response bodies, components, message payloads and headers (multi-format schemas in 3.x), channel parameters (2.x), binding schemas (`query`, `headers`, `groupId`, `clientId`, `key`, `correlationData` of any protocol), and every applicator inside a schema. Enum values, `example`, `examples` items and `default` are leaf nodes; example payloads are not crawled.
 
@@ -150,4 +153,4 @@ Every schema position mounts the same recursive Schema tree of the dialect: para
 - ProtoAPI `Enum` is also a `Type` (as an OpenAPI enum schema in `components/schemas` is).
 - A shared node is visited once per scope, so `parent()` and `path` of operations under a path item reached through two references reflect the first site (`/pets`, not `/animals`).
 - Binding schemas are mounted at the same member names for every protocol.
-- No JSON Schema or Arazzo kind tree: those documents have an empty model.
+- No JSON Schema kind tree: those documents have an empty model.

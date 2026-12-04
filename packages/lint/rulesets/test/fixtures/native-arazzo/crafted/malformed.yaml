@@ -1,0 +1,36 @@
+arazzo: 1.0.0
+info:
+  title: Malformed values
+  version: '1'
+sourceDescriptions: []
+workflows:
+  - workflowId: w
+    dependsOn: w
+    parameters: not-a-list
+    steps:
+      - stepId: s
+        operationId: 42
+        workflowId: 7
+        parameters:
+          - 5
+          - null
+          - reference: 12
+        successCriteria:
+          - condition: true
+            context: 5
+        onSuccess:
+          - just text
+          - name: x
+            type: goto
+            stepId: 9
+        outputs: plain
+      - 3
+  - not-a-workflow
+  - workflowId: w
+    outputs:
+      x: 1
+    steps:
+      - stepId: t
+        x-operation:
+          url: u
+          method: GET

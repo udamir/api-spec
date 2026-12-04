@@ -3,6 +3,7 @@
 import type { Format, FormatFamily } from "@fast-lint/core"
 import { familyOf, versionOf } from "./formats.ts"
 import type { KindRule } from "./rules.ts"
+import { arazzoTree } from "./tree-arazzo.ts"
 import { asyncapi2Tree, asyncapi3Tree } from "./tree-asyncapi.ts"
 import { openapi2Tree, openapi3Tree } from "./tree-openapi.ts"
 import { protoapiTree } from "./tree-protoapi.ts"
@@ -25,6 +26,10 @@ const BUILDERS: Readonly<Record<string, () => KindRule>> = {
   "asyncapi 3.0": asyncapi3Tree,
   "asyncapi 3.1": asyncapi3Tree,
   "asyncapi 3": asyncapi3Tree,
+  "arazzo 1.0": () => arazzoTree(0),
+  "arazzo 1.1": () => arazzoTree(1),
+  // a later 1.x minor uses the newest known tree
+  "arazzo 1": () => arazzoTree(1),
   "protoapi 0": protoapiTree,
 }
 
@@ -37,7 +42,7 @@ export const treeKey = (formats: Iterable<Format>): string => {
   return `${family} ${versionOf(list) ?? ""}`
 }
 
-/** The kind tree for a tree key, or undefined when the family has none (JSON Schema, Arazzo, unknown). */
+/** The kind tree for a tree key, or undefined when the family has none (JSON Schema, unknown). */
 export const treeFor = (key: string): KindRule | undefined => {
   const cached = cache.get(key)
   if (cached !== undefined) return cached

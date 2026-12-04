@@ -231,7 +231,9 @@ describe("detectFormats", () => {
   })
 })
 
-const detected = (doc: unknown) => [...formats.detectFormats(doc)]
+const detected = (doc: unknown) => [
+  ...formats.detectFormats(doc, [...formats.ALL_FORMATS, formats.arazzo1, formats.arazzo1_1]),
+]
 
 describe("familyOf and versionOf", () => {
   it.each([
@@ -248,7 +250,10 @@ describe("familyOf and versionOf", () => {
     [{ protoapi: "0.1" }, "protoapi", "0"],
     [{ $schema: "http://json-schema.org/draft-07/schema#" }, "json-schema", "draft7"],
     [{ type: "object" }, "json-schema", null],
-    [{ arazzo: "1.0.0" }, "arazzo", null],
+    [{ arazzo: "1.0.0" }, "arazzo", "1.0"],
+    [{ arazzo: "1.1.0" }, "arazzo", "1.1"],
+    [{ arazzo: "1.0.x" }, "arazzo", "1"],
+    [{ arazzo: "1.2.0" }, "unknown", null],
     [{}, "unknown", null],
   ])("%j is %s %s", (doc, family, version) => {
     expect(formats.familyOf(detected(doc))).toBe(family)

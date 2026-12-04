@@ -66,8 +66,21 @@ const suiteCases = (folder: string): Documents[] =>
       return entry === undefined ? [] : [{ documents, entry }]
     })
 
+/** Redocly's Arazzo rule tests and the crafted Arazzo documents of C9. */
+const arazzoCases = (): Documents[] => [
+  ...list(record(json("native-arazzo/redocly-rule-tests.json"))["cases"]).map((item) => ({
+    documents: record(record(item)["documents"]) as Record<string, string>,
+    entry: text(record(item)["entry"]),
+  })),
+  ...readdirSync(join(FIXTURES, "native-arazzo/crafted")).map((file) => ({
+    documents: { [file]: readFileSync(join(FIXTURES, "native-arazzo/crafted", file), "utf8") },
+    entry: file,
+  })),
+]
+
 const allDocuments = (): Documents[] => [
   ...metaCases(),
+  ...arazzoCases(),
   ...single(list(record(json("native-api/redocly-rule-tests.json"))["cases"])),
   ...single(list(json("redocly-c4c/cases.json"))),
   ...crafted(),

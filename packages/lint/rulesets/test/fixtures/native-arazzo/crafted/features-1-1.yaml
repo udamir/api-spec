@@ -1,0 +1,131 @@
+arazzo: 1.1.0
+$self: https://example.com/arazzo.yaml
+info:
+  title: Arazzo 1.1 features
+  version: 1.0.0
+sourceDescriptions:
+  - name: api
+    type: openapi
+    url: api.yaml
+  - name: events
+    type: asyncapi
+    url: events.yaml
+  - name: other
+    type: soap
+    url: other.wsdl
+workflows:
+  - workflowId: main
+    parameters:
+      - name: q
+        in: query
+        value: 1
+      - name: qs
+        in: querystring
+        value: a=b
+      - name: qs2
+        in: querystring
+        value: c=d
+      - name: unset
+        value: 1
+    steps:
+      - stepId: send
+        channelPath: '{$sourceDescriptions.events.url}#/channels/orders'
+        action: send
+        operationId: sendIt
+        parameters:
+          - name: q
+            in: query
+            value: 2
+          - name: qs3
+            in: querystring
+            value: x
+        dependsOn: [receive, nowhere, $workflows.helper.steps.done, $workflows.helper.steps.missing, $workflows.ghost.steps.x, $sourceDescriptions.events.flow.steps.x, $bad, $sourceDescriptions.missing.flow.steps.x]
+        successCriteria:
+          - condition: $message.payload#/status == 'ok'
+            context: $message.payload
+            type:
+              type: jsonpath
+              version: rfc9535
+          - context: $message.header.X-Id
+            condition: x
+            type: regex
+        onSuccess:
+          - name: call-helper
+            type: goto
+            workflowId: helper
+            parameters:
+              - name: a
+                value: 1
+              - name: a
+                value: 2
+              - reference: $components.parameters.p
+              - reference: $components.parameters.p
+        outputs:
+          selected:
+            context: $message.payload
+            selector: $.id
+            type: jsonpath
+          bad-context:
+            context: notAnExpression
+            selector: /id
+            type: jsonpointer
+          self: $self
+          inputs: $inputs.a.b#/c
+          outputs: $outputs.x
+          step: $steps.receive.outputs.value
+          workflow: $workflows.helper.inputs.x
+          source: $sourceDescriptions.api.op
+          comp: $components.parameters.p
+          compBad: $components.inputs.p
+          header: $request.header.Content-Type
+          query: $request.query.page
+          body: $response.body#/a/b~1c
+          badFragment: $response.body#/a{b}
+          payload: $message.payload
+          url: $url
+          urlx: $urlx
+          method: $method
+          status: $statusCode
+          stepNoOutputs: $steps.receive.value
+      - stepId: receive
+        channelPath: '{$sourceDescriptions.events.url}#/channels/replies'
+        action: receive
+        correlationId: $message.header.correlation
+        timeout: 1000
+        outputs:
+          value: $message.payload
+        requestBody:
+          payload: { id: 1 }
+          replacements:
+            - target: /id
+              targetSelectorType: jsonpointer
+              value:
+                context: $inputs.id
+                selector: /value
+                type: jsonpointer
+            - target: /id
+              value: 3
+        onFailure:
+          - name: again
+            type: retry
+            retryLimit: 2
+            parameters:
+              - name: x
+                value: 1
+  - workflowId: helper
+    steps:
+      - stepId: done
+        operationId: helperOp
+        parameters:
+          - name: h
+            in: querystring
+            value: 1
+          - name: h2
+            in: query
+            value: 2
+components:
+  parameters:
+    p:
+      name: p
+      in: querystring
+      value: 1

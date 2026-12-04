@@ -36,7 +36,17 @@ export const SCOPE_OP = {
 export type ScopeOp = (typeof SCOPE_OP)[keyof typeof SCOPE_OP]
 
 /** Where the canonical `name` comes from. */
-export type NameSource = "none" | "key" | "member" | "operationId" | "infoTitle" | "message" | "protoTitle" | "value"
+export type NameSource =
+  | "none"
+  | "key"
+  | "member"
+  | "operationId"
+  | "workflowId"
+  | "stepId"
+  | "infoTitle"
+  | "message"
+  | "protoTitle"
+  | "value"
 
 /** What the canonical `type` reads. */
 export type TypeSource =

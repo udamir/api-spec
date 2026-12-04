@@ -14,7 +14,9 @@ import {
   aas3,
   aas3_0,
   aas3_1,
+  arazzo1,
   arazzo1_0,
+  arazzo1_1,
   oas2,
   oas3,
   oas3_0,
@@ -59,7 +61,9 @@ const FORMAT_VERSIONS = new Map<Format, readonly Version[]>([
     ["async2"],
   ]),
   ...[aas3, aas3_0, aas3_1].map((format): [Format, readonly Version[]] => [format, ["async3"]]),
+  [arazzo1, ["arazzo1"]],
   [arazzo1_0, ["arazzo1"]],
+  [arazzo1_1, ["arazzo1"]],
   [protoapi, ["proto"]],
 ])
 
@@ -71,7 +75,8 @@ const VERSION_FORMAT: Readonly<Record<Version, Format>> = {
   oas3_2,
   async2: aas2,
   async3: aas3,
-  arazzo1: arazzo1_0,
+  // Arazzo 1.0 and 1.1: Redocly's `arazzo1` and `arazzo1_1` sections share one major version
+  arazzo1,
   proto: protoapi,
 }
 
@@ -113,6 +118,7 @@ const MINOR_FORMATS = new Map<Format, readonly Format[]>([
   [oas3, [oas3_0, oas3_1, oas3_2]],
   [aas2, [aas2_0, aas2_1, aas2_2, aas2_3, aas2_4, aas2_5, aas2_6]],
   [aas3, [aas3_0, aas3_1]],
+  [arazzo1, [arazzo1_0, arazzo1_1]],
 ])
 
 /**
