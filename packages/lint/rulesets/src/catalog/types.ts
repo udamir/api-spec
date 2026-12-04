@@ -29,6 +29,9 @@ export type SeverityName = "error" | "warn" | "info" | "hint"
 /** A severity in a vendor preset. */
 export type PresetSeverity = SeverityName | "off"
 
+/** Redocly's presets, in the order of a `RedoclyPresetRow`. */
+export type RedoclyPreset = "minimal" | "recommended" | "recommended-strict" | "all" | "spec"
+
 /** Severities of a Redocly rule in one version section: `minimal`, `recommended`, `recommended-strict`, `all`, `spec` (null: not in the preset). */
 export type RedoclyPresetRow = readonly [
   PresetSeverity | null,
@@ -50,10 +53,12 @@ export interface CatalogAlias {
   readonly composite: boolean
   /** Match class against the catalog rule (`reference`, `same`, `partial`, `new`, ...; design 14 §14.2). */
   readonly match: string
-  /** Spectral's default severity and `recommended` (Spectral aliases). */
+  /** Spectral's default severity and `recommended` (Spectral aliases; parser-js aliases, whose rules are Spectral rules). */
   readonly spectral?: { readonly severity: SeverityName; readonly recommended: boolean }
   /** Redocly's preset severities per version section (Redocly aliases). */
   readonly redocly?: Readonly<Partial<Record<Version, RedoclyPresetRow>>>
+  /** The options a Redocly preset sets besides the severity, by preset (`all`: `allowedValues` of the mime-type rules). */
+  readonly redoclyOptions?: Readonly<Partial<Record<RedoclyPreset, Readonly<Record<string, unknown>>>>>
   /** vacuum's severity, `recommended` and the presets that contain the rule (`oas#recommended`, `owasp`, ...). */
   readonly vacuum?: {
     readonly severity: SeverityName
@@ -175,6 +180,11 @@ export interface ImplementationRequest {
 export interface ImplementedRule {
   readonly rule: Rule
   readonly versions: readonly Version[]
+  /**
+   * The vendor rule the IR rule is, when it is one (a Spectral rule: its Spectral alias). Several vendor rules can
+   * implement one cell (Spectral's composite rules); a setting written in that vendor's ids names each by its own id.
+   */
+  readonly alias?: CatalogAlias
 }
 
 /** Gives the IR rules that implement a request (none: no implementation for that profile yet). */

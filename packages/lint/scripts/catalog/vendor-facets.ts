@@ -6,7 +6,9 @@
 // items, operations, parameters, responses, media types, schemas below them or operation servers also reports there
 // (corpus evidence in design 15 §15.4: 217 `operation-tags`, 1,526 `parameter-description` results; examples at
 // `#/x-webhooks/…`). OpenAPI 3.0 `x-webhooks` is an extension and is not linted natively (D-57). The list follows
-// Redocly's visitors by category; each native port (C4) confirms its rule against Redocly's unit tests.
+// Redocly's visitors by category; each native port (C4) confirmed its rule against Redocly's unit tests and corpus (the
+// path-key rules added by C4b: Redocly visits the `x-webhooks` keys as path items' keys). A rule whose Redocly aliases
+// name facets has one vendor cell per facet (`x-webhooks:<facet>`), so each alias keeps its own.
 
 export interface VendorFacetSource {
   readonly name: string
@@ -23,6 +25,11 @@ export const VENDOR_FACETS: readonly VendorFacetSource[] = [
     versions: ["oas3_0"],
     summary: "OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)",
     rules: [
+      "path-params",
+      "paths-kebab-case",
+      "path-declarations-must-exist",
+      "path-keys-no-trailing-slash",
+      "path-http-verbs-order",
       "operation-tags",
       "operation-tag-defined",
       "operation-singular-tag",

@@ -107,3 +107,19 @@ export const restrictFormats = (formats: readonly Format[], versions: readonly V
   const unique = [...new Set(kept)]
   return unique.length === formats.length && unique.every((format, i) => format === formats[i]) ? formats : unique
 }
+
+/** The formats of the minor versions a family format detects (the model's kind tree follows the detected minor). */
+const MINOR_FORMATS = new Map<Format, readonly Format[]>([
+  [oas3, [oas3_0, oas3_1, oas3_2]],
+  [aas2, [aas2_0, aas2_1, aas2_2, aas2_3, aas2_4, aas2_5, aas2_6]],
+  [aas3, [aas3_0, aas3_1]],
+])
+
+/**
+ * The formats a compiled ruleset detects: its rules' formats, each family format followed by its minor formats. A
+ * document's detected formats decide the model's kind tree (`@fast-lint/model`), so an OpenAPI 3.0 document detected
+ * only as `oas3` would get the newest 3.x tree; with `oas3_0` it gets the 3.0 tree.
+ */
+export const detectionFormats = (formats: Iterable<Format>): Format[] => [
+  ...new Set([...formats].flatMap((format) => [format, ...(MINOR_FORMATS.get(format) ?? [])])),
+]

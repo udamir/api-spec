@@ -55,6 +55,20 @@ describe("unresolved references per site", () => {
     ])
   })
 
+  it("replace Spectral's diagnostics when an active rule reports them per site", async () => {
+    const perSite = ruleset([unresolved({ reportsUnresolvedReferences: true })], { formats: [oas3] })
+    const results = await lint(await memoryBundle(memoryDocument(SOURCE, data()), FILES), perSite)
+    expect(results.map((result) => result.code)).toEqual([
+      "no-unresolved-refs",
+      "no-unresolved-refs",
+      "no-unresolved-refs",
+    ])
+    // a rule that is off does not report them, so Spectral's diagnostics stay
+    const off = ruleset([unresolved({ reportsUnresolvedReferences: true, severity: -1 })], { formats: [oas3] })
+    const kept = await lint(await memoryBundle(memoryDocument(SOURCE, data()), FILES), off)
+    expect(kept.map((result) => result.code)).toEqual(["invalid-ref", "invalid-ref"])
+  })
+
   it("are written in a source-less entry (which reads no file)", async () => {
     const results = await run({ referenceDiagnostics: "none" }, null)
     expect(results.map((result) => [result.path.join("/"), result.source])).toEqual([

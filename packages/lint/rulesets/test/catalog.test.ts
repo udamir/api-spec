@@ -1,22 +1,38 @@
 // The repository's catalog data: the coverage check (also `pnpm check:catalog`), the Spectral rulesets compiled from
-// the catalog equal to today's IR (design 14 §14.7), the presets' counts and the vendor-only cells.
+// the catalog equal to their definitions' IR (design 14 §14.7), the built-in rulesets equal to that compilation, the
+// presets' counts and the vendor-only cells.
 
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { checkCatalog } from "../../../scripts/catalog/coverage.ts"
+import { DATA_DIR, serialize } from "../../../scripts/catalog/generate.ts"
+import { PRESETS_FILE, spectralPresetsData } from "../../../scripts/catalog/spectral-presets.ts"
+import { aas2, aas2_0, aas2_6, aas3, aas3_0, aas3_1, oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@fast-lint/model"
 import {
-  asyncApiRuleset,
   builtinRulesets,
   compileCatalog,
+  coveringAlias,
+  detectionFormats,
+  explicitSettings,
+  type ImplementationRequest,
+  compileSpectralPreset,
   loadCatalog,
-  oasRuleset,
   presetSettings,
+  SPECTRAL_IMPLEMENTATIONS,
   spectralImplementation,
-  type BuiltinRuleset,
   type PresetMode,
+  type SpectralPresetName,
 } from "../src/index.ts"
 
 const catalog = await loadCatalog()
-const provider = spectralImplementation(builtinRulesets)
+const implementations = {
+  "spectral:oas": SPECTRAL_IMPLEMENTATIONS["spectral:oas"](),
+  "spectral:asyncapi": SPECTRAL_IMPLEMENTATIONS["spectral:asyncapi"](),
+  "spectral:arazzo": SPECTRAL_IMPLEMENTATIONS["spectral:arazzo"](),
+}
+const provider = spectralImplementation(implementations)
+const PRESETS = Object.keys(implementations) as SpectralPresetName[]
 
 describe("catalog data", () => {
   it("places every vendor rule (the coverage check)", async () => {
@@ -34,13 +50,10 @@ describe("catalog data", () => {
     expect(report.ambiguous).toEqual(["oas3-api-servers", "oas3-valid-schema-example", "asyncapi-message-examples"])
   })
 
-  const cases: [string, BuiltinRuleset][] = [
-    ["spectral:oas", oasRuleset],
-    ["spectral:asyncapi", asyncApiRuleset],
-  ]
-  for (const [name, base] of cases)
+  for (const name of PRESETS)
     for (const mode of ["recommended", "all", "off"] satisfies PresetMode[])
-      it(`compiles ${name} (${mode}) to today's Spectral rules with their result codes`, () => {
+      it(`compiles ${name} (${mode}) to its definition's Spectral rules with their result codes`, () => {
+        const base = implementations[name]
         const { ruleset, missing } = compileCatalog({
           catalog,
           settings: presetSettings(catalog, name, mode),
@@ -58,6 +71,54 @@ describe("catalog data", () => {
         }
         expect(missing).toEqual([])
       })
+
+  it("has the presets the generator compiled (data/spectral-presets.json)", () => {
+    const api: unknown = JSON.parse(readFileSync(join(DATA_DIR, "api.json"), "utf8"))
+    expect(readFileSync(join(DATA_DIR, PRESETS_FILE), "utf8")).toBe(serialize(spectralPresetsData(api)))
+  })
+})
+
+describe("built-in Spectral rulesets", () => {
+  it.each(PRESETS)("%s is the catalog preset over its Spectral implementation", (name) => {
+    const compiled = compileSpectralPreset(name, implementations[name], { catalog })
+    const builtin = builtinRulesets[name]
+    expect(builtin).toEqual(compiled)
+    expect(Object.keys(builtin?.rules ?? {})).toEqual(Object.keys(implementations[name].rules))
+    expect(builtin?.formats).toBe(implementations[name].formats)
+    expect(compiled.notes).toBeUndefined()
+  })
+
+  it.each(PRESETS)("%s is unchanged under --compat spectral", (name) => {
+    expect(compileSpectralPreset(name, implementations[name], { catalog, compat: "spectral" })).toEqual(
+      builtinRulesets[name],
+    )
+  })
+
+  it("gives vacuum's ids as result codes under --compat vacuum, rule names staying Spectral's", () => {
+    const { rules, notes } = compileSpectralPreset("spectral:oas", implementations["spectral:oas"], {
+      catalog,
+      compat: "vacuum",
+    })
+    expect(notes).toBeUndefined()
+    expect(rules["oas3-valid-media-example"]?.code).toBe("oas3-valid-schema-example")
+    expect(rules["operation-tags"]?.code).toBe("operation-tags")
+    const split = Object.keys(rules).filter((ruleName) => ruleName.includes("#"))
+    expect(split).toEqual(["oas3-server-variables#2"])
+    const names = Object.keys(rules)
+    expect(names.indexOf("oas3-server-variables#2")).toBe(names.indexOf("oas3-server-variables") + 1)
+  })
+
+  it("keeps Spectral's rules where --compat native or redocly has no implementation yet, with notes", () => {
+    for (const compat of ["native", "redocly"] as const)
+      for (const name of PRESETS) {
+        const compiled = compileSpectralPreset(name, implementations[name], { catalog, compat })
+        expect(Object.keys(compiled.rules)).toEqual(Object.keys(implementations[name].rules))
+        expect(compiled.rules).toEqual(builtinRulesets[name]?.rules)
+        expect(
+          compiled.notes?.every((note) => note.endsWith(`has no ${compat} implementation and keeps its own profile`)),
+        ).toBe(true)
+      }
+  })
 })
 
 const rulesOn = (name: string) =>
@@ -67,7 +128,8 @@ const rulesOn = (name: string) =>
       .map(({ cell }) => cell.rule),
   )
 
-const xWebhooks = (name: string) => presetSettings(catalog, name).filter(({ cell }) => cell.facet === "x-webhooks")
+const xWebhooks = (name: string) =>
+  presetSettings(catalog, name).filter(({ cell }) => cell.facet?.startsWith("x-webhooks") === true)
 
 describe("presets over the catalog", () => {
   it("fast-lint:recommended has the 105 rules of D-56", () => {
@@ -79,5 +141,72 @@ describe("presets over the catalog", () => {
     expect(xWebhooks("redocly:all").every(({ cell }) => cell.version === "oas3_0")).toBe(true)
     for (const name of ["fast-lint:all", "fast-lint:recommended", "spectral:oas", "vacuum:all"])
       expect(xWebhooks(name)).toEqual([])
+  })
+})
+
+const optionsOf = (preset: string, rule: string) =>
+  presetSettings(catalog, preset).find(({ cell }) => cell.rule === rule)?.setting.options
+
+describe("vendor cells per alias and preset options", () => {
+  it("gives each Redocly alias of a rule its own x-webhooks cells, one per facet it covers", () => {
+    const cells = (id: string) =>
+      (explicitSettings(catalog, "redocly", id, { severity: "error", layer: "t" }) ?? [])
+        .filter(({ cell }) => cell.version === "oas3_0")
+        .map(({ cell }) => cell.facet)
+    expect(cells("no-undefined-server-variable")).toEqual([
+      "undefined",
+      "unused",
+      "x-webhooks:undefined",
+      "x-webhooks:unused",
+    ])
+    expect(cells("no-server-variables-empty-enum")).toEqual([
+      "empty-enum",
+      "default-not-in-enum",
+      "x-webhooks:empty-enum",
+      "x-webhooks:default-not-in-enum",
+    ])
+    const rule = catalog.rules.get("server-variables")!
+    expect(
+      coveringAlias(rule, { rule: rule.id, version: "oas3_0", facet: "x-webhooks:empty-enum" }, "redocly")?.id,
+    ).toBe("no-server-variables-empty-enum")
+    expect(coveringAlias(rule, { rule: rule.id, version: "oas3_0", facet: "unused" }, "redocly")?.id).toBe(
+      "no-undefined-server-variable",
+    )
+  })
+
+  it("compiles both aliases with their own display ids and facets", () => {
+    const requests: ImplementationRequest[] = []
+    const settings = ["no-undefined-server-variable", "no-server-variables-empty-enum"].flatMap(
+      (id) => explicitSettings(catalog, "redocly", id, { severity: "error", layer: "t" }) ?? [],
+    )
+    compileCatalog({ catalog, settings, implementations: [(request) => (requests.push(request), [])] })
+    expect(requests.map(({ setting, facets }) => [setting.displayId, facets])).toEqual([
+      ["no-undefined-server-variable", ["undefined", "unused", "x-webhooks:undefined", "x-webhooks:unused"]],
+      [
+        "no-server-variables-empty-enum",
+        ["empty-enum", "default-not-in-enum", "x-webhooks:empty-enum", "x-webhooks:default-not-in-enum"],
+      ],
+    ])
+  })
+
+  it("sets the options a Redocly preset sets besides the severity", () => {
+    expect(optionsOf("redocly:all", "request-mime-type")).toEqual({ allowedValues: ["application/json"] })
+    expect(optionsOf("redocly:recommended", "valid-media-example")).toEqual({ allowAdditionalProperties: false })
+    expect(optionsOf("redocly:all", "valid-media-example")).toEqual({})
+  })
+
+  it("detects the minor formats of the family formats a compiled ruleset names", () => {
+    expect(detectionFormats([oas2, oas3, oas3_1, aas3])).toEqual([
+      oas2,
+      oas3,
+      oas3_0,
+      oas3_1,
+      oas3_2,
+      aas3,
+      aas3_0,
+      aas3_1,
+    ])
+    expect(detectionFormats([aas2])).toContain(aas2_6)
+    expect(detectionFormats([aas2_0])).toEqual([aas2_0])
   })
 })

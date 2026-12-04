@@ -12,12 +12,19 @@ export {
   type RuleTarget,
 } from "./aliases.ts"
 export { cellKey, explicitSettings, targetCells, targetSetting, targetSettings, type SettingInput } from "./cells.ts"
-export { applyCompat, coveringAlias } from "./compat.ts"
+export { applyCompat, coveringAlias, type Implemented } from "./compat.ts"
 export { compileCatalog, type CatalogCompileOptions } from "./compile.ts"
 export { CATALOG_PARTS, loadCatalog, type CatalogPartName } from "./load.ts"
 export { catalogOf, parseCatalogPart, VENDORS, type CatalogPart } from "./parse.ts"
 export { PRESET_NAMES, presetSettings, type PresetMode } from "./presets.ts"
 export { COMPAT_MODES, isCompatMode, VENDOR_PROFILES } from "./profiles.ts"
 export { spectralImplementation } from "./spectral.ts"
-export { FAMILY_VERSIONS, formatVersions, restrictFormats, versionFormats, VERSIONS } from "./versions.ts"
+export {
+  detectionFormats,
+  FAMILY_VERSIONS,
+  formatVersions,
+  restrictFormats,
+  versionFormats,
+  VERSIONS,
+} from "./versions.ts"
 export type * from "./types.ts"

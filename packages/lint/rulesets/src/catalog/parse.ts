@@ -2,7 +2,19 @@
 // the typed catalog: every member checked, absent optional members given their defaults.
 
 import { itemAt } from "@fast-lint/core"
-import { boolean, fail, fields, list, literal, nullable, record, string, type Fields, type Reader } from "./read.ts"
+import {
+  boolean,
+  fail,
+  fields,
+  list,
+  literal,
+  nullable,
+  object,
+  record,
+  string,
+  type Fields,
+  type Reader,
+} from "./read.ts"
 import type {
   Catalog,
   CatalogAlias,
@@ -11,6 +23,7 @@ import type {
   Implementations,
   NativeChoice,
   NotRule,
+  RedoclyPreset,
   RedoclyPresetRow,
   Vendor,
   VendorFacet,
@@ -54,13 +67,17 @@ const vacuumDefaults = (value: unknown, path: string): CatalogAlias["vacuum"] =>
   }
 }
 
-const vendorDefaults = (f: Fields): Pick<CatalogAlias, "spectral" | "redocly" | "vacuum"> => {
+const redoclyPreset = literal<RedoclyPreset>(["minimal", "recommended", "recommended-strict", "all", "spec"])
+
+const vendorDefaults = (f: Fields): Pick<CatalogAlias, "spectral" | "redocly" | "redoclyOptions" | "vacuum"> => {
   const spectral = f.opt("spectral", spectralDefaults, undefined)
   const redocly = f.opt("redocly", record(version, redoclyRow), undefined)
+  const redoclyOptions = f.opt("redoclyOptions", record(redoclyPreset, object), undefined)
   const vacuum = f.opt("vacuum", vacuumDefaults, undefined)
   return {
     ...(spectral === undefined ? {} : { spectral }),
     ...(redocly === undefined ? {} : { redocly }),
+    ...(redoclyOptions === undefined ? {} : { redoclyOptions }),
     ...(vacuum === undefined ? {} : { vacuum }),
   }
 }

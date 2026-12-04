@@ -3,7 +3,7 @@
 // 1. Every workspace import in `src` is declared in the package's dependencies, and the package graph is acyclic.
 // 2. The module import graph inside each package is acyclic.
 // 3. Startup-path rules (design P7): no Spectral, nimma or lodash import in any `src` file, and Ajv, protoapi and
-//    `@bufbuild/protobuf` only through dynamic `import()`.
+//    `@bufbuild/protobuf` and `@fast-lint/functions/native` only through dynamic `import()`.
 // 4. Browser rule: no module the `fast-lint/embed` entry loads (static or dynamic imports, workspace packages
 //    followed, type-only imports skipped) imports a Node built-in (`scripts/browser-embed.ts` runs it in Chromium).
 //
@@ -45,7 +45,8 @@ const dynamicImports = (text: string): string[] => [...text.matchAll(DYNAMIC)].m
 
 // Ajv, ajv-errors and ajv-draft-04 are the validator's test oracle only (D-49): no source file may load them.
 const FORBIDDEN = [/^@stoplight\/spectral-/, /^nimma/, /^lodash/, /^@stoplight\/json/, /^ajv/]
-const LAZY_ONLY = [/^protoapi/, /^@bufbuild\//]
+// the native rule ports (C4) load only when a configuration selects a Redocly- or native-profile cell
+const LAZY_ONLY = [/^protoapi/, /^@bufbuild\//, /^@fast-lint\/functions\/native/]
 
 const packageOf = (specifier: string, names: Set<string>): string | undefined => {
   const parts = specifier.split("/")

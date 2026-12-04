@@ -16,7 +16,7 @@
     {"vendor":"redocly","id":"info-contact","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3"],"match":"same","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"],"async2":["off","off","off","error","off"],"async3":["off","off","off","error","off"]}},
     {"vendor":"vacuum","id":"info-contact","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"info","recommended":false,"presets":["oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-info-contact","versions":["async3"],"match":"same","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi-info-contact","versions":["async2","async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-info-contact","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "common",
@@ -40,7 +40,7 @@
     {"vendor":"spectral","id":"asyncapi-info-contact-properties","versions":["async2","async3"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"vacuum","id":"contact-properties","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"partial","vacuum":{"severity":"info","recommended":false,"presets":["oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-info-contact-properties","versions":["async3"],"match":"same","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi-info-contact-properties","versions":["async2","async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-info-contact-properties","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -66,7 +66,7 @@
     {"vendor":"vacuum","id":"info-description","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-info-description","versions":["async3"],"match":"same","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
     {"vendor":"vacuum","id":"arazzo-info-description","versions":["arazzo1"],"match":"name","vacuum":{"severity":"warn","recommended":true,"presets":["arazzo#recommended","arazzo#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi-info-description","versions":["async2","async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-info-description","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -112,7 +112,7 @@
     {"vendor":"redocly","id":"info-license","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same","redocly":{"oas2":["off","warn","error","error","off"],"oas3_0":["off","warn","error","error","off"],"oas3_1":["off","warn","error","error","off"],"oas3_2":["off","warn","error","error","off"]}},
     {"vendor":"vacuum","id":"info-license","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"info","recommended":false,"presets":["oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-info-license","versions":["async3"],"match":"same","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi-info-license","versions":["async2","async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-info-license","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "common",
@@ -137,7 +137,7 @@
     {"vendor":"redocly","id":"info-license-strict","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3"],"match":"partial","redocly":{"oas2":["off","warn","error","error","off"],"oas3_0":["off","warn","error","error","off"],"oas3_1":["off","warn","error","error","off"],"oas3_2":["off","warn","error","error","off"],"async2":["off","warn","error","error","off"],"async3":["off","warn","error","error","off"]}},
     {"vendor":"vacuum","id":"license-url","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"differs","vacuum":{"severity":"info","recommended":false,"presets":["oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-info-license-url","versions":["async3"],"match":"same","vacuum":{"severity":"info","recommended":false,"presets":["asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi-info-license-url","versions":["async2","async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-info-license-url","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":false}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -179,7 +179,7 @@
     {"vendor":"spectral","id":"asyncapi-3-tags","versions":["async3"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"vacuum","id":"openapi-tags","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"partial","vacuum":{"severity":"warn","recommended":false,"presets":["oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-3-tags","versions":["async3"],"match":"same","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-tags","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-tags","versions":["async2"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -258,7 +258,7 @@
     {"vendor":"spectral","id":"asyncapi-3-tags-uniqueness","versions":["async3"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"redocly","id":"no-duplicated-tag-names","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3"],"match":"same/partial","redocly":{"oas2":["off","warn","error","error","error"],"oas3_0":["off","warn","error","error","error"],"oas3_1":["off","warn","error","error","error"],"oas3_2":["off","warn","error","error","error"],"async2":["off","warn","error","error","off"],"async3":["off","warn","error","error","off"]}},
     {"vendor":"vacuum","id":"asyncapi-3-tags-uniqueness","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-tags-uniqueness","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-tags-uniqueness","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -502,7 +502,7 @@
     {"vendor":"spectral","id":"asyncapi-operation-operationId","versions":["async2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"redocly","id":"operation-operationId","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3"],"match":"same/partial","redocly":{"oas2":["warn","warn","error","error","off"],"oas3_0":["warn","warn","error","error","off"],"oas3_1":["warn","warn","error","error","off"],"oas3_2":["warn","warn","error","error","off"],"async2":["warn","warn","error","error","off"],"async3":["warn","warn","error","error","off"]}},
     {"vendor":"vacuum","id":"operation-operationId","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-operation-operationId","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-operation-operationId","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "vendorFacets": [
     {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
@@ -530,7 +530,7 @@
     {"vendor":"spectral","id":"asyncapi-operation-operationId-uniqueness","versions":["async2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"redocly","id":"operation-operationId-unique","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same","redocly":{"oas2":["warn","error","error","error","error"],"oas3_0":["warn","error","error","error","error"],"oas3_1":["warn","error","error","error","error"],"oas3_2":["warn","error","error","error","error"]}},
     {"vendor":"vacuum","id":"operation-operationId-unique","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-operation-operationId-uniqueness","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-operation-operationId-uniqueness","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "vendorFacets": [
     {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
@@ -742,7 +742,7 @@
    "summary": "Request media types are in the allowed list.",
    "status": "core",
    "aliases": [
-    {"vendor":"redocly","id":"request-mime-type","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"]}}
+    {"vendor":"redocly","id":"request-mime-type","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"]},"redoclyOptions":{"all":{"allowedValues":["application/json"]}}}
    ],
    "vendorFacets": [
     {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
@@ -761,7 +761,7 @@
    "summary": "Response media types are in the allowed list.",
    "status": "core",
    "aliases": [
-    {"vendor":"redocly","id":"response-mime-type","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"]}}
+    {"vendor":"redocly","id":"response-mime-type","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"]},"redoclyOptions":{"all":{"allowedValues":["application/json"]}}}
    ],
    "vendorFacets": [
     {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
@@ -786,6 +786,9 @@
     {"vendor":"vacuum","id":"path-params","versions":["oas3_0","oas3_1","oas3_2"],"facets":["undefined","unused","duplicate"],"composite":true,"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}}
    ],
    "facets": ["undefined","unused","not-required","duplicate"],
+   "vendorFacets": [
+    {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
+   ],
    "native": {
     "behaviour": "spectral",
     "severity": "error",
@@ -854,6 +857,9 @@
     {"vendor":"redocly","id":"path-declaration-must-exist","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same","redocly":{"oas2":["warn","error","error","error","error"],"oas3_0":["warn","error","error","error","error"],"oas3_1":["warn","error","error","error","error"],"oas3_2":["warn","error","error","error","error"]}},
     {"vendor":"vacuum","id":"path-declarations-must-exist","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}}
    ],
+   "vendorFacets": [
+    {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
+   ],
    "native": {
     "behaviour": "common",
     "severity": "error",
@@ -875,6 +881,9 @@
     {"vendor":"spectral","id":"path-keys-no-trailing-slash","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"redocly","id":"no-path-trailing-slash","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same","redocly":{"oas2":["warn","error","error","error","off"],"oas3_0":["warn","error","error","error","off"],"oas3_1":["warn","error","error","error","off"],"oas3_2":["warn","error","error","error","off"]}},
     {"vendor":"vacuum","id":"path-keys-no-trailing-slash","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"location","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}}
+   ],
+   "vendorFacets": [
+    {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
    ],
    "native": {
     "behaviour": "common",
@@ -941,6 +950,9 @@
     {"vendor":"redocly","id":"paths-kebab-case","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"]}},
     {"vendor":"vacuum","id":"paths-kebab-case","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}}
    ],
+   "vendorFacets": [
+    {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
+   ],
    "native": {
     "behaviour": "redocly",
     "severity": "warn",
@@ -976,6 +988,9 @@
    "status": "core",
    "aliases": [
     {"vendor":"redocly","id":"path-http-verbs-order","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"]}}
+   ],
+   "vendorFacets": [
+    {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
    ],
    "implementations": {
     "spectral": false,
@@ -1077,12 +1092,12 @@
   {
    "id": "spec-querystring-parameters",
    "families": ["oas","arazzo"],
-   "versions": ["oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "spec",
    "summary": "querystring parameters follow the 3.2 / Arazzo 1.1 rules.",
    "status": "core",
    "aliases": [
-    {"vendor":"redocly","id":"spec-querystring-parameters","versions":["oas3_2"],"match":"new","redocly":{"oas3_2":["error","error","error","error","error"]}}
+    {"vendor":"redocly","id":"spec-querystring-parameters","versions":["oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas3_2":["error","error","error","error","error"]}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -1107,7 +1122,7 @@
     {"vendor":"redocly","id":"no-empty-servers","versions":["oas3_0","oas3_1","oas3_2"],"match":"same","redocly":{"oas3_0":["warn","error","error","error","off"],"oas3_1":["warn","error","error","error","off"],"oas3_2":["warn","error","error","error","off"]}},
     {"vendor":"vacuum","id":"oas3-api-servers","versions":["oas3_0","oas3_1","oas3_2"],"facets":["missing"],"composite":true,"match":"name","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-servers","versions":["async3"],"match":"same","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi-servers","versions":["async2","async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-servers","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "facets": ["missing"],
    "native": {
@@ -1169,7 +1184,7 @@
     {"vendor":"vacuum","id":"oas3-server-trailing-slash","versions":["oas3_0","oas3_1","oas3_2"],"match":"same","vacuum":{"severity":"warn","recommended":false,"presets":["oas#all"]}},
     {"vendor":"vacuum","id":"oas3-api-servers","versions":["oas3_0","oas3_1","oas3_2"],"facets":["url"],"composite":true,"match":"partial","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-3-server-no-trailing-slash","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-server-no-trailing-slash","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-server-no-trailing-slash","versions":["async2"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "facets": ["url"],
    "vendorFacets": [
@@ -1197,11 +1212,11 @@
    "aliases": [
     {"vendor":"spectral","id":"oas3-server-variables","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"spectral","id":"asyncapi-server-variables","versions":["async2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
-    {"vendor":"redocly","id":"no-undefined-server-variable","versions":["oas3_0","oas3_1","oas3_2"],"facets":["undefined"],"match":"partial","redocly":{"oas3_0":["warn","error","error","error","error"],"oas3_1":["warn","error","error","error","error"],"oas3_2":["warn","error","error","error","error"]}},
-    {"vendor":"redocly","id":"no-server-variables-empty-enum","versions":["oas3_0","oas3_1","oas3_2"],"facets":["empty-enum"],"match":"partial","redocly":{"oas3_0":["error","error","error","error","off"],"oas3_1":["error","error","error","error","error"],"oas3_2":["error","error","error","error","error"]}},
+    {"vendor":"redocly","id":"no-undefined-server-variable","versions":["oas3_0","oas3_1","oas3_2"],"facets":["undefined","unused"],"match":"partial","redocly":{"oas3_0":["warn","error","error","error","error"],"oas3_1":["warn","error","error","error","error"],"oas3_2":["warn","error","error","error","error"]}},
+    {"vendor":"redocly","id":"no-server-variables-empty-enum","versions":["oas3_0","oas3_1","oas3_2"],"facets":["empty-enum","default-not-in-enum"],"match":"partial","redocly":{"oas3_0":["error","error","error","error","off"],"oas3_1":["error","error","error","error","error"],"oas3_2":["error","error","error","error","error"]}},
     {"vendor":"vacuum","id":"oas3-server-variable-default","versions":["oas3_0"],"match":"partial","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-server-variables","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-server-variables","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-server-variables","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "facets": ["undefined","unused","default-not-in-enum","empty-enum"],
    "vendorFacets": [
@@ -1228,7 +1243,7 @@
     {"vendor":"spectral","id":"asyncapi-server-no-empty-variable","versions":["async2"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"spectral","id":"asyncapi-3-server-no-empty-variable","versions":["async3"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"vacuum","id":"asyncapi-3-server-no-empty-variable","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-server-no-empty-variable","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-server-no-empty-variable","versions":["async2"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -1319,7 +1334,7 @@
     {"vendor":"vacuum","id":"oas2-operation-security-defined","versions":["oas2"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"oas3-operation-security-defined","versions":["oas3_0","oas3_1","oas3_2"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-3-operation-security","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-operation-security","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-operation-security","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "facets": ["scheme","scopes"],
    "vendorFacets": [
@@ -1350,6 +1365,11 @@
    "vendorFacets": [
     {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
    ],
+   "native": {
+    "behaviour": "redocly",
+    "severity": "warn",
+    "recommended": false
+   },
    "implementations": {
     "spectral": false,
     "native": "write"
@@ -1368,7 +1388,7 @@
     {"vendor":"spectral","id":"asyncapi-server-security","versions":["async2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"redocly","id":"security-defined","versions":["async2","async3"],"facets":["server"],"composite":true,"match":"partial","redocly":{"async2":["warn","warn","error","error","off"],"async3":["warn","warn","error","error","off"]}},
     {"vendor":"vacuum","id":"asyncapi-server-security","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-server-security","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-server-security","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "facets": ["server"],
    "native": {
@@ -1402,8 +1422,8 @@
     {"vendor":"vacuum","id":"asyncapi-3-document-unresolved","versions":["async3"],"match":"differs","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
     {"vendor":"vacuum","id":"asyncapi-message-examples","versions":["async3"],"match":"partial","vacuum":{"severity":"warn","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
     {"vendor":"vacuum","id":"arazzo-structure","versions":["arazzo1"],"match":"partial","vacuum":{"severity":"error","recommended":true,"presets":["arazzo#recommended","arazzo#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi-document-resolved","versions":["async2","async3"],"match":"same"},
-    {"vendor":"asyncapi-parser","id":"asyncapi-document-unresolved","versions":["async2","async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-document-resolved","versions":["async2","async3"],"match":"same","spectral":{"severity":"error","recommended":true}},
+    {"vendor":"asyncapi-parser","id":"asyncapi-document-unresolved","versions":["async2","async3"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "facets": ["resolved","unresolved"],
    "native": {
@@ -1497,8 +1517,8 @@
     {"vendor":"vacuum","id":"oas2-unused-definition","versions":["oas2"],"match":"differs","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"oas3-unused-component","versions":["oas3_0","oas3_1","oas3_2"],"match":"partial","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-unused-components","versions":["async3"],"match":"partial","vacuum":{"severity":"warn","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi-unused-component","versions":["async2","async3"],"match":"same"},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-unused-securityScheme","versions":["async2"],"facets":["securitySchemes"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-unused-component","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":true}},
+    {"vendor":"asyncapi-parser","id":"asyncapi2-unused-securityScheme","versions":["async2"],"facets":["securitySchemes"],"match":"same","spectral":{"severity":"info","recommended":true}}
    ],
    "facets": ["schemas","servers","securitySchemes"],
    "native": {
@@ -1697,12 +1717,12 @@
   {
    "id": "spec-no-invalid-xml-combinations",
    "families": ["oas"],
-   "versions": ["oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "spec",
    "summary": "3.2 XML object fields are combined as allowed.",
    "status": "core",
    "aliases": [
-    {"vendor":"redocly","id":"spec-no-invalid-xml-combinations","versions":["oas3_2"],"match":"partial","redocly":{"oas3_2":["warn","error","error","error","error"]}}
+    {"vendor":"redocly","id":"spec-no-invalid-xml-combinations","versions":["oas3_0","oas3_1","oas3_2"],"match":"partial","redocly":{"oas3_2":["warn","error","error","error","error"]}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -1718,12 +1738,12 @@
   {
    "id": "spec-discriminator-defaultMapping",
    "families": ["oas"],
-   "versions": ["oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "spec",
    "summary": "3.2 discriminator defaultMapping is valid.",
    "status": "core",
    "aliases": [
-    {"vendor":"redocly","id":"spec-discriminator-defaultMapping","versions":["oas3_2"],"match":"new","redocly":{"oas3_2":["off","warn","error","error","error"]}}
+    {"vendor":"redocly","id":"spec-discriminator-defaultMapping","versions":["oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas3_2":["off","warn","error","error","error"]}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -1738,12 +1758,12 @@
   {
    "id": "spec-no-invalid-additionalOperations",
    "families": ["oas"],
-   "versions": ["oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "spec",
    "summary": "3.2 additionalOperations use valid method names.",
    "status": "core",
    "aliases": [
-    {"vendor":"redocly","id":"spec-no-invalid-additionalOperations","versions":["oas3_2"],"match":"new","redocly":{"oas3_2":["warn","error","error","error","error"]}}
+    {"vendor":"redocly","id":"spec-no-invalid-additionalOperations","versions":["oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas3_2":["warn","error","error","error","error"]}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -1758,12 +1778,12 @@
   {
    "id": "spec-no-invalid-encoding-combinations",
    "families": ["oas"],
-   "versions": ["oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "spec",
    "summary": "3.2 encoding fields are combined as allowed.",
    "status": "core",
    "aliases": [
-    {"vendor":"redocly","id":"spec-no-invalid-encoding-combinations","versions":["oas3_2"],"match":"new","redocly":{"oas3_2":["warn","error","error","error","error"]}}
+    {"vendor":"redocly","id":"spec-no-invalid-encoding-combinations","versions":["oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas3_2":["warn","error","error","error","error"]}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -1778,12 +1798,12 @@
   {
    "id": "spec-no-invalid-tag-parents",
    "families": ["oas"],
-   "versions": ["oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "spec",
    "summary": "3.2 tag parents exist and do not form cycles.",
    "status": "core",
    "aliases": [
-    {"vendor":"redocly","id":"spec-no-invalid-tag-parents","versions":["oas3_2"],"match":"new","redocly":{"oas3_2":["warn","error","error","error","error"]}}
+    {"vendor":"redocly","id":"spec-no-invalid-tag-parents","versions":["oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas3_2":["warn","error","error","error","error"]}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -2129,8 +2149,8 @@
     {"vendor":"redocly","id":"no-invalid-schema-examples","versions":["oas2","oas3_0","oas3_1","oas3_2"],"facets":["example","examples"],"match":"partial","redocly":{"oas2":["off","warn","error","error","off"],"oas3_0":["off","warn","error","error","off"],"oas3_1":["off","warn","error","error","off"],"oas3_2":["off","warn","error","error","off"]}},
     {"vendor":"vacuum","id":"oas3-valid-schema-example","versions":["oas3_0","oas3_1","oas3_2"],"facets":["example","examples"],"composite":true,"match":"differs","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"json-schema-examples-valid","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3"],"match":"partial"},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-schema-examples","versions":["async2"],"match":"same"},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-schema-default","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-schema-examples","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}},
+    {"vendor":"asyncapi-parser","id":"asyncapi2-schema-default","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "facets": ["examples","default","payload-examples","payload-default","example"],
    "vendorFacets": [
@@ -2159,11 +2179,11 @@
     {"vendor":"spectral","id":"oas2-valid-media-example","versions":["oas2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"spectral","id":"oas3-valid-media-example","versions":["oas3_0","oas3_1","oas3_2"],"facets":["media-type","parameter","header"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"spectral","id":"asyncapi-message-examples","versions":["async2"],"facets":["message"],"match":"reference","spectral":{"severity":"error","recommended":true}},
-    {"vendor":"redocly","id":"no-invalid-media-type-examples","versions":["oas3_0","oas3_1","oas3_2"],"facets":["media-type"],"match":"partial","redocly":{"oas3_0":["warn","warn","error","error","off"],"oas3_1":["warn","warn","error","error","off"],"oas3_2":["warn","warn","error","error","off"]}},
+    {"vendor":"redocly","id":"no-invalid-media-type-examples","versions":["oas3_0","oas3_1","oas3_2"],"facets":["media-type"],"match":"partial","redocly":{"oas3_0":["warn","warn","error","error","off"],"oas3_1":["warn","warn","error","error","off"],"oas3_2":["warn","warn","error","error","off"]},"redoclyOptions":{"minimal":{"allowAdditionalProperties":false},"recommended":{"allowAdditionalProperties":false},"recommended-strict":{"allowAdditionalProperties":false},"spec":{"allowAdditionalProperties":false}}},
     {"vendor":"redocly","id":"no-invalid-parameter-examples","versions":["oas2","oas3_0","oas3_1","oas3_2"],"facets":["parameter"],"match":"partial","redocly":{"oas2":["off","warn","error","error","off"],"oas3_0":["off","warn","error","error","off"],"oas3_1":["off","warn","error","error","off"],"oas3_2":["off","warn","error","error","off"]}},
     {"vendor":"vacuum","id":"oas3-valid-schema-example","versions":["oas3_0","oas3_1","oas3_2"],"facets":["media-type","parameter","header"],"composite":true,"match":"partial","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-message-examples","versions":["async2"],"facets":["message"],"match":"same"},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-message-examples-custom-format","versions":["async2"],"facets":["message-custom-format"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-message-examples","versions":["async2"],"facets":["message"],"match":"same","spectral":{"severity":"error","recommended":true}},
+    {"vendor":"asyncapi-parser","id":"asyncapi2-message-examples-custom-format","versions":["async2"],"facets":["message-custom-format"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "facets": ["media-type","parameter","header","message","message-custom-format"],
    "vendorFacets": [
@@ -2250,7 +2270,7 @@
     {"vendor":"spectral","id":"asyncapi-channel-no-empty-parameter","versions":["async2"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"spectral","id":"asyncapi-3-channel-no-empty-parameter","versions":["async3"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"vacuum","id":"asyncapi-3-channel-no-empty-parameter","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-channel-no-empty-parameter","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-channel-no-empty-parameter","versions":["async2"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -2273,8 +2293,8 @@
     {"vendor":"spectral","id":"asyncapi-channel-no-query-nor-fragment","versions":["async2"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"spectral","id":"asyncapi-3-channel-no-query-nor-fragment","versions":["async3"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"vacuum","id":"asyncapi-3-channel-no-query-nor-fragment","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-channel-no-query-nor-fragment","versions":["async2"],"match":"same"},
-    {"vendor":"asyncapi-parser","id":"asyncapi3-channel-no-query-nor-fragment","versions":["async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-channel-no-query-nor-fragment","versions":["async2"],"match":"same","spectral":{"severity":"warn","recommended":true}},
+    {"vendor":"asyncapi-parser","id":"asyncapi3-channel-no-query-nor-fragment","versions":["async3"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -2298,7 +2318,7 @@
     {"vendor":"spectral","id":"asyncapi-3-channel-no-trailing-slash","versions":["async3"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"redocly","id":"no-channel-trailing-slash","versions":["async2","async3"],"match":"same","redocly":{"async2":["off","off","off","error","off"],"async3":["off","off","off","error","off"]}},
     {"vendor":"vacuum","id":"asyncapi-3-channel-no-trailing-slash","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-channel-no-trailing-slash","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-channel-no-trailing-slash","versions":["async2"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "common",
@@ -2335,8 +2355,8 @@
    "aliases": [
     {"vendor":"spectral","id":"asyncapi-channel-parameters","versions":["async2","async3"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"vacuum","id":"asyncapi-channel-parameters","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-channel-parameters","versions":["async2"],"match":"same"},
-    {"vendor":"asyncapi-parser","id":"asyncapi3-channel-parameters","versions":["async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-channel-parameters","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}},
+    {"vendor":"asyncapi-parser","id":"asyncapi3-channel-parameters","versions":["async3"],"match":"partial","spectral":{"severity":"error","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -2359,8 +2379,8 @@
     {"vendor":"spectral","id":"asyncapi-channel-servers","versions":["async2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"spectral","id":"asyncapi-3-channel-servers","versions":["async3"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"vacuum","id":"asyncapi-3-channel-servers","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-channel-servers","versions":["async2"],"match":"same"},
-    {"vendor":"asyncapi-parser","id":"asyncapi3-channel-servers","versions":["async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-channel-servers","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}},
+    {"vendor":"asyncapi-parser","id":"asyncapi3-channel-servers","versions":["async3"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -2404,7 +2424,7 @@
    "aliases": [
     {"vendor":"spectral","id":"asyncapi-latest-version","versions":["async2","async3"],"match":"reference","spectral":{"severity":"info","recommended":true}},
     {"vendor":"vacuum","id":"asyncapi-latest-version","versions":["async3"],"match":"name","vacuum":{"severity":"info","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
-    {"vendor":"asyncapi-parser","id":"asyncapi-latest-version","versions":["async2","async3"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-latest-version","versions":["async2","async3"],"match":"same","spectral":{"severity":"info","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -2425,7 +2445,7 @@
    "status": "core",
    "aliases": [
     {"vendor":"spectral","id":"asyncapi-message-messageId-uniqueness","versions":["async2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-message-messageId-uniqueness","versions":["async2"],"match":"same"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-message-messageId-uniqueness","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -2445,7 +2465,7 @@
    "summary": "Every message has a messageId (2.x).",
    "status": "core",
    "aliases": [
-    {"vendor":"asyncapi-parser","id":"asyncapi2-message-messageId","versions":["async2"],"match":"port"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-message-messageId","versions":["async2"],"match":"port","spectral":{"severity":"warn","recommended":true}}
    ],
    "implementations": {
     "spectral": false,
@@ -2461,7 +2481,7 @@
    "status": "core",
    "aliases": [
     {"vendor":"spectral","id":"asyncapi-payload","versions":["async2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
-    {"vendor":"asyncapi-parser","id":"asyncapi2-schemas","versions":["async2"],"match":"partial"}
+    {"vendor":"asyncapi-parser","id":"asyncapi2-schemas","versions":["async2"],"match":"partial","spectral":{"severity":"error","recommended":true}}
    ],
    "native": {
     "behaviour": "spectral",
@@ -2499,12 +2519,12 @@
   {
    "id": "default-content-type",
    "families": ["aas"],
-   "versions": ["async2","async3"],
+   "versions": ["async2"],
    "category": "messages",
-   "summary": "defaultContentType is a valid media type.",
+   "summary": "The document has a defaultContentType (2.x).",
    "status": "core",
    "aliases": [
-    {"vendor":"asyncapi-parser","id":"asyncapi-defaultContentType","versions":["async2","async3"],"match":"port"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-defaultContentType","versions":["async2"],"match":"port","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "asyncapi-parser",
@@ -2519,12 +2539,12 @@
   {
    "id": "api-id-uri",
    "families": ["aas"],
-   "versions": ["async2","async3"],
+   "versions": ["async2"],
    "category": "info",
-   "summary": "The id field is a URI (2.x).",
+   "summary": "The document has an id (2.x).",
    "status": "core",
    "aliases": [
-    {"vendor":"asyncapi-parser","id":"asyncapi-id","versions":["async2","async3"],"match":"port"}
+    {"vendor":"asyncapi-parser","id":"asyncapi-id","versions":["async2"],"match":"port","spectral":{"severity":"warn","recommended":true}}
    ],
    "native": {
     "behaviour": "asyncapi-parser",
@@ -2544,7 +2564,7 @@
    "summary": "Operation messages belong to the operation's channel (3.x).",
    "status": "core",
    "aliases": [
-    {"vendor":"asyncapi-parser","id":"asyncapi3-operation-messages-from-referred-channel","versions":["async3"],"match":"port"},
+    {"vendor":"asyncapi-parser","id":"asyncapi3-operation-messages-from-referred-channel","versions":["async3"],"match":"port","spectral":{"severity":"error","recommended":true}},
     {"vendor":"vacuum","id":"asyncapi-operation-messages","versions":["async3"],"match":"own","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}}
    ],
    "native": {
@@ -2565,7 +2585,7 @@
    "summary": "An operation's channel is a channel of the document (3.x).",
    "status": "core",
    "aliases": [
-    {"vendor":"asyncapi-parser","id":"asyncapi3-required-operation-channel-unambiguity","versions":["async3"],"match":"port"},
+    {"vendor":"asyncapi-parser","id":"asyncapi3-required-operation-channel-unambiguity","versions":["async3"],"match":"port","spectral":{"severity":"error","recommended":true}},
     {"vendor":"vacuum","id":"asyncapi-operation-channel","versions":["async3"],"match":"own","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}}
    ],
    "native": {
@@ -2586,7 +2606,7 @@
    "summary": "A channel's servers are servers of the document (3.x).",
    "status": "core",
    "aliases": [
-    {"vendor":"asyncapi-parser","id":"asyncapi3-required-channel-servers-unambiguity","versions":["async3"],"match":"port"}
+    {"vendor":"asyncapi-parser","id":"asyncapi3-required-channel-servers-unambiguity","versions":["async3"],"match":"port","spectral":{"severity":"error","recommended":true}}
    ],
    "native": {
     "behaviour": "asyncapi-parser",

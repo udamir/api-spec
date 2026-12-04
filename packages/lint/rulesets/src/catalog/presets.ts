@@ -5,13 +5,21 @@
 import { FastLintError } from "@fast-lint/core"
 import type { RuleTarget } from "./aliases.ts"
 import { targetSetting, targetSettings } from "./cells.ts"
-import type { Catalog, CatalogAlias, CatalogRule, CellSetting, PresetSeverity, Version } from "./types.ts"
+import type {
+  Catalog,
+  CatalogAlias,
+  CatalogRule,
+  CellSetting,
+  PresetSeverity,
+  RedoclyPreset,
+  Version,
+} from "./types.ts"
 import { FAMILY_VERSIONS } from "./versions.ts"
 
 /** Spectral's `extends` modes (also vacuum's, whose rulesets are Spectral rulesets). */
 export type PresetMode = "recommended" | "all" | "off"
 
-const REDOCLY = ["minimal", "recommended", "recommended-strict", "all", "spec"] as const
+const REDOCLY: readonly RedoclyPreset[] = ["minimal", "recommended", "recommended-strict", "all", "spec"]
 
 /** Every preset name the catalog compiles. */
 export const PRESET_NAMES: readonly string[] = [
@@ -46,30 +54,51 @@ const vendorTargets = (
 const enabledIn = (mode: PresetMode, recommended: boolean): boolean =>
   mode === "all" || (mode === "recommended" && recommended)
 
-const settingsOf = (target: RuleTarget, severity: PresetSeverity, layer: string, versions?: readonly Version[]) => {
-  const setting = targetSetting(target, { severity, strength: "preset", layer })
-  return targetSettings(target, setting, versions)
+/**
+ * The cell settings of a target in a preset, one setting for all its cells; `enabled` false keeps the rule disabled
+ * (Spectral keeps the rules a mode leaves out, disabled).
+ */
+const settingsOf = (
+  target: RuleTarget,
+  severity: PresetSeverity,
+  layer: string,
+  {
+    enabled = true,
+    versions,
+    options,
+  }: {
+    readonly enabled?: boolean
+    readonly versions?: readonly Version[]
+    readonly options?: Readonly<Record<string, unknown>> | undefined
+  } = {},
+): CellSetting[] => {
+  const setting = targetSetting(target, {
+    severity,
+    strength: "preset",
+    layer,
+    ...(options === undefined ? {} : { options }),
+  })
+  return targetSettings(target, enabled ? setting : { ...setting, enabled: false }, versions)
 }
-
-/** With the enabled flag of the mode: Spectral keeps the rules a mode leaves out, disabled. */
-const withEnabled = (settings: CellSetting[], enabled: boolean): CellSetting[] =>
-  settings.map(({ cell, setting }) => ({ cell, setting: { ...setting, enabled: enabled && setting.enabled } }))
 
 /** The rules of a Spectral ruleset: Spectral aliases with Spectral's defaults (not `invalid-ref`, an engine diagnostic). */
 const spectralPreset = (catalog: Catalog, name: string, mode: PresetMode, versions: readonly Version[]) =>
   vendorTargets(catalog, "spectral").flatMap((target) => {
     const defaults = target.alias.spectral
     if (defaults === undefined || !target.alias.versions.some((version) => versions.includes(version))) return []
-    const settings = settingsOf(target, defaults.severity, name, versions)
-    return withEnabled(settings, enabledIn(mode, defaults.recommended))
+    return settingsOf(target, defaults.severity, name, { enabled: enabledIn(mode, defaults.recommended), versions })
   })
 
-const redoclyPreset = (catalog: Catalog, name: string, index: number): CellSetting[] =>
+/** Redocly's presets with the options they set besides the severities (`all`: the mime-type rules' `allowedValues`). */
+const redoclyPreset = (catalog: Catalog, preset: RedoclyPreset): CellSetting[] =>
   vendorTargets(catalog, "redocly").flatMap((target) =>
     Object.entries(target.alias.redocly ?? {}).flatMap(([section, row]) => {
-      const severity = row[index]
+      const severity = row[REDOCLY.indexOf(preset)]
       const version = target.alias.versions.find((item) => item === section)
-      return severity == null || version === undefined ? [] : settingsOf(target, severity, name, [version])
+      const options = target.alias.redoclyOptions?.[preset]
+      return severity == null || version === undefined
+        ? []
+        : settingsOf(target, severity, `redocly:${preset}`, { versions: [version], options })
     }),
   )
 
@@ -83,7 +112,7 @@ const vacuumPreset = (catalog: Catalog, name: string, mode: PresetMode): CellSet
   return vendorTargets(catalog, "vacuum").flatMap((target) => {
     const vacuum = target.alias.vacuum
     if (vacuum === undefined || !inPreset(vacuum.presets)) return []
-    return withEnabled(settingsOf(target, vacuum.severity, name), enabled(vacuum.presets))
+    return settingsOf(target, vacuum.severity, name, { enabled: enabled(vacuum.presets) })
   })
 }
 
@@ -95,8 +124,9 @@ const nativePreset = (catalog: Catalog, name: string, all: boolean): CellSetting
   [...catalog.rules.values()]
     .filter((rule) => rule.status === "core")
     .flatMap((rule) => {
-      const settings = settingsOf({ rule, alias: null }, nativeSeverity(rule), name)
-      return withEnabled(settings, all || rule.native?.recommended === true)
+      return settingsOf({ rule, alias: null }, nativeSeverity(rule), name, {
+        enabled: all || rule.native?.recommended === true,
+      })
     })
 
 /**
@@ -107,8 +137,8 @@ const nativePreset = (catalog: Catalog, name: string, all: boolean): CellSetting
 export const presetSettings = (catalog: Catalog, name: string, mode: PresetMode = "recommended"): CellSetting[] => {
   const spectral = SPECTRAL_VERSIONS[name]
   if (spectral !== undefined) return spectralPreset(catalog, name, mode, spectral)
-  const redocly = REDOCLY.findIndex((preset) => name === `redocly:${preset}`)
-  if (redocly >= 0) return redoclyPreset(catalog, name, redocly)
+  const redocly = REDOCLY.find((preset) => name === `redocly:${preset}`)
+  if (redocly !== undefined) return redoclyPreset(catalog, redocly)
   if (name.startsWith("vacuum:") && PRESET_NAMES.includes(name)) return vacuumPreset(catalog, name, mode)
   if (name === "fast-lint:recommended" || name === "fast-lint:all")
     return nativePreset(catalog, name, name === "fast-lint:all")

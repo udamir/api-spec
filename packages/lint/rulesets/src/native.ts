@@ -1,0 +1,69 @@
+// The catalog's native implementations (roadmap C4, C11): the provider over the native rule ports (the `native` entry
+// of `@fast-lint/functions`: Redocly- and native-profile cells), and parser-js's rules. The entry is imported on the
+// first call of `loadNativeImplementations`, so a lint with Spectral rulesets only never loads it.
+
+import type { FormatFamily } from "@fast-lint/core"
+import type { NativeRuleImplementation } from "@fast-lint/functions/native"
+import { asyncApiParserImplementation } from "./asyncapi-parser/ruleset.ts"
+import type { ImplementationProvider, ImplementationRequest, ImplementedRule, Version } from "./catalog/types.ts"
+
+/** The format family of each catalog version. */
+const VERSION_FAMILY: Readonly<Record<Version, FormatFamily>> = {
+  oas2: "openapi",
+  oas3_0: "openapi",
+  oas3_1: "openapi",
+  oas3_2: "openapi",
+  async2: "asyncapi",
+  async3: "asyncapi",
+  arazzo1: "arazzo",
+  proto: "protoapi",
+}
+
+/** The request's versions in `families` (null: all of them). */
+const versionsIn = (request: ImplementationRequest, families: readonly FormatFamily[] | null): Version[] =>
+  request.versions.filter((version) => families === null || families.includes(VERSION_FAMILY[version]))
+
+/** The IR rule of one implementation for a request, for the versions its families cover. */
+const implemented = (implementation: NativeRuleImplementation, request: ImplementationRequest): ImplementedRule[] => {
+  const { setting, facets } = request
+  const { profile } = setting
+  if (profile === "spectral" || !implementation.profiles.includes(profile)) return []
+  if (implementation.families !== undefined && versionsIn(request, implementation.families).length === 0) return []
+  // a vendor's alias under the native profile runs with the vendor's pins (chapter 15), the written options over them
+  const pins = profile === "native" ? (implementation.pins[setting.origin.vendor] ?? {}) : {}
+  const created = implementation.create({
+    profile,
+    options: { ...pins, ...setting.options },
+    facets,
+    alias: setting.origin.alias,
+  })
+  const versions = versionsIn(request, created.families)
+  return versions.length === 0 ? [] : [{ rule: created, versions }]
+}
+
+/**
+ * The provider over native implementations by canonical id: each implementation of the rule that serves the setting's
+ * profile (`redocly`, `native`; vacuum's settings are `native` with vacuum's pins) gives its IR rule for the versions of
+ * its format families. Spectral-profile settings are left to the Spectral implementations.
+ */
+export const nativeImplementation =
+  (registry: Readonly<Record<string, readonly NativeRuleImplementation[]>>): ImplementationProvider =>
+  (request) => {
+    const implementations = Object.hasOwn(registry, request.rule.id) ? registry[request.rule.id] : undefined
+    return implementations?.flatMap((implementation) => implemented(implementation, request)) ?? []
+  }
+
+let loading: Promise<readonly ImplementationProvider[]> | undefined
+
+/**
+ * The implementations the catalog uses besides the Spectral rules: the native rule ports (imported on the first call)
+ * and parser-js's rules. What `compileCatalog` callers pass by default (the loader's
+ * configurations, `builtinRulesetsFor`).
+ */
+export const loadNativeImplementations = (): Promise<readonly ImplementationProvider[]> => {
+  loading ??= import("@fast-lint/functions/native").then(({ nativeRules }) => [
+    nativeImplementation(nativeRules),
+    asyncApiParserImplementation(),
+  ])
+  return loading
+}

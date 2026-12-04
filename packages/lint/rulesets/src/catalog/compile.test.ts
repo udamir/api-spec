@@ -26,7 +26,8 @@ describe("compileCatalog", () => {
     expect(tag?.formats).toBe(rulesets["spectral:oas"]?.rules["tag-description"]?.formats)
     expect(ruleset.rules["path-params"]).toMatchObject({ canonical: "path-params", severity: 0 })
     expect(ruleset.rules["dup"]).toMatchObject({ enabled: false, severity: 3, formats: [oas2, oas3_0] })
-    expect(ruleset.formats).toEqual([oas2, oas3, oas3_0])
+    // the minor formats follow their family format, so the model gets the kind tree of the detected minor version
+    expect(ruleset.formats).toEqual([oas2, oas3, oas3_0, oas3_1, oas3_2])
     expect(ruleset.parserOptions).toEqual({ duplicateKeys: 0, incompatibleValues: 0 })
     expect(missing).toEqual([])
     expect(notes).toEqual([])
@@ -67,6 +68,21 @@ describe("compileCatalog", () => {
     expect(notes).toEqual([
       '"path-params" also implements "no-identical-paths", whose different setting is not applied',
     ])
+  })
+
+  it("keeps a vendor rule's own id as its name under a compat mode, coded with the mode's display id", () => {
+    const { settings } = applyCompat(catalog, presetSettings(catalog, "spectral:oas"), "vacuum")
+    const { ruleset, notes } = compile(settings)
+    expect(Object.keys(ruleset.rules)).toEqual(["tag-description", "path-params", "path-params#2", "dup"])
+    expect(ruleset.rules["path-params"]).toMatchObject({ code: "path-params", formats: [oas2] })
+    expect(ruleset.rules["path-params#2"]).toMatchObject({ code: "dup", canonical: "path-params", formats: [oas3_0] })
+    expect(notes).toEqual([])
+  })
+
+  it("names pieces of a setting in another vendor's ids by the written id", () => {
+    const { ruleset } = compile(explicit("native", "spectral-only", "warn"))
+    expect(Object.keys(ruleset.rules)).toEqual(["spectral-only"])
+    expect(ruleset.rules["spectral-only"]).toMatchObject({ code: "spectral-only", name: "spectral-only" })
   })
 
   it("compiles vendor-only cells only through their vendor's profile", () => {

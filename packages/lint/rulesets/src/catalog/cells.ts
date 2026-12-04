@@ -5,10 +5,50 @@
 import { toSeverity, type SeverityOrOff } from "@fast-lint/core"
 import { resolveRuleId, type RuleTarget } from "./aliases.ts"
 import { VENDOR_PROFILES } from "./profiles.ts"
-import type { Catalog, Cell, CellSetting, Dialect, Origin, Setting, Version } from "./types.ts"
+import type {
+  Catalog,
+  CatalogAlias,
+  CatalogRule,
+  Cell,
+  CellSetting,
+  Dialect,
+  Origin,
+  Setting,
+  Version,
+  VendorFacet,
+} from "./types.ts"
 
 /** A key that identifies a cell. */
 export const cellKey = (cell: Cell): string => `${cell.rule}\u0000${cell.version}\u0000${cell.facet ?? ""}`
+
+/**
+ * The vendor-only facet a cell's facet names (`x-webhooks`, or `x-webhooks:<facet>` for the part of an alias that
+ * covers some of the rule's facets), with that facet; undefined for a regular facet.
+ */
+export const vendorFacetOf = (
+  rule: CatalogRule,
+  facet: string | null,
+): { readonly facet: VendorFacet; readonly part: string | null } | undefined => {
+  if (facet === null) return undefined
+  const separator = facet.indexOf(":")
+  const name = separator < 0 ? facet : facet.slice(0, separator)
+  const found = rule.vendorFacets.find((item) => item.name === name)
+  return found === undefined ? undefined : { facet: found, part: separator < 0 ? null : facet.slice(separator + 1) }
+}
+
+/**
+ * The vendor-only cells an alias selects: each vendor facet of its vendor, in the versions both have; per facet of
+ * the alias when it names some (`x-webhooks:<facet>`), so two aliases of one rule have their own vendor cells.
+ */
+const vendorCells = (rule: CatalogRule, alias: CatalogAlias, versions: readonly Version[]): Cell[] =>
+  rule.vendorFacets
+    .filter((facet) => facet.vendor === alias.vendor)
+    .flatMap((facet) => {
+      const names = alias.facets === null ? [facet.name] : alias.facets.map((part) => `${facet.name}:${part}`)
+      return facet.versions
+        .filter((version) => versions.includes(version))
+        .flatMap((version) => names.map((name) => ({ rule: rule.id, version, facet: name })))
+    })
 
 /** The cells of a target, restricted to `versions` when given. */
 export const targetCells = (target: RuleTarget, versions?: readonly Version[]): Cell[] => {
@@ -17,15 +57,7 @@ export const targetCells = (target: RuleTarget, versions?: readonly Version[]): 
   const own = (alias?.versions ?? rule.versions).filter(within)
   const facets: readonly (string | null)[] = alias?.facets ?? (rule.facets.length > 0 ? rule.facets : [null])
   const cells = own.flatMap((version) => facets.map((facet) => ({ rule: rule.id, version, facet })))
-  if (alias === null) return cells
-  const vendorCells = rule.vendorFacets
-    .filter((facet) => facet.vendor === alias.vendor)
-    .flatMap((facet) =>
-      facet.versions
-        .filter((version) => own.includes(version))
-        .map((version) => ({ rule: rule.id, version, facet: facet.name })),
-    )
-  return [...cells, ...vendorCells]
+  return alias === null ? cells : [...cells, ...vendorCells(rule, alias, own)]
 }
 
 /** What a configuration says about a written id. */

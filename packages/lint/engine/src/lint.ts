@@ -147,9 +147,13 @@ const ruleResults = (run: Run, exact: ExactFilter): LintResult[] => {
   return out
 }
 
+/** Spectral's `invalid-ref` diagnostics, unless turned off or an active rule reports unresolved references per site. */
+const referenceDiagnostics = (run: Run): boolean =>
+  run.options.referenceDiagnostics !== "none" && !run.plan.native.some((rule) => rule.reportsUnresolvedReferences)
+
 /** The bundle's diagnostics (without `invalid-ref` when a rule reports references per site), exact suppressions applied. */
-const diagnostics = (bundle: Bundle, ruleset: Ruleset, options: LintOptions, exact: ExactFilter): LintResult[] =>
-  bundleDiagnostics(bundle, ruleset.parserOptions, options.referenceDiagnostics !== "none").filter(
+const diagnostics = (run: Run, exact: ExactFilter): LintResult[] =>
+  bundleDiagnostics(run.bundle, run.ruleset.parserOptions, referenceDiagnostics(run)).filter(
     (diagnostic) => !exact.suppresses(undefined, diagnostic),
   )
 
@@ -160,7 +164,7 @@ const diagnostics = (bundle: Bundle, ruleset: Ruleset, options: LintOptions, exa
 export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOptions = {}): Promise<LintResult[]> => {
   const run = start(bundle, ruleset, options)
   const exact = exactFilter(options.suppressions)
-  const results = diagnostics(bundle, ruleset, options, exact)
+  const results = diagnostics(run, exact)
   if (run.formats === null && ruleset.formats.length > 0) results.push(unrecognizedFormat(run.entry, ruleset.formats))
   await checkpoint(options.signal)
   runCompat(run)

@@ -264,6 +264,12 @@ export interface NativeRule<S = unknown> extends RuleBase {
   readonly options: Readonly<Record<string, unknown>>
   /** Formats families the rule applies to (`null`: all). */
   readonly families: readonly FormatFamily[] | null
+  /**
+   * The rule reports every unresolved reference per site (`NativeRuleContext.unresolvedReferences`; Redocly's
+   * `no-unresolved-refs`): a run where it is active has no `invalid-ref` diagnostics, as with
+   * `referenceDiagnostics: "none"` (design 13 F7, D-62).
+   */
+  readonly reportsUnresolvedReferences?: boolean
   when?(node: ModelNode): boolean
   check?(node: ModelNode, context: NativeRuleContext, state: S): void
   create?(): S

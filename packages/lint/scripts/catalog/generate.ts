@@ -1,6 +1,7 @@
 // Brings the unified rule catalog into the repository (design 14 §14.2, §14.6; roadmap stage C0): reads the design's
 // generated inventory `catalog/unified-rules.yaml` and writes the catalog data of `@fast-lint/rulesets`
-// (`packages/rulesets/src/catalog/data/{api,proto}.json`) and the pinned vendor rule lists the coverage check reads
+// (`packages/rulesets/src/catalog/data/{api,proto}.json`, and `spectral-presets.json`, the `spectral:*` presets
+// compiled from `api.json`, see `spectral-presets.ts`) and the pinned vendor rule lists the coverage check reads
 // (`packages/rulesets/test/fixtures/catalog/vendor-rules.json`).
 //
 // Usage: node --conditions=source scripts/catalog/generate.ts [<design directory>]
@@ -13,8 +14,13 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { parse } from "@stoplight/yaml"
-import { ASYNCAPI_DEFINITION, OAS_DEFINITION, type RuleDefinition } from "../../packages/rulesets/src/index.ts"
+import { ARAZZO_DEFINITION } from "../../packages/rulesets/src/arazzo/definition.ts"
+import { ASYNCAPI_DEFINITION } from "../../packages/rulesets/src/asyncapi/definition.ts"
+import { ASYNCAPI_PARSER_DEFINITION } from "../../packages/rulesets/src/asyncapi-parser/definition.ts"
+import { OAS_DEFINITION } from "../../packages/rulesets/src/oas/definition.ts"
+import type { RuleDefinition } from "../../packages/rulesets/src/types.ts"
 import { formatVersions } from "../../packages/rulesets/src/catalog/versions.ts"
+import { PRESETS_FILE, spectralPresetsData } from "./spectral-presets.ts"
 import { VENDOR_FACETS } from "./vendor-facets.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
@@ -78,6 +84,8 @@ const intersect = (a: readonly string[], b: readonly string[]): string[] => orde
 interface Sources {
   readonly spectralVersions: Map<string, string[]>
   readonly spectralDefaults: Map<string, { severity: string; recommended: boolean }>
+  /** The defaults of parser-js's own rules (`ASYNCAPI_PARSER_DEFINITION`). */
+  readonly parserDefaults: Map<string, { severity: string; recommended: boolean }>
   readonly vacuum: Map<string, { formats: string[] }>
   readonly vendorRules: Record<string, unknown>
 }
@@ -97,21 +105,6 @@ const spectralFrom = (
   }
 }
 
-/** spectral-rulesets 1.23.1's Arazzo ruleset (until `spectral:arazzo` is built in, D-40). */
-const spectralArazzo = async (into: Sources): Promise<string[]> => {
-  const { arazzo } = (await import("@stoplight/spectral-rulesets")) as unknown as {
-    arazzo: { rules: Record<string, { severity?: unknown; recommended?: boolean }> }
-  }
-  for (const [name, rule] of Object.entries(arazzo.rules)) {
-    into.spectralVersions.set(name, ["arazzo1"])
-    into.spectralDefaults.set(name, {
-      severity: severityName(rule.severity ?? 1),
-      recommended: rule.recommended !== false,
-    })
-  }
-  return Object.keys(arazzo.rules)
-}
-
 /** `const NAME = [...]` of the design's gen.mjs (the parser-js and Spectral Arazzo rule lists). */
 const genList = (text: string, name: string): string[] => {
   const match = new RegExp(`const ${name} = (\\[[^\\]]*\\])`).exec(text)
@@ -121,17 +114,21 @@ const genList = (text: string, name: string): string[] => {
 
 const read = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"))
 
-const readSources = async (design: string): Promise<Sources> => {
+const readSources = (design: string): Sources => {
   const tools = join(design, "catalog/tools")
   const sources: Sources = {
     spectralVersions: new Map(),
     spectralDefaults: new Map(),
+    parserDefaults: new Map(),
     vacuum: new Map(),
     vendorRules: {},
   }
   spectralFrom(OAS_DEFINITION, sources)
   spectralFrom(ASYNCAPI_DEFINITION, sources)
-  const arazzo = await spectralArazzo(sources)
+  spectralFrom(ARAZZO_DEFINITION, sources)
+  for (const [name, rule] of Object.entries(ASYNCAPI_PARSER_DEFINITION.rules))
+    sources.parserDefaults.set(name, { severity: severityName(rule.severity), recommended: rule.recommended !== false })
+  const arazzo = Object.keys(ARAZZO_DEFINITION.rules)
   const vacuum = read(join(tools, "data/vacuum.json")) as { id: string; formats?: string[] }[]
   for (const rule of vacuum) sources.vacuum.set(rule.id, { formats: rule.formats ?? [] })
   const redocly = read(join(GH, "redocly-compat-analysis/results/catalog.json")) as {
@@ -143,7 +140,7 @@ const readSources = async (design: string): Promise<Sources> => {
     .map((r) => r.name)
     .concat(genList(gen, "ARAZZO_SPECTRAL"))
   if (arazzo.join() !== genList(gen, "ARAZZO_SPECTRAL").join())
-    console.warn("note: spectral-rulesets' Arazzo rules differ from gen.mjs")
+    console.warn("note: spectral:arazzo's rules differ from gen.mjs")
   sources.vendorRules["redocly"] = {
     inScope: [...new Set(redocly.rows.filter((r) => r.match !== "n/a").map((r) => r.rule))].sort(),
     outOfScope: redocly.rows.filter((r) => r.match === "n/a").map((r) => `${r.rule}@${r.family}`),
@@ -228,7 +225,9 @@ const aliasJson = (alias: Json, sources: Sources, ruleVersions: readonly string[
   if (vendor === "redocly") {
     const rows = redoclyRows(alias["presets"], versions)
     if (rows !== undefined) out["redocly"] = rows
+    if (alias["presetOptions"] !== undefined) out["redoclyOptions"] = alias["presetOptions"]
   }
+  if (vendor === "asyncapi-parser" && sources.parserDefaults.has(id)) out["spectral"] = sources.parserDefaults.get(id)
   if (vendor === "vacuum" && Array.isArray(alias["presets"]))
     out["vacuum"] = {
       severity: String(alias["severity"]),
@@ -277,12 +276,30 @@ const statusOf = (rule: Json): { status: string; pack?: string } => {
 const optional = (key: string, value: unknown): Json =>
   value === undefined || value === null || (Array.isArray(value) && value.length === 0) ? {} : { [key]: value }
 
+const versionsOf = (alias: Json): string[] => alias["versions"] as string[]
+
+/**
+ * parser-js's defaults per alias: its own rules' from their definition; a parser-js copy of a Spectral rule (the same
+ * check, renamed) has the defaults of the Spectral alias it shares versions with.
+ */
+const withParserDefaults = (aliases: Json[]): Json[] =>
+  aliases.map((alias) => {
+    if (alias["vendor"] !== "asyncapi-parser" || alias["spectral"] !== undefined) return alias
+    const copied = aliases.find(
+      (other) =>
+        other["vendor"] === "spectral" &&
+        other["spectral"] !== undefined &&
+        versionsOf(other).some((version) => versionsOf(alias).includes(version)),
+    )
+    return copied === undefined ? alias : { ...alias, spectral: copied["spectral"] }
+  })
+
 const apiRule = (rule: Json, sources: Sources): Json => {
   const id = String(rule["id"])
   const families = (rule["families"] as string[]).map(String)
   const familyVersions = ordered(families.flatMap((family) => FAMILY_VERSIONS[family] ?? []))
   const raw = (rule["aliases"] as Json[]) ?? []
-  const aliases = raw.map((alias) => aliasJson(alias, sources, familyVersions))
+  const aliases = withParserDefaults(raw.map((alias) => aliasJson(alias, sources, familyVersions)))
   const covered = ordered(aliases.flatMap((alias) => alias["versions"] as string[]))
   const native = rule["native"] as Json | undefined
   return {
@@ -362,10 +379,10 @@ const notRule = (entry: Json): Json => ({
 // ------------------------------------------------------------------ output
 
 /** The repository's catalog data from the design's inventory. */
-export const generate = async (design: string): Promise<{ api: Json; proto: Json; vendors: Json }> => {
+export const generate = (design: string): { api: Json; proto: Json; presets: Json; vendors: Json } => {
   const yamlFile = join(design, "catalog/unified-rules.yaml")
   const inventory = parse<Json>(readFileSync(yamlFile, "utf8"))
-  const sources = await readSources(design)
+  const sources = readSources(design)
   const header = {
     version: inventory["version"],
     date: inventory["date"],
@@ -381,7 +398,7 @@ export const generate = async (design: string): Promise<{ api: Json; proto: Json
     ...header,
     rules: [...(inventory["protoapi"] as Json[]).map(protoRule), ...(inventory["aip"] as Json[]).map(aipRule)],
   }
-  return { api, proto, vendors: { ...header, vendors: sources.vendorRules } }
+  return { api, proto, presets: spectralPresetsData(api), vendors: { ...header, vendors: sources.vendorRules } }
 }
 
 const compact = (value: unknown, depth: number): boolean =>
@@ -404,17 +421,18 @@ const pretty = (value: unknown, depth: number): string => {
 /** JSON with one alias, preset row or list per line (readable diffs when the design's inventory changes). */
 export const serialize = (value: unknown): string => `${pretty(value, 0)}\n`
 
-const main = async (): Promise<void> => {
+const main = (): void => {
   const design = resolve(process.argv[2] ?? DEFAULT_DESIGN)
-  const { api, proto, vendors } = await generate(design)
+  const { api, proto, presets, vendors } = generate(design)
   mkdirSync(DATA_DIR, { recursive: true })
   mkdirSync(dirname(VENDOR_FILE), { recursive: true })
   writeFileSync(join(DATA_DIR, "api.json"), serialize(api))
   writeFileSync(join(DATA_DIR, "proto.json"), serialize(proto))
+  writeFileSync(join(DATA_DIR, PRESETS_FILE), serialize(presets))
   writeFileSync(VENDOR_FILE, serialize(vendors))
   console.log(
     `catalog: ${(api["rules"] as unknown[]).length} API rules, ${(proto["rules"] as unknown[]).length} protobuf rules written to ${DATA_DIR}`,
   )
 }
 
-if (import.meta.main) await main()
+if (import.meta.main) main()

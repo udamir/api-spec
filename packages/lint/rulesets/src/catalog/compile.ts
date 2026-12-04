@@ -1,10 +1,11 @@
 // Cells → IR (design 14 §14.2, chapter 13 F3): the cells of each catalog rule with equal settings form a group; each
 // group is implemented by the providers (the Spectral rules today, native rules from C4) and becomes IR rules
 // restricted to the group's versions. An IR rule's result code is the setting's display id, separate from its name:
-// the name is the display id, with `#2`, `#3`, ... for further rules of the same display id.
+// the name is the id the setting was written as (the display id unless `compat` changed it), with `#2`, `#3`, ... for
+// further rules of the same name. A vendor rule implementing a setting written in its vendor's ids keeps its own id.
 
 import { setOwn, type Format, type ParserOptions, type Rule, type RuleLocations } from "@fast-lint/core"
-import { cellKey } from "./cells.ts"
+import { cellKey, vendorFacetOf } from "./cells.ts"
 import type {
   Catalog,
   CatalogRule,
@@ -17,7 +18,7 @@ import type {
   Setting,
   Version,
 } from "./types.ts"
-import { orderVersions, restrictFormats, versionFormats } from "./versions.ts"
+import { detectionFormats, orderVersions, restrictFormats, versionFormats } from "./versions.ts"
 
 export interface CatalogCompileOptions {
   readonly catalog: Catalog
@@ -38,21 +39,28 @@ const PARSER_OPTIONS: ParserOptions = { duplicateKeys: 0, incompatibleValues: 0 
 
 /** A vendor-only cell is set only through its vendor, under the vendor's profile (owner decision 2026-12-04). */
 const allowed = (rule: CatalogRule, { cell, setting }: CellSetting): boolean => {
-  const facet = rule.vendorFacets.find((item) => item.name === cell.facet)
+  const facet = vendorFacetOf(rule, cell.facet)?.facet
   return facet === undefined || (setting.origin.vendor === facet.vendor && setting.profile === facet.vendor)
 }
 
-/** Cells with equal settings compile together: everything an implementation or a result depends on. */
-const settingKey = (setting: Setting): string =>
-  JSON.stringify([
-    setting.profile,
-    setting.displayId,
-    setting.enabled,
-    setting.severity,
-    setting.options,
-    setting.origin.vendor,
-    setting.origin.alias,
-  ])
+/** What a setting changes in an IR rule apart from its ids. */
+const effectKey = (setting: Setting): string =>
+  JSON.stringify([setting.profile, setting.enabled, setting.severity, setting.options])
+
+const settingKeys = new WeakMap<Setting, string>()
+
+/**
+ * Cells with equal settings compile together: everything an implementation or a result depends on (kept per setting
+ * object: a preset gives all cells of a rule one setting).
+ */
+const settingKey = (setting: Setting): string => {
+  let key = settingKeys.get(setting)
+  if (key === undefined) {
+    key = `${effectKey(setting)}\u0000${JSON.stringify([setting.displayId, setting.origin.vendor, setting.origin.alias])}`
+    settingKeys.set(setting, key)
+  }
+  return key
+}
 
 const groupsOf = (catalog: Catalog, settings: readonly CellSetting[]): Group[] => {
   const winners = new Map<string, CellSetting>()
@@ -84,7 +92,7 @@ interface Run {
 
 /** Keeps the versions of a piece not yet emitted (a composite alias implements several catalog rules with one rule). */
 const fresh = (piece: ImplementedRule, group: Group, run: Run): Version[] => {
-  const key = settingKey(group.setting)
+  const key = effectKey(group.setting)
   const done = run.emitted.get(piece.rule) ?? { versions: new Set<Version>(), key }
   run.emitted.set(piece.rule, done)
   const versions = piece.versions.filter((version) => !done.versions.has(version))
@@ -109,7 +117,7 @@ const implement = (group: Group, run: Run): { pieces: ImplementedRule[]; missing
   for (const piece of run.providers.flatMap((provider) => provider(request))) {
     piece.versions.forEach((version) => covered.add(version))
     const versions = fresh(piece, group, run)
-    if (versions.length > 0) pieces.push({ rule: piece.rule, versions })
+    if (versions.length > 0) pieces.push({ ...piece, versions })
   }
   return { pieces, missing: request.versions.filter((version) => !covered.has(version)) }
 }
@@ -124,13 +132,36 @@ const PROFILE_LOCATIONS: Readonly<Record<Profile, RuleLocations | undefined>> = 
   native: { missingMember: "member", keys: true, related: true },
 }
 
-const irRule = (piece: ImplementedRule, group: Group, name: string): Rule & { readonly formats: readonly Format[] } => {
+/** The name (before `#2`, ...) and result code of a piece. */
+interface Ids {
+  readonly name: string
+  readonly code: string
+}
+
+/**
+ * A vendor rule implementing a setting written in its vendor's ids is named by its own id, and coded by it unless
+ * `compat` gave the setting another display id (D-63); other pieces are named by the written id (the alias, else the
+ * canonical id) and coded by the display id.
+ */
+const idsOf = (piece: ImplementedRule, { rule, setting }: Group): Ids => {
+  const written = setting.origin.alias ?? rule.id
+  const own = piece.alias?.vendor === setting.origin.vendor ? piece.alias?.id : undefined
+  const code = own === undefined || setting.displayId !== written ? setting.displayId : own
+  return { name: own ?? written, code }
+}
+
+const irRule = (
+  piece: ImplementedRule,
+  group: Group,
+  ids: Ids,
+  name: string,
+): Rule & { readonly formats: readonly Format[] } => {
   const base = piece.rule
   const formats = base.formats === null ? versionFormats(piece.versions) : restrictFormats(base.formats, piece.versions)
   return {
     ...base,
     name,
-    code: group.setting.displayId,
+    code: ids.code,
     canonical: group.rule.id,
     severity: group.setting.severity,
     enabled: group.setting.enabled,
@@ -148,13 +179,13 @@ const locationsOf = (base: Rule, profile: Profile): { readonly locations?: RuleL
   return locations === undefined ? {} : { locations }
 }
 
-/** The display id for the first IR rule of a display id, then `#2`, `#3`, ... */
-const namer = (): ((displayId: string) => string) => {
+/** The name for the first IR rule of a name, then `#2`, `#3`, ... */
+const namer = (): ((name: string) => string) => {
   const counts = new Map<string, number>()
-  return (displayId) => {
-    const count = (counts.get(displayId) ?? 0) + 1
-    counts.set(displayId, count)
-    return count === 1 ? displayId : `${displayId}#${count}`
+  return (name) => {
+    const count = (counts.get(name) ?? 0) + 1
+    counts.set(name, count)
+    return count === 1 ? name : `${name}#${count}`
   }
 }
 
@@ -168,8 +199,9 @@ export const compileCatalog = ({ catalog, settings, implementations }: CatalogCo
   for (const group of groupsOf(catalog, settings)) {
     const result = implement(group, run)
     for (const piece of result.pieces) {
-      const name = nameOf(group.setting.displayId)
-      const rule = irRule(piece, group, name)
+      const ids = idsOf(piece, group)
+      const name = nameOf(ids.name)
+      const rule = irRule(piece, group, ids, name)
       rule.formats.forEach((format) => formats.add(format))
       setOwn(rules, name, rule)
     }
@@ -179,7 +211,7 @@ export const compileCatalog = ({ catalog, settings, implementations }: CatalogCo
     }
   }
   return {
-    ruleset: { rules, formats: [...formats], parserOptions: PARSER_OPTIONS, locationOverrides: [] },
+    ruleset: { rules, formats: detectionFormats(formats), parserOptions: PARSER_OPTIONS, locationOverrides: [] },
     missing,
     notes: run.notes,
   }
