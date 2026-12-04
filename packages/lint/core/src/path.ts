@@ -1,6 +1,6 @@
 // JSON paths and JSON Pointers (RFC 6901), with Spectral's printing rules for messages.
 
-import { getProp, hasOwn, isObjectLike } from "./json.ts"
+import { hasOwn, isObjectLike } from "./json.ts"
 import type { JsonPath, Segment } from "./types.ts"
 
 /** Escapes one pointer token: `~` → `~0`, `/` → `~1`. */
@@ -68,7 +68,7 @@ export const getPath = (root: unknown, path: JsonPath): unknown => {
   let value = root
   for (const segment of path) {
     if (!isObjectLike(value) || !hasOwn(value, segment)) return undefined
-    value = getProp(value, segment)
+    value = Reflect.get(value, segment)
   }
   return value
 }
