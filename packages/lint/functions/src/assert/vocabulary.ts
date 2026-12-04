@@ -220,8 +220,8 @@ export const UNIQUE_SCOPES = ["Api", "Service", "Type"] as const
 export const REFERENCE_STATES = ["used", "unused", "resolvable"] as const
 
 /**
- * Assertions that decide about an absent subject themselves (`defined`, `truthy`, …). The others need a value: on an
- * absent subject a `then` item reports `must be defined` instead, unless it is `optional`.
+ * Assertions that decide about an absent subject themselves (`defined`, `truthy`, …). The others are skipped on an
+ * absent subject (D-69): presence is required only through a presence assertion such as `defined: true`.
  */
 export const PRESENCE_ASSERTIONS = ["defined", "undefined", "truthy", "falsy", "nonEmpty"] as const
 

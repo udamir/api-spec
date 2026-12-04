@@ -3,8 +3,8 @@
 // A check selects its subject (`property`, `field`, the node itself; `keys: true` for the list of an object's keys),
 // applies its assertions in vocabulary order, and may hold `not` (a nested check that must fail) and canonical property
 // shorthands (`deprecated: true`, `name: { pattern: … }`), each a nested check on the same node. `formats` limits a
-// check to families or formats; `optional` lets value assertions pass on an absent subject; `message` replaces the
-// messages of the check's failures.
+// check to families or formats; `message` replaces the messages of the check's failures. On an absent subject only the
+// presence assertions run: value and member assertions are skipped, as Spectral and Redocly skip absent values (D-69).
 
 import { isPlainObject, type Format, type FormatFamily } from "@fast-lint/core"
 import { fieldPath, fieldSubject, nodeSubject, propertySubject } from "./subject.ts"
@@ -96,13 +96,11 @@ const compileAssertions = (definition: Definition, context: Context): Assertions
   return { presence, others }
 }
 
-/** The failures of the assertions on one subject; an absent subject needs a value unless the check is `optional`. */
-const assertOn = (subject: Subject, assertions: Assertions, env: CheckEnv, optional: boolean): Failure[] => {
+/** The failures of the assertions on one subject; on an absent subject only presence assertions run (D-69). */
+const assertOn = (subject: Subject, assertions: Assertions, env: CheckEnv): Failure[] => {
   const failures = assertions.presence.flatMap((assertion) => assertion(subject, env))
-  if (subject.value !== undefined)
-    return [...failures, ...assertions.others.flatMap((assertion) => assertion(subject, env))]
-  const needsValue = assertions.others.length > 0 && assertions.presence.length === 0 && !optional
-  return needsValue ? [fail(`${PROPERTY}must be defined`, subject.path)] : failures
+  if (subject.value === undefined) return failures
+  return [...failures, ...assertions.others.flatMap((assertion) => assertion(subject, env))]
 }
 
 const formatFilter = (definition: Definition, context: Context): ((env: CheckEnv) => boolean) => {
@@ -152,10 +150,9 @@ const subjectPart = (definition: Definition, context: Context): Check | undefine
   const assertions = compileAssertions(definition, context)
   const select = subjectSelector(definition, context)
   if (assertions.presence.length === 0 && assertions.others.length === 0) return undefined
-  const optional = definition["optional"] === true
   return (env) => {
     const subject = select(env)
-    return subject === null ? null : assertOn(subject, assertions, env, optional)
+    return subject === null ? null : assertOn(subject, assertions, env)
   }
 }
 

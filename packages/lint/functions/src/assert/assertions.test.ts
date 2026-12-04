@@ -229,22 +229,26 @@ describe("value assertions", () => {
   })
 })
 
-describe("absent subjects", () => {
-  it("need a value in `then` unless `optional`, and decide with presence assertions", () => {
-    expect(run({ on, then: { field: "summary", minLength: 3 } }, op({}))).toEqual([
+describe("absent subjects (D-69)", () => {
+  it("skip value and member assertions; presence assertions decide", () => {
+    expect(run({ on, then: { field: "summary", minLength: 3 } }, op({}))).toEqual([])
+    expect(run({ on, then: { field: "summary", minLength: 3, optional: true } }, op({}))).toEqual([])
+    expect(run({ on, then: { field: "x", or: ["a", "b"] } }, op({}))).toEqual([])
+    expect(run({ on, then: { field: "summary", minLength: 3, defined: true } }, op({}))).toEqual([
       `${at}/summary #{{print("property")}}must be defined`,
     ])
-    expect(run({ on, then: { field: "summary", minLength: 3, optional: true } }, op({}))).toEqual([])
     expect(run({ on, then: { field: "summary", minLength: 3, defined: false } }, op({}))).toEqual([])
     expect(run({ on, then: { field: "summary", minLength: 3, truthy: true } }, op({}))).toEqual([
       `${at}/summary #{{print("property")}}must be truthy`,
     ])
   })
 
-  it("fail a `when` check", () => {
-    expect(run({ on, when: { field: "summary", pattern: "x" }, then: { truthy: false } }, op({}))).toEqual([])
-    expect(
-      run({ on, when: { field: "summary", pattern: "x", optional: true }, then: { falsy: true } }, op({})),
-    ).toEqual([`${at} #{{print("property")}}must be falsy`])
+  it("pass a `when` check of value assertions, as Redocly's `where`", () => {
+    expect(run({ on, when: { field: "summary", pattern: "x" }, then: { falsy: true } }, op({}))).toEqual([
+      `${at} #{{print("property")}}must be falsy`,
+    ])
+    expect(run({ on, when: { field: "summary", pattern: "x", defined: true }, then: { falsy: true } }, op({}))).toEqual(
+      [],
+    )
   })
 })
