@@ -47,7 +47,8 @@ describe("configurable rules", () => {
     )
     expect(Object.keys(compiled.rules)).toEqual(["rule/a", "rule/a#2"])
     expect(compiled.rules["rule/a#2"]).toMatchObject({ code: "rule/a", severity: 1 })
-    expect(compiled.formats).toHaveLength(3)
+    // OpenAPI 3.0, 3.1, 2.0 and Arazzo 1.x (Arazzo's node types are the model's since C9)
+    expect(compiled.formats).toHaveLength(4)
     expect(compiled.notes).toEqual([
       'rule/unknown: subject type "Workflow" has no node in the linted formats: the rule reports nothing',
     ])

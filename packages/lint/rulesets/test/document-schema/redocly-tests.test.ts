@@ -16,17 +16,9 @@ const CASES: readonly StructCase[] = JSON.parse(
 const REDOCLY_SRC = resolve(import.meta.dirname, "../../../../../fast-linter-test-corpus/redocly-cli/packages/core/src")
 
 /** Cases whose difference is explained. */
-const ARAZZO = "Arazzo: the type-tree variant has no Arazzo trees yet (stage C9)"
 const MARKDOWN =
   "a $ref to a Markdown file: Redocly reads it as a string, the bundle reads JSON and YAML objects only (resolver deviation)"
 const KNOWN: Readonly<Record<string, string>> = {
-  "struct#17": ARAZZO,
-  "struct#18": ARAZZO,
-  "struct#19": ARAZZO,
-  "struct#20": ARAZZO,
-  "struct#21": ARAZZO,
-  "struct#25": ARAZZO,
-  "struct#26": ARAZZO,
   "struct/referenceableScalars#58": MARKDOWN,
   "struct/referenceableScalars#98": MARKDOWN,
 }

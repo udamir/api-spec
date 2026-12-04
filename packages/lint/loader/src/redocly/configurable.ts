@@ -1,15 +1,10 @@
 // Redocly's configurable rules (`rule/<name>` in a version's rules, design 13 §13.4) compiled to native rules by the
 // Redocly dialect of `@fast-lint/functions/assert`: one IR rule per id and definition, limited to the spec versions
 // the definition is configured for (`rule/x#2` when versions configure one id differently), with the plugins'
-// assertion functions in the order Redocly registers them. Rules on Arazzo documents need Arazzo model kinds (C9).
+// assertion functions in the order Redocly registers them. Arazzo rules (`arazzo1Rules`, `arazzo1_1Rules`) run on the Arazzo kinds (C9).
 
 import type { Format, Rule } from "@fast-lint/core"
-import {
-  REDOCLY_VERSION_FORMATS,
-  redoclyRule,
-  type RedoclyCustomFunction,
-  type RedoclyVersion,
-} from "@fast-lint/functions/assert"
+import { redoclyRule, type RedoclyCustomFunction, type RedoclyVersion } from "@fast-lint/functions/assert"
 import type { ConfigurableRule } from "./cells.ts"
 import type { RedoclyPlugin } from "./plugins.ts"
 
@@ -19,8 +14,6 @@ export interface ConfigurableRules {
   readonly formats: readonly Format[]
   readonly notes: readonly string[]
 }
-
-const isVersion = (version: string): version is RedoclyVersion => Object.hasOwn(REDOCLY_VERSION_FORMATS, version)
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
@@ -60,7 +53,6 @@ interface Group {
 const groupsOf = (list: readonly ConfigurableRule[]): Group[] => {
   const groups: Group[] = []
   for (const rule of list) {
-    if (!isVersion(rule.version)) continue
     const text = JSON.stringify(rule.definition)
     const known = groups.find((group) => group.id === rule.id && JSON.stringify(group.definition) === text)
     if (known === undefined) groups.push({ id: rule.id, definition: rule.definition, versions: [rule.version] })

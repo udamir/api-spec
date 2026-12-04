@@ -2,6 +2,8 @@
 // see NOTICE), linked once per version and profile on first use.
 
 import { isPlainObject } from "@fast-lint/core"
+import { Arazzo1Types } from "./document-schema-arazzo.ts"
+import { Arazzo1_1Types } from "./document-schema-arazzo1-1.ts"
 import { AsyncApi2Types } from "./document-schema-async2.ts"
 import { AsyncApi3Types } from "./document-schema-async3.ts"
 import { Oas2Types } from "./document-schema-oas2.ts"
@@ -10,7 +12,7 @@ import { Oas3_1Types } from "./document-schema-oas3-1.ts"
 import { Oas3_2Types } from "./document-schema-oas3-2.ts"
 import { normalizeTypes, type NodeType, type NormalizedNodeType, type TypeTree } from "./document-schema-types.ts"
 
-export type TreeVersion = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" | "async3"
+export type TreeVersion = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" | "async3" | "arazzo1" | "arazzo1_1"
 
 const TREES: Readonly<Record<TreeVersion, TypeTree>> = {
   oas2: Oas2Types,
@@ -19,22 +21,34 @@ const TREES: Readonly<Record<TreeVersion, TypeTree>> = {
   oas3_2: Oas3_2Types,
   async2: AsyncApi2Types,
   async3: AsyncApi3Types,
+  arazzo1: Arazzo1Types,
+  arazzo1_1: Arazzo1_1Types,
 }
 
 const startsWith = (value: unknown, prefix: string): boolean => typeof value === "string" && value.startsWith(prefix)
 
+const asyncVersion = (asyncapi: unknown): TreeVersion | undefined => {
+  if (startsWith(asyncapi, "2.")) return "async2"
+  return startsWith(asyncapi, "3.") ? "async3" : undefined
+}
+
+const arazzoVersion = (arazzo: unknown): TreeVersion | undefined => {
+  if (startsWith(arazzo, "1.0.")) return "arazzo1"
+  return startsWith(arazzo, "1.1.") ? "arazzo1_1" : undefined
+}
+
 /** Redocly's `detectSpec` for the versions with a tree; undefined for other documents (Redocly lints none of them). */
 export const versionOf = (root: unknown): TreeVersion | undefined => {
   if (!isPlainObject(root)) return undefined
-  const { openapi, swagger, asyncapi } = root
+  const { openapi, swagger, asyncapi, arazzo } = root
   if (openapi !== undefined) {
     if (startsWith(openapi, "3.0.")) return "oas3_0"
     if (startsWith(openapi, "3.1.")) return "oas3_1"
     return startsWith(openapi, "3.2.") ? "oas3_2" : undefined
   }
   if (swagger !== undefined) return swagger === "2.0" ? "oas2" : undefined
-  if (startsWith(asyncapi, "2.")) return "async2"
-  return startsWith(asyncapi, "3.") ? "async3" : undefined
+  if (asyncapi !== undefined) return asyncVersion(asyncapi)
+  return arazzoVersion(arazzo)
 }
 
 /** OpenAPI 3.0's root without Redocly's `x-webhooks` (the native profile does not lint it, D-57). */

@@ -4,7 +4,7 @@
 // problems grouped by location with its message placeholders, at Redocly's locations (missing members kept, keys).
 
 import type { JsonPath, ModelNode, NativeReport, NativeRule, NativeRuleContext } from "@fast-lint/core"
-import { aas2, aas3, oas2, oas3_0, oas3_1, oas3_2 } from "@fast-lint/model"
+import { aas2, aas3, arazzo1, oas2, oas3_0, oas3_1, oas3_2 } from "@fast-lint/model"
 import {
   applyAssertions,
   getAssertsToApply,
@@ -21,7 +21,7 @@ import { isPlainObject } from "./utils.ts"
 import type { Typed, WalkEnv } from "./walk.ts"
 
 /** The formats of Redocly's spec versions. */
-export const VERSION_FORMATS = { oas2, oas3_0, oas3_1, oas3_2, async2: aas2, async3: aas3 } as const
+export const VERSION_FORMATS = { oas2, oas3_0, oas3_1, oas3_2, async2: aas2, async3: aas3, arazzo1 } as const
 
 export interface RedoclyRuleInput {
   /** The rule id (`rule/<name>`), the result code. */

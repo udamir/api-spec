@@ -2,23 +2,18 @@
 // fast-lint's model per spec version: a type is a model kind (`Operation` → `oas:Operation`), a member of model nodes
 // the model does not make a node (`MediaTypesMap` → `content` of a request body, response, parameter or header), the
 // items of such a member (`XCodeSample` → each item of `x-codeSamples`), or one model kind told apart by its key
-// (`ImplicitFlow` → `oas:OAuthFlow` under `implicit`).
+// (`ImplicitFlow` → `oas:OAuthFlow` under `implicit`). Arazzo's types and AsyncAPI's binding types are in
+// `positions-arazzo.ts` and `positions-bindings.ts`.
 
-/** A spec version of Redocly's configuration sections that the model has kinds for. */
-export type RedoclyVersion = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" | "async3"
+import { ARAZZO, ARAZZO_RENAMED } from "./positions-arazzo.ts"
+import { bindingTypes } from "./positions-bindings.ts"
 
-export interface TypePosition {
-  /** Model kinds that are the subject, or that hold it when `members` is given. */
-  readonly kinds: readonly string[]
-  /** Paths below the holder (alternatives); a last `*` stands for every item of the list or map there. */
-  readonly members?: readonly (readonly string[])[]
-  /** The model node's key (of the subject, or of its holder) is one of these (a kind split by key). */
-  readonly keys?: readonly string[]
-  /** The member's value decides its type (Redocly's function types): only values it accepts. */
-  readonly accepts?: (value: unknown) => boolean
-}
+/** A spec version of Redocly's configuration sections that the model has kinds for (`arazzo1`: Arazzo 1.0 and 1.1). */
+export type RedoclyVersion = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" | "async3" | "arazzo1"
 
-export type TypeTable = Readonly<Record<string, TypePosition>>
+import type { TypePosition, TypeTable } from "./positions-types.ts"
+
+export type { TypePosition, TypeTable } from "./positions-types.ts"
 
 const kindOf = (...kinds: string[]): TypePosition => ({ kinds })
 
@@ -234,8 +229,9 @@ export const TYPE_TABLES: Readonly<Record<RedoclyVersion, TypeTable>> = {
   oas3_0: OAS3_0,
   oas3_1: OAS3_1,
   oas3_2: OAS3_2,
-  async2: ASYNC2,
-  async3: ASYNC3,
+  async2: { ...ASYNC2, ...bindingTypes(false) },
+  async3: { ...ASYNC3, ...bindingTypes(true) },
+  arazzo1: ARAZZO,
 }
 
 /** The position of a type in a version; undefined when the version has no such type. */
@@ -256,6 +252,7 @@ const RENAMED: Readonly<Record<string, string>> = {
   Items: "ParameterItems",
   Reply: "OperationReply",
   ReplyAddress: "OperationReplyAddress",
+  ...ARAZZO_RENAMED,
 }
 
 /** The Redocly type of a model node (its kind, told apart by key where Redocly splits it). */

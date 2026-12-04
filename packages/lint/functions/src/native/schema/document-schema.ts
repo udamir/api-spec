@@ -20,6 +20,7 @@ import { dataOf } from "./sites.ts"
 import { REDOCLY_DOCS } from "./values.ts"
 
 const NAME = "document-schema"
+const FAMILIES = ["openapi", "asyncapi", "arazzo"] as const
 
 interface Settings {
   readonly redocly: boolean
@@ -81,7 +82,7 @@ const create = (request: NativeRuleRequest) => {
   return nativeRule<null>({
     name: NAME,
     on: ["Api"],
-    families: ["openapi", "asyncapi"],
+    families: FAMILIES,
     documentationUrl: `${REDOCLY_DOCS}/common/struct`,
     options: request.profile === "redocly" ? {} : { ...DEFAULTS, ...request.options },
     create: () => null,
@@ -102,7 +103,7 @@ const create = (request: NativeRuleRequest) => {
 
 export const documentSchema: NativeRuleImplementation = {
   profiles: ["native", "redocly"],
-  families: ["openapi", "asyncapi"],
+  families: FAMILIES,
   defaults: DEFAULTS,
   pins: {
     spectral: { validator: "json-schema" },

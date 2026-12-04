@@ -6,7 +6,14 @@ import { getProp, type ModelNode, type NativeRuleContext } from "@fast-lint/core
 import { quote } from "../messages.ts"
 
 /** The kinds whose `pattern` member is a regular expression. */
-export const PATTERN_KINDS = ["oas:Schema", "asyncapi:Schema", "oas:Parameter", "oas:Header", "oas:Items"]
+export const PATTERN_KINDS = [
+  "oas:Schema",
+  "asyncapi:Schema",
+  "arazzo:Schema",
+  "oas:Parameter",
+  "oas:Header",
+  "oas:Items",
+]
 
 /** The `pattern` of a node when it is a string that is not a regular expression. */
 const badPattern = (node: ModelNode): string | undefined => {
