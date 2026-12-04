@@ -115,10 +115,17 @@ describe("createRulesetFunction (differential with spectral-core)", () => {
     ])
   })
 
-  it("reports options that overflow the stack as invalid", () => {
-    const fn = createRulesetFunction({ input: null, options: { properties: { a: { $ref: "#" } } } }, () => [])
+  it("remembers valid option objects only", () => {
+    const text = createRulesetFunction({ input: null, options: { type: "string" } }, () => [])
+    expect(outcome(() => text.validator?.("a"))).toBe("valid")
+  })
+
+  it("reports options and input that overflow the stack as invalid", () => {
+    const recursive = { properties: { a: { $ref: "#" } } }
+    const fn = createRulesetFunction({ input: recursive, errorOnInvalidInput: true, options: recursive }, () => [])
     let options: object = {}
     for (let i = 0; i < 20_000; i++) options = { a: options }
+    expect(fn(options, {}, context)).toEqual([{ message: "invalid input" }])
     expect(outcome(() => fn.validator?.(options))).toEqual([
       {
         message: '"functionOptions" of "<unknown>" function must be valid',

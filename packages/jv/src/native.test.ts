@@ -63,6 +63,17 @@ describe("evaluated properties and items merged at run time", () => {
     )
   })
 
+  it("merges a branch that evaluates everything into static properties and items", () => {
+    expectParity(
+      { allOf: [{ properties: { a: {} } }, { additionalProperties: {} }], anyOf: [{}], unevaluatedProperties: false },
+      objects,
+      MODERN,
+    )
+    expectParity({ allOf: [{ prefixItems: [{}] }, { items: {} }], anyOf: [{}], unevaluatedItems: false }, arrays, [
+      "draft2020-12",
+    ])
+  })
+
   it("runs nothing after an applied reference to a called function that fails", () => {
     const schema = {
       $ref: "#/$defs/d",
