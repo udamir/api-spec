@@ -23,6 +23,16 @@
       "types": "./dist/arazzo.d.mts",
       "default": "./dist/arazzo.mjs"
     },
+    "./asyncapi-parser": {
+      "source": "./src/asyncapi-parser/index.ts",
+      "types": "./dist/asyncapi-parser.d.mts",
+      "default": "./dist/asyncapi-parser.mjs"
+    },
+    "./native": {
+      "source": "./src/native/index.ts",
+      "types": "./dist/native.d.mts",
+      "default": "./dist/native.mjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

@@ -1,11 +1,13 @@
 // parser-js's rule scenarios mapped to `spectral:asyncapi` (asyncapi/parser-js, converted by
 // scripts/convert/parser-js-rules.ts): each case's ruleset (`spectral:asyncapi` off, the mapped rules on) through the
 // engine, compared with the results Spectral 6.17.1 recorded for it (`expect`, not parser-js's own expectation; see
-// fixtures/parser-js/DIVERGENCES.md). Cases of parser-js-only rules are pending until a parser-js ruleset port exists.
+// fixtures/parser-js/DIVERGENCES.md). Cases of parser-js-only rules (C11) select the rule by its parser-js id through
+// the catalog (an alias, D-53) and compare with parser-js's own expectation (`parser-js-only.ts`).
 
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
+import { parserJsOnly } from "./parser-js-only.ts"
 import { comparable, type Comparable, type FixtureRuleset, fixtureRuleset, lintCase } from "./scenario.ts"
 
 const FIXTURES = join(import.meta.dirname, "fixtures/parser-js")
@@ -15,6 +17,8 @@ interface Case {
   readonly ruleset: FixtureRuleset
   readonly documents: Readonly<Record<string, string>>
   readonly entry: string
+  readonly rule: string
+  readonly upstream: { readonly results: readonly Readonly<Record<string, unknown>>[] }
   readonly expect: {
     readonly match: "exact" | "subset" | "error"
     readonly results?: readonly Comparable[]
@@ -55,8 +59,6 @@ describe("parser-js scenarios on spectral:asyncapi", () => {
     totals.identical++
   })
 
-  it.skip.each(cases.filter((c) => !mapped.includes(c)).map((c) => [c.id]))("%s (parser-js-only rule)", () => {})
-
   it("summary", () => {
     console.log(
       `parser-js: ${totals.cases} mapped cases, ${totals.identical} identical, ${totals.ruleErrors} rule errors (D-07)`,
@@ -64,3 +66,5 @@ describe("parser-js scenarios on spectral:asyncapi", () => {
     expect(totals.cases).toBe(168)
   })
 })
+
+parserJsOnly(cases.filter((c) => !mapped.includes(c)))

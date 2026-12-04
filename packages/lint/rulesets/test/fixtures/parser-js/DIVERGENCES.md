@@ -48,3 +48,17 @@
 | parser-js/asyncapi3-channel-servers#5 | invalid case | upstream 1 result(s), Spectral 0 |
 | parser-js/asyncapi3-channel-servers#6 | invalid case - one server is defined, another one not | upstream 1 result(s), Spectral 0 |
 | parser-js/asyncapi3-channel-servers#7 | invalid case - without defined servers | upstream 1 result(s), Spectral 0 |
+
+## parser-js-only rules
+
+The 49 cases of rules `spectral:asyncapi` has no equivalent for enable their rule by its parser-js id, an alias of a catalog rule (no `parser-js` ruleset; the `ruleset` of these fixtures only names the rule), compile it through the catalog with the parser-js and Spectral implementations and compare with parser-js's own expectation. 7 differ:
+
+| Case | Name | Divergence |
+|---|---|---|
+| parser-js/asyncapi-is-asyncapi#1 | invalid case | not a catalog rule (format detection): fast-lint reports `unrecognized-format` (a warning) for a document no ruleset format matches |
+| parser-js/asyncapi-is-asyncapi#2 | unsupported case | not a catalog rule (format detection): fast-lint detects "2.1.37" as AsyncAPI 2.1 (Spectral's `aas2_1`); parser-js accepts only the versions @asyncapi/specs publishes |
+| parser-js/asyncapi2-message-examples-custom-format#4 | handles oneOf processing | #2 message: fast-lint, as @stoplight/spectral-functions 1.11.1 (Spectral 6.17.1), adds ". None of the schemas matched, see the other errors reported for this value" to an unmatched `oneOf`; parser-js's expectation comes from an earlier spectral-functions |
+| parser-js/asyncapi3-channel-parameters#3 | invalid case - parameters defined but address has no placeholders | `asyncapi3-channel-parameters` is an alias of `channel-parameters`, implemented (as every parser-js id with a `spectral:asyncapi` equivalent) by Spectral's `asyncapi-channel-parameters`, which reports nothing for an address without parameters (an absent or null address is the channel key); parser-js's 3.x function reports every defined parameter as redundant |
+| parser-js/asyncapi3-channel-parameters#4 | invalid case - parameters defined but address is null | `asyncapi3-channel-parameters` is an alias of `channel-parameters`, implemented (as every parser-js id with a `spectral:asyncapi` equivalent) by Spectral's `asyncapi-channel-parameters`, which reports nothing for an address without parameters (an absent or null address is the channel key); parser-js's 3.x function reports every defined parameter as redundant |
+| parser-js/asyncapi3-channel-parameters#5 | invalid case - parameters defined but address is absent | `asyncapi3-channel-parameters` is an alias of `channel-parameters`, implemented (as every parser-js id with a `spectral:asyncapi` equivalent) by Spectral's `asyncapi-channel-parameters`, which reports nothing for an address without parameters (an absent or null address is the channel key); parser-js's 3.x function reports every defined parameter as redundant |
+| parser-js/asyncapi3-channel-parameters#9 | invalid case - parameters in components.channels | `asyncapi3-channel-parameters` is an alias of `channel-parameters`, implemented (as every parser-js id with a `spectral:asyncapi` equivalent) by Spectral's `asyncapi-channel-parameters`, which reports nothing for an address without parameters (an absent or null address is the channel key); parser-js's 3.x function reports every defined parameter as redundant |

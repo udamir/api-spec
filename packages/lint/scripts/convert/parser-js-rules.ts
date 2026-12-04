@@ -2,7 +2,8 @@
 // fast-lint fixtures (design 10 §10.4, `type: "lint"`). Each case keeps parser-js's own expectation under
 // `upstream`; when the parser-js rule has an equivalent in `spectral:asyncapi`, the case also records the result
 // of Spectral 6.17.1 with `spectral:asyncapi` restricted to the mapped rules as `expect` and flags a `divergence`
-// where the two differ. Cases of parser-js-only rules expect the upstream results under a `parser-js` ruleset.
+// where the two differ. Cases of parser-js-only rules expect the upstream results; the test selects their rule by its
+// parser-js id through the catalog (stage C11), and DIVERGENCES.md lists those that differ (`parser-js-divergent.ts`).
 //
 // Usage: node scripts/convert/parser-js-rules.ts
 // Reads $FAST_LINT_TEST_CORPUS/asyncapi-parser-js, writes packages/rulesets/test/fixtures/parser-js.
@@ -14,6 +15,7 @@ import { readUpstream } from "./parser-js-extract.ts"
 import type { UpstreamCase, UpstreamSuite } from "./parser-js-extract.ts"
 import { divergence, fixtureRuleset, runSpectral } from "./parser-js-spectral.ts"
 import type { RecordedResult } from "./parser-js-spectral.ts"
+import { PARSER_JS_ONLY_DIVERGENT } from "../../packages/rulesets/test/parser-js-divergent.ts"
 import { MAPPING } from "./parser-js-mapping.ts"
 import type { Mapping } from "./parser-js-mapping.ts"
 
@@ -108,6 +110,8 @@ interface Summary {
   readonly mapped: number
   readonly parserJsOnly: number
   readonly divergent: readonly Fixture[]
+  /** Cases of parser-js-only rules whose fast-lint results differ from the upstream expectation. */
+  readonly onlyDivergent: readonly Fixture[]
 }
 
 const summarize = (fixtures: readonly Fixture[]): Summary => {
@@ -117,6 +121,7 @@ const summarize = (fixtures: readonly Fixture[]): Summary => {
     mapped: mapped.length,
     parserJsOnly: fixtures.length - mapped.length,
     divergent: fixtures.filter((fixture) => fixture.divergence !== undefined),
+    onlyDivergent: fixtures.filter((fixture) => Object.hasOwn(PARSER_JS_ONLY_DIVERGENT, fixture.id)),
   }
 }
 
@@ -138,6 +143,17 @@ const divergencesMarkdown = (summary: Summary): string => {
     "|---|---|---|",
     ...rows,
     "",
+    "## parser-js-only rules",
+    "",
+    `The ${summary.parserJsOnly} cases of rules \`spectral:asyncapi\` has no equivalent for enable their rule by its parser-js id, an alias of a catalog rule (no \`parser-js\` ruleset; the \`ruleset\` of these fixtures only names the rule), compile it through the catalog with the parser-js and Spectral implementations and compare with parser-js's own expectation. ${summary.onlyDivergent.length} differ:`,
+    "",
+    "| Case | Name | Divergence |",
+    "|---|---|---|",
+    ...summary.onlyDivergent.map(
+      (fixture) =>
+        `| ${fixture.id} | ${caseName(fixture)} | ${String(PARSER_JS_ONLY_DIVERGENT[fixture.id]).replaceAll("|", "\\|")} |`,
+    ),
+    "",
   ].join("\n")
 }
 
@@ -145,7 +161,7 @@ const notice = (origin: SourceLine): string =>
   [
     "# asyncapi/parser-js ruleset tests",
     "",
-    `The fixtures in this folder are converted by \`scripts/convert/parser-js-rules.ts\` from asyncapi/parser-js (${origin.repository}, commit ${origin.commit}), the \`testRule\` scenarios of \`packages/parser/test/ruleset/rules\`. Each fixture keeps its source file and case name. \`upstream\` is parser-js's own expectation (\`match: "subset"\`: the results whose code is the parser-js rule, same count and order, each containing the listed fields). For rules with an equivalent in \`spectral:asyncapi\`, \`ruleset\` extends \`spectral:asyncapi\` (all off) with the mapped rules on and \`expect\` holds the result of Spectral 6.17.1 (\`match: "exact"\`); \`match: "error"\` marks a case on which Spectral throws (\`error\` holds its message); \`divergence\` flags a case whose upstream expectation differs from Spectral's results of the mapped rules. \`rule\` is the parser-js rule, \`spectralRules\` the mapped \`spectral:asyncapi\` rules, \`equivalence\` is \`same\` (same check, other name), \`partial\` (overlapping checks, see \`note\`) or \`none\`. Cases of parser-js-only rules have a \`ruleset\` extending \`parser-js\` and expect the upstream results. Documents are the upstream test documents written as JSON; sources in results are the document keys.`,
+    `The fixtures in this folder are converted by \`scripts/convert/parser-js-rules.ts\` from asyncapi/parser-js (${origin.repository}, commit ${origin.commit}), the \`testRule\` scenarios of \`packages/parser/test/ruleset/rules\`. Each fixture keeps its source file and case name. \`upstream\` is parser-js's own expectation (\`match: "subset"\`: the results whose code is the parser-js rule, same count and order, each containing the listed fields). For rules with an equivalent in \`spectral:asyncapi\`, \`ruleset\` extends \`spectral:asyncapi\` (all off) with the mapped rules on and \`expect\` holds the result of Spectral 6.17.1 (\`match: "exact"\`); \`match: "error"\` marks a case on which Spectral throws (\`error\` holds its message); \`divergence\` flags a case whose upstream expectation differs from Spectral's results of the mapped rules. \`rule\` is the parser-js rule, \`spectralRules\` the mapped \`spectral:asyncapi\` rules, \`equivalence\` is \`same\` (same check, other name), \`partial\` (overlapping checks, see \`note\`) or \`none\`. Cases of parser-js-only rules have a \`ruleset\` extending \`parser-js\` (a placeholder: the test selects the rule by its parser-js id through the unified catalog, where it is an alias) and expect the upstream results. Documents are the upstream test documents written as JSON; sources in results are the document keys.`,
     "",
     `Licence: ${origin.licence} (full text: \`LICENSE-APACHE-2.0\` at the repository root). The upstream NOTICE:`,
     "",
