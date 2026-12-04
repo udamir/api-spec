@@ -1,12 +1,24 @@
 // `component-name-unique` (C4b, Redocly's rule; natively the same): a schema, parameter, response or request body
 // name (the last segment of where it is defined, a file name without its extension for a whole file) is defined at one
 // place only. Places are files and pointers as written: the `$ref` as written (F4) gives the files of a multi-file API.
-// Options `schemas`, `parameters`, `responses`, `requestBodies` (`off` leaves the type out), `strategy: title`.
-// Redocly 2.87.0 `rules/oas3/component-name-unique.ts` (MIT, see NOTICE). Not ported: per-type `forceSeverity`.
+// Options `schemas`, `parameters`, `responses`, `requestBodies` (`off` leaves the type out, a severity name gives the
+// type's results that severity: Redocly's `forceSeverity`), `strategy: title`.
+// Redocly 2.87.0 `rules/oas3/component-name-unique.ts` (MIT, see NOTICE).
 
-import { getProp, getString, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import {
+  getProp,
+  getString,
+  SEVERITY,
+  type JsonPath,
+  type ModelNode,
+  type NativeReport,
+  type NativeRuleContext,
+  type Severity,
+} from "@fast-lint/core"
+import { quote } from "../messages.ts"
 import {
   implementation,
+  isRedocly,
   keysOf,
   option,
   rawNode,
@@ -22,6 +34,28 @@ const TYPES: Readonly<Record<string, string>> = {
   "oas:Parameter": "parameters",
   "oas:Response": "responses",
   "oas:RequestBody": "requestBodies",
+}
+
+/** The component kinds as the native message names them. */
+const KIND_NAMES: Readonly<Record<string, string>> = {
+  "oas:Schema": "Schema",
+  "oas:Parameter": "Parameter",
+  "oas:Response": "Response",
+  "oas:RequestBody": "Request body",
+}
+
+/** A name defined at several places: Redocly's list of the other places, natively the first and how many more. */
+const notUniqueMessage = (redocly: boolean, kind: string, name: string, others: readonly string[]): string => {
+  if (redocly)
+    return `Component '${String(TYPES[kind])}/${name}' is not unique. It is also defined at:\n${others.map((item) => `- ${item}`).join("\n")}`
+  const count = others.length - 1
+  const more = count === 0 ? "" : ` and ${String(count)} other ${count === 1 ? "place" : "places"}`
+  return `${String(KIND_NAMES[kind])} name ${quote(name)} is not unique; also defined at ${quote(others[0])}${more}`
+}
+
+const UNTITLED = {
+  redocly: "Schema must define a `title` when using `strategy: title`. Bundling fails without it.",
+  native: 'Schema has no "title", which the "title" naming strategy needs',
 }
 
 const escape = (segment: string | number): string => String(segment).replaceAll("~", "~0").replaceAll("/", "~1")
@@ -122,6 +156,18 @@ const reference = (request: NativeRuleRequest, node: ModelNode, context: NativeR
   else add(state, node.kind, place)
 }
 
+const SEVERITIES: ReadonlyMap<string, Severity> = new Map(Object.entries(SEVERITY))
+
+/**
+ * Redocly's per-type `forceSeverity`: a type's option set to a severity name (`error`, `warn`, `info`, `hint`) gives
+ * the type's results that severity instead of the rule's.
+ */
+const forced = (request: NativeRuleRequest, map: string): Pick<NativeReport, "severity"> => {
+  const value = option(request, map)
+  const severity = typeof value === "string" ? SEVERITIES.get(value) : undefined
+  return severity === undefined ? {} : { severity }
+}
+
 const body = (request: NativeRuleRequest): RuleBody<State> => ({
   on: ["oas:Document", ...Object.keys(TYPES)],
   create: () => ({ components: new Map(), untitled: new Map() }),
@@ -134,17 +180,19 @@ const body = (request: NativeRuleRequest): RuleBody<State> => ({
       if (entry.size < 2) continue
       const [kind = "", name = ""] = key.split(/\/(.*)/s)
       for (const [location, place] of entry) {
-        const others = [...entry.keys()].filter((item) => item !== location).map((item) => `- ${item}`)
+        const others = [...entry.keys()].filter((item) => item !== location)
         context.report({
-          message: `Component '${String(TYPES[kind])}/${name}' is not unique. It is also defined at:\n${others.join("\n")}`,
+          message: notUniqueMessage(isRedocly(request), kind, name, others),
           location: { source: place.source, path: placePath(place) },
+          ...forced(request, String(TYPES[kind])),
         })
       }
     }
     for (const place of state.untitled.values())
       context.report({
-        message: "Schema must define a `title` when using `strategy: title`. Bundling fails without it.",
+        message: isRedocly(request) ? UNTITLED.redocly : UNTITLED.native,
         location: { source: place.source, path: placePath(place) },
+        ...forced(request, "schemas"),
       })
   },
 })

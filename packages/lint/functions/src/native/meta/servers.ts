@@ -19,6 +19,7 @@ import {
   versionOf,
 } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"
+import { empty, missing, quote } from "../messages.ts"
 
 const SERVER = ["oas:Server", "asyncapi:Server"]
 const DOCUMENT = ["oas:Document", "asyncapi:Document"]
@@ -45,13 +46,9 @@ const nativeEmpty = (node: ModelNode, context: NativeRuleContext): void => {
   if (!isObject(node.value) || versionOf(node) === "oas2") return
   const asyncapi = node.kind === "asyncapi:Document"
   if (!hasOwn(node.value, "servers"))
-    context.report({ message: "API has no `servers`.", path: ["servers"], onKey: true })
+    context.report({ message: missing("API", "servers"), path: ["servers"], onKey: true })
   else if (isEmpty(getProp(node.value, "servers"), asyncapi))
-    context.report({
-      message: `API \`servers\` must be a non-empty ${asyncapi ? "object" : "array"}.`,
-      path: ["servers"],
-      onKey: true,
-    })
+    context.report({ message: empty("API", "servers"), path: ["servers"], onKey: true })
 }
 
 export const noEmptyServers = implementation({
@@ -98,6 +95,9 @@ const urlRule = (
     },
   })
 
+/** A server URL member as a message names it: `Server URL`, `Server "host"`. */
+const urlSubject = (member: string): string => `Server ${member === "url" ? "URL" : member}`
+
 const escape = (text: string): string => text.replace(/[\\^$*+?.()|[\]{}]/g, "\\$&")
 
 /** Redocly's host pattern with the given hosts: the host or a subdomain, followed by a path, port or query. */
@@ -129,7 +129,7 @@ export const noServerExampleCom = implementation({
     const pattern = hostPattern(strings(options["hosts"]))
     return urlRule("no-server-example.com", "root", (url, member) => {
       const host = pattern.exec(url)?.[2]
-      return host === undefined ? undefined : `Server \`${member}\` ${JSON.stringify(url)} points to ${host}.`
+      return host === undefined ? undefined : `${urlSubject(member)} ${quote(url)} points to ${quote(host)}`
     })
   },
 })
@@ -155,9 +155,7 @@ export const noServerTrailingSlash = implementation({
         xWebhooks: xWebhookServers,
       })
     return urlRule("no-server-trailing-slash", options["scope"] === "root" ? "root" : "all", (url, member) =>
-      url.endsWith("/") && url !== "/"
-        ? `Server \`${member}\` ${JSON.stringify(url)} must not end with a slash.`
-        : undefined,
+      url.endsWith("/") && url !== "/" ? `${urlSubject(member)} ${quote(url)} ends with a slash` : undefined,
     )
   },
 })

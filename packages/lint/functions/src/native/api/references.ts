@@ -5,7 +5,8 @@
 // `rules/oas3/spec-ref-siblings.ts` (MIT, see NOTICE).
 
 import { getPath, getProp, getString, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
-import { implementation, isRedocly, keysOf, oasVersion, rawNode, refTarget, resolveRef } from "./support.ts"
+import { notAllowed, quote, unresolved } from "../messages.ts"
+import { implementation, isRedocly, keysOf, oasVersion, rawNode, refTarget, resolveRef, worded } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { seenSet } from "./walk.ts"
 
@@ -36,10 +37,14 @@ const unresolvedBody = (request: NativeRuleRequest): RuleBody => ({
       const text = String(value)
       if (typeof value === "string" && isMappingRef(value)) {
         if (value.startsWith("#") && refTarget(context.root, value) === undefined)
-          context.report({ message: "Can't resolve $ref", path: ["mapping", name] })
+          context.report({ message: worded(request, "Can't resolve $ref", unresolved(value)), path: ["mapping", name] })
       } else if (!names.includes(text))
         context.report({
-          message: `Discriminator mapping value '${text}' does not point to an existing schema component.`,
+          message: worded(
+            request,
+            `Discriminator mapping value '${text}' does not point to an existing schema component.`,
+            `Discriminator mapping value ${quote(value)} does not name a schema component`,
+          ),
           path: ["mapping", name],
         })
     }
@@ -53,7 +58,7 @@ const unresolvedBody = (request: NativeRuleRequest): RuleBody => ({
       )
         continue
       context.report({
-        message: isRedocly(request) ? redoclyMessage(site.ref, site.message) : `Can't resolve $ref: ${site.message}`,
+        message: isRedocly(request) ? redoclyMessage(site.ref, site.message) : unresolved(site.ref),
         location: { source: site.source, path: site.path },
       })
     }
@@ -72,7 +77,18 @@ interface SiblingsState {
   readonly pending: Map<ModelNode, true>
 }
 
-const siblingsCheck = (reference: ModelNode, kind: string | undefined, context: NativeRuleContext): void => {
+/** A member next to a `$ref`. */
+const sibling = (redocly: boolean, member: string): string =>
+  redocly
+    ? `Property \`${member}\` is not expected here because it is defined alongside \`$ref\`.`
+    : notAllowed(`${quote(member)} next to "$ref"`)
+
+const siblingsCheck = (
+  reference: ModelNode,
+  kind: string | undefined,
+  context: NativeRuleContext,
+  redocly: boolean,
+): void => {
   if (kind === "oas:PathItem") return
   const version = oasVersion(context.root)
   const loose = version === "oas3_1" || version === "oas3_2"
@@ -80,7 +96,7 @@ const siblingsCheck = (reference: ModelNode, kind: string | undefined, context: 
   for (const key of keysOf(reference.value)) {
     if (key === "$ref" || (loose && (key === "summary" || key === "description"))) continue
     context.report({
-      message: `Property \`${key}\` is not expected here because it is defined alongside \`$ref\`.`,
+      message: sibling(redocly, key),
       at: reference,
       path: [key],
       onKey: true,
@@ -89,14 +105,14 @@ const siblingsCheck = (reference: ModelNode, kind: string | undefined, context: 
 }
 
 /** Members next to `$ref` in an `x-` member Redocly types as a specification extension. */
-const extensionSiblings = (node: ModelNode, context: NativeRuleContext): void => {
+const extensionSiblings = (node: ModelNode, context: NativeRuleContext, redocly: boolean): void => {
   for (const key of keysOf(node.value)) {
     const value = getProp(node.value, key)
     if (!key.startsWith("x-") || getString(value, "$ref") === undefined) continue
     for (const member of keysOf(value))
       if (member !== "$ref")
         context.report({
-          message: `Property \`${member}\` is not expected here because it is defined alongside \`$ref\`.`,
+          message: sibling(redocly, member),
           path: [key, member],
           onKey: true,
         })
@@ -143,16 +159,13 @@ const mapReferences = (node: ModelNode, context: NativeRuleContext): MapReferenc
     return [{ key, written: { value, source: written.source, path: written.path } }]
   })
 
-const SIBLING = (member: string): string =>
-  `Property \`${member}\` is not expected here because it is defined alongside \`$ref\`.`
-
-const mapSiblings = (node: ModelNode, context: NativeRuleContext): void => {
+const mapSiblings = (node: ModelNode, context: NativeRuleContext, redocly: boolean): void => {
   const loose = ["oas3_1", "oas3_2"].includes(oasVersion(context.root) ?? "")
   for (const { key, written } of mapReferences(node, context))
     for (const member of keysOf(written === undefined ? getProp(node.value, key) : written.value))
       if (member !== "$ref" && !(loose && (member === "summary" || member === "description")))
         context.report({
-          message: SIBLING(member),
+          message: sibling(redocly, member),
           onKey: true,
           ...(written === undefined
             ? { path: [key, member] }
@@ -163,21 +176,25 @@ const mapSiblings = (node: ModelNode, context: NativeRuleContext): void => {
 const isReference = (node: ModelNode): boolean => node.kind === "oas:Reference" || node.kind === "asyncapi:Reference"
 
 /** Each Reference node, with the kind of its target once the crawl reaches it (or at the end without one). */
-const siblingsBody = (): RuleBody<SiblingsState> => ({
-  on: ["Api", "oas:Reference", "asyncapi:Reference", ...TARGET_KINDS],
-  families: ["openapi", "asyncapi"],
-  create: () => ({ pending: new Map() }),
-  check: (node, context, state) => {
-    extensionSiblings(node, context)
-    mapSiblings(node, context)
-    const site = rawNode(node)
-    if (site !== node && state.pending.delete(site)) siblingsCheck(site, positionKind(site, node), context)
-    if (isReference(node)) state.pending.set(node, true)
-  },
-  finalize: (state, context) => {
-    for (const reference of state.pending.keys()) siblingsCheck(reference, positionKind(reference, undefined), context)
-  },
-})
+const siblingsBody = (request: NativeRuleRequest): RuleBody<SiblingsState> => {
+  const redocly = isRedocly(request)
+  return {
+    on: ["Api", "oas:Reference", "asyncapi:Reference", ...TARGET_KINDS],
+    families: ["openapi", "asyncapi"],
+    create: () => ({ pending: new Map() }),
+    check: (node, context, state) => {
+      extensionSiblings(node, context, redocly)
+      mapSiblings(node, context, redocly)
+      const site = rawNode(node)
+      if (site !== node && state.pending.delete(site)) siblingsCheck(site, positionKind(site, node), context, redocly)
+      if (isReference(node)) state.pending.set(node, true)
+    },
+    finalize: (state, context) => {
+      for (const reference of state.pending.keys())
+        siblingsCheck(reference, positionKind(reference, undefined), context, redocly)
+    },
+  }
+}
 
 /** Every kind a Reference node can point to. */
 const TARGET_KINDS = [
@@ -270,24 +287,25 @@ const firstOf = (seen: Seen, kind: string, value: unknown): boolean => {
 }
 
 /** Redocly types every `x-` member as a specification extension: a `$ref` object there is not allowed either. */
-const extensionRefs = (node: ModelNode, context: NativeRuleContext, seen: Seen): void => {
+const extensionRefs = (node: ModelNode, context: NativeRuleContext, seen: Seen, message: string): void => {
   for (const key of keysOf(node.value)) {
     const value = getProp(node.value, key)
     // Redocly's `any` visitor sees only references that resolve, each target once
     const target = getString(value, "$ref") === undefined ? undefined : resolveRef(context.root, value)
     if (key.startsWith("x-") && target !== undefined && firstOf(seen, "x-", target.value))
-      context.report({ message: "Field $ref is not expected here.", path: [key, "$ref"], onKey: true })
+      context.report({ message, path: [key, "$ref"], onKey: true })
   }
 }
 
-const strictBody = (): RuleBody<Seen> => ({
+const strictBody = (request: NativeRuleRequest): RuleBody<Seen> => ({
   on: ["oas:Document", ...TARGET_KINDS.filter((kind) => kind.startsWith("oas:"))],
   create: () => new Map(),
   check: (node, context, seen) => {
-    extensionRefs(node, context, seen)
+    const message = worded(request, "Field $ref is not expected here.", notAllowed('"$ref"', "in this position"))
+    extensionRefs(node, context, seen, message)
     for (const { key, written } of mapReferences(node, context))
       context.report({
-        message: "Field $ref is not expected here.",
+        message,
         onKey: true,
         ...(written === undefined
           ? { path: [key, "$ref"] }
@@ -299,10 +317,8 @@ const strictBody = (): RuleBody<Seen> => ({
     if (allowed) return
     const site = rawNode(node)
     const written = writtenAt(node, context)
-    if (written !== undefined)
-      context.report({ message: "Field $ref is not expected here.", location: written, onKey: true })
-    else if (site !== node)
-      context.report({ message: "Field $ref is not expected here.", at: site, path: ["$ref"], onKey: true })
+    if (written !== undefined) context.report({ message, location: written, onKey: true })
+    else if (site !== node) context.report({ message, at: site, path: ["$ref"], onKey: true })
   },
 })
 

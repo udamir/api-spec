@@ -6,7 +6,7 @@
 
 import { getProp, isObject, type ModelNode, type NativeRule, type NativeRuleContext } from "@fast-lint/core"
 import { below, xWebhookSecurity, type Problem } from "./operations.ts"
-import { ASYNC3_HOLDERS, checkSchemeList, type Async3Checks } from "./security-async3.ts"
+import { ASYNC3_HOLDERS, checkSchemeList, SCOPES_REFERENCE, type Async3Checks } from "./security-async3.ts"
 import { declaredScopes, isServerSecurity, isUndefinedScheme, schemeNamed } from "./security-schemes.ts"
 import {
   API,
@@ -21,6 +21,8 @@ import {
   versionOf,
 } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"
+import { notDefined, quote } from "../messages.ts"
+import { suggestionsFor } from "../suggest.ts"
 
 const REQUIREMENT = ["oas:SecurityRequirement", "asyncapi:SecurityRequirement"]
 
@@ -31,9 +33,9 @@ interface Messages {
 }
 
 const NATIVE_MESSAGES: Messages = {
-  undefinedScheme: (name) => `Security scheme "${name}" is not defined.`,
-  noScopes: (name) => `Security requirement "${name}" must list at least one scope.`,
-  undefinedScope: (scope, name) => `Scope "${scope}" is not defined in security scheme "${name}".`,
+  undefinedScheme: (name) => notDefined("Security scheme", name),
+  noScopes: (name) => `Security requirement ${quote(name)} lists no scopes`,
+  undefinedScope: (scope, name) => notDefined("Scope", scope, `security scheme ${quote(name)}`),
 }
 
 const REDOCLY_MESSAGES: Messages = {
@@ -58,14 +60,20 @@ const checkScopes = ({ root, name, scopes }: Requirement, checks: Checks, report
   const scheme = schemeNamed(root, name)
   if (getProp(scheme, "type") !== "oauth2") return
   const list: unknown[] = Array.isArray(scopes) ? scopes : []
+  const reference = checks.redocly ? SCOPES_REFERENCE : {}
   if (checks.requireScopes && list.length === 0) {
-    report({ message: checks.messages.noScopes(name), path: [name], onKey: true })
+    report({ message: checks.messages.noScopes(name), path: [name], onKey: true, ...reference })
     return
   }
   const declared = declaredScopes(root, scheme)
   list.forEach((scope, i) => {
     if (typeof scope === "string" && !declared.includes(scope))
-      report({ message: checks.messages.undefinedScope(scope, name), path: [name, i] })
+      report({
+        message: checks.messages.undefinedScope(scope, name),
+        path: [name, i],
+        suggest: suggestionsFor(scope, declared),
+        ...reference,
+      })
   })
 }
 

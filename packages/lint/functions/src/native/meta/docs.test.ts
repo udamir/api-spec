@@ -22,16 +22,14 @@ const document = oas3({
 
 describe("operation-description", () => {
   it("natively: OpenAPI and AsyncAPI operations", () => {
-    expect(run(operationDescription, document)).toEqual([
-      "/paths/~1p/post/description^ Operation has an empty description.",
-    ])
+    expect(run(operationDescription, document)).toEqual(['/paths/~1p/post/description^ Operation has no "description"'])
     const channels = { c: { publish: { description: "P" }, subscribe: {} } }
     expect(run(operationDescription, async2({ channels }))).toEqual([
-      "/channels/c/subscribe/description^ Operation has no description.",
+      '/channels/c/subscribe/description^ Operation has no "description"',
     ])
     const operations = { o: { action: "send", channel: { $ref: "#/channels/c" } } }
     expect(run(operationDescription, async3({ channels: { c: {} }, operations }))).toEqual([
-      "/operations/o/description^ Operation has no description.",
+      '/operations/o/description^ Operation has no "description"',
     ])
   })
 
@@ -45,7 +43,7 @@ describe("operation-description", () => {
 
 describe("operation-summary", () => {
   it("natively and under Redocly", () => {
-    expect(run(operationSummary, document)).toEqual(["/paths/~1p/post/summary^ Operation has an empty summary."])
+    expect(run(operationSummary, document)).toEqual(['/paths/~1p/post/summary^ Operation has an empty "summary"'])
     expect(redocly(operationSummary, document)).toEqual([
       "/paths/~1p/post/summary^ Operation object `summary` must be non-empty string.",
       "/x-webhooks/hook/post/summary^ Operation object should contain `summary` field.",
@@ -56,13 +54,13 @@ describe("operation-summary", () => {
 describe("parameter-description", () => {
   it("natively: every Parameter of OpenAPI and AsyncAPI", () => {
     expect(run(parameterDescription, document)).toEqual([
-      "/components/parameters/d/description^ Parameter has no description.",
-      '/paths/~1p/get/parameters/0/description^ Parameter "c" has an empty description.',
-      '/paths/~1p/parameters/0/description^ Parameter "a" has no description.',
+      '/components/parameters/d/description^ Parameter has no "description"',
+      '/paths/~1p/get/parameters/0/description^ Parameter "c" has an empty "description"',
+      '/paths/~1p/parameters/0/description^ Parameter "a" has no "description"',
     ])
     const channels = { "a/{id}": { parameters: { id: {} } } }
     expect(run(parameterDescription, async2({ channels }))).toEqual([
-      "/channels/a~1{id}/parameters/id/description^ Parameter has no description.",
+      '/channels/a~1{id}/parameters/id/description^ Parameter has no "description"',
     ])
   })
 

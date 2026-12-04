@@ -17,6 +17,7 @@ import {
   type CheckedRule,
 } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"
+import { empty, quote, unused } from "../messages.ts"
 
 const SERVER = ["oas:Server", "asyncapi:Server"]
 
@@ -46,11 +47,11 @@ const checkUsage = (server: unknown, facets: Facets, report: (problem: Problem) 
     for (const { member, url } of urls)
       for (const name of new Set(urlVariables(url)))
         if (!defined.includes(name))
-          report({ message: `Server variable "${name}" is used in \`${member}\` but not defined.`, path: [member] })
+          report({ message: `Server variable ${quote(name)} used in ${quote(member)} is not defined`, path: [member] })
   if (facets.unused)
     for (const name of defined.filter((key) => !used.has(key)))
       report({
-        message: `Server variable "${name}" is defined but not used.`,
+        message: unused("Server variable", name),
         path: ["variables", name],
         onKey: true,
         from: { path: [urls[0]?.member ?? "url"] },
@@ -64,11 +65,11 @@ const checkEnums = (server: unknown, facets: Facets, report: (problem: Problem) 
     const values = getProp(variable, "enum")
     if (!Array.isArray(values)) continue
     if (facets.emptyEnum && values.length === 0)
-      report({ message: `Server variable "${name}" has an empty \`enum\`.`, path: ["variables", name, "enum"] })
+      report({ message: empty(`Server variable ${quote(name)}`, "enum"), path: ["variables", name, "enum"] })
     const fallback = getProp(variable, "default")
     if (facets.defaultNotInEnum && fallback !== undefined && values.length > 0 && !values.includes(fallback))
       report({
-        message: `Server variable "${name}" has a default not listed in its \`enum\`.`,
+        message: `Default ${quote(fallback)} of server variable ${quote(name)} is not in its "enum"`,
         path: ["variables", name, "default"],
       })
   }

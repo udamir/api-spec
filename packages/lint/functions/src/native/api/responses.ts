@@ -12,8 +12,9 @@ import {
   type ModelNode,
   type NativeRuleContext,
 } from "@fast-lint/core"
+import { empty, missing, quote } from "../messages.ts"
 import { reportAt, resolveSchema, schemaHasProperty } from "./schemas.ts"
-import { implementation, keysOf, option, resolveRef, siteKey } from "./support.ts"
+import { implementation, isRedocly, keysOf, option, resolveRef, siteKey, worded } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { seenSet } from "./walk.ts"
 
@@ -53,7 +54,11 @@ const containsHeaderBody = (request: NativeRuleRequest): RuleBody => ({
       for (const header of namesFor(request, response.key))
         if (!headers.includes(header.toLowerCase()))
           reportAt(context, node, {
-            message: `Response object must contain a "${header}" header.`,
+            message: worded(
+              request,
+              `Response object must contain a "${header}" header.`,
+              `Response ${quote(response.key)} has no header ${quote(header)}`,
+            ),
             path: [...response.path, "headers"],
             onKey: true,
           })
@@ -93,7 +98,11 @@ const containsPropertyBody = (request: NativeRuleRequest): RuleBody => ({
         for (const name of namesFor(request, response.key))
           if (!getProp(properties, name))
             reportAt(context, node, {
-              message: `Response object must contain a top-level "${name}" property.`,
+              message: worded(
+                request,
+                `Response object must contain a top-level "${name}" property.`,
+                `Response ${quote(response.key)} schema has no top-level property ${quote(name)}`,
+              ),
               path: [...schema.path, "properties"],
               onKey: true,
             })
@@ -104,19 +113,32 @@ const containsPropertyBody = (request: NativeRuleRequest): RuleBody => ({
 
 const PROBLEM_JSON = "application/problem+json"
 
+/** A problem details media type without a `schema` (absent) or with an empty one. */
+const schemaMessage = (redocly: boolean, absent: boolean): string => {
+  if (redocly)
+    return absent
+      ? "MediaType object should contain `schema` field."
+      : "MediaType object `schema` must be non-empty string."
+  return absent ? missing("Media type", "schema") : empty("Media type", "schema")
+}
+
+/** A problem details schema without a `type` or `title` property. */
+const propertyMessage = (redocly: boolean, field: string): string =>
+  redocly
+    ? `SchemaProperties object should contain \`${field}\` field.`
+    : `Problem details schema has no property ${quote(field)}`
+
 /** The `application/problem+json` media type of a 4xx response: its schema has `type` and `title`. */
 const problemDetails = (
   node: ModelNode,
   context: NativeRuleContext,
   media: { value: unknown; path: JsonPath },
+  redocly: boolean,
 ): void => {
   if (!isPlainObject(media.value)) return
   const schemaRef = media.value["schema"]
   if (schemaRef === undefined || !schemaRef) {
-    const message =
-      schemaRef === undefined
-        ? "MediaType object should contain `schema` field."
-        : "MediaType object `schema` must be non-empty string."
+    const message = schemaMessage(redocly, schemaRef === undefined)
     reportAt(context, node, { message, path: [...media.path, "schema"], onKey: true })
     return
   }
@@ -125,13 +147,13 @@ const problemDetails = (
   for (const field of ["type", "title"])
     if (!schemaHasProperty(context.root, schemaRef, field))
       reportAt(context, node, {
-        message: `SchemaProperties object should contain \`${field}\` field.`,
+        message: propertyMessage(redocly, field),
         path: isObject(getProp(schema.value, "properties")) ? [...schema.path, "properties", field] : schema.path,
         onKey: true,
       })
 }
 
-const rfc7807Body = (): RuleBody<ReturnType<typeof seenSet>> => ({
+const rfc7807Body = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => ({
   on: ["oas:Response"],
   create: seenSet,
   check: (node, context, seen) => {
@@ -139,11 +161,19 @@ const rfc7807Body = (): RuleBody<ReturnType<typeof seenSet>> => ({
     const content = getProp(node.value, "content")
     const written = getProp(content, PROBLEM_JSON)
     if (!isObject(content) || !written) {
-      context.report({ message: "Response `4xx` must have content-type `application/problem+json`.", onKey: true })
+      context.report({
+        message: worded(
+          request,
+          "Response `4xx` must have content-type `application/problem+json`.",
+          `Response ${quote(siteKey(node))} has no ${quote(PROBLEM_JSON)} content`,
+        ),
+        onKey: true,
+      })
       return
     }
     const target = getProp(written, "$ref") === undefined ? undefined : resolveRef(context.root, written)
-    problemDetails(node, context, target ?? { value: written, path: [...node.path, "content", PROBLEM_JSON] })
+    const media = target ?? { value: written, path: [...node.path, "content", PROBLEM_JSON] }
+    problemDetails(node, context, media, isRedocly(request))
   },
 })
 

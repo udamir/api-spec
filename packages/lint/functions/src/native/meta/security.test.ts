@@ -26,17 +26,17 @@ const external = () => ({ source: "a.yaml", path: [], ref: "schemes.yaml" })
 describe("operation-security-defined", () => {
   it("natively: schemes defined and OAuth2 scopes declared", () => {
     expect(run(operationSecurityDefined, openapi)).toEqual([
-      '/paths/~1p/get/security/0/missing^ Security scheme "missing" is not defined.',
-      '/security/0/oauth/1 Scope "admin" is not defined in security scheme "oauth".',
+      '/paths/~1p/get/security/0/missing^ Security scheme "missing" is not defined',
+      '/security/0/oauth/1 Scope "admin" is not defined in security scheme "oauth"',
     ])
     expect(run(operationSecurityDefined, openapi, { options: { requireScopes: true } })).toEqual([
-      '/paths/~1p/get/security/0/missing^ Security scheme "missing" is not defined.',
-      '/paths/~1p/get/security/1/oauth^ Security requirement "oauth" must list at least one scope.',
-      '/paths/~1p/get/security/2/oauth^ Security requirement "oauth" must list at least one scope.',
-      '/security/0/oauth/1 Scope "admin" is not defined in security scheme "oauth".',
+      '/paths/~1p/get/security/0/missing^ Security scheme "missing" is not defined',
+      '/paths/~1p/get/security/1/oauth^ Security requirement "oauth" lists no scopes',
+      '/paths/~1p/get/security/2/oauth^ Security requirement "oauth" lists no scopes',
+      '/security/0/oauth/1 Scope "admin" is not defined in security scheme "oauth"',
     ])
     expect(run(operationSecurityDefined, openapi, { facets: ["scheme"] })).toEqual([
-      '/paths/~1p/get/security/0/missing^ Security scheme "missing" is not defined.',
+      '/paths/~1p/get/security/0/missing^ Security scheme "missing" is not defined',
     ])
   })
 
@@ -46,13 +46,13 @@ describe("operation-security-defined", () => {
       security: [{ o: ["a", "b"], n: ["c"] }],
     })
     expect(run(operationSecurityDefined, swagger)).toEqual([
-      '/security/0/n/0 Scope "c" is not defined in security scheme "n".',
-      '/security/0/o/1 Scope "b" is not defined in security scheme "o".',
+      '/security/0/n/0 Scope "c" is not defined in security scheme "n"',
+      '/security/0/o/1 Scope "b" is not defined in security scheme "o"',
     ])
     const uri = oas3({ security: [{ "https://x.test/s#a": [] }, { "a b": [] }, { plain: [] }] }, "3.2.0")
     expect(run(operationSecurityDefined, uri)).toEqual([
-      '/security/1/a b^ Security scheme "a b" is not defined.',
-      '/security/2/plain^ Security scheme "plain" is not defined.',
+      '/security/1/a b^ Security scheme "a b" is not defined',
+      '/security/2/plain^ Security scheme "plain" is not defined',
     ])
   })
 
@@ -77,12 +77,12 @@ describe("operation-security-defined", () => {
       },
     })
     expect(run(operationSecurityDefined, document)).toEqual([
-      '/channels/c/subscribe/security/0/none^ Security scheme "none" is not defined.',
-      '/channels/c/subscribe/security/1/o/1 Scope "b" is not defined in security scheme "o".',
+      '/channels/c/subscribe/security/0/none^ Security scheme "none" is not defined',
+      '/channels/c/subscribe/security/1/o/1 Scope "b" is not defined in security scheme "o"',
     ])
     expect(run(serverSecurityDefined, document)).toEqual([
-      '/servers/s/security/0/nope^ Security scheme "nope" is not defined.',
-      '/servers/s/security/1/o/0 Scope "z" is not defined in security scheme "o".',
+      '/servers/s/security/0/nope^ Security scheme "nope" is not defined',
+      '/servers/s/security/1/o/0 Scope "z" is not defined in security scheme "o"',
     ])
     // Redocly's scopes rule covers server requirements too; its scheme part of servers is server-security-defined's
     expect(redocly(operationSecurityDefined, document, { facets: ["scopes"] })).toEqual([
@@ -132,19 +132,19 @@ describe("operation-security-defined", () => {
 
   it("AsyncAPI 3: `$ref`s into components.securitySchemes, scopes among the flows' available scopes", () => {
     expect(run(operationSecurityDefined, async3Document)).toEqual([
-      '/components/securitySchemes/o/scopes/1 Scope "write" is not defined in the available scopes of the security scheme\'s flows.',
-      "/operations/o/security/2^ Security scheme `$ref` must point to `#/components/securitySchemes`.",
+      '/components/securitySchemes/o/scopes/1 Scope "write" is not defined in the flows of the security scheme',
+      '/operations/o/security/2^ Reference "#/components/securitySchemes/o/flows" does not point into "#/components/securitySchemes"',
     ])
     expect(run(serverSecurityDefined, async3Document)).toEqual([
-      "/servers/s/security/0^ Security scheme `$ref` must point to `#/components/securitySchemes`.",
-      '/servers/s/security/1/scopes/0 Scope "q" is not defined in the available scopes of the security scheme\'s flows.',
+      '/servers/s/security/0^ Reference "#/components/schemas/X" does not point into "#/components/securitySchemes"',
+      '/servers/s/security/1/scopes/0 Scope "q" is not defined in the flows of the security scheme',
     ])
     const required = async3({
       operations: { o: { action: "send", security: [{ $ref: "#/components/securitySchemes/none" }] } },
       components: { securitySchemes: { none: { type: "oauth2", flows: {} } } },
     })
     expect(run(operationSecurityDefined, required, { options: { requireScopes: true } })).toEqual([
-      "/components/securitySchemes/none^ Security scheme must list at least one scope.",
+      "/components/securitySchemes/none^ Security scheme lists no scopes",
     ])
     expect(
       redocly(operationSecurityDefined, required, { facets: ["scopes"], options: { requireScopes: true } }),

@@ -24,23 +24,25 @@ describe("operation-4xx-response", () => {
   })
 
   it("every operation below paths and its callbacks has a 4XX response (both profiles)", () => {
-    const expected = [
-      "/paths//a/get/responses@key Operation must have at least one `4XX` response.",
-      "/paths//a/delete/responses@key Operation must have at least one `4XX` response.",
-      "/paths//a/patch/responses@key Operation must have at least one `4XX` response.",
-      "/paths//a/patch/callbacks/cb/{$url}/post/responses@key Operation must have at least one `4XX` response.",
+    const at = [
+      "/paths//a/get/responses@key",
+      "/paths//a/delete/responses@key",
+      "/paths//a/patch/responses@key",
+      "/paths//a/patch/callbacks/cb/{$url}/post/responses@key",
     ]
     const { native, redocly } = runBoth(rule, document)
-    expect(native.toSorted()).toEqual(expected.toSorted())
-    expect(redocly.toSorted()).toEqual(expected.toSorted())
+    expect(native.toSorted()).toEqual(at.map((place) => `${place} Operation has no 4XX response`).toSorted())
+    expect(redocly.toSorted()).toEqual(
+      at.map((place) => `${place} Operation must have at least one \`4XX\` response.`).toSorted(),
+    )
   })
 
   it("webhooks with validateWebhooks; excludedMethods skip operations by method", () => {
     const options = { validateWebhooks: true, excludedMethods: ["GET", "patch"] }
     expect(runNative(rule, document, { options }).toSorted()).toEqual([
-      "/paths//a/delete/responses@key Operation must have at least one `4XX` response.",
-      "/paths//a/patch/callbacks/cb/{$url}/post/responses@key Operation must have at least one `4XX` response.",
-      "/webhooks/hook/post/responses@key Operation must have at least one `4XX` response.",
+      "/paths//a/delete/responses@key Operation has no 4XX response",
+      "/paths//a/patch/callbacks/cb/{$url}/post/responses@key Operation has no 4XX response",
+      "/webhooks/hook/post/responses@key Operation has no 4XX response",
     ])
   })
 })
@@ -50,7 +52,13 @@ describe("no-ambiguous-paths", () => {
     const paths = Object.fromEntries(
       ["/a/{id}", "/a/b", "/{x}/b", "/a/{id}/c", "/a/{other}", "/b/{id}"].map((key) => [key, {}]),
     )
-    expect(runBoth(AMBIGUOUS_PATH_RULES["no-ambiguous-paths"], openapi("3.0.3", { paths })).native).toEqual([
+    const both = runBoth(AMBIGUOUS_PATH_RULES["no-ambiguous-paths"], openapi("3.0.3", { paths }))
+    expect(both.native).toEqual([
+      '/paths//{x}/b@key Path "/{x}/b" is ambiguous with path "/a/{id}"',
+      '/paths//a/{other}@key Path "/a/{other}" is ambiguous with path "/a/{id}"',
+      '/paths//b/{id}@key Path "/b/{id}" is ambiguous with path "/{x}/b"',
+    ])
+    expect(both.redocly).toEqual([
       "/paths//{x}/b@key Paths should resolve unambiguously. Found two ambiguous paths: `/a/{id}` and `/{x}/b`.",
       "/paths//a/{other}@key Paths should resolve unambiguously. Found two ambiguous paths: `/a/{id}` and `/a/{other}`.",
       "/paths//b/{id}@key Paths should resolve unambiguously. Found two ambiguous paths: `/{x}/b` and `/b/{id}`.",

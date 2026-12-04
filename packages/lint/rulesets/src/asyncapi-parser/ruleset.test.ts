@@ -1,6 +1,7 @@
 // parser-js's rules as catalog implementations: the compiled table, the function stand-ins and which requests the
 // provider serves (the rule scenarios are in test/parser-js.test.ts).
 
+import { messageStyleProblems } from "@fast-lint/functions/native"
 import { describe, expect, it } from "vite-plus/test"
 import { resolveRuleId } from "../catalog/aliases.ts"
 import { targetSetting } from "../catalog/cells.ts"
@@ -11,6 +12,7 @@ import {
   asyncApiParserFunctions,
   asyncApiParserImplementation,
   asyncApiParserRuleset,
+  NATIVE_MESSAGES,
   stub,
 } from "./ruleset.ts"
 
@@ -97,6 +99,44 @@ describe("asyncApiParserImplementation", () => {
       aliases: [...shared.rule.aliases, { ...(shared.rule.aliases[0] ?? never()), vendor: "vacuum", id: "x" }],
     }
     expect(served({ ...shared, rule })).toEqual([])
+  })
+})
+
+const messages = (input: ImplementationRequest): (string | null)[] => provider(input).map((piece) => piece.rule.message)
+
+describe("native wording", () => {
+  it("gives the native profile fast-lint's message; a parser-js id keeps parser-js's", () => {
+    expect(messages(request("native", "api-id-uri"))).toEqual(['AsyncAPI document has no "id"'])
+    expect(messages(request("spectral", "asyncapi-id"))).toEqual([null])
+    expect(messages(request("native", "operation-messages-from-referred-channel"))).toEqual([
+      "Message is not one of the messages of the operation's channel",
+    ])
+    expect(messages(request("spectral", "asyncapi3-operation-messages-from-referred-channel"))).toEqual(["{{error}}"])
+    const first = provider(request("native", "api-id-uri"))[0]?.rule
+    expect(provider(request("native", "api-id-uri"))[0]?.rule).toBe(first)
+  })
+
+  it("words every parser-js rule that serves the native profile, by the style guide", () => {
+    const servedNatively = [...catalog.rules.values()]
+      .filter(
+        (rule) =>
+          rule.native?.behaviour === "asyncapi-parser" || rule.aliases.every((a) => a.vendor === "asyncapi-parser"),
+      )
+      .flatMap((rule) => rule.aliases.filter((alias) => alias.vendor === "asyncapi-parser").map((alias) => alias.id))
+      .filter((id) => ASYNCAPI_PARSER_RULE_IDS.includes(id))
+    expect(servedNatively.toSorted()).toEqual(Object.keys(NATIVE_MESSAGES).toSorted())
+    for (const message of Object.values(NATIVE_MESSAGES)) expect(messageStyleProblems(message), message).toEqual([])
+  })
+
+  it("keeps a rule without a native message as parser-js has it", () => {
+    const unused = request("native", "message-messageId", ["async2"])
+    const rule: CatalogRule = {
+      ...unused.rule,
+      aliases: unused.rule.aliases.map((alias) => ({ ...alias, id: "asyncapi2-unused-securityScheme" })),
+    }
+    expect(provider({ ...unused, rule }).map((piece) => piece.rule)).toEqual([
+      asyncApiParserRuleset().rules["asyncapi2-unused-securityScheme"],
+    ])
   })
 })
 

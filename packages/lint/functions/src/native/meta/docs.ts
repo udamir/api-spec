@@ -16,6 +16,7 @@ import {
   resolveOptions,
 } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"
+import { empty, missing, quote } from "../messages.ts"
 
 /** Redocly's `validateDefinedAndNonEmpty` on an object of a Redocly type. */
 const redoclyMember =
@@ -32,8 +33,8 @@ const nativeMember =
   (value, report) => {
     const member = getProp(value, field)
     if (member) return
-    const problem = member === undefined ? `has no ${field}` : `has an empty ${field}`
-    report({ message: `${subject(value)} ${problem}.`, path: [field], onKey: true })
+    const message = member === "" ? empty(subject(value), field) : missing(subject(value), field)
+    report({ message, path: [field], onKey: true })
   }
 
 const operationDocs = (name: string, field: string, families: typeKind) =>
@@ -71,7 +72,7 @@ const redoclyParameter: ObjectCheck = (value, report) => {
 
 const parameterName = (value: unknown): string => {
   const name = getString(value, "name")
-  return name === undefined ? "Parameter" : `Parameter ${JSON.stringify(name)}`
+  return name === undefined ? "Parameter" : `Parameter ${quote(name)}`
 }
 
 export const parameterDescription = implementation({

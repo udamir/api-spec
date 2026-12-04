@@ -18,25 +18,25 @@ const document = oas3({
 describe("server-variables", () => {
   it("natively: four facets on every Server object", () => {
     expect(run(serverVariables, document)).toEqual([
-      '/paths/~1p/get/servers/0/url Server variable "x" is used in `url` but not defined.',
-      '/servers/0/url Server variable "b" is used in `url` but not defined.',
-      '/servers/0/variables/a/default Server variable "a" has a default not listed in its `enum`.',
-      '/servers/0/variables/c^ Server variable "c" is defined but not used.',
-      '/servers/1/variables/d/enum Server variable "d" has an empty `enum`.',
+      '/paths/~1p/get/servers/0/url Server variable "x" used in "url" is not defined',
+      '/servers/0/url Server variable "b" used in "url" is not defined',
+      '/servers/0/variables/a/default Default "x" of server variable "a" is not in its "enum"',
+      '/servers/0/variables/c^ Server variable "c" is not used',
+      '/servers/1/variables/d/enum Server variable "d" has an empty "enum"',
     ])
     expect(run(serverVariables, document, { facets: ["empty-enum"] })).toEqual([
-      '/servers/1/variables/d/enum Server variable "d" has an empty `enum`.',
+      '/servers/1/variables/d/enum Server variable "d" has an empty "enum"',
     ])
   })
 
   it("AsyncAPI 3: `host` and `pathname`", () => {
     const servers = { s: { host: "{h}.test", pathname: "/{p}", protocol: "mqtt", variables: { h: {}, q: {} } }, t: {} }
     expect(run(serverVariables, async3({ servers }))).toEqual([
-      '/servers/s/pathname Server variable "p" is used in `pathname` but not defined.',
-      '/servers/s/variables/q^ Server variable "q" is defined but not used.',
+      '/servers/s/pathname Server variable "p" used in "pathname" is not defined',
+      '/servers/s/variables/q^ Server variable "q" is not used',
     ])
     expect(run(serverVariables, async3({ servers: { t: { protocol: "p", variables: { v: {} } } } }))).toEqual([
-      '/servers/t/variables/v^ Server variable "v" is defined but not used.',
+      '/servers/t/variables/v^ Server variable "v" is not used',
     ])
   })
 

@@ -64,6 +64,10 @@ export const implementation = <S>(
 
 export const isRedocly = (request: NativeRuleRequest): boolean => request.profile === "redocly"
 
+/** The message of the request's profile: Redocly's text, or fast-lint's (`docs/rule-messages.md`). */
+export const worded = (request: NativeRuleRequest, redocly: string, native: string): string =>
+  isRedocly(request) ? redocly : native
+
 /** The rule checks the facet: the request names it, or names no facet of the rule (`null`). */
 export const facetOn = (request: NativeRuleRequest, facet: string): boolean =>
   request.facets.includes(facet) || request.facets.includes(null)

@@ -42,9 +42,9 @@ describe("request-mime-type and response-mime-type", () => {
     expect(runBoth(rule("request-mime-type"), doc, { options })).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/post/requestBody/content/text/plain@key Mime type "text/plain" is not allowed",
-          "/paths//a/post/callbacks/cb/{$url}/post/responses/200/content/text/xml@key Mime type "text/xml" is not allowed",
-          "/webhooks/hook/post/responses/200/content/image/gif@key Mime type "image/gif" is not allowed",
+          "/paths//a/post/requestBody/content/text/plain@key Media type "text/plain" is not allowed; allowed: "application/json"",
+          "/paths//a/post/callbacks/cb/{$url}/post/responses/200/content/text/xml@key Media type "text/xml" is not allowed; allowed: "application/json"",
+          "/webhooks/hook/post/responses/200/content/image/gif@key Media type "image/gif" is not allowed; allowed: "application/json"",
         ],
         "redocly": [
           "/paths//a/post/requestBody/content/text/plain@key Mime type "text/plain" is not allowed",
@@ -56,9 +56,9 @@ describe("request-mime-type and response-mime-type", () => {
     expect(runBoth(rule("response-mime-type"), doc, { options })).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/post/responses/200/content/text/html@key Mime type "text/html" is not allowed",
-          "/paths//a/post/callbacks/cb/{$url}/post/requestBody/content/text/csv@key Mime type "text/csv" is not allowed",
-          "/webhooks/hook/post/requestBody/content/image/png@key Mime type "image/png" is not allowed",
+          "/paths//a/post/responses/200/content/text/html@key Media type "text/html" is not allowed; allowed: "application/json"",
+          "/paths//a/post/callbacks/cb/{$url}/post/requestBody/content/text/csv@key Media type "text/csv" is not allowed; allowed: "application/json"",
+          "/webhooks/hook/post/requestBody/content/image/png@key Media type "image/png" is not allowed; allowed: "application/json"",
         ],
         "redocly": [
           "/paths//a/post/responses/200/content/text/html@key Mime type "text/html" is not allowed",
@@ -78,7 +78,7 @@ describe("request-mime-type and response-mime-type", () => {
     expect(runBoth(rule("request-mime-type"), swagger, { options })).toMatchInlineSnapshot(`
       {
         "native": [
-          "/consumes/0@key Mime type "text/plain" is not allowed",
+          "/consumes/0@key Media type "text/plain" is not allowed; allowed: "application/json"",
         ],
         "redocly": [
           "/0@key Mime type "text/plain" is not allowed",
@@ -88,8 +88,8 @@ describe("request-mime-type and response-mime-type", () => {
     expect(runBoth(rule("response-mime-type"), swagger, { options })).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/get/produces/0@key Mime type "text/html" is not allowed",
-          "/paths//a/get/produces/1@key Mime type "3" is not allowed",
+          "/paths//a/get/produces/0@key Media type "text/html" is not allowed; allowed: "application/json"",
+          "/paths//a/get/produces/1@key Media type 3 is not allowed; allowed: "application/json"",
         ],
         "redocly": [
           "/paths//a/get/0@key Mime type "text/html" is not allowed",
@@ -97,6 +97,13 @@ describe("request-mime-type and response-mime-type", () => {
         ],
       }
     `)
+  })
+
+  it("names no allowed media type natively when the list is empty", () => {
+    const swagger = openapi("2.0", { consumes: ["a/b"] })
+    expect(runNative(rule("request-mime-type"), swagger, { options: { allowedValues: [] } })).toEqual([
+      '/consumes/0@key Media type "a/b" is not allowed; allowed: none',
+    ])
   })
 
   it("throw without allowedValues, as Redocly's rule does", () => {

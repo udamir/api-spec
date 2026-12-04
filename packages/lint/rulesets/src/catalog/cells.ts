@@ -21,14 +21,50 @@ import type {
 /** A key that identifies a cell. */
 export const cellKey = (cell: Cell): string => `${cell.rule}\u0000${cell.version}\u0000${cell.facet ?? ""}`
 
+/** What separates a twin alias's id from the facet of its cells (`undefined@path-params-defined`, D-90). */
+const TWIN = "@"
+
+/**
+ * True when an earlier alias of the same vendor selects the same cells: the same facets in a version both have
+ * (Redocly's `path-params-defined` beside
+ * `path-parameters-defined`): such a twin gets its own cells, so both vendor ids report, as the vendor does (D-90).
+ */
+const isTwin = (rule: CatalogRule, alias: CatalogAlias): boolean => {
+  const index = rule.aliases.indexOf(alias)
+  const facets = JSON.stringify(alias.facets)
+  return rule.aliases
+    .slice(0, Math.max(index, 0))
+    .some(
+      (other) =>
+        other.vendor === alias.vendor &&
+        JSON.stringify(other.facets) === facets &&
+        other.versions.some((version) => alias.versions.includes(version)),
+    )
+}
+
+/** The twin alias id a cell's facet names (`<facet>@<alias>`); undefined for the cells every alias shares. */
+export const twinAliasOf = (facet: string | null): string | undefined => {
+  if (facet === null) return undefined
+  const at = facet.indexOf(TWIN)
+  return at < 0 ? undefined : facet.slice(at + 1)
+}
+
+/** A cell's facet without its twin alias (what implementations are asked for). */
+export const plainFacet = (facet: string | null): string | null => {
+  if (facet === null || !facet.includes(TWIN)) return facet
+  const plain = facet.slice(0, facet.indexOf(TWIN))
+  return plain === "" ? null : plain
+}
+
 /**
  * The vendor-only facet a cell's facet names (`x-webhooks`, or `x-webhooks:<facet>` for the part of an alias that
- * covers some of the rule's facets), with that facet; undefined for a regular facet.
+ * covers some of the rule's facets), with that facet; undefined for a regular facet. A twin alias's suffix is ignored.
  */
 export const vendorFacetOf = (
   rule: CatalogRule,
-  facet: string | null,
+  cellFacet: string | null,
 ): { readonly facet: VendorFacet; readonly part: string | null } | undefined => {
+  const facet = plainFacet(cellFacet)
   if (facet === null) return undefined
   const separator = facet.indexOf(":")
   const name = separator < 0 ? facet : facet.slice(0, separator)
@@ -50,14 +86,16 @@ const vendorCells = (rule: CatalogRule, alias: CatalogAlias, versions: readonly 
         .flatMap((version) => names.map((name) => ({ rule: rule.id, version, facet: name })))
     })
 
-/** The cells of a target, restricted to `versions` when given. */
+/** The cells of a target, restricted to `versions` when given; a twin alias's cells carry its id (D-90). */
 export const targetCells = (target: RuleTarget, versions?: readonly Version[]): Cell[] => {
   const { rule, alias } = target
   const within = (version: Version): boolean => versions === undefined || versions.includes(version)
   const own = (alias?.versions ?? rule.versions).filter(within)
   const facets: readonly (string | null)[] = alias?.facets ?? (rule.facets.length > 0 ? rule.facets : [null])
   const cells = own.flatMap((version) => facets.map((facet) => ({ rule: rule.id, version, facet })))
-  return alias === null ? cells : [...cells, ...vendorCells(rule, alias, own)]
+  if (alias === null) return cells
+  const all = [...cells, ...vendorCells(rule, alias, own)]
+  return isTwin(rule, alias) ? all.map((cell) => ({ ...cell, facet: [cell.facet, alias.id].join(TWIN) })) : all
 }
 
 /** What a configuration says about a written id. */

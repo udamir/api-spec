@@ -55,7 +55,7 @@ describe("odd documents", () => {
   it("a channel's server names that are not strings, an `enum` that is not a list", () => {
     const document = async2({ servers: {}, channels: { c: { servers: [1], publish: {} } } })
     expect(run(operationSecurityRequired, document)).toEqual([
-      "/channels/c/publish^ Operation has no `security`, and not every server it uses has one.",
+      '/channels/c/publish^ Operation has no "security", and not every server it uses has one',
     ])
     const enumObject = oas3({ servers: [{ url: "{v}", variables: { v: { enum: "a", default: "b" } } }] })
     expect(redocly(serverVariables, enumObject)).toEqual([])

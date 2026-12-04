@@ -5,7 +5,7 @@ import { noIllogicalCompositionKeywords as rule } from "./composition.ts"
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` })
 const at = (name: string) => `/components/schemas/${name}`
 
-describe("no-illogical-composition-keywords: member counts, empty, duplicate and inline members", () => {
+describe("no-illogical-composition-keywords (Redocly's wording): member counts, empty, duplicate and inline members", () => {
   it("allOf", () => {
     const doc = oas30({
       Disc: { type: "object", discriminator: { propertyName: "k" } },
@@ -16,7 +16,7 @@ describe("no-illogical-composition-keywords: member counts, empty, duplicate and
       E: { allOf: [{ type: "string" }], description: "kept" },
       F: { allOf: "x" },
     })
-    expect(run(rule, doc)).toEqual([
+    expect(run(rule, doc, REDOCLY)).toEqual([
       `${at("A")}/allOf \`allOf\` should have at least two schemas. (key)`,
       `${at("B")}/allOf \`allOf\` should have at least two schemas. Use the schema directly instead. (key)`,
       `${at("D")}/allOf/0 Schema in \`allOf\` is empty, so it matches any value.`,
@@ -32,7 +32,7 @@ describe("no-illogical-composition-keywords: member counts, empty, duplicate and
       C: { oneOf: [ref("X"), { $id: "y", type: "object" }], discriminator: { propertyName: "k" } },
       D: { oneOf: [] },
     })
-    expect(run(rule, doc)).toEqual([
+    expect(run(rule, doc, REDOCLY)).toEqual([
       `${at("A")}/anyOf \`anyOf\` should have at least two schemas. Use the schema directly instead. (key)`,
       `${at("B")}/anyOf/1 Schema in \`anyOf\` is inline, so the \`discriminator\` cannot select it. Use a \`$ref\` to a named schema.`,
       `${at("C")}/oneOf Schemas in \`oneOf\` must be mutually exclusive. Found overlapping schemas: \`#/components/schemas/X\` and schema at position 2. Declare \`k\` in every schema and add it to \`required\`; the \`discriminator\` cannot read a property a value may omit. (key)`,
@@ -42,7 +42,7 @@ describe("no-illogical-composition-keywords: member counts, empty, duplicate and
 })
 
 const overlap = (members: unknown[], extra: Record<string, unknown> = {}, schemas: Record<string, unknown> = {}) =>
-  run(rule, oas30({ ...schemas, O: { oneOf: members, ...extra } }))
+  run(rule, oas30({ ...schemas, O: { oneOf: members, ...extra } }), REDOCLY)
 
 const message = (left: string, right: string, reason: string) =>
   `${at("O")}/oneOf Schemas in \`oneOf\` must be mutually exclusive. Found overlapping schemas: ${left} and ${right}. ${reason} (key)`
@@ -50,7 +50,7 @@ const message = (left: string, right: string, reason: string) =>
 const writtenS = (path: readonly unknown[]) =>
   path.join("/") === "components/schemas/O/oneOf/0" ? { source: "a.yaml", path: [], ref: "./s.yaml" } : undefined
 
-describe("no-illogical-composition-keywords: oneOf members that overlap", () => {
+describe("no-illogical-composition-keywords (Redocly's wording): oneOf members that overlap", () => {
   it("nullable parent and member", () => {
     expect(overlap([{ type: "string", nullable: true }, { type: "integer" }], { nullable: true })).toEqual([
       `${at("O")}/oneOf The schema and a schema in \`oneOf\` both accept \`null\`, so nothing decides which one applies to a null value. (key)`,
@@ -170,6 +170,81 @@ describe("no-illogical-composition-keywords: oneOf members that overlap", () => 
     const doc = oas30({ S: { type: "string" }, O: { oneOf: [ref("S"), { type: "string" }] } })
     expect(run(rule, doc, REDOCLY, { writtenRef: writtenS })).toEqual([
       message("`./s.yaml`", "schema at position 2", "Both schemas accept `string`."),
+    ])
+  })
+})
+
+const native = (members: unknown[], extra: Record<string, unknown> = {}, schemas: Record<string, unknown> = {}) =>
+  run(rule, oas30({ ...schemas, O: { oneOf: members, ...extra } }))
+
+const said = (left: string, right: string, reason: string) =>
+  `${at("O")}/oneOf ${left} and ${right} in "oneOf" overlap: ${reason} (key)`
+
+describe("no-illogical-composition-keywords: fast-lint's wording", () => {
+  it("member counts, empty, duplicate and inline members", () => {
+    const doc = oas30({
+      X: { type: "object", title: "X", properties: { k: { type: "string" } }, required: ["k"] },
+      A: { allOf: [] },
+      B: { anyOf: [{ type: "string" }] },
+      C: { oneOf: [ref("X"), { type: "object" }], discriminator: { propertyName: "k" } },
+      D: { allOf: [{}, { type: "string" }, { type: "string" }] },
+    })
+    expect(run(rule, doc)).toEqual([
+      `${at("A")}/allOf "allOf" has no schemas (key)`,
+      `${at("B")}/anyOf "anyOf" has only one schema; use the schema directly (key)`,
+      `${at("C")}/oneOf/1 Inline schema in "oneOf" cannot be selected by the "discriminator"; use a "$ref"`,
+      `${at("C")}/oneOf Schema "#/components/schemas/X" and schema at position 2 in "oneOf" overlap: the discriminator property "k" is not declared and required in both (key)`,
+      `${at("D")}/allOf/0 Schema in "allOf" is empty and matches any value`,
+      `${at("D")}/allOf/2 Schema in "allOf" duplicates the schema at position 2`,
+    ])
+  })
+
+  it("overlapping oneOf members", () => {
+    expect(native([{ type: "string", nullable: true }, { type: "integer" }], { nullable: true })).toEqual([
+      `${at("O")}/oneOf Both the schema and a schema in its "oneOf" accept null (key)`,
+    ])
+    expect(native([{ enum: ["a", "b"] }, { const: "b" }])).toEqual([
+      said("Schema at position 1", "schema at position 2", 'both allow "b"'),
+    ])
+    expect(native([{ type: ["string", "null"] }, { type: "integer", nullable: true }])).toEqual([
+      said("Schema at position 1", "schema at position 2", "both accept null"),
+    ])
+    expect(native([{ type: "string", title: "S" }, { type: ["string", "integer"] }])).toEqual([
+      said('Schema "S"', "schema at position 2", 'both accept type "string"'),
+    ])
+    const schemas = {
+      P: { type: "object", properties: { kind: { type: "string" } } },
+      Q: { type: "object", properties: { kind: { type: "string" } }, required: ["kind"] },
+    }
+    expect(native([ref("P"), ref("Q")], { discriminator: { propertyName: "kind" } }, schemas)).toEqual([
+      said(
+        'Schema "#/components/schemas/P"',
+        'schema "#/components/schemas/Q"',
+        'the discriminator property "kind" is not required in both',
+      ),
+    ])
+    const a = { type: "object", properties: { id: { type: "string" }, kind: { enum: ["a"] } }, required: ["id"] }
+    const b = { type: "object", properties: { id: { type: "string" }, kind: { enum: ["b"] } } }
+    expect(native([a, b])).toEqual([
+      said("Schema at position 1", "schema at position 2", 'the properties that tell them apart are optional: "kind"'),
+    ])
+    expect(
+      native([{ properties: { id: {} } }, { properties: { id: {} } }].map((s, i) => ({ ...s, title: `T${i}` }))),
+    ).toEqual([said('Schema "T0"', 'schema "T1"', 'both define "id" without constraints that exclude each other')])
+  })
+})
+
+describe("no-illogical-composition-keywords: Redocly's wording of an optional distinguishing property alone", () => {
+  it("has no list of other shared properties", () => {
+    const doc = oas30({
+      O: { oneOf: [{ properties: { kind: { enum: ["a"] } } }, { properties: { kind: { enum: ["b"] } } }] },
+    })
+    expect(run(rule, doc, REDOCLY)).toEqual([
+      message(
+        "schema at position 1",
+        "schema at position 2",
+        "Add `kind` to `required` in every schema; an optional property cannot distinguish the schemas.",
+      ),
     ])
   })
 })

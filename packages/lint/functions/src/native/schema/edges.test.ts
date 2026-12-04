@@ -44,9 +44,7 @@ describe("odd documents", () => {
       servers: { s: "x", t: { security: [{ a: [] }] } },
     }
     expect(run(channelsKebabCase, doc, REDOCLY)).toEqual([])
-    expect(run(serverSecurityDefined, doc)).toEqual([
-      "/servers/t/security/0/a Server must not reference an undefined security scheme.",
-    ])
+    expect(run(serverSecurityDefined, doc)).toEqual(['/servers/t/security/0/a Security scheme "a" is not defined'])
     const v3 = {
       asyncapi: "3.0.0",
       info: { title: "t", version: "1" },
@@ -64,7 +62,7 @@ describe("odd documents", () => {
     })
     expect(run(typedEnum, doc)).toHaveLength(1)
     expect(run(noIllogicalCompositionKeywords, doc)).toEqual([
-      "/components/schemas/B/oneOf Schemas in `oneOf` must be mutually exclusive. Found overlapping schemas: schema at position 2 and schema at position 3. Both schemas accept `string`. (key)",
+      '/components/schemas/B/oneOf Schema at position 2 and schema at position 3 in "oneOf" overlap: both accept type "string" (key)',
     ])
     const asyncNumber = { asyncapi: 2, info: { title: "t", version: "1" }, channels: { "a/": {} } }
     expect(run(channelsKebabCase, asyncNumber)).toEqual([])
@@ -193,7 +191,7 @@ describe("more edges", () => {
       O: { oneOf: [{ properties: { kind: { enum: ["a"] } } }, { properties: { kind: { enum: ["b"] } } }] },
     })
     expect(run(noIllogicalCompositionKeywords, doc)).toEqual([
-      "/components/schemas/O/oneOf Schemas in `oneOf` must be mutually exclusive. Found overlapping schemas: schema at position 1 and schema at position 2. Add `kind` to `required` in every schema; an optional property cannot distinguish the schemas. (key)",
+      '/components/schemas/O/oneOf Schema at position 1 and schema at position 2 in "oneOf" overlap: the properties that tell them apart are optional: "kind" (key)',
     ])
   })
 
@@ -204,7 +202,7 @@ describe("more edges", () => {
       S: { required: ["x"], allOf: [{ $ref: "#/components/schemas/M" }, { $ref: "#/components/schemas/M" }] },
     })
     expect(run(noRequiredSchemaPropertiesUndefined, doc)).toEqual([
-      "/components/schemas/S/required/0 Required property 'x' is not defined.",
+      '/components/schemas/S/required/0 Required property "x" is not defined',
     ])
   })
 
@@ -236,7 +234,7 @@ describe("more edges", () => {
       },
     )
     expect(run(validMediaExample, doc)).toEqual([
-      '/paths//a/get/responses/200/content/a/b/example Property "x" is not expected to be here',
+      '/paths//a/get/responses/200/content/a/b/example Example does not match the schema: Property "x" is not expected to be here',
     ])
     expect(run(validMediaExample, doc, { ...REDOCLY, facets: ["media-type"] })).toEqual([
       "/components/examples/E/value/x Example value must conform to the schema: must NOT have additional properties `x`. (key) </paths//a/get/responses/200/content/a/b>",
@@ -283,9 +281,9 @@ describe("example rules", () => {
       "/paths//a/get/responses/200/headers/H/content/a/b/example Example value must conform to the schema: type must be integer. </paths//a/get/responses/200/headers/H/content/a/b>",
     ])
     expect(run(validMediaExample, doc, { facets: ["media-type"] })).toEqual([
-      '/paths//a/get/parameters/0/content/a/b/example "example" property type must be integer',
-      '/paths//a/get/responses/200/headers/H/content/a/b/example "example" property type must be integer',
-      '/components/headers/X/content/a/b/example "example" property type must be integer',
+      '/paths//a/get/parameters/0/content/a/b/example Example does not match the schema: "example" property type must be integer',
+      '/paths//a/get/responses/200/headers/H/content/a/b/example Example does not match the schema: "example" property type must be integer',
+      '/components/headers/X/content/a/b/example Example does not match the schema: "example" property type must be integer',
     ])
     const swagger = {
       swagger: "2.0",
@@ -328,7 +326,7 @@ describe("example rules", () => {
       },
     }
     expect(run(validSchemaExample, v3, { facets: ["payload-examples"] })).toEqual([
-      '/components/messages/M/payload/schema/examples/0 "0" property type must be string',
+      '/components/messages/M/payload/schema/examples/0 Example does not match the schema: "0" property type must be string',
     ])
   })
 })

@@ -81,13 +81,41 @@ describe("component-name-unique", () => {
     const options = { strategy: "title", parameters: "off" }
     expect(runNative(rule("component-name-unique"), bundle, { written, source: SOURCE, entry, options }))
       .toMatchInlineSnapshot(`
-      [
-        "/api/openapi.yaml#/components/schemas/Other Component 'schemas/Other' is not unique. It is also defined at:
-      - /api/other.yaml",
-        "/api/other.yaml#/title Component 'schemas/Other' is not unique. It is also defined at:
-      - /api/openapi.yaml#/components/schemas/Other",
-      ]
-    `)
+        [
+          "/api/openapi.yaml#/components/schemas/Other Schema name "Other" is not unique; also defined at "/api/other.yaml"",
+          "/api/other.yaml#/title Schema name "Other" is not unique; also defined at "/api/openapi.yaml#/components/schemas/Other"",
+        ]
+      `)
+  })
+
+  it("gives a type's results the severity its option names (forceSeverity), under both profiles", () => {
+    const options = { strategy: "title", schemas: "warn", parameters: "hint", responses: "error", requestBodies: true }
+    for (const profile of ["native", "redocly"] as const) {
+      const lines = runNative(rule("component-name-unique"), bundle, {
+        written,
+        source: SOURCE,
+        entry,
+        options,
+        profile,
+      })
+      expect(lines.filter((line) => line.endsWith(" !1")).length, profile).toBe(2)
+      expect(lines.filter((line) => line.endsWith(" !3")).length, profile).toBe(3)
+      expect(
+        lines.filter((line) => !/ ![0-3]$/.test(line)),
+        profile,
+      ).toEqual([])
+    }
+    const doc = openapi("3.1.0", {
+      paths: {
+        "/a": { get: { requestBody: { content: { "a/b": { schema: { $ref: "#/components/schemas/Pet" } } } } } },
+      },
+      components: { schemas: { Pet: {} } },
+    })
+    const away = { "/components/schemas/Pet": { source: SOURCE, path: [], ref: "./pet.yaml" } }
+    const titled = { written: away, source: SOURCE, options: { strategy: "title", schemas: "info" } }
+    expect(runNative(rule("component-name-unique"), doc, titled)).toEqual([
+      '/api/pet.yaml# Schema has no "title", which the "title" naming strategy needs !2',
+    ])
   })
 
   it("leaves out the types an option turns off", () => {
@@ -108,16 +136,77 @@ describe("component-name-unique", () => {
     }
     expect(runNative(rule("component-name-unique"), doc, { written: sourceless, options: { strategy: "title" } }))
       .toMatchInlineSnapshot(`
+        [
+          "#/components/schemas/Pet Schema name "Pet" is not unique; also defined at "models.yaml#/Pet" and 1 other place",
+          "models.yaml#/Pet/title Schema name "Pet" is not unique; also defined at "#/components/schemas/Pet" and 1 other place",
+          "other.yaml#/Pet/title Schema name "Pet" is not unique; also defined at "#/components/schemas/Pet" and 1 other place",
+        ]
+      `)
+  })
+
+  it("names the first other place and counts the rest natively; untitled schemas under `strategy: title`", () => {
+    const doc = openapi("3.1.0", {
+      paths: {
+        "/a": {
+          get: {
+            parameters: [
+              { $ref: "#/components/parameters/X" },
+              { $ref: "#/components/parameters/X-2" },
+              { $ref: "#/components/parameters/X-3" },
+              { $ref: "#/components/parameters/X-4" },
+            ],
+            requestBody: { content: { "a/b": { schema: { $ref: "#/components/schemas/U" } } } },
+          },
+        },
+      },
+      components: {
+        schemas: { U: { type: "object" } },
+        parameters: {
+          X: { name: "x", in: "query" },
+          "X-2": { name: "y", in: "query" },
+          "X-3": { name: "z", in: "query" },
+          "X-4": { name: "w", in: "query" },
+        },
+      },
+    })
+    const files = {
+      "/paths//a/get/parameters/1": ref(["paths", "/a", "get", "parameters", 1], "./b.yaml#/X"),
+      "/paths//a/get/parameters/2": ref(["paths", "/a", "get", "parameters", 2], "./c.yaml#/X"),
+      "/paths//a/get/parameters/3": ref(["paths", "/a", "get", "parameters", 3], "./d.yaml#/X"),
+      "/paths//a/get/requestBody/content/a/b/schema": ref([], "./u.yaml"),
+    }
+    const options = { strategy: "title" }
+    expect(runNative(rule("component-name-unique"), doc, { written: files, source: SOURCE, options }))
+      .toMatchInlineSnapshot(`
       [
-        "#/components/schemas/Pet Component 'schemas/Pet' is not unique. It is also defined at:
-      - models.yaml#/Pet
-      - other.yaml#/Pet",
-        "models.yaml#/Pet/title Component 'schemas/Pet' is not unique. It is also defined at:
-      - #/components/schemas/Pet
-      - other.yaml#/Pet",
-        "other.yaml#/Pet/title Component 'schemas/Pet' is not unique. It is also defined at:
-      - #/components/schemas/Pet
-      - models.yaml#/Pet",
+        "/api/openapi.yaml#/components/parameters/X Parameter name "X" is not unique; also defined at "/api/b.yaml#/X" and 2 other places",
+        "/api/b.yaml#/X Parameter name "X" is not unique; also defined at "/api/openapi.yaml#/components/parameters/X" and 2 other places",
+        "/api/c.yaml#/X Parameter name "X" is not unique; also defined at "/api/openapi.yaml#/components/parameters/X" and 2 other places",
+        "/api/d.yaml#/X Parameter name "X" is not unique; also defined at "/api/openapi.yaml#/components/parameters/X" and 2 other places",
+        "/api/u.yaml# Schema has no "title", which the "title" naming strategy needs",
+      ]
+    `)
+    expect(
+      runNative(rule("component-name-unique"), doc, { written: files, source: SOURCE, options, profile: "redocly" }),
+    ).toMatchInlineSnapshot(`
+      [
+        "/api/openapi.yaml#/components/parameters/X Component 'parameters/X' is not unique. It is also defined at:
+      - /api/b.yaml#/X
+      - /api/c.yaml#/X
+      - /api/d.yaml#/X",
+        "/api/b.yaml#/X Component 'parameters/X' is not unique. It is also defined at:
+      - /api/openapi.yaml#/components/parameters/X
+      - /api/c.yaml#/X
+      - /api/d.yaml#/X",
+        "/api/c.yaml#/X Component 'parameters/X' is not unique. It is also defined at:
+      - /api/openapi.yaml#/components/parameters/X
+      - /api/b.yaml#/X
+      - /api/d.yaml#/X",
+        "/api/d.yaml#/X Component 'parameters/X' is not unique. It is also defined at:
+      - /api/openapi.yaml#/components/parameters/X
+      - /api/b.yaml#/X
+      - /api/c.yaml#/X",
+        "/api/u.yaml# Schema must define a \`title\` when using \`strategy: title\`. Bundling fails without it.",
       ]
     `)
   })

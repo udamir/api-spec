@@ -16,6 +16,7 @@ import { nativeRule, noOptions, type NativeRuleImplementation, PLAIN } from "../
 import { resolveRef } from "../schema/resolve.ts"
 import { dataOf, specVersionOf } from "../schema/sites.ts"
 import { REDOCLY_DOCS } from "../schema/values.ts"
+import { notCase, quote } from "../messages.ts"
 
 /** A channel address and where to report it (`member`: below the channel, else on the channel's key). */
 interface Address {
@@ -53,7 +54,8 @@ const address3 = (value: unknown, path: JsonPath, vendor: boolean): Address[] =>
   return [{ address, path, member: vendor ? undefined : "address" }]
 }
 
-type AddressCheck = (address: string) => string | undefined
+/** The message for an address (Redocly's wording under its profile), or undefined when it passes. */
+type AddressCheck = (address: string, redocly: boolean) => string | undefined
 
 interface ChannelRule {
   readonly name: string
@@ -65,11 +67,11 @@ interface ChannelRule {
 const reportAll = (
   context: NativeRuleContext,
   list: readonly Address[],
-  check: AddressCheck,
+  say: (address: string) => string | undefined,
   at: ModelNode | undefined,
 ): void => {
   for (const item of list) {
-    const message = check(item.address)
+    const message = say(item.address)
     if (message === undefined) continue
     if (item.member !== undefined) context.report({ message, path: [item.member] })
     else context.report({ message, path: item.path, onKey: true, ...(at === undefined ? {} : { at }) })
@@ -82,6 +84,7 @@ const channelRule = ({ name, docs, check }: ChannelRule): NativeRuleImplementati
   create: (request): NativeRule<WeakSet<object>> => {
     noOptions(name, request.options)
     const vendor = request.profile === "redocly"
+    const say = (address: string): string | undefined => check(address, vendor)
     return nativeRule<WeakSet<object>>({
       name,
       on: ["asyncapi:Document", "asyncapi:Channel"],
@@ -90,11 +93,10 @@ const channelRule = ({ name, docs, check }: ChannelRule): NativeRuleImplementati
       create: () => new WeakSet(),
       check(node, context, seen) {
         const v3 = specVersionOf(context) === "async3"
-        if (node.kind === "asyncapi:Document" && !v3)
-          reportAll(context, addresses2(dataOf(context), vendor), check, node)
+        if (node.kind === "asyncapi:Document" && !v3) reportAll(context, addresses2(dataOf(context), vendor), say, node)
         if (node.kind !== "asyncapi:Channel" || !v3 || !isPlainObject(node.value) || seen.has(node.value)) return
         seen.add(node.value)
-        reportAll(context, address3(node.value, [], vendor), check, undefined)
+        reportAll(context, address3(node.value, [], vendor), say, undefined)
       },
     })
   },
@@ -103,8 +105,12 @@ const channelRule = ({ name, docs, check }: ChannelRule): NativeRuleImplementati
 export const noChannelTrailingSlash = channelRule({
   name: "no-channel-trailing-slash",
   docs: "no-channel-trailing-slash",
-  check: (address) =>
-    address.endsWith("/") && address !== "/" ? `\`${address}\` should not have a trailing slash.` : undefined,
+  check: (address, redocly) => {
+    if (!address.endsWith("/") || address === "/") return undefined
+    return redocly
+      ? `\`${address}\` should not have a trailing slash.`
+      : `Channel address ${quote(address)} ends with a slash`
+  },
 })
 
 const KEBAB = /^[a-z0-9-.]+$/
@@ -113,10 +119,9 @@ const VARIABLE = /^{.+}$/
 export const channelsKebabCase = channelRule({
   name: "channels-kebab-case",
   docs: "channels-kebab-case",
-  check: (address) => {
+  check: (address, redocly) => {
     const segments = address.split(/[/.:]/).filter((segment) => segment !== "")
-    return segments.every((segment) => VARIABLE.test(segment) || KEBAB.test(segment))
-      ? undefined
-      : `\`${address}\` does not use kebab-case.`
+    if (segments.every((segment) => VARIABLE.test(segment) || KEBAB.test(segment))) return undefined
+    return redocly ? `\`${address}\` does not use kebab-case.` : notCase("Channel address", address, "kebab-case")
   },
 })

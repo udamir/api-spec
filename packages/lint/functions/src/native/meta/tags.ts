@@ -19,6 +19,7 @@ import {
   type SpecVersion,
   versionOf,
 } from "./support.ts"
+import { empty, missing, notUnique, quote } from "../messages.ts"
 import type { NativeRuleRequest } from "./types.ts"
 
 const TAG = ["oas:Tag", "asyncapi:Tag"]
@@ -38,9 +39,8 @@ const isRootTag = (node: ModelNode): boolean => {
 const describedTag = (node: ModelNode, context: NativeRuleContext): void => {
   const description = getProp(node.value, "description")
   if (description) return
-  const name = JSON.stringify(getString(node.value, "name") ?? "")
-  const message =
-    description === undefined ? `Tag ${name} has no description.` : `Tag ${name} has an empty description.`
+  const subject = `Tag ${quote(getString(node.value, "name") ?? "")}`
+  const message = description === "" ? empty(subject, "description") : missing(subject, "description")
   context.report({ message, path: ["description"], onKey: true })
 }
 
@@ -85,9 +85,9 @@ const alphabeticalNative = (ignoreCase: boolean) => (node: ModelNode, context: N
   const names = list.tags.map((tag) => tagName(tag, ignoreCase))
   const i = firstUnsorted(names)
   if (i < 0) return
-  const [name, next] = [list.tags[i], list.tags[i + 1]].map((tag) => JSON.stringify(getString(tag, "name")))
+  const [name, next] = [list.tags[i], list.tags[i + 1]].map((tag) => quote(getString(tag, "name")))
   context.report({
-    message: `Tags must be in alphabetical order: ${String(next)} must come before ${String(name)}.`,
+    message: `Tags are not in alphabetical order: ${String(next)} comes before ${String(name)}`,
     path: ["tags", i],
   })
 }
@@ -130,7 +130,7 @@ const duplicatesInList = (node: ModelNode, context: NativeRuleContext, options: 
   tags.forEach((tag: unknown, i) => {
     const name = tagName(resolveLocal(context, tag), options.ignoreCase)
     if (name === undefined) return
-    if (seen.has(name)) context.report({ message: `Duplicate tag name ${JSON.stringify(name)}.`, path: ["tags", i] })
+    if (seen.has(name)) context.report({ message: notUnique("Tag name", name), path: ["tags", i] })
     seen.add(name)
   })
 }

@@ -5,6 +5,7 @@
 // `rules/oas{2,3}/{request,response}-mime-type.ts`, `utils/validate-mime-type.ts` (MIT, see NOTICE).
 
 import { getProp, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { quote, quoteList } from "../messages.ts"
 import { implementation, isRedocly, keysOf, oasVersion, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { nearest, underPaths, underWebhooks } from "./walk.ts"
@@ -20,7 +21,10 @@ const allowedValues = (request: NativeRuleRequest, direction: Direction): readon
   return values
 }
 
-const notAllowed = (mime: string): string => `Mime type "${mime}" is not allowed`
+const notAllowed = (request: NativeRuleRequest, mime: unknown, allowed: readonly string[]): string =>
+  isRedocly(request)
+    ? `Mime type "${String(mime)}" is not allowed`
+    : `Media type ${quote(mime)} is not allowed; allowed: ${allowed.length === 0 ? "none" : quoteList(allowed)}`
 
 /** OpenAPI 2.0: `consumes` or `produces` of the root or an operation, each value not allowed at its first index. */
 const checkList = (
@@ -36,13 +40,19 @@ const checkList = (
   const base = isRedocly(request) ? [] : [direction]
   for (const mime of list as unknown[])
     if (typeof mime !== "string" || !allowed.includes(mime))
-      context.report({ message: notAllowed(String(mime)), path: [...base, list.indexOf(mime)], onKey: true })
+      context.report({ message: notAllowed(request, mime, allowed), path: [...base, list.indexOf(mime)], onKey: true })
 }
 
 /** OpenAPI 3.x: the keys of `content`. */
-const checkContent = (node: ModelNode, context: NativeRuleContext, allowed: readonly string[]): void => {
+const checkContent = (
+  node: ModelNode,
+  context: NativeRuleContext,
+  request: NativeRuleRequest,
+  allowed: readonly string[],
+): void => {
   for (const mime of keysOf(getProp(node.value, "content")))
-    if (!allowed.includes(mime)) context.report({ message: notAllowed(mime), path: ["content", mime], onKey: true })
+    if (!allowed.includes(mime))
+      context.report({ message: notAllowed(request, mime, allowed), path: ["content", mime], onKey: true })
 }
 
 /** In a callback of an operation of `paths` (Redocly's `Paths > Callback > <kind>`). */
@@ -71,7 +81,7 @@ const mimeBody =
       if (oas2 && (node.kind === "oas:Document" || node.kind === "oas:Operation")) {
         checkList(node, context, direction, request)
       } else if (!oas2 && (node.kind === "oas:RequestBody" || node.kind === "oas:Response") && sends(node, direction))
-        checkContent(node, context, allowedValues(request, direction))
+        checkContent(node, context, request, allowedValues(request, direction))
     },
   })
 

@@ -111,17 +111,17 @@ describe("operation-4xx-problem-details-rfc7807", () => {
     expect(runBoth(rule("operation-4xx-problem-details-rfc7807"), doc)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/components/responses/Bad@key Response \`4xx\` must have content-type \`application/problem+json\`.",
-          "/components/schemas/Problem@key SchemaProperties object should contain \`title\` field.",
-          "/paths//a/get/responses/403/content/application/problem+json/schema@key MediaType object should contain \`schema\` field.",
-          "/paths//a/get/responses/404/content/application/problem+json/schema@key MediaType object \`schema\` must be non-empty string.",
-          "/components/mediaTypes/P/schema@key SchemaProperties object should contain \`type\` field.",
-          "/components/mediaTypes/P/schema@key SchemaProperties object should contain \`title\` field.",
-          "/paths//a/get/responses/409/content/application/problem+json/schema/properties/title@key SchemaProperties object should contain \`title\` field.",
-          "/paths//a/get/responses/413/content/application/problem+json/schema@key SchemaProperties object should contain \`type\` field.",
-          "/paths//a/get/responses/413/content/application/problem+json/schema@key SchemaProperties object should contain \`title\` field.",
-          "/paths//a/get/responses/414/content/application/problem+json/schema@key SchemaProperties object should contain \`type\` field.",
-          "/paths//a/get/responses/414/content/application/problem+json/schema@key SchemaProperties object should contain \`title\` field.",
+          "/components/responses/Bad@key Response "400" has no "application/problem+json" content",
+          "/components/schemas/Problem@key Problem details schema has no property "title"",
+          "/paths//a/get/responses/403/content/application/problem+json/schema@key Media type has no "schema"",
+          "/paths//a/get/responses/404/content/application/problem+json/schema@key Media type has an empty "schema"",
+          "/components/mediaTypes/P/schema@key Problem details schema has no property "type"",
+          "/components/mediaTypes/P/schema@key Problem details schema has no property "title"",
+          "/paths//a/get/responses/409/content/application/problem+json/schema/properties/title@key Problem details schema has no property "title"",
+          "/paths//a/get/responses/413/content/application/problem+json/schema@key Problem details schema has no property "type"",
+          "/paths//a/get/responses/413/content/application/problem+json/schema@key Problem details schema has no property "title"",
+          "/paths//a/get/responses/414/content/application/problem+json/schema@key Problem details schema has no property "type"",
+          "/paths//a/get/responses/414/content/application/problem+json/schema@key Problem details schema has no property "title"",
         ],
         "redocly": [
           "/components/responses/Bad@key Response \`4xx\` must have content-type \`application/problem+json\`.",
@@ -146,23 +146,23 @@ describe("response-contains-header", () => {
     const options = { names: { "200": ["x-request-id", "ETag"], "4xx": ["x-error"], "2XX": ["x-range"] } }
     expect(runNative(rule("response-contains-header"), doc, { options })).toMatchInlineSnapshot(`
       [
-        "/paths//a/get/responses/200/headers@key Response object must contain a "ETag" header.",
-        "/paths//a/get/responses/201/headers@key Response object must contain a "x-range" header.",
-        "/paths//a/get/responses/202/headers@key Response object must contain a "x-range" header.",
-        "/paths//a/get/responses/204/headers@key Response object must contain a "x-range" header.",
-        "/components/responses/Bad/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/401/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/403/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/404/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/405/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/406/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/409/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/410/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/411/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/412/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/413/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/414/headers@key Response object must contain a "x-error" header.",
-        "/paths//a/get/responses/415/headers@key Response object must contain a "x-error" header.",
+        "/paths//a/get/responses/200/headers@key Response "200" has no header "ETag"",
+        "/paths//a/get/responses/201/headers@key Response "201" has no header "x-range"",
+        "/paths//a/get/responses/202/headers@key Response "202" has no header "x-range"",
+        "/paths//a/get/responses/204/headers@key Response "204" has no header "x-range"",
+        "/components/responses/Bad/headers@key Response "400" has no header "x-error"",
+        "/paths//a/get/responses/401/headers@key Response "401" has no header "x-error"",
+        "/paths//a/get/responses/403/headers@key Response "403" has no header "x-error"",
+        "/paths//a/get/responses/404/headers@key Response "404" has no header "x-error"",
+        "/paths//a/get/responses/405/headers@key Response "405" has no header "x-error"",
+        "/paths//a/get/responses/406/headers@key Response "406" has no header "x-error"",
+        "/paths//a/get/responses/409/headers@key Response "409" has no header "x-error"",
+        "/paths//a/get/responses/410/headers@key Response "410" has no header "x-error"",
+        "/paths//a/get/responses/411/headers@key Response "411" has no header "x-error"",
+        "/paths//a/get/responses/412/headers@key Response "412" has no header "x-error"",
+        "/paths//a/get/responses/413/headers@key Response "413" has no header "x-error"",
+        "/paths//a/get/responses/414/headers@key Response "414" has no header "x-error"",
+        "/paths//a/get/responses/415/headers@key Response "415" has no header "x-error"",
       ]
     `)
   })
@@ -177,8 +177,8 @@ describe("response-contains-property", () => {
     const options = { names: { "2XX": ["id", 3], "204": ["id"] } }
     expect(runNative(rule("response-contains-property"), doc, { options })).toMatchInlineSnapshot(`
       [
-        "/components/schemas/Thing/properties@key Response object must contain a top-level "id" property.",
-        "/paths//a/get/responses/201/content/a/json/itemSchema/properties@key Response object must contain a top-level "id" property.",
+        "/components/schemas/Thing/properties@key Response "201" schema has no top-level property "id"",
+        "/paths//a/get/responses/201/content/a/json/itemSchema/properties@key Response "201" schema has no top-level property "id"",
       ]
     `)
   })
@@ -200,9 +200,9 @@ describe("response-contains-property", () => {
     })
     expect(runNative(rule("response-contains-property"), swagger, { options: { names: { "2xx": ["id"] } } }))
       .toMatchInlineSnapshot(`
-      [
-        "/paths//a/get/responses/200/schema/properties@key Response object must contain a top-level "id" property.",
-      ]
-    `)
+        [
+          "/paths//a/get/responses/200/schema/properties@key Response "200" schema has no top-level property "id"",
+        ]
+      `)
   })
 })

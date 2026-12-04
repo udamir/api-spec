@@ -44,12 +44,12 @@ describe("no-unresolved-refs", () => {
     expect(runBoth(rule("no-unresolved-refs"), doc, { unresolved })).toMatchInlineSnapshot(`
       {
         "native": [
-          "/components/schemas/Pet/discriminator/mapping/cat Discriminator mapping value 'Cat' does not point to an existing schema component.",
-          "/components/schemas/Pet/discriminator/mapping/fish Can't resolve $ref",
-          "/api/a.yaml#/paths//a Can't resolve $ref: '#/missing' does not exist",
-          "/api/a.yaml#/info Can't resolve $ref: ENOENT: no such file or directory, open '/api/b.yaml'",
-          "/api/a.yaml#/paths//a/x-code/source Can't resolve $ref: not JSON",
-          "/api/a.yaml#/x-webhooks/h Can't resolve $ref: gone",
+          "/components/schemas/Pet/discriminator/mapping/cat Discriminator mapping value "Cat" does not name a schema component",
+          "/components/schemas/Pet/discriminator/mapping/fish Reference "#/components/schemas/Fish" does not resolve",
+          "/api/a.yaml#/paths//a Reference "#/missing" does not resolve",
+          "/api/a.yaml#/info Reference "b.yaml" does not resolve",
+          "/api/a.yaml#/paths//a/x-code/source Reference "c.php" does not resolve",
+          "/api/a.yaml#/x-webhooks/h Reference "d.yaml" does not resolve",
         ],
         "redocly": [
           "/components/schemas/Pet/discriminator/mapping/cat Discriminator mapping value 'Cat' does not point to an existing schema component.",
@@ -123,10 +123,10 @@ describe("no-$ref-siblings", () => {
     }
     expect(runNative(rule("no-$ref-siblings"), bundled, { written, source: "/api/a.yaml", entry }))
       .toMatchInlineSnapshot(`
-      [
-        "/api/a.yaml#/components/schemas/S/properties/name@key Property \`name\` is not expected here because it is defined alongside \`$ref\`.",
-      ]
-    `)
+        [
+          "/api/a.yaml#/components/schemas/S/properties/name@key "name" next to "$ref" is not allowed",
+        ]
+      `)
     expect(runNative(rule("no-$ref-siblings"), bundled, { written, source: "/api/b.yaml", entry })).toEqual([])
   })
 
@@ -139,7 +139,7 @@ describe("no-$ref-siblings", () => {
     }
     expect(runNative(rule("no-$ref-siblings"), doc)).toMatchInlineSnapshot(`
       [
-        "/channels/a/publish/message/name@key Property \`name\` is not expected here because it is defined alongside \`$ref\`.",
+        "/channels/a/publish/message/name@key "name" next to "$ref" is not allowed",
       ]
     `)
   })
@@ -170,9 +170,9 @@ describe("spec-strict-refs", () => {
     expect(runBoth(rule("spec-strict-refs"), doc)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/info/$ref@key Field $ref is not expected here.",
-          "/paths//a/get/x-one/$ref@key Field $ref is not expected here.",
-          "/components/responses/R/content/$ref@key Field $ref is not expected here.",
+          "/info/$ref@key "$ref" is not allowed in this position",
+          "/paths//a/get/x-one/$ref@key "$ref" is not allowed in this position",
+          "/components/responses/R/content/$ref@key "$ref" is not allowed in this position",
         ],
         "redocly": [
           "/info/$ref@key Field $ref is not expected here.",
@@ -195,7 +195,7 @@ describe("spec-strict-refs", () => {
     const bundled = openapi("3.1.0", { paths: { "/a": { get: { responses: { "200": { description: "r" } } } } } })
     expect(runNative(rule("spec-strict-refs"), bundled, { written })).toMatchInlineSnapshot(`
       [
-        "/api/a.yaml#/info/$ref@key Field $ref is not expected here.",
+        "/api/a.yaml#/info/$ref@key "$ref" is not allowed in this position",
       ]
     `)
   })
@@ -218,7 +218,7 @@ describe("spec-strict-refs", () => {
       },
     }
     expect(runNative(rule("spec-strict-refs"), bundled, { written })).toEqual([
-      "/api/a.yaml#/components/schemas/S/properties/$ref@key Field $ref is not expected here.",
+      '/api/a.yaml#/components/schemas/S/properties/$ref@key "$ref" is not allowed in this position',
     ])
   })
 

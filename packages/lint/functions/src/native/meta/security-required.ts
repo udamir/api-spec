@@ -101,13 +101,21 @@ const MESSAGES = {
     asyncapi: "Every operation should have security defined on it.",
   },
   native: {
-    openapi: "Operation has no `security`, and the API has none.",
-    asyncapi: "Operation has no `security`, and not every server it uses has one.",
+    openapi: 'Operation has no "security", and the API has none',
+    asyncapi: 'Operation has no "security", and not every server it uses has one',
   },
 }
 
-const report = (context: NativeRuleContext, unsecured: readonly Unsecured[], message: string): void => {
-  for (const { at, path } of unsecured) context.report({ message, at, path, onKey: true })
+/** Redocly's AsyncAPI `security-defined` links its own page. */
+const ASYNC_REFERENCE = { documentationUrl: `${REDOCLY_DOCS}/async/security-defined` }
+
+const report = (
+  context: NativeRuleContext,
+  unsecured: readonly Unsecured[],
+  message: string,
+  reference: { readonly documentationUrl?: string } = {},
+): void => {
+  for (const { at, path } of unsecured) context.report({ message, at, path, onKey: true, ...reference })
 }
 
 export const operationSecurityRequired = implementation({
@@ -128,7 +136,12 @@ export const operationSecurityRequired = implementation({
         else if (node.kind === "oas:PathItem") collectNull(node, exceptions, state)
         else if (node.kind === "oas:Document" && xWebhooks) collectXWebhooks(node, exceptions, state)
         else if (node.kind === "asyncapi:Document")
-          report(context, asyncUnsecured(node, context, versionOf(node)), messages.asyncapi)
+          report(
+            context,
+            asyncUnsecured(node, context, versionOf(node)),
+            messages.asyncapi,
+            isRedocly(request) ? ASYNC_REFERENCE : {},
+          )
       },
       finalize: (state, context) => {
         const first = state.unsecured[0]

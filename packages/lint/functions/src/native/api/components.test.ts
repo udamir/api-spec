@@ -69,7 +69,7 @@ describe("no-unused-components", () => {
   it("natively by facet", () => {
     expect(runNative(rule("no-unused-components"), doc, { facets: ["securitySchemes"] })).toMatchInlineSnapshot(`
       [
-        "/components/securitySchemes/unused@key Security scheme: "unused" is never used.",
+        "/components/securitySchemes/unused@key Security scheme "unused" is not used",
       ]
     `)
   })
@@ -85,9 +85,9 @@ describe("no-unused-components", () => {
     expect(runBoth(rule("no-unused-components"), swagger)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/definitions/D@key Component: "D" is never used.",
-          "/responses/R@key Component: "R" is never used.",
-          "/securityDefinitions/other@key Security scheme: "other" is never used.",
+          "/definitions/D@key Component "D" is not used",
+          "/responses/R@key Component "R" is not used",
+          "/securityDefinitions/other@key Security scheme "other" is not used",
         ],
         "redocly": [],
       }
@@ -105,9 +105,9 @@ describe("no-unused-components", () => {
     }
     expect(runNative(rule("no-unused-components"), async3)).toMatchInlineSnapshot(`
       [
-        "/components/schemas/S@key Component: "S" is never used.",
-        "/components/servers/Unused@key Component: "Unused" is never used.",
-        "/components/securitySchemes/k@key Security scheme: "k" is never used.",
+        "/components/schemas/S@key Component "S" is not used",
+        "/components/servers/Unused@key Component "Unused" is not used",
+        "/components/securitySchemes/k@key Security scheme "k" is not used",
       ]
     `)
     const async2 = {
@@ -119,7 +119,7 @@ describe("no-unused-components", () => {
     }
     expect(runNative(rule("no-unused-components"), async2)).toMatchInlineSnapshot(`
       [
-        "/components/securitySchemes/other@key Security scheme: "other" is never used.",
+        "/components/securitySchemes/other@key Security scheme "other" is not used",
       ]
     `)
   })

@@ -37,8 +37,8 @@ describe("operation-operationId", () => {
   it("natively: Spectral's operations of `paths` (eight methods), truthy", () => {
     expect(runNative(rule("operation-operationId"), OPERATIONS)).toMatchInlineSnapshot(`
       [
-        "/paths//a/get/operationId@key Operation must have "operationId".",
-        "/paths//a/post/operationId@key Operation must have "operationId".",
+        "/paths//a/get/operationId@key Operation has no "operationId"",
+        "/paths//a/post/operationId@key Operation has no "operationId"",
       ]
     `)
   })
@@ -63,7 +63,7 @@ describe("operation-operationId", () => {
     expect(runBoth(rule("operation-operationId"), doc)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/channels/a/publish/operationId@key Operation must have "operationId".",
+          "/channels/a/publish/operationId@key Operation has no "operationId"",
         ],
         "redocly": [],
       }
@@ -78,8 +78,8 @@ describe("operation-operationId-unique", () => {
     expect(runBoth(rule("operation-operationId-unique"), OPERATIONS)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/put/callbacks/cb/{$url}/post/operationId Every operation must have a unique "operationId": "a b" is used more than once.",
-          "/webhooks/hook/post/operationId Every operation must have a unique "operationId": "dup" is used more than once.",
+          "/paths//a/put/callbacks/cb/{$url}/post/operationId Operation ID "a b" is not unique",
+          "/webhooks/hook/post/operationId Operation ID "dup" is not unique",
         ],
         "redocly": [
           "/paths//a/put/callbacks/cb/{$url}/post/a b Every operation must have a unique \`operationId\`.",
@@ -101,7 +101,7 @@ describe("operation-operationId-unique", () => {
     expect(runBoth(rule("operation-operationId-unique"), doc)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/channels/b/subscribe/operationId Every operation must have a unique "operationId": "x" is used more than once.",
+          "/channels/b/subscribe/operationId Operation ID "x" is not unique",
         ],
         "redocly": [],
       }
@@ -114,8 +114,8 @@ describe("operation-operationId-valid-in-url", () => {
     expect(runBoth(rule("operation-operationId-valid-in-url"), OPERATIONS)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/put/operationId "operationId" "a b" must not contain characters that are invalid in a URL.",
-          "/paths//a/put/callbacks/cb/{$url}/post/operationId "operationId" "a b" must not contain characters that are invalid in a URL.",
+          "/paths//a/put/operationId Operation ID "a b" contains characters that are not valid in a URL",
+          "/paths//a/put/callbacks/cb/{$url}/post/operationId Operation ID "a b" contains characters that are not valid in a URL",
         ],
         "redocly": [
           "/paths//a/put/operationId Operation \`operationId\` should not have URL invalid characters.",

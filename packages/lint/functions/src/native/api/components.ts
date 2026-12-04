@@ -15,6 +15,7 @@ import {
   type ModelNode,
   type NativeRuleContext,
 } from "@fast-lint/core"
+import { unused } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
 import {
   asyncApiMajor,
@@ -216,7 +217,11 @@ const nativeBody = (request: NativeRuleRequest): RuleBody => ({
       for (const name of keysOf(getPath(root, map.path))) {
         const path = [...map.path, name]
         if (isUsed(path, refs) || (scheme && !async3 && requirements.has(name))) continue
-        reportAt(context, node, { message: scheme ? UNUSED_SCHEME(name) : UNUSED(name), path, onKey: true })
+        reportAt(context, node, {
+          message: unused(scheme ? "Security scheme" : "Component", name),
+          path,
+          onKey: true,
+        })
       }
     }
   },

@@ -3,7 +3,7 @@
 exports[`path key rules > no-identical-paths: natively the keys of \`paths\`, under Redocly every path item once 1`] = `
 {
   "native": [
-    "/paths//users/{name}@key The path already exists which differs only by path parameter name(s): \`/users/{id}\` and \`/users/{name}\`.",
+    "/paths//users/{name}@key Path "/users/{name}" is identical to path "/users/{id}" up to parameter names",
   ],
   "redocly": [
     "/paths//users/{name}@key The path already exists which differs only by path parameter name(s): \`/users/{id}\` and \`/users/{name}\`.",
@@ -14,7 +14,7 @@ exports[`path key rules > no-identical-paths: natively the keys of \`paths\`, un
 exports[`path key rules > path-declarations-must-exist: natively the keys of \`paths\`, under Redocly every path item once 1`] = `
 {
   "native": [
-    "/paths//getUser/{}/@key Path parameter declarations must be non-empty. \`{}\` is invalid.",
+    "/paths//getUser/{}/@key Path "/getUser/{}/" has an empty parameter "{}"",
   ],
   "redocly": [],
 }
@@ -23,7 +23,7 @@ exports[`path key rules > path-declarations-must-exist: natively the keys of \`p
 exports[`path key rules > path-keys-no-trailing-slash: natively the keys of \`paths\`, under Redocly every path item once 1`] = `
 {
   "native": [
-    "/paths//getUser/{}/@key \`/getUser/{}/\` should not have a trailing slash.",
+    "/paths//getUser/{}/@key Path "/getUser/{}/" ends with a slash",
   ],
   "redocly": [
     "/components/pathItems/Shared/get/callbacks/cb/{$request.body#/url}/@key \`{$request.body#/url}/\` should not have a trailing slash.",
@@ -34,7 +34,7 @@ exports[`path key rules > path-keys-no-trailing-slash: natively the keys of \`pa
 exports[`path key rules > path-not-include-query: natively the keys of \`paths\`, under Redocly every path item once 1`] = `
 {
   "native": [
-    "/paths//files/{id}?x=1@key Don't put query string items in the path, they belong in parameters with \`in: query\`.",
+    "/paths//files/{id}?x=1@key Path "/files/{id}?x=1" contains a query string; use parameters in "query"",
   ],
   "redocly": [
     "/paths//files/{id}?x=1@key Don't put query string items in the path, they belong in parameters with \`in: query\`.",
@@ -45,9 +45,9 @@ exports[`path key rules > path-not-include-query: natively the keys of \`paths\`
 exports[`path key rules > paths-kebab-case: natively the keys of \`paths\`, under Redocly every path item once 1`] = `
 {
   "native": [
-    "/paths//getUser/{}/@key \`/getUser/{}/\` does not use kebab-case.",
-    "/paths//files/{id}?x=1@key \`/files/{id}?x=1\` does not use kebab-case.",
-    "/paths//Pets_list/postItems@key \`/Pets_list/postItems\` does not use kebab-case.",
+    "/paths//getUser/{}/@key Path "/getUser/{}/" is not kebab-case",
+    "/paths//files/{id}?x=1@key Path "/files/{id}?x=1" is not kebab-case",
+    "/paths//Pets_list/postItems@key Path "/Pets_list/postItems" is not kebab-case",
   ],
   "redocly": [
     "/components/pathItems/Shared/get/callbacks/cb/{$request.body#/url}/@key \`{$request.body#/url}/\` does not use kebab-case.",

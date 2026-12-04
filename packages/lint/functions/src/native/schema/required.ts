@@ -13,6 +13,7 @@ import { hasVendorFacet, noOptions, type NativeRuleImplementation, PLAIN } from 
 import { isComposedRef, isRef, resolveRef } from "./resolve.ts"
 import { dataOf, siteRule, type Site, type SiteState } from "./sites.ts"
 import { REDOCLY_DOCS } from "./values.ts"
+import { notDefined } from "../messages.ts"
 
 const FAMILIES = ["openapi", "asyncapi"] as const
 
@@ -83,7 +84,7 @@ const compositionRoot = (root: unknown, node: ModelNode): unknown => {
   return found
 }
 
-const checkRequired = (site: Site, context: NativeRuleContext): void => {
+const checkRequired = (site: Site, context: NativeRuleContext, redocly: boolean): void => {
   const required = site.value["required"]
   if (!nonEmpty(required)) return
   const root = dataOf(context)
@@ -92,7 +93,10 @@ const checkRequired = (site: Site, context: NativeRuleContext): void => {
   required.forEach((name, index) => {
     const text = String(name)
     if (hasProperty(root, site.value, text) || (outer !== undefined && hasProperty(root, outer, text))) return
-    site.report(["required", index], `Required property '${text}' is not defined.`)
+    site.report(
+      ["required", index],
+      redocly ? `Required property '${text}' is not defined.` : notDefined("Required property", text),
+    )
   })
 }
 
@@ -107,7 +111,7 @@ export const noRequiredSchemaPropertiesUndefined: NativeRuleImplementation = {
       families: FAMILIES,
       documentationUrl: `${REDOCLY_DOCS}/common/no-required-schema-properties-undefined`,
       xWebhooks: hasVendorFacet(request, "x-webhooks"),
-      check: checkRequired,
+      check: (site, context) => checkRequired(site, context, request.profile === "redocly"),
     })
   },
 }

@@ -5,7 +5,7 @@
 // further rules of the same name. A vendor rule implementing a setting written in its vendor's ids keeps its own id.
 
 import { setOwn, type Format, type ParserOptions, type Rule, type RuleLocations } from "@fast-lint/core"
-import { cellKey, vendorFacetOf } from "./cells.ts"
+import { cellKey, plainFacet, twinAliasOf, vendorFacetOf } from "./cells.ts"
 import type {
   Catalog,
   CatalogRule,
@@ -37,10 +37,20 @@ interface Group {
 
 const PARSER_OPTIONS: ParserOptions = { duplicateKeys: 0, incompatibleValues: 0 }
 
-/** A vendor-only cell is set only through its vendor, under the vendor's profile (owner decision 2026-12-04). */
+/** The vendor a cell is only for: its vendor-only facet's, or its twin alias's (D-90); undefined for a shared cell. */
+const cellVendor = (rule: CatalogRule, facet: string | null): string | undefined => {
+  const twin = twinAliasOf(facet)
+  if (twin !== undefined) return rule.aliases.filter((alias) => alias.id === twin).map((alias) => alias.vendor)[0]
+  return vendorFacetOf(rule, facet)?.facet.vendor
+}
+
+/**
+ * A vendor-only cell (a vendor-only facet, a twin alias's cell) is set only through its vendor, under the vendor's
+ * profile (owner decision 2026-12-04, D-90).
+ */
 const allowed = (rule: CatalogRule, { cell, setting }: CellSetting): boolean => {
-  const facet = vendorFacetOf(rule, cell.facet)?.facet
-  return facet === undefined || (setting.origin.vendor === facet.vendor && setting.profile === facet.vendor)
+  const vendor = cellVendor(rule, cell.facet)
+  return vendor === undefined || (setting.origin.vendor === vendor && setting.profile === vendor)
 }
 
 /** What a setting changes in an IR rule apart from its ids. */
@@ -110,7 +120,7 @@ const implement = (group: Group, run: Run): { pieces: ImplementedRule[]; missing
     rule: group.rule,
     setting: group.setting,
     versions: orderVersions(group.versions),
-    facets: [...group.facets],
+    facets: [...new Set([...group.facets].map(plainFacet))],
   }
   const pieces: ImplementedRule[] = []
   const covered = new Set<Version>()

@@ -3,6 +3,7 @@
 // predicates on every operation). Redocly 2.87.0 `rules/common/operation-operationId*.ts` (MIT, see NOTICE).
 
 import { getProp, isObject, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { missing, notUnique, quote } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
 import {
   asyncApiMajor,
@@ -92,7 +93,7 @@ const operationIdBody = (redocly: boolean): RuleBody => ({
     if (node.kind === "oas:Components" || !isObject(node.value)) return
     if (!isPathsOperation(node) && !isAsyncApi2Operation(node, context)) return
     if (!getProp(node.value, "operationId"))
-      context.report({ message: 'Operation must have "operationId".', path: ["operationId"], onKey: true })
+      context.report({ message: missing("Operation", "operationId"), path: ["operationId"], onKey: true })
   },
 })
 
@@ -132,7 +133,7 @@ const uniqueBody = (redocly: boolean): RuleBody<UniqueState> => ({
         context.report({ message: "Every operation must have a unique `operationId`.", at: node, path: [printed(id)] })
       else
         context.report({
-          message: `Every operation must have a unique "operationId": "${printed(id)}" is used more than once.`,
+          message: notUnique("Operation ID", id),
           at: node,
           path: ["operationId"],
         })
@@ -153,7 +154,7 @@ const urlSafeBody = (redocly: boolean): RuleBody<ReturnType<typeof seenSet>> => 
     context.report({
       message: redocly
         ? "Operation `operationId` should not have URL invalid characters."
-        : `"operationId" "${printed(id)}" must not contain characters that are invalid in a URL.`,
+        : `Operation ID ${quote(id)} contains characters that are not valid in a URL`,
       path: ["operationId"],
     })
   },

@@ -10,10 +10,13 @@ import { hasVendorFacet, noOptions, PLAIN, type NativeRuleImplementation } from 
 import { isRef, resolveRef } from "./resolve.ts"
 import { dataOf, siteRule, type Site, type SiteState } from "./sites.ts"
 import { REDOCLY_DOCS } from "./values.ts"
+import { quote } from "../messages.ts"
 
 type Keyword = "allOf" | "anyOf" | "oneOf"
 
 interface Composition {
+  /** Redocly's wording (else fast-lint's, `docs/rule-messages.md`). */
+  readonly redocly: boolean
   readonly site: Site
   readonly context: NativeRuleContext
   readonly keyword: Keyword
@@ -26,41 +29,70 @@ const resolved = (root: unknown, member: unknown): JsonObject | undefined => {
   return isPlainObject(value) ? value : undefined
 }
 
-const single = ({ site, keyword, members }: Composition): void => {
-  const suggestion = members.length === 1 ? " Use the schema directly instead." : ""
-  site.report([keyword], `\`${keyword}\` should have at least two schemas.${suggestion}`, { onKey: true })
+/** The messages of each check: Redocly's, and fast-lint's. */
+const WORDS = {
+  redocly: {
+    single: (keyword: string, one: boolean) =>
+      `\`${keyword}\` should have at least two schemas.${one ? " Use the schema directly instead." : ""}`,
+    empty: (keyword: string) => `Schema in \`${keyword}\` is empty, so it matches any value.`,
+    duplicate: (keyword: string, position: number) =>
+      `Schema in \`${keyword}\` duplicates the schema at position ${position}.`,
+    inline: (keyword: string) =>
+      `Schema in \`${keyword}\` is inline, so the \`discriminator\` cannot select it. Use a \`$ref\` to a named schema.`,
+    nulls:
+      "The schema and a schema in `oneOf` both accept `null`, so nothing decides which one applies to a null value.",
+    overlap: (left: string, right: string, reason: string) =>
+      `Schemas in \`oneOf\` must be mutually exclusive. Found overlapping schemas: ${left} and ${right}. ${reason}`,
+  },
+  native: {
+    single: (keyword: string, one: boolean) =>
+      one ? `${quote(keyword)} has only one schema; use the schema directly` : `${quote(keyword)} has no schemas`,
+    empty: (keyword: string) => `Schema in ${quote(keyword)} is empty and matches any value`,
+    duplicate: (keyword: string, position: number) =>
+      `Schema in ${quote(keyword)} duplicates the schema at position ${position}`,
+    inline: (keyword: string) =>
+      `Inline schema in ${quote(keyword)} cannot be selected by the "discriminator"; use a "$ref"`,
+    nulls: 'Both the schema and a schema in its "oneOf" accept null',
+    overlap: (left: string, right: string, reason: string) =>
+      `${left.charAt(0).toUpperCase()}${left.slice(1)} and ${right} in "oneOf" overlap: ${reason}`,
+  },
+} as const
+
+const wordsOf = (composition: Composition) => (composition.redocly ? WORDS.redocly : WORDS.native)
+
+const single = (composition: Composition): void => {
+  const { site, keyword, members } = composition
+  site.report([keyword], wordsOf(composition).single(keyword, members.length === 1), { onKey: true })
 }
 
-const empty = ({ site, keyword, members }: Composition): void =>
-  members.forEach((member, index) => {
+const empty = (composition: Composition): void =>
+  composition.members.forEach((member, index) => {
     if (isPlainObject(member) && Object.keys(member).length === 0)
-      site.report([keyword, index], `Schema in \`${keyword}\` is empty, so it matches any value.`)
+      composition.site.report([composition.keyword, index], wordsOf(composition).empty(composition.keyword))
   })
 
-const duplicates = ({ site, keyword, members }: Composition): void => {
+const duplicates = (composition: Composition): void => {
+  const { site, keyword, members } = composition
   for (let index = 1; index < members.length; index++) {
     const first = members.findIndex((other) => equal(other, members[index]))
-    if (first < index)
-      site.report([keyword, index], `Schema in \`${keyword}\` duplicates the schema at position ${first + 1}.`)
+    if (first < index) site.report([keyword, index], wordsOf(composition).duplicate(keyword, first + 1))
   }
 }
 
-const inline = ({ site, keyword, members }: Composition): void =>
-  members.forEach((member, index) => {
+const inline = (composition: Composition): void =>
+  composition.members.forEach((member, index) => {
     if (isRef(member) || (isPlainObject(member) && "$id" in member)) return
-    site.report(
-      [keyword, index],
-      `Schema in \`${keyword}\` is inline, so the \`discriminator\` cannot select it. Use a \`$ref\` to a named schema.`,
-    )
+    composition.site.report([composition.keyword, index], wordsOf(composition).inline(composition.keyword))
   })
 
 /** A member as the message names it: its `$ref` as written, its title, or its position. */
 const describe = (composition: Composition, index: number): string => {
   const member = composition.members[index]
   const written = composition.context.writtenRef?.([...composition.site.path, composition.keyword, index])
-  if (isRef(member)) return `\`${written?.ref ?? String(member["$ref"])}\``
+  const name = (text: string): string => (composition.redocly ? `\`${text}\`` : `schema ${quote(text)}`)
+  if (isRef(member)) return name(written?.ref ?? String(member["$ref"]))
   const title = getProp(member, "title")
-  return typeof title === "string" && title !== "" ? `\`${title}\`` : `schema at position ${index + 1}`
+  return typeof title === "string" && title !== "" ? name(title) : `schema at position ${index + 1}`
 }
 
 const ambiguous = (composition: Composition, overlap: Overlap): void => {
@@ -75,7 +107,7 @@ const ambiguous = (composition: Composition, overlap: Overlap): void => {
       if (reason !== null)
         site.report(
           ["oneOf"],
-          `Schemas in \`oneOf\` must be mutually exclusive. Found overlapping schemas: ${describe(composition, left)} and ${describe(composition, right)}. ${reason}`,
+          wordsOf(composition).overlap(describe(composition, left), describe(composition, right), reason),
           { onKey: true },
         )
     }
@@ -103,24 +135,21 @@ const checkAlternatives = (composition: Composition): void => {
   if (discriminated) inline(composition)
   if (keyword !== "oneOf") return
   if (allowsNull(site.value) && members.some((member) => allowsNull(resolved(composition.root, member) ?? {})))
-    site.report(
-      ["oneOf"],
-      "The schema and a schema in `oneOf` both accept `null`, so nothing decides which one applies to a null value.",
-      { onKey: true },
-    )
+    site.report(["oneOf"], wordsOf(composition).nulls, { onKey: true })
   ambiguous(composition, {
     root: composition.root,
     discriminator: discriminated ? discriminator : undefined,
     reportGap: site.version !== "oas3_2",
+    redocly: composition.redocly,
   })
 }
 
-const check = (site: Site, context: NativeRuleContext): void => {
+const check = (site: Site, context: NativeRuleContext, redocly: boolean): void => {
   const root = dataOf(context)
   for (const keyword of ["allOf", "anyOf", "oneOf"] as const) {
     const members = site.value[keyword]
     if (!Array.isArray(members)) continue
-    const composition: Composition = { site, context, keyword, members, root }
+    const composition: Composition = { redocly, site, context, keyword, members, root }
     if (keyword === "allOf") checkAllOf(composition)
     else checkAlternatives(composition)
   }
@@ -137,7 +166,7 @@ export const noIllogicalCompositionKeywords: NativeRuleImplementation = {
       families: ["openapi"],
       documentationUrl: `${REDOCLY_DOCS}/oas/no-illogical-composition-keywords`,
       xWebhooks: hasVendorFacet(request, "x-webhooks"),
-      check,
+      check: (site, context) => check(site, context, request.profile === "redocly"),
     })
   },
 }

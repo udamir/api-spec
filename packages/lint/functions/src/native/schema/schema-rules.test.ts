@@ -21,24 +21,24 @@ describe("typed-enum", () => {
       F: { type: "file", enum: ["x"] },
     })
     expect(run(typedEnum, doc)).toEqual([
-      '/components/schemas/E/enum/1 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "integer".',
-      '/components/schemas/E/enum/2 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "null".',
-      '/components/schemas/E/enum/3 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "array".',
-      '/components/schemas/E/enum/4 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "object".',
-      '/components/schemas/E/const The `const` value must be of the same type as the `type` field: expected "string" but received "integer".',
-      '/components/schemas/N/enum/2 All values of `enum` field must be of the same type as the `type` field: expected "integer" but received "number".',
-      "/components/schemas/L/enum/2 Enum value `true` must be of allowed types: `string,null`.",
-      '/components/schemas/O/enum/1 All values of `enum` field must be of the same type as the `type` field: expected "object" but received "array".',
-      '/components/schemas/A/enum/1 All values of `enum` field must be of the same type as the `type` field: expected "array" but received "object".',
-      '/components/schemas/F/enum/0 All values of `enum` field must be of the same type as the `type` field: expected "file" but received "string".',
+      '/components/schemas/E/enum/1 Enum value 1 is not of type "string"',
+      '/components/schemas/E/enum/2 Enum value null is not of type "string"',
+      '/components/schemas/E/enum/3 Enum value [1,[2,null]] is not of type "string"',
+      '/components/schemas/E/enum/4 Enum value {"a":1} is not of type "string"',
+      '/components/schemas/E/const "const" value 2 is not of type "string"',
+      '/components/schemas/N/enum/2 Enum value 1.5 is not of type "integer"',
+      '/components/schemas/L/enum/2 Enum value true is not of type "string" or "null"',
+      '/components/schemas/O/enum/1 Enum value [] is not of type "object"',
+      '/components/schemas/A/enum/1 Enum value {} is not of type "array"',
+      '/components/schemas/F/enum/0 Enum value "x" is not of type "file"',
     ])
   })
 
   it("prints values as template literals and leaves out const with checkConst: false", () => {
     const doc = oas30({ E: { type: ["integer"], enum: [[1, [2, null]], { a: 1 }], const: "x" } })
     expect(run(typedEnum, doc, { options: { checkConst: false } })).toEqual([
-      "/components/schemas/E/enum/0 Enum value `1,2,` must be of allowed types: `integer`.",
-      "/components/schemas/E/enum/1 Enum value `[object Object]` must be of allowed types: `integer`.",
+      '/components/schemas/E/enum/0 Enum value [1,[2,null]] is not of type "integer"',
+      '/components/schemas/E/enum/1 Enum value {"a":1} is not of type "integer"',
     ])
   })
 
@@ -75,9 +75,7 @@ describe("typed-enum", () => {
       channels: {},
       components: { schemas: { S: shared } },
     }
-    expect(run(typedEnum, async)).toEqual([
-      '/components/schemas/S/enum/0 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "integer".',
-    ])
+    expect(run(typedEnum, async)).toEqual(['/components/schemas/S/enum/0 Enum value 1 is not of type "string"'])
   })
 })
 
@@ -110,10 +108,10 @@ describe("duplicated-entry-in-enum", () => {
   it("reports repeats of primitives and of structured values", () => {
     const doc = oas30({ E: { enum: ["a", "b", "a", { x: [1] }, { x: [1] }, [1], [1], null, null] }, F: { enum: "x" } })
     expect(run(duplicatedEntryInEnum, doc)).toEqual([
-      "/components/schemas/E/enum/2 Duplicated enum value found: 'a'.",
-      "/components/schemas/E/enum/4 Duplicated enum value found: '{\"x\":[1]}'.",
-      "/components/schemas/E/enum/6 Duplicated enum value found: '[1]'.",
-      "/components/schemas/E/enum/8 Duplicated enum value found: 'null'.",
+      '/components/schemas/E/enum/2 Enum value "a" is not unique',
+      '/components/schemas/E/enum/4 Enum value {"x":[1]} is not unique',
+      "/components/schemas/E/enum/6 Enum value [1] is not unique",
+      "/components/schemas/E/enum/8 Enum value null is not unique",
     ])
   })
 })
@@ -127,10 +125,10 @@ describe("schema keyword rules", () => {
       D: { type: "object", properties: { a: {} }, items: {} },
     })
     expect(run(noSchemaTypeMismatch, doc)).toEqual([
-      "/components/schemas/A/items Schema type mismatch: 'string' type should not contain 'items' field.",
-      "/components/schemas/A/properties Schema type mismatch: 'string' type should not contain 'properties' field.",
-      "/components/schemas/B/properties Schema type mismatch: 'array' type should not contain 'properties' field.",
-      "/components/schemas/D/items Schema type mismatch: 'object' type should not contain 'items' field.",
+      '/components/schemas/A/items "items" does not apply to a schema of type "string"',
+      '/components/schemas/A/properties "properties" does not apply to a schema of type "string"',
+      '/components/schemas/B/properties "properties" does not apply to a schema of type "array"',
+      '/components/schemas/D/items "items" does not apply to a schema of type "object"',
     ])
   })
 
@@ -174,14 +172,14 @@ describe("no-required-schema-properties-undefined", () => {
       I3: { required: ["i"] },
     })
     expect(run(noRequiredSchemaPropertiesUndefined, doc)).toEqual([
-      "/components/schemas/A/required/1 Required property 'x' is not defined.",
-      "/components/schemas/A/required/2 Required property '3' is not defined.",
-      "/components/schemas/C/required/0 Required property 'a' is not defined.",
-      "/components/schemas/D/allOf/0/required/1 Required property 'q' is not defined.",
-      "/components/schemas/E/required/1 Required property 'zz' is not defined.",
-      "/components/schemas/G/required/0 Required property 'a' is not defined.",
-      "/components/schemas/H2/required/0 Required property 'h' is not defined.",
-      "/components/schemas/I3/required/0 Required property 'i' is not defined.",
+      '/components/schemas/A/required/1 Required property "x" is not defined',
+      '/components/schemas/A/required/2 Required property "3" is not defined',
+      '/components/schemas/C/required/0 Required property "a" is not defined',
+      '/components/schemas/D/allOf/0/required/1 Required property "q" is not defined',
+      '/components/schemas/E/required/1 Required property "zz" is not defined',
+      '/components/schemas/G/required/0 Required property "a" is not defined',
+      '/components/schemas/H2/required/0 Required property "h" is not defined',
+      '/components/schemas/I3/required/0 Required property "i" is not defined',
     ])
   })
 })
@@ -205,9 +203,9 @@ describe("property rules", () => {
 
   it("required-string-property-missing-min-length: natively against the property's own parent", () => {
     expect(run(requiredStringPropertyMissingMinLength, doc)).toEqual([
-      "/components/schemas/A/properties/a Property minLength is required. (key)",
-      "/components/schemas/A/properties/c Property minLength is required. (key)",
-      "/components/schemas/A/properties/r Property minLength is required. (key)",
+      '/components/schemas/A/properties/a Required string property "a" has no "minLength" (key)',
+      '/components/schemas/A/properties/c Required string property "c" has no "minLength" (key)',
+      '/components/schemas/A/properties/r Required string property "r" has no "minLength" (key)',
     ])
   })
 
@@ -249,11 +247,11 @@ describe("property rules", () => {
       T: { properties: [] },
     })
     expect(run(scalarPropertyMissingExample, scalars)).toEqual([
-      '/components/schemas/A/properties/a Scalar property should have "example" or "examples" defined. (key)',
-      '/components/schemas/A/properties/c Scalar property should have "example" or "examples" defined. (key)',
+      '/components/schemas/A/properties/a Scalar property "a" has neither "example" nor "examples" (key)',
+      '/components/schemas/A/properties/c Scalar property "c" has neither "example" nor "examples" (key)',
     ])
     expect(run(scalarPropertyMissingExample, oas30({ A: { properties: { a: { type: "boolean" } } } }))).toEqual([
-      '/components/schemas/A/properties/a Scalar property should have "example" defined. (key)',
+      '/components/schemas/A/properties/a Scalar property "a" has no "example" (key)',
     ])
   })
 })
@@ -275,17 +273,73 @@ describe("no-example-value-and-externalValue", () => {
 
   it("natively: both members present; requireOne also reports neither", () => {
     expect(run(noExampleValueAndExternalValue, doc)).toEqual([
-      "/components/examples/both/value Example object can have either `value` or `externalValue` fields. (key)",
-      "/components/examples/zero/value Example object can have either `value` or `externalValue` fields. (key)",
+      '/components/examples/both/value Example has both "value" and "externalValue" (key)',
+      '/components/examples/zero/value Example has both "value" and "externalValue" (key)',
     ])
     expect(run(noExampleValueAndExternalValue, doc, { options: { requireOne: true } })).toContain(
-      "/components/examples/none Example object must have either `value` or `externalValue` field.",
+      '/components/examples/none Example has neither "value" nor "externalValue"',
     )
   })
 
   it("Redocly: both members truthy", () => {
     expect(run(noExampleValueAndExternalValue, doc, REDOCLY)).toEqual([
       "/components/examples/both/value Example object can have either `value` or `externalValue` fields. (key)",
+    ])
+  })
+})
+
+describe("Redocly's wording under its profile", () => {
+  it("typed-enum and duplicated-entry-in-enum", () => {
+    const doc = oas30({
+      E: { type: "string", enum: ["a", 1, 1.5, null, [1]], const: 2 },
+      L: { type: ["string", "null"], enum: [true] },
+      T: { type: ["integer"], enum: [[1, [2, null]], { a: 1 }] },
+      D: { enum: ["a", "a", { x: [1] }, { x: [1] }] },
+    })
+    expect(run(typedEnum, doc, REDOCLY)).toEqual([
+      '/components/schemas/E/enum/1 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "integer".',
+      '/components/schemas/E/enum/2 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "number".',
+      '/components/schemas/E/enum/3 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "null".',
+      '/components/schemas/E/enum/4 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "array".',
+      '/components/schemas/E/const The `const` value must be of the same type as the `type` field: expected "string" but received "integer".',
+      "/components/schemas/L/enum/0 Enum value `true` must be of allowed types: `string,null`.",
+      "/components/schemas/T/enum/0 Enum value `1,2,` must be of allowed types: `integer`.",
+      "/components/schemas/T/enum/1 Enum value `[object Object]` must be of allowed types: `integer`.",
+    ])
+    expect(run(duplicatedEntryInEnum, doc, REDOCLY)).toEqual([
+      "/components/schemas/D/enum/1 Duplicated enum value found: 'a'.",
+      "/components/schemas/D/enum/3 Duplicated enum value found: '{\"x\":[1]}'.",
+    ])
+  })
+
+  it("keyword, required and property rules", () => {
+    const doc = oas30({
+      A: { type: "string", items: {}, properties: {}, required: ["x"] },
+      P: { properties: { a: { type: "boolean" } } },
+    })
+    expect(run(noSchemaTypeMismatch, doc, REDOCLY)).toEqual([
+      "/components/schemas/A/items Schema type mismatch: 'string' type should not contain 'items' field.",
+      "/components/schemas/A/properties Schema type mismatch: 'string' type should not contain 'properties' field.",
+    ])
+    expect(run(noRequiredSchemaPropertiesUndefined, doc, REDOCLY)).toEqual([
+      "/components/schemas/A/required/0 Required property 'x' is not defined.",
+    ])
+    expect(run(scalarPropertyMissingExample, doc, REDOCLY)).toEqual([
+      '/components/schemas/P/properties/a Scalar property should have "example" defined. (key)',
+    ])
+    expect(
+      run(scalarPropertyMissingExample, oas31({ P: { properties: { a: { type: "boolean" } } } }), REDOCLY),
+    ).toEqual(['/components/schemas/P/properties/a Scalar property should have "example" or "examples" defined. (key)'])
+  })
+})
+
+describe("fast-lint's wording of the keyword rules", () => {
+  it("nullable-type-sibling and no-mixed-number-range-constraints", () => {
+    expect(run(nullableTypeSibling, oas30({ A: { nullable: true } }))).toEqual([
+      '/components/schemas/A/nullable Schema has "nullable" but no "type"',
+    ])
+    expect(run(noMixedNumberRangeConstraints, oas31({ A: { maximum: 1, exclusiveMaximum: 2 } }))).toEqual([
+      '/components/schemas/A/exclusiveMaximum Schema has both "maximum" and "exclusiveMaximum" (key)',
     ])
   })
 })

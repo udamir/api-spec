@@ -14,12 +14,12 @@ import type {
   ImplementationRequest,
   Setting,
 } from "./types.ts"
-import { vendorFacetOf } from "./cells.ts"
+import { plainFacet, vendorFacetOf } from "./cells.ts"
 
 /** The facet of a cell an alias must cover: a regular facet, or the part of a vendor-only facet (`x-webhooks:<facet>`). */
 const coveredFacet = (rule: CatalogRule, cell: Cell): { readonly facet: string | null; readonly any: boolean } => {
   const vendor = vendorFacetOf(rule, cell.facet)
-  if (vendor === undefined) return { facet: cell.facet, any: false }
+  if (vendor === undefined) return { facet: plainFacet(cell.facet), any: false }
   return { facet: vendor.part, any: vendor.part === null }
 }
 
@@ -75,7 +75,7 @@ const compatSetting = (
   if (rule === undefined) return undefined
   const changed = override(rule, cell, setting)
   if (changed === undefined || implemented === undefined) return changed
-  const request = { rule, setting: changed, versions: [cell.version], facets: [cell.facet] }
+  const request = { rule, setting: changed, versions: [cell.version], facets: [plainFacet(cell.facet)] }
   return implemented(request) ? changed : undefined
 }
 

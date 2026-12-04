@@ -6,9 +6,9 @@ const info = (value: unknown) => ({ info: value })
 
 describe("info-contact", () => {
   it("reports an Info object without a contact at the member", () => {
-    expect(run(infoContact, oas3(info({ title: "T" })))).toEqual(["/info/contact^ Info has no `contact` object."])
+    expect(run(infoContact, oas3(info({ title: "T" })))).toEqual(['/info/contact^ Info has no "contact"'])
     expect(run(infoContact, async3(info({ title: "T", contact: null })))).toEqual([
-      "/info/contact^ Info has no `contact` object.",
+      '/info/contact^ Info has no "contact"',
     ])
     expect(run(infoContact, oas2(info({ contact: { name: "n" } })))).toEqual([])
     expect(run(infoContact, oas3(info("text")))).toEqual([])
@@ -23,7 +23,7 @@ describe("info-contact", () => {
 
 describe("info-license", () => {
   it("reports a missing license, natively on AsyncAPI too", () => {
-    expect(run(infoLicense, async2(info({})))).toEqual(["/info/license^ Info has no `license` object."])
+    expect(run(infoLicense, async2(info({})))).toEqual(['/info/license^ Info has no "license"'])
     expect(run(infoLicense, oas3(info({ license: { name: "MIT" } })))).toEqual([])
   })
 
@@ -45,28 +45,30 @@ const license = (value: unknown, version?: string) =>
 
 describe("license-url", () => {
   it("natively: a url, or from 3.1 an identifier; no report without a license", () => {
-    expect(run(licenseUrl, license({ name: "MIT" }))).toEqual(["/info/license/url^ License has no `url`."])
-    expect(run(licenseUrl, license({ name: "MIT", url: "" }))).toEqual(["/info/license/url^ License `url` is empty."])
+    expect(run(licenseUrl, license({ name: "MIT" }))).toEqual(['/info/license/url^ License has no "url"'])
+    expect(run(licenseUrl, license({ name: "MIT", url: "" }))).toEqual([
+      '/info/license/url^ License has an empty "url"',
+    ])
     expect(run(licenseUrl, license({ name: "MIT", identifier: "MIT" }, "3.1.0"))).toEqual([])
     expect(run(licenseUrl, license({ name: "MIT" }, "3.2.0"))).toEqual([
-      "/info/license^ License has neither `url` nor `identifier`.",
+      '/info/license^ License has neither "url" nor "identifier"',
     ])
     expect(run(licenseUrl, license({ name: "MIT", identifier: "" }, "3.1.0"))).toEqual([
-      "/info/license/identifier^ License `identifier` is empty.",
+      '/info/license/identifier^ License has an empty "identifier"',
     ])
     expect(run(licenseUrl, oas3(info({})))).toEqual([])
     expect(run(licenseUrl, license({ name: "MIT", url: "https://mit.test" }))).toEqual([])
     expect(run(licenseUrl, async3(info({ license: { name: "x" } })))).toEqual([
-      "/info/license/url^ License has no `url`.",
+      '/info/license/url^ License has no "url"',
     ])
   })
 
   it("with Spectral's pins: the url only, and a missing license reported", () => {
     const options = licenseUrl.pins["spectral"] ?? {}
     expect(run(licenseUrl, license({ name: "MIT", identifier: "MIT" }, "3.1.0"), { options })).toEqual([
-      "/info/license/url^ License has no `url`.",
+      '/info/license/url^ License has no "url"',
     ])
-    expect(run(licenseUrl, oas3(info({})), { options })).toEqual(["/info/license^ Info has no `license` object."])
+    expect(run(licenseUrl, oas3(info({})), { options })).toEqual(['/info/license^ Info has no "license"'])
     expect(run(licenseUrl, oas3({ info: "x" }), { options })).toEqual([])
   })
 

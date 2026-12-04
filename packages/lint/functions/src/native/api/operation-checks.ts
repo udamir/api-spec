@@ -5,12 +5,15 @@
 // Redocly 2.87.0 `rules/common/operation-parameters-unique.ts`, `operation-2xx-response.ts` (MIT, see NOTICE).
 
 import { getArray, getProp, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { quote } from "../messages.ts"
 import { isPathsOperation } from "./operations.ts"
 import { facetOn, implementation, isRedocly, keysOf, option, printed, resolved, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { underPaths, underWebhooks } from "./walk.ts"
 
-const DUPLICATE = 'A parameter in this operation already exposes the same combination of "name" and "in" values.'
+/** A parameter that repeats the `name` and `in` of an earlier one. */
+const duplicate = (param: unknown): string =>
+  `Parameter ${quote(getProp(param, "name"))} in ${quote(getProp(param, "in"))} is not unique`
 
 /** The resolved parameters of a list with their index (unresolvable references left out, as Redocly's walk does). */
 const parametersOf = (node: ModelNode, root: unknown): { value: unknown; index: number }[] =>
@@ -39,7 +42,7 @@ const redoclyUnique = (node: ModelNode, context: NativeRuleContext): void => {
 }
 
 interface Counts {
-  readonly duplicates: number[]
+  readonly duplicates: { readonly index: number; readonly param: unknown }[]
   readonly body: number[]
   formData: boolean
 }
@@ -52,7 +55,7 @@ const countParameters = (node: ModelNode, root: unknown): Counts => {
     if (typeof param !== "object" || param === null) continue
     const location = getProp(param, "in")
     const fingerprint = `${printed(location)}-${printed(getProp(param, "name"))}`
-    if (seen.has(fingerprint)) counts.duplicates.push(index)
+    if (seen.has(fingerprint)) counts.duplicates.push({ index, param })
     seen.add(fingerprint)
     if (location === "body") counts.body.push(index)
     counts.formData ||= location === "formData"
@@ -65,10 +68,11 @@ const spectralParameters = (node: ModelNode, context: NativeRuleContext, request
   if ((getArray(node.value, "parameters")?.length ?? 0) < 2) return
   const { duplicates, body, formData } = countParameters(node, context.root)
   if (facetOn(request, "unique"))
-    for (const index of duplicates) context.report({ message: DUPLICATE, path: ["parameters", index] })
+    for (const { index, param } of duplicates)
+      context.report({ message: duplicate(param), path: ["parameters", index] })
   if (body.length > 0 && formData && facetOn(request, "body-formdata"))
     context.report({
-      message: 'Operation must not have both "in:body" and "in:formData" parameters.',
+      message: 'Operation has both "body" and "formData" parameters',
       path: ["parameters"],
     })
   if (facetOn(request, "single-body")) singleBody(context, body)
@@ -77,7 +81,7 @@ const spectralParameters = (node: ModelNode, context: NativeRuleContext, request
 const singleBody = (context: NativeRuleContext, body: readonly number[]): void => {
   for (const index of body.slice(1))
     context.report({
-      message: 'Operation must not have more than a single instance of the "in:body" parameter.',
+      message: 'Operation has more than one "body" parameter',
       path: ["parameters", index],
     })
 }
@@ -110,7 +114,7 @@ const nativeSuccess = (node: ModelNode, context: NativeRuleContext, request: Nat
   if (option(request, "allowDefault") === true && keys.includes("default")) return
   if (keys.some((key) => codes.some((range) => inRange(key, range, oas3)))) return
   context.report({
-    message: `Operation must have at least one ${codes.join(" or ")} response.`,
+    message: `Operation has no ${codes.join(" or ")} response`,
     path: ["responses"],
     onKey: true,
   })

@@ -3,8 +3,9 @@
 // the later key. Redocly's behaviour under both profiles (chapter 15: `behaviour: redocly`). Redocly 2.87.0
 // `rules/oas3/no-ambiguous-paths.ts` (MIT, see NOTICE).
 
-import { implementation, keysOf } from "./support.ts"
-import type { RuleBody } from "./types.ts"
+import { quote } from "../messages.ts"
+import { implementation, isRedocly, keysOf } from "./support.ts"
+import type { NativeRuleRequest, RuleBody } from "./types.ts"
 
 interface ParsedPath {
   readonly path: string
@@ -24,7 +25,12 @@ const groupOf = ({ segments, variables }: ParsedPath): string =>
 const ambiguous = (a: ParsedPath, b: ParsedPath): boolean =>
   a.segments.every((segment, i) => a.variables[i] === true || b.variables[i] === true || segment === b.segments[i])
 
-const body = (): RuleBody => ({
+const message = (request: NativeRuleRequest, other: string, key: string): string =>
+  isRedocly(request)
+    ? `Paths should resolve unambiguously. Found two ambiguous paths: \`${other}\` and \`${key}\`.`
+    : `Path ${quote(key)} is ambiguous with path ${quote(other)}`
+
+const body = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:Paths"],
   check: (node, context) => {
     const groups = new Map<string, ParsedPath[]>()
@@ -35,7 +41,7 @@ const body = (): RuleBody => ({
       const other = group.find((path) => ambiguous(path, parsed))
       if (other !== undefined)
         context.report({
-          message: `Paths should resolve unambiguously. Found two ambiguous paths: \`${other.path}\` and \`${key}\`.`,
+          message: message(request, other.path, key),
           path: [key],
           onKey: true,
         })

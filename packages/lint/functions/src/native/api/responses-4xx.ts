@@ -4,11 +4,12 @@
 // (Redocly's vendor facet, D-64). Redocly 2.87.0 `rules/common/operation-4xx-response.ts` (MIT, see NOTICE).
 
 import { getProp, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
-import { implementation, keysOf, option, stringsOption } from "./support.ts"
+import { implementation, isRedocly, keysOf, option, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { nearest, underPaths, underWebhooks } from "./walk.ts"
 
-const MESSAGE = "Operation must have at least one `4XX` response."
+const REDOCLY = "Operation must have at least one `4XX` response."
+const NATIVE = "Operation has no 4XX response"
 const CODE = /^4[0-9Xx]{2}$/
 
 /** Redocly's `Paths > Operation` (callbacks included) and, with `validateWebhooks`, `WebhooksMap > Operation`. */
@@ -24,13 +25,13 @@ const excluded = (operation: ModelNode, request: NativeRuleRequest): boolean => 
 const check = (node: ModelNode, context: NativeRuleContext, request: NativeRuleRequest): void => {
   const operation = node.kind === "oas:Operation" ? node : nearest(node, "oas:Operation")
   if (operation === undefined || !inScope(operation, request) || excluded(operation, request)) return
+  const message = isRedocly(request) ? REDOCLY : NATIVE
   if (node.kind === "oas:Operation") {
     // Redocly walks `responses: null` as a Responses object without codes; the model makes no node of it
-    if (getProp(node.value, "responses") === null)
-      context.report({ message: MESSAGE, path: ["responses"], onKey: true })
+    if (getProp(node.value, "responses") === null) context.report({ message, path: ["responses"], onKey: true })
     return
   }
-  if (!keysOf(node.value).some((code) => CODE.test(code))) context.report({ message: MESSAGE, onKey: true })
+  if (!keysOf(node.value).some((code) => CODE.test(code))) context.report({ message, onKey: true })
 }
 
 const body = (request: NativeRuleRequest): RuleBody => ({

@@ -3,13 +3,13 @@
 exports[`no-unused-components > natively: every map, a \`$ref\` anywhere counts; under Redocly: its maps, its references 1`] = `
 {
   "native": [
-    "/components/schemas/Dog@key Component: "Dog" is never used.",
-    "/components/schemas/Lonely@key Component: "Lonely" is never used.",
-    "/components/schemas/Alias@key Component: "Alias" is never used.",
-    "/components/schemas/Broken@key Component: "Broken" is never used.",
-    "/components/parameters/Unused@key Component: "Unused" is never used.",
-    "/components/links/L@key Component: "L" is never used.",
-    "/components/securitySchemes/unused@key Security scheme: "unused" is never used.",
+    "/components/schemas/Dog@key Component "Dog" is not used",
+    "/components/schemas/Lonely@key Component "Lonely" is not used",
+    "/components/schemas/Alias@key Component "Alias" is not used",
+    "/components/schemas/Broken@key Component "Broken" is not used",
+    "/components/parameters/Unused@key Component "Unused" is not used",
+    "/components/links/L@key Component "L" is not used",
+    "/components/securitySchemes/unused@key Security scheme "unused" is not used",
   ],
   "redocly": [
     "/components/schemas/Lonely@key Component: "Lonely" is never used.",

@@ -13,8 +13,9 @@ import {
   type ModelNode,
   type NativeRuleContext,
 } from "@fast-lint/core"
+import { noMatch, notAllowed, notDefined, quote } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
-import { implementation, isRedocly, keysOf, oasVersion, printed, refTarget, resolveRef } from "./support.ts"
+import { implementation, isRedocly, keysOf, oasVersion, printed, refTarget, resolveRef, worded } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { seenSet } from "./walk.ts"
 
@@ -41,8 +42,10 @@ const COMPONENT_MAPS = [
   "callbacks",
 ]
 const NAME_PATTERN = "^[a-zA-Z0-9\\.\\-_]+$"
+/** The same expression without escapes, as the native message shows it. */
+const NAME_PATTERN_TEXT = "^[a-zA-Z0-9._-]+$"
 
-const mapNamesBody = (): RuleBody => ({
+const mapNamesBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:Components"],
   check: (node, context) => {
     const pattern = new RegExp(NAME_PATTERN)
@@ -55,7 +58,11 @@ const mapNamesBody = (): RuleBody => ({
           getString(value, "$ref") === undefined ? { path: [...node.path, map, key] } : resolveRef(context.root, value)
         if (target !== undefined)
           reportAt(context, node, {
-            message: `The map key in ${map} "${key}" does not match the regular expression "${NAME_PATTERN}"`,
+            message: worded(
+              request,
+              `The map key in ${map} "${key}" does not match the regular expression "${NAME_PATTERN}"`,
+              noMatch("Component name", key, NAME_PATTERN_TEXT),
+            ),
             path: target.path,
             onKey: true,
           })
@@ -64,13 +71,17 @@ const mapNamesBody = (): RuleBody => ({
   },
 })
 
-const xmlBody = (): RuleBody<Seen> =>
+const xmlBody = (request: NativeRuleRequest): RuleBody<Seen> =>
   once(["oas:XML"], (node, context) => {
     if (oasVersion(context.root) !== "oas3_2" || getProp(node.value, "nodeType") === undefined) return
     for (const field of ["attribute", "wrapped"])
       if (getProp(node.value, field) !== undefined)
         context.report({
-          message: `Remove the deprecated \`${field}\` field, because \`nodeType\` replaces it.`,
+          message: worded(
+            request,
+            `Remove the deprecated \`${field}\` field, because \`nodeType\` replaces it.`,
+            `XML ${quote(field)} is deprecated; "nodeType" replaces it`,
+          ),
           path: [field],
           onKey: true,
         })
@@ -92,7 +103,7 @@ const requiredIn = (root: unknown, schema: unknown, name: string, visited: Set<u
   return tests.some((test) => test() === true)
 }
 
-const defaultMappingBody = (): RuleBody<Seen> =>
+const defaultMappingBody = (request: NativeRuleRequest): RuleBody<Seen> =>
   once(["oas:Schema"], (node, context) => {
     const discriminator = getProp(node.value, "discriminator")
     const name = getProp(discriminator, "propertyName")
@@ -101,7 +112,11 @@ const defaultMappingBody = (): RuleBody<Seen> =>
     if (mapping === undefined) {
       if (!requiredIn(context.root, node.value, name, new Set()))
         context.report({
-          message: `Discriminator with optional property '${name}' must include a defaultMapping field.`,
+          message: worded(
+            request,
+            `Discriminator with optional property '${name}' must include a defaultMapping field.`,
+            `Discriminator property ${quote(name)} is optional and the discriminator has no "defaultMapping"`,
+          ),
           path: ["discriminator"],
         })
       return
@@ -110,37 +125,49 @@ const defaultMappingBody = (): RuleBody<Seen> =>
     const text = printed(mapping)
     if (refTarget(context.root, text) === undefined && !names.includes(text))
       context.report({
-        message: `defaultMapping value '${text}' does not point to an existing schema component.`,
+        message: worded(
+          request,
+          `defaultMapping value '${text}' does not point to an existing schema component.`,
+          `Discriminator default mapping ${quote(mapping)} does not name a schema component`,
+        ),
         path: ["discriminator", "defaultMapping"],
       })
   })
 
 const OWN_FIELD_METHODS = ["GET", "PUT", "POST", "DELETE", "OPTIONS", "HEAD", "PATCH", "TRACE", "QUERY"]
 
-const misplaced = (key: string): string =>
-  `The \`${key}\` operation must be defined in the \`${key.toLowerCase()}\` field, not in \`additionalOperations\`.`
+const misplaced = (request: NativeRuleRequest, key: string): string =>
+  worded(
+    request,
+    `The \`${key}\` operation must be defined in the \`${key.toLowerCase()}\` field, not in \`additionalOperations\`.`,
+    notAllowed(`Operation ${quote(key)}`, `in "additionalOperations"; use ${quote(key.toLowerCase())}`),
+  )
 
 /** Operations of `additionalOperations`, and those written next to a path item's `$ref` (Redocly walks the siblings). */
-const additionalOperationsBody = (): RuleBody<Seen> =>
+const additionalOperationsBody = (request: NativeRuleRequest): RuleBody<Seen> =>
   once(["oas:Operation", "oas:Reference"], (node, context) => {
     if (node.kind === "oas:Reference") {
       for (const key of keysOf(getProp(node.value, "additionalOperations")))
         if (OWN_FIELD_METHODS.includes(key))
-          context.report({ message: misplaced(key), path: ["additionalOperations", key], onKey: true })
+          context.report({ message: misplaced(request, key), path: ["additionalOperations", key], onKey: true })
       return
     }
     const key = node.key
     if (typeof key === "string" && OWN_FIELD_METHODS.includes(key) && node.path.at(-2) === "additionalOperations")
-      context.report({ message: misplaced(key), onKey: true })
+      context.report({ message: misplaced(request, key), onKey: true })
   })
 
-const encodingBody = (): RuleBody<Seen> =>
+const encodingBody = (request: NativeRuleRequest): RuleBody<Seen> =>
   once(["oas:MediaType", "oas:Encoding"], (node, context) => {
     const value = node.value
     if (!isObjectLike(value) || !hasOwn(value, "encoding")) return
     if (hasOwn(value, "prefixEncoding") || hasOwn(value, "itemEncoding"))
       context.report({
-        message: "The 'encoding' field cannot be used together with 'prefixEncoding' or 'itemEncoding'.",
+        message: worded(
+          request,
+          "The 'encoding' field cannot be used together with 'prefixEncoding' or 'itemEncoding'.",
+          notAllowed('"encoding"', 'together with "prefixEncoding" or "itemEncoding"'),
+        ),
         path: ["encoding"],
         onKey: true,
       })
@@ -160,7 +187,11 @@ const tagParentsBody = (request: NativeRuleRequest): RuleBody<Seen> =>
       )
     if (!list.some((tag) => getProp(tag, "name") === parent)) {
       context.report({
-        message: `Tag parent '${printed(parent)}' is not defined in the API description.`,
+        message: worded(
+          request,
+          `Tag parent '${printed(parent)}' is not defined in the API description.`,
+          notDefined("Tag parent", parent, 'the root "tags"'),
+        ),
         path: ["parent"],
       })
       return
@@ -170,7 +201,11 @@ const tagParentsBody = (request: NativeRuleRequest): RuleBody<Seen> =>
     for (let current: unknown = parent; current !== undefined; current = parentOf(current)) {
       if (visited.has(current)) {
         context.report({
-          message: `Circular reference detected in tag parent hierarchy for tag '${name}'.`,
+          message: worded(
+            request,
+            `Circular reference detected in tag parent hierarchy for tag '${name}'.`,
+            `Tag ${quote(name)} has a circular chain of parents`,
+          ),
           path: ["parent"],
         })
         return
@@ -186,12 +221,16 @@ const EXAMPLE_EXCLUSIVE = [
   ["externalValue", "serializedValue"],
 ] as const
 
-const exampleValuesBody = (): RuleBody<Seen> =>
+const exampleValuesBody = (request: NativeRuleRequest): RuleBody<Seen> =>
   once(["oas:Example"], (node, context) => {
     for (const [field, other] of EXAMPLE_EXCLUSIVE)
       if (getProp(node.value, field) !== undefined && getProp(node.value, other) !== undefined)
         context.report({
-          message: `The '${field}' and '${other}' fields of an Example Object are mutually exclusive.`,
+          message: worded(
+            request,
+            `The '${field}' and '${other}' fields of an Example Object are mutually exclusive.`,
+            `Example has both ${quote(field)} and ${quote(other)}`,
+          ),
           path: [field],
           onKey: true,
         })

@@ -4,7 +4,9 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import type { Rule } from "@fast-lint/core"
 import { describe, expect, it } from "vite-plus/test"
+import { NATIVE_WORDING } from "../src/catalog/native-wording.ts"
 import { checkCatalog } from "../../../scripts/catalog/coverage.ts"
 import { DATA_DIR, serialize } from "../../../scripts/catalog/generate.ts"
 import { PRESETS_FILE, spectralPresetsData } from "../../../scripts/catalog/spectral-presets.ts"
@@ -113,13 +115,38 @@ describe("built-in Spectral rulesets", () => {
       for (const name of PRESETS) {
         const compiled = compileSpectralPreset(name, implementations[name], { catalog, compat })
         expect(Object.keys(compiled.rules)).toEqual(Object.keys(implementations[name].rules))
-        expect(compiled.rules).toEqual(builtinRulesets[name]?.rules)
+        expect(compiled.rules).toEqual(
+          compat === "native"
+            ? nativeWording(builtinRulesets[name]?.rules ?? {}, compiled.rules)
+            : builtinRulesets[name]?.rules,
+        )
         expect(
           compiled.notes?.every((note) => note.endsWith(`has no ${compat} implementation and keeps its own profile`)),
         ).toBe(true)
       }
   })
 })
+
+const clausesOf = (rule: Rule | undefined): Record<string, unknown> =>
+  rule?.type === "spectral" ? Object.fromEntries(Object.entries(rule).filter(([key]) => key === "then")) : {}
+
+/**
+ * The Spectral rules as `--compat native` gives them without native implementations: Spectral-only rules with
+ * fast-lint's wording (their functions wrapped where the wording rewords the function's text).
+ */
+const nativeWording = (
+  rules: Readonly<Record<string, Rule>>,
+  compiled: Readonly<Record<string, Rule>>,
+): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(rules).map(([id, rule]) => {
+      const wording = NATIVE_WORDING[id]
+      if (wording === undefined) return [id, rule]
+      // a reworded function's text: the compiled rule's wrapped clauses
+      const own = wording.error === undefined ? rule : compiled[id]
+      return [id, { ...own, ...rule, message: wording.message, ...(own === rule ? {} : clausesOf(own)) }]
+    }),
+  )
 
 const rulesOn = (name: string) =>
   new Set(

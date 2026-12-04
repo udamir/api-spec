@@ -1,6 +1,6 @@
 // Test support for the native API rules of C4b (imported by the tests only): creates a rule from its implementation
 // and runs it over the model crawl as the engine does (each node once per rule, `check` with the rule's state,
-// `finalize` after the crawl), listing the reports as `[file#]pointer[@key] message[ from pointer]` lines.
+// `finalize` after the crawl), listing the reports as `[file#]pointer[@key] message[ from pointer][ !forced severity]` lines.
 
 import type {
   JsonPath,
@@ -13,6 +13,7 @@ import type {
 } from "@fast-lint/core"
 import { buildModel, detectFormats } from "@fast-lint/model"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../src/native/api/types.ts"
+import { assertNativeStyle } from "./message-style.ts"
 
 const pointer = (path: JsonPath): string => path.map((segment) => `/${String(segment)}`).join("")
 
@@ -25,7 +26,8 @@ const line = (report: NativeReport, current: ModelNode | undefined): string => {
   const at = report.location === undefined ? placePath(report, current) : report.location.path
   const file = report.location === undefined ? "" : `${String(report.location.source)}#`
   const from = report.from === undefined ? "" : ` from ${pointer(placePath(report.from, current))}`
-  return `${file}${pointer(at)}${report.onKey === true ? "@key" : ""} ${report.message}${from}`
+  const severity = report.severity === undefined ? "" : ` !${String(report.severity)}`
+  return `${file}${pointer(at)}${report.onKey === true ? "@key" : ""} ${report.message}${from}${severity}`
 }
 
 export interface RunOptions extends Partial<NativeRuleRequest> {
@@ -56,7 +58,10 @@ export const runNative = (
   let current: ModelNode | undefined
   const written = options.written
   const context: NativeRuleContext = {
-    report: (report) => reports.push(line(report, current)),
+    report: (report) => {
+      if (request.profile !== "redocly") assertNativeStyle(report.message)
+      reports.push(line(report, current))
+    },
     options: rule.options,
     document: {
       formats,

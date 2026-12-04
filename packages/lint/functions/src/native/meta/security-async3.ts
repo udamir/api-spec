@@ -2,9 +2,11 @@
 // must point into `components.securitySchemes`; an OAuth2 scheme's scopes must be among its flows' available scopes.
 // Redocly's `security-defined` and `security-scopes-defined` (async3) and the native checks share this.
 
-import { getProp, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, type JsonPath, type ModelNode, type NativeReport, type NativeRuleContext } from "@fast-lint/core"
 import { declaredScopes, schemeUses, type SchemeUse } from "./security-schemes.ts"
-import { documentNode } from "./support.ts"
+import { documentNode, REDOCLY_DOCS } from "./support.ts"
+import { notDefined, quote } from "../messages.ts"
+import { suggestionsFor } from "../suggest.ts"
 
 /** The holders of AsyncAPI 3 security lists. */
 export const ASYNC3_HOLDERS = ["asyncapi:Operation", "asyncapi:OperationTrait", "asyncapi:Server"]
@@ -25,7 +27,12 @@ const pointsToScheme = (pointer: string): boolean => {
   return name !== "" && !name.includes("/")
 }
 
-type Report = (message: string, path: JsonPath, onKey?: boolean) => void
+/** Redocly's `security-scopes-defined` links its own page. */
+export const SCOPES_REFERENCE = { documentationUrl: `${REDOCLY_DOCS}/common/security-scopes-defined` }
+
+type Extra = Pick<NativeReport, "suggest" | "documentationUrl">
+
+type Report = (message: string, path: JsonPath, onKey?: boolean, extra?: Extra) => void
 
 /** Redocly's check of a `$ref` item: where it points (when local or into components) and that it resolves. */
 const checkReference = (use: SchemeUse, written: string, checks: Async3Checks, report: Report): void => {
@@ -33,7 +40,10 @@ const checkReference = (use: SchemeUse, written: string, checks: Async3Checks, r
   const pointer = hash < 0 ? written : written.slice(hash)
   const checked = written.startsWith("#") || pointer.startsWith("#/components/")
   if (checked && !pointsToScheme(pointer)) {
-    report("Security scheme `$ref` must point to `#/components/securitySchemes`.", use.path, true)
+    const message = checks.redocly
+      ? "Security scheme `$ref` must point to `#/components/securitySchemes`."
+      : `Reference ${quote(written)} does not point into "#/components/securitySchemes"`
+    report(message, use.path, true)
     return
   }
   if (checks.redocly && use.scheme == null)
@@ -48,8 +58,8 @@ const checkScopes = (use: SchemeUse, root: unknown, checks: Async3Checks, report
   if (checks.requireScopes && list.length === 0) {
     const message = checks.redocly
       ? "The security scheme must list at least one scope."
-      : "Security scheme must list at least one scope."
-    report(message, use.schemePath, true)
+      : "Security scheme lists no scopes"
+    report(message, use.schemePath, true, checks.redocly ? SCOPES_REFERENCE : {})
     return
   }
   const available = declaredScopes(root, scheme)
@@ -57,8 +67,11 @@ const checkScopes = (use: SchemeUse, root: unknown, checks: Async3Checks, report
     if (typeof scope !== "string" || available.includes(scope)) return
     const message = checks.redocly
       ? `The "${scope}" scope is not defined in the available scopes of the security scheme flows.`
-      : `Scope "${scope}" is not defined in the available scopes of the security scheme's flows.`
-    report(message, [...use.schemePath, "scopes", i])
+      : notDefined("Scope", scope, "the flows of the security scheme")
+    report(message, [...use.schemePath, "scopes", i], false, {
+      suggest: suggestionsFor(scope, available),
+      ...(checks.redocly ? SCOPES_REFERENCE : {}),
+    })
   })
 }
 
@@ -66,7 +79,8 @@ const checkScopes = (use: SchemeUse, root: unknown, checks: Async3Checks, report
 export const checkSchemeList = (node: ModelNode, context: NativeRuleContext, checks: Async3Checks): void => {
   const root = context.root
   const at = documentNode(node)
-  const report: Report = (message, path, onKey) => context.report({ message, at, path, ...(onKey ? { onKey } : {}) })
+  const report: Report = (message, path, onKey, extra) =>
+    context.report({ message, at, path, ...(onKey ? { onKey } : {}), ...extra })
   for (const use of schemeUses(node, root)) {
     if (checks.scheme && use.ref !== undefined)
       checkReference(use, context.writtenRef?.(use.path)?.ref ?? use.ref, checks, report)

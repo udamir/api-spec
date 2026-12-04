@@ -27,21 +27,21 @@ const document = oas3({
 describe("no-unsafe-markdown", () => {
   it("natively: every facet on descriptions and titles of the API's objects", () => {
     expect(run(noUnsafeMarkdown, document)).toEqual([
-      "/info/description `description` must not contain `eval(`.",
-      "/info/title `title` must not contain `<script>` tags.",
-      "/paths/~1p/get/description `description` must not contain `javascript:` URLs.",
-      "/paths/~1p/get/responses/200/description `description` must not contain `<script>` tags.",
-      "/tags/0/description `description` must not contain HTML event handler attributes.",
-      "/tags/0/description `description` must not contain `javascript:` URLs.",
+      '/info/description "description" contains "eval("',
+      '/info/title "title" contains a "<script>" tag',
+      '/paths/~1p/get/description "description" contains a "javascript:" URL',
+      '/paths/~1p/get/responses/200/description "description" contains a "<script>" tag',
+      '/tags/0/description "description" contains a "javascript:" URL',
+      '/tags/0/description "description" contains an HTML event handler attribute',
     ])
     expect(run(noUnsafeMarkdown, async3({ info: { title: "T", version: "1", description: "<script>" } }))).toEqual([
-      "/info/description `description` must not contain `<script>` tags.",
+      '/info/description "description" contains a "<script>" tag',
     ])
   })
 
   it("only the facets the cells select", () => {
     expect(run(noUnsafeMarkdown, document, { facets: ["eval"] })).toEqual([
-      "/info/description `description` must not contain `eval(`.",
+      '/info/description "description" contains "eval("',
     ])
   })
 

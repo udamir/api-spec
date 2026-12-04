@@ -17,9 +17,14 @@ const check = (vendor: boolean, requireOne: boolean) => {
     const value = has(site, "value")
     const external = has(site, "externalValue")
     if (value && external)
-      site.report(["value"], "Example object can have either `value` or `externalValue` fields.", { onKey: true })
-    else if (requireOne && !value && !external)
-      site.report([], "Example object must have either `value` or `externalValue` field.")
+      site.report(
+        ["value"],
+        vendor
+          ? "Example object can have either `value` or `externalValue` fields."
+          : 'Example has both "value" and "externalValue"',
+        { onKey: true },
+      )
+    else if (requireOne && !value && !external) site.report([], 'Example has neither "value" nor "externalValue"')
   }
 }
 

@@ -21,7 +21,9 @@ import {
 import type { NativeRuleRequest } from "./types.ts"
 
 /** What a check reports: a message and a place below the checked object. */
-export type Problem = Pick<NativeReport, "message" | "path" | "onKey"> & { readonly from?: { readonly path: JsonPath } }
+export type Problem = Pick<NativeReport, "message" | "path" | "onKey" | "suggest" | "documentationUrl"> & {
+  readonly from?: { readonly path: JsonPath }
+}
 
 /** A check of one object's value; `root` is the document (the bundle). */
 export type ObjectCheck = (value: unknown, report: (problem: Problem) => void, root: unknown) => void

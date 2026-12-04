@@ -28,8 +28,8 @@ describe("boolean-parameter-prefixes", () => {
     expect(runBoth(rule("boolean-parameter-prefixes"), doc3)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/get/parameters/0/name Boolean parameter \`flag\` should have \`is\` or \`has\` prefix.",
-          "/paths//a/get/parameters/3/name Boolean parameter \`c\` should have \`is\` or \`has\` prefix.",
+          "/paths//a/get/parameters/0/name Boolean parameter "flag" does not start with "is" or "has"",
+          "/paths//a/get/parameters/3/name Boolean parameter "c" does not start with "is" or "has"",
         ],
         "redocly": [
           "/paths//a/get/parameters/0/name Boolean parameter \`flag\` should have \`is\` or \`has\` prefix.",
@@ -37,22 +37,22 @@ describe("boolean-parameter-prefixes", () => {
         ],
       }
     `)
-    expect(runNative(rule("boolean-parameter-prefixes"), doc3, { options: { prefixes: ["should"] } }))
+    expect(runNative(rule("boolean-parameter-prefixes"), doc3, { options: { prefixes: ["can"] } }))
       .toMatchInlineSnapshot(`
-      [
-        "/paths//a/get/parameters/0/name Boolean parameter \`flag\` should have \`should\` prefix.",
-        "/paths//a/get/parameters/1/name Boolean parameter \`isFlag\` should have \`should\` prefix.",
-        "/paths//a/get/parameters/3/name Boolean parameter \`c\` should have \`should\` prefix.",
-      ]
-    `)
+        [
+          "/paths//a/get/parameters/0/name Boolean parameter "flag" does not start with "can"",
+          "/paths//a/get/parameters/1/name Boolean parameter "isFlag" does not start with "can"",
+          "/paths//a/get/parameters/3/name Boolean parameter "c" does not start with "can"",
+        ]
+      `)
     expect(runNative(rule("boolean-parameter-prefixes"), doc3, { options: { prefixes: ["a", "b", "c"] } }))
       .toMatchInlineSnapshot(`
-      [
-        "/paths//a/get/parameters/0/name Boolean parameter \`flag\` should have \`a\`, \`b\` or \`c\` prefix.",
-        "/paths//a/get/parameters/1/name Boolean parameter \`isFlag\` should have \`a\`, \`b\` or \`c\` prefix.",
-        "/paths//a/get/parameters/3/name Boolean parameter \`c\` should have \`a\`, \`b\` or \`c\` prefix.",
-      ]
-    `)
+        [
+          "/paths//a/get/parameters/0/name Boolean parameter "flag" does not start with "a", "b" or "c"",
+          "/paths//a/get/parameters/1/name Boolean parameter "isFlag" does not start with "a", "b" or "c"",
+          "/paths//a/get/parameters/3/name Boolean parameter "c" does not start with "a", "b" or "c"",
+        ]
+      `)
   })
 
   it("checks the parameter's own type (2.0)", () => {
@@ -70,7 +70,7 @@ describe("boolean-parameter-prefixes", () => {
     })
     expect(runNative(rule("boolean-parameter-prefixes"), doc2)).toMatchInlineSnapshot(`
       [
-        "/paths//a/get/parameters/0/name Boolean parameter \`flag\` should have \`is\` or \`has\` prefix.",
+        "/paths//a/get/parameters/0/name Boolean parameter "flag" does not start with "is" or "has"",
       ]
     `)
   })
@@ -99,9 +99,9 @@ describe("array-parameter-serialization", () => {
     expect(runBoth(rule("array-parameter-serialization"), doc)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/get/parameters/0 Parameter \`a\` should have \`style\` and \`explode \` fields",
-          "/paths//a/get/parameters/1 Parameter \`b\` should have \`style\` and \`explode \` fields",
-          "/paths//a/get/parameters/5 Parameter \`f\` should have \`style\` and \`explode \` fields",
+          "/paths//a/get/parameters/0 Array parameter "a" does not set both "style" and "explode"",
+          "/paths//a/get/parameters/1 Array parameter "b" does not set both "style" and "explode"",
+          "/paths//a/get/parameters/5 Array parameter "f" does not set both "style" and "explode"",
         ],
         "redocly": [
           "/paths//a/get/parameters/0 Parameter \`a\` should have \`style\` and \`explode \` fields",
@@ -112,10 +112,10 @@ describe("array-parameter-serialization", () => {
     `)
     expect(runNative(rule("array-parameter-serialization"), doc, { options: { in: ["header"] } }))
       .toMatchInlineSnapshot(`
-      [
-        "/paths//a/get/parameters/1 Parameter \`b\` should have \`style\` and \`explode \` fields",
-      ]
-    `)
+        [
+          "/paths//a/get/parameters/1 Array parameter "b" does not set both "style" and "explode"",
+        ]
+      `)
   })
 })
 
@@ -138,12 +138,12 @@ describe("spec-no-invalid-parameter-combinations", () => {
     expect(runBoth(rule("spec-no-invalid-parameter-combinations"), doc)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/{b}/get/parameters/0/schema@key The \`schema\` and \`content\` fields of a Parameter Object are mutually exclusive.",
-          "/paths//a/{b}/get/parameters/0/example@key The \`example\` and \`examples\` fields of a Parameter Object are mutually exclusive.",
-          "/paths//a/{b}/get/parameters/0 A path parameter must have \`required: true\`.",
-          "/paths//a/{b}/get/parameters/1/required A path parameter must have \`required: true\`.",
-          "/paths//a/{b}/get/parameters/1/name The \`name\` of a path parameter must not contain \`{\` or \`}\`.",
-          "/paths//a/{b}/get/responses/200/headers/H/schema@key The \`schema\` and \`content\` fields of a Header Object are mutually exclusive.",
+          "/paths//a/{b}/get/parameters/0/schema@key Parameter has both "schema" and "content"",
+          "/paths//a/{b}/get/parameters/0/example@key Parameter has both "example" and "examples"",
+          "/paths//a/{b}/get/parameters/0 Path parameter "b" is not required",
+          "/paths//a/{b}/get/parameters/1/required Path parameter "{c}" is not required",
+          "/paths//a/{b}/get/parameters/1/name Path parameter name "{c}" contains "{" or "}"",
+          "/paths//a/{b}/get/responses/200/headers/H/schema@key Header has both "schema" and "content"",
         ],
         "redocly": [
           "/paths//a/{b}/get/parameters/0/schema@key The \`schema\` and \`content\` fields of a Parameter Object are mutually exclusive.",
@@ -165,8 +165,8 @@ describe("shared objects", () => {
     const doc = openapi("3.2.0", { paths: { "/a": item, "/b": { get: { callbacks: { c: { "{$x}": item } } } } } })
     expect(runNative(rule("spec-querystring-parameters"), doc)).toMatchInlineSnapshot(`
       [
-        "/paths//a/get/parameters Parameters with \`in: querystring\` should be defined only once per path/operation parameter set.",
-        "/paths//a/parameters/0 Parameters with \`in: querystring\` must use the \`content\` field.",
+        "/paths//a/get/parameters Parameter set has more than one parameter in "querystring"",
+        "/paths//a/parameters/0 Parameter in "querystring" has no "content"",
       ]
     `)
   })
@@ -206,18 +206,18 @@ describe("spec-querystring-parameters", () => {
     expect(runBoth(rule("spec-querystring-parameters"), doc)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/parameters Parameters with \`in: querystring\` should be defined only once per path/operation parameter set.",
-          "/paths//a/parameters/1 Parameters with \`in: query\` cannot be used together with \`in: querystring\` in the same operation/path parameter set.",
-          "/components/parameters/QS Parameters with \`in: querystring\` cannot be used together with \`in: query\` in the same operation/path parameter set.",
-          "/paths//a/get/parameters Parameters with \`in: querystring\` should be defined only once per path/operation parameter set.",
-          "/paths//a/get/parameters/0 Parameters with \`in: query\` cannot be used together with \`in: querystring\` in the same operation/path parameter set.",
-          "/paths//a/get/parameters/1 Parameters with \`in: querystring\` cannot be used together with \`in: query\` in the same operation/path parameter set.",
-          "/paths//a/additionalOperations/COPY/parameters Parameters with \`in: querystring\` should be defined only once per path/operation parameter set.",
-          "/paths//a/additionalOperations/COPY/parameters/0 Parameters with \`in: query\` cannot be used together with \`in: querystring\` in the same operation/path parameter set.",
-          "/paths//a/parameters/0 Parameters with \`in: querystring\` must use the \`content\` field.",
-          "/paths//a/parameters/0/schema@key The \`schema\` field must not be used with \`in: querystring\`.",
-          "/paths//a/parameters/0/style@key The \`style\` field must not be used with \`in: querystring\`.",
-          "/paths//b/get/parameters/1 Parameters with \`in: querystring\` cannot be used together with \`in: query\` in the same operation/path parameter set.",
+          "/paths//a/parameters Parameter set has more than one parameter in "querystring"",
+          "/paths//a/parameters/1 Parameter in "query" is not allowed with a parameter in "querystring" of the same parameter set",
+          "/components/parameters/QS Parameter in "querystring" is not allowed with a parameter in "query" of the same parameter set",
+          "/paths//a/get/parameters Parameter set has more than one parameter in "querystring"",
+          "/paths//a/get/parameters/0 Parameter in "query" is not allowed with a parameter in "querystring" of the same parameter set",
+          "/paths//a/get/parameters/1 Parameter in "querystring" is not allowed with a parameter in "query" of the same parameter set",
+          "/paths//a/additionalOperations/COPY/parameters Parameter set has more than one parameter in "querystring"",
+          "/paths//a/additionalOperations/COPY/parameters/0 Parameter in "query" is not allowed with a parameter in "querystring" of the same parameter set",
+          "/paths//a/parameters/0 Parameter in "querystring" has no "content"",
+          "/paths//a/parameters/0/schema@key "schema" is not allowed in a parameter in "querystring"",
+          "/paths//a/parameters/0/style@key "style" is not allowed in a parameter in "querystring"",
+          "/paths//b/get/parameters/1 Parameter in "querystring" is not allowed with a parameter in "query" of the same parameter set",
         ],
         "redocly": [
           "/paths//a/parameters Parameters with \`in: querystring\` should be defined only once per path/operation parameter set.",

@@ -34,8 +34,8 @@ const v3 = {
 describe("no-channel-trailing-slash", () => {
   it("2.x natively: keys of the root channels", () => {
     expect(run(noChannelTrailingSlash, v2)).toEqual([
-      "/channels/a/b/ `a/b/` should not have a trailing slash. (key)",
-      "/channels/lost/ `lost/` should not have a trailing slash. (key)",
+      '/channels/a/b/ Channel address "a/b/" ends with a slash (key)',
+      '/channels/lost/ Channel address "lost/" ends with a slash (key)',
     ])
   })
 
@@ -47,7 +47,7 @@ describe("no-channel-trailing-slash", () => {
   })
 
   it("3.x: the address (natively at the member, Redocly on the channel's key)", () => {
-    expect(run(noChannelTrailingSlash, v3)).toEqual(["/channels/a/address `users/` should not have a trailing slash."])
+    expect(run(noChannelTrailingSlash, v3)).toEqual(['/channels/a/address Channel address "users/" ends with a slash'])
     expect(run(noChannelTrailingSlash, v3, REDOCLY)).toEqual([
       "/channels/a `users/` should not have a trailing slash. (key)",
     ])
@@ -57,13 +57,15 @@ describe("no-channel-trailing-slash", () => {
 describe("channels-kebab-case", () => {
   it("segments split at `/`, `.` and `:`; parameters allowed", () => {
     expect(run(channelsKebabCase, v2)).toEqual([
-      "/channels/Bad_Name/{id} `Bad_Name/{id}` does not use kebab-case. (key)",
+      '/channels/Bad_Name/{id} Channel address "Bad_Name/{id}" is not kebab-case (key)',
     ])
     expect(run(channelsKebabCase, v2, REDOCLY)).toEqual([
       "/channels/Bad_Name/{id} `Bad_Name/{id}` does not use kebab-case. (key)",
       "/components/channels/Extra/ `Extra/` does not use kebab-case. (key)",
     ])
-    expect(run(channelsKebabCase, v3)).toEqual(["/channels/c/address `Users_Created` does not use kebab-case."])
+    expect(run(channelsKebabCase, v3)).toEqual([
+      '/channels/c/address Channel address "Users_Created" is not kebab-case',
+    ])
   })
 })
 
@@ -105,11 +107,11 @@ describe("server-security-defined", () => {
 
   it("2.x natively: undefined schemes and unknown OAuth2 scopes on every server", () => {
     expect(run(serverSecurityDefined, async2)).toEqual([
-      "/servers/s/security/1/missing Server must not reference an undefined security scheme.",
-      "/servers/s/security/2/oauth/1 Non-existing security scope for the specified security scheme. Available: [read]",
-      "/servers/s/security/2/oauth/2 Non-existing security scope for the specified security scheme. Available: [read]",
-      "/servers/s/security/3/alias/0 Non-existing security scope for the specified security scheme. Available: [read]",
-      "/components/servers/c/security/0/nope Server must not reference an undefined security scheme.",
+      '/servers/s/security/1/missing Security scheme "missing" is not defined',
+      '/servers/s/security/2/oauth/1 Scope "write" is not defined in the security scheme; declared: "read"',
+      '/servers/s/security/2/oauth/2 Scope 1 is not defined in the security scheme; declared: "read"',
+      '/servers/s/security/3/alias/0 Scope "x" is not defined in the security scheme; declared: "read"',
+      '/components/servers/c/security/0/nope Security scheme "nope" is not defined',
     ])
   })
 
@@ -143,9 +145,9 @@ describe("server-security-defined", () => {
 
   it("3.x natively: references that do not resolve, inline scopes", () => {
     expect(run(serverSecurityDefined, async3)).toEqual([
-      "/servers/s/security/1 Server must not reference an undefined security scheme.",
-      "/servers/s/security/3 Server must not reference an undefined security scheme.",
-      "/servers/s/security/4/scopes/1 Non-existing security scope for the specified security scheme. Available: [read]",
+      '/servers/s/security/1 Reference "#/components/securitySchemes/missing" does not resolve',
+      '/servers/s/security/3 Reference "other.yaml#/x" does not resolve',
+      '/servers/s/security/4/scopes/1 Scope "write" is not defined in the security scheme; declared: "read"',
     ])
   })
 
@@ -154,6 +156,21 @@ describe("server-security-defined", () => {
       "/servers/s/security/1 There is no `missing` security scheme defined. (key)",
       "/servers/s/security/2 Security scheme `$ref` must point to `#/components/securitySchemes`. (key)",
       "/servers/s/security/3 There is no `x` security scheme defined. (key)",
+    ])
+  })
+})
+
+describe("server-security-defined: a scheme without scopes", () => {
+  it("says the scheme declares none", () => {
+    const doc = {
+      asyncapi: "2.6.0",
+      info,
+      servers: { s: { url: "x", protocol: "http", security: [{ o: ["read"] }] } },
+      channels: {},
+      components: { securitySchemes: { o: { type: "oauth2", flows: {} } } },
+    }
+    expect(run(serverSecurityDefined, doc)).toEqual([
+      '/servers/s/security/0/o/0 Scope "read" is not defined in the security scheme; it declares no scopes',
     ])
   })
 })

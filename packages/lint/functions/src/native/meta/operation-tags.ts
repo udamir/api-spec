@@ -7,6 +7,7 @@ import { getProp, isObject, type NativeRule } from "@fast-lint/core"
 import { objectRule, withNullOperations, xWebhookOperationObjects, type ObjectCheck } from "./operations.ts"
 import { implementation, isRedocly, OPENAPI, REDOCLY_DOCS, resolveOptions } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"
+import { notDefined } from "../messages.ts"
 
 const OPERATION = ["oas:Operation"]
 const TAG_DEFINED_DOCS = `${REDOCLY_DOCS}/oas/operation-tag-defined`
@@ -14,7 +15,11 @@ const TAG_DEFINED_DOCS = `${REDOCLY_DOCS}/oas/operation-tag-defined`
 const nativeTags: ObjectCheck = (operation, report) => {
   const tags = getProp(operation, "tags")
   if (!Array.isArray(tags) || tags.length === 0)
-    report({ message: "Operation must have a non-empty `tags` array.", path: ["tags"], onKey: true })
+    report({
+      message: Array.isArray(tags) ? 'Operation has an empty "tags"' : 'Operation has no "tags"',
+      path: ["tags"],
+      onKey: true,
+    })
 }
 
 /** Redocly: falsy `tags` (an empty array passes). */
@@ -61,7 +66,7 @@ const undeclared =
       if (declared.has(tag)) return
       const message = redocly
         ? "Operation tags should be defined in global tags."
-        : `Operation tag ${JSON.stringify(typeof tag === "string" ? tag : String(tag))} is not defined in the global tags.`
+        : notDefined("Tag", tag, 'the root "tags"')
       report({ message, path: ["tags", i] })
     })
   }
@@ -88,7 +93,7 @@ const singular =
     if (!Array.isArray(tags) || tags.length <= 1) return
     const message = redocly
       ? "Operation `tags` object should have only one tag."
-      : `Operation must have at most one tag, it has ${tags.length}.`
+      : `Operation has ${tags.length} tags, more than 1`
     report({ message, path: ["tags"], onKey: true })
   }
 

@@ -5,6 +5,7 @@
 
 import { isPlainObject, type JsonObject } from "@fast-lint/core"
 import { equal } from "@fast-lint/validator"
+import { quote, quoteList } from "../messages.ts"
 import { resolveRef } from "./resolve.ts"
 
 // Keywords that either the checks read or that constrain no value; any other keyword makes a pair unjudgeable.
@@ -89,6 +90,43 @@ const exclusive = (left: JsonObject, right: JsonObject): boolean => {
 
 export const quoteAll = (names: readonly string[]): string => names.map((name) => `\`${name}\``).join(", ")
 
+/** Why two members overlap, in Redocly's words (full sentences) or fast-lint's (a clause after a colon). */
+interface Wording {
+  readonly nulls: string
+  readonly values: (shared: readonly unknown[]) => string
+  readonly undeclared: (name: string) => string
+  readonly unrequired: (name: string) => string
+  readonly optional: (optional: readonly string[], ambiguous: readonly string[]) => string
+  readonly ambiguous: (names: readonly string[]) => string
+  readonly types: (types: readonly unknown[]) => string
+}
+
+const REDOCLY: Wording = {
+  nulls: "Both schemas accept `null`.",
+  values: (shared) => `Both schemas allow the values ${JSON.stringify(shared)}.`,
+  undeclared: (name) =>
+    `Declare \`${name}\` in every schema and add it to \`required\`; the \`discriminator\` cannot read a property a value may omit.`,
+  unrequired: (name) =>
+    `Add \`${name}\` to \`required\` in every schema; the \`discriminator\` cannot read a property a value may omit.`,
+  optional: (optional, ambiguous) => {
+    const also = ambiguous.length > 0 ? ` Other shared properties: ${quoteAll(ambiguous)}.` : ""
+    return `Add ${quoteAll(optional)} to \`required\` in every schema; an optional property cannot distinguish the schemas.${also}`
+  },
+  ambiguous: (names) =>
+    `Both schemas define ${quoteAll(names)} without constraints that exclude each other. Add a discriminator, or constrain the shared properties to different values.`,
+  types: (types) => `Both schemas accept ${types.map((type) => `\`${String(type)}\``).join(", ")}.`,
+}
+
+const NATIVE: Wording = {
+  nulls: "both accept null",
+  values: (shared) => `both allow ${quoteList(shared, "and")}`,
+  undeclared: (name) => `the discriminator property ${quote(name)} is not declared and required in both`,
+  unrequired: (name) => `the discriminator property ${quote(name)} is not required in both`,
+  optional: (optional) => `the properties that tell them apart are optional: ${quoteList(optional, "and")}`,
+  ambiguous: (names) => `both define ${quoteList(names, "and")} without constraints that exclude each other`,
+  types: (types) => `both accept type ${quoteList(types, "and")}`,
+}
+
 const own = (map: unknown, name: string): unknown =>
   isPlainObject(map) && Object.hasOwn(map, name) ? map[name] : undefined
 
@@ -97,13 +135,13 @@ const requiredOf = (schema: JsonObject): Set<unknown> => {
   return new Set<unknown>(Array.isArray(required) ? required : [])
 }
 
-const describeGap = (left: JsonObject, right: JsonObject, discriminator: JsonObject): string | null => {
+const describeGap = (left: JsonObject, right: JsonObject, discriminator: JsonObject, words: Wording) => {
   const name = discriminator["propertyName"]
   if (typeof name !== "string") return null
   if (requiredOf(left).has(name) && requiredOf(right).has(name)) return null
   if (own(left["properties"], name) === undefined || own(right["properties"], name) === undefined)
-    return `Declare \`${name}\` in every schema and add it to \`required\`; the \`discriminator\` cannot read a property a value may omit.`
-  return `Add \`${name}\` to \`required\` in every schema; the \`discriminator\` cannot read a property a value may omit.`
+    return words.undeclared(name)
+  return words.unrequired(name)
 }
 
 interface Side {
@@ -135,7 +173,7 @@ const classify = (root: unknown, left: Side, right: Side, names: readonly string
   return { optional, ambiguous }
 }
 
-const propertyOverlap = (root: unknown, left: JsonObject, right: JsonObject): string | null => {
+const propertyOverlap = (root: unknown, left: JsonObject, right: JsonObject, words: Wording): string | null => {
   const leftProperties = left["properties"]
   const rightProperties = right["properties"]
   if (!isPlainObject(leftProperties) || !isPlainObject(rightProperties)) return null
@@ -145,17 +183,12 @@ const propertyOverlap = (root: unknown, left: JsonObject, right: JsonObject): st
   if (requiresUnknown(l, r) && requiresUnknown(r, l)) return null
   const names = Object.keys(leftProperties).filter((name) => Boolean(own(rightProperties, name)))
   const shared = names.length === 0 ? null : classify(root, l, r, names)
-  return shared === null ? null : sharedReason(shared)
+  return shared === null ? null : sharedReason(shared, words)
 }
 
-const sharedReason = (shared: { readonly optional: string[]; readonly ambiguous: string[] }): string | null => {
-  if (shared.optional.length > 0) {
-    const also = shared.ambiguous.length > 0 ? ` Other shared properties: ${quoteAll(shared.ambiguous)}.` : ""
-    return `Add ${quoteAll(shared.optional)} to \`required\` in every schema; an optional property cannot distinguish the schemas.${also}`
-  }
-  return shared.ambiguous.length > 0
-    ? `Both schemas define ${quoteAll(shared.ambiguous)} without constraints that exclude each other. Add a discriminator, or constrain the shared properties to different values.`
-    : null
+const sharedReason = (shared: { readonly optional: string[]; readonly ambiguous: string[] }, words: Wording) => {
+  if (shared.optional.length > 0) return words.optional(shared.optional, shared.ambiguous)
+  return shared.ambiguous.length > 0 ? words.ambiguous(shared.ambiguous) : null
 }
 
 export interface Overlap {
@@ -163,35 +196,36 @@ export interface Overlap {
   readonly discriminator: JsonObject | undefined
   /** OpenAPI 3.2 lets a discriminator fall back to a default mapping: no gap is reported. */
   readonly reportGap: boolean
+  /** Redocly's wording (else fast-lint's). */
+  readonly redocly: boolean
 }
 
 /** The values both members allow, when both list their values. */
-const sharedValues = (left: JsonObject, right: JsonObject): string | undefined => {
+const sharedValues = (left: JsonObject, right: JsonObject, words: Wording): string | undefined => {
   const leftValues = allowedValues(left)
   const rightValues = allowedValues(right)
   if (leftValues === undefined || rightValues === undefined) return undefined
-  const shared = leftValues.filter((value) => rightValues.some((other) => equal(value, other)))
-  return `Both schemas allow the values ${JSON.stringify(shared)}.`
+  return words.values(leftValues.filter((value) => rightValues.some((other) => equal(value, other))))
 }
 
 /** Why two resolved members overlap; null when they exclude each other or cannot be judged. */
 export const overlapReason = (left: JsonObject, right: JsonObject, overlap: Overlap): string | null => {
   if (unsupported(left) || unsupported(right) || exclusive(left, right)) return null
-  if (allowsNull(left) && allowsNull(right)) return "Both schemas accept `null`."
-  return sharedValues(left, right) ?? structuralReason(left, right, overlap)
+  const words = overlap.redocly ? REDOCLY : NATIVE
+  if (allowsNull(left) && allowsNull(right)) return words.nulls
+  return sharedValues(left, right, words) ?? structuralReason(left, right, overlap, words)
 }
 
 /** Overlaps beyond values: the discriminator's gap, shared properties, shared types. */
-const structuralReason = (left: JsonObject, right: JsonObject, { root, discriminator, reportGap }: Overlap) => {
-  if (discriminator !== undefined) return reportGap ? describeGap(left, right, discriminator) : null
-  const properties = propertyOverlap(root, left, right)
+const structuralReason = (left: JsonObject, right: JsonObject, overlap: Overlap, words: Wording) => {
+  const { root, discriminator, reportGap } = overlap
+  if (discriminator !== undefined) return reportGap ? describeGap(left, right, discriminator, words) : null
+  const properties = propertyOverlap(root, left, right, words)
   if (properties !== null) return properties
-  return Boolean(left["properties"]) || Boolean(right["properties"]) ? null : typesReason(left, right)
+  return Boolean(left["properties"]) || Boolean(right["properties"]) ? null : typesReason(left, right, words)
 }
 
-const typesReason = (left: JsonObject, right: JsonObject): string | null => {
+const typesReason = (left: JsonObject, right: JsonObject, words: Wording): string | null => {
   const types = sharedTypes(left, right)
-  return types !== undefined && types.length > 0
-    ? `Both schemas accept ${types.map((type) => `\`${String(type)}\``).join(", ")}.`
-    : null
+  return types !== undefined && types.length > 0 ? words.types(types) : null
 }

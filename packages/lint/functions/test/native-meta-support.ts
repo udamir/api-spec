@@ -12,6 +12,7 @@ import {
 } from "@fast-lint/core"
 import { buildModel, detectFormats } from "@fast-lint/model"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../src/native/meta/types.ts"
+import { assertNativeStyle } from "./message-style.ts"
 
 const pointer = (path: JsonPath): string => toPointer(path)
 
@@ -26,6 +27,7 @@ export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {
   let current: ModelNode | undefined
   const context = {
     report: (report: NativeReport) => {
+      if (options.profile !== undefined && options.profile !== "redocly") assertNativeStyle(report.message)
       const base = report.at?.path ?? current?.path ?? []
       const key = report.onKey === true ? "^" : ""
       reports.push(`${pointer([...base, ...(report.path ?? [])])}${key} ${report.message}`)
@@ -61,7 +63,7 @@ export const run = (implementation: NativeRuleImplementation, data: unknown, opt
       alias: options.alias ?? null,
     }),
     data,
-    options,
+    { ...options, profile: options.profile ?? "native" },
   )
 
 /** Under Redocly's profile (with its `x-webhooks` vendor facet unless facets are given). */

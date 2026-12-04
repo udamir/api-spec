@@ -14,6 +14,7 @@ import { resolveRef } from "./resolve.ts"
 import { redoclyMinLength } from "./min-length-redocly.ts"
 import { dataOf, siteRule, type Site, type SiteState } from "./sites.ts"
 import { REDOCLY_DOCS, truthy } from "./values.ts"
+import { quote } from "../messages.ts"
 
 const FAMILIES = ["openapi"] as const
 
@@ -37,7 +38,7 @@ const checkMinLength = (site: Site, context: NativeRuleContext): void => {
   for (const { name, schema } of propertiesOf(site, context)) {
     if (!names.has(name) || !isPlainObject(schema) || schema["type"] !== "string") continue
     if (!truthy(schema["minLength"]))
-      site.report(["properties", name], "Property minLength is required.", { onKey: true })
+      site.report(["properties", name], `Required string property ${quote(name)} has no "minLength"`, { onKey: true })
   }
 }
 
@@ -52,21 +53,26 @@ const isScalar = (schema: JsonObject): boolean => {
   return Array.isArray(type) ? type.every((item: unknown) => SCALAR_TYPES.has(item)) : SCALAR_TYPES.has(type)
 }
 
-const checkExamples = (site: Site, context: NativeRuleContext): void => {
+/** Redocly's message of a scalar property without an example, or fast-lint's (`docs/rule-messages.md`). */
+const exampleMessage = (name: string, plural: boolean, redocly: boolean): string => {
+  if (redocly) return `Scalar property should have "example"${plural ? ' or "examples"' : ""} defined.`
+  return `Scalar property ${quote(name)} has ${plural ? 'neither "example" nor "examples"' : 'no "example"'}`
+}
+
+const checkExamples = (site: Site, context: NativeRuleContext, redocly: boolean): void => {
   const plural = site.version === "oas3_1" || site.version === "oas3_2"
-  const message = `Scalar property should have "example"${plural ? ' or "examples"' : ""} defined.`
   for (const property of propertiesOf(site, context)) {
     const schema = property.schema
     if (!isPlainObject(schema) || !isScalar(schema)) continue
     if (schema["example"] === undefined && schema["examples"] === undefined)
-      site.report(["properties", property.name], message, { onKey: true })
+      site.report(["properties", property.name], exampleMessage(property.name, plural, redocly), { onKey: true })
   }
 }
 
 interface PropertyRule {
   readonly name: string
   readonly docs: string
-  readonly check: (site: Site, context: NativeRuleContext) => void
+  readonly check: (site: Site, context: NativeRuleContext, redocly: boolean) => void
 }
 
 const propertyRule = ({ name, docs, check }: PropertyRule): NativeRuleImplementation => ({
@@ -80,7 +86,7 @@ const propertyRule = ({ name, docs, check }: PropertyRule): NativeRuleImplementa
       families: FAMILIES,
       documentationUrl: `${REDOCLY_DOCS}/oas/${docs}`,
       xWebhooks: hasVendorFacet(request, "x-webhooks"),
-      check,
+      check: (site, context) => check(site, context, request.profile === "redocly"),
     })
   },
 })

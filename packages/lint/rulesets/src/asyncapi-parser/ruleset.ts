@@ -3,7 +3,7 @@
 // functions (`@fast-lint/functions/asyncapi-parser`) are imported on their first call, so a lint without these rules
 // loads none of them (design P7).
 
-import type { RuleFunction } from "@fast-lint/core"
+import type { Rule, RuleFunction } from "@fast-lint/core"
 import { ANY_INPUT, checked, coreFunctions, defineFunction } from "@fast-lint/functions"
 import type * as Parser from "@fast-lint/functions/asyncapi-parser"
 import type {
@@ -101,6 +101,34 @@ const facetsMatch = ({ facets: own }: CatalogAlias, facets: readonly (string | n
   own === null || facets.some((facet) => facet === null || own.includes(facet))
 
 /**
+ * fast-lint's wording of the parser-js rules that serve the native profile (`docs/rule-messages.md`, D-75), as message
+ * templates of the compiled rules; a setting written as a parser-js id keeps parser-js's text.
+ */
+export const NATIVE_MESSAGES: Readonly<Record<string, string>> = {
+  "asyncapi-id": 'AsyncAPI document has no "id"',
+  "asyncapi-defaultContentType": 'AsyncAPI document has no "defaultContentType"',
+  "asyncapi2-message-messageId": 'Message has no "messageId"',
+  "asyncapi3-operation-messages-from-referred-channel": "Message is not one of the messages of the operation's channel",
+  "asyncapi3-required-operation-channel-unambiguity":
+    'Operation "channel" does not reference a channel of the root "channels"',
+  "asyncapi3-required-channel-servers-unambiguity": 'Channel server does not reference a server of the root "servers"',
+}
+
+const natives = new WeakMap<Rule, Rule>()
+
+/** The rule with fast-lint's message under the native profile (one copy per compiled rule). */
+const nativeWording = (id: string, rule: Rule): Rule => {
+  const message = Object.hasOwn(NATIVE_MESSAGES, id) ? NATIVE_MESSAGES[id] : undefined
+  if (message === undefined) return rule
+  let copy = natives.get(rule)
+  if (copy === undefined) {
+    copy = { ...rule, message }
+    natives.set(rule, copy)
+  }
+  return copy
+}
+
+/**
  * The provider of parser-js's own rules: a setting written as a parser-js id (which runs under the `spectral`
  * profile, D-54) gets parser-js's rule for the versions the alias and the request share, and the native profile of
  * a rule whose native behaviour is parser-js's gets them too. Parser-js ids of checks that `spectral:asyncapi` has
@@ -113,6 +141,9 @@ export const asyncApiParserImplementation = (): ImplementationProvider => (reque
   return aliases.flatMap((alias): ImplementedRule[] => {
     const versions = alias.versions.filter((version) => request.versions.includes(version))
     if (versions.length === 0 || !facetsMatch(alias, request.facets)) return []
-    return rules.filter(([id]) => id === alias.id).map(([, rule]) => ({ rule, versions, alias }))
+    const native = request.setting.profile === "native"
+    return rules
+      .filter(([id]) => id === alias.id)
+      .map(([id, rule]) => ({ rule: native ? nativeWording(id, rule) : rule, versions, alias }))
   })
 }

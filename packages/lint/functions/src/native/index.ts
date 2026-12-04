@@ -33,4 +33,5 @@ const merged = (): Readonly<Record<string, readonly NativeRuleImplementation[]>>
 export const nativeRules: Readonly<Record<string, readonly NativeRuleImplementation[]>> = merged()
 
 export { hasVendorFacet } from "./types.ts"
+export { messageStyleProblems } from "./messages.ts"
 export type { NativeProfile, NativeRuleImplementation, NativeRuleRequest } from "./types.ts"

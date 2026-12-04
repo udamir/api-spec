@@ -5,8 +5,9 @@
 // (MIT, see NOTICE).
 
 import { getArray, getProp, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { missing, notAllowed, quote, quoteList } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
-import { implementation, oasVersion, printed, resolved, resolveRef, stringsOption } from "./support.ts"
+import { implementation, isRedocly, oasVersion, printed, resolved, resolveRef, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { nearest, seenSet } from "./walk.ts"
 
@@ -22,7 +23,9 @@ const booleanPrefixesBody = (request: NativeRuleRequest): RuleBody => {
     const name = printed(getProp(parameter.value, "name"))
     if (!pattern.test(name))
       context.report({
-        message: `Boolean parameter \`${name}\` should have ${prefixesText(prefixes)} prefix.`,
+        message: isRedocly(request)
+          ? `Boolean parameter \`${name}\` should have ${prefixesText(prefixes)} prefix.`
+          : `Boolean parameter ${quote(getProp(parameter.value, "name"))} does not start with ${quoteList(prefixes)}`,
         at: parameter,
         path: ["name"],
       })
@@ -57,7 +60,9 @@ const arraySerializationBody = (request: NativeRuleRequest): RuleBody<ReturnType
         (locations === undefined || (Boolean(location) && locations.includes(printed(location))))
       )
         context.report({
-          message: `Parameter \`${printed(getProp(node.value, "name"))}\` should have \`style\` and \`explode \` fields`,
+          message: isRedocly(request)
+            ? `Parameter \`${printed(getProp(node.value, "name"))}\` should have \`style\` and \`explode \` fields`
+            : `Array parameter ${quote(getProp(node.value, "name"))} does not set both "style" and "explode"`,
         })
     },
   }
@@ -68,38 +73,84 @@ const EXCLUSIVE = [
   ["example", "examples"],
 ] as const
 
-/** A path parameter is required and its name has no braces. */
-const pathParameter = (node: ModelNode, context: NativeRuleContext): void => {
-  const required = getProp(node.value, "required")
-  if (required !== true)
-    context.report({
-      message: "A path parameter must have `required: true`.",
-      ...(required === undefined ? {} : { path: ["required"] }),
-    })
-  if (/[{}]/.test(printed(getProp(node.value, "name"))))
-    context.report({ message: "The `name` of a path parameter must not contain `{` or `}`.", path: ["name"] })
+/** The messages of `spec-no-invalid-parameter-combinations` by profile. */
+interface CombinationMessages {
+  readonly exclusive: (field: string, other: string, object: string) => string
+  readonly notRequired: (name: unknown) => string
+  readonly braces: (name: unknown) => string
 }
 
-const combinationsBody = (): RuleBody<ReturnType<typeof seenSet>> => ({
-  on: ["oas:Parameter", "oas:Header"],
-  create: seenSet,
-  check: (node, context, seen) => {
-    if (!seen.first(node.value)) return
-    const object = node.kind === "oas:Parameter" ? "Parameter" : "Header"
-    for (const [field, other] of EXCLUSIVE)
-      if (getProp(node.value, field) !== undefined && getProp(node.value, other) !== undefined)
-        context.report({
-          message: `The \`${field}\` and \`${other}\` fields of a ${object} Object are mutually exclusive.`,
-          path: [field],
-          onKey: true,
-        })
-    if (object === "Parameter" && getProp(node.value, "in") === "path") pathParameter(node, context)
+const COMBINATIONS: Readonly<Record<"redocly" | "native", CombinationMessages>> = {
+  redocly: {
+    exclusive: (field, other, object) =>
+      `The \`${field}\` and \`${other}\` fields of a ${object} Object are mutually exclusive.`,
+    notRequired: () => "A path parameter must have `required: true`.",
+    braces: () => "The `name` of a path parameter must not contain `{` or `}`.",
   },
-})
+  native: {
+    exclusive: (field, other, object) => `${object} has both ${quote(field)} and ${quote(other)}`,
+    notRequired: (name) => `Path parameter ${quote(name)} is not required`,
+    braces: (name) => `Path parameter name ${quote(name)} contains "{" or "}"`,
+  },
+}
+
+/** A path parameter is required and its name has no braces. */
+const pathParameter = (node: ModelNode, context: NativeRuleContext, messages: CombinationMessages): void => {
+  const required = getProp(node.value, "required")
+  const name = getProp(node.value, "name")
+  if (required !== true)
+    context.report({
+      message: messages.notRequired(name),
+      ...(required === undefined ? {} : { path: ["required"] }),
+    })
+  if (/[{}]/.test(printed(name))) context.report({ message: messages.braces(name), path: ["name"] })
+}
+
+const combinationsBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
+  const messages = COMBINATIONS[isRedocly(request) ? "redocly" : "native"]
+  return {
+    on: ["oas:Parameter", "oas:Header"],
+    create: seenSet,
+    check: (node, context, seen) => {
+      if (!seen.first(node.value)) return
+      const object = node.kind === "oas:Parameter" ? "Parameter" : "Header"
+      for (const [field, other] of EXCLUSIVE)
+        if (getProp(node.value, field) !== undefined && getProp(node.value, other) !== undefined)
+          context.report({ message: messages.exclusive(field, other, object), path: [field], onKey: true })
+      if (object === "Parameter" && getProp(node.value, "in") === "path") pathParameter(node, context, messages)
+    },
+  }
+}
 
 // ---------------------------------------------------------------- spec-querystring-parameters
 
 const QUERYSTRING_DOCS = "Parameters with `in: querystring`"
+
+/** The messages of `spec-querystring-parameters` by profile. */
+interface QuerystringMessages {
+  readonly queryAfter: string
+  readonly querystringAfter: string
+  readonly multiple: string
+  readonly content: string
+  readonly field: (field: string) => string
+}
+
+const QUERYSTRING: Readonly<Record<"redocly" | "native", QuerystringMessages>> = {
+  redocly: {
+    queryAfter: `Parameters with \`in: query\` cannot be used together with \`in: querystring\` in the same operation/path parameter set.`,
+    querystringAfter: `${QUERYSTRING_DOCS} cannot be used together with \`in: query\` in the same operation/path parameter set.`,
+    multiple: `${QUERYSTRING_DOCS} should be defined only once per path/operation parameter set.`,
+    content: `${QUERYSTRING_DOCS} must use the \`content\` field.`,
+    field: (field) => `The \`${field}\` field must not be used with \`in: querystring\`.`,
+  },
+  native: {
+    queryAfter: notAllowed('Parameter in "query"', 'with a parameter in "querystring" of the same parameter set'),
+    querystringAfter: notAllowed('Parameter in "querystring"', 'with a parameter in "query" of the same parameter set'),
+    multiple: 'Parameter set has more than one parameter in "querystring"',
+    content: missing('Parameter in "querystring"', "content"),
+    field: (field) => notAllowed(quote(field), 'in a parameter in "querystring"'),
+  },
+}
 const SCHEMA_FIELDS = ["schema", "style", "explode", "allowReserved"] as const
 
 /** A parameter of a list, resolved, with where it is defined. */
@@ -121,41 +172,37 @@ interface QueryState {
   querystring: JsonPath | undefined
 }
 
-const mixed = (context: NativeRuleContext, node: ModelNode, parameter: ListParameter, state: QueryState): void => {
+/** The checked path item and the messages of the request's profile. */
+interface Site {
+  readonly context: NativeRuleContext
+  readonly node: ModelNode
+  readonly messages: QuerystringMessages
+}
+
+const mixed = ({ context, node, messages }: Site, parameter: ListParameter, state: QueryState): void => {
   if (parameter.in === "query") {
-    if (state.querystring !== undefined)
-      reportAt(context, node, {
-        message: `Parameters with \`in: query\` cannot be used together with \`in: querystring\` in the same operation/path parameter set.`,
-        path: parameter.path,
-      })
+    if (state.querystring !== undefined) reportAt(context, node, { message: messages.queryAfter, path: parameter.path })
     state.query ??= parameter.path
   } else if (parameter.in === "querystring") {
-    if (state.query !== undefined)
-      reportAt(context, node, {
-        message: `${QUERYSTRING_DOCS} cannot be used together with \`in: query\` in the same operation/path parameter set.`,
-        path: parameter.path,
-      })
+    if (state.query !== undefined) reportAt(context, node, { message: messages.querystringAfter, path: parameter.path })
     state.querystring ??= parameter.path
   }
 }
 
-const multiple = (context: NativeRuleContext, node: ModelNode, count: number, path: JsonPath): void => {
-  if (count > 1)
-    reportAt(context, node, {
-      message: `${QUERYSTRING_DOCS} should be defined only once per path/operation parameter set.`,
-      path: [...path, "parameters"],
-    })
+const multiple = ({ context, node, messages }: Site, count: number, path: JsonPath): void => {
+  if (count > 1) reportAt(context, node, { message: messages.multiple, path: [...path, "parameters"] })
 }
 
 const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"]
 
 const count = (list: readonly ListParameter[]): number => list.filter((item) => item.in === "querystring").length
 
-const pathItemQuerystring = (node: ModelNode, context: NativeRuleContext): void => {
+const pathItemQuerystring = (site: Site): void => {
+  const { node, context } = site
   const own = listParameters(context.root, node.value, node.path)
-  multiple(context, node, count(own), node.path)
+  multiple(site, count(own), node.path)
   const pathState: QueryState = { query: undefined, querystring: undefined }
-  for (const parameter of own) mixed(context, node, parameter, pathState)
+  for (const parameter of own) mixed(site, parameter, pathState)
   const operations = [
     ...METHODS.map((method) => [method]),
     ...Object.keys(getProp(node.value, "additionalOperations") ?? {}).map((name) => ["additionalOperations", name]),
@@ -165,33 +212,31 @@ const pathItemQuerystring = (node: ModelNode, context: NativeRuleContext): void 
     if (operation === undefined) continue
     const path = [...node.path, ...key]
     const list = listParameters(context.root, operation, path)
-    multiple(context, node, count(own) + count(list), path)
+    multiple(site, count(own) + count(list), path)
     const state = { ...pathState }
-    for (const parameter of list) mixed(context, node, parameter, state)
+    for (const parameter of list) mixed(site, parameter, state)
   }
 }
 
-const querystringBody = (): RuleBody<ReturnType<typeof seenSet>> => ({
-  on: ["oas:Parameter", "oas:PathItem"],
-  create: seenSet,
-  check: (node, context, seen) => {
-    if (!seen.first(node.value)) return
-    if (node.kind === "oas:PathItem") {
-      pathItemQuerystring(node, context)
-      return
-    }
-    if (getProp(node.value, "in") !== "querystring") return
-    if (getProp(node.value, "content") === undefined)
-      context.report({ message: `${QUERYSTRING_DOCS} must use the \`content\` field.` })
-    for (const field of SCHEMA_FIELDS)
-      if (getProp(node.value, field) !== undefined)
-        context.report({
-          message: `The \`${field}\` field must not be used with \`in: querystring\`.`,
-          path: [field],
-          onKey: true,
-        })
-  },
-})
+const querystringBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
+  const messages = QUERYSTRING[isRedocly(request) ? "redocly" : "native"]
+  return {
+    on: ["oas:Parameter", "oas:PathItem"],
+    create: seenSet,
+    check: (node, context, seen) => {
+      if (!seen.first(node.value)) return
+      if (node.kind === "oas:PathItem") {
+        pathItemQuerystring({ context, node, messages })
+        return
+      }
+      if (getProp(node.value, "in") !== "querystring") return
+      if (getProp(node.value, "content") === undefined) context.report({ message: messages.content })
+      for (const field of SCHEMA_FIELDS)
+        if (getProp(node.value, field) !== undefined)
+          context.report({ message: messages.field(field), path: [field], onKey: true })
+    },
+  }
+}
 
 export const PARAMETER_RULES = {
   "boolean-parameter-prefixes": implementation(

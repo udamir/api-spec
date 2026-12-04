@@ -39,10 +39,10 @@ describe("operation-parameters", () => {
     expect(runBoth(rule("operation-parameters"), doc)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/post/parameters/1 A parameter in this operation already exposes the same combination of "name" and "in" values.",
-          "/paths//a/post/parameters/5 A parameter in this operation already exposes the same combination of "name" and "in" values.",
-          "/paths//a/post/parameters Operation must not have both "in:body" and "in:formData" parameters.",
-          "/paths//a/post/parameters/3 Operation must not have more than a single instance of the "in:body" parameter.",
+          "/paths//a/post/parameters/1 Parameter "q" in "query" is not unique",
+          "/paths//a/post/parameters/5 Parameter "q" in "query" is not unique",
+          "/paths//a/post/parameters Operation has both "body" and "formData" parameters",
+          "/paths//a/post/parameters/3 Operation has more than one "body" parameter",
         ],
         "redocly": [
           "/paths//a/parameters/1 Paths must have unique \`name\` + \`in\` parameters.
@@ -57,12 +57,12 @@ describe("operation-parameters", () => {
   it("natively checks only the facets the cells name", () => {
     expect(runNative(rule("operation-parameters"), doc, { facets: ["single-body"] })).toMatchInlineSnapshot(`
       [
-        "/paths//a/post/parameters/3 Operation must not have more than a single instance of the "in:body" parameter.",
+        "/paths//a/post/parameters/3 Operation has more than one "body" parameter",
       ]
     `)
     expect(runNative(rule("operation-parameters"), doc, { facets: ["body-formdata"] })).toMatchInlineSnapshot(`
       [
-        "/paths//a/post/parameters Operation must not have both "in:body" and "in:formData" parameters.",
+        "/paths//a/post/parameters Operation has both "body" and "formData" parameters",
       ]
     `)
   })
@@ -85,9 +85,9 @@ describe("operation-success-response", () => {
     expect(runBoth(rule("operation-success-response"), doc3)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//a/post/responses@key Operation must have at least one 2xx or 3xx response.",
-          "/paths//a/patch/responses@key Operation must have at least one 2xx or 3xx response.",
-          "/paths//a/delete/responses@key Operation must have at least one 2xx or 3xx response.",
+          "/paths//a/post/responses@key Operation has no 2xx or 3xx response",
+          "/paths//a/patch/responses@key Operation has no 2xx or 3xx response",
+          "/paths//a/delete/responses@key Operation has no 2xx or 3xx response",
         ],
         "redocly": [
           "/paths//a/get/responses@key Operation must have at least one \`2XX\` response.",
@@ -101,12 +101,12 @@ describe("operation-success-response", () => {
   it("takes the options codes, allowDefault, validateWebhooks and disallowDefault", () => {
     expect(runNative(rule("operation-success-response"), doc3, { options: { codes: ["2xx"], allowDefault: true } }))
       .toMatchInlineSnapshot(`
-      [
-        "/paths//a/get/responses@key Operation must have at least one 2xx response.",
-        "/paths//a/patch/responses@key Operation must have at least one 2xx response.",
-        "/paths//a/delete/responses@key Operation must have at least one 2xx response.",
-      ]
-    `)
+        [
+          "/paths//a/get/responses@key Operation has no 2xx response",
+          "/paths//a/patch/responses@key Operation has no 2xx response",
+          "/paths//a/delete/responses@key Operation has no 2xx response",
+        ]
+      `)
     expect(
       runNative(rule("operation-success-response"), doc3, {
         profile: "redocly",
@@ -126,10 +126,10 @@ describe("operation-success-response", () => {
   it("accepts 2XX keys natively in OpenAPI 3 only", () => {
     expect(runNative(rule("operation-success-response"), openapi("2.0", { paths }))).toMatchInlineSnapshot(`
       [
-        "/paths//a/put/responses@key Operation must have at least one 2xx or 3xx response.",
-        "/paths//a/post/responses@key Operation must have at least one 2xx or 3xx response.",
-        "/paths//a/patch/responses@key Operation must have at least one 2xx or 3xx response.",
-        "/paths//a/delete/responses@key Operation must have at least one 2xx or 3xx response.",
+        "/paths//a/put/responses@key Operation has no 2xx or 3xx response",
+        "/paths//a/post/responses@key Operation has no 2xx or 3xx response",
+        "/paths//a/patch/responses@key Operation has no 2xx or 3xx response",
+        "/paths//a/delete/responses@key Operation has no 2xx or 3xx response",
       ]
     `)
   })

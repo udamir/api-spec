@@ -16,9 +16,9 @@ const openapi = (rest: Record<string, unknown> = {}) =>
 describe("operation-security-required", () => {
   it("natively: an operation without security in an API without security", () => {
     expect(run(operationSecurityRequired, openapi())).toEqual([
-      "/components/x-item/put^ Operation has no `security`, and the API has none.",
-      "/paths/~1open/delete^ Operation has no `security`, and the API has none.",
-      "/paths/~1open/get^ Operation has no `security`, and the API has none.",
+      '/components/x-item/put^ Operation has no "security", and the API has none',
+      '/paths/~1open/delete^ Operation has no "security", and the API has none',
+      '/paths/~1open/get^ Operation has no "security", and the API has none',
     ])
     expect(run(operationSecurityRequired, openapi({ security: [] }))).toEqual([])
     expect(run(operationSecurityRequired, oas3())).toEqual([])
@@ -27,7 +27,7 @@ describe("operation-security-required", () => {
   it("`exceptions` by path and method", () => {
     const options = { exceptions: [{ path: "/open", methods: ["GET"] }, { path: "/ref" }] }
     expect(run(operationSecurityRequired, openapi(), { options })).toEqual([
-      "/paths/~1open/delete^ Operation has no `security`, and the API has none.",
+      '/paths/~1open/delete^ Operation has no "security", and the API has none',
     ])
     expect(
       run(operationSecurityRequired, openapi(), { options: { exceptions: [{ path: "/open" }, { path: "/ref" }] } }),
@@ -69,9 +69,9 @@ describe("operation-security-required", () => {
       },
     })
     expect(run(operationSecurityRequired, document)).toEqual([
-      "/channels/a/subscribe^ Operation has no `security`, and not every server it uses has one.",
-      "/channels/c/publish^ Operation has no `security`, and not every server it uses has one.",
-      "/components/channels/d/publish^ Operation has no `security`, and not every server it uses has one.",
+      '/channels/a/subscribe^ Operation has no "security", and not every server it uses has one',
+      '/channels/c/publish^ Operation has no "security", and not every server it uses has one',
+      '/components/channels/d/publish^ Operation has no "security", and not every server it uses has one',
     ])
     expect(redocly(operationSecurityRequired, async2({ channels: { a: { subscribe: {} } } }))).toEqual([
       "/channels/a/subscribe^ Every operation should have security defined on it.",
@@ -96,15 +96,15 @@ describe("operation-security-required", () => {
       components: { operations: { d: { action: "send" } } },
     })
     expect(run(operationSecurityRequired, document)).toEqual([
-      "/operations/b^ Operation has no `security`, and not every server it uses has one.",
-      "/operations/d^ Operation has no `security`, and not every server it uses has one.",
+      '/operations/b^ Operation has no "security", and not every server it uses has one',
+      '/operations/d^ Operation has no "security", and not every server it uses has one',
     ])
     const mapRef = async3({
       operations: { $ref: "#/components/operations" },
       components: { operations: { x: { action: "send" } } },
     })
     expect(run(operationSecurityRequired, mapRef)).toEqual([
-      "/components/operations/x^ Operation has no `security`, and not every server it uses has one.",
+      '/components/operations/x^ Operation has no "security", and not every server it uses has one',
     ])
     expect(run(operationSecurityRequired, async3())).toEqual([])
   })

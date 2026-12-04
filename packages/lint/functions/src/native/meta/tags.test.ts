@@ -19,22 +19,22 @@ describe("tag-description", () => {
         oas3({ tags: [{ name: "a" }, { name: "b", description: "" }, { name: "c", description: "C" }] }),
       ),
     ).toEqual([
-      '/tags/0/description^ Tag "a" has no description.',
-      '/tags/1/description^ Tag "b" has an empty description.',
+      '/tags/0/description^ Tag "a" has no "description"',
+      '/tags/1/description^ Tag "b" has an empty "description"',
     ])
     expect(run(tagDescription, async3Tags)).toEqual([
-      '/components/tags/a/description^ Tag "a" has no description.',
-      '/operations/send/tags/0/description^ Tag "x" has no description.',
-      '/operations/send/tags/1/description^ Tag "x" has no description.',
+      '/components/tags/a/description^ Tag "a" has no "description"',
+      '/operations/send/tags/0/description^ Tag "x" has no "description"',
+      '/operations/send/tags/1/description^ Tag "x" has no "description"',
     ])
   })
 
   it("the root list only with `scope: root` (Spectral's pin)", () => {
     expect(run(tagDescription, async3Tags, { options: { scope: "root" } })).toEqual([
-      '/components/tags/a/description^ Tag "a" has no description.',
+      '/components/tags/a/description^ Tag "a" has no "description"',
     ])
     expect(run(tagDescription, async2({ tags: [{}] }), { options: { scope: "root" } })).toEqual([
-      '/tags/0/description^ Tag "" has no description.',
+      '/tags/0/description^ Tag "" has no "description"',
     ])
   })
 
@@ -60,10 +60,10 @@ const tags = (...names: unknown[]) => names.map((name) => (typeof name === "stri
 describe("tags-alphabetical", () => {
   it("natively: one result per list, at the first tag out of order", () => {
     expect(run(tagsAlphabetical, oas3({ tags: tags("a", "c", "b", "a") }))).toEqual([
-      '/tags/1 Tags must be in alphabetical order: "b" must come before "c".',
+      '/tags/1 Tags are not in alphabetical order: "b" comes before "c"',
     ])
     expect(run(tagsAlphabetical, oas3({ tags: tags("a", "B") }))).toEqual([
-      '/tags/0 Tags must be in alphabetical order: "B" must come before "a".',
+      '/tags/0 Tags are not in alphabetical order: "B" comes before "a"',
     ])
     expect(run(tagsAlphabetical, oas3({ tags: tags("a", "B") }), { options: { ignoreCase: true } })).toEqual([])
     expect(run(tagsAlphabetical, oas3({ tags: tags("b", {}, "a") }))).toEqual([])
@@ -72,10 +72,10 @@ describe("tags-alphabetical", () => {
 
   it("AsyncAPI 3's root list is `info.tags` ($refs followed)", () => {
     expect(run(tagsAlphabetical, async3Tags)).toEqual([
-      '/info/tags/0 Tags must be in alphabetical order: "a" must come before "b".',
+      '/info/tags/0 Tags are not in alphabetical order: "a" comes before "b"',
     ])
     expect(run(tagsAlphabetical, async2({ tags: tags("b", "a") }))).toEqual([
-      '/tags/0 Tags must be in alphabetical order: "a" must come before "b".',
+      '/tags/0 Tags are not in alphabetical order: "a" comes before "b"',
     ])
   })
 
@@ -100,12 +100,12 @@ describe("no-duplicated-tag-names", () => {
 
   it("natively: a name repeated within one list, every list", () => {
     expect(run(noDuplicatedTagNames, document)).toEqual([
-      '/servers/s/tags/2 Duplicate tag name "s".',
-      '/tags/2 Duplicate tag name "a".',
+      '/servers/s/tags/2 Tag name "s" is not unique',
+      '/tags/2 Tag name "a" is not unique',
     ])
     expect(run(noDuplicatedTagNames, document, { options: { ignoreCase: true, scope: "root" } })).toEqual([
-      '/tags/1 Duplicate tag name "a".',
-      '/tags/2 Duplicate tag name "a".',
+      '/tags/1 Tag name "a" is not unique',
+      '/tags/2 Tag name "a" is not unique',
     ])
   })
 
@@ -114,8 +114,8 @@ describe("no-duplicated-tag-names", () => {
       info: { title: "T", version: "1", tags: [{ name: "a" }, { name: "a" }] },
       tags: [{ name: "b" }, { name: "b" }],
     })
-    expect(run(noDuplicatedTagNames, doc)).toEqual(['/info/tags/1 Duplicate tag name "a".'])
-    expect(run(noDuplicatedTagNames, async3Tags)).toEqual(['/operations/send/tags/1 Duplicate tag name "x".'])
+    expect(run(noDuplicatedTagNames, doc)).toEqual(['/info/tags/1 Tag name "a" is not unique'])
+    expect(run(noDuplicatedTagNames, async3Tags)).toEqual(['/operations/send/tags/1 Tag name "x" is not unique'])
   })
 
   it("Redocly: one set of names for the document, in its visiting order", () => {

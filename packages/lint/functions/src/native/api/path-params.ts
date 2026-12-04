@@ -6,6 +6,7 @@
 // (Apache-2.0, see NOTICE).
 
 import { getArray, getProp, isObjectLike, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { notUnique, quote } from "../messages.ts"
 import { documentNode, reportAt } from "./schemas.ts"
 import {
   facetOn,
@@ -127,8 +128,8 @@ const collect = (run: Run, list: unknown, base: JsonPath): Map<string, JsonPath>
     const text = printed(name)
     const at = [...base, "parameters", index]
     if (getProp(param, "required") !== true)
-      report(run, "not-required", `Path parameter "${text}" must have "required" property that is set to "true".`, at)
-    if (params.has(text)) report(run, "duplicate", `Path parameter "${text}" must not be defined multiple times.`, at)
+      report(run, "not-required", `Path parameter ${quote(text)} is not required`, at)
+    if (params.has(text)) report(run, "duplicate", notUnique("Path parameter", text), at)
     else params.set(text, at)
   })
   return params
@@ -139,7 +140,7 @@ const templateNames = (run: Run, path: string): string[] => {
   for (const match of path.matchAll(SPECTRAL_TEMPLATE)) {
     const name = match[0].replace(/[{}?*;]/g, "")
     if (names.includes(name))
-      report(run, "duplicate", `Path "${path}" must not use parameter "{${name}}" multiple times.`, [path])
+      report(run, "duplicate", `Path ${quote(path)} uses parameter ${quote(`{${name}}`)} more than once`, [path])
     else names.push(name)
   }
   return names
@@ -153,13 +154,16 @@ const checkSpectralPath = (run: Run, path: string, item: unknown): void => {
     if (!isObjectLike(operation)) continue
     const defined = new Map([...top, ...collect(run, getProp(operation, "parameters"), [path, method])])
     for (const [name, at] of defined)
-      if (!names.includes(name)) report(run, "unused", `Parameter "${name}" must be used in path "${path}".`, at)
+      if (!names.includes(name))
+        report(run, "unused", `Path parameter ${quote(name)} is not used in path ${quote(path)}`, at)
     for (const name of names)
       if (!defined.has(name))
-        report(run, "undefined", `Operation must define parameter "{${name}}" as expected by path "${path}".`, [
-          path,
-          method,
-        ])
+        report(
+          run,
+          "undefined",
+          `Path parameter ${quote(name)} of path ${quote(path)} is not defined in the operation`,
+          [path, method],
+        )
   }
 }
 

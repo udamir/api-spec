@@ -21,6 +21,7 @@ import {
   resolveOptions,
   selects,
 } from "./support.ts"
+import { quote } from "../messages.ts"
 import type { NativeRuleRequest } from "./types.ts"
 
 const OAS_KINDS = [
@@ -89,20 +90,20 @@ const FACETS: readonly Facet[] = [
   {
     name: "script",
     pattern: /<script/i,
-    native: "must not contain `<script>` tags",
+    native: 'contains a "<script>" tag',
     redocly: "Markdown descriptions must not contain '<script>' tags.",
   },
-  { name: "eval", pattern: /eval\(/, native: "must not contain `eval(`" },
+  { name: "eval", pattern: /eval\(/, native: 'contains "eval("' },
   {
     name: "event-handler",
     pattern: /<[a-z][^>]*\bon[a-z]+\s*=/i,
-    native: "must not contain HTML event handler attributes",
+    native: "contains an HTML event handler attribute",
     redocly: "Markdown descriptions must not contain HTML event handler attributes.",
   },
   {
     name: "javascript-url",
     pattern: /(?:\]\(\s*|\b(?:href|src)\s*=\s*["']?\s*)javascript:/i,
-    native: "must not contain `javascript:` URLs",
+    native: 'contains a "javascript:" URL',
     redocly: "Markdown descriptions must not contain 'javascript:' URLs.",
   },
 ]
@@ -150,7 +151,7 @@ const markdownOf = (request: NativeRuleRequest): Markdown => {
     const message = redocly ? facet.redocly : facet.native
     if (message === undefined || !selects(request, facet.name)) return []
     const pattern = redocly && facet.name === "script" ? REDOCLY_SCRIPT : facet.pattern
-    return [{ pattern, message: (member: string) => (redocly ? message : `\`${member}\` ${message}.`) }]
+    return [{ pattern, message: (member: string) => (redocly ? message : `${quote(member)} ${message}`) }]
   })
   return { members: redocly ? ["description"] : ["description", "title"], checks }
 }

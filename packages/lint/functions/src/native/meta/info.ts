@@ -18,6 +18,7 @@ import {
   nativeRule,
 } from "./support.ts"
 import type { NativeRuleImplementation, NativeRuleRequest } from "./types.ts"
+import { empty, missing } from "../messages.ts"
 
 const INFO = ["oas:Info", "asyncapi:Info"]
 
@@ -27,7 +28,7 @@ const infoMember = (name: string, member: string, redoclyKey: boolean): NativeRu
     create: (request) => {
       resolveOptions(request, {}, {})
       const redocly = request.profile === "redocly"
-      const message = redocly ? `Info object should contain \`${member}\` field.` : `Info has no \`${member}\` object.`
+      const message = redocly ? `Info object should contain \`${member}\` field.` : missing("Info", member)
       // Redocly reports a missing license on the Info key, a missing contact on the member
       const path = redocly && !redoclyKey ? [] : [member]
       return nativeRule(name, {
@@ -65,13 +66,13 @@ const oneOfUrlOrIdentifier = (node: ModelNode, context: NativeRuleContext, redoc
     context.report({
       message: redocly
         ? "License object should contain one of the fields: `url`, `identifier`."
-        : "License has neither `url` nor `identifier`.",
+        : 'License has neither "url" nor "identifier"',
       onKey: true,
     })
   for (const field of fields)
     if (getProp(value, field) !== undefined && !getProp(value, field))
       context.report({
-        message: redocly ? emptyField("License", field) : `License \`${field}\` is empty.`,
+        message: redocly ? emptyField("License", field) : empty("License", field),
         path: [field],
         onKey: true,
       })
@@ -79,8 +80,8 @@ const oneOfUrlOrIdentifier = (node: ModelNode, context: NativeRuleContext, redoc
 
 const checkUrl = (node: ModelNode, context: NativeRuleContext): void => {
   const url = getProp(node.value, "url")
-  if (url === undefined) context.report({ message: "License has no `url`.", path: ["url"], onKey: true })
-  else if (!url) context.report({ message: "License `url` is empty.", path: ["url"], onKey: true })
+  if (url === undefined) context.report({ message: missing("License", "url"), path: ["url"], onKey: true })
+  else if (!url) context.report({ message: empty("License", "url"), path: ["url"], onKey: true })
 }
 
 /** OpenAPI 3.1 and 3.2 licenses may name an SPDX `identifier` instead of a `url`. */
@@ -100,7 +101,7 @@ const nativeLicense = (options: LicenseOptions) => (node: ModelNode, context: Na
 const missingLicense = (node: ModelNode, context: NativeRuleContext): void => {
   const info = getProp(documentNode(node).value, "info")
   if (isObject(info) && !getProp(info, "license"))
-    context.report({ message: "Info has no `license` object.", path: ["info", "license"], onKey: true })
+    context.report({ message: missing("Info", "license"), path: ["info", "license"], onKey: true })
 }
 
 const createLicenseUrl = (request: NativeRuleRequest) => {

@@ -25,7 +25,7 @@ export interface ConfigurableRule {
 }
 
 export interface RedoclyCells {
-  /** One setting per cell (several Redocly ids can set one cell: the one that runs wins). */
+  /** One setting per cell (a twin Redocly id has cells of its own, D-90). */
   readonly cells: Map<string, CellSetting>
   readonly configurable: ConfigurableRule[]
   /** Rule ids no table has (Redocly reports them as unused rules). */
@@ -53,14 +53,6 @@ interface CellsInput {
   readonly layer: string
 }
 
-const runs = (item: CellSetting): boolean => item.setting.enabled && item.setting.severity !== -1
-
-const add = (out: RedoclyCells, item: CellSetting): void => {
-  const key = cellKey(item.cell)
-  const known = out.cells.get(key)
-  if (known === undefined || runs(item) || !runs(known)) out.cells.set(key, item)
-}
-
 const strengthOf = (input: CellsInput, version: LintedVersion, id: string): Setting["strength"] =>
   input.own.some((own) => names(own, version, id)) ? "explicit" : "preset"
 
@@ -79,7 +71,7 @@ const versionCells = (input: CellsInput, version: LintedVersion, out: RedoclyCel
     const strength = strengthOf(input, version, id)
     for (const target of resolution.targets) {
       const setting = targetSetting(target, { severity, options, strength, layer: input.layer })
-      for (const item of targetSettings(target, setting, [version])) add(out, item)
+      for (const item of targetSettings(target, setting, [version])) out.cells.set(cellKey(item.cell), item)
     }
   }
 }

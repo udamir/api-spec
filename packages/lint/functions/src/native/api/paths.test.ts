@@ -38,8 +38,8 @@ describe("path key rules", () => {
   it("no-http-verbs-in-paths: words or substrings, excluded paths", () => {
     expect(runNative(rule("no-http-verbs-in-paths"), doc)).toMatchInlineSnapshot(`
       [
-        "/paths//getUser/{}/@key path \`/getUser/{}/\` should not contain http verb get",
-        "/paths//Pets_list/postItems@key path \`/Pets_list/postItems\` should not contain http verb post",
+        "/paths//getUser/{}/@key Path "/getUser/{}/" contains the HTTP method "get"",
+        "/paths//Pets_list/postItems@key Path "/Pets_list/postItems" contains the HTTP method "post"",
       ]
     `)
     expect(
@@ -57,11 +57,11 @@ describe("path key rules", () => {
   it("path-segment-plural: singular segments, the last one ignored or excepted", () => {
     expect(runNative(rule("path-segment-plural"), doc)).toMatchInlineSnapshot(`
       [
-        "/paths//getUser/{}/@key path segment \`getUser\` should be plural.",
-        "/paths//getUser/{}/@key path segment \`\` should be plural.",
-        "/paths//files/{id}?x=1@key path segment \`{id}?x=1\` should be plural.",
-        "/paths//@key path segment \`\` should be plural.",
-        "/paths//Pets_list/postItems@key path segment \`Pets_list\` should be plural.",
+        "/paths//getUser/{}/@key Path segment "getUser" is not plural",
+        "/paths//getUser/{}/@key Path segment "" is not plural",
+        "/paths//files/{id}?x=1@key Path segment "{id}?x=1" is not plural",
+        "/paths//@key Path segment "" is not plural",
+        "/paths//Pets_list/postItems@key Path segment "Pets_list" is not plural",
       ]
     `)
     expect(
@@ -70,7 +70,7 @@ describe("path key rules", () => {
       }),
     ).toMatchInlineSnapshot(`
       [
-        "/paths//Pets_list/postItems@key path segment \`Pets_list\` should be plural.",
+        "/paths//Pets_list/postItems@key Path segment "Pets_list" is not plural",
       ]
     `)
   })
@@ -91,8 +91,8 @@ describe("path key rules", () => {
     expect(runBoth(rule("path-http-verbs-order"), doc)).toMatchInlineSnapshot(`
       {
         "native": [
-          "/paths//users/{id}/put@key Operation http verbs must be ordered.",
-          "/components/pathItems/Shared/get/callbacks/cb/{$request.body#/url}//get@key Operation http verbs must be ordered.",
+          "/paths//users/{id}/put@key Operations are not in the expected order: "put" comes before "delete"",
+          "/components/pathItems/Shared/get/callbacks/cb/{$request.body#/url}//get@key Operations are not in the expected order: "get" comes before "post"",
         ],
         "redocly": [
           "/paths//users/{id}/put@key Operation http verbs must be ordered.",
@@ -102,11 +102,11 @@ describe("path key rules", () => {
     `)
     expect(runNative(rule("path-http-verbs-order"), doc, { options: { order: ["delete", "put", "post", "get"] } }))
       .toMatchInlineSnapshot(`
-      [
-        "/paths//users/{id}/post@key Operation http verbs must be ordered.",
-        "/paths//users/{id}/delete@key Operation http verbs must be ordered.",
-      ]
-    `)
+        [
+          "/paths//users/{id}/post@key Operations are not in the expected order: "post" comes before "get"",
+          "/paths//users/{id}/delete@key Operations are not in the expected order: "delete" comes before "post"",
+        ]
+      `)
     expect(() => runNative(rule("path-http-verbs-order"), doc, { options: { order: "get" } })).toThrow(
       "path-http-verbs-order `order` option must be an array",
     )

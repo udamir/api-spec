@@ -15,9 +15,9 @@ import { nativeRule, noOptions, type NativeRuleImplementation, PLAIN } from "../
 import { isRef, resolveRef } from "../schema/resolve.ts"
 import { dataOf, specVersionOf } from "../schema/sites.ts"
 import { REDOCLY_DOCS } from "../schema/values.ts"
+import { notDefined, quoteList, unresolved } from "../messages.ts"
 
 const FAMILIES = ["asyncapi"] as const
-const UNDEFINED = "Server must not reference an undefined security scheme."
 
 const schemesOf = (root: unknown): JsonObject => {
   const schemes = getProp(getProp(root, "components"), "securitySchemes")
@@ -36,8 +36,9 @@ const availableScopes = (scheme: unknown, member: "scopes" | "availableScopes"):
   return [...scopes]
 }
 
-const scopeMessage = (available: readonly string[]): string =>
-  `Non-existing security scope for the specified security scheme. Available: [${available.join(", ")}]`
+/** A scope the scheme's flows do not declare, and the ones they do. */
+const scopeMessage = (scope: unknown, available: readonly string[]): string =>
+  `${notDefined("Scope", scope, "the security scheme")}; ${available.length === 0 ? "it declares no scopes" : `declared: ${quoteList(available, "and")}`}`
 
 /** Scopes a requirement lists that the OAuth2 scheme's flows do not declare. */
 interface ScopeUse {
@@ -52,7 +53,7 @@ const checkScopes = (context: NativeRuleContext, { scheme, scopes, at, member }:
   const available = availableScopes(scheme, member)
   scopes.forEach((scope: unknown, index) => {
     if (typeof scope !== "string" || !available.includes(scope))
-      context.report({ message: scopeMessage(available), path: [...at, index] })
+      context.report({ message: scopeMessage(scope, available), path: [...at, index] })
   })
 }
 
@@ -64,7 +65,8 @@ const native2 = (node: ModelNode, context: NativeRuleContext, root: unknown): vo
   security.forEach((requirement: unknown, index) => {
     if (!isPlainObject(requirement)) return
     for (const [name, scopes] of Object.entries(requirement)) {
-      if (!Object.hasOwn(schemes, name)) context.report({ message: UNDEFINED, path: ["security", index, name] })
+      if (!Object.hasOwn(schemes, name))
+        context.report({ message: notDefined("Security scheme", name), path: ["security", index, name] })
       const scheme = resolveRef(root, schemes[name]).value
       checkScopes(context, { scheme, scopes, at: ["security", index, name], member: "scopes" })
     }
@@ -77,7 +79,10 @@ const native3 = (node: ModelNode, context: NativeRuleContext, root: unknown): vo
   if (!Array.isArray(security)) return
   security.forEach((item: unknown, index) => {
     if (isRef(item) && resolveRef(root, item).value === undefined)
-      context.report({ message: UNDEFINED, path: ["security", index] })
+      context.report({
+        message: unresolved(context.writtenRef?.([...node.path, "security", index])?.ref ?? String(item["$ref"])),
+        path: ["security", index],
+      })
     else if (!isRef(item))
       checkScopes(context, {
         scheme: item,

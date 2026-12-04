@@ -2,26 +2,26 @@
 
 exports[`no-$ref-siblings > allows summary and description, and schema keywords, in OpenAPI 3.1 1`] = `
 [
-  "/components/schemas/S/properties/extra@key Property \`extra\` is not expected here because it is defined alongside \`$ref\`.",
-  "/paths//b/get/x-ext/note@key Property \`note\` is not expected here because it is defined alongside \`$ref\`.",
-  "/paths//b/get/parameters/0/name@key Property \`name\` is not expected here because it is defined alongside \`$ref\`.",
-  "/components/schemas/S/properties/extra@key Property \`extra\` is not expected here because it is defined alongside \`$ref\`.",
+  "/components/schemas/S/properties/extra@key "extra" next to "$ref" is not allowed",
+  "/paths//b/get/x-ext/note@key "note" next to "$ref" is not allowed",
+  "/paths//b/get/parameters/0/name@key "name" next to "$ref" is not allowed",
+  "/components/schemas/S/properties/extra@key "extra" next to "$ref" is not allowed",
 ]
 `;
 
 exports[`no-$ref-siblings > reports members next to a Reference Object's \`$ref\` (OpenAPI 3.0) 1`] = `
 {
   "native": [
-    "/components/schemas/S/properties/description@key Property \`description\` is not expected here because it is defined alongside \`$ref\`.",
-    "/components/schemas/S/properties/extra@key Property \`extra\` is not expected here because it is defined alongside \`$ref\`.",
-    "/paths//b/get/x-ext/note@key Property \`note\` is not expected here because it is defined alongside \`$ref\`.",
-    "/paths//b/get/parameters/0/description@key Property \`description\` is not expected here because it is defined alongside \`$ref\`.",
-    "/paths//b/get/parameters/0/name@key Property \`name\` is not expected here because it is defined alongside \`$ref\`.",
-    "/components/schemas/S/properties/description@key Property \`description\` is not expected here because it is defined alongside \`$ref\`.",
-    "/components/schemas/S/properties/extra@key Property \`extra\` is not expected here because it is defined alongside \`$ref\`.",
-    "/paths//b/get/responses/200/description@key Property \`description\` is not expected here because it is defined alongside \`$ref\`.",
-    "/components/schemas/T/description@key Property \`description\` is not expected here because it is defined alongside \`$ref\`.",
-    "/components/schemas/T/type@key Property \`type\` is not expected here because it is defined alongside \`$ref\`.",
+    "/components/schemas/S/properties/description@key "description" next to "$ref" is not allowed",
+    "/components/schemas/S/properties/extra@key "extra" next to "$ref" is not allowed",
+    "/paths//b/get/x-ext/note@key "note" next to "$ref" is not allowed",
+    "/paths//b/get/parameters/0/description@key "description" next to "$ref" is not allowed",
+    "/paths//b/get/parameters/0/name@key "name" next to "$ref" is not allowed",
+    "/components/schemas/S/properties/description@key "description" next to "$ref" is not allowed",
+    "/components/schemas/S/properties/extra@key "extra" next to "$ref" is not allowed",
+    "/paths//b/get/responses/200/description@key "description" next to "$ref" is not allowed",
+    "/components/schemas/T/description@key "description" next to "$ref" is not allowed",
+    "/components/schemas/T/type@key "type" next to "$ref" is not allowed",
   ],
   "redocly": [
     "/components/schemas/S/properties/description@key Property \`description\` is not expected here because it is defined alongside \`$ref\`.",

@@ -6,8 +6,19 @@
 // no-http-verbs-in-paths,paths-kebab-case,path-segment-plural,path-http-verbs-order}.ts` (MIT, see NOTICE).
 
 import { type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { notCase, quote } from "../messages.ts"
 import { isSingular } from "./pluralize.ts"
-import { implementation, inlinedPlace, isRedocly, keysOf, option, rawNode, siteKey, stringsOption } from "./support.ts"
+import {
+  implementation,
+  inlinedPlace,
+  isRedocly,
+  keysOf,
+  option,
+  rawNode,
+  siteKey,
+  stringsOption,
+  worded,
+} from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { nearest, seenSet } from "./walk.ts"
 
@@ -63,38 +74,52 @@ const keyRule = (id: string, docs: string, rule: KeyRule) =>
 const declarations: KeyRule = {
   place: "location",
   scope: "all",
-  check: () => (key, report) => {
-    if (key.includes("{}")) report("Path parameter declarations must be non-empty. `{}` is invalid.")
+  check: (request) => (key, report) => {
+    if (key.includes("{}"))
+      report(
+        worded(
+          request,
+          "Path parameter declarations must be non-empty. `{}` is invalid.",
+          `Path ${quote(key)} has an empty parameter "{}"`,
+        ),
+      )
   },
 }
 
 const trailingSlash: KeyRule = {
   place: "rawLocation",
   scope: "all",
-  check: () => (key, report) => {
-    if (key.endsWith("/") && key !== "/") report(`\`${key}\` should not have a trailing slash.`)
+  check: (request) => (key, report) => {
+    if (key.endsWith("/") && key !== "/")
+      report(worded(request, `\`${key}\` should not have a trailing slash.`, `Path ${quote(key)} ends with a slash`))
   },
 }
 
 const query: KeyRule = {
   place: "location",
   scope: "paths",
-  check: () => (key, report) => {
+  check: (request) => (key, report) => {
     if (key.includes("?"))
-      report("Don't put query string items in the path, they belong in parameters with `in: query`.")
+      report(
+        worded(
+          request,
+          "Don't put query string items in the path, they belong in parameters with `in: query`.",
+          `Path ${quote(key)} contains a query string; use parameters in "query"`,
+        ),
+      )
   },
 }
 
 const kebab: KeyRule = {
   place: "location",
   scope: "all",
-  check: () => (key, report) => {
+  check: (request) => (key, report) => {
     const segments = key
       .slice(1)
       .split("/")
       .filter((segment) => segment !== "")
     if (!segments.every((segment) => /^{.+}$/.test(segment) || /^[a-z0-9-.]+$/.test(segment)))
-      report(`\`${key}\` does not use kebab-case.`)
+      report(worded(request, `\`${key}\` does not use kebab-case.`, notCase("Path", key, "kebab-case")))
   },
 }
 
@@ -128,7 +153,13 @@ const verbs: KeyRule = {
         const has = split ? words(segment) : undefined
         for (const method of HTTP_METHODS)
           if (has === undefined ? segment.toLocaleLowerCase().includes(method) : has.has(method))
-            report(`path \`${key}\` should not contain http verb ${method}`)
+            report(
+              worded(
+                request,
+                `path \`${key}\` should not contain http verb ${method}`,
+                `Path ${quote(key)} contains the HTTP method ${quote(method)}`,
+              ),
+            )
       }
     }
   },
@@ -146,13 +177,19 @@ const plural: KeyRule = {
       if (ignoreLast && segments.length > 0) segments.pop()
       for (const segment of segments)
         if (!exceptions.includes(segment) && !isPathParameter(segment) && isSingular(segment))
-          report(`path segment \`${segment}\` should be plural.`)
+          report(
+            worded(
+              request,
+              `path segment \`${segment}\` should be plural.`,
+              `Path segment ${quote(segment)} is not plural`,
+            ),
+          )
     }
   },
 }
 
 /** Redocly's `no-identical-paths`: paths equal up to the names of their parameters. */
-const identicalBody = (): RuleBody => ({
+const identicalBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:Paths"],
   check: (node, context) => {
     const seen = new Map<string, string>()
@@ -162,7 +199,11 @@ const identicalBody = (): RuleBody => ({
       if (existing === undefined) seen.set(id, key)
       else
         context.report({
-          message: `The path already exists which differs only by path parameter name(s): \`${existing}\` and \`${key}\`.`,
+          message: worded(
+            request,
+            `The path already exists which differs only by path parameter name(s): \`${existing}\` and \`${key}\`.`,
+            `Path ${quote(key)} is identical to path ${quote(existing)} up to parameter names`,
+          ),
           path: [key],
           onKey: true,
         })
@@ -182,8 +223,17 @@ const verbsOrderBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof 
       if (!seen.first(node.value)) return
       const methods = keysOf(node.value).filter((key) => order.includes(key))
       methods.slice(1).forEach((next, i) => {
-        if (order.indexOf(next) < order.indexOf(methods.at(i)))
-          context.report({ message: "Operation http verbs must be ordered.", path: [next], onKey: true })
+        const previous = methods.at(i)
+        if (order.indexOf(next) < order.indexOf(previous))
+          context.report({
+            message: worded(
+              request,
+              "Operation http verbs must be ordered.",
+              `Operations are not in the expected order: ${quote(next)} comes before ${quote(previous)}`,
+            ),
+            path: [next],
+            onKey: true,
+          })
       })
     },
   }

@@ -10,24 +10,35 @@ import {
   type NativeRuleImplementation,
   type NativeRuleRequest,
 } from "./implementation.ts"
+import { quote } from "../messages.ts"
 import { siteRule, type Site, type SiteState } from "./sites.ts"
 import { REDOCLY_DOCS, truthy } from "./values.ts"
 
 const SCHEMAS = ["oas:Schema", "asyncapi:Schema"] as const
 const FAMILIES = ["openapi", "asyncapi"] as const
 
-const checkTypeMismatch = (site: Site): void => {
+/** A keyword that does not apply to the schema's type: Redocly's wording, or fast-lint's (`docs/rule-messages.md`). */
+const mismatch = (type: string, keyword: string, redocly: boolean): string =>
+  redocly
+    ? `Schema type mismatch: '${type}' type should not contain '${keyword}' field.`
+    : `${quote(keyword)} does not apply to a schema of type ${quote(type)}`
+
+const checkTypeMismatch = (site: Site, redocly: boolean): void => {
   const type = site.value["type"]
   if (typeof type !== "string") return
-  if (type !== "array" && truthy(site.value["items"]))
-    site.report(["items"], `Schema type mismatch: '${type}' type should not contain 'items' field.`)
+  if (type !== "array" && truthy(site.value["items"])) site.report(["items"], mismatch(type, "items", redocly))
   if (type !== "object" && truthy(site.value["properties"]))
-    site.report(["properties"], `Schema type mismatch: '${type}' type should not contain 'properties' field.`)
+    site.report(["properties"], mismatch(type, "properties", redocly))
 }
 
-const checkNullable = (site: Site): void => {
+const checkNullable = (site: Site, redocly: boolean): void => {
   if ("nullable" in site.value && !("type" in site.value))
-    site.report(["nullable"], "The `type` field must be defined when the `nullable` field is used.")
+    site.report(
+      ["nullable"],
+      redocly
+        ? "The `type` field must be defined when the `nullable` field is used."
+        : 'Schema has "nullable" but no "type"',
+    )
 }
 
 const RANGES = [
@@ -35,18 +46,22 @@ const RANGES = [
   ["minimum", "exclusiveMinimum"],
 ] as const
 
-const checkRanges = (site: Site): void => {
+const checkRanges = (site: Site, redocly: boolean): void => {
   for (const [bound, exclusive] of RANGES)
     if (typeof site.value[bound] === "number" && typeof site.value[exclusive] === "number")
-      site.report([exclusive], `Schema should not have both \`${bound}\` and \`${exclusive}\`. Use one or the other.`, {
-        onKey: true,
-      })
+      site.report(
+        [exclusive],
+        redocly
+          ? `Schema should not have both \`${bound}\` and \`${exclusive}\`. Use one or the other.`
+          : `Schema has both ${quote(bound)} and ${quote(exclusive)}`,
+        { onKey: true },
+      )
 }
 
 interface KeywordRule {
   readonly name: string
   readonly docs: string
-  readonly check: (site: Site) => void
+  readonly check: (site: Site, redocly: boolean) => void
   readonly xWebhooks: boolean
   readonly families: readonly FormatFamily[]
 }
@@ -62,7 +77,7 @@ const schemaRule = ({ name, docs, check, xWebhooks, families }: KeywordRule): Na
       families,
       documentationUrl: `${REDOCLY_DOCS}/${docs}`,
       xWebhooks: xWebhooks && hasVendorFacet(request, "x-webhooks"),
-      check,
+      check: (site) => check(site, request.profile === "redocly"),
     })
   },
 })
