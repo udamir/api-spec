@@ -1,0 +1,213 @@
+// The JSON Schema of `fast-lint.yaml` and of the rule files it extends (draft 2020-12), built from the vocabulary of
+// `@fast-lint/functions/assert`, so a word is defined once. `rules` members are new declarative rules (they have `on`)
+// or settings of rules the file extends (a severity, or `{ severity }`).
+
+import {
+  CANONICAL_KINDS,
+  CANONICAL_PROPERTIES,
+  CASINGS,
+  FAMILIES,
+  FORMAT_KINDS,
+  FORMATS,
+  MEMBER_ASSERTIONS,
+  PRESENCE_ASSERTIONS,
+  REFERENCE_STATES,
+  STRING_FORMATS,
+  UNIQUE_SCOPES,
+} from "@fast-lint/functions/assert"
+
+type Schema = Readonly<Record<string, unknown>>
+
+export const SEVERITIES = ["error", "warn", "info", "hint", "off", 0, 1, 2, 3] as const
+
+/** JSON Schema's `if`/`then`/`else`: the one place the schema objects get a `then` member. */
+const conditional = (condition: Schema, matched: Schema, otherwise?: Schema): Schema =>
+  // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema's `then` keyword
+  ({ if: condition, then: matched, ...(otherwise === undefined ? {} : { else: otherwise }) })
+
+const string: Schema = { type: "string" }
+const strings: Schema = { type: "array", items: string }
+const nonEmptyStrings: Schema = { type: "array", items: string, minItems: 1 }
+const count: Schema = { type: "integer", minimum: 0 }
+const severity: Schema = { enum: SEVERITIES }
+const extension = { "^x-": {} }
+
+const formats: Schema = {
+  type: "array",
+  minItems: 1,
+  items: { enum: [...Object.keys(FAMILIES), ...Object.keys(FORMATS)] },
+}
+
+const kind: Schema = { enum: [...CANONICAL_KINDS, ...FORMAT_KINDS] }
+
+const OBJECT: Schema = { type: "object" }
+const ARRAY: Schema = { type: "array" }
+
+const casing = conditional(
+  OBJECT,
+  {
+    type: "object",
+    required: ["type"],
+    additionalProperties: false,
+    properties: {
+      type: { enum: CASINGS },
+      disallowDigits: { type: "boolean" },
+      separator: {
+        type: "object",
+        required: ["char"],
+        additionalProperties: false,
+        properties: { char: { type: "string", minLength: 1, maxLength: 1 }, allowLeading: { type: "boolean" } },
+      },
+    },
+  },
+  { enum: CASINGS },
+)
+
+const sortOrder = conditional(
+  OBJECT,
+  {
+    type: "object",
+    required: ["direction"],
+    additionalProperties: false,
+    properties: { direction: { enum: ["asc", "desc"] }, property: string },
+  },
+  { enum: ["asc", "desc"] },
+)
+
+const lengthRange = conditional(
+  OBJECT,
+  {
+    type: "object",
+    minProperties: 1,
+    additionalProperties: false,
+    properties: { min: { type: "number" }, max: { type: "number" } },
+  },
+  count,
+)
+
+const CHECK_REF = { $ref: "#/$defs/check" }
+
+const assertions = (): Record<string, unknown> => ({
+  ...Object.fromEntries(PRESENCE_ASSERTIONS.map((keyword) => [keyword, { type: "boolean" }])),
+  ...Object.fromEntries(MEMBER_ASSERTIONS.map((keyword) => [keyword, { ...strings, minItems: 2 }])),
+  pattern: string,
+  notPattern: string,
+  casing,
+  enum: { type: "array" },
+  const: {},
+  disallowed: { type: "array" },
+  minLength: count,
+  maxLength: count,
+  length: lengthRange,
+  format: { enum: STRING_FORMATS },
+  schema: { type: "object" },
+  contains: { type: "array" },
+  sortOrder,
+  ref: { type: ["boolean", "string"] },
+  references: { enum: REFERENCE_STATES },
+  unique: { enum: UNIQUE_SCOPES },
+})
+
+const check: Schema = {
+  type: "object",
+  minProperties: 1,
+  additionalProperties: false,
+  properties: {
+    property: { enum: CANONICAL_PROPERTIES },
+    field: { type: "string", minLength: 1 },
+    keys: { type: "boolean" },
+    formats,
+    optional: { type: "boolean" },
+    message: string,
+    not: CHECK_REF,
+    ...assertions(),
+    ...Object.fromEntries(CANONICAL_PROPERTIES.map((property) => [property, conditional(OBJECT, CHECK_REF)])),
+  },
+}
+
+const checks = conditional(ARRAY, { type: "array", minItems: 1, items: CHECK_REF }, CHECK_REF)
+
+const rule: Schema = {
+  type: "object",
+  required: ["on", "then"],
+  additionalProperties: false,
+  patternProperties: extension,
+  properties: {
+    description: string,
+    message: string,
+    on: conditional(ARRAY, { type: "array", minItems: 1, items: kind }, kind),
+    formats,
+    when: checks,
+    // oxlint-disable-next-line unicorn/no-thenable -- the rule member `then`
+    then: checks,
+    severity,
+    resolved: { type: "boolean" },
+    documentationUrl: string,
+    category: conditional(ARRAY, nonEmptyStrings, string),
+    aliases: strings,
+  },
+}
+
+const setting = conditional(
+  OBJECT,
+  { type: "object", required: ["severity"], additionalProperties: false, properties: { severity } },
+  severity,
+)
+
+const rules: Schema = {
+  type: "object",
+  additionalProperties: conditional({ type: "object", required: ["on"] }, { $ref: "#/$defs/rule" }, setting),
+}
+
+const settings: Schema = { type: "object", additionalProperties: setting }
+
+const extendsEntry = conditional(
+  ARRAY,
+  { type: "array", prefixItems: [string, { enum: ["recommended", "all", "off"] }], minItems: 2, maxItems: 2 },
+  string,
+)
+
+const api: Schema = {
+  type: "object",
+  required: ["name"],
+  additionalProperties: false,
+  patternProperties: extension,
+  properties: { name: { type: "string", minLength: 1 }, entry: string, glob: string, rules: settings },
+  oneOf: [{ required: ["entry"] }, { required: ["glob"] }],
+}
+
+const override: Schema = {
+  type: "object",
+  required: ["rules"],
+  additionalProperties: false,
+  minProperties: 2,
+  properties: { apis: nonEmptyStrings, files: nonEmptyStrings, rules: settings },
+}
+
+const DEFS = { check, rule }
+
+const common = {
+  extends: conditional(ARRAY, { type: "array", items: extendsEntry }, string),
+  rules,
+  description: string,
+}
+
+/** The schema of `fast-lint.yaml`: `extends`, `rules`, `apis`, `overrides`. */
+export const CONFIG_SCHEMA: Schema = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  type: "object",
+  additionalProperties: false,
+  patternProperties: extension,
+  properties: { ...common, apis: { type: "array", items: api }, overrides: { type: "array", items: override } },
+  $defs: DEFS,
+}
+
+/** The schema of a rule file `fast-lint.yaml` extends: `extends` and `rules`. */
+export const RULES_FILE_SCHEMA: Schema = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  type: "object",
+  additionalProperties: false,
+  patternProperties: extension,
+  properties: common,
+  $defs: DEFS,
+}

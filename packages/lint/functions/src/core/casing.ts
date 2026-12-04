@@ -6,7 +6,8 @@ import { OPTION_SCHEMAS } from "./option-schemas.ts"
 
 type CasingType = (typeof CASING_TYPES)[number]
 
-interface Options {
+/** Options of Spectral's `casing`. */
+export interface CasingOptions {
   readonly type: CasingType
   readonly disallowDigits?: boolean
   readonly separator?: { readonly char: string; readonly allowLeading?: boolean }
@@ -25,7 +26,7 @@ const CASES: Readonly<Record<CasingType, string>> = {
 /** lodash's `escapeRegExp`. */
 const escapeRegExp = (text: string): string => text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")
 
-const build = (options: Options): RegExp => {
+const build = (options: CasingOptions): RegExp => {
   const pattern = CASES[options.type].replace(/\{__DIGITS__\}/g, options.disallowDigits === true ? "" : "0-9")
   const separator = options.separator
   if (separator === undefined) return new RegExp(`^${pattern}$`)
@@ -34,9 +35,10 @@ const build = (options: Options): RegExp => {
   return new RegExp(`^${leading}${pattern}(?:${char}${pattern})*$`)
 }
 
-const cache = new WeakMap<Options, RegExp>()
+const cache = new WeakMap<CasingOptions, RegExp>()
 
-const regexOf = (options: Options): RegExp => {
+/** The regular expression of a casing (cached per options object). */
+export const casingRegExp = (options: CasingOptions): RegExp => {
   let regex = cache.get(options)
   if (regex === undefined) {
     regex = build(options)
@@ -50,12 +52,12 @@ export const casing = defineFunction(
     name: "casing",
     memoKey: PATH_INDEPENDENT,
     input: checked<string>({ type: "string", minLength: 1 }),
-    options: checked<Options>(OPTION_SCHEMAS.casing),
+    options: checked<CasingOptions>(OPTION_SCHEMAS.casing),
   },
   (input, options) => {
     const separator = options.separator
     if (input.length === 1 && separator !== undefined && separator.allowLeading === true && input === separator.char)
       return undefined
-    return regexOf(options).test(input) ? undefined : [{ message: `must be ${options.type} case` }]
+    return casingRegExp(options).test(input) ? undefined : [{ message: `must be ${options.type} case` }]
   },
 )

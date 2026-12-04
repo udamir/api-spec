@@ -1,0 +1,94 @@
+// Collects a configuration and the files it extends into one ordered list of operations: the built-in rulesets to
+// extend, then rule definitions and severity settings in file order (an extended file before the file that extends
+// it, `extends` entries in order, each file once).
+
+import { getProp, isPlainObject, type JsonPath } from "@fast-lint/core"
+import { located, RulesetValidationError, type SourceContext } from "../errors.ts"
+import type { LoaderIO } from "../io.ts"
+import { extendsEntry, readConfigFile, type ConfigFile } from "./files.ts"
+import { withPath } from "./validate.ts"
+
+/** Where a value is written: for errors. */
+export interface Place {
+  readonly context: SourceContext
+  readonly path: JsonPath
+}
+
+export type Operation =
+  | {
+      readonly kind: "define"
+      readonly name: string
+      readonly definition: Readonly<Record<string, unknown>>
+      readonly place: Place
+    }
+  | { readonly kind: "set"; readonly name: string; readonly value: unknown; readonly place: Place }
+
+export interface BuiltinUse {
+  readonly name: string
+  readonly mode: "recommended" | "all" | "off"
+  readonly place: Place
+}
+
+export interface Collected {
+  readonly root: ConfigFile
+  readonly builtins: BuiltinUse[]
+  readonly operations: Operation[]
+  /** Every file read. */
+  readonly files: string[]
+  /** What `extends` entries got wrong. */
+  readonly errors: RulesetValidationError[]
+}
+
+/** A located validation error at `path` of a file. */
+export const errorAt = (place: Place, message: string, code: RulesetValidationError["code"]): RulesetValidationError =>
+  located(new RulesetValidationError(code, withPath(place.path, message), place.path.map(String)), place.context)
+
+const listOf = (value: unknown): readonly unknown[] =>
+  Array.isArray(value) ? value : value === undefined ? [] : [value]
+
+/** The rule definitions and settings of one file's `rules`, in order. */
+export const ruleOperations = (rules: unknown, context: SourceContext, base: JsonPath): Operation[] =>
+  Object.entries(isPlainObject(rules) ? rules : {}).map(([name, value]): Operation => {
+    const place = { context, path: [...base, name] }
+    return isPlainObject(value) && "on" in value
+      ? { kind: "define", name, definition: value, place }
+      : { kind: "set", name, value: isPlainObject(value) ? value["severity"] : value, place }
+  })
+
+interface Session {
+  readonly io: LoaderIO
+  readonly seen: Set<string>
+  readonly builtins: BuiltinUse[]
+  readonly operations: Operation[]
+  readonly files: string[]
+  readonly errors: RulesetValidationError[]
+}
+
+const collectExtends = async (config: ConfigFile, session: Session): Promise<void> => {
+  const entries = listOf(getProp(config.data, "extends"))
+  const listed = Array.isArray(config.data["extends"])
+  for (const [index, entry] of entries.entries()) {
+    const place = { context: config.context, path: listed ? ["extends", index] : ["extends"] }
+    const resolved = await extendsEntry(entry, config.file, session.io)
+    if (resolved.kind === "invalid") session.errors.push(errorAt(place, resolved.message, "invalid-extend-definition"))
+    else if (resolved.kind === "builtin") session.builtins.push({ name: resolved.name, mode: resolved.mode, place })
+    else for (const file of resolved.files) if (!session.seen.has(file)) await collectFile(file, false, session)
+  }
+}
+
+async function collectFile(file: string, root: boolean, session: Session): Promise<ConfigFile> {
+  session.seen.add(file)
+  session.files.push(file)
+  const config = await readConfigFile(file, root, session.io)
+  await collectExtends(config, session)
+  session.operations.push(...ruleOperations(config.data["rules"], config.context, ["rules"]))
+  return config
+}
+
+/** Reads the configuration `file` and everything it extends. */
+export const collect = async (file: string, io: LoaderIO): Promise<Collected> => {
+  const session: Session = { io, seen: new Set(), builtins: [], operations: [], files: [], errors: [] }
+  const root = await collectFile(file, true, session)
+  const { builtins, operations, files, errors } = session
+  return { root, builtins, operations, files, errors }
+}

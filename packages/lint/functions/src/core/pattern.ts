@@ -24,7 +24,7 @@ const createRegex = (pattern: Pattern | undefined): RegExp => {
 const cache = new Map<Pattern | undefined, RegExp>()
 
 /** Spectral's module-wide cache; `lastIndex` is reset because `g` and `y` flags are honoured. */
-const regexOf = (pattern: Pattern | undefined): RegExp => {
+export const patternRegExp = (pattern: Pattern | undefined): RegExp => {
   const known = cache.get(pattern)
   if (known !== undefined) {
     known.lastIndex = 0
@@ -44,9 +44,9 @@ export const pattern = defineFunction(
   },
   (input, options) => {
     const results: FunctionResult[] = []
-    if ("match" in options && !regexOf(options.match).test(input))
+    if ("match" in options && !patternRegExp(options.match).test(input))
       results.push({ message: `#{{print("value")}} must match the pattern ${printValue(options.match)}` })
-    if ("notMatch" in options && regexOf(options.notMatch).test(input))
+    if ("notMatch" in options && patternRegExp(options.notMatch).test(input))
       results.push({ message: `#{{print("value")}} must not match the pattern ${printValue(options.notMatch)}` })
     return results.length === 0 ? undefined : results
   },

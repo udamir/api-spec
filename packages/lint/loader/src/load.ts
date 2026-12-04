@@ -7,6 +7,7 @@ import { FastLintError, errorMessage, isObject, type Ruleset } from "@fast-lint/
 import { parseJson, parseYaml } from "@fast-lint/adapters"
 import { defaultBuiltins } from "./builtins.ts"
 import { compileRuleset, type LoadedRuleset } from "./definition/compile.ts"
+import { isNativeConfigFile } from "./discover.ts"
 import type { SourceContext } from "./errors.ts"
 import { defaultIO, type LoaderIO } from "./io.ts"
 import { checkRemote, createLocator, isUrl } from "./migrate/locate.ts"
@@ -88,11 +89,18 @@ const loadDefinition = async (file: string, session: Session): Promise<unknown> 
   return definition
 }
 
+/** A native configuration (`fast-lint.yaml`), through its front end loaded on first use. */
+const loadNative = async (file: string, io: LoaderIO, options: LoadOptions): Promise<LoadedRuleset> => {
+  const { loadNativeConfig } = await import("./native/index.ts")
+  return loadNativeConfig(file, { io, builtins: async () => options.builtins ?? (await defaultBuiltins()) })
+}
+
 /** Loads the ruleset file `file` (YAML, JSON, JavaScript or TypeScript) as Spectral's CLI does. */
 export const loadRuleset = async (file: string, options: LoadOptions = {}): Promise<LoadedRuleset> => {
   const io: LoaderIO = { ...defaultIO, ...options.io }
   const source = isUrl(file) ? file : resolve(file)
   if (isUrl(source)) checkRemote(source, options.allowRemote ?? false)
+  else if (isNativeConfigFile(source)) return loadNative(source, io, options)
   const session: Session = { io, options, files: new Set(), inProgress: new Map(), contexts: new Map() }
   const definition = await loadDefinition(source, session)
   const sourceContext = session.contexts.get(source)

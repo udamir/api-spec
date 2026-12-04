@@ -3,7 +3,7 @@
 
 export { loadBufRulesets, type BufModuleRuleset } from "./buf.ts"
 export { compileRuleset, CompiledInput, type CompileOptions, type LoadedRuleset } from "./definition/compile.ts"
-export { findRuleset, isDefaultRulesetFile } from "./discover.ts"
+export { findRuleset, isDefaultRulesetFile, isNativeConfigFile } from "./discover.ts"
 export {
   isValidationError,
   RulesetValidationError,
