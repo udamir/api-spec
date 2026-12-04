@@ -19,6 +19,16 @@ describe("no-unresolved-refs", () => {
     },
     { source: "/api/a.yaml", path: ["paths", "/a", "x-code", "source"], ref: "c.php", message: "not JSON" },
     { source: "/api/a.yaml", path: ["x-webhooks", "h"], ref: "d.yaml", message: "gone" },
+    { source: "/api/a.yaml", path: ["paths", "/a", "get", "parameters", 0, "example"], ref: "e", message: "e" },
+    { source: "/api/a.yaml", path: ["components", "x-policy"], ref: "p.yaml", message: "p" },
+    { source: "/api/a.yaml", path: ["components", "examples", "x", "value"], ref: "f", message: "f" },
+    { source: "/api/a.yaml", path: ["components", "examples", "y"], ref: "g.yaml", message: "g" },
+    {
+      source: "/api/a.yaml",
+      path: ["components", "schemas", "S", "properties", "example"],
+      ref: "h.yaml",
+      message: "h",
+    },
   ]
   const doc = openapi("3.0.3", {
     components: {
@@ -50,6 +60,11 @@ describe("no-unresolved-refs", () => {
           "/api/a.yaml#/info Reference "b.yaml" does not resolve",
           "/api/a.yaml#/paths//a/x-code/source Reference "c.php" does not resolve",
           "/api/a.yaml#/x-webhooks/h Reference "d.yaml" does not resolve",
+          "/api/a.yaml#/paths//a/get/parameters/0/example Reference "e" does not resolve",
+          "/api/a.yaml#/components/x-policy Reference "p.yaml" does not resolve",
+          "/api/a.yaml#/components/examples/x/value Reference "f" does not resolve",
+          "/api/a.yaml#/components/examples/y Reference "g.yaml" does not resolve",
+          "/api/a.yaml#/components/schemas/S/properties/example Reference "h.yaml" does not resolve",
         ],
         "redocly": [
           "/components/schemas/Pet/discriminator/mapping/cat Discriminator mapping value 'Cat' does not point to an existing schema component.",
@@ -57,6 +72,9 @@ describe("no-unresolved-refs", () => {
           "/api/a.yaml#/paths//a Can't resolve $ref",
           "/api/a.yaml#/info Can't resolve $ref: ENOENT: no such file or directory '/api/b.yaml'",
           "/api/a.yaml#/x-webhooks/h Can't resolve $ref: gone",
+          "/api/a.yaml#/components/x-policy Can't resolve $ref: p",
+          "/api/a.yaml#/components/examples/y Can't resolve $ref: g",
+          "/api/a.yaml#/components/schemas/S/properties/example Can't resolve $ref: h",
         ],
       }
     `)

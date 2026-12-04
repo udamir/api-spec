@@ -3,7 +3,8 @@
 // takes that API's merged configuration). Loaded through `import()` by `loadRuleset`, never at startup.
 
 import { relative } from "node:path"
-import { errorMessage, type Ruleset } from "@fast-lint/core"
+import { errorMessage, type Format, type Ruleset } from "@fast-lint/core"
+import { REDOCLY_VERSION_FORMATS } from "@fast-lint/functions/assert"
 import type { Catalog, CompatMode, ImplementationProvider } from "@fast-lint/rulesets"
 import { RulesetValidationError } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
@@ -88,6 +89,9 @@ const noteOf = (cells: RedoclyCells, configurable: ConfigurableRules): string[] 
   return notes
 }
 
+/** Every version Redocly lints: a document of one is never "unrecognized" under a Redocly configuration. */
+const REDOCLY_FORMATS: readonly Format[] = Object.values(REDOCLY_VERSION_FORMATS)
+
 const REDOCLY_PARSER_OPTIONS = { duplicateKeys: 0, incompatibleValues: -1 } as const
 
 const view = (key: string, cells: RedoclyCells, configurable: ConfigurableRules): LayerView => ({
@@ -95,7 +99,7 @@ const view = (key: string, cells: RedoclyCells, configurable: ConfigurableRules)
   cells: [...cells.cells.values()],
   rules: configurable.rules,
   custom: Object.keys(configurable.rules),
-  formats: configurable.formats,
+  formats: [...new Set([...configurable.formats, ...REDOCLY_FORMATS])],
   locationOverrides: [],
   // Redocly reports neither Spectral's incompatible-value parser diagnostic (a number as a mapping key) nor its
   // `invalid-ref` diagnostics (D-54): unresolved references are `no-unresolved-refs`'

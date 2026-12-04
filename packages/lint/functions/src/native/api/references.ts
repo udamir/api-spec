@@ -25,6 +25,22 @@ const redoclyMessage = (ref: string, message: string): string =>
     ? "Can't resolve $ref"
     : `Can't resolve $ref: ${message.replace(/^(ENOENT: no such file or directory), open (.*)$/s, "$1 $2")}`
 
+/**
+ * Redocly does not walk into specification extensions (but types OpenAPI 3.0 `x-webhooks`); a `$ref` that is an
+ * extension's whole value is a site it visits.
+ */
+const inExtension = (path: JsonPath): boolean =>
+  path.some(
+    (segment, i) => String(segment).startsWith("x-") && i < path.length - 1 && !(i === 0 && segment === "x-webhooks"),
+  )
+
+/** Redocly does not resolve a `$ref` written in an example value (`example`, an Example Object's `value`). */
+const inExample = (path: JsonPath): boolean =>
+  path.some(
+    (segment, i) =>
+      (segment === "example" && path[i - 1] !== "properties") || (segment === "value" && path[i - 2] === "examples"),
+  )
+
 const unresolvedBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:Discriminator"],
   families: ["openapi", "asyncapi", "arazzo"],
@@ -51,12 +67,7 @@ const unresolvedBody = (request: NativeRuleRequest): RuleBody => ({
   },
   finalize: (_state, context) => {
     for (const site of context.unresolvedReferences?.() ?? []) {
-      // Redocly does not walk into specification extensions (but types OpenAPI 3.0 `x-webhooks`)
-      if (
-        isRedocly(request) &&
-        site.path.some((segment, i) => String(segment).startsWith("x-") && !(i === 0 && segment === "x-webhooks"))
-      )
-        continue
+      if (isRedocly(request) && (inExtension(site.path) || inExample(site.path))) continue
       context.report({
         message: isRedocly(request) ? redoclyMessage(site.ref, site.message) : unresolved(site.ref),
         location: { source: site.source, path: site.path },

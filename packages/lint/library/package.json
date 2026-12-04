@@ -29,6 +29,7 @@
     "@fast-lint/resolver": "workspace:*",
     "@fast-lint/model": "workspace:*",
     "@fast-lint/engine": "workspace:*",
+    "@fast-lint/functions": "workspace:*",
     "@fast-lint/loader": "workspace:*",
     "@fast-lint/rulesets": "workspace:*"
   },

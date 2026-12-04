@@ -2,7 +2,7 @@
 // and gives its problems in the fixtures' shape (sources relative to the run's directory).
 
 import { spawnSync } from "node:child_process"
-import { writeFileSync } from "node:fs"
+import { realpathSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 
 export const REDOCLY =
@@ -105,4 +105,36 @@ export const runRedocly = (dir: string, files: readonly string[], config: string
   return jsonValues(run.stdout).flatMap((value) =>
     ((value as { problems?: CliProblem[] }).problems ?? []).map((problem) => toProblem(problem, dir)),
   )
+}
+
+/** What `redocly lint <args> --format json` gave: problems, exit status, and whether it linted at all. */
+export interface CliRun {
+  readonly problems: Problem[]
+  readonly status: number | null
+  /** Redocly stopped before linting (a configuration error, no API) or failed on a file. */
+  readonly stopped: boolean
+}
+
+/** A problem with the run's directory in its message (a file path Redocly names) written as `{dir}`. */
+const withDirectory = (problem: Problem, dir: string): Problem => {
+  const real = realpathSync(dir)
+  const message = problem.message.replaceAll(real, "{dir}").replaceAll(dir, "{dir}")
+  return message === problem.message ? problem : { ...problem, message }
+}
+
+/** `redocly lint` with arguments as a test gives them, in `dir`. */
+export const runRedoclyArgs = (dir: string, args: readonly string[]): CliRun => {
+  const run = spawnSync(REDOCLY, ["lint", ...args, "--format", "json", "--max-problems", "100000"], {
+    cwd: dir,
+    env: { ...process.env, REDOCLY_TELEMETRY: "off", REDOCLY_SUPPRESS_UPDATE_NOTICE: "true", NO_COLOR: "1" },
+    encoding: "utf8",
+    maxBuffer: 1 << 28,
+  })
+  const stopped = !run.stderr.includes("validating ") || run.stderr.includes("Something went wrong")
+  const problems = jsonValues(run.stdout).flatMap((value) =>
+    ((value as { problems?: CliProblem[] }).problems ?? []).map((problem) =>
+      withDirectory(toProblem(problem, dir), dir),
+    ),
+  )
+  return { problems, status: run.status, stopped }
 }

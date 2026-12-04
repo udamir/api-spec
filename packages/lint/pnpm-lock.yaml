@@ -357,6 +357,9 @@ importers:
       '@fast-lint/engine':
         specifier: workspace:*
         version: link:../engine
+      '@fast-lint/functions':
+        specifier: workspace:*
+        version: link:../functions
       '@fast-lint/loader':
         specifier: workspace:*
         version: link:../loader

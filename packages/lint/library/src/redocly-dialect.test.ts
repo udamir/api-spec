@@ -74,3 +74,21 @@ describe("results with design 13's members", () => {
       expect(toResults([{ ...result, ...extra }])).toBeUndefined()
   })
 })
+
+describe("a Redocly configuration's skipped nodes", () => {
+  const document = "openapi: 3.0.3\ninfo:\n  title: t\n  version: 1\npaths: {}\n"
+
+  it("drop what Redocly does not run on a node with a field of the wrong type (D-108)", async () => {
+    const config = join(base, "skip.yaml")
+    writeFileSync(join(base, "redocly.yaml"), "extends: []\nrules:\n  struct: error\n  info-license: warn\n")
+    writeFileSync(config, document)
+    const { lint } = await import("./lint.ts")
+    const codes = async (input: Parameters<typeof lint>[0]): Promise<string[]> =>
+      (await lint(input, { ruleset: join(base, "redocly.yaml") })).map((item) => item.code)
+    expect(await codes(config)).toEqual(["struct"])
+    // a text without a source keeps every result
+    expect(await codes({ text: document })).toEqual(["info-license", "struct"])
+    writeFileSync(join(base, "redocly.yaml"), "extends: []\nrules:\n  info-license: warn\n")
+    expect(await codes(config)).toEqual(["info-license"])
+  })
+})
