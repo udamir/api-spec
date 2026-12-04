@@ -59,10 +59,10 @@ export const asLoaded = (ruleset: Ruleset): LoadedRuleset => ({
   forSource: () => ruleset,
 })
 
-/** The rules of a ruleset as the reporters and an overview need them. */
+/** The rules of a ruleset as the reporters and an overview need them, by result code (a catalog rule's display id). */
 export const ruleInfos = (ruleset: Ruleset): RuleInfo[] =>
   Object.values(ruleset.rules).map((rule) => ({
-    name: rule.name,
+    name: rule.code ?? rule.name,
     description: rule.description ?? undefined,
     documentationUrl: rule.documentationUrl ?? undefined,
     severity: rule.severity,

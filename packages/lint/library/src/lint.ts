@@ -11,6 +11,7 @@ import type { LoadedRuleset } from "@fast-lint/loader"
 import { bundle, type BundleOptions } from "@fast-lint/resolver"
 import { ruleInfos } from "./builtin.ts"
 import { lintMany } from "./files.ts"
+import { checkCompat } from "./compat.ts"
 import { environmentKey, optionsKey, rulesetFingerprint, sha256 } from "./fingerprint.ts"
 import { cachedPath, readInput, unitOf, type Unit } from "./input.ts"
 import { ResultStore, resultsDirectory, type CacheKeys, type Probe, type Run } from "./result-cache.ts"
@@ -209,7 +210,10 @@ export class FileLinter implements Linter {
 }
 
 /** A linter that keeps its ruleset (the given one, or the discovered one) between runs. */
-export const createLinter = (options: LintOptions = {}): Linter => new FileLinter(options)
+export const createLinter = (options: LintOptions = {}): Linter => {
+  checkCompat(options.compat)
+  return new FileLinter(options)
+}
 
 /**
  * Lints a file (JSON or YAML document, `.proto` file, `buf.yaml`, directory of protobuf modules), text or a parsed

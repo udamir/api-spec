@@ -1,6 +1,7 @@
 // The options of `fast-lint lint`: Spectral CLI's (same names, aliases, choices and defaults) plus the cache options.
 
 import { FORMAT_NAMES } from "@fast-lint/reporters"
+import { COMPAT_MODES } from "fast-lint"
 
 export type OptionType = "string" | "boolean" | "array"
 
@@ -64,10 +65,17 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
     description: `where to output results, can be a single file name, multiple "output.<format>" or missing to print to stdout`,
   },
   {
+    name: "compat",
+    type: "string",
+    description:
+      "vendor profile of results: spectral writes the formats byte for byte as Spectral 6.17.1 does, quirks included; redocly, vacuum and native select those vendors' rule ids and profiles for catalog rules",
+    choices: COMPAT_MODES,
+    default: "auto",
+  },
+  {
     name: "spectral-compat",
     type: "boolean",
-    description:
-      "write the formats byte for byte as Spectral 6.17.1 does, quirks included (unescaped XML, Spectral's names)",
+    description: "same as --compat spectral",
     default: false,
   },
   { name: "stdin-filepath", type: "string", description: "path to a file to pretend that stdin comes from" },

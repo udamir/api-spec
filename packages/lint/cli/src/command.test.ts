@@ -32,6 +32,7 @@ describe("commandOf", () => {
       stdin: false,
       encoding: "utf8",
       outputs: [["stylish", "<stdout>"]],
+      compat: "auto",
       spectralCompat: false,
       stdinFilepath: undefined,
       resolver: undefined,
@@ -60,6 +61,7 @@ describe("commandOf", () => {
       stdin: false,
       encoding: "latin1",
       outputs: [["json", "out.json"]],
+      compat: "spectral",
       spectralCompat: true,
       stdinFilepath: "s",
       resolver: "r.js",
@@ -90,6 +92,18 @@ describe("commandOf", () => {
     )
     expect(usage(["lint", "a", "--workers", "x", "-f", "xml"])).toMatch(
       /format, Given: "xml".*\n.*workers, Given: "x"/s,
+    )
+  })
+
+  it("--compat, and --spectral-compat as --compat spectral (D-54)", () => {
+    expect(settings(["lint", "a", "--compat", "redocly"])).toMatchObject({ compat: "redocly", spectralCompat: false })
+    expect(settings(["lint", "a", "--compat=spectral"])).toMatchObject({ compat: "spectral", spectralCompat: true })
+    expect(settings(["lint", "a", "--spectral-compat", "--compat", "spectral"]).compat).toBe("spectral")
+    expect(usage(["lint", "a", "--compat", "eslint"])).toMatch(
+      /^Invalid values:\n {2}Argument: compat, Given: "eslint"/,
+    )
+    expect(usage(["lint", "a", "--spectral-compat", "--compat", "vacuum"])).toBe(
+      "Invalid values:\n  Arguments spectral-compat and compat=vacuum are mutually exclusive (--spectral-compat is --compat spectral)",
     )
   })
 

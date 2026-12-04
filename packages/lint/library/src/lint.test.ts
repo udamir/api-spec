@@ -222,11 +222,13 @@ describe("createLinter", () => {
 describe("index", () => {
   it("exports the public API", () => {
     expect(Object.keys(api).sort()).toEqual([
+      "COMPAT_MODES",
       "FastLintError",
       "VERSION",
       "clearRulesetCache",
       "countResults",
       "createLinter",
+      "isCompatMode",
       "lint",
       "lintDocument",
       "lintOperation",

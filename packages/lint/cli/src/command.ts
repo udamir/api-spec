@@ -3,6 +3,7 @@
 
 import { itemAt } from "@fast-lint/core"
 import { isFormatName, type FormatName } from "@fast-lint/reporters"
+import { isCompatMode, type CompatMode } from "fast-lint"
 import { invalidChoices, parseArgs, type ParsedArgs, type Value } from "./args.ts"
 import { GLOBAL_OPTIONS, isEncoding, isFailSeverity, LINT_OPTIONS, type FailSeverity } from "./options.ts"
 import { lintHelp, mainHelp } from "./usage.ts"
@@ -14,7 +15,9 @@ export interface LintSettings {
   readonly encoding: BufferEncoding
   /** Each format with where it goes (`<stdout>` or a file). */
   readonly outputs: readonly (readonly [FormatName, string])[]
-  /** `--spectral-compat`: the formats byte-identical to Spectral 6.17.1's, quirks included (D-11). */
+  /** `--compat` (D-54); `--spectral-compat` is `--compat spectral`. */
+  readonly compat: CompatMode
+  /** `--compat spectral`: the formats byte-identical to Spectral 6.17.1's, quirks included (D-11). */
   readonly spectralCompat: boolean
   readonly stdinFilepath: string | undefined
   readonly resolver: string | undefined
@@ -101,7 +104,8 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     // the checks gave every format an output
     /* v8 ignore next */
     outputs: formats.map((format) => [format, outputs[format] ?? STDOUT] as const),
-    spectralCompat: flag(values, "spectral-compat"),
+    compat: compatOf(values),
+    spectralCompat: compatOf(values) === "spectral",
     stdinFilepath: text(values, "stdin-filepath"),
     resolver: text(values, "resolver"),
     ignoreReferences: flag(values, "ignore-references"),
@@ -117,6 +121,18 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     cacheDir: text(values, "cache-dir") ?? text(values, "cache-location"),
     workers: workersOf(text(values, "workers")),
   }
+}
+
+/** `--compat`, or `spectral` for `--spectral-compat` (D-11 generalised by D-54). */
+const compatOf = (values: ReadonlyMap<string, Value>): CompatMode =>
+  flag(values, "spectral-compat") ? "spectral" : choice(values, "compat", isCompatMode, "auto")
+
+/** `--spectral-compat` with another `--compat`: the two disagree. */
+const compatError = (values: ReadonlyMap<string, Value>): string[] => {
+  const compat = text(values, "compat")
+  return flag(values, "spectral-compat") && compat !== undefined && compat !== "spectral"
+    ? [`Arguments spectral-compat and compat=${compat} are mutually exclusive (--spectral-compat is --compat spectral)`]
+    : []
 }
 
 const WORKERS = /^(?:auto|[1-9]\d*)$/
@@ -140,7 +156,7 @@ const usage = (message: string): Command => ({ kind: "usage", help: lintHelp(), 
 
 const lintCommand = (args: ParsedArgs, stdinIsTTY: boolean): Command => {
   if (args.unknown.length > 0) return usage(unknownMessage(args.unknown))
-  const invalid = [...invalidChoices(args, LINT_OPTIONS), ...workersError(args.values)]
+  const invalid = [...invalidChoices(args, LINT_OPTIONS), ...workersError(args.values), ...compatError(args.values)]
   if (invalid.length > 0) return usage(`Invalid values:\n  ${invalid.join("\n  ")}`)
   const stdin = args.positionals.length === 1 && !stdinIsTTY
   if (args.positionals.length === 1 && !stdin) return usage("No documents provided.")

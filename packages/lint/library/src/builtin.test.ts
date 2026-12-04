@@ -77,6 +77,7 @@ describe("asLoaded, isLoaded, ruleInfos", () => {
       a: rule("a", { description: "A", documentationUrl: "https://x/a" }),
       b: rule("b", { enabled: false }),
       c: rule("c", { severity: -1 }),
+      "oas3-unused-component#2": rule("oas3-unused-component#2", { code: "oas3-unused-component" }),
     },
     formats: [],
     parserOptions: { duplicateKeys: 0, incompatibleValues: 0 },
@@ -96,6 +97,13 @@ describe("asLoaded, isLoaded, ruleInfos", () => {
       { name: "a", description: "A", documentationUrl: "https://x/a", severity: 1, enabled: true },
       { name: "b", description: undefined, documentationUrl: undefined, severity: 1, enabled: false },
       { name: "c", description: undefined, documentationUrl: undefined, severity: -1, enabled: false },
+      {
+        name: "oas3-unused-component",
+        description: undefined,
+        documentationUrl: undefined,
+        severity: 1,
+        enabled: true,
+      },
     ])
   })
 })

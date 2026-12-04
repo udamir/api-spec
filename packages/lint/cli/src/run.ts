@@ -117,6 +117,7 @@ const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome> => {
     ...(settings.ignoreReferences ? { references: "ignore" as const } : {}),
     ...(cache === undefined ? {} : { cache }),
     workers: settings.workers,
+    compat: settings.compat,
   })
   const hasRuleset = await loadBase(linter, settings, io)
   const files = await targetsOf(settings, io)

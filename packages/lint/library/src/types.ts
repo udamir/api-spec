@@ -2,6 +2,7 @@
 
 import type { JsonPath, LintResult, Location, ParsedDocument, Ruleset, SuppressionDirective } from "@fast-lint/core"
 import type { LoadedRuleset, LoadOptions } from "@fast-lint/loader"
+import type { CompatMode } from "@fast-lint/rulesets"
 
 /** A lint result: Spectral's `IRuleResult` plus the JSON Pointer of `path` in the result's `source`. */
 export interface Result extends LintResult {
@@ -68,6 +69,15 @@ export interface LintOptions {
    * one large protobuf module (several MiB, `@fast-lint/adapters` "Large modules"); `"auto"` there: every core, at most 8.
    */
   readonly workers?: number | "auto"
+  /**
+   * The vendor profile of catalog rules (D-54): `auto` (default) keeps each rule's profile as the configuration that set
+   * it chose (`.spectral.*`: Spectral's, `redocly.yaml`: Redocly's, `fast-lint.yaml`: native); `spectral`, `redocly`
+   * and `native` give every rule with that implementation that profile and (`spectral`, `redocly`) that vendor's rule
+   * id as its result code; `vacuum` only vacuum's ids as result codes (no vacuum profile). Rulesets built from the
+   * unified catalog read it; the Spectral rulesets of today are the `spectral` profile already. Part of the result
+   * cache key. An unknown mode throws `FastLintError("unsupported-input")`.
+   */
+  readonly compat?: CompatMode
 }
 
 /** What the reporters and a ruleset overview need to know about one rule. */

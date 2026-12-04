@@ -38,6 +38,7 @@ const OPTION_DEFAULTS = {
   references: "follow",
   discover: true,
   defaults: true,
+  compat: "auto",
 } as const
 
 /** The options that change which files are read and what the results are. */
@@ -53,6 +54,7 @@ export const optionsKey = (options: LintOptions): string => {
     all.references,
     all.discover,
     all.defaults,
+    all.compat,
     loader.allowRemote,
     loader.ignoreRuleProperties,
   ])
