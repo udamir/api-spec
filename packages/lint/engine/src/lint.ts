@@ -112,7 +112,14 @@ const runModels = (run: Run): void => {
   const raw = run.bundle.document.data
   const resolved = native.some((rule) => rule.needs === "resolved") ? run.resolvedTree() : raw
   const formats = run.formats ?? new Set()
-  const env = { document: run.document, sink: run.sink, stats: run.stats, bundle: run.bundle }
+  const { sourceDocuments } = run.options
+  const env = {
+    document: run.document,
+    sink: run.sink,
+    stats: run.stats,
+    bundle: run.bundle,
+    ...(sourceDocuments === undefined ? {} : { sourceDocuments }),
+  }
   const crawl = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void =>
     runNative(rules, { ...env, tree, root: data, model: buildModel(data, formats, run.options.model ?? {}) })
   if (resolved === raw) crawl(raw, "model-raw", native)

@@ -34,10 +34,17 @@ export interface NativeEnv {
   readonly document: DocumentView
   readonly sink: Sink
   readonly stats: LintStats
+  /** The documents an Arazzo entry's source descriptions name, by `url` as written (`LintOptions.sourceDocuments`). */
+  readonly sourceDocuments?: ReadonlyMap<string, unknown>
 }
 
 const EMPTY: JsonPath = []
 const NONE: readonly Subscription[] = []
+
+const sourceDocumentOf =
+  (documents: ReadonlyMap<string, unknown>) =>
+  (url: string): unknown =>
+    documents.get(url)
 
 const subscribe = (rule: NativeRule, env: NativeEnv): Subscription => {
   const subscription: Subscription = {
@@ -60,6 +67,7 @@ const subscribe = (rule: NativeRule, env: NativeEnv): Subscription => {
       root: env.root,
       referencedFrom,
       unresolvedReferences: () => env.bundle.unresolved,
+      ...(env.sourceDocuments === undefined ? {} : { sourceDocument: sourceDocumentOf(env.sourceDocuments) }),
       // the bundle's paths: the resolved tree has no references written in it
       ...(env.tree === "model-raw"
         ? { writtenRef: (at: ModelNode | JsonPath) => env.bundle.writtenRef(pathOf(at)) }

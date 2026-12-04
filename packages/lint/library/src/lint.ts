@@ -4,11 +4,12 @@
 
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
-import type { ParsedDocument, ReadFile, Ruleset } from "@fast-lint/core"
+import type { LintResult, ParsedDocument, ReadFile, Ruleset } from "@fast-lint/core"
 import { parseDocument } from "@fast-lint/adapters"
+import { parseText } from "./inline-ignore.ts"
 import { lint as lintBundle, type LintOptions as EngineOptions, type LintStats } from "@fast-lint/engine"
 import type { LoadedRuleset } from "@fast-lint/loader"
-import { bundle, type BundleOptions } from "@fast-lint/resolver"
+import { bundle, type Bundle, type BundleOptions } from "@fast-lint/resolver"
 import { ruleInfos } from "./builtin.ts"
 import { lintMany } from "./files.ts"
 import { checkCompat } from "./compat.ts"
@@ -76,11 +77,30 @@ export const closedBundle: BundleOptions = {
   },
 }
 
-const engineOptions = (options: LintOptions, ignores: Ignores, stats: LintStats): EngineOptions => ({
+const engineOptions = (
+  options: LintOptions,
+  ignores: Ignores,
+  stats: LintStats,
+  sourceDocuments: ReadonlyMap<string, unknown> | undefined,
+): EngineOptions => ({
   ...(options.ignoreUnknownFormat === undefined ? {} : { ignoreUnknownFormat: options.ignoreUnknownFormat }),
   ...(options.signal === undefined ? {} : { signal: options.signal }),
   ...(ignores.suppressions.length === 0 ? {} : { suppressions: ignores.suppressions, stats }),
+  ...(sourceDocuments === undefined ? {} : { sourceDocuments }),
 })
+
+/** The documents an Arazzo entry's source descriptions name, when the ruleset runs a rule that reads them. */
+const sourcesFor = async (
+  document: ParsedDocument,
+  ruleset: Ruleset,
+  options: BundleOptions,
+): Promise<ReadonlyMap<string, unknown> | undefined> => {
+  const data = document.data
+  if (typeof data !== "object" || data === null || !("arazzo" in data) || !("sourceDescriptions" in data))
+    return undefined
+  const { loadSourceDocuments, readsSources } = await import("./arazzo-sources.ts")
+  return readsSources(ruleset) ? loadSourceDocuments(document, options) : undefined
+}
 
 interface Choices {
   readonly given: Choice | undefined
@@ -246,7 +266,7 @@ export class FileLinter implements Linter {
     const trace: Trace = new Map()
     const rules: RuleInfo[] = []
     const tally: Tally = { used: new Set(), suppressed: 0 }
-    const unit = unitOf(parseDocument(probe.text, probe.file))
+    const unit = unitOf(parseText(probe.text, probe.file))
     const results = await this.#lintUnit(unit, selection, { used: rules, tally, trace })
     const run = withSuppression({ results, rules }, tally, selection.ignores)
     await store.write(probe, trace, run)
@@ -259,7 +279,8 @@ export class FileLinter implements Linter {
     { used, tally, trace }: { used: RuleInfo[]; tally: Tally; trace?: Trace },
   ): Promise<Result[]> {
     const document = unit.document
-    const bundled = await bundle(document, unit.proto === undefined ? bundleOptions(this.options, trace) : closedBundle)
+    const reading = unit.proto === undefined ? bundleOptions(this.options, trace) : closedBundle
+    const bundled = await bundle(document, reading)
     if (trace !== undefined) for (const id of bundled.missing) trace.set(id, trace.get(id))
     const referenced = [...bundled.sources.keys()].filter((source) => source !== document.source)
     const ruleset = await rulesetFor(selection, unit, referenced)
@@ -267,10 +288,20 @@ export class FileLinter implements Linter {
     this.remember(infos)
     used.push(...infos)
     const stats = newStats()
-    const results = await lintBundle(bundled, ruleset, engineOptions(this.options, selection.ignores, stats))
+    const sources = await sourcesFor(document, ruleset, reading)
+    const linted = await lintBundle(bundled, ruleset, engineOptions(this.options, selection.ignores, stats, sources))
     selection.ignores.collect(stats, tally)
+    const results = ruleset.diagnostics === "redocly" ? await redoclySkips(linted, bundled) : linted
     return withPointers(results)
   }
+}
+
+/** Under a Redocly configuration, the results of rules Redocly does not run on nodes `struct` rejects (D-108). */
+const redoclySkips = async (results: readonly LintResult[], bundled: Bundle): Promise<readonly LintResult[]> => {
+  const entry = bundled.entry.source
+  if (entry === null || !results.some((result) => result.code === "struct")) return results
+  const { withoutSkipped } = await import("./redocly-skip.ts")
+  return withoutSkipped({ results, entry, read: (source) => bundled.sources.get(source)?.data })
 }
 
 /** A linter that keeps its ruleset (the given one, or the discovered one) between runs. */

@@ -36,6 +36,11 @@ export interface LintOptions {
   readonly referenceDiagnostics?: "spectral" | "none"
   /** Exact-pointer suppressions (ignore files; design 13 F8), applied to rule results and diagnostics. */
   readonly suppressions?: readonly ExactSuppression[]
+  /**
+   * The documents the host loaded for an Arazzo entry's source descriptions, by `url` as written (the data, references
+   * resolved): what native rules read through `NativeRuleContext.sourceDocument`. Absent: no source is loaded.
+   */
+  readonly sourceDocuments?: ReadonlyMap<string, unknown>
 }
 
 /** Counters of one run (not part of the results, so the output stays deterministic). */
