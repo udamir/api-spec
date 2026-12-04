@@ -1,10 +1,10 @@
 // buf lint import rules (bufbuild/buf v1.75.0, Apache-2.0): IMPORT_USED, IMPORT_NO_PUBLIC, IMPORT_NO_WEAK and
 // STABLE_PACKAGE_NO_IMPORT_UNSTABLE. Results point at the import statement (`files/<path>/imports/<i>`).
 
-import type { JsonPath, Position } from "@fast-lint/core"
-import type { ProtoFile, ProtoIndex } from "./model.ts"
-import { ANNOTATIONS, LIFTED_OPTION, referencesByFile } from "./references.ts"
-import type { LiftOrigin } from "./references.ts"
+import type { Position, Range } from "@fast-lint/core"
+import type { ProtoElement, ProtoFile, ProtoIndex } from "./model.ts"
+import { ANNOTATIONS, liftedPath, referencesByFile } from "./references.ts"
+import type { LiftedKeyword } from "./references.ts"
 import { bufFunction, ownFileList, quote, report } from "./rule.ts"
 import type { RuleScope } from "./rule.ts"
 import { packageVersion } from "./version.ts"
@@ -44,6 +44,9 @@ const OPENAPIV2 = "protoc-gen-openapiv2/options/annotations.proto"
 
 /** The keywords `google.api.field_behavior` values lift into (REQUIRED, OPTIONAL, OUTPUT_ONLY, INPUT_ONLY, IMMUTABLE). */
 const BEHAVIOR_KEYWORDS: ReadonlySet<string> = new Set(["required", "readOnly", "writeOnly", "immutable"])
+
+/** The files whose options lift keywords (besides grpc-gateway's, see OPENAPIV2). */
+const LIFTING_FILES: ReadonlySet<string> = new Set([FIELD_BEHAVIOR, FIELD_INFO, ...VALIDATE])
 
 /** The files whose options can lift into `keyword` (`google.api.field_info` lifts its `format` only). */
 const liftingFiles = (keyword: string): readonly string[] => {
@@ -89,10 +92,6 @@ const packageOfImport = (context: ImportContext, path: string): string =>
 /** The imports of `file` that one referenced name uses (buf's `markUsed`, with fallbacks for unknown names). */
 const importsUsedBy = (context: ImportContext, file: ProtoFile, name: string): string[] => {
   if (name === ANNOTATIONS) return file.imports.filter((path) => path === OPENAPIV2)
-  if (name.startsWith(LIFTED_OPTION)) {
-    const files = liftingFiles(name.slice(LIFTED_OPTION.length))
-    return file.imports.filter((path) => files.includes(path))
-  }
   const target = definingFile(context, name)
   if (target === undefined)
     return file.imports.filter((path) => {
@@ -107,20 +106,31 @@ const importsUsedBy = (context: ImportContext, file: ProtoFile, name: string): s
 const before = (a: Position, b: Position): boolean =>
   a.line < b.line || (a.line === b.line && a.character < b.character)
 
+type FromOption = (lifted: LiftedKeyword) => boolean
+
 /**
  * A keyword lifted from a comment is located before its element (the comment), one lifted from an option inside it;
  * without locations (a descriptor set without source info, no document) every keyword counts as an option's.
  */
-const originOf = (scope: RuleScope): LiftOrigin => {
+const fromOptionOf = (scope: RuleScope): FromOption => {
   const document = scope.document
   if (document === undefined) return () => true
-  const range = (path: JsonPath) => document.getRangeForJsonPath([...scope.prefix, ...path])
-  return (path, owner) => {
-    const keyword = range(path)
-    const element = range(owner)
+  const starts = new Map<ProtoElement, Range | undefined>()
+  const elementRange = (element: ProtoElement): Range | undefined => {
+    if (!starts.has(element)) starts.set(element, document.getRangeForJsonPath([...scope.prefix, ...element.path]))
+    return starts.get(element)
+  }
+  return (lifted) => {
+    const element = elementRange(lifted.element)
+    const keyword =
+      element === undefined ? undefined : document.getRangeForJsonPath([...scope.prefix, ...liftedPath(lifted)])
     return keyword === undefined || element === undefined || !before(keyword.start, element.start)
   }
 }
+
+/** Whether an option of `path` lifted one of the keywords. */
+const liftsInto = (path: string, lifted: readonly LiftedKeyword[], fromOption: FromOption): boolean =>
+  LIFTING_FILES.has(path) && lifted.some((item) => liftingFiles(item.keyword).includes(path) && fromOption(item))
 
 /** IMPORT_USED */
 export const bufImportUsed = bufFunction("bufImportUsed", (scope) => {
@@ -128,14 +138,16 @@ export const bufImportUsed = bufFunction("bufImportUsed", (scope) => {
     index: scope.index,
     byName: new Map(scope.index.files.map((file) => [file.name, file])),
   }
-  const references = referencesByFile(scope.index, originOf(scope))
+  const references = referencesByFile(scope.index, scope.own)
+  const fromOption = fromOptionOf(scope)
   for (const file of ownFileList(scope)) {
     if (file.imports.length === 0) continue
+    const { names, lifted } = references(file.name)
     const used = new Set<string>()
-    for (const name of references(file.name)) for (const path of importsUsedBy(context, file, name)) used.add(path)
+    for (const name of names) for (const path of importsUsedBy(context, file, name)) used.add(path)
     file.imports.forEach((path, i) => {
-      if (!used.has(path) && file.flags[path] !== "public")
-        report(scope, [...file.path, "imports", i], `Import ${quote(path)} is unused.`)
+      if (used.has(path) || file.flags[path] === "public" || liftsInto(path, lifted, fromOption)) return
+      report(scope, [...file.path, "imports", i], `Import ${quote(path)} is unused.`)
     })
   }
 })

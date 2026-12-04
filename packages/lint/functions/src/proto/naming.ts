@@ -78,8 +78,13 @@ export const bufEnumValueUpperSnakeCase = casingRule(
 
 /** ENUM_VALUE_PREFIX */
 export const bufEnumValuePrefix = bufFunction("bufEnumValuePrefix", (scope) => {
+  const prefixes = new Map<string, string>()
   for (const value of owned(scope, scope.index.values)) {
-    const prefix = `${toUpperSnakeCase(value.enumName)}_`
+    let prefix = prefixes.get(value.enumName)
+    if (prefix === undefined) {
+      prefix = `${toUpperSnakeCase(value.enumName)}_`
+      prefixes.set(value.enumName, prefix)
+    }
     if (!value.name.startsWith(prefix))
       report(scope, value.path, `Enum value name ${quote(value.name)} should be prefixed with ${quote(prefix)}.`)
   }

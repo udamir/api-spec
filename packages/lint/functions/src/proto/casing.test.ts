@@ -1,3 +1,4 @@
+import fc from "fast-check"
 import { describe, expect, it } from "vite-plus/test"
 import { toLowerSnakeCase, toPascalCase, toUpperSnakeCase } from "./casing.ts"
 
@@ -49,4 +50,22 @@ describe("toUpperSnakeCase", () => {
     ["FooBar", "FOO_BAR"],
     ["ß", "ß"],
   ])("%s → %s", (input, expected) => expect(toUpperSnakeCase(input)).toBe(expected))
+})
+
+describe("names a conversion keeps", () => {
+  it("are returned as they are, as the rune-by-rune conversion returns its own output", () => {
+    fc.assert(
+      fc.property(fc.stringMatching(/^[A-Za-z0-9_]{0,12}$/), (name) => {
+        for (const convert of [toPascalCase, toLowerSnakeCase, toUpperSnakeCase]) {
+          const once = convert(name)
+          expect(convert(once)).toBe(once)
+        }
+      }),
+    )
+    expect([toPascalCase("FooBar1"), toLowerSnakeCase("foo_bar1"), toUpperSnakeCase("FOO_BAR1")]).toEqual([
+      "FooBar1",
+      "foo_bar1",
+      "FOO_BAR1",
+    ])
+  })
 })

@@ -1,8 +1,8 @@
 // The names each file of a ProtoAPI document refers to, as buf's import tracker (bufimage/import_tracker.go of
 // bufbuild/buf v1.75.0, Apache-2.0) collects them: field types and extendees, rpc types, custom options (extension
 // keys at any depth of an option value) and `Any` type URLs in option values. Lifted options are mapped back to the
-// extensions they come from where ProtoAPI keeps a trace of them: a keyword lifted from an option is located inside its
-// element, one lifted from a comment (a tag or an AIP prefix such as `Output only.`) before it.
+// extensions they come from where ProtoAPI keeps a trace of them; lifted annotation keywords are listed with their
+// element, for IMPORT_USED to tell those lifted from options from those lifted from comments by their location.
 
 import { getArray, getObject, getString, isObject } from "@fast-lint/core"
 import type { JsonPath } from "@fast-lint/core"
@@ -39,13 +39,25 @@ export const ANNOTATION_KEYWORDS: readonly string[] = [
 /** A pseudo-name recorded when a file has lifted annotation keywords, from options or comments. */
 export const ANNOTATIONS = "#annotations"
 
-/** The prefix of the pseudo-name recorded for a keyword lifted from an option: `#option:format`. */
-export const LIFTED_OPTION = "#option:"
+/** An annotation keyword lifted into an element (at the element, or at a value position: `items`, ...). */
+export interface LiftedKeyword {
+  readonly keyword: string
+  readonly element: ProtoElement
+  /** "" for the element itself. */
+  readonly position: string
+}
 
-/** Whether the keyword at `path`, of the element at `owner`, was lifted from an option rather than from a comment. */
-export type LiftOrigin = (path: JsonPath, owner: JsonPath) => boolean
+/** What a file refers to: names, and the annotation keywords lifted into its elements. */
+export interface FileReferences {
+  readonly names: ReadonlySet<string>
+  readonly lifted: readonly LiftedKeyword[]
+}
 
-const FROM_OPTION: LiftOrigin = () => true
+/** The path of a lifted keyword. */
+export const liftedPath = (lifted: LiftedKeyword): JsonPath =>
+  lifted.position === ""
+    ? [...lifted.element.path, lifted.keyword]
+    : [...lifted.element.path, lifted.position, lifted.keyword]
 
 const TYPE_POSITIONS = ["items", "additionalProperties"]
 
@@ -69,18 +81,17 @@ const addOptionNames = (value: unknown, out: Set<string>): void => {
 interface Visit {
   readonly element: ProtoElement
   readonly out: Set<string>
-  readonly origin: LiftOrigin
+  readonly lifted: LiftedKeyword[]
 }
 
 const addKeywords = (visit: Visit, position: string): void => {
-  const { element, out, origin } = visit
+  const { element, out, lifted } = visit
   const holder = position === "" ? element.value : getObject(element.value, position)
   if (holder === undefined) return
   for (const keyword of ANNOTATION_KEYWORDS) {
     if (!(keyword in holder)) continue
     out.add(ANNOTATIONS)
-    const path = position === "" ? [...element.path, keyword] : [...element.path, position, keyword]
-    if (origin(path, element.path)) out.add(`${LIFTED_OPTION}${keyword}`)
+    lifted.push({ keyword, element, position })
   }
 }
 
@@ -116,25 +127,35 @@ const addMethod = (visit: Visit): void => {
 
 type Adder = (visit: Visit) => void
 
-const NONE: ReadonlySet<string> = new Set()
+const NONE: FileReferences = { names: new Set(), lifted: [] }
 
-/** The names referred to by each file: a lookup from an import path to its names. */
+interface Collected {
+  readonly names: Set<string>
+  readonly lifted: LiftedKeyword[]
+}
+
+/** What each file refers to (only the files `files` holds, when given): a lookup by import path. */
 export const referencesByFile = (
   index: ProtoIndex,
-  origin: LiftOrigin = FROM_OPTION,
-): ((file: string) => ReadonlySet<string>) => {
-  const out = new Map<string, Set<string>>()
-  const names = (file: string): Set<string> => {
+  files?: ReadonlySet<string>,
+): ((file: string) => FileReferences) => {
+  const out = new Map<string, Collected>()
+  const of = (file: string): Collected => {
     const known = out.get(file)
     if (known !== undefined) return known
-    const created = new Set<string>()
+    const created = { names: new Set<string>(), lifted: [] }
     out.set(file, created)
     return created
   }
+  const wanted = (file: string): boolean => files === undefined || files.has(file)
   const add = (elements: readonly ProtoElement[], adder: Adder): void => {
-    for (const element of elements) adder({ element, out: names(element.file), origin })
+    for (const element of elements) {
+      if (!wanted(element.file)) continue
+      const collected = of(element.file)
+      adder({ element, out: collected.names, lifted: collected.lifted })
+    }
   }
-  for (const file of index.files) addOptionNames(file.options, names(file.name))
+  for (const file of index.files) if (wanted(file.name)) addOptionNames(file.options, of(file.name).names)
   add(index.messages, addMessage)
   add(index.fields, addField)
   add(index.oneofs, addElement)
@@ -143,7 +164,8 @@ export const referencesByFile = (
   add(index.services, addElement)
   add(index.methods, addMethod)
   for (const method of index.methods) {
-    for (const type of [method.request, method.response]) if (type !== "") names(method.file).add(type)
+    if (!wanted(method.file)) continue
+    for (const type of [method.request, method.response]) if (type !== "") of(method.file).names.add(type)
   }
   return (file) => out.get(file) ?? NONE
 }

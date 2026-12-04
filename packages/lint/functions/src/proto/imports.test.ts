@@ -133,6 +133,7 @@ describe("IMPORT_USED", () => {
           imports: ["google/api/field_behavior.proto", "google/api/field_info.proto", "validate/validate.proto"],
         },
         "b.proto": { package: "b", imports: ["google/api/field_behavior.proto", "buf/validate/validate.proto"] },
+        "c.proto": { package: "c", imports: ["validate/validate.proto"] },
       },
       messages: {
         "a.M": message("a.proto", {
@@ -141,6 +142,8 @@ describe("IMPORT_USED", () => {
           ips: { number: 2, type: "array", items: { type: "string", format: "ipv4" } },
         }),
         "b.M": message("b.proto", { n: { number: 1, type: "int32", minimum: 1, immutable: true } }),
+        // no location at all: lifted from an option
+        "c.M": message("c.proto", { s: { number: 1, type: "string", minLength: 1 } }),
       },
     })
     const starts: Record<string, number> = {
@@ -176,10 +179,19 @@ describe("referencesByFile", () => {
       enums: { "a.E": { file: "a.proto", type: "string", values: { A: { number: 0, options: { "v.x": true } } } } },
       services: { "a.S": { title: "S", file: "a.proto", methods: { Unknown: {} } } },
     })
-    expect([...referencesByFile(protoIndexOf(doc))("a.proto")]).toEqual(["x.Y", "e.x", "v.x"])
-    expect(referencesByFile(protoIndexOf(doc))("other.proto").size).toBe(0)
-    const annotated = protoDoc({ messages: { "a.M": message("a.proto", { s: { number: 1, minLength: 1 } }) } })
-    expect(referencesByFile(protoIndexOf(annotated))("a.proto").has(ANNOTATIONS)).toBe(true)
+    expect([...referencesByFile(protoIndexOf(doc))("a.proto").names]).toEqual(["x.Y", "e.x", "v.x"])
+    expect(referencesByFile(protoIndexOf(doc))("other.proto").names.size).toBe(0)
+    const annotated = protoDoc({
+      messages: {
+        "a.M": message("a.proto", { s: { number: 1, minLength: 1 } }),
+        "b.M": message("b.proto", { s: { number: 1, minLength: 1 } }),
+      },
+      services: { "b.S": { title: "S", file: "b.proto", methods: { Get: method("b.M", "b.M") } } },
+    })
+    const only = referencesByFile(protoIndexOf(annotated), new Set(["a.proto"]))
+    expect(only("a.proto").names.has(ANNOTATIONS)).toBe(true)
+    expect(only("a.proto").lifted.map((item) => [item.keyword, item.position])).toEqual([["minLength", ""]])
+    expect(only("b.proto").names.size).toBe(0)
   })
 })
 

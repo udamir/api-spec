@@ -23,8 +23,14 @@ const mapRunes = (s: string, upper: boolean): string => {
   return out
 }
 
+// ASCII names each conversion keeps as they are (most names): the rune-by-rune conversion is skipped for them.
+const PASCAL = /^[A-Z][A-Za-z0-9]*$/
+const LOWER_SNAKE = /^[a-z0-9]+(?:_[a-z0-9]+)*$/
+const UPPER_SNAKE = /^[A-Z0-9]+(?:_[A-Z0-9]+)*$/
+
 /** `xstrings.ToPascalCase`: drops delimiters, upper-cases the first rune of each word, keeps upper-case runes. */
 export const toPascalCase = (s: string): string => {
+  if (PASCAL.test(s)) return s
   let out = ""
   let previous = ""
   let first = true
@@ -88,7 +94,7 @@ const toSnakeCase = (input: string): string => {
 }
 
 /** `xstrings.ToLowerSnakeCase`. */
-export const toLowerSnakeCase = (s: string): string => mapRunes(toSnakeCase(s), false)
+export const toLowerSnakeCase = (s: string): string => (LOWER_SNAKE.test(s) ? s : mapRunes(toSnakeCase(s), false))
 
 /** `xstrings.ToUpperSnakeCase`. */
-export const toUpperSnakeCase = (s: string): string => mapRunes(toSnakeCase(s), true)
+export const toUpperSnakeCase = (s: string): string => (UPPER_SNAKE.test(s) ? s : mapRunes(toSnakeCase(s), true))
