@@ -44,6 +44,21 @@ Output formats for lint results. The formats have Spectral CLI's names and Spect
 
 `stylish`, `pretty`, `text`, `teamcity`, `junit`, `html` and `markdown` only show results with a `source` (Spectral groups by source); `json`, `sarif`, `github-actions` and `code-climate` show every result, with the path `.` for a result without a source.
 
+## Redocly dialect (`@fast-lint/reporters/redocly`)
+
+Redocly CLI 2.87.0's `redocly lint` formats (D-54, design 13 §13.6, stage C6), a separate entry loaded only when one is written. No runtime dependency besides `@fast-lint/core`.
+
+| Export | Semantics |
+|---|---|
+| `formatRedocly(results, format, options?): { output, hidden }` | Redocly's `formatProblems` for the results of one API (`checkstyle` and `junit`: of every API of a run): a stable sort by severity, errors first, cut at `maxProblems` (default 100); nothing but `json` and `junit` for a run without problems. `output` is Redocly's stdout, `hidden` its "`< ... N more problems hidden >`" stderr line. Results keep the order given within a severity. |
+| `REDOCLY_FORMAT_NAMES`, `isRedoclyFormatName`, `type RedoclyFormatName` | `stylish`, `codeframe`, `json`, `checkstyle`, `codeclimate`, `summary`, `markdown`, `github-actions`, `junit` (Redocly's `--format` order). |
+| `redoclyTotals(results, ignored?)`, `type RedoclyTotals` | Redocly's `getTotals`: errors, warnings (every other severity: Redocly has no info or hint), ignored (results an ignore file suppressed). |
+| `validatingLine`, `validatedLine`, `lintSummary(totals, apis, color)` | the stderr lines of `redocly lint`: `validating <path>...` (`… using lint rules for api '<alias>'...`), `<path>: validated in <ms>`, and `printLintTotals` (the verdict, warnings, ignored problems, the ignore-file hint). |
+
+Options (`RedoclyFormatOptions`): `cwd` (sources are printed relative to it as Node's `path.relative` does; absolute URLs unchanged), `color` (colorette's styles), `maxProblems`, `totals` (`json` and `markdown`), `version` (`json`'s `version`: the command line passes fast-lint's version, Redocly prints its own), `readSource` (the text of a source, for `codeframe`), `locate` (Redocly's positions of a path in a source: the command line passes `@fast-lint/adapters`' `redoclyLocator`, the node yaml-ast-parser gives for the pointer, as Redocly computes them at format time; without it the result's range). A result maps to Redocly's problem as: `ruleId` the result code, `error` for severity 0 and `warn` otherwise, the pointer `#/…` with `~` and `/` escaped, `reportOnKey` from `onKey`, `from` from `from`, `reference` from `documentationUrl` (none for the rules whose reports never carry one: `struct`, `no-duplicated-tag-names`, `no-illogical-composition-keywords`, `sourceDescriptions-not-empty`), `suggest`. `json` writes each problem's members in the order Redocly's rule passes them to `report` (a table per rule in `src/redocly/order.ts`).
+
+Verified byte for byte against Redocly CLI 2.87.0 (`test/redocly-results.corpus.test.ts`, run when Redocly is installed in `../fast-lint-bench`): Redocly's own problems (its `json` output turned back into results, `from` positions read from its `codeframe`) on its e2e lint fixtures and on corpus documents with `extends: [recommended]`, every format with `--max-problems 100000`, `codeframe` at the default 100, `codeframe`, `stylish` and `summary` coloured, and the stderr lines: 149 of 149 linted cases identical with `FAST_LINT_FULL=1` (5 fixtures where Redocly stops before linting are skipped).
+
 ## Spectral parity
 
 Verified byte for byte against `@stoplight/spectral-formatters` 1.6.0 (colour off and on, several terminal widths, with and without rules, every `failSeverity`):
