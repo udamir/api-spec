@@ -1,6 +1,5 @@
 // oxlint-disable unicorn/no-thenable -- JSON Schema has a "then" keyword
-import { beforeAll, describe, expect, it } from "vite-plus/test"
-import { loadFallback } from "./index.ts"
+import { describe, it } from "vite-plus/test"
 import { expectParity } from "../test/oracle.ts"
 
 const MODERN = ["draft2019-09", "draft2020-12"] as const
@@ -8,10 +7,6 @@ const objects = [{}, { a: 1 }, { a: 1, b: 2 }, { x1: 1, c: "s" }, { c: 1 }]
 const arrays = [[], [1], [1, "a"], [1, "a", true], [true, true]]
 
 describe("unevaluatedProperties and unevaluatedItems", () => {
-  beforeAll(async () => {
-    expect(await loadFallback()).toBe(true)
-  })
-
   it("sees statically evaluated properties", () => {
     expectParity({ properties: { a: {} }, unevaluatedProperties: false }, objects, MODERN)
     expectParity(

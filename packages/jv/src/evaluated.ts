@@ -64,19 +64,20 @@ const allItemsHere = (node: SNode): boolean => {
   return r.items !== null || r.unevaluated !== null || r.addItems !== null || containsEvaluates(r)
 }
 
-const failingClause = (node: SNode | null): boolean => node !== null && node.kind !== K_TRUE
-
-/** Subschemas whose evaluation Ajv merges statically: allOf branches, an applied `$ref`, `if` with a clause. */
+/**
+ * Subschemas whose evaluation Ajv merges statically: allOf branches and an applied `$ref` (an `if` with a clause
+ * merges at run time, so such schemas are replayed, see replay.ts).
+ */
 const staticChildren = (node: SNode): SNode[] => {
   const a = node.any
   if (a === null) return []
-  // Ajv ignores `if` (and merges nothing from it) without a `then` or `else` that can fail.
-  const conditional = a.ifS !== null && (failingClause(a.thenS) || failingClause(a.elseS))
-  return [...(a.allOf ?? []), ...(a.ref === null ? [] : [a.ref]), ...(conditional && a.ifS !== null ? [a.ifS] : [])]
+  return [...(a.allOf ?? []), ...(a.ref === null ? [] : [a.ref])]
 }
 
 /** Ajv knows at compile time that every property (`props`) or item is evaluated before `unevaluated*` runs. */
 export const evaluatesAll = (source: NodeSource, node: SNode, props: boolean, seen = new Set<SNode>()): boolean => {
+  // a node seen twice makes Ajv merge at run time, so such schemas are replayed (replay.ts) and never get here
+  /* v8 ignore next */
   if (seen.has(node)) return false
   seen.add(node)
   if (node.kind === K_REF) return evaluatesAll(source, source.target(node), props, seen)

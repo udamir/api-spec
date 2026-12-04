@@ -3,7 +3,7 @@
 // Object definition.
 
 import { isObject, type Format, type FunctionContext, type FunctionResult, type RuleFunction } from "@fast-lint/core"
-import { issueResults, loadFallback, plainResults, SchemaValidator } from "@fast-lint/validator"
+import { issueResults, plainResults, SchemaValidator } from "@fast-lint/validator"
 import { OPTION_SCHEMAS } from "../core/option-schemas.ts"
 import { schemaResults } from "../core/schema.ts"
 import { ANY_INPUT, checked, defineFunction, invalidOptions } from "../define/define.ts"
@@ -126,7 +126,7 @@ export const createAsyncApiPayloadValidation = (specs: AsyncApiSpecs): RuleFunct
           ? plainResults(outcome, context.path, target)
           : issueResults(outcome, context.path, false)
       }
-      return validator.needsFallback(schema, { allErrors: true }) ? loadFallback().then(run) : run()
+      return run()
     },
   )
 }

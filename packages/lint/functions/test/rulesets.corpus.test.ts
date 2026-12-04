@@ -6,7 +6,6 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import { loadFallback } from "@fast-lint/validator"
 import {
   CORPUS,
   FULL,
@@ -71,7 +70,6 @@ const lint = async (ruleset: Js, file: string): Promise<string[]> => {
 
 describe.skipIf(documents().length === 0)("spectral:oas and spectral:asyncapi with fast-lint's functions", () => {
   it("gives Spectral's results on the corpus", async () => {
-    expect(await loadFallback()).toBe(true)
     const spectralTimes = new Map<string, number>()
     const fastTimes = new Map<string, number>()
     const variants = (definition: Js): [Js, Js] => [

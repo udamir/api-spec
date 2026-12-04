@@ -5,7 +5,7 @@
 import { errorMessage, getProp, isObject } from "@fast-lint/core"
 import { K_FALSE, K_MISSING, K_NORMAL, K_REF, K_TRUE, knownKeywords, REF_KEYWORDS, type Vocab } from "./constants.ts"
 import type { Factory } from "./factory.ts"
-import type { PropsProgram } from "./eval-props.ts"
+import type { Programs } from "./eval-ops.ts"
 import { prepareErrorMessage } from "./error-message.ts"
 import { addIssue, SNode, type NodeSource, type Raw } from "./node.ts"
 import { prepareAny } from "./prepare-any.ts"
@@ -58,7 +58,7 @@ export class Compiler implements Factory, NodeSource {
   readonly unicodeRegExp: boolean
   readonly errorMessages: boolean
   /** Replayed evaluated properties of the schema (eval-props.ts), set once prepared. */
-  programs: ReadonlyMap<SNode, PropsProgram> | null = null
+  programs: Programs | null = null
   readonly trueNode = new SNode(K_TRUE, true)
   readonly falseNode = new SNode(K_FALSE, false)
   private readonly parent: ParentSource | null

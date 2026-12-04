@@ -1,4 +1,4 @@
-// Joining results of several validations, some of which may wait for the Ajv fallback.
+// Joining results of several validations; a part can be a promise (an asynchronous function's results).
 
 import type { FunctionResult } from "@fast-lint/core"
 

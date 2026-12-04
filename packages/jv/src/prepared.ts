@@ -2,16 +2,16 @@
 // (an indexing error, "schema is invalid", a compile error). Validation runs a verdict pass first and builds error
 // objects only for invalid values.
 
-import { compileIssue } from "./compile-issue.ts"
-import { someNode } from "./decline.ts"
+import { rootIssue } from "./compile-issue.ts"
+import { someNode } from "./replay.ts"
 import type { Compiler } from "./compiler.ts"
 import type { SNode } from "./node.ts"
 import { State } from "./state.ts"
 import type { AjvError, CompileIssue } from "./types.ts"
 import { validate } from "./validate.ts"
+import { AjvCodeError } from "./eval-run.ts"
 import { SCOPE_NONE } from "./constants.ts"
-import type { FallbackTarget } from "./fallback.ts"
-import { OP_DECLARE, OP_DECLARE_CALL, type Op, type PropsProgram } from "./eval-props.ts"
+import { OP_DECLARE, OP_DECLARE_CALL, OP_ITEMS, type Op, type Programs, type PropsProgram } from "./eval-ops.ts"
 
 /** What Ajv reports before validating: on every compile, or only on the first one. */
 export interface PreparationIssues {
@@ -19,11 +19,9 @@ export interface PreparationIssues {
   readonly once: CompileIssue | null
 }
 
-export class PreparedSchema implements FallbackTarget {
+export class PreparedSchema {
   readonly compiler: Compiler
   readonly root: SNode
-  /** The Spectral Ajv instance (`draft4`, `auto`, `draft2019-09`, `draft2020-12`). */
-  instance = "auto"
   /** What Ajv throws on every compile of this schema, or `null`. */
   readonly issue: CompileIssue | null
   /**
@@ -31,31 +29,13 @@ export class PreparedSchema implements FallbackTarget {
    * compile of the same schema object in the same instance skips it (Spectral reports it once per document).
    */
   private once: CompileIssue | null
-  /** The keyword the interpreter declines (the Ajv fallback validates this schema), or `null`. */
-  readonly declined: string | null
   private readonly st: State
 
-  get schema(): unknown {
-    return this.root.raw
-  }
-
-  get unicodeRegExp(): boolean {
-    return this.compiler.unicodeRegExp
-  }
-
-  /** The validator that prepared the schema (owner of the fallback's Ajv instances). */
-  owner: object = this
-  /** Schemas the validator knows by key. */
-  known: readonly (readonly [string, unknown])[] = []
-
-  constructor(compiler: Compiler, root: SNode, issues: PreparationIssues, declined: string | null) {
+  constructor(compiler: Compiler, root: SNode, issues: PreparationIssues) {
     this.compiler = compiler
     this.root = root
-    // A declined `errorMessage` (a template, a value ajv-errors' meta-schema rejects) can be what Ajv's compile throws
-    // first, so Ajv reports the keyword compile errors of such a schema.
-    this.issue = issues.always ?? (declined === "errorMessage" ? null : compileIssue(compiler, root))
+    this.issue = issues.always ?? rootIssue(compiler, root)
     this.once = issues.always === null ? issues.once : null
-    this.declined = declined
     this.st = new State(compiler)
     this.st.refPaths = compiler.applyRefSiblings
     this.st.counted = compiler.errorMessages && someNode(compiler, root, (node) => node.em !== null)
@@ -73,8 +53,8 @@ export class PreparedSchema implements FallbackTarget {
     return issue
   }
 
-  /** Replays Ajv's run-time evaluated properties with these programs (eval-props.ts). */
-  replay(programs: ReadonlyMap<SNode, PropsProgram> | null): void {
+  /** Replays Ajv's run-time evaluated properties and items with these programs (eval-props.ts). */
+  replay(programs: Programs | null): void {
     this.st.programs = programs
     if (programs !== null && aliases(programs)) this.st.verdictFirst = false
   }
@@ -90,8 +70,11 @@ export class PreparedSchema implements FallbackTarget {
  * True when a variable that holds a callee's `evaluated.props` receives keys: Ajv's code then changes the callee's
  * static object for every later call, so only the one error pass replays Ajv's sequence of operations.
  */
-const aliases = (programs: ReadonlyMap<SNode, PropsProgram>): boolean => {
-  const ops = [...programs.values()].flatMap(allOps)
+const aliases = (programs: Programs): boolean => {
+  const ops = programs
+    .values()
+    .flatMap(allOps)
+    .filter((op) => op.kind < OP_ITEMS)
   const calls = new Set(ops.filter((op) => op.kind === OP_DECLARE_CALL).map((op) => op.slot.id))
   return ops.some((op) => op.kind !== OP_DECLARE_CALL && op.kind !== OP_DECLARE && calls.has(op.slot.id))
 }
@@ -104,6 +87,7 @@ const allOps = (p: PropsProgram): readonly Op[] =>
     p.elseOps,
     p.props,
     p.pattern,
+    p.tuple,
     ...p.dynamic.flat(),
     ...p.anyOf,
     ...p.oneOf,
@@ -111,6 +95,13 @@ const allOps = (p: PropsProgram): readonly Op[] =>
     ...p.deps,
     ...p.depSchemas,
   ].flat()
+
+/**
+ * When the stack runs out inside V8's own machinery (a function compiled lazily at the limit), it can surface as a
+ * `TypeError` ("undefined is not a function") instead of a `RangeError`; deep in the recursion it is the overflow.
+ */
+const DEEP = 256
+const STACK_OVERFLOW: CompileIssue = { missing: false, message: "Maximum call stack size exceeded" }
 
 /**
  * Runs the verdict pass and, for an invalid value, the error pass (`st.scope` is set by the caller). Endless
@@ -125,8 +116,9 @@ export const validateWith = (
   try {
     return passes(st, root, value, allErrors)
   } catch (error) {
-    if (!(error instanceof RangeError)) throw error
-    return { missing: false, message: error.message }
+    if (error instanceof RangeError) return { missing: false, message: error.message }
+    if (error instanceof TypeError && !(error instanceof AjvCodeError) && st.depth > DEEP) return STACK_OVERFLOW
+    throw error
   }
 }
 
@@ -134,6 +126,7 @@ const passes = (st: State, root: SNode, value: unknown, allErrors: boolean): Ajv
   st.reset(allErrors, root)
   if (st.verdictFirst && validate(root, value, st)) return null
   st.startErrors(root)
+  st.dvals.push(value)
   validate(root, value, st)
   const errors = st.errors
   st.errors = []

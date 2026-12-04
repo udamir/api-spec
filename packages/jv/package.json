@@ -21,7 +21,7 @@
   "dependencies": {
     "@fast-lint/core": "workspace:*"
   },
-  "optionalDependencies": {
+  "devDependencies": {
     "ajv": "8.20.0",
     "ajv-draft-04": "1.0.0",
     "ajv-errors": "3.0.0"

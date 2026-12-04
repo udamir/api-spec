@@ -1,17 +1,13 @@
+// oxlint-disable unicorn/no-thenable -- JSON Schema has a "then" keyword
 // ajv-errors' errorMessage, interpreted natively, against Ajv with ajv-errors (Spectral's allErrors instances).
 
-import { beforeAll, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 import { expectParity } from "../test/oracle.ts"
 import { prepareErrorMessage } from "./error-message.ts"
-import { loadFallback, SchemaValidator } from "./index.ts"
 
 const values = [{}, { a: 1 }, { a: "x", b: 2 }, { b: [1, "x"] }, [1, "a"], ["x", 2, 3], "s", 5, null]
 
 describe("errorMessage", () => {
-  beforeAll(async () => {
-    expect(await loadFallback()).toBe(true)
-  })
-
   it("replaces errors by keyword, by keyword and property, by child, and all others", () => {
     expectParity({ type: "object", required: ["a"], errorMessage: "not an object with a" }, values)
     expectParity(
@@ -76,14 +72,40 @@ describe("errorMessage", () => {
     expectParity({ anyOf: [{ const: 1 }, { errorMessage: { properties: { null: "x" } }, type: "array" }] }, [{}, "s"])
   })
 
-  it("leaves templates and values its meta-schema rejects to Ajv", () => {
-    for (const value of ["${0} is wrong", 1, { properties: "x" }, { items: [1] }, { minimum: {} }, { required: [] }]) {
+  it("reports the compile errors of values its meta-schema rejects, where the schema is", () => {
+    for (const value of [1, { properties: "x" }, { items: [1] }, { minimum: {} }, { required: [] }, [], null]) {
       expect(prepareErrorMessage(value)).toBeNull()
       expectParity({ type: "string", errorMessage: value }, ["s", 1])
+      expectParity({ properties: { "a/b": { items: { errorMessage: value } } }, required: ["x"] }, [{}, { "a/b": [1] }])
     }
-    expect(prepareErrorMessage({ properties: { a: "${0}" } })).toBeNull()
     expect(prepareErrorMessage({ items: "x" })).toBeNull()
-    expect(prepareErrorMessage({ _: "${0}" })).toBeNull()
-    expect(new SchemaValidator().prepare({ errorMessage: "${0}" }, { allErrors: true }).declined).toBe("errorMessage")
+    expect(prepareErrorMessage({ required: { a: 1 } })).toBeNull()
+    expectParity({ $ref: "#/definitions/d", definitions: { d: { errorMessage: { x: [] } } } }, [1])
+  })
+
+  it("interpolates templates: absolute, relative and key pointers, in Ajv's order of compile errors", () => {
+    expect(prepareErrorMessage("${0} is wrong")?.templates).toHaveLength(1)
+    const data = [{ a: 1, b: [2, "x"] }, { a: "s" }, { a: null, b: [] }, [1, "x"], 5]
+    expectParity({ type: "string", errorMessage: "${0} at ${/a} and ${/b/1} of ${/}" }, data)
+    expectParity({ type: "string", errorMessage: "${0}" }, data)
+    expectParity({ type: "string", errorMessage: "${/zz}" }, data)
+    expectParity({ type: "string", errorMessage: '"quoted" \u2028 ${0}' }, data)
+    expectParity({ items: { type: "string", errorMessage: { type: "item ${0#} of ${1}" } } }, data)
+    expectParity({ properties: { b: { items: { errorMessage: { _: "${2/a} ${1#} ${0#}", type: "t" } } } } }, data)
+    expectParity({ propertyNames: { maxLength: 0, errorMessage: "${0#} ${0} ${1}" } }, data)
+    expectParity(
+      {
+        errorMessage: { required: { a: "no ${/a}" }, properties: { b: "${0/b}" } },
+        required: ["a"],
+        properties: { b: { type: "string" } },
+      },
+      data,
+    )
+    expectParity({ items: [{ type: "string" }], errorMessage: { items: ["first ${0/0}"] } }, data)
+    for (const message of ["${0#}", "${1}", "${2#}", "${bad}", "${/a~2}", "x ${0} ${3}"])
+      expectParity({ type: "string", errorMessage: message }, data)
+    expectParity({ not: { errorMessage: "${3}" } }, data)
+    expectParity({ if: { errorMessage: "${3}" }, then: true, else: { errorMessage: "${3}" } }, data)
+    expectParity({ errorMessage: { type: "${0#}", properties: { a: "${9}" } }, type: "object" }, data)
   })
 })

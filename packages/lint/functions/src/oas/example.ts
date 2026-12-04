@@ -13,7 +13,6 @@ import {
 import { oas2 } from "@fast-lint/model"
 import {
   DocumentValidator,
-  loadFallback,
   type CheckResult,
   type DialectName,
   type SchemaNode,
@@ -83,7 +82,7 @@ const inPlace = (site: Site, context: FunctionContext): Results | null => {
   const node = pointer === undefined ? undefined : validator.nodeAt(pointer)
   if (pointer === undefined || node === undefined) return null
   const run = (): FunctionResult[] => validateItems(site, setup, { validator, node, pointer })
-  return validator.needsFallback(node) ? loadFallback().then(run) : run()
+  return run()
 }
 
 const isIssue = (outcome: CheckResult): boolean => outcome !== null && outcome !== "skip" && !Array.isArray(outcome)

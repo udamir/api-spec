@@ -1,11 +1,9 @@
 // Spectral's `schema` function on @fast-lint/validator: one validator per document inventory (Spectral's Ajv
-// instances per inventory), better-ajv-errors messages, compile errors as messages. A schema the interpreter
-// declines is validated after the Ajv fallback is loaded, so the function then returns a promise.
+// instances per inventory), better-ajv-errors messages, compile errors as messages. Validation is synchronous.
 
 import type { FunctionContext, FunctionOutput, FunctionResult } from "@fast-lint/core"
 import {
   issueResults,
-  loadFallback,
   SchemaValidator,
   schemaResults as messages,
   type AjvError,
@@ -77,18 +75,10 @@ export const validateWith = (
   value: unknown,
   options: SchemaOptions,
   context: FunctionContext,
-): FunctionResult[] | Promise<FunctionResult[]> => {
-  if (value !== undefined && validator.needsFallback(options.schema, options))
-    return loadFallback().then(() => run(validator, value, options, context))
-  return run(validator, value, options, context)
-}
+): FunctionResult[] => run(validator, value, options, context)
 
 /** Spectral's `schema` called by another function (options already valid). */
-export const schemaResults = (
-  value: unknown,
-  options: SchemaOptions,
-  context: FunctionContext,
-): FunctionResult[] | Promise<FunctionResult[]> =>
+export const schemaResults = (value: unknown, options: SchemaOptions, context: FunctionContext): FunctionResult[] =>
   validateWith(validatorOf(context.documentInventory), value, options, context)
 
 export const schema = defineFunction(
@@ -98,5 +88,5 @@ export const schema = defineFunction(
     input: ANY_INPUT,
     options: checked<SchemaOptions>(OPTION_SCHEMAS.schema),
   },
-  (input, options, context): FunctionOutput | Promise<FunctionOutput> => schemaResults(input, options, context),
+  (input, options, context): FunctionOutput => schemaResults(input, options, context),
 )

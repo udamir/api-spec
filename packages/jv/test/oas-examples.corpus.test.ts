@@ -7,7 +7,7 @@ import { createRequire } from "node:module"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { escapePointerToken, getProp, isObject, type Segment } from "@fast-lint/core"
-import { DocumentValidator, loadFallback, type SchemaResult, type Scope } from "../src/index.ts"
+import { DocumentValidator, type SchemaResult, type Scope } from "../src/index.ts"
 
 const require = createRequire(import.meta.url)
 const CORPUS =
@@ -173,7 +173,6 @@ const normalize = (results: readonly SchemaResult[] | undefined): string =>
 
 describe.skipIf(documents().length === 0)("OpenAPI example checks on the corpus", () => {
   it("returns Spectral's oasExample results for every example check", async () => {
-    expect(await loadFallback()).toBe(true)
     let calls = 0
     let values = 0
     let invalid = 0

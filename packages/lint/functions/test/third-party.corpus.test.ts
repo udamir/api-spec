@@ -7,7 +7,6 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join, relative } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import { loadFallback } from "@fast-lint/validator"
 import { FULL, spectralCore, spectralParsers, spectralRulesets, swapFunctions, type Js } from "./oracle.ts"
 
 const require = createRequire(import.meta.url)
@@ -63,7 +62,6 @@ const variants = (definition: Js): [Js, Js] => [definition, swapFunctions(defini
 
 describe.skipIf(documents().length === 0)("third-party documents with fast-lint's functions", () => {
   it("gives Spectral's results", async () => {
-    expect(await loadFallback()).toBe(true)
     const oas = variants(spectralRulesets.oas)
     const asyncapi = variants(spectralRulesets.asyncapi)
     let results = 0

@@ -348,12 +348,10 @@ describe("oasSchema", () => {
     expect(() => oasSchema(1, { schema: new Date(0) }, context)).toThrow(AggregateError)
   })
 
-  it("loads the Ajv fallback when a schema needs it", async () => {
-    const context = toContext(spectralContext({ formats: ["oas3", "oas3_1"] }))
+  it("validates evaluated items merged at run time natively", async () => {
     const schema = { unevaluatedItems: false, anyOf: [{ prefixItems: [{}] }, { prefixItems: [{}, {}] }] }
-    const result = oasSchema([1, 2, 3], { schema }, context)
-    expect(result).toBeInstanceOf(Promise)
-    expect(await result).toHaveLength(1)
+    const { expected, actual } = await compare("oasSchema", [1, 2, 3], { schema }, { formats: ["oas3", "oas3_1"] })
+    expect(actual).toBe(expected)
   })
 
   it("copies like JSON.stringify", () => {

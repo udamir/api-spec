@@ -3,8 +3,8 @@
 
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { beforeAll, describe, expect, it } from "vite-plus/test"
-import { loadFallback, SchemaValidator, type DialectName } from "../src/index.ts"
+import { describe, expect, it } from "vite-plus/test"
+import { SchemaValidator, type DialectName } from "../src/index.ts"
 
 const DIR = join(import.meta.dirname, "fixtures/json-schema-test-suite")
 
@@ -48,10 +48,6 @@ const outcomeOf = (fixture: Fixture, dialect: DialectName, data: unknown): Outco
 }
 
 describe("JSON-Schema-Test-Suite", () => {
-  beforeAll(async () => {
-    expect(await loadFallback()).toBe(true)
-  })
-
   it("gives the suite's verdict, or Spectral's where Ajv differs", () => {
     const stats = new Map<string, { cases: number; suite: number; ajv: number }>()
     const failures: string[] = []

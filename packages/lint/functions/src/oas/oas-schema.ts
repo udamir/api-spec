@@ -3,13 +3,7 @@
 
 import { isObject, isPlainObject, type FunctionContext, type FunctionResult } from "@fast-lint/core"
 import { oas2, oas3_0, oas3_1, oas3_2 } from "@fast-lint/model"
-import {
-  extractDraftVersion,
-  loadFallback,
-  rewriteNullable,
-  type AjvError,
-  type DialectName,
-} from "@fast-lint/validator"
+import { extractDraftVersion, rewriteNullable, type AjvError, type DialectName } from "@fast-lint/validator"
 import { OPTION_SCHEMAS } from "../core/option-schemas.ts"
 import { runSchema, validatorOf, type SchemaOptions } from "../core/schema.ts"
 import { ANY_INPUT, checked, defineFunction, invalidOptions } from "../define/define.ts"
@@ -71,11 +65,7 @@ const schemaOptions = (schema: object, plan: OasPlan): SchemaOptions =>
     : { schema, dialect: plan.dialect }
 
 /** oasSchema's results for one value (`schema` must be an object: Spectral's option validation throws otherwise). */
-export const oasSchemaResults = (
-  value: unknown,
-  schema: unknown,
-  context: FunctionContext,
-): FunctionResult[] | Promise<FunctionResult[]> => {
+export const oasSchemaResults = (value: unknown, schema: unknown, context: FunctionContext): FunctionResult[] => {
   const plan = planOf(context)
   if (schema === undefined && plan.oas2) throw new SyntaxError('"undefined" is not valid JSON')
   if (!isObject(schema)) throw invalidOptions("schema", OPTION_SCHEMAS.schema, { schema })
@@ -87,7 +77,7 @@ export const oasSchemaResults = (
     if (outcome.issue) copies.delete(schema)
     return outcome.results
   }
-  return value !== undefined && validator.needsFallback(target, options) ? loadFallback().then(run) : run()
+  return run()
 }
 
 /** oasSchema's option schema. */

@@ -7,7 +7,6 @@ import { expectParity, spectralAjv } from "../test/oracle.ts"
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
 import type { Segment } from "@fast-lint/core"
-import { loadFallback } from "./fallback.ts"
 import { issueResults, SchemaValidator } from "./standalone.ts"
 import type { AjvError, DialectName, SchemaResult } from "./types.ts"
 
@@ -158,16 +157,6 @@ const CASES: readonly Case[] = [
   { schema: { $ref: D7 }, values: [{ type: "string" }, { examples: [] }] },
 ]
 
-describe("before loadFallback()", () => {
-  it("tells that a declined schema needs the fallback", () => {
-    const validator = new SchemaValidator()
-    const schema = { type: "string", errorMessage: "${0} must be text" }
-    expect(validator.needsFallback(schema, { allErrors: true })).toBe(true)
-    expect(validator.needsFallback(schema, { allErrors: false })).toBe(false)
-    expect(validator.needsFallback({ type: "string" }, { allErrors: true })).toBe(false)
-  })
-})
-
 describe("SchemaValidator.results (Spectral's `schema` function)", () => {
   for (const { schema, values, dialect, allErrors } of CASES) {
     const options = {
@@ -175,8 +164,7 @@ describe("SchemaValidator.results (Spectral's `schema` function)", () => {
       ...(dialect === undefined ? {} : { dialect }),
       ...(allErrors === undefined ? {} : { allErrors }),
     }
-    it(JSON.stringify(options), async () => {
-      await loadFallback()
+    it(JSON.stringify(options), () => {
       for (const both of [false, true]) {
         const pair = new Pair()
         for (const value of values) {
@@ -240,8 +228,7 @@ describe("SchemaValidator.results (Spectral's `schema` function)", () => {
     }
   })
 
-  it("validates declined schemas with the fallback: errorMessage, unevaluated properties", async () => {
-    await loadFallback()
+  it("validates errorMessage and unevaluated properties merged at run time natively", () => {
     const pair = new Pair()
     const errorMessage = { type: "object", required: ["a"], errorMessage: { required: { a: "a is needed" } } }
     const metaInvalid = { type: "string", minLength: -1, errorMessage: "must be text" }
@@ -268,8 +255,7 @@ describe("SchemaValidator.results (Spectral's `schema` function)", () => {
 })
 
 describe("SchemaValidator.check (Ajv's outcome)", () => {
-  it("matches Ajv through Spectral's instances", async () => {
-    await loadFallback()
+  it("matches Ajv through Spectral's instances", () => {
     for (const { schema, values, dialect, allErrors } of CASES) {
       const pair = new Pair()
       for (const value of values) {
@@ -302,8 +288,6 @@ describe("SchemaValidator.check (Ajv's outcome)", () => {
     expect(validator.prepare(schema, { dialect: "draft4" })).not.toBe(validator.prepare(schema))
     expect(validator.prepare(schema, { dialect: "draft6" })).toBe(validator.prepare(schema, { dialect: "draft7" }))
     expect(validator.prepare(true)).not.toBe(validator.prepare(true))
-    expect(validator.prepare(schema).instance).toBe("auto")
-    expect(validator.prepare(schema).owner).toBe(validator)
   })
 
   it("reuses a schema compiled under the same `$id`, as `ajv.getSchema($id)` does", () => {

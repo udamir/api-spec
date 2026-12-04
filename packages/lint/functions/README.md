@@ -4,7 +4,7 @@ Spectral's core functions (@stoplight/spectral-functions 1.11.1) and the OpenAPI
 
 ## Exports
 
-Every function has Spectral's name, Spectral's `name` property and Spectral's options validator (`fn.validator(options)`, also run on every call). A function returns `FunctionResult[]`, `undefined`, or a promise of them the first time it validates a schema that needs the validator's Ajv fallback (the fallback is then loaded; later calls are synchronous).
+Every function has Spectral's name, Spectral's `name` property and Spectral's options validator (`fn.validator(options)`, also run on every call). A function returns `FunctionResult[]` or `undefined`, synchronously (schemas are validated by `@fast-lint/validator` without Ajv).
 
 | Export | Semantics |
 |---|---|

@@ -1,5 +1,5 @@
 // The `schema` function against @stoplight/spectral-functions' (Ajv): results, compile errors, missing references,
-// the Ajv fallback for ajv-errors' errorMessage templates, prepareResults and option errors.
+// ajv-errors' errorMessage templates, prepareResults and option errors.
 
 import { describe, expect, it } from "vite-plus/test"
 import { compare, toContext, spectralContext } from "../../test/oracle.ts"
@@ -14,11 +14,10 @@ const same = async (input: unknown, options: unknown, rule = { resolved: true })
 const withPrepare = (prepare: unknown): unknown => ({ schema: { type: "string" }, prepareResults: prepare })
 
 describe("schema", () => {
-  it("falls back to Ajv for errorMessage templates with allErrors, returning a promise", async () => {
+  it("interprets errorMessage templates with allErrors", async () => {
     const options = { schema: { type: "string", errorMessage: "custom ${0}" }, allErrors: true }
-    const result = schema(1, options, toContext(spectralContext({})))
-    expect(result).toBeInstanceOf(Promise)
-    expect(await same(1, options)).toContain("custom")
+    expect(schema(1, options, toContext(spectralContext({})))).toEqual([{ message: "custom 1", path: [] }])
+    expect(await same(1, options)).toContain("custom 1")
   })
 
   it("validates like Spectral", async () => {

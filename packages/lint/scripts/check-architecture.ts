@@ -43,8 +43,9 @@ const DYNAMIC = /import\(\s*["']([^"']+)["']\s*\)/g
 const staticImports = (text: string): string[] => [...text.matchAll(IMPORT)].map((m) => m[1] ?? m[2] ?? "")
 const dynamicImports = (text: string): string[] => [...text.matchAll(DYNAMIC)].map((m) => m[1] ?? "")
 
-const FORBIDDEN = [/^@stoplight\/spectral-/, /^nimma/, /^lodash/, /^@stoplight\/json/]
-const LAZY_ONLY = [/^ajv/, /^protoapi/, /^@bufbuild\//]
+// Ajv, ajv-errors and ajv-draft-04 are the validator's test oracle only (D-49): no source file may load them.
+const FORBIDDEN = [/^@stoplight\/spectral-/, /^nimma/, /^lodash/, /^@stoplight\/json/, /^ajv/]
+const LAZY_ONLY = [/^protoapi/, /^@bufbuild\//]
 
 const packageOf = (specifier: string, names: Set<string>): string | undefined => {
   const parts = specifier.split("/")

@@ -92,14 +92,16 @@ const validateNode = (node: SNode, data: unknown, st: State): boolean => {
 
 /** Validates `data` against `node`; in a counted error pass, valid means no new error (Ajv's `_errs === errors`). */
 export const validate = (node: SNode, data: unknown, st: State): boolean => {
-  if (st.programs !== null) return withProgram(node, data, st, st.programs)
-  return counted(node, data, st)
+  st.depth++
+  const valid = st.programs === null ? counted(node, data, st) : withProgram(node, data, st, st.programs)
+  st.depth--
+  return valid
 }
 
 /** Validates with the node's evaluated-properties program current (eval-props.ts). */
 const withProgram = (node: SNode, data: unknown, st: State, programs: State["programs"] & object): boolean => {
   const outer = st.prog
-  st.prog = programs.get(node) ?? null
+  st.prog = programs.find(node, st.env, st.loc)
   const valid = counted(node, data, st)
   st.prog = outer
   return valid

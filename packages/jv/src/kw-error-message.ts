@@ -2,9 +2,9 @@
 // keyword of the schema, as Ajv runs a `post` keyword. It works on the current function's error list (Ajv's
 // `vErrors`): errors of the keywords named in `errorMessage` at the same data path, errors of listed properties or
 // items below it, and every other error of the schema below it are replaced by the messages. Message templates
-// (`${pointer}`) and values ajv-errors' meta-schema rejects are left to the Ajv fallback.
+// (`${pointer}`) read the data when the message is reported, as ajv-errors' generated code does.
 
-import type { ErrorMessageKw, Messages } from "./error-message.ts"
+import { Template, type ErrorMessageKw, type Message, type Messages, type Pointer } from "./error-message.ts"
 import { instancePath, makeError, report, type State } from "./state.ts"
 import type { AjvError } from "./types.ts"
 
@@ -50,8 +50,38 @@ const take = (bucket: AjvError[], error: AjvError, used: Set<AjvError>): void =>
   error.emUsed = true
 }
 
-const reportMessage = (st: State, errors: AjvError[], message: string): AjvError => {
-  const error = makeError(st, KEYWORD, { errors }, message)
+/** `rootData && rootData.a && rootData.a.b`: property reads stop at the first falsy value. */
+const read = (start: unknown, segments: readonly string[]): unknown => {
+  let value = start
+  for (const segment of segments) {
+    if (!value) return value
+    value = Reflect.get(Object(value), segment)
+  }
+  return value
+}
+
+/** What a pointer reads where the message is reported (its level was checked when the schema compiled). */
+const pointed = (pointer: Pointer, st: State): unknown => {
+  const top = st.dvals.length - 1
+  if (pointer.up === null) return read(st.dvals[0], pointer.segments)
+  if (!pointer.key) return read(st.dvals[top - pointer.up], pointer.segments)
+  const index = top - st.fnLevel - pointer.up
+  return st.dkeys[st.fnKeys + index - 1]
+}
+
+/** The message text: `JSON.stringify` of each pointed value; a template of one pointer alone can be `undefined`. */
+const render = (message: Message, st: State): string | undefined => {
+  if (!(message instanceof Template)) return message
+  const values = message.parts.map((part) => (typeof part === "string" ? part : JSON.stringify(pointed(part, st))))
+  // Ajv's code is `JSON.stringify(x)` alone for a single pointer, so the message can be `undefined`; otherwise the
+  // parts are concatenated with `+` ("undefined" for an undefined part).
+  return message.single ? values[1] : values.map(String).join("")
+}
+
+const reportMessage = (st: State, errors: AjvError[], message: Message): AjvError => {
+  const error = makeError(st, KEYWORD, { errors }, "")
+  // ajv-errors' message expression; `undefined` for a template of one pointer that reads nothing.
+  Reflect.set(error, "message", render(message, st))
   report(st, error)
   return error
 }
@@ -127,7 +157,7 @@ const below = (error: AjvError, site: Site): boolean => {
   return data && schemaPath.startsWith(own) && schemaPath[own.length] === "/"
 }
 
-const allErrors = (st: State, message: string, site: Site, used: Set<AjvError>): void => {
+const allErrors = (st: State, message: Message, site: Site, used: Set<AjvError>): void => {
   const bucket: AjvError[] = []
   for (const error of st.errors) if (usable(error, used) && below(error, site)) take(bucket, error, used)
   if (bucket.length > 0) reportMessage(st, bucket, message)

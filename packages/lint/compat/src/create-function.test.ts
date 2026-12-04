@@ -1,7 +1,7 @@
 import { createRequire } from "node:module"
 import type { FunctionContext } from "@fast-lint/core"
-import { describe, expect, it, vi } from "vite-plus/test"
-import { createRulesetFunction, settled } from "./create-function.ts"
+import { describe, expect, it } from "vite-plus/test"
+import { createRulesetFunction } from "./create-function.ts"
 
 const require = createRequire(import.meta.url)
 const spectral = require("@stoplight/spectral-core") as {
@@ -89,7 +89,7 @@ describe("createRulesetFunction (differential with spectral-core)", () => {
     ])
   })
 
-  it("skips invalid input, or reports it with the schema's errorMessage", async () => {
+  it("skips invalid input, or reports it with the schema's errorMessage", () => {
     const input = { type: "string", errorMessage: "must be a string" }
     const skipping = createRulesetFunction({ input, options: null }, () => [{ message: "ran" }])
     const reporting = createRulesetFunction({ input, errorOnInvalidInput: true, options: null }, () => [
@@ -99,50 +99,41 @@ describe("createRulesetFunction (differential with spectral-core)", () => {
       { input: { type: "string" }, errorOnInvalidInput: true, options: null },
       () => [],
     )
-    await settled()
     expect(skipping(1, null, context)).toBeUndefined()
     expect(skipping("s", null, context)).toEqual([{ message: "ran" }])
     expect(reporting(1, null, context)).toEqual([{ message: "must be a string" }])
     expect(plain(1, null, context)).toEqual([{ message: "invalid input" }])
   })
 
-  it("reports options whose schema errors carry no known keyword with Ajv's message", async () => {
+  it("reports options whose schema errors carry no known keyword with Ajv's message", () => {
     const fn = createRulesetFunction(
       { input: null, options: { type: "object", minProperties: 2, errorMessage: "two please" } },
       () => [],
     )
-    await settled()
     expect(outcome(() => fn.validator?.({ a: 1 }))).toEqual([
       { message: "two please", code: "invalid-function-options", path: ["functionOptions"] },
     ])
   })
 
-  it("remembers only option objects, and reports a schema that does not compile once loaded", async () => {
-    const text = createRulesetFunction({ input: null, options: { type: "string" } }, () => [])
-    text.validator?.("a")
-    // a fresh validator, whose Ajv fallback is not loaded yet: such schemas are compiled at the first check
-    vi.resetModules()
-    const fresh = await import("./create-function.ts")
-    const missing = fresh.createRulesetFunction(
+  it("reports options that overflow the stack as invalid", () => {
+    const fn = createRulesetFunction({ input: null, options: { properties: { a: { $ref: "#" } } } }, () => [])
+    let options: object = {}
+    for (let i = 0; i < 20_000; i++) options = { a: options }
+    expect(outcome(() => fn.validator?.(options))).toEqual([
       {
-        input: { type: "string", errorMessage: 1 },
-        errorOnInvalidInput: true,
-        options: { type: "object", errorMessage: 1 },
-      },
-      () => [],
-    )
-    await fresh.settled()
-    expect(outcome(() => missing.validator?.({}))).toEqual([
-      {
-        message: '"<unknown>" function must be valid'.replace(
-          '"<unknown>" function',
-          '"functionOptions" of "<unknown>" function',
-        ),
+        message: '"functionOptions" of "<unknown>" function must be valid',
         code: "invalid-function-options",
         path: ["functionOptions"],
       },
     ])
-    expect(missing(1, {}, context)).toEqual([{ message: "invalid input" }])
+  })
+
+  it("throws what Ajv's compile throws, ajv-errors' meta-schema check included", () => {
+    expect(() =>
+      createRulesetFunction({ input: null, options: { type: "object", errorMessage: 1 } }, () => []),
+    ).toThrow(
+      'keyword "errorMessage" value is invalid at path "#": data must be string, data must be object, data must match a schema in anyOf',
+    )
   })
 
   it("throws what Ajv's compile throws", () => {

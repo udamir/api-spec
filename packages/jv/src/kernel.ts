@@ -34,18 +34,26 @@ export const located = (node: SNode, data: unknown, st: State, at: Step | string
   return valid
 }
 
+/** `propertyNames` validates the key as data one level down, without a data path segment (Ajv's subschema `data`). */
+const isNamesStep = (step: Step): boolean => step.key === null && step.seg === "propertyNames"
+
 const pathed = (node: SNode, data: unknown, st: State, step: Step): boolean => {
   if (!st.collect) return kernel.validate(node, data, st)
   st.spath.push(step.seg)
   const key = step.key
+  const level = key !== null || isNamesStep(step)
   if (key !== null) {
     st.dpath.push(key)
     st.dynamic.push(step.dynamic)
+    st.dkeys.push(key)
   }
+  if (level) st.dvals.push(data)
   const ok = kernel.validate(node, data, st)
+  if (level) st.dvals.pop()
   if (key !== null) {
     st.dpath.pop()
     st.dynamic.pop()
+    st.dkeys.pop()
   }
   st.spath.pop()
   return ok

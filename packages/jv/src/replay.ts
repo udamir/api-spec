@@ -1,13 +1,12 @@
-// What the interpreter hands to the Ajv fallback. `unevaluatedProperties`/`unevaluatedItems` are interpreted when
-// the properties and items they see are known statically (Ajv's static evaluation: `properties`, `items`,
-// `additionalProperties`, `patternProperties`, `allOf`, inlined `$ref`s). When Ajv merges them at run time inside
-// conditional code (`anyOf`, `oneOf`, `if` with `then`/`else`, dependent schemas, `$dynamicRef`/`$recursiveRef`, a
-// called function with run-time evaluation, a cycle), its generated code has path-dependent results the
-// interpreter does not reproduce, so the schema is declined. `errorMessage` (ajv-errors, allErrors only) is
-// declined where the interpreter does not prepare it: message templates, values ajv-errors' meta-schema rejects, and
-// every `errorMessage` of a document validator (its compiler serves both allErrors settings).
+// When the interpreter replays Ajv's run-time evaluation (eval-props.ts). `unevaluatedProperties`/`unevaluatedItems`
+// are interpreted from a static evaluation when the properties and items they see are known statically (Ajv's
+// static evaluation: `properties`, `items`, `additionalProperties`, `patternProperties`, `allOf`, inlined `$ref`s).
+// When Ajv merges them at run time inside conditional code (`anyOf`, `oneOf`, `if` with `then`/`else`, dependent
+// schemas, `$dynamicRef`/`$recursiveRef`, a called function with run-time evaluation, a cycle), its generated code
+// has path-dependent results, which the replay reproduces.
 
-import { K_NORMAL, K_REF } from "./constants.ts"
+import { K_NORMAL, K_REF, VOCAB_2019, type Vocab } from "./constants.ts"
+import { replayPrograms, type Programs, type PropsProgram } from "./eval-props.ts"
 import type { AnyKw, NodeSource, ObjKw, SNode } from "./node.ts"
 
 const branching = (a: AnyKw | null): boolean => {
@@ -47,15 +46,17 @@ const staticallyMerged = (node: SNode): readonly SNode[] => {
   return a.ref === null ? (a.allOf ?? []) : [...(a.allOf ?? []), a.ref]
 }
 
-/** `unevaluatedProperties` whose evaluated properties Ajv merges at run time (replayed by eval-props.ts). */
+/** `unevaluatedProperties` whose evaluated properties Ajv merges at run time. */
 export const replayedProperties = (c: NodeSource, node: SNode): boolean =>
   node.obj?.unevaluated != null && dynamicEvaluation(c, node)
 
-/** The `unevaluated*` keyword of `node` the interpreter declines (`replay`: properties are replayed), or `null`. */
-const declinedUnevaluated = (c: NodeSource, node: SNode, replay: boolean): string | null => {
-  if (node.arr?.unevaluated != null && dynamicEvaluation(c, node)) return "unevaluatedItems"
-  return !replay && replayedProperties(c, node) ? "unevaluatedProperties" : null
-}
+/** `unevaluatedItems` whose evaluated items Ajv merges at run time. */
+export const replayedItems = (c: NodeSource, node: SNode): boolean =>
+  node.arr?.unevaluated != null && dynamicEvaluation(c, node)
+
+/** Some `unevaluated*` keyword below `root` reads evaluation Ajv merges at run time. */
+export const needsReplay = (c: NodeSource, root: SNode): boolean =>
+  someNode(c, root, (node) => replayedProperties(c, node) || replayedItems(c, node))
 
 const notNull = (node: SNode | null): node is SNode => node !== null
 
@@ -99,19 +100,18 @@ export const someNode = (c: NodeSource, root: SNode, test: (node: SNode) => bool
   return false
 }
 
-/** The first keyword the interpreter declines anywhere below `root`, or `null`; `errorMessage` wins (see prepared.ts). */
-export const declinedKeyword = (c: NodeSource, root: SNode, errorMessages: boolean, replay = false): string | null => {
-  const seen = new Set<SNode>()
-  const stack: SNode[] = [root]
-  let unevaluated: string | null = null
-  for (let node = stack.pop(); node !== undefined; node = stack.pop()) {
-    if (seen.has(node)) continue
-    seen.add(node)
-    if (node.kind === K_REF) stack.push(c.target(node))
-    if (node.kind !== K_NORMAL) continue
-    if (errorMessages && node.errorMessage && node.em === null) return "errorMessage"
-    unevaluated ??= declinedUnevaluated(c, node, replay)
-    stack.push(...childrenOf(node))
-  }
-  return unevaluated
+const inheritsPatternSlot = (prog: PropsProgram): boolean => prog.patternSlot !== null && prog.pattern.length === 0
+
+/**
+ * The replay programs of `root`, or `null` when nothing needs them. Ajv 2019-09/2020-12 track evaluated properties
+ * and items in every schema; they are replayed when an `unevaluated*` keyword reads evaluation merged at run time, or
+ * when `patternProperties` marks keys in a variable an earlier keyword declared, which Ajv's code may leave undefined
+ * and then throws on. `resolvedTree`: a document schema (Spectral's resolved copy, references in place).
+ */
+export const replayFor = (c: NodeSource, root: SNode, vocab: Vocab, resolvedTree = false): Programs | null => {
+  if (vocab < VOCAB_2019) return null
+  const dynamic = needsReplay(c, root)
+  if (!dynamic && !someNode(c, root, (node) => (node.obj?.patternNodes.length ?? 0) > 0)) return null
+  const programs = replayPrograms(c, root, vocab, resolvedTree)
+  return dynamic || programs.values().some(inheritsPatternSlot) ? programs : null
 }

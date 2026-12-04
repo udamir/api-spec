@@ -6,7 +6,6 @@ import { existsSync, realpathSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { settled } from "./create-function.ts"
 import { addHookScope, installSpectralHooks } from "./hook/install.ts"
 import { spectralModules } from "./modules.ts"
 
@@ -54,7 +53,5 @@ export const importModule = async (file: string): Promise<unknown> => {
   installSpectralHooks(spectralModules)
   // module URLs name real paths (`/private/var/…` for `/var/…` on macOS)
   addHookScope(packageRoot(realpathSync(file)))
-  const module = await load(file)
-  await settled()
-  return defaultExport(module)
+  return defaultExport(await load(file))
 }

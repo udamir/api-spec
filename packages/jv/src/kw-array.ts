@@ -5,6 +5,7 @@ import { itemAt } from "@fast-lint/core"
 import { K_FALSE, K_TRUE } from "./constants.ts"
 import { typeOk } from "./datatype.ts"
 import { equal } from "./equal.ts"
+import { runOps } from "./eval-run.ts"
 import { sub } from "./kernel.ts"
 import { unevaluatedItemsOk } from "./kw-unevaluated.ts"
 import type { ArrKw, SNode } from "./node.ts"
@@ -68,6 +69,7 @@ const eachItem = (schema: SNode, data: readonly unknown[], st: State): boolean =
 const tupleOk = (k: ArrKw, data: readonly unknown[], st: State): boolean => {
   const tuple = k.tuple
   if (tuple === null) return true
+  if (st.prog !== null) runOps(st.prog.tuple, st)
   const all = st.collect && st.allErrors
   let valid = true
   const n = Math.min(tuple.length, data.length)

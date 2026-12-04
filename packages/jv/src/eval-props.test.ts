@@ -1,20 +1,19 @@
 // oxlint-disable unicorn/no-thenable -- JSON Schema has a "then" keyword
 // Evaluated properties that Ajv merges at run time (eval-props.ts, eval-run.ts) against Ajv 2019-09 and 2020-12.
 
-import { beforeAll, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 import { expectParity } from "../test/oracle.ts"
 import { Compiler } from "./compiler.ts"
 import { VOCAB_2020 } from "./constants.ts"
 import { replayPrograms } from "./eval-props.ts"
 import { evaluatedKey, evaluatedOf } from "./eval-run.ts"
-import { loadFallback, SchemaValidator } from "./index.ts"
 import { Resources } from "./resources.ts"
 import { State } from "./state.ts"
 
 const MODERN = ["draft2019-09", "draft2020-12"] as const
 const objects = [{}, { a: 1 }, { a: 1, b: 2 }, { b: "x", c: 1 }, { "x-a": 1, z: 2 }, { a: { a: 1, z: 1 } }, "s"]
 
-/** A fresh object per use: one raw schema with calls at two code locations is not replayed (see below). */
+/** A fresh object per use (one raw schema with calls at two code locations gets a program per location). */
 const call = (): object => ({ $ref: "#/$defs/c" })
 
 const programsOf = (schema: object) => {
@@ -26,10 +25,6 @@ const programsOf = (schema: object) => {
 }
 
 describe("run-time evaluated properties", () => {
-  beforeAll(async () => {
-    expect(await loadFallback()).toBe(true)
-  })
-
   it("merges passing branches of anyOf, oneOf, if/then/else and dependent schemas", () => {
     expectParity(
       { anyOf: [{ properties: { a: {} } }, { properties: { b: {} } }], unevaluatedProperties: false },
@@ -149,7 +144,6 @@ describe("run-time evaluated properties", () => {
       unevaluatedProperties: false,
     }
     expectParity(sink, [...objects, [1, { a: 1 }], [{}]], MODERN)
-    // unevaluatedItems that Ajv merges at run time still goes to the Ajv fallback
     expectParity({ ...sink, unevaluatedItems: call() }, [[1, { a: 1 }]], ["draft2020-12"])
     expectParity(
       { unevaluatedItems: { $ref: "#" }, items: true, anyOf: [{}], unevaluatedProperties: false },
@@ -180,24 +174,63 @@ describe("run-time evaluated properties", () => {
     expectParity({ prefixItems: 1, anyOf: [{}], unevaluatedProperties: false }, objects, ["draft2020-12"])
   })
 
-  it("declines what it does not replay", () => {
-    expect(programsOf({ properties: { a: { $dynamicAnchor: "x" } } }).programs).toBeNull()
-    const shared = { $ref: "#" }
-    expect(programsOf({ properties: { a: shared, b: shared } }).programs).toBeNull()
-    const validator = new SchemaValidator()
-    const declined = { anyOf: [{ properties: { a: { $dynamicAnchor: "x" } } }], unevaluatedProperties: false }
-    expect(validator.prepare(declined, { dialect: "draft2020-12" }).declined).toBe("unevaluatedProperties")
-    const patterns = { properties: { a: { $dynamicAnchor: "x" } }, patternProperties: { "^x": {} } }
-    expect(validator.prepare(patterns, { dialect: "draft2020-12" }).declined).toBeNull()
-    expectParity(declined, objects, ["draft2020-12"])
+  it("replays a dynamic anchor below a function root and one schema with calls at two code locations", () => {
+    const anchored = {
+      anyOf: [{ properties: { a: { $dynamicAnchor: "x", properties: { b: {} } } } }],
+      unevaluatedProperties: false,
+    }
+    expectParity(anchored, objects, ["draft2020-12"])
+    expectParity(
+      {
+        allOf: [{ $dynamicRef: "#x" }],
+        $defs: { d: { $dynamicAnchor: "x", anyOf: [{ properties: { q: {} } }] } },
+        unevaluatedProperties: false,
+      },
+      [...objects, { q: 1 }],
+      ["draft2020-12"],
+    )
+    const shared = { $ref: "#/$defs/c" }
+    const twice = {
+      properties: { a: shared, b: shared },
+      anyOf: [shared, { properties: { z: {} } }],
+      $defs: { c: { oneOf: [{ properties: { a: {} } }, { $ref: "#" }] } },
+      unevaluatedProperties: false,
+    }
+    expectParity(twice, [...objects, { a: { a: 1 }, b: {}, z: 1 }], MODERN)
+    const { programs } = programsOf({ properties: { a: shared, b: shared }, $defs: { c: { anyOf: [{}] } } })
+    expect(programs.values().length).toBeGreaterThan(3)
+  })
+
+  it("replays evaluated items merged at run time, with Ajv's results for true and undefined counts", () => {
+    const items = [[], [1], [1, 2], [1, "a", 3], ["a", "b", "c", "d"]]
+    expectParity({ anyOf: [{ prefixItems: [{}] }, { items: true }], unevaluatedItems: false }, items, ["draft2020-12"])
+    expectParity({ anyOf: [{ prefixItems: [{}] }, { items: true }], unevaluatedItems: { type: "string" } }, items, [
+      "draft2020-12",
+    ])
+    expectParity({ oneOf: [{ items: [{}, {}] }, { contains: { type: "string" } }], unevaluatedItems: false }, items, [
+      "draft2019-09",
+    ])
+    expectParity(
+      { if: { prefixItems: [{ const: 1 }] }, then: { prefixItems: [{}, {}] }, unevaluatedItems: false },
+      items,
+      ["draft2020-12"],
+    )
+    expectParity(
+      { $ref: "#/$defs/d", $defs: { d: { anyOf: [{ prefixItems: [{}] }] } }, unevaluatedItems: false },
+      items,
+      ["draft2020-12"],
+    )
+    expectParity({ dependentSchemas: { length: { prefixItems: [{}] } }, anyOf: [{}], unevaluatedItems: false }, items, [
+      "draft2020-12",
+    ])
   })
 
   it("gives a callee's evaluated properties and reads them as unevaluatedProperties does", () => {
     const { compiler } = programsOf({})
     const st = new State(compiler)
-    expect(evaluatedOf(undefined, st)).toBeUndefined()
+    expect(evaluatedOf(null, st)).toBeUndefined()
     const { programs } = programsOf({ properties: { a: {} } })
-    const prog = [...(programs?.values() ?? [])][0]
+    const prog = programs.values()[0] ?? null
     expect(evaluatedOf(prog, st)).toEqual({ a: true })
     expect(evaluatedOf(prog, st)).toBe(evaluatedOf(prog, st))
     expect(evaluatedKey(undefined, st, "a")).toBe(false)

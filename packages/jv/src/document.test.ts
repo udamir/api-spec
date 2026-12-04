@@ -8,7 +8,6 @@ import { createRequire } from "node:module"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { escapePointerToken, type Segment } from "@fast-lint/core"
 import { DocumentValidator } from "./document.ts"
-import { loadFallback } from "./fallback.ts"
 import type { DocumentValidatorOptions, SchemaResult, Scope } from "./types.ts"
 
 const require = createRequire(import.meta.url)
@@ -258,19 +257,7 @@ describe("OpenAPI 3.1 examples (draft2020-12 instance)", () => {
     doc = await prepare("3.1", schemas, checks)
   })
 
-  it("needs the fallback for declined schemas until it is loaded", async () => {
-    const declined = doc.validator.nodeAt("/components/schemas/Uneval")
-    const plain = doc.validator.nodeAt("/components/schemas/Obj")
-    if (declined === undefined || plain === undefined) throw new Error("no schema")
-    expect(doc.validator.needsFallback(declined)).toBe(true)
-    expect(doc.validator.needsFallback(declined)).toBe(true)
-    expect(doc.validator.needsFallback(plain)).toBe(false)
-    expect(await loadFallback()).toBe(true)
-    expect(doc.validator.needsFallback(declined)).toBe(false)
-  })
-
-  it("gives oasExample's results for every example, twice", async () => {
-    await loadFallback()
+  it("gives oasExample's results for every example (run-time evaluation replayed), twice", () => {
     for (let round = 0; round < 2; round++)
       checks.forEach((check, i) => {
         const [expected, actual] = compare("3.1", doc, i, check)
@@ -357,17 +344,28 @@ describe("DocumentValidator", () => {
     }
   })
 
-  it("hands errorMessage to the fallback with allErrors", async () => {
-    expect(await loadFallback()).toBe(true)
+  it("interprets errorMessage with allErrors only, templates and compile errors included", () => {
     const doc = {
-      s: { type: "object", properties: { a: { type: "string" } }, errorMessage: { properties: { a: "bad a" } } },
+      s: { type: "object", properties: { a: { type: "string" } }, errorMessage: { properties: { a: "bad a ${0/a}" } } },
+      t: { $ref: "#/s" },
+      u: { properties: { a: { errorMessage: { properties: 1 } } } },
     }
     const validator = new DocumentValidator(doc)
-    const node = validator.nodeAt("/s")
-    if (node === undefined) throw new Error("no node")
-    expect(validator.needsFallback(node, true)).toBe(false)
-    const outcome = validator.check(node, { a: 1 }, { allErrors: true })
-    expect(Array.isArray(outcome) ? outcome.map((e) => e.message) : outcome).toEqual(["bad a"])
+    const messages = (pointer: string, value: unknown, allErrors: boolean): unknown => {
+      const node = validator.nodeAt(pointer)
+      if (node === undefined) throw new Error("no node")
+      const outcome = validator.check(node, value, { allErrors })
+      return Array.isArray(outcome) ? outcome.map((e) => e.message) : outcome
+    }
+    expect(messages("/s", { a: 1 }, true)).toEqual(["bad a 1"])
+    expect(messages("/t", { a: 1 }, true)).toEqual(["bad a 1"])
+    expect(messages("/s", { a: 1 }, false)).toEqual(["must be string"])
+    expect(messages("/u", {}, true)).toEqual({
+      missing: false,
+      message:
+        'keyword "errorMessage" value is invalid at path "#/properties/a": data must be string, data/properties must be object, data must match a schema in anyOf',
+    })
+    expect(messages("/u", {}, false)).toBeNull()
   })
 
   it("skips the meta-schema check when asked to", async () => {

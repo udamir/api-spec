@@ -3,7 +3,7 @@
 // schema paths then start at the `$ref` string) and calls any other target as a separate function: the callee starts
 // a fresh error context (schema paths from `#`, not composite) and the caller appends its errors.
 
-import { evaluatedOf, runOps } from "./eval-run.ts"
+import { evaluatedItemsOf, evaluatedOf, runOps } from "./eval-run.ts"
 import { kernel, located } from "./kernel.ts"
 import { itemAt } from "@fast-lint/core"
 import type { AnyKw, DynamicRef, SNode } from "./node.ts"
@@ -16,7 +16,9 @@ export const callFunction = (target: SNode, data: unknown, st: State): boolean =
   st.slots = new Map()
   st.loc = ""
   const valid = callBody(target, data, st)
-  st.callee = evaluatedOf(st.programs.get(target), st)
+  const prog = st.programs.find(target, target, "")
+  st.callee = evaluatedOf(prog, st)
+  st.calleeItems = evaluatedItemsOf(prog, st)
   st.slots = slots
   st.loc = loc
   return valid
@@ -30,8 +32,10 @@ const callBody = (target: SNode, data: unknown, st: State): boolean => {
     st.env = env
     return valid
   }
-  const { errors, composite, spath, propertyName, fnDepth } = st
+  const { errors, composite, spath, propertyName, fnDepth, fnLevel, fnKeys } = st
   st.fnDepth = st.dpath.length
+  st.fnLevel = st.dvals.length - 1
+  st.fnKeys = st.dkeys.length
   st.errors = []
   st.composite = 0
   st.returned = false
@@ -44,6 +48,8 @@ const callBody = (target: SNode, data: unknown, st: State): boolean => {
   st.spath = spath
   st.propertyName = propertyName
   st.fnDepth = fnDepth
+  st.fnLevel = fnLevel
+  st.fnKeys = fnKeys
   st.returned = false
   st.env = env
   for (const error of calleeErrors) errors.push(error)

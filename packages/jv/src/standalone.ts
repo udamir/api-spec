@@ -6,11 +6,8 @@
 import { isObject, type JsonObject, type Segment } from "@fast-lint/core"
 import { Compiler } from "./compiler.ts"
 import { instanceOf, resolveDialect } from "./dialect.ts"
-import { fallbackErrors, fallbackLoaded } from "./fallback.ts"
 import { compileIssue } from "./compile-issue.ts"
-import { declinedKeyword, replayedProperties, someNode } from "./decline.ts"
-import { replayPrograms, type PropsProgram } from "./eval-props.ts"
-import type { SNode } from "./node.ts"
+import { replayFor } from "./replay.ts"
 import { MetaValidator, metaRegistry, schemaInvalid, type MetaRegistry } from "./meta.ts"
 import { normalizeId, resolveUri } from "./uri.ts"
 import type { Instance } from "./meta-schemas.ts"
@@ -18,7 +15,7 @@ import { PreparedSchema } from "./prepared.ts"
 import { Resources } from "./resources.ts"
 import { schemaResults } from "./spectral-results.ts"
 import type { AjvError, CheckResult, CompileIssue, DialectName, SchemaFunctionOptions, SchemaResult } from "./types.ts"
-import { VOCAB_2019, VOCAB_4, type Vocab } from "./constants.ts"
+import { VOCAB_4 } from "./constants.ts"
 
 export interface SchemaValidatorOptions {
   /** Ajv's `unicodeRegExp`: Spectral's `schema` function turns it off; a plain Ajv (asyncApiPayloadValidation) has it on. */
@@ -73,9 +70,7 @@ export class SchemaValidator {
     const first = prepared.takeFirstIssue()
     if (first !== null) return first
     if (prepared.issue !== null) return prepared.issue
-    const allErrors = options.allErrors ?? false
-    if (prepared.declined !== null) return fallbackErrors(prepared, value, allErrors)
-    return prepared.errors(value, allErrors)
+    return prepared.errors(value, options.allErrors ?? false)
   }
 
   /** The results of Spectral's `schema` function for `value` at `path`. */
@@ -90,11 +85,6 @@ export class SchemaValidator {
     if (!Array.isArray(outcome)) return issueResults(outcome, path, options.resolved ?? false)
     options.prepareResults?.(outcome)
     return schemaResults(outcome, path, value)
-  }
-
-  /** True when some prepared schema needs the Ajv fallback and it is not loaded yet. */
-  needsFallback(schema: unknown, options: StandaloneCheck = {}): boolean {
-    return this.prepare(schema, options).declined !== null && !fallbackLoaded()
   }
 
   /** Ajv checks schemas added by key against their `$schema` when they are added. */
@@ -131,40 +121,12 @@ export class SchemaValidator {
     const always = this.knownIssue(registry, allErrors) ?? beforeIndex(resources, schema)
     const once =
       always === null && isObject(schema) ? metaIssue({ resources, registry, compiler }, schema, allErrors) : null
-    let declined = declinedKeyword(compiler, root, allErrors, vocab >= VOCAB_2019)
-    const programs = declined === null ? replayed(compiler, root, vocab) : null
-    if (programs === DECLINED) declined = "unevaluatedProperties"
-    compiler.programs = programs === DECLINED ? null : programs
-    const prepared = new PreparedSchema(compiler, root, { always, once }, declined)
+    compiler.programs = replayFor(compiler, root, vocab)
+    const prepared = new PreparedSchema(compiler, root, { always, once })
     prepared.replay(compiler.programs)
-    prepared.instance = name
-    prepared.owner = this
-    prepared.known = this.schemas
     return prepared
   }
 }
-
-const DECLINED = "declined"
-
-/**
- * Ajv 2019-09/2020-12 track evaluated properties in every schema. They are replayed (eval-props.ts) when an
- * `unevaluatedProperties` reads properties merged at run time, or when `patternProperties` marks keys in a variable
- * an earlier keyword declared, which Ajv's code may leave undefined and then throws on.
- */
-const replayed = (
-  compiler: Compiler,
-  root: SNode,
-  vocab: Vocab,
-): ReadonlyMap<SNode, PropsProgram> | typeof DECLINED | null => {
-  if (vocab < VOCAB_2019) return null
-  const dynamic = someNode(compiler, root, (node) => replayedProperties(compiler, node))
-  if (!dynamic && !someNode(compiler, root, (node) => (node.obj?.patternNodes.length ?? 0) > 0)) return null
-  const programs = replayPrograms(compiler, root, vocab)
-  if (programs === null) return dynamic ? DECLINED : null
-  return dynamic || [...programs.values()].some(inheritsPatternSlot) ? programs : null
-}
-
-const inheritsPatternSlot = (prog: PropsProgram): boolean => prog.patternSlot !== null && prog.pattern.length === 0
 
 interface Setup {
   readonly resources: Resources

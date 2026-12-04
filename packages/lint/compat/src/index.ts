@@ -14,7 +14,6 @@ export {
 } from "./core.ts"
 export {
   createRulesetFunction,
-  settled,
   type RulesetFunctionImplementation,
   type RulesetFunctionSpec,
 } from "./create-function.ts"

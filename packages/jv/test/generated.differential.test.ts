@@ -4,8 +4,8 @@
 
 import { createRequire } from "node:module"
 import * as fc from "fast-check"
-import { beforeAll, describe, expect, it } from "vite-plus/test"
-import { loadFallback, SchemaValidator, type AjvError, type DialectName } from "../src/index.ts"
+import { describe, expect, it } from "vite-plus/test"
+import { SchemaValidator, type AjvError, type DialectName } from "../src/index.ts"
 
 const require = createRequire(import.meta.url)
 const AjvBase = require("ajv").default
@@ -183,7 +183,19 @@ const { schema: schemaArb } = fc.letrec((tie) => ({
   ),
 }))
 
-const MESSAGES = ["m1", "m2"]
+/** Plain messages and ajv-errors templates: absolute, relative and key pointers, invalid and out-of-range ones. */
+const MESSAGES = [
+  "m1",
+  "m2",
+  "${0}",
+  "at ${0#}: ${0} (root ${/a})",
+  "${1}${/}",
+  "${1#} and ${/x-y/0}",
+  "${2/a} ${0/a}",
+  "${bad}",
+  "${/a~2}",
+  'quote " and \u2028 ${0}',
+]
 const errorMessageArb = fc.oneof(
   fc.constantFrom(...MESSAGES, ""),
   fc.dictionary(
@@ -266,7 +278,23 @@ const { evSchema: evSchemaArb } = fc.letrec((tie) => ({
     fc.constantFrom({ $ref: "#/$defs/d" }, { $ref: "#/$defs/e" }, { $ref: "#" }, { $dynamicRef: "#meta" }),
     tie("evApplicator"),
     tie("evApplicator"),
-    tie("evApplicator"),
+    tie("evItems"),
+  ),
+  evItems: fc.record(
+    {
+      prefixItems: fc.array(tie("evSchema"), { maxLength: 2 }),
+      items: fc.oneof(tie("evSchema"), fc.array(tie("evSchema"), { maxLength: 2 })),
+      additionalItems: tie("evSchema"),
+      contains: tie("evSchema"),
+      minContains: fc.constantFrom(0, 1, 2),
+      anyOf: fc.array(tie("evSchema"), { minLength: 1, maxLength: 2 }),
+      oneOf: fc.array(tie("evSchema"), { minLength: 1, maxLength: 2 }),
+      if: tie("evSchema"),
+      then: tie("evSchema"),
+      $ref: fc.constantFrom("#/$defs/d", "#/$defs/e", "#"),
+      unevaluatedItems: fc.oneof(fc.constant(false), tie("evSchema")),
+    },
+    { requiredKeys: [] },
   ),
   evApplicator: fc.record(
     {
@@ -297,11 +325,13 @@ const evRootArb = fc
     d: evSchemaArb,
     e: evSchemaArb,
     unevaluated: fc.oneof(fc.constant(false), fc.constant({ type: "string" }), evSchemaArb),
+    unevaluatedItems: fc.option(fc.oneof(fc.constant(false), fc.constant({ type: "string" }), evSchemaArb)),
     anchor: fc.boolean(),
   })
-  .map(({ schema, d, e, unevaluated, anchor }) => ({
+  .map(({ schema, d, e, unevaluated, unevaluatedItems, anchor }) => ({
     ...(typeof schema === "object" ? schema : { allOf: [schema] }),
     ...(anchor ? { $dynamicAnchor: "meta" } : {}),
+    ...(unevaluatedItems === null ? {} : { unevaluatedItems }),
     unevaluatedProperties: unevaluated,
     $defs: { d, e: typeof e === "object" ? { ...e, $dynamicAnchor: "meta" } : e },
   }))
@@ -316,6 +346,13 @@ const evValueArb = fc.oneof(
     { maxKeys: 4 },
   ),
   fc.array(fc.dictionary(fc.constantFrom(...PROPS), fc.constantFrom("a", 1, {}), { maxKeys: 3 }), { maxLength: 3 }),
+  fc.array(
+    fc.oneof(
+      fc.constantFrom("a", 1, null, [], [1, "a"]),
+      fc.dictionary(fc.constantFrom(...PROPS), fc.constantFrom("a", 1), { maxKeys: 2 }),
+    ),
+    { maxLength: 4 },
+  ),
 )
 
 const rootArb = fc
@@ -350,16 +387,26 @@ const norm = (errors: readonly AjvError[] | null | undefined): string =>
 
 type Ajv = { compile(schema: unknown): ((data: unknown) => boolean) & { errors?: AjvError[] | null } }
 
+/**
+ * Ajv's code generation produces code it cannot run in rare cases: an ajv-errors template under an object key that
+ * is not a JavaScript identifier (a SyntaxError when Ajv compiles), a data variable that Ajv's optimizer inlined
+ * because only a template's code reads it, or an evaluated-properties variable read where Ajv never declared it
+ * (a ReferenceError at run time, `data0`/`props0 is not defined`). fast-lint gives a result instead (D-50).
+ */
+const AJV_INVALID_CODE = "throws (Ajv generated invalid code)"
+
 const ajvOutcome = (ajv: Ajv, schema: unknown, value: unknown): string => {
   let validate: ReturnType<Ajv["compile"]>
   try {
     validate = ajv.compile(schema)
   } catch (error) {
+    if (error instanceof SyntaxError && !error.message.startsWith("Invalid regular expression")) return AJV_INVALID_CODE
     return `throws ${(error as Error).constructor.name === "MissingRefError" ? "missing" : (error as Error).message}`
   }
   try {
     return validate(value) ? "valid" : norm(validate.errors)
   } catch (error) {
+    if (error instanceof ReferenceError) return AJV_INVALID_CODE
     return `throws ${(error as Error).message}`
   }
 }
@@ -383,10 +430,6 @@ const mineOutcome = (
 }
 
 describe("generated schemas against Ajv and Spectral's schema function", () => {
-  beforeAll(async () => {
-    expect(await loadFallback()).toBe(true)
-  })
-
   it("matches Ajv's verdicts, errors and compile errors", () => {
     let checks = 0
     fc.assert(
@@ -416,6 +459,7 @@ describe("generated schemas against Ajv and Spectral's schema function", () => {
   it("matches Ajv with ajv-errors' errorMessage (allErrors)", () => {
     let checks = 0
     let messages = 0
+    let crashes = 0
     fc.assert(
       fc.property(
         emRootArb,
@@ -429,6 +473,10 @@ describe("generated schemas against Ajv and Spectral's schema function", () => {
             const expected = ajvOutcome(ajv, schema, value)
             // Endless recursion (`not: { $ref }` inside its own target): where the stack runs out depends on the runner.
             if (expected.startsWith("throws Maximum call stack")) break
+            if (expected === AJV_INVALID_CODE) {
+              crashes++
+              break
+            }
             if (expected.includes('"k":"errorMessage"')) messages++
             expect(mineOutcome(validator, schema, value, { dialect, allErrors: true })).toBe(expected)
             if (expected.startsWith("throws") && !expected.startsWith("throws schema is invalid")) break
@@ -437,12 +485,15 @@ describe("generated schemas against Ajv and Spectral's schema function", () => {
       ),
       { numRuns: RUNS, seed: 20261205 },
     )
-    console.log(`generated differential (errorMessage): ${checks} checks, ${messages} with errorMessage errors`)
+    console.log(
+      `generated differential (errorMessage): ${checks} checks, ${messages} with errorMessage errors, ${crashes} where Ajv's generated code fails`,
+    )
   })
 
-  it("matches Ajv where it merges evaluated properties at run time (2019-09, 2020-12)", () => {
+  it("matches Ajv where it merges evaluated properties and items at run time (2019-09, 2020-12)", () => {
     let checks = 0
     let unevaluated = 0
+    let crashes = 0
     fc.assert(
       fc.property(
         evRootArb,
@@ -456,7 +507,11 @@ describe("generated schemas against Ajv and Spectral's schema function", () => {
             checks++
             const expected = ajvOutcome(ajv, schema, value)
             if (expected.startsWith("throws Maximum call stack")) break
-            if (expected.includes('"k":"unevaluatedProperties"')) unevaluated++
+            if (expected === AJV_INVALID_CODE) {
+              crashes++
+              break
+            }
+            if (/"k":"unevaluated(?:Properties|Items)"/.test(expected)) unevaluated++
             expect(mineOutcome(validator, schema, value, { dialect, allErrors })).toBe(expected)
             if (expected.startsWith("throws") && !expected.startsWith("throws schema is invalid")) break
           }
@@ -464,7 +519,9 @@ describe("generated schemas against Ajv and Spectral's schema function", () => {
       ),
       { numRuns: Math.ceil(RUNS / 10), seed: 20261206 },
     )
-    console.log(`generated differential (run-time evaluated properties): ${checks} checks, ${unevaluated} with errors`)
+    console.log(
+      `generated differential (run-time evaluated properties and items): ${checks} checks, ${unevaluated} with errors, ${crashes} where Ajv's generated code fails`,
+    )
   })
 
   it("matches the results of Spectral's schema function", () => {

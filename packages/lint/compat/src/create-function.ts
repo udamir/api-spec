@@ -1,8 +1,7 @@
 // spectral-core `createRulesetFunction` for any JSON Schema (custom functions pass their own schemas): input checked
 // against `input` (skipped, or reported with its errorMessage), options validated by `validator` on every call with
 // the messages and paths of `RulesetFunctionValidationError`. Schemas are interpreted by `@fast-lint/validator` (Ajv
-// draft 7 with allErrors, formats and ajv-errors, as spectral-core configures it); a schema that needs the validator's
-// Ajv fallback (ajv-errors `errorMessage`) loads it before the module that created the function is used.
+// draft 7 with allErrors, formats and ajv-errors, as spectral-core configures it).
 
 import {
   isObjectLike,
@@ -12,18 +11,10 @@ import {
   type RuleFunction,
 } from "@fast-lint/core"
 import { FunctionOptionsError, printValue } from "@fast-lint/functions"
-import { loadFallback, SchemaValidator, type AjvError, type CheckResult } from "@fast-lint/validator"
+import { SchemaValidator, type AjvError, type CheckResult } from "@fast-lint/validator"
 
 const validator = new SchemaValidator()
 const CHECK = { dialect: "draft7", allErrors: true } as const
-
-/** Fallback loads started by functions created so far (`settled()` waits for them). */
-const pending = new Set<Promise<unknown>>()
-
-/** Resolves when every schema of the functions created so far can be checked synchronously. */
-export const settled = async (): Promise<void> => {
-  await Promise.all(pending)
-}
 
 const isErrors = (result: CheckResult): result is AjvError[] => Array.isArray(result)
 
@@ -62,13 +53,8 @@ const optionsError = (fn: string, error: AjvError): FunctionOptionsError => {
   return new FunctionOptionsError(print === undefined ? error.message : print(fn, error), path)
 }
 
-/** Starts the Ajv fallback a schema needs; throws what Ajv's compile would throw. */
+/** Throws what Ajv's compile would throw. */
 const prepare = (schema: unknown): void => {
-  if (validator.needsFallback(schema, CHECK)) {
-    const load = loadFallback()
-    pending.add(load)
-    return
-  }
   const result = validator.check(schema, undefined, CHECK)
   if (result !== null && !isErrors(result) && result !== "skip") throw new Error(result.message)
 }

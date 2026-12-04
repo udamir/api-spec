@@ -7,7 +7,7 @@ import { createRequire } from "node:module"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { isObject, type Segment } from "@fast-lint/core"
-import { loadFallback, SchemaValidator, type AjvError, type SchemaResult } from "../src/index.ts"
+import { SchemaValidator, type AjvError, type SchemaResult } from "../src/index.ts"
 
 const require = createRequire(import.meta.url)
 const CORPUS =
@@ -50,7 +50,6 @@ const messages = (doc: unknown): { path: Segment[]; message: Record<string, unkn
 
 describe.skipIf(documents().length === 0)("AsyncAPI checks on the corpus", () => {
   it("returns Spectral's results for the document schema and message examples", async () => {
-    expect(await loadFallback()).toBe(true)
     let checks = 0
     const diffs: string[] = []
     for (const file of documents()) {

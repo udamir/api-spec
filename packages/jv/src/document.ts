@@ -4,14 +4,14 @@
 // OpenAPI request/response scope and `nullable` are options of the call, not rewritten copies.
 
 import { getProp, isObject, isObjectLike, type Segment } from "@fast-lint/core"
-import { compileIssue } from "./compile-issue.ts"
-import { declinedKeyword } from "./decline.ts"
-import { fallbackErrors, fallbackLoaded, type FallbackTarget } from "./fallback.ts"
+import { rootIssue } from "./compile-issue.ts"
+import { replayFor, someNode } from "./replay.ts"
 import { Compiler } from "./compiler.ts"
 import { K_REF, SCOPE_NONE, SCOPE_REQUEST, SCOPE_RESPONSE } from "./constants.ts"
 import { instanceOf } from "./dialect.ts"
 import { metaRegistry, schemaInvalid, type MetaRegistry, type MetaValidator } from "./meta.ts"
 import type { SNode } from "./node.ts"
+import type { Programs } from "./eval-ops.ts"
 import { validateWith } from "./prepared.ts"
 import { Resources } from "./resources.ts"
 import { resolvedView, spectralCopy } from "./spectral-copy.ts"
@@ -27,6 +27,19 @@ const SCOPES: ReadonlyMap<Scope, number> = new Map([
 
 const MUST_EXIST = '#{{print("property")}}must exist'
 
+/** A compiler with its validation state and the replay programs of its roots. */
+interface Side {
+  readonly compiler: Compiler
+  readonly st: State
+  readonly programs: WeakMap<SNode, Programs | null>
+}
+
+/** `errorMessage` makes validity Ajv's error count, and child messages take errors from anywhere (prepared.ts). */
+const messageFlags = (compiler: Compiler, root: SNode, st: State): void => {
+  st.counted = someNode(compiler, root, (node) => node.em !== null)
+  st.verdictFirst = !someNode(compiler, root, (node) => node.em !== null && (node.em.props ?? node.em.items) !== null)
+}
+
 export class DocumentValidator {
   readonly resources: Resources
   readonly compiler: Compiler
@@ -36,21 +49,21 @@ export class DocumentValidator {
   private readonly byPointer = new Map<string, SNode>()
   private readonly deep = new WeakMap<object, boolean>()
   private readonly slow = new WeakMap<SNode, Map<string, CompileIssue | null>>()
-  private readonly declines = new WeakMap<SNode, boolean>()
-  private readonly declinesAll = new WeakMap<SNode, boolean>()
+  private readonly messages = new WeakMap<SNode, boolean>()
   private readonly views = new WeakMap<SNode, unknown>()
-  private readonly targets = new WeakMap<SNode, Map<number, FallbackTarget>>()
-  private readonly instance: string
+  /** ajv-errors' `errorMessage` exists on Spectral's allErrors instance only: a second compiler prepares it. */
+  private messageSide: Side | null = null
+  private readonly main: Side
 
   constructor(document: unknown, options: DocumentValidatorOptions = {}) {
     this.options = options
     const name = instanceOf(options.dialect ?? "draft4")
-    this.instance = name
     this.resources = new Resources(document, { idKey: null, cuts: true })
     const registry = metaRegistry(name)
     this.compiler = new Compiler(this.resources, { vocab: registry.instance.vocab, oas2: options.oas2 ?? false })
     this.registry = options.metaValidation === false ? null : registry
     this.st = new State(this.compiler)
+    this.main = { compiler: this.compiler, st: this.st, programs: new WeakMap() }
   }
 
   /** The prepared node of the schema at a local JSON pointer (`/a/b` or `#/a/b`), or `undefined`. */
@@ -75,45 +88,54 @@ export class DocumentValidator {
     const allErrors = options.allErrors ?? false
     const meta = this.metaIssue(node, scope, allErrors)
     if (meta !== null) return meta
-    const issue = compileIssue(this.compiler, node)
-    if (issue !== null) return issue.missing ? "skip" : issue
     const outcome = this.outcome(node, value, scope, allErrors)
     if (Array.isArray(outcome) && this.options.nullableMessage === true)
       rewriteNullable(this.nullableView(node), outcome)
     return outcome
   }
 
+  /** The compile issue or the validation of the schema, on the compiler of the allErrors setting. */
   private outcome(node: SNode, value: unknown, scope: number, allErrors: boolean): CheckResult {
-    if (this.declined(node, allErrors)) return fallbackErrors(this.fallbackTarget(node, scope), value, allErrors)
-    this.st.scope = scope
-    return validateWith(this.st, this.root(node), value, allErrors)
+    const side = allErrors && this.hasMessages(node) ? this.messagesSide() : this.main
+    const target = side.compiler === this.compiler ? node : side.compiler.node(node.raw)
+    const root = this.rootOf(side.compiler, target)
+    side.compiler.programs = this.programsOf(side, root)
+    const issue = rootIssue(side.compiler, target)
+    if (issue !== null) return issue.missing ? "skip" : issue
+    const st = side.st
+    st.programs = side.compiler.programs
+    if (side !== this.main) messageFlags(side.compiler, root, st)
+    st.scope = scope
+    return validateWith(st, root, value, allErrors)
   }
 
-  /** True when the interpreter declines the schema (see decline.ts): the Ajv fallback validates Spectral's copy. */
-  needsFallback(node: SNode, allErrors = false): boolean {
-    return this.declined(node, allErrors) && !fallbackLoaded()
-  }
-
-  /** Declined schemas; `errorMessage` is declined only with allErrors (ajv-errors is on Spectral's allErrors instance). */
-  private declined(node: SNode, allErrors: boolean): boolean {
-    const memo = allErrors ? this.declinesAll : this.declines
-    let declined = memo.get(node)
-    if (declined === undefined) {
-      declined = declinedKeyword(this.compiler, node, allErrors) !== null
-      memo.set(node, declined)
+  /** The schema has ajv-errors' `errorMessage` somewhere (references followed; a schema of it alone is a keyword). */
+  private hasMessages(node: SNode): boolean {
+    let found = this.messages.get(node)
+    if (found === undefined) {
+      const side = this.messagesSide()
+      found = someNode(side.compiler, side.compiler.node(node.raw), (n) => n.errorMessage)
+      this.messages.set(node, found)
     }
-    return declined
+    return found
   }
 
-  private fallbackTarget(node: SNode, scope: number): FallbackTarget {
-    const targets = this.targets.get(node) ?? new Map<number, FallbackTarget>()
-    this.targets.set(node, targets)
-    let target = targets.get(scope)
-    if (target === undefined) {
-      target = { schema: this.copy(node, scope), instance: this.instance, unicodeRegExp: false, owner: this, known: [] }
-      targets.set(scope, target)
+  private messagesSide(): Side {
+    if (this.messageSide === null) {
+      const compiler = new Compiler(this.resources, {
+        vocab: this.compiler.vocab,
+        oas2: this.options.oas2 ?? false,
+        errorMessages: true,
+      })
+      this.messageSide = { compiler, st: new State(compiler), programs: new WeakMap() }
     }
-    return target
+    return this.messageSide
+  }
+
+  /** The replay programs of a root (evaluation Ajv merges at run time, eval-props.ts), memoized per root. */
+  private programsOf(side: Side, root: SNode): Programs | null {
+    if (!side.programs.has(root)) side.programs.set(root, replayFor(side.compiler, root, side.compiler.vocab, true))
+    return side.programs.get(root) ?? null
   }
 
   private copy(node: SNode, scope: number): unknown {
@@ -135,8 +157,12 @@ export class DocumentValidator {
 
   /** The node the resolved tree has at this position (a `$ref` replaced by its target). */
   private root(node: SNode): SNode {
+    return this.rootOf(this.compiler, node)
+  }
+
+  private rootOf(compiler: Compiler, node: SNode): SNode {
     let current = node
-    for (let i = 0; current.kind === K_REF && i < 64; i++) current = this.compiler.target(current)
+    for (let i = 0; current.kind === K_REF && i < 64; i++) current = compiler.target(current)
     return current
   }
 

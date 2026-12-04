@@ -97,44 +97,32 @@ describe("PreparedSchema", () => {
     expect(second).toEqual(oracle(schema, { id: 0 }))
   })
 
-  it("exposes the raw schema and the compiler's unicodeRegExp", () => {
-    const prepared = new SchemaValidator({ unicodeRegExp: true }).prepare(schema)
-    expect(prepared.schema).toBe(schema)
-    expect(prepared.unicodeRegExp).toBe(true)
-    expect(new SchemaValidator().prepare(schema).unicodeRegExp).toBe(false)
-  })
-
   it("finds the compile issue of its root when none is given", () => {
     const invalid = { type: "string", pattern: "(" }
     const compiler = compilerOf(invalid)
-    const prepared = new PreparedSchema(compiler, compiler.node(invalid), { always: null, once: null }, null)
+    const prepared = new PreparedSchema(compiler, compiler.node(invalid), { always: null, once: null })
     expect(prepared.issue).toEqual(oracle(invalid, "x"))
-    expect(prepared.declined).toBeNull()
     expect(prepared.takeFirstIssue()).toBeNull()
   })
 
   it("reports the first-compile issue once, and not when an issue is always reported", () => {
     const compiler = compilerOf(schema)
     const once = { missing: false, message: "schema is invalid: data/type must be string" }
-    const prepared = new PreparedSchema(compiler, compiler.node(schema), { always: null, once }, null)
+    const prepared = new PreparedSchema(compiler, compiler.node(schema), { always: null, once })
     expect(prepared.issue).toBeNull()
     expect(prepared.takeFirstIssue()).toBe(once)
     expect(prepared.takeFirstIssue()).toBeNull()
     const always = { missing: false, message: "Invalid value used as weak map key" }
-    const both = new PreparedSchema(compiler, compiler.node(schema), { always, once }, null)
+    const both = new PreparedSchema(compiler, compiler.node(schema), { always, once })
     expect(both.issue).toBe(always)
     expect(both.takeFirstIssue()).toBeNull()
   })
 
-  it("keeps a given issue and declined keyword, and owns its own fallback instances by default", () => {
+  it("keeps a given issue", () => {
     const compiler = compilerOf(schema)
     const issue = { missing: false, message: "given" }
-    const prepared = new PreparedSchema(compiler, compiler.node(schema), { always: issue, once: null }, "errorMessage")
+    const prepared = new PreparedSchema(compiler, compiler.node(schema), { always: issue, once: null })
     expect(prepared.issue).toBe(issue)
-    expect(prepared.declined).toBe("errorMessage")
-    expect(prepared.owner).toBe(prepared)
-    expect(prepared.known).toEqual([])
-    expect(prepared.instance).toBe("auto")
   })
 
   it("reports the stack overflow of endless recursion as Ajv does", () => {

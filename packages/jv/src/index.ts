@@ -14,7 +14,6 @@ export type {
 export { DocumentValidator } from "./document.ts"
 export { SchemaValidator, issueResults, type SchemaValidatorOptions, type StandaloneCheck } from "./standalone.ts"
 export type { PreparedSchema } from "./prepared.ts"
-export { loadFallback, fallbackLoaded } from "./fallback.ts"
 export { detectDialect, extractDraftVersion, resolveDialect } from "./dialect.ts"
 export { betterAjvErrors, type BetterError } from "./better-errors.ts"
 export { plainResults, rewriteNullable, schemaResults } from "./spectral-results.ts"
