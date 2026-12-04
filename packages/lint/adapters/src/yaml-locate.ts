@@ -88,6 +88,17 @@ export class YamlLocator {
     return this.#lines.range(this.#start(found.node), this.#end(found.node, found.anchor))
   }
 
+  /**
+   * The range of the key of the member at `path` (with `closest`, of its deepest existing ancestor): Redocly's
+   * `getAstNodeByPointer` with `reportOnKey`. Undefined for the root and sequence items. A node reached through an
+   * alias has the key of the anchor's member.
+   */
+  keyRange(path: JsonPath, closest: boolean): Range | undefined {
+    const parent = this.find(path, closest)?.node.parent
+    const key = parent?.kind === KIND.MAPPING ? nodeOf(parent.key) : undefined
+    return key === undefined ? undefined : this.#lines.range(key.startPosition, key.endPosition)
+  }
+
   /** `findNodeAtPath`. */
   find(path: JsonPath, closest: boolean): Located | undefined {
     let current: Located | undefined = this.#root === undefined ? undefined : { node: this.#root, anchor: undefined }

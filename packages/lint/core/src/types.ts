@@ -42,6 +42,22 @@ export interface LintResult {
   readonly source?: string
   readonly range: Range
   readonly documentationUrl?: string
+  /** `range` is the range of the key of the member at `path` (Redocly's `reportOnKey`; design 13 F2). */
+  readonly onKey?: boolean
+  /** The `$ref` site the problem's node was reached through (Redocly's `from`; design 13 F6). */
+  readonly from?: RelatedLocation
+  /** Further locations of the problem (Redocly's several locations, SARIF `relatedLocations`; design 13 F6). */
+  readonly related?: readonly RelatedLocation[]
+}
+
+/** A location a result refers to besides its own: a path in a source with its range (design 13 F6). */
+export interface RelatedLocation {
+  readonly source?: string
+  readonly path: JsonPath
+  readonly range: Range
+  /** `range` is the range of the key of the member at `path`. */
+  readonly onKey?: boolean
+  readonly message?: string
 }
 
 /**
@@ -79,6 +95,11 @@ export interface ParsedDocument {
   readonly index: DocumentIndex
   /** Location of the node at `path`; with `closest`, of its deepest existing ancestor. */
   locate(path: JsonPath, closest: boolean): Location | undefined
+  /**
+   * Location of the key of the object member at `path`; with `closest`, of the key of its deepest existing ancestor.
+   * Undefined for the root and array items (they have no key) and when the parser does not know it (design 13 F2).
+   */
+  locateKey?(path: JsonPath, closest: boolean): Location | undefined
   /** Object keys at `path` in source order, when the parser knows it (Spectral's `alphabetical` needs it). */
   keyOrder?(path: JsonPath): readonly string[] | undefined
   /** Suppressions written in comments, which the data does not carry. */

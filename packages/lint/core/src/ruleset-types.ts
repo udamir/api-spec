@@ -1,5 +1,6 @@
 // The compiled ruleset every loader produces and the engine runs. Types only.
 
+import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
 import type { Format, FormatFamily, JsonPath, LintResult, Range, Severity, SeverityOrOff } from "./types.ts"
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -142,7 +143,15 @@ export interface GivenTarget {
 }
 
 interface RuleBase {
+  /** The rule's name in the ruleset (its key in `Ruleset.rules`); location overrides name it. */
   readonly name: string
+  /**
+   * The result code: the rule id the configuration used (the display id of a catalog rule, D-53), which can differ
+   * from `name` (one catalog rule compiles to several IR rules). Absent: `name`.
+   */
+  readonly code?: string
+  /** The canonical id of the catalog rule this rule implements (D-53); absent for rules outside the catalog. */
+  readonly canonical?: string
   readonly description: string | null
   readonly message: string | null
   /** The rule's severity; -1 (`off`): its results are dropped, so the engine does not run it. */
@@ -165,6 +174,8 @@ interface RuleBase {
   readonly aliases?: readonly string[]
   /** Categories (buf `MINIMAL`, `BASIC`, ...); selectable with `extends`/`use`. */
   readonly categories?: readonly string[]
+  /** How results are located (missing members, key ranges, related locations); absent: Spectral's conventions. */
+  readonly locations?: RuleLocations
 }
 
 export interface SpectralRule extends RuleBase {
@@ -205,6 +216,23 @@ export interface NativeReport {
   readonly at?: ModelNode
   /** A path below `at` (or the checked node), e.g. a member that is missing or wrong. */
   readonly path?: JsonPath
+  /** A place in a file of the bundle instead of `at` and `path` (an unresolved reference's site, a written `$ref`). */
+  readonly location?: FileLocation
+  /** Report at the key of the member (Redocly's `reportOnKey`); kept when the rule's `locations.keys` is set. */
+  readonly onKey?: boolean
+  /** The `$ref` site the node was reached through (Redocly's `from`); kept when the rule's `locations.related` is set. */
+  readonly from?: NativePlace
+  /** Further places of the problem; kept when the rule's `locations.related` is set. */
+  readonly related?: readonly NativePlace[]
+}
+
+/** A place a native rule names besides the problem's own: as in `NativeReport`, with an optional message. */
+export interface NativePlace {
+  readonly at?: ModelNode
+  readonly path?: JsonPath
+  readonly location?: FileLocation
+  readonly onKey?: boolean
+  readonly message?: string
 }
 
 export interface NativeRuleContext {
@@ -213,6 +241,20 @@ export interface NativeRuleContext {
   readonly document: DocumentView
   /** Every node of the given kinds in the API (model index). */
   nodes(kind: string): readonly ModelNode[]
+  /**
+   * The data the model was built on: the bundle (`needs: "raw"`) or the resolved tree (`needs: "resolved"`).
+   * `document.data` is the entry as written (design 13 F5). Set by `@fast-lint/engine`.
+   */
+  readonly root?: unknown
+  /**
+   * The `$ref` as written at a node (or path) of the model: the reference text before bundling and where it is
+   * written; undefined where no `$ref` is written (design 13 F4). Set by `@fast-lint/engine`.
+   */
+  writtenRef?(at: ModelNode | JsonPath): WrittenReference | undefined
+  /** The reference node a node was reached through (Redocly's `rawLocation`, F6). Set by `@fast-lint/engine`. */
+  referencedFrom?(node: ModelNode): ModelNode | undefined
+  /** Every reference of the bundle that cannot be resolved, one per site (F7). Set by `@fast-lint/engine`. */
+  unresolvedReferences?(): readonly UnresolvedReference[]
 }
 
 export interface NativeRule<S = unknown> extends RuleBase {

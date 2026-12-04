@@ -144,13 +144,14 @@ export class JsoncTree {
       children: [],
       range: undefined,
     })
+    // `@stoplight/json` leaves the key without a range; it is the key's location here (key ranges, `locateKey`)
     property.children.push({
       type: "string",
       value: key,
       offset: token.tokenOffset,
       parent: property,
       children: [],
-      range: undefined,
+      range: tokenRange(token),
     })
     this.#node = property
     const keys = this.#keys.get(property.parent)

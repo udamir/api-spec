@@ -56,6 +56,11 @@ export const treeDocument = ({ text, source, data, tree, flavor }: TreeInput): T
       const id = index.find(path, closest, flavor)
       return id === -1 ? undefined : { source, range: rangeOf(id) }
     },
+    locateKey(path: JsonPath, closest: boolean): Location | undefined {
+      const id = index.find(path, closest, flavor)
+      const end = id === -1 ? -1 : tree.keyEnd(id)
+      return end === -1 ? undefined : { source, range: lines.range(tree.keyStart(id), end) }
+    },
     keyOrder(path: JsonPath): readonly string[] | undefined {
       const id = index.find(path, false, "data")
       return id !== -1 && tree.kind(id) === NODE.OBJECT ? index.keys(id) : undefined
@@ -111,6 +116,11 @@ const parseInvalidJson = (text: string, source: string | null): TextDocument => 
     nodeCount: tree.size,
     locate(path: JsonPath, closest: boolean): Location | undefined {
       const range = findJsonc(tree.ast, path, closest)?.range
+      return range === undefined ? undefined : { source, range }
+    },
+    locateKey(path: JsonPath, closest: boolean): Location | undefined {
+      const parent = findJsonc(tree.ast, path, closest)?.parent
+      const range = parent?.type === "property" ? itemAt(parent.children, 0).range : undefined
       return range === undefined ? undefined : { source, range }
     },
     keyOrder: (path: JsonPath) => keysOf(getPath(data, path), tree.orders),

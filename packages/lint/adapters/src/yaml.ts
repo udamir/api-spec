@@ -60,6 +60,10 @@ const parseYamlText = (text: string, source: string | null): TextDocument => {
       const range = locator.range(path, closest)
       return range === undefined ? undefined : { source, range }
     },
+    locateKey(path: JsonPath, closest: boolean): Location | undefined {
+      const range = locator.keyRange(path, closest)
+      return range === undefined ? undefined : { source, range }
+    },
     keyOrder: (path: JsonPath) => keysOf(getPath(data, path), walker.orders),
   }
 }
