@@ -31,7 +31,7 @@ import {
 } from "./places.ts"
 import { overrideSeverity } from "./override.ts"
 import { escapedPointer, lodashGet } from "./print.ts"
-import type { RawResult } from "./sink.ts"
+import type { RawExtras, RawResult } from "./sink.ts"
 import { renderTemplate, type MessageVars } from "./template.ts"
 
 export interface ReportEnv extends PlaceEnv {
@@ -113,6 +113,15 @@ const rangeOf = (
     ? { range: keyRange(located, location), onKey: true }
     : { range: location?.range ?? EMPTY_RANGE }
 
+/**
+ * The severity of a result: the rule's with the location overrides, or the one the report forces (Redocly's
+ * `forceSeverity`) unless an override turns the rule off.
+ */
+const resultSeverity = (raw: RawResult, path: JsonPath, source: string | undefined, env: ReportEnv): SeverityOrOff => {
+  const severity = source === undefined ? raw.rule.severity : severityAt(raw.rule, source, path, env.overrides)
+  return severity === -1 ? -1 : (raw.extras?.severity ?? severity)
+}
+
 const ruleResult = (
   raw: RawResult,
   located: Located,
@@ -121,7 +130,7 @@ const ruleResult = (
 ): LintResult | undefined => {
   const { rule, extras } = raw
   const source = sourceOf(located, location)
-  const severity = source === undefined ? rule.severity : severityAt(rule, source, located.path, env.overrides)
+  const severity = resultSeverity(raw, located.path, source, env)
   if (severity === -1) return undefined
   const locations = rule.locations ?? env.locations
   return {
@@ -131,10 +140,23 @@ const ruleResult = (
     severity,
     ...(source === undefined ? {} : { source }),
     ...rangeOf(raw, located, location, locations),
-    ...(rule.documentationUrl === null ? {} : { documentationUrl: rule.documentationUrl }),
+    ...documentationOf(rule, extras),
     ...(extras === undefined || locations?.related !== true ? {} : relatedOf(extras, raw.tree, env, locations)),
+    ...ruleFields(rule, extras),
   }
 }
+
+/** The report's documentation URL, else the rule's. */
+const documentationOf = (rule: Rule, extras: RawExtras | undefined): Pick<LintResult, "documentationUrl"> => {
+  const url = extras?.documentationUrl ?? rule.documentationUrl
+  return url === null ? {} : { documentationUrl: url }
+}
+
+/** `suggest` of a report that has some, and the canonical id of a catalog rule reported under another id. */
+const ruleFields = (rule: Rule, extras: RawExtras | undefined): Pick<LintResult, "suggest" | "canonical"> => ({
+  ...(extras === undefined || extras.suggest.length === 0 ? {} : { suggest: extras.suggest }),
+  ...(rule.canonical === undefined || rule.canonical === (rule.code ?? rule.name) ? {} : { canonical: rule.canonical }),
+})
 
 /** One rule result as Spectral builds it, or undefined when its severity is off. */
 export const toResult = (raw: RawResult, env: ReportEnv): Mapped | undefined => {

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -112,6 +113,7 @@ const recorder = (errorColor = false): CliIO & { err: string[] } => {
       return Promise.resolve()
     },
     readStdin: () => Promise.resolve(""),
+    readFile: (path, encoding) => readFile(path, encoding),
     writeFile: () => Promise.resolve(),
   }
 }

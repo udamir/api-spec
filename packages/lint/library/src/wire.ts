@@ -2,10 +2,28 @@
 // messages between the main thread and the lint workers. Each is checked against the exact shape it was written in;
 // anything else (a corrupt or foreign entry, an unexpected message) is rejected, never cast.
 
-import { getProp, isObject, isString, type JsonObject } from "@fast-lint/core"
+import { getProp, isObject, isString, type JsonObject, type Suggestion } from "@fast-lint/core"
+import { isCompatMode } from "./compat.ts"
+import type { RunSuppression } from "./ignore.ts"
 import type { LintInput, LintOptions, Result, RuleInfo } from "./types.ts"
 
-const RESULT_KEYS = new Set(["code", "message", "path", "severity", "source", "range", "documentationUrl", "pointer"])
+const RESULT_KEYS = new Set([
+  "code",
+  "message",
+  "path",
+  "severity",
+  "source",
+  "range",
+  "documentationUrl",
+  "pointer",
+  "onKey",
+  "from",
+  "related",
+  "suggest",
+  "canonical",
+])
+
+const RELATED_KEYS = new Set(["source", "path", "range", "onKey", "message"])
 
 const isPosition = (value: unknown): boolean =>
   Number.isInteger(getProp(value, "line")) && Number.isInteger(getProp(value, "character"))
@@ -26,13 +44,39 @@ const hasResultMembers = (value: JsonObject): boolean =>
   isOptionalString(value["source"]) &&
   isOptionalString(value["documentationUrl"])
 
+const isPath = (value: unknown): boolean => Array.isArray(value) && value.every(isSegment)
+
+const isOptionalBoolean = (value: unknown): boolean => value === undefined || typeof value === "boolean"
+
+/** A related location (`from`, an item of `related`). */
+const isRelated = (value: unknown): boolean =>
+  isObject(value) &&
+  Object.keys(value).every((key) => RELATED_KEYS.has(key)) &&
+  isOptionalString(value["source"]) &&
+  isOptionalString(value["message"]) &&
+  isOptionalBoolean(value["onKey"]) &&
+  isPath(value["path"]) &&
+  isRange(value["range"])
+
+/** The members of design 13's location conventions and of the catalog: `onKey`, `from`, `related`, `suggest`, `canonical`. */
+const hasExtraMembers = (value: JsonObject): boolean => {
+  const { from, related, suggest } = value
+  return (
+    isOptionalBoolean(value["onKey"]) &&
+    isOptionalString(value["canonical"]) &&
+    (from === undefined || isRelated(from)) &&
+    (related === undefined || (Array.isArray(related) && related.every(isRelated))) &&
+    (suggest === undefined || isSuggestionList(suggest))
+  )
+}
+
 /** True for a result as `lint` returns it, with no member besides its own. */
 const isResult = (value: unknown): value is Result =>
   isObject(value) &&
   Object.keys(value).every((key) => RESULT_KEYS.has(key)) &&
   hasResultMembers(value) &&
-  Array.isArray(value["path"]) &&
-  value["path"].every(isSegment) &&
+  hasExtraMembers(value) &&
+  isPath(value["path"]) &&
   isRange(value["range"])
 
 /** The results of a cache entry or a worker reply; undefined when any item is not a result. */
@@ -66,6 +110,42 @@ export const toRuleInfos = (value: unknown): RuleInfo[] | undefined => {
 }
 
 const isStringList = (value: unknown): value is string[] => Array.isArray(value) && value.every(isString)
+
+const isSuggestionList = (value: unknown): value is Suggestion[] =>
+  Array.isArray(value) &&
+  value.every((item: unknown) => item === null || ["string", "number", "boolean"].includes(typeof item))
+
+/** The results of one entry document and the rules of the rulesets that linted it. */
+export interface Run {
+  readonly results: Result[]
+  readonly rules: RuleInfo[]
+  /** What the ignore files suppressed (when they have entries to apply). */
+  readonly suppression?: RunSuppression
+}
+
+/** A run's ignore-file use: absent is none; null when present but invalid. */
+const toSuppression = (value: unknown): RunSuppression | undefined | null => {
+  if (value === undefined) return undefined
+  const used = getProp(value, "used")
+  const suppressed = getProp(value, "suppressed")
+  return isStringList(used) && Number.isInteger(suppressed) ? { used, suppressed: Number(suppressed) } : null
+}
+
+/** A run of a cache entry or a worker reply; undefined when any part is invalid. */
+export const toRun = (value: unknown): Run | undefined => {
+  const results = toResults(getProp(value, "results"))
+  const rules = toRuleInfos(getProp(value, "rules"))
+  const suppression = toSuppression(getProp(value, "suppression"))
+  if (results === undefined || rules === undefined || suppression === null) return undefined
+  return suppression === undefined ? { results, rules } : { results, rules, suppression }
+}
+
+/** What a cache entry and a worker reply hold of a run. */
+export const runBody = (run: Run): Run => ({
+  results: run.results,
+  rules: run.rules,
+  ...(run.suppression === undefined ? {} : { suppression: run.suppression }),
+})
 
 /** An input a worker can lint: a path, `{ file }`, `{ proto }` or `{ text, source }` (a parsed document cannot cross). */
 export const toInput = (value: unknown): LintInput | undefined => {
@@ -114,6 +194,9 @@ export const toOptions = (value: unknown): LintOptions => {
     ...pick(value, "allowRemote", isStringList),
     ...pick(value, "references", isReferences),
     ...pick(value, "cache", isString),
+    ...pick(value, "ignoreFiles", isStringList),
+    ...pick(value, "applyIgnoreFiles", isBoolean),
+    ...pick(value, "compat", isCompatMode),
     ...loaderOf(value["loader"]),
   }
 }

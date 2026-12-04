@@ -117,6 +117,25 @@ describe("native rules", () => {
     ])
   })
 
+  it("gives a result the severity its report forces, unless an override turns the rule off", async () => {
+    const forced = nativeRule("forced", ["Api"], {
+      check: (_node, context) => {
+        context.report({ message: "forced", severity: 0 })
+        context.report({ message: "own" })
+      },
+    })
+    expect(brief(await run([forced]))).toEqual([`forced 0  forced @${SOURCE}`, `forced 1  own @${SOURCE}`])
+    const off = await lint(
+      await memoryBundle(memoryDocument(SOURCE, document)),
+      {
+        ...ruleset([forced], { formats: [oas3] }),
+        locationOverrides: [{ source: SOURCE, path: [], rules: { forced: -1 } }],
+      },
+      {},
+    )
+    expect(brief(off)).toEqual([])
+  })
+
   it("runs rules only for their families and formats", async () => {
     const report = nativeRule("x", ["Api"], { check: (_node, context) => context.report({ message: "m" }) })
     const results = await run([

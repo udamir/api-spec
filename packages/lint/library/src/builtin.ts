@@ -1,7 +1,7 @@
 // The built-in rulesets of `@fast-lint/rulesets`, imported on first use (design 02 §2.11), the default ruleset of a
 // document's format, and compiled rulesets seen as `LoadedRuleset`s. No Node API: the embedding entry uses it.
 
-import { FastLintError, type FormatFamily, type Ruleset } from "@fast-lint/core"
+import { FastLintError, getProp, type FormatFamily, type Ruleset } from "@fast-lint/core"
 import type { ProtoDocument } from "@fast-lint/adapters"
 import type { LoadedRuleset } from "@fast-lint/loader"
 import { detectFormats, familyOf } from "@fast-lint/model"
@@ -60,14 +60,42 @@ export const protoapiFor = async (document: ProtoDocument): Promise<Ruleset> =>
 /** True for a `LoadedRuleset` (a compiled `Ruleset` has no `forSource`). */
 export const isLoaded = (ruleset: Ruleset | LoadedRuleset): ruleset is LoadedRuleset => "forSource" in ruleset
 
-/** A compiled ruleset as a `LoadedRuleset` without overrides. */
-export const asLoaded = (ruleset: Ruleset): LoadedRuleset => ({
-  source: null,
-  files: [],
-  hasOverrides: false,
-  ruleset,
-  forSource: () => ruleset,
-})
+/** The notes of a built-in preset compiled under a compat mode (the rules the mode could not change). */
+const notesOf = (ruleset: Ruleset): string[] => {
+  const notes = getProp(ruleset, "notes")
+  return Array.isArray(notes) ? notes.filter((note): note is string => typeof note === "string") : []
+}
+
+/** A compiled ruleset as a `LoadedRuleset` without overrides (with a built-in preset's compat notes). */
+export const asLoaded = (ruleset: Ruleset): LoadedRuleset => {
+  const notes = notesOf(ruleset)
+  return {
+    source: null,
+    files: [],
+    hasOverrides: false,
+    ruleset,
+    forSource: () => ruleset,
+    ...(notes.length === 0 ? {} : { notes }),
+  }
+}
+
+const DEFAULT_PRESETS = ["spectral:oas", "spectral:asyncapi", "spectral:arazzo"]
+
+const codesOf = (ruleset: Ruleset): string[] => ruleInfos(ruleset).map((info) => info.name)
+
+/**
+ * The compat notes of the built-in rulesets a run used as defaults (D-42): under `redocly`, `native` and `vacuum`, the
+ * rules the mode could not change, of each preset that has a rule among `rules` no other default preset has.
+ */
+export const defaultRulesetNotes = async (compat: CompatMode, rules: readonly RuleInfo[]): Promise<string[]> => {
+  if (compat === "auto" || compat === "spectral") return []
+  const presets = Object.entries(await builtinsFor(compat)).filter(([name]) => DEFAULT_PRESETS.includes(name))
+  const used = new Set(rules.map((rule) => rule.name))
+  return presets.flatMap(([name, preset]) => {
+    const others = new Set(presets.filter(([other]) => other !== name).flatMap(([, other]) => codesOf(other)))
+    return codesOf(preset).some((code) => used.has(code) && !others.has(code)) ? notesOf(preset) : []
+  })
+}
 
 /** The rules of a ruleset as the reporters and an overview need them, by result code (a catalog rule's display id). */
 export const ruleInfos = (ruleset: Ruleset): RuleInfo[] =>

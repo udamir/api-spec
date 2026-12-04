@@ -48,6 +48,10 @@ describe("commandOf", () => {
       cache: true,
       cacheDir: undefined,
       workers: "auto",
+      defaultFormat: true,
+      maxProblems: 100,
+      generateIgnoreFile: false,
+      reportUnusedSuppressions: false,
     })
   })
 
@@ -56,6 +60,7 @@ describe("commandOf", () => {
     argv.push("--resolver", "r.js", "-r", "rules.yaml", "-F", "warn", "-D", "--ignore-unknown-format")
     argv.push("--fail-on-unmatched-globs", "--show-documentation-url", "-v", "-q", "--ignore-references")
     argv.push("--no-cache", "--cache-dir", "c", "--workers", "3", "--spectral-compat")
+    argv.push("--generate-ignore-file", "--report-unused-suppressions", "--max-problems", "7")
     expect(settings(argv)).toEqual({
       documents: ["a.yaml", "b.yaml"],
       stdin: false,
@@ -77,6 +82,10 @@ describe("commandOf", () => {
       cache: false,
       cacheDir: "c",
       workers: 3,
+      defaultFormat: false,
+      maxProblems: 7,
+      generateIgnoreFile: true,
+      reportUnusedSuppressions: true,
     })
   })
 

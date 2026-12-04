@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { createHash } from "node:crypto"
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -87,6 +88,7 @@ const execute = async (argv: string[], options: ExecuteOptions = {}) => {
       return Promise.resolve()
     },
     readStdin: () => Promise.resolve(options.stdin ?? ""),
+    readFile: (path, encoding) => readFile(path, encoding),
     writeFile: (path, text) => {
       recorded.files[path] = text
       return Promise.resolve()

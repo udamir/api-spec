@@ -257,3 +257,26 @@ describe("related locations without a source, `from` or related places", () => {
     ])
   })
 })
+
+describe("suggestions and canonical ids", () => {
+  it("keeps a report's suggestions and a catalog rule's canonical id when it differs from the code", async () => {
+    const suggesting = nativeRule("suggesting", ["oas:Operation"], {
+      check: (_node, context) => {
+        context.report({ message: "with", suggest: ["a", "b"], documentationUrl: "https://docs/own" })
+        context.report({ message: "without", suggest: [], path: ["x"] })
+      },
+      code: "vendor-id",
+      canonical: "canonical-id",
+    })
+    const same = nativeRule("same", ["oas:Operation"], {
+      check: (_node, context) => context.report({ message: "m" }),
+      canonical: "same",
+    })
+    const results = await run([suggesting, same])
+    const of = (message: string) => results.find((result) => result.message === message)
+    expect(of("with")).toMatchObject({ code: "vendor-id", suggest: ["a", "b"], canonical: "canonical-id" })
+    expect(of("without")?.suggest).toBeUndefined()
+    expect(of("with")?.documentationUrl).toBe("https://docs/own")
+    expect(of("m")?.canonical).toBeUndefined()
+  })
+})

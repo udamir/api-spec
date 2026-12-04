@@ -30,6 +30,9 @@ export interface Location {
   readonly range: Range
 }
 
+/** A value a problem's value may have been meant as: a name, or an enum value of a schema (JSON scalars). */
+export type Suggestion = string | number | boolean | null
+
 /**
  * One lint result. The members up to `range` are Spectral's `IRuleResult`, so Spectral's formatters and consumers
  * read fast-lint results unchanged; the optional members after it carry fast-lint metadata.
@@ -48,6 +51,13 @@ export interface LintResult {
   readonly from?: RelatedLocation
   /** Further locations of the problem (Redocly's several locations, SARIF `relatedLocations`; design 13 F6). */
   readonly related?: readonly RelatedLocation[]
+  /** Values the problem's value may have been meant as (Redocly's `suggest`, its "Did you mean" lines). */
+  readonly suggest?: readonly Suggestion[]
+  /**
+   * The canonical id of the catalog rule that reported it, when it differs from `code` (design 14 §14.2: `code` is the
+   * id the configuration used; baselines and suppressions match by the canonical id).
+   */
+  readonly canonical?: string
 }
 
 /** A location a result refers to besides its own: a path in a source with its range (design 13 F6). */

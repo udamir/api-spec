@@ -1,7 +1,7 @@
 // The process the command runs in: standard streams, files, terminal detection. The only module (besides `main.ts`)
 // that touches `process`'s streams; tests pass their own `CliIO`.
 
-import { writeFile } from "node:fs/promises"
+import { readFile, writeFile } from "node:fs/promises"
 
 export interface CliIO {
   readonly cwd: string
@@ -17,6 +17,8 @@ export interface CliIO {
   stdout(text: string): Promise<void>
   stderr(text: string): Promise<void>
   readStdin(encoding: BufferEncoding): Promise<string>
+  /** The text of a linted file (Redocly's code frames); without it they show no source lines. */
+  readFile?(path: string, encoding: BufferEncoding): Promise<string>
   writeFile(path: string, text: string): Promise<void>
 }
 
@@ -52,5 +54,6 @@ export const processIO = (proc: NodeJS.Process): CliIO => ({
   stdout: (text) => write(proc.stdout, text),
   stderr: (text) => write(proc.stderr, text),
   readStdin: (encoding) => readAll(proc.stdin, encoding),
+  readFile: (path, encoding) => readFile(path, encoding),
   writeFile: (path, text) => writeFile(path, text),
 })

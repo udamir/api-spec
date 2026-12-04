@@ -1,6 +1,7 @@
 // The options of `fast-lint lint`: Spectral CLI's (same names, aliases, choices and defaults) plus the cache options.
 
 import { FORMAT_NAMES } from "@fast-lint/reporters"
+import { REDOCLY_FORMATS } from "./redocly.ts"
 import { COMPAT_MODES } from "fast-lint"
 
 export type OptionType = "string" | "boolean" | "array"
@@ -40,6 +41,23 @@ export const GLOBAL_OPTIONS: readonly OptionSpec[] = [
   { name: "help", type: "boolean", description: "Show help" },
 ]
 
+/** The ignore-file options of `lint` (Redocly's `.redocly.lint-ignore.yaml`). */
+export const IGNORE_OPTIONS: readonly OptionSpec[] = [
+  {
+    name: "generate-ignore-file",
+    type: "boolean",
+    description:
+      "write every result to .redocly.lint-ignore.yaml (next to redocly.yaml, else in the working directory) instead of reporting, as Redocly's --generate-ignore-file",
+    default: false,
+  },
+  {
+    name: "report-unused-suppressions",
+    type: "boolean",
+    description: "list the ignore-file entries that suppressed no result of the documents linted",
+    default: false,
+  },
+]
+
 /** The options of `lint`, in the order of the help text. */
 export const LINT_OPTIONS: readonly OptionSpec[] = [
   {
@@ -54,8 +72,9 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
     name: "format",
     alias: "f",
     type: "array",
-    description: "formatters to use for outputting results, more than one can be provided by using multiple flags",
-    choices: FORMAT_NAMES,
+    description:
+      "formatters to use for outputting results, more than one can be provided by using multiple flags (default codeframe in the Redocly dialect: --compat redocly)",
+    choices: [...FORMAT_NAMES, ...REDOCLY_FORMATS.filter((format) => !FORMAT_NAMES.some((name) => name === format))],
     default: "stylish",
   },
   {
@@ -68,9 +87,15 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
     name: "compat",
     type: "string",
     description:
-      "vendor profile of results: spectral writes the formats byte for byte as Spectral 6.17.1 does, quirks included; redocly, vacuum and native select those vendors' rule ids and profiles for catalog rules",
+      "vendor profile of results: spectral writes the formats byte for byte as Spectral 6.17.1 does, quirks included; redocly writes Redocly CLI 2.87.0's formats and lines; redocly, vacuum and native select those vendors' rule ids and profiles for catalog rules",
     choices: COMPAT_MODES,
     default: "auto",
+  },
+  {
+    name: "max-problems",
+    type: "string",
+    description: "problems the Redocly formats show per API, after errors first (Redocly's --max-problems)",
+    default: "100",
   },
   {
     name: "spectral-compat",
@@ -132,6 +157,7 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
     description: "worker threads for many documents: a number, or auto (by document count and CPUs)",
     default: "auto",
   },
+  ...IGNORE_OPTIONS,
 ]
 
 /** The options of `config print`. */

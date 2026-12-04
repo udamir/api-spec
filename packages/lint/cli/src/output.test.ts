@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { describe, expect, it } from "vite-plus/test"
 import type { LintSettings } from "./command.ts"
 import type { CliIO } from "./io.ts"
@@ -24,6 +25,10 @@ const settings: LintSettings = {
   cache: false,
   cacheDir: undefined,
   workers: 1,
+  defaultFormat: false,
+  maxProblems: 100,
+  generateIgnoreFile: false,
+  reportUnusedSuppressions: false,
 }
 
 describe("report", () => {
@@ -42,11 +47,15 @@ describe("report", () => {
       },
       stderr: () => Promise.resolve(),
       readStdin: () => Promise.resolve(""),
+      readFile: (path, encoding) => readFile(path, encoding),
       writeFile: () => Promise.resolve(),
     }
     const range = { start: { line: 0, character: 0 }, end: { line: 0, character: 1 } }
+    const results = [{ code: "a", message: "m", path: [], severity: 1 as const, range }]
     const outcome = {
-      results: [{ code: "a", message: "m", path: [], severity: 1 as const, range }],
+      results,
+      groups: [{ target: "<STDIN>", results, elapsed: 0 }],
+      texts: new Map<string, string>(),
       rules: [{ name: "a", description: undefined, documentationUrl: undefined, severity: 1, enabled: true }],
       version: "1.0.0",
     }

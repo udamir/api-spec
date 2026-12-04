@@ -3,14 +3,17 @@
 
 import { stat } from "node:fs/promises"
 import { isAbsolute, resolve } from "node:path"
-import { itemAt, type LintResult } from "@fast-lint/core"
+import { itemAt } from "@fast-lint/core"
 import { configReport, createLinter, VERSION, type Linter } from "fast-lint"
 import { resultCacheBase } from "./cache-dir.ts"
 import { commandOf, type Command, type LintSettings } from "./command.ts"
 import { configJson, configText } from "./config.ts"
 import { CliError, EXIT_ERROR, fail } from "./failure.ts"
+import { generateIgnoreFile, noteIgnoreFiles, noteUnusedSuppressions } from "./ignore.ts"
 import type { CliIO } from "./io.ts"
-import { report, type Outcome } from "./output.ts"
+import { report, type Linted, type Outcome } from "./output.ts"
+import type { Group } from "./redocly.ts"
+import { noteDefaultCompat, writeNotes } from "./notes.ts"
 import { listTargets } from "./targets.ts"
 
 const BUILTIN_NOTE =
@@ -44,7 +47,7 @@ const checkRulesetFile = async (ruleset: string, cwd: string): Promise<void> => 
 const loadBase = async (linter: Linter, settings: LintSettings, io: CliIO): Promise<boolean> => {
   if (settings.ruleset !== undefined) await checkRulesetFile(settings.ruleset, io.cwd)
   const base = await linter.ruleset()
-  if (!settings.quiet) for (const note of base?.notes ?? []) await io.stderr(`Note: ${note}\n`)
+  await writeNotes(base?.notes ?? [], io, settings.quiet)
   if (base !== undefined && settings.verbose) {
     const rules = Object.values(base.ruleset.rules)
     const enabled = rules.filter((rule) => rule.enabled !== false && rule.severity !== -1).length
@@ -87,28 +90,46 @@ const lintFiles = async (
   files: readonly string[],
   settings: LintSettings,
   io: CliIO,
-): Promise<LintResult[]> => {
+): Promise<Linted> => {
   const proto = files.filter((file) => PROTO.test(file))
   const targets = files.filter((file) => !PROTO.test(file) || file === proto[0])
   const each = linter.lintFiles(targets.map((file) => (PROTO.test(file) ? { proto } : file)))
-  const results: LintResult[] = []
+  const groups: Group[] = []
   let index = 0
+  let started = performance.now()
   await verboseLine(settings, io, itemAt(targets, index))
   for await (const found of each) {
-    results.push(...found)
+    groups.push({ target: itemAt(targets, index), results: found, elapsed: performance.now() - started })
+    started = performance.now()
     const next = targets[++index]
     if (next !== undefined) await verboseLine(settings, io, next)
   }
-  return results
+  return { groups, texts: new Map() }
 }
 
-const lintStdin = async (linter: Linter, settings: LintSettings, io: CliIO): Promise<LintResult[]> => {
+const lintStdin = async (linter: Linter, settings: LintSettings, io: CliIO): Promise<Linted> => {
   const source = settings.stdinFilepath ?? "<STDIN>"
   await verboseLine(settings, io, source)
-  return linter.lint({ text: await io.readStdin(settings.encoding), source })
+  const started = performance.now()
+  const text = await io.readStdin(settings.encoding)
+  const results = await linter.lint({ text, source })
+  const sources = [source, ...results.map((result) => result.source)].filter((name) => name !== undefined)
+  const texts = new Map(sources.map((name) => [name, text]))
+  return { groups: [{ target: source, results, elapsed: performance.now() - started }], texts }
 }
 
-const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome> => {
+/** What the reporters need besides the results: the configuration file, the suppressed count, the rules. */
+const outcomeOf = async (linter: Linter, linted: Linted): Promise<Outcome> => ({
+  ...linted,
+  results: linted.groups.flatMap((group) => group.results),
+  rules: linter.rules(),
+  version: VERSION,
+  config: (await linter.ruleset())?.source,
+  ignored: (await linter.suppressions()).suppressed,
+})
+
+/** Lints the targets; undefined for `--generate-ignore-file`, which writes the results instead of reporting them. */
+const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome | undefined> => {
   if (settings.resolver !== undefined) await refuseResolver(settings.resolver, io.cwd)
   const cache = resultCacheBase(settings, io.env, io.cwd)
   const linter = createLinter({
@@ -120,22 +141,30 @@ const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome> => {
     ...(cache === undefined ? {} : { cache }),
     workers: settings.workers,
     compat: settings.compat,
+    ...(settings.generateIgnoreFile ? { applyIgnoreFiles: false } : {}),
   })
   const hasRuleset = await loadBase(linter, settings, io)
+  await noteIgnoreFiles(linter, settings, io)
   const files = await targetsOf(settings, io)
+  if (settings.generateIgnoreFile) {
+    await generateIgnoreFile(linter, files, settings, io)
+    return undefined
+  }
   if (!hasRuleset) await noteDefaults(settings, io, files)
-  const results = settings.stdin ? await lintStdin(linter, settings, io) : await lintFiles(linter, files, settings, io)
-  return { results, rules: linter.rules(), version: VERSION }
+  const linted = settings.stdin ? await lintStdin(linter, settings, io) : await lintFiles(linter, files, settings, io)
+  await noteUnusedSuppressions(linter, settings, io)
+  if (!hasRuleset) await noteDefaultCompat(linter, settings.compat, io, settings.quiet)
+  return outcomeOf(linter, linted)
 }
 
 const lintCommand = async (settings: LintSettings, io: CliIO): Promise<number> => {
-  let outcome: Outcome
+  let outcome: Outcome | undefined
   try {
     outcome = await lintAll(settings, io)
   } catch (error) {
     return fail(error, settings.verbose, io)
   }
-  return report(outcome, settings, io)
+  return outcome === undefined ? 0 : report(outcome, settings, io)
 }
 
 const NO_CONFIGURATION =

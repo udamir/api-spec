@@ -2,7 +2,7 @@
 // Spectral CLI's `lint` command (documents, formats and outputs) are reproduced with its messages.
 
 import { itemAt } from "@fast-lint/core"
-import { isFormatName, type FormatName } from "@fast-lint/reporters"
+import { isFormatName } from "@fast-lint/reporters"
 import { isCompatMode, type CompatMode } from "fast-lint"
 import { invalidChoices, parseArgs, type ParsedArgs, type Value } from "./args.ts"
 import {
@@ -13,6 +13,7 @@ import {
   LINT_OPTIONS,
   type FailSeverity,
 } from "./options.ts"
+import { isRedoclyFormat, type CliFormat } from "./redocly.ts"
 import { configHelp, lintHelp, mainHelp } from "./usage.ts"
 
 export interface LintSettings {
@@ -21,7 +22,11 @@ export interface LintSettings {
   readonly stdin: boolean
   readonly encoding: BufferEncoding
   /** Each format with where it goes (`<stdout>` or a file). */
-  readonly outputs: readonly (readonly [FormatName, string])[]
+  readonly outputs: readonly (readonly [CliFormat, string])[]
+  /** No `--format`: `stylish`, or `codeframe` in the Redocly dialect. */
+  readonly defaultFormat: boolean
+  /** `--max-problems`: problems the Redocly formats show per API (default 100, Redocly's). */
+  readonly maxProblems: number
   /** `--compat` (D-54); `--spectral-compat` is `--compat spectral`. */
   readonly compat: CompatMode
   /** `--compat spectral`: the formats byte-identical to Spectral 6.17.1's, quirks included (D-11). */
@@ -44,6 +49,10 @@ export interface LintSettings {
   readonly cacheDir: string | undefined
   /** `--workers`: a count, or `auto`. */
   readonly workers: number | "auto"
+  /** `--generate-ignore-file`: write the results to the ignore file instead of reporting them. */
+  readonly generateIgnoreFile: boolean
+  /** `--report-unused-suppressions`: notes for ignore-file entries that suppressed nothing. */
+  readonly reportUnusedSuppressions: boolean
 }
 
 export type Command =
@@ -76,7 +85,7 @@ const flag = (values: ReadonlyMap<string, Value>, name: string): boolean => valu
 /** Spectral's middleware: a missing output is stdout for the first format, a string output belongs to it. */
 const outputMap = (args: ParsedArgs, formats: readonly string[]): Record<string, string> => {
   const first = itemAt(formats, 0)
-  const outputs = Object.fromEntries(Object.entries(args.outputs).filter(([format]) => isFormatName(format)))
+  const outputs = Object.fromEntries(Object.entries(args.outputs).filter(([format]) => isCliFormat(format)))
   if (Object.keys(args.outputs).length === 0) return { [first]: text(args.values, "output") ?? STDOUT }
   if (Object.keys(outputs).length >= formats.length) return outputs
   const missing = formats.find((format) => !Object.hasOwn(outputs, format))
@@ -97,9 +106,12 @@ const outputError = (formats: readonly string[], outputs: Record<string, string>
   return missing.length === 0 ? undefined : `Missing outputs for the following formats: ${missing.join(", ")}`
 }
 
-const formatsOf = (values: ReadonlyMap<string, Value>): FormatName[] => {
+/** Spectral's and Redocly's format names. */
+const isCliFormat = (name: string): name is CliFormat => isFormatName(name) || isRedoclyFormat(name)
+
+const formatsOf = (values: ReadonlyMap<string, Value>): CliFormat[] => {
   const value = values.get("format")
-  return Array.isArray(value) ? value.filter(isFormatName) : ["stylish"]
+  return Array.isArray(value) ? value.filter(isCliFormat) : ["stylish"]
 }
 
 const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, string>): LintSettings => {
@@ -112,6 +124,8 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     // the checks gave every format an output
     /* v8 ignore next */
     outputs: formats.map((format) => [format, outputs[format] ?? STDOUT] as const),
+    defaultFormat: !values.has("format"),
+    maxProblems: Number(text(values, "max-problems") ?? "100"),
     compat: compatOf(values),
     spectralCompat: compatOf(values) === "spectral",
     stdinFilepath: text(values, "stdin-filepath"),
@@ -128,6 +142,8 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     cache: values.get("cache") !== false,
     cacheDir: text(values, "cache-dir") ?? text(values, "cache-location"),
     workers: workersOf(text(values, "workers")),
+    generateIgnoreFile: flag(values, "generate-ignore-file"),
+    reportUnusedSuppressions: flag(values, "report-unused-suppressions"),
   }
 }
 
@@ -144,6 +160,14 @@ const compatError = (values: ReadonlyMap<string, Value>): string[] => {
 }
 
 const WORKERS = /^(?:auto|[1-9]\d*)$/
+
+/** `--max-problems` must be a whole number. */
+const maxProblemsError = (values: ReadonlyMap<string, Value>): string[] => {
+  const value = text(values, "max-problems")
+  return value === undefined || /^\d+$/.test(value)
+    ? []
+    : [`Argument: max-problems, Given: "${value}", Choices: 0, 1, 2, …`]
+}
 
 /** A checked `--workers` value: a count, else `auto`. */
 const workersOf = (value: string | undefined): number | "auto" =>
@@ -164,7 +188,12 @@ const usage = (message: string): Command => ({ kind: "usage", help: lintHelp(), 
 
 const lintCommand = (args: ParsedArgs, stdinIsTTY: boolean): Command => {
   if (args.unknown.length > 0) return usage(unknownMessage(args.unknown))
-  const invalid = [...invalidChoices(args, LINT_OPTIONS), ...workersError(args.values), ...compatError(args.values)]
+  const invalid = [
+    ...invalidChoices(args, LINT_OPTIONS),
+    ...workersError(args.values),
+    ...maxProblemsError(args.values),
+    ...compatError(args.values),
+  ]
   if (invalid.length > 0) return usage(`Invalid values:\n  ${invalid.join("\n  ")}`)
   const stdin = args.positionals.length === 1 && !stdinIsTTY
   if (args.positionals.length === 1 && !stdin) return usage("No documents provided.")

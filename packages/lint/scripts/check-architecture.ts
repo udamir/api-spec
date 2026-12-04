@@ -45,8 +45,9 @@ const dynamicImports = (text: string): string[] => [...text.matchAll(DYNAMIC)].m
 
 // Ajv, ajv-errors and ajv-draft-04 are the validator's test oracle only (D-49): no source file may load them.
 const FORBIDDEN = [/^@stoplight\/spectral-/, /^nimma/, /^lodash/, /^@stoplight\/json/, /^ajv/]
-// the native rule ports (C4) load only when a configuration selects a Redocly- or native-profile cell
-const LAZY_ONLY = [/^protoapi/, /^@bufbuild\//, /^@fast-lint\/functions\/native/]
+// the native rule ports (C4) load only when a configuration selects a Redocly- or native-profile cell; the Redocly
+// formats (C6) only when one is written
+const LAZY_ONLY = [/^protoapi/, /^@bufbuild\//, /^@fast-lint\/functions\/native/, /^@fast-lint\/reporters\/redocly/]
 
 const packageOf = (specifier: string, names: Set<string>): string | undefined => {
   const parts = specifier.split("/")

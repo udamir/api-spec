@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { toInput, toOptions, toResults, toRuleInfos } from "./wire.ts"
+import { runBody, toInput, toOptions, toResults, toRuleInfos, toRun } from "./wire.ts"
 
 const range = { start: { line: 0, character: 1 }, end: { line: 2, character: 3 } }
 const result = {
@@ -75,6 +75,24 @@ describe("toInput", () => {
   })
 })
 
+describe("toRun", () => {
+  const rule = { name: "r", severity: 0, enabled: true }
+  const rules = [rule]
+
+  it("reads a run with or without its ignore-file use, as runBody writes it", () => {
+    const run = { results: [], rules: [{ ...rule, description: undefined, documentationUrl: undefined }] }
+    const used = { ...run, suppression: { used: ["id"], suppressed: 2 } }
+    expect(toRun(JSON.parse(JSON.stringify(runBody(run))))).toEqual(run)
+    expect(toRun(JSON.parse(JSON.stringify(runBody({ ...used, extra: 1 } as typeof used))))).toEqual(used)
+  })
+
+  it("rejects a run whose ignore-file use is not of its shape", () => {
+    for (const suppression of [null, {}, { used: [1], suppressed: 1 }, { used: [], suppressed: 0.5 }])
+      expect(toRun({ results: [], rules, suppression })).toBeUndefined()
+    expect(toRun({ results: [], rules: 1 })).toBeUndefined()
+  })
+})
+
 describe("toOptions", () => {
   it("keeps the serializable options of their types", () => {
     const options = {
@@ -88,6 +106,9 @@ describe("toOptions", () => {
       allowRemote: ["h"],
       references: "ignore",
       cache: "/c",
+      ignoreFiles: ["/i.yaml"],
+      applyIgnoreFiles: false,
+      compat: "native",
       loader: { allowRemote: true, ignoreRuleProperties: ["x"] },
     }
     expect(toOptions(options)).toEqual(options)
@@ -100,8 +121,9 @@ describe("toOptions", () => {
   it("drops members of other types", () => {
     expect(toOptions(null)).toEqual({})
     expect(
-      toOptions({ ruleset: 1, encoding: "klingon", references: "maybe", allowRemote: "h", loader: [], discover: "no" }),
+      toOptions({ ruleset: 1, encoding: "klingon", references: "maybe", allowRemote: "h", loader: [], compat: "x" }),
     ).toEqual({})
     expect(toOptions({ loader: { allowRemote: 1, ignoreRuleProperties: "x" } })).toEqual({ loader: {} })
+    expect(toOptions({ discover: "no", ignoreFiles: [1], applyIgnoreFiles: "no" })).toEqual({})
   })
 })

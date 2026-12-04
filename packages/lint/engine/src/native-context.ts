@@ -8,11 +8,13 @@ import {
   type ModelNode,
   type NativePlace,
   type NativeReport,
+  type Suggestion,
 } from "@fast-lint/core"
 import type { RawExtras, RawPlace } from "./sink.ts"
 
 const EMPTY: JsonPath = []
 const NO_PLACES: readonly RawPlace[] = []
+const NO_SUGGESTIONS: readonly Suggestion[] = []
 
 /** The path of a place: `at` (default: the checked node, the root in `finalize`) plus `path` below it. */
 export const placePath = (place: NativePlace | NativeReport, current: ModelNode | undefined): JsonPath => {
@@ -27,15 +29,28 @@ const rawPlace = (place: NativePlace, current: ModelNode | undefined): RawPlace 
   message: place.message,
 })
 
+/** True when a report names anything beyond its path and message. */
+const hasExtras = (report: NativeReport): boolean =>
+  report.location !== undefined ||
+  report.onKey === true ||
+  report.from !== undefined ||
+  report.related !== undefined ||
+  report.suggest !== undefined ||
+  report.severity !== undefined ||
+  report.documentationUrl !== undefined
+
 /** The extras of a report; undefined when it names nothing beyond its path (the common case, no allocation). */
 export const extrasOf = (report: NativeReport, current: ModelNode | undefined): RawExtras | undefined => {
-  const { location, onKey, from, related } = report
-  if (location === undefined && onKey !== true && from === undefined && related === undefined) return undefined
+  if (!hasExtras(report)) return undefined
+  const { location, onKey, from, related, suggest, severity, documentationUrl } = report
   return {
     location,
     onKey: onKey === true,
     from: from === undefined ? undefined : rawPlace(from, current),
     related: related === undefined ? NO_PLACES : related.map((place) => rawPlace(place, current)),
+    suggest: suggest ?? NO_SUGGESTIONS,
+    severity,
+    documentationUrl,
   }
 }
 

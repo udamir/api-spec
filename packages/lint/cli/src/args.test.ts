@@ -85,7 +85,7 @@ describe("invalidChoices", () => {
   it("lists values outside the choices as yargs does", () => {
     const args = parse(["--format", "json", "--format", "xml", "--fail-severity", "fatal", "--ruleset", "x"])
     expect(invalidChoices(args, SPECS)).toEqual([
-      'Argument: format, Given: "xml", Choices: "json", "stylish", "junit", "html", "text", "teamcity", "pretty", "github-actions", "sarif", "code-climate", "gitlab", "markdown"',
+      'Argument: format, Given: "xml", Choices: "json", "stylish", "junit", "html", "text", "teamcity", "pretty", "github-actions", "sarif", "code-climate", "gitlab", "markdown", "codeframe", "checkstyle", "codeclimate", "summary"',
       'Argument: fail-severity, Given: "fatal", Choices: "error", "warn", "info", "hint"',
     ])
     expect(invalidChoices(parse(["--quiet"]), SPECS)).toEqual([])

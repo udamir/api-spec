@@ -10,6 +10,8 @@ import {
   type JsonPath,
   type Rule,
   type Segment,
+  type Suggestion,
+  type Severity,
 } from "@fast-lint/core"
 
 /** The tree a raw path belongs to: the compat trees, or a model crawled over the raw or the resolved tree. */
@@ -29,6 +31,12 @@ export interface RawExtras {
   readonly onKey: boolean
   readonly from: RawPlace | undefined
   readonly related: readonly RawPlace[]
+  /** Redocly's `suggest`; empty when the report has none. */
+  readonly suggest: readonly Suggestion[]
+  /** The severity the report forces (Redocly's `forceSeverity`); undefined: the rule's. */
+  readonly severity: Severity | undefined
+  /** The report's documentation URL (Redocly's per-report `reference`); undefined: the rule's. */
+  readonly documentationUrl: string | undefined
 }
 
 export interface RawResult {

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
@@ -46,6 +47,7 @@ const execute = async (argv: string[], cwd: string) => {
       return Promise.resolve()
     },
     readStdin: () => Promise.resolve(""),
+    readFile: (path, encoding) => readFile(path, encoding),
     writeFile: () => Promise.resolve(),
   }
   recorded.status = await run(argv, io)

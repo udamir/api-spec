@@ -1,7 +1,7 @@
 // The compiled ruleset every loader produces and the engine runs. Types only.
 
 import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
-import type { Format, FormatFamily, JsonPath, LintResult, Range, Severity, SeverityOrOff } from "./types.ts"
+import type { Format, FormatFamily, JsonPath, LintResult, Range, Severity, SeverityOrOff, Suggestion } from "./types.ts"
 
 // ---------------------------------------------------------------------------------------------------------------
 // Rule functions (Spectral's function contract)
@@ -224,6 +224,12 @@ export interface NativeReport {
   readonly from?: NativePlace
   /** Further places of the problem; kept when the rule's `locations.related` is set. */
   readonly related?: readonly NativePlace[]
+  /** Values the problem's value may have been meant as (Redocly's `suggest`); kept when non-empty. */
+  readonly suggest?: readonly Suggestion[]
+  /** The result's severity instead of the rule's (Redocly's `forceSeverity`); an override that turns the rule off wins. */
+  readonly severity?: Severity
+  /** The result's documentation URL instead of the rule's (Redocly's per-report `reference`). */
+  readonly documentationUrl?: string
 }
 
 /** A place a native rule names besides the problem's own: as in `NativeReport`, with an optional message. */
@@ -302,4 +308,10 @@ export interface Ruleset {
   readonly formats: readonly Format[]
   readonly parserOptions: ParserOptions
   readonly locationOverrides: readonly LocationOverride[]
+  /**
+   * Whose diagnostics a run reports: Spectral's (the default: `invalid-ref`, and the parser diagnostics of referenced
+   * documents whatever `parserOptions` say) or Redocly's (`redocly`: no `invalid-ref`, whose unresolved references only
+   * `no-unresolved-refs` reports, and `parserOptions` applied to every document; D-54).
+   */
+  readonly diagnostics?: "spectral" | "redocly"
 }
