@@ -164,6 +164,17 @@ describe("mergeExtends (Redocly's utils tests)", () => {
       rules: { a: "warn", c: { severity: "off" } },
     })
   })
+
+  it("reads both Arazzo sections into arazzo1, arazzo1_1Rules over arazzo1Rules (D-110)", () => {
+    const governance: Governance = {
+      rules: { a: "warn" },
+      arazzo1Rules: { a: "error", b: "warn" },
+      arazzo1_1Rules: { b: "off", c: "error" },
+    }
+    expect(rulesFor(governance, "arazzo1")).toEqual({ a: "error", b: "off", c: "error" })
+    expect(names(governance, "arazzo1", "c")).toBe(true)
+    expect(names(governance, "oas3_1", "c")).toBe(false)
+  })
 })
 
 describe("resolveConfig (Redocly's config-resolvers tests)", () => {

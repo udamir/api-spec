@@ -24,7 +24,10 @@ export const VERSION_SECTIONS = {
 
 export type LintedVersion = keyof typeof VERSION_SECTIONS
 
-/** Every rule section Redocly merges (the last four are formats fast-lint does not lint, read and kept). */
+/**
+ * Every rule section Redocly merges. `arazzo1_1Rules` is read into fast-lint's `arazzo1` version (Arazzo 1.0 and 1.1,
+ * D-110); the last three are formats fast-lint does not lint, read and kept.
+ */
 export const SECTIONS = [
   "rules",
   ...Object.values(VERSION_SECTIONS),
@@ -84,15 +87,23 @@ export const mergeExtends = (list: readonly Governance[]): Required<Governance> 
   return result
 }
 
+/**
+ * The sections one version reads, later ones winning: fast-lint's `arazzo1` lints Arazzo 1.0 and 1.1 documents, so it
+ * reads both of Redocly's Arazzo sections, `arazzo1_1Rules` (the current version) over `arazzo1Rules` (D-110).
+ */
+const versionSections = (version: LintedVersion): readonly SectionName[] =>
+  version === "arazzo1" ? ["rules", "arazzo1Rules", "arazzo1_1Rules"] : ["rules", VERSION_SECTIONS[version]]
+
 /** The settings of one version: `{ ...rules, ...<version>Rules }`. */
-export const rulesFor = (governance: Governance, version: LintedVersion): RulesMap => ({
-  ...governance.rules,
-  ...governance[VERSION_SECTIONS[version]],
-})
+export const rulesFor = (governance: Governance, version: LintedVersion): RulesMap => {
+  const settings: RulesMap = {}
+  for (const section of versionSections(version)) Object.assign(settings, governance[section])
+  return settings
+}
 
 /** True when the configuration names `rule` for `version` itself (in `rules` or the version's section). */
 export const names = (governance: Governance, version: LintedVersion, rule: string): boolean =>
-  Object.hasOwn(governance.rules ?? {}, rule) || Object.hasOwn(governance[VERSION_SECTIONS[version]] ?? {}, rule)
+  versionSections(version).some((section) => Object.hasOwn(governance[section] ?? {}, rule))
 
 /** The rule sections of a raw configuration object (anything else is left out). */
 export const sectionsOf = (node: Readonly<Record<string, unknown>>): Governance => {

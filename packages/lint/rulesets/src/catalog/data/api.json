@@ -14,7 +14,7 @@
     {"vendor":"spectral","id":"info-contact","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"spectral","id":"asyncapi-info-contact","versions":["async2","async3"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"redocly","id":"info-contact","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3"],"match":"same","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"],"async2":["off","off","off","error","off"],"async3":["off","off","off","error","off"]}},
-    {"vendor":"vacuum","id":"info-contact","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"info","recommended":false,"presets":["oas#all"]}},
+    {"vendor":"vacuum","id":"info-contact","versions":["oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"info","recommended":false,"presets":["oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-info-contact","versions":["async3"],"match":"same","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
     {"vendor":"asyncapi-parser","id":"asyncapi-info-contact","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
@@ -38,7 +38,7 @@
    "aliases": [
     {"vendor":"spectral","id":"contact-properties","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"reference","spectral":{"severity":"warn","recommended":false}},
     {"vendor":"spectral","id":"asyncapi-info-contact-properties","versions":["async2","async3"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
-    {"vendor":"vacuum","id":"contact-properties","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"partial","vacuum":{"severity":"info","recommended":false,"presets":["oas#all"]}},
+    {"vendor":"vacuum","id":"contact-properties","versions":["oas3_0","oas3_1","oas3_2"],"match":"partial","vacuum":{"severity":"info","recommended":false,"presets":["oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-info-contact-properties","versions":["async3"],"match":"same","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
     {"vendor":"asyncapi-parser","id":"asyncapi-info-contact-properties","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
@@ -63,7 +63,7 @@
     {"vendor":"spectral","id":"info-description","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"spectral","id":"asyncapi-info-description","versions":["async2","async3"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"spectral","id":"arazzo-info-description","versions":["arazzo1"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
-    {"vendor":"vacuum","id":"info-description","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}},
+    {"vendor":"vacuum","id":"info-description","versions":["oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-info-description","versions":["async3"],"match":"same","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
     {"vendor":"vacuum","id":"arazzo-info-description","versions":["arazzo1"],"match":"name","vacuum":{"severity":"warn","recommended":true,"presets":["arazzo#recommended","arazzo#all"]}},
     {"vendor":"asyncapi-parser","id":"asyncapi-info-description","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":true}}
@@ -110,7 +110,7 @@
     {"vendor":"spectral","id":"info-license","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"reference","spectral":{"severity":"warn","recommended":false}},
     {"vendor":"spectral","id":"asyncapi-info-license","versions":["async2","async3"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"redocly","id":"info-license","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same","redocly":{"oas2":["off","warn","error","error","off"],"oas3_0":["off","warn","error","error","off"],"oas3_1":["off","warn","error","error","off"],"oas3_2":["off","warn","error","error","off"]}},
-    {"vendor":"vacuum","id":"info-license","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"info","recommended":false,"presets":["oas#all"]}},
+    {"vendor":"vacuum","id":"info-license","versions":["oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"info","recommended":false,"presets":["oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-info-license","versions":["async3"],"match":"same","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
     {"vendor":"asyncapi-parser","id":"asyncapi-info-license","versions":["async2","async3"],"match":"same","spectral":{"severity":"warn","recommended":true}}
    ],
@@ -203,7 +203,7 @@
     {"vendor":"spectral","id":"asyncapi-tag-description","versions":["async2"],"match":"reference","spectral":{"severity":"warn","recommended":false}},
     {"vendor":"spectral","id":"asyncapi-3-tag-description","versions":["async3"],"match":"reference","spectral":{"severity":"warn","recommended":false}},
     {"vendor":"redocly","id":"tag-description","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3"],"match":"same/partial","redocly":{"oas2":["warn","warn","error","error","off"],"oas3_0":["warn","warn","error","error","off"],"oas3_1":["warn","warn","error","error","off"],"oas3_2":["warn","warn","error","error","off"],"async2":["warn","warn","error","error","off"],"async3":["warn","warn","error","error","off"]}},
-    {"vendor":"vacuum","id":"tag-description","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same","vacuum":{"severity":"warn","recommended":false,"presets":["oas#all"]}},
+    {"vendor":"vacuum","id":"tag-description","versions":["oas3_0","oas3_1","oas3_2"],"match":"same","vacuum":{"severity":"warn","recommended":false,"presets":["oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-3-tag-description","versions":["async3"],"match":"name","vacuum":{"severity":"info","recommended":false,"presets":["asyncapi#all"]}}
    ],
    "native": {
@@ -282,7 +282,7 @@
    "aliases": [
     {"vendor":"spectral","id":"operation-tags","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"redocly","id":"operation-tag-defined","versions":["oas2","oas3_0","oas3_1","oas3_2"],"facets":["missing"],"composite":true,"match":"partial","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"]}},
-    {"vendor":"vacuum","id":"operation-tags","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}}
+    {"vendor":"vacuum","id":"operation-tags","versions":["oas3_0","oas3_1","oas3_2"],"match":"same","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}}
    ],
    "facets": ["missing"],
    "vendorFacets": [
@@ -308,7 +308,7 @@
    "aliases": [
     {"vendor":"spectral","id":"operation-tag-defined","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"redocly","id":"operation-tag-defined","versions":["oas2","oas3_0","oas3_1","oas3_2"],"facets":["undeclared"],"composite":true,"match":"partial","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"]}},
-    {"vendor":"vacuum","id":"operation-tag-defined","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}}
+    {"vendor":"vacuum","id":"operation-tag-defined","versions":["oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}}
    ],
    "facets": ["undeclared"],
    "vendorFacets": [
@@ -501,7 +501,7 @@
     {"vendor":"spectral","id":"operation-operationId","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"reference","spectral":{"severity":"warn","recommended":true}},
     {"vendor":"spectral","id":"asyncapi-operation-operationId","versions":["async2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"redocly","id":"operation-operationId","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3"],"match":"same/partial","redocly":{"oas2":["warn","warn","error","error","off"],"oas3_0":["warn","warn","error","error","off"],"oas3_1":["warn","warn","error","error","off"],"oas3_2":["warn","warn","error","error","off"],"async2":["warn","warn","error","error","off"],"async3":["warn","warn","error","error","off"]}},
-    {"vendor":"vacuum","id":"operation-operationId","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}},
+    {"vendor":"vacuum","id":"operation-operationId","versions":["oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"error","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"asyncapi-parser","id":"asyncapi2-operation-operationId","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
    "vendorFacets": [
@@ -632,7 +632,7 @@
    "status": "core",
    "aliases": [
     {"vendor":"redocly","id":"operation-4xx-response","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas2":["off","warn","error","error","off"],"oas3_0":["off","warn","error","error","off"],"oas3_1":["off","warn","error","error","off"],"oas3_2":["off","warn","error","error","off"]}},
-    {"vendor":"vacuum","id":"operation-4xx-response","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"warn","recommended":false,"presets":["oas#all"]}}
+    {"vendor":"vacuum","id":"operation-4xx-response","versions":["oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"warn","recommended":false,"presets":["oas#all"]}}
    ],
    "vendorFacets": [
     {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
@@ -926,7 +926,7 @@
    "status": "core",
    "aliases": [
     {"vendor":"redocly","id":"no-http-verbs-in-paths","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"]}},
-    {"vendor":"vacuum","id":"no-http-verbs-in-path","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"partial","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}}
+    {"vendor":"vacuum","id":"no-http-verbs-in-path","versions":["oas3_0","oas3_1","oas3_2"],"match":"partial","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -948,7 +948,7 @@
    "status": "core",
    "aliases": [
     {"vendor":"redocly","id":"paths-kebab-case","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas2":["off","off","off","error","off"],"oas3_0":["off","off","off","error","off"],"oas3_1":["off","off","off","error","off"],"oas3_2":["off","off","off","error","off"]}},
-    {"vendor":"vacuum","id":"paths-kebab-case","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}}
+    {"vendor":"vacuum","id":"paths-kebab-case","versions":["oas3_0","oas3_1","oas3_2"],"match":"same/no-oas2","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}}
    ],
    "vendorFacets": [
     {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
@@ -1092,12 +1092,12 @@
   {
    "id": "spec-querystring-parameters",
    "families": ["oas","arazzo"],
-   "versions": ["oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2","arazzo1"],
    "category": "spec",
    "summary": "querystring parameters follow the 3.2 / Arazzo 1.1 rules.",
    "status": "core",
    "aliases": [
-    {"vendor":"redocly","id":"spec-querystring-parameters","versions":["oas3_0","oas3_1","oas3_2"],"match":"new","redocly":{"oas3_2":["error","error","error","error","error"]}}
+    {"vendor":"redocly","id":"spec-querystring-parameters","versions":["oas3_0","oas3_1","oas3_2","arazzo1"],"match":"new","redocly":{"oas3_2":["error","error","error","error","error"],"arazzo1":["warn","error","error","error","error"]}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -1214,7 +1214,7 @@
     {"vendor":"spectral","id":"asyncapi-server-variables","versions":["async2"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"redocly","id":"no-undefined-server-variable","versions":["oas3_0","oas3_1","oas3_2"],"facets":["undefined","unused"],"match":"partial","redocly":{"oas3_0":["warn","error","error","error","error"],"oas3_1":["warn","error","error","error","error"],"oas3_2":["warn","error","error","error","error"]}},
     {"vendor":"redocly","id":"no-server-variables-empty-enum","versions":["oas3_0","oas3_1","oas3_2"],"facets":["empty-enum","default-not-in-enum"],"match":"partial","redocly":{"oas3_0":["error","error","error","error","off"],"oas3_1":["error","error","error","error","error"],"oas3_2":["error","error","error","error","error"]}},
-    {"vendor":"vacuum","id":"oas3-server-variable-default","versions":["oas3_0"],"match":"partial","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}},
+    {"vendor":"vacuum","id":"oas3-server-variable-default","versions":["oas3_0"],"facets":["default-not-in-enum"],"match":"partial","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}},
     {"vendor":"vacuum","id":"asyncapi-server-variables","versions":["async3"],"match":"name","vacuum":{"severity":"error","recommended":true,"presets":["asyncapi#recommended","asyncapi#all"]}},
     {"vendor":"asyncapi-parser","id":"asyncapi2-server-variables","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
@@ -1941,7 +1941,7 @@
    "status": "core",
    "aliases": [
     {"vendor":"redocly","id":"no-schema-type-mismatch","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3","arazzo1"],"match":"new","redocly":{"oas2":["warn","error","error","error","off"],"oas3_0":["warn","error","error","error","off"],"oas3_1":["warn","error","error","error","off"],"oas3_2":["warn","error","error","error","off"],"async2":["warn","error","error","error","off"],"async3":["warn","error","error","error","off"],"arazzo1":["warn","error","error","error","off"]}},
-    {"vendor":"vacuum","id":"json-schema-type-constraint-compatible","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3","arazzo1"],"match":"partial"}
+    {"vendor":"vacuum","id":"json-schema-type-constraint-compatible","versions":[],"match":"partial"}
    ],
    "vendorFacets": [
     {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
@@ -1966,7 +1966,7 @@
    "aliases": [
     {"vendor":"redocly","id":"no-required-schema-properties-undefined","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3","arazzo1"],"match":"new","redocly":{"oas2":["warn","warn","error","error","off"],"oas3_0":["warn","warn","error","error","off"],"oas3_1":["warn","warn","error","error","off"],"oas3_2":["warn","warn","error","error","off"],"async2":["warn","warn","error","error","off"],"async3":["warn","warn","error","error","off"],"arazzo1":["warn","warn","error","error","off"]}},
     {"vendor":"vacuum","id":"required-fields-defined","versions":["oas3_0","oas3_1","oas3_2"],"match":"partial","vacuum":{"severity":"warn","recommended":false,"presets":["oas#all"]}},
-    {"vendor":"vacuum","id":"json-schema-required-properties-defined","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3","arazzo1"],"match":"partial"}
+    {"vendor":"vacuum","id":"json-schema-required-properties-defined","versions":[],"match":"partial"}
    ],
    "vendorFacets": [
     {"name":"x-webhooks","vendor":"redocly","versions":["oas3_0"],"summary":"OpenAPI 3.0 `x-webhooks` linted as webhooks (Redocly); an extension, not linted natively (D-57)"}
@@ -2135,7 +2135,7 @@
   {
    "id": "valid-schema-example",
    "families": ["oas","aas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2","async2","async3"],
+   "versions": ["oas2","oas3_0","oas3_1","oas3_2","async2"],
    "category": "examples",
    "summary": "Schema example/examples/default values validate against the schema.",
    "status": "core",
@@ -2148,7 +2148,7 @@
     {"vendor":"spectral","id":"asyncapi-payload-default","versions":["async2"],"facets":["payload-default"],"match":"reference","spectral":{"severity":"error","recommended":true}},
     {"vendor":"redocly","id":"no-invalid-schema-examples","versions":["oas2","oas3_0","oas3_1","oas3_2"],"facets":["example","examples"],"match":"partial","redocly":{"oas2":["off","warn","error","error","off"],"oas3_0":["off","warn","error","error","off"],"oas3_1":["off","warn","error","error","off"],"oas3_2":["off","warn","error","error","off"]}},
     {"vendor":"vacuum","id":"oas3-valid-schema-example","versions":["oas3_0","oas3_1","oas3_2"],"facets":["example","examples"],"composite":true,"match":"differs","vacuum":{"severity":"warn","recommended":true,"presets":["oas#recommended","oas#all"]}},
-    {"vendor":"vacuum","id":"json-schema-examples-valid","versions":["oas2","oas3_0","oas3_1","oas3_2","async2","async3"],"match":"partial"},
+    {"vendor":"vacuum","id":"json-schema-examples-valid","versions":[],"match":"partial"},
     {"vendor":"asyncapi-parser","id":"asyncapi2-schema-examples","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}},
     {"vendor":"asyncapi-parser","id":"asyncapi2-schema-default","versions":["async2"],"match":"same","spectral":{"severity":"error","recommended":true}}
    ],
@@ -3112,7 +3112,7 @@
    "summary": "Step dependsOn references steps (1.1).",
    "status": "core",
    "aliases": [
-    {"vendor":"redocly","id":"spec-step-dependsOn-defined","versions":["arazzo1"],"match":"new"}
+    {"vendor":"redocly","id":"spec-step-dependsOn-defined","versions":["arazzo1"],"match":"new","redocly":{"arazzo1":["warn","error","error","error","error"]}}
    ],
    "native": {
     "behaviour": "redocly",
@@ -3487,14 +3487,14 @@
   {
    "id": "no-api-keys-in-url",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "security",
    "summary": "API keys are not passed in the query or path.",
    "status": "pack",
    "pack": "security",
    "aliases": [
     {"vendor":"vacuum","id":"owasp-no-api-keys-in-url","versions":["oas3_0","oas3_1","oas3_2"],"match":"own","vacuum":{"severity":"error","recommended":true,"presets":["owasp"]}},
-    {"vendor":"spectral-owasp","id":"owasp:api2:2023-no-api-keys-in-url","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"name"}
+    {"vendor":"spectral-owasp","id":"owasp:api2:2023-no-api-keys-in-url","versions":["oas3_0","oas3_1","oas3_2"],"match":"name"}
    ],
    "implementations": {
     "spectral": false,
@@ -3504,14 +3504,14 @@
   {
    "id": "no-credentials-in-url",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "security",
    "summary": "Parameters do not look like credentials passed in the URL.",
    "status": "pack",
    "pack": "security",
    "aliases": [
     {"vendor":"vacuum","id":"owasp-no-credentials-in-url","versions":["oas3_0","oas3_1","oas3_2"],"match":"own","vacuum":{"severity":"error","recommended":true,"presets":["owasp"]}},
-    {"vendor":"spectral-owasp","id":"owasp:api2:2023-no-credentials-in-url","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"name"}
+    {"vendor":"spectral-owasp","id":"owasp:api2:2023-no-credentials-in-url","versions":["oas3_0","oas3_1","oas3_2"],"match":"name"}
    ],
    "implementations": {
     "spectral": false,
@@ -3521,14 +3521,14 @@
   {
    "id": "auth-insecure-schemes",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "security",
    "summary": "HTTP authorization schemes are not deprecated or insecure (negotiate, oauth 1).",
    "status": "pack",
    "pack": "security",
    "aliases": [
     {"vendor":"vacuum","id":"owasp-auth-insecure-schemes","versions":["oas3_0","oas3_1","oas3_2"],"match":"own","vacuum":{"severity":"error","recommended":true,"presets":["owasp"]}},
-    {"vendor":"spectral-owasp","id":"owasp:api2:2023-auth-insecure-schemes","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"name"}
+    {"vendor":"spectral-owasp","id":"owasp:api2:2023-auth-insecure-schemes","versions":["oas3_0","oas3_1","oas3_2"],"match":"name"}
    ],
    "implementations": {
     "spectral": false,
@@ -3608,14 +3608,14 @@
   {
    "id": "no-additionalProperties",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "security",
    "summary": "Object schemas do not allow arbitrary additionalProperties.",
    "status": "pack",
    "pack": "security",
    "aliases": [
     {"vendor":"vacuum","id":"owasp-no-additionalProperties","versions":["oas3_0","oas3_1","oas3_2"],"match":"own","vacuum":{"severity":"warn","recommended":true,"presets":["owasp"]}},
-    {"vendor":"spectral-owasp","id":"owasp:api3:2023-no-additionalProperties","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"name"}
+    {"vendor":"spectral-owasp","id":"owasp:api3:2023-no-additionalProperties","versions":["oas3_0"],"match":"name"}
    ],
    "implementations": {
     "spectral": false,
@@ -3625,14 +3625,14 @@
   {
    "id": "constrained-additionalProperties",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "security",
    "summary": "Object schemas with additionalProperties set maxProperties.",
    "status": "pack",
    "pack": "security",
    "aliases": [
     {"vendor":"vacuum","id":"owasp-constrained-additionalProperties","versions":["oas3_0","oas3_1","oas3_2"],"match":"own","vacuum":{"severity":"warn","recommended":true,"presets":["owasp"]}},
-    {"vendor":"spectral-owasp","id":"owasp:api3:2023-constrained-additionalProperties","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"name"}
+    {"vendor":"spectral-owasp","id":"owasp:api3:2023-constrained-additionalProperties","versions":["oas3_0"],"match":"name"}
    ],
    "implementations": {
     "spectral": false,
@@ -3642,13 +3642,13 @@
   {
    "id": "no-unevaluatedProperties",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_1"],
    "category": "security",
    "summary": "Object schemas do not allow arbitrary unevaluatedProperties (3.1).",
    "status": "pack",
    "pack": "security",
    "aliases": [
-    {"vendor":"spectral-owasp","id":"owasp:api3:2023-no-unevaluatedProperties","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"own"}
+    {"vendor":"spectral-owasp","id":"owasp:api3:2023-no-unevaluatedProperties","versions":["oas3_1"],"match":"own"}
    ],
    "implementations": {
     "spectral": false,
@@ -3658,13 +3658,13 @@
   {
    "id": "constrained-unevaluatedProperties",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_1"],
    "category": "security",
    "summary": "Object schemas with unevaluatedProperties set maxProperties (3.1).",
    "status": "pack",
    "pack": "security",
    "aliases": [
-    {"vendor":"spectral-owasp","id":"owasp:api3:2023-constrained-unevaluatedProperties","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"own"}
+    {"vendor":"spectral-owasp","id":"owasp:api3:2023-constrained-unevaluatedProperties","versions":["oas3_1"],"match":"own"}
    ],
    "implementations": {
     "spectral": false,
@@ -3674,14 +3674,14 @@
   {
    "id": "rate-limit",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "security",
    "summary": "Responses declare rate-limit headers.",
    "status": "pack",
    "pack": "security",
    "aliases": [
     {"vendor":"vacuum","id":"owasp-rate-limit","versions":["oas3_0","oas3_1","oas3_2"],"match":"own","vacuum":{"severity":"error","recommended":true,"presets":["owasp"]}},
-    {"vendor":"spectral-owasp","id":"owasp:api4:2023-rate-limit","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"name"}
+    {"vendor":"spectral-owasp","id":"owasp:api4:2023-rate-limit","versions":["oas3_0","oas3_1","oas3_2"],"match":"name"}
    ],
    "implementations": {
     "spectral": false,
@@ -3691,14 +3691,14 @@
   {
    "id": "rate-limit-retry-after",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "security",
    "summary": "429 responses declare a Retry-After header.",
    "status": "pack",
    "pack": "security",
    "aliases": [
     {"vendor":"vacuum","id":"owasp-rate-limit-retry-after","versions":["oas3_0","oas3_1","oas3_2"],"match":"own","vacuum":{"severity":"error","recommended":true,"presets":["owasp"]}},
-    {"vendor":"spectral-owasp","id":"owasp:api4:2023-rate-limit-retry-after","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"name"}
+    {"vendor":"spectral-owasp","id":"owasp:api4:2023-rate-limit-retry-after","versions":["oas3_0","oas3_1","oas3_2"],"match":"name"}
    ],
    "implementations": {
     "spectral": false,
@@ -3783,10 +3783,9 @@
    "pack": "security",
    "aliases": [
     {"vendor":"vacuum","id":"owasp-integer-limit","versions":["oas3_0","oas3_1","oas3_2"],"match":"own","vacuum":{"severity":"error","recommended":true,"presets":["owasp"]}},
-    {"vendor":"spectral-owasp","id":"owasp:api4:2023-integer-limit","versions":["oas2","oas3_0","oas3_1","oas3_2"],"facets":["3.1"],"match":"name"},
-    {"vendor":"spectral-owasp","id":"owasp:api4:2023-integer-limit-legacy","versions":["oas2","oas3_0","oas3_1","oas3_2"],"facets":["3.0"],"match":"name"}
+    {"vendor":"spectral-owasp","id":"owasp:api4:2023-integer-limit","versions":["oas3_1"],"match":"name"},
+    {"vendor":"spectral-owasp","id":"owasp:api4:2023-integer-limit-legacy","versions":["oas2","oas3_0"],"match":"name"}
    ],
-   "facets": ["3.1","3.0"],
    "implementations": {
     "spectral": false,
     "native": "write"
@@ -3867,10 +3866,9 @@
    "pack": "security",
    "aliases": [
     {"vendor":"vacuum","id":"owasp-security-hosts-https-oas3","versions":["oas3_0","oas3_1","oas3_2"],"match":"own","vacuum":{"severity":"error","recommended":true,"presets":["owasp"]}},
-    {"vendor":"spectral-owasp","id":"owasp:api8:2023-no-server-http","versions":["oas2","oas3_0","oas3_1","oas3_2"],"facets":["oas3"],"match":"name"},
-    {"vendor":"spectral-owasp","id":"owasp:api8:2023-no-scheme-http","versions":["oas2","oas3_0","oas3_1","oas3_2"],"facets":["oas2"],"match":"name"}
+    {"vendor":"spectral-owasp","id":"owasp:api8:2023-no-server-http","versions":["oas3_0","oas3_1","oas3_2"],"match":"name"},
+    {"vendor":"spectral-owasp","id":"owasp:api8:2023-no-scheme-http","versions":["oas2"],"match":"name"}
    ],
-   "facets": ["oas3","oas2"],
    "implementations": {
     "spectral": false,
     "native": "write"
@@ -3930,13 +3928,13 @@
   {
    "id": "inventory-access",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "security",
    "summary": "Servers declare x-internal (whether they are public).",
    "status": "pack",
    "pack": "security",
    "aliases": [
-    {"vendor":"spectral-owasp","id":"owasp:api9:2023-inventory-access","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"own"}
+    {"vendor":"spectral-owasp","id":"owasp:api9:2023-inventory-access","versions":["oas3_0","oas3_1","oas3_2"],"match":"own"}
    ],
    "implementations": {
     "spectral": false,
@@ -3946,13 +3944,13 @@
   {
    "id": "inventory-environment",
    "families": ["oas"],
-   "versions": ["oas2","oas3_0","oas3_1","oas3_2"],
+   "versions": ["oas3_0","oas3_1","oas3_2"],
    "category": "security",
    "summary": "Server descriptions name their environment.",
    "status": "pack",
    "pack": "security",
    "aliases": [
-    {"vendor":"spectral-owasp","id":"owasp:api9:2023-inventory-environment","versions":["oas2","oas3_0","oas3_1","oas3_2"],"match":"own"}
+    {"vendor":"spectral-owasp","id":"owasp:api9:2023-inventory-environment","versions":["oas3_0","oas3_1","oas3_2"],"match":"own"}
    ],
    "implementations": {
     "spectral": false,

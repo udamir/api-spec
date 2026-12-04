@@ -73,6 +73,21 @@ const VACUUM_FORMAT_VERSIONS: Record<string, readonly string[]> = {
 }
 const REDOCLY_SECTIONS = new Set<string>(API_VERSIONS)
 
+/**
+ * Redocly's preset sections as catalog versions: fast-lint's `arazzo1` is Arazzo 1.0 and 1.1, so Redocly's `arazzo1_1`
+ * section is the `arazzo1` row of a rule that has no `arazzo1` section (the 1.1-only rules; every rule both sections
+ * list has the same severities in both). Other sections fast-lint does not lint are left out.
+ */
+const redoclySections = (presets: unknown): [string, unknown][] => {
+  if (presets === null || typeof presets !== "object" || Array.isArray(presets)) return []
+  const entries = Object.entries(presets)
+  const hasArazzo1 = entries.some(([section]) => section === "arazzo1")
+  return entries.flatMap(([section, row]): [string, unknown][] => {
+    if (section === "arazzo1_1" && !hasArazzo1) return [["arazzo1", row]]
+    return REDOCLY_SECTIONS.has(section) ? [[section, row]] : []
+  })
+}
+
 const ordered = (versions: Iterable<string>): string[] => {
   const set = new Set(versions)
   return [...API_VERSIONS, "proto"].filter((version) => set.has(version))
@@ -86,7 +101,7 @@ interface Sources {
   readonly spectralDefaults: Map<string, { severity: string; recommended: boolean }>
   /** The defaults of parser-js's own rules (`ASYNCAPI_PARSER_DEFINITION`). */
   readonly parserDefaults: Map<string, { severity: string; recommended: boolean }>
-  readonly vacuum: Map<string, { formats: string[] }>
+  readonly vacuum: Map<string, { formats: string[]; family: string | undefined }>
   readonly vendorRules: Record<string, unknown>
 }
 
@@ -129,8 +144,8 @@ const readSources = (design: string): Sources => {
   for (const [name, rule] of Object.entries(ASYNCAPI_PARSER_DEFINITION.rules))
     sources.parserDefaults.set(name, { severity: severityName(rule.severity), recommended: rule.recommended !== false })
   const arazzo = Object.keys(ARAZZO_DEFINITION.rules)
-  const vacuum = read(join(tools, "data/vacuum.json")) as { id: string; formats?: string[] }[]
-  for (const rule of vacuum) sources.vacuum.set(rule.id, { formats: rule.formats ?? [] })
+  const vacuum = read(join(tools, "data/vacuum.json")) as { id: string; formats?: string[]; family?: string }[]
+  for (const rule of vacuum) sources.vacuum.set(rule.id, { formats: rule.formats ?? [], family: rule.family })
   const redocly = read(join(GH, "redocly-compat-analysis/results/catalog.json")) as {
     rows: { rule: string; family: string; match: string }[]
   }
@@ -156,6 +171,8 @@ const readSources = (design: string): Sources => {
 // ------------------------------------------------------------------ aliases
 
 const vacuumVersions = (id: string, sources: Sources, ruleVersions: readonly string[]): string[] => {
+  // vacuum's JSON Schema document mode lints standalone JSON Schema files, which fast-lint does not: no API cells
+  if (sources.vacuum.get(id)?.family === "json-schema") return []
   const formats = sources.vacuum.get(id)?.formats ?? []
   const versions = ordered(formats.flatMap((format) => VACUUM_FORMAT_VERSIONS[format] ?? []))
   const own = intersect(versions, ruleVersions)
@@ -178,11 +195,7 @@ const aliasVersions = (alias: Json, sources: Sources, ruleVersions: readonly str
     case "spectral":
       return intersect(sources.spectralVersions.get(id) ?? scoped ?? ruleVersions, ruleVersions)
     case "redocly": {
-      const presets = alias["presets"]
-      const sections =
-        presets !== null && typeof presets === "object"
-          ? Object.keys(presets).filter((key) => REDOCLY_SECTIONS.has(key))
-          : []
+      const sections = redoclySections(alias["presets"]).map(([section]) => section)
       if (sections.length > 0) return intersect(scoped ?? ordered(sections), ruleVersions)
       const families = (alias["families"] as string[] | undefined) ?? []
       const fromFamilies = ordered(
@@ -200,10 +213,9 @@ const aliasVersions = (alias: Json, sources: Sources, ruleVersions: readonly str
 }
 
 const redoclyRows = (presets: unknown, versions: readonly string[]): Json | undefined => {
-  if (presets === null || typeof presets !== "object" || Array.isArray(presets)) return undefined
   const rows: Json = {}
-  for (const [section, row] of Object.entries(presets)) {
-    if (!REDOCLY_SECTIONS.has(section) || !versions.includes(section)) continue
+  for (const [section, row] of redoclySections(presets)) {
+    if (!versions.includes(section)) continue
     rows[section] = String(row)
       .split("/")
       .map((cell) => (cell === "-" ? null : cell))
