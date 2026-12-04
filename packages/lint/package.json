@@ -9,10 +9,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "vp check",
     "check:arch": "node scripts/check-architecture.ts",
+    "check:catalog": "node --conditions=source scripts/catalog/check.ts",
+    "catalog:generate": "node --conditions=source scripts/catalog/generate.ts",
     "test": "vp test run",
     "coverage": "vp test run --coverage",
     "build": "pnpm -r --filter \"./packages/*\" run build",
-    "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm coverage && pnpm build",
+    "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm coverage && pnpm build",
     "fast-lint": "node --conditions=source packages/cli/src/main.ts"
   },
   "devDependencies": {

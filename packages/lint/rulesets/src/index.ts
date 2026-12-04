@@ -1,5 +1,6 @@
 // Public API of @fast-lint/rulesets: the built-in rulesets as compiled IR (`spectral:oas`, `spectral:asyncapi`,
-// `fast-lint:protoapi`), the `buf.yaml` configuration of the protoapi ruleset, and the definitions behind them.
+// `fast-lint:protoapi`), the `buf.yaml` configuration of the protoapi ruleset, the definitions behind them, and the
+// unified rule catalog (loaded on first use).
 
 import { ASYNCAPI_DEFINITION } from "./asyncapi/definition.ts"
 import { compileBuiltinRuleset } from "./compile.ts"
@@ -10,6 +11,7 @@ import type { BuiltinRuleset } from "./types.ts"
 import { FORMAT_WORLDS } from "./worlds.ts"
 
 export { givenTargets, resolveAlias, type Aliases, type FormatWorlds } from "./aliases.ts"
+export * from "./catalog/index.ts"
 export { compileBuiltinRuleset, type BuiltinCompileOptions, type FunctionRegistry } from "./compile.ts"
 export { builtinFunctions, documentSchemaFunctions } from "./functions.ts"
 export { DEFAULT_BUF_CONFIG, type BufLintConfig } from "./protoapi/config.ts"

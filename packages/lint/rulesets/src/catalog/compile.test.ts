@@ -1,0 +1,121 @@
+import type { Rule } from "@fast-lint/core"
+import { aas2, oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@fast-lint/model"
+import { describe, expect, it } from "vite-plus/test"
+import { fixtureCatalog, fixtureRulesets } from "../../test/catalog-fixture.ts"
+import { explicitSettings } from "./cells.ts"
+import { applyCompat } from "./compat.ts"
+import { compileCatalog } from "./compile.ts"
+import { presetSettings } from "./presets.ts"
+import { spectralImplementation } from "./spectral.ts"
+import type { CellSetting, ImplementationProvider } from "./types.ts"
+
+const catalog = fixtureCatalog()
+const rulesets = fixtureRulesets()
+const spectral = spectralImplementation(rulesets)
+const compile = (settings: CellSetting[], implementations: ImplementationProvider[] = [spectral]) =>
+  compileCatalog({ catalog, settings, implementations })
+const explicit = (dialect: Parameters<typeof explicitSettings>[1], id: string, severity: unknown, layer = "file") =>
+  explicitSettings(catalog, dialect, id, { severity, layer }) ?? []
+
+describe("compileCatalog", () => {
+  it("compiles a Spectral preset to today's Spectral rules, with the result code separate from the name", () => {
+    const { ruleset, missing, notes } = compile(presetSettings(catalog, "spectral:oas"))
+    expect(Object.keys(ruleset.rules)).toEqual(["tag-description", "path-params", "dup"])
+    const tag = ruleset.rules["tag-description"]
+    expect(tag).toMatchObject({ code: "tag-description", canonical: "tag-description", severity: 1, enabled: true })
+    expect(tag?.formats).toBe(rulesets["spectral:oas"]?.rules["tag-description"]?.formats)
+    expect(ruleset.rules["path-params"]).toMatchObject({ canonical: "path-params", severity: 0 })
+    expect(ruleset.rules["dup"]).toMatchObject({ enabled: false, severity: 3, formats: [oas2, oas3_0] })
+    expect(ruleset.formats).toEqual([oas2, oas3, oas3_0])
+    expect(ruleset.parserOptions).toEqual({ duplicateKeys: 0, incompatibleValues: 0 })
+    expect(missing).toEqual([])
+    expect(notes).toEqual([])
+  })
+
+  it("names further IR rules of one display id #2, #3 and restricts their formats to the cells' versions", () => {
+    const settings = [
+      ...explicit("spectral", "tag-description", "warn"),
+      ...explicit("spectral", "tag-description", "error").filter(({ cell }) => cell.version === "oas3_1"),
+    ]
+    const { ruleset } = compile(settings)
+    expect(Object.keys(ruleset.rules)).toEqual(["tag-description", "tag-description#2"])
+    expect(ruleset.rules["tag-description"]?.formats).toEqual([oas2, oas3_0, oas3_2])
+    expect(ruleset.rules["tag-description#2"]).toMatchObject({
+      code: "tag-description",
+      severity: 0,
+      formats: [oas3_1],
+    })
+  })
+
+  it("lists cells no implementation covers yet", () => {
+    const { ruleset, missing } = compile(presetSettings(catalog, "redocly:recommended"))
+    expect(ruleset.rules).toEqual({})
+    expect(missing).toEqual([
+      { rule: "tag-description", profile: "redocly", displayId: "tag-description", versions: ["oas2", "oas3_0"] },
+    ])
+  })
+
+  it("compiles a Spectral composite alias once, noting a target whose different setting is not applied", () => {
+    const same = compile(explicit("spectral", "path-params", "warn"))
+    expect(Object.keys(same.ruleset.rules)).toEqual(["path-params"])
+    expect(same.notes).toEqual([])
+    const differing = [...explicit("spectral", "path-params", "warn")]
+    const last = differing.at(-1)
+    if (last !== undefined) differing.push({ ...last, setting: { ...last.setting, severity: 0 } })
+    const { ruleset, notes } = compile(differing)
+    expect(Object.keys(ruleset.rules)).toEqual(["path-params"])
+    expect(notes).toEqual([
+      '"path-params" also implements "no-identical-paths", whose different setting is not applied',
+    ])
+  })
+
+  it("compiles vendor-only cells only through their vendor's profile", () => {
+    const redocly = compile(presetSettings(catalog, "redocly:recommended"), [native])
+    expect(redocly.ruleset.rules["tag-description"]?.formats).toEqual([oas2, oas3_0])
+    expect(redocly.ruleset.rules["tag-description"]?.locations).toEqual({
+      missingMember: "member",
+      keys: true,
+      related: true,
+    })
+    const asSpectral = applyCompat(catalog, presetSettings(catalog, "redocly:recommended"), "spectral").settings
+    const spectralRun = compile(asSpectral, [native])
+    expect(Object.keys(spectralRun.ruleset.rules)).toEqual(["tag-description"])
+    expect(spectralRun.missing).toEqual([])
+    expect(spectralRun.ruleset.rules["tag-description"]?.locations).toBeUndefined()
+    const forged = explicit("native", "tag-description", "warn").map(({ setting }) => ({
+      cell: { rule: "tag-description", version: "oas3_0" as const, facet: "x-webhooks" },
+      setting,
+    }))
+    expect(compile(forged, [native]).ruleset.rules).toEqual({})
+  })
+
+  it("gives a rule without formats the formats of its versions, and ignores cells of unknown rules", () => {
+    const unknown = {
+      cell: { rule: "nope", version: "oas2" as const, facet: null },
+      setting: explicit("spectral", "dup", "warn")[0]!.setting,
+    }
+    const { ruleset } = compile([...explicit("spectral", "asyncapi-tag-description", "warn"), unknown])
+    expect(ruleset.rules["asyncapi-tag-description"]?.formats).toEqual([aas2])
+    const all = compile(explicit("native", "spectral-only", "warn"))
+    expect(all.ruleset.rules["spectral-only"]).toMatchObject({ code: "spectral-only", formats: [oas2, oas3_0] })
+    expect(all.ruleset.rules["spectral-only"]?.locations).toBeUndefined()
+  })
+})
+
+const native: ImplementationProvider = ({ rule, versions }) =>
+  rule.id === "tag-description" ? [{ rule: nativeRule, versions }] : []
+
+const nativeRule: Rule = {
+  type: "native",
+  name: "native-tag-description",
+  description: null,
+  message: null,
+  severity: 1,
+  recommended: true,
+  formats: null,
+  documentationUrl: null,
+  on: ["Tag"],
+  needs: "raw",
+  options: {},
+  families: null,
+}

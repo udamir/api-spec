@@ -1,0 +1,186 @@
+// Cells → IR (design 14 §14.2, chapter 13 F3): the cells of each catalog rule with equal settings form a group; each
+// group is implemented by the providers (the Spectral rules today, native rules from C4) and becomes IR rules
+// restricted to the group's versions. An IR rule's result code is the setting's display id, separate from its name:
+// the name is the display id, with `#2`, `#3`, ... for further rules of the same display id.
+
+import { setOwn, type Format, type ParserOptions, type Rule, type RuleLocations } from "@fast-lint/core"
+import { cellKey } from "./cells.ts"
+import type {
+  Catalog,
+  CatalogRule,
+  CellSetting,
+  CompiledCatalog,
+  ImplementationProvider,
+  ImplementedRule,
+  MissingImplementation,
+  Profile,
+  Setting,
+  Version,
+} from "./types.ts"
+import { orderVersions, restrictFormats, versionFormats } from "./versions.ts"
+
+export interface CatalogCompileOptions {
+  readonly catalog: Catalog
+  /** The winning setting of each cell (a later setting of the same cell replaces an earlier one; layers merge in C3). */
+  readonly settings: readonly CellSetting[]
+  /** Tried in order for each group; each covers what it can. */
+  readonly implementations: readonly ImplementationProvider[]
+}
+
+interface Group {
+  readonly rule: CatalogRule
+  readonly setting: Setting
+  readonly versions: Set<Version>
+  readonly facets: Set<string | null>
+}
+
+const PARSER_OPTIONS: ParserOptions = { duplicateKeys: 0, incompatibleValues: 0 }
+
+/** A vendor-only cell is set only through its vendor, under the vendor's profile (owner decision 2026-12-04). */
+const allowed = (rule: CatalogRule, { cell, setting }: CellSetting): boolean => {
+  const facet = rule.vendorFacets.find((item) => item.name === cell.facet)
+  return facet === undefined || (setting.origin.vendor === facet.vendor && setting.profile === facet.vendor)
+}
+
+/** Cells with equal settings compile together: everything an implementation or a result depends on. */
+const settingKey = (setting: Setting): string =>
+  JSON.stringify([
+    setting.profile,
+    setting.displayId,
+    setting.enabled,
+    setting.severity,
+    setting.options,
+    setting.origin.vendor,
+    setting.origin.alias,
+  ])
+
+const groupsOf = (catalog: Catalog, settings: readonly CellSetting[]): Group[] => {
+  const winners = new Map<string, CellSetting>()
+  for (const item of settings) winners.set(cellKey(item.cell), item)
+  const groups = new Map<string, Group>()
+  for (const item of winners.values()) {
+    const rule = catalog.rules.get(item.cell.rule)
+    if (rule === undefined || !allowed(rule, item)) continue
+    const key = `${rule.id}\u0000${settingKey(item.setting)}`
+    const group = groups.get(key) ?? { rule, setting: item.setting, versions: new Set(), facets: new Set() }
+    group.versions.add(item.cell.version)
+    group.facets.add(item.cell.facet)
+    groups.set(key, group)
+  }
+  return [...groups.values()]
+}
+
+/** The versions an IR rule was emitted for, and the setting it was emitted under. */
+interface Emitted {
+  readonly versions: Set<Version>
+  readonly key: string
+}
+
+interface Run {
+  readonly providers: readonly ImplementationProvider[]
+  readonly emitted: Map<Rule, Emitted>
+  readonly notes: string[]
+}
+
+/** Keeps the versions of a piece not yet emitted (a composite alias implements several catalog rules with one rule). */
+const fresh = (piece: ImplementedRule, group: Group, run: Run): Version[] => {
+  const key = settingKey(group.setting)
+  const done = run.emitted.get(piece.rule) ?? { versions: new Set<Version>(), key }
+  run.emitted.set(piece.rule, done)
+  const versions = piece.versions.filter((version) => !done.versions.has(version))
+  if (versions.length < piece.versions.length && done.key !== key)
+    run.notes.push(
+      `"${group.setting.displayId}" also implements "${group.rule.id}", whose different setting is not applied`,
+    )
+  versions.forEach((version) => done.versions.add(version))
+  return versions
+}
+
+/** What the providers give for a group, and the versions none covers. */
+const implement = (group: Group, run: Run): { pieces: ImplementedRule[]; missing: Version[] } => {
+  const request = {
+    rule: group.rule,
+    setting: group.setting,
+    versions: orderVersions(group.versions),
+    facets: [...group.facets],
+  }
+  const pieces: ImplementedRule[] = []
+  const covered = new Set<Version>()
+  for (const piece of run.providers.flatMap((provider) => provider(request))) {
+    piece.versions.forEach((version) => covered.add(version))
+    const versions = fresh(piece, group, run)
+    if (versions.length > 0) pieces.push({ rule: piece.rule, versions })
+  }
+  return { pieces, missing: request.versions.filter((version) => !covered.has(version)) }
+}
+
+/**
+ * The location conventions of a profile (chapter 13 F1, F2, F6): Redocly's and the native profile keep the missing
+ * member, key ranges and related locations; the Spectral profile keeps the implementation's (Spectral's by default).
+ */
+const PROFILE_LOCATIONS: Readonly<Record<Profile, RuleLocations | undefined>> = {
+  spectral: undefined,
+  redocly: { missingMember: "member", keys: true, related: true },
+  native: { missingMember: "member", keys: true, related: true },
+}
+
+const irRule = (piece: ImplementedRule, group: Group, name: string): Rule & { readonly formats: readonly Format[] } => {
+  const base = piece.rule
+  const formats = base.formats === null ? versionFormats(piece.versions) : restrictFormats(base.formats, piece.versions)
+  return {
+    ...base,
+    name,
+    code: group.setting.displayId,
+    canonical: group.rule.id,
+    severity: group.setting.severity,
+    enabled: group.setting.enabled,
+    formats,
+    ...locationsOf(base, group.setting.profile),
+  }
+}
+
+/**
+ * A Spectral implementation serving the native profile of a Spectral-only rule keeps Spectral's conventions (its
+ * results are Spectral's until a native port replaces it); every other rule gets its profile's.
+ */
+const locationsOf = (base: Rule, profile: Profile): { readonly locations?: RuleLocations } => {
+  const locations = base.type === "spectral" ? undefined : PROFILE_LOCATIONS[profile]
+  return locations === undefined ? {} : { locations }
+}
+
+/** The display id for the first IR rule of a display id, then `#2`, `#3`, ... */
+const namer = (): ((displayId: string) => string) => {
+  const counts = new Map<string, number>()
+  return (displayId) => {
+    const count = (counts.get(displayId) ?? 0) + 1
+    counts.set(displayId, count)
+    return count === 1 ? displayId : `${displayId}#${count}`
+  }
+}
+
+/** Compiles cell settings to an IR ruleset; groups no provider covers are listed as missing, not compiled. */
+export const compileCatalog = ({ catalog, settings, implementations }: CatalogCompileOptions): CompiledCatalog => {
+  const rules: Record<string, Rule> = {}
+  const formats = new Set<Format>()
+  const missing: MissingImplementation[] = []
+  const run: Run = { providers: implementations, emitted: new Map(), notes: [] }
+  const nameOf = namer()
+  for (const group of groupsOf(catalog, settings)) {
+    const result = implement(group, run)
+    for (const piece of result.pieces) {
+      const name = nameOf(group.setting.displayId)
+      const rule = irRule(piece, group, name)
+      rule.formats.forEach((format) => formats.add(format))
+      setOwn(rules, name, rule)
+    }
+    if (result.missing.length > 0) {
+      const { profile, displayId } = group.setting
+      missing.push({ rule: group.rule.id, profile, displayId, versions: result.missing })
+    }
+  }
+  return {
+    ruleset: { rules, formats: [...formats], parserOptions: PARSER_OPTIONS, locationOverrides: [] },
+    missing,
+    notes: run.notes,
+  }
+}
