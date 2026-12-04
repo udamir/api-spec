@@ -1,0 +1,83 @@
+apis:
+  main:
+    root: ./openapi.yaml
+rules:
+  rule/pattern-properties:
+    subject: { type: PatternProperties }
+    assertions: { pattern: "^\\^" }
+  rule/webhooks:
+    subject: { type: WebhooksMap }
+    assertions: { casing: kebab-case }
+  rule/path-items:
+    subject: { type: NamedPathItems }
+    assertions: { required: [shared] }
+  rule/implicit:
+    subject: { type: ImplicitFlow, property: authorizationUrl }
+    assertions: { pattern: "^https:" }
+  rule/pkce:
+    subject: { type: XUsePkce, property: useAuthorizationCodeFlow }
+    assertions: { const: true }
+  rule/callback-keys:
+    subject: { type: CallbacksMap }
+    assertions: { enum: [onEvent] }
+  rule/callback:
+    subject: { type: Callback }
+    assertions: { pattern: "/^\\{\\$request/" }
+  rule/media-in-error:
+    subject: { type: MediaTypesMap }
+    where:
+      - subject: { type: Response, matchParentKeys: "/^4/" }
+        assertions: { defined: true }
+    assertions: { required: [application/problem+json] }
+  rule/tags-sorted:
+    subject: { type: Root, property: tags }
+    assertions: { sortOrder: { direction: desc, property: name } }
+  rule/merged-where:
+    subject: { type: Operation, property: summary }
+    where:
+      - subject: { type: Operation, filterOutParentKeys: [delete] }
+        assertions: { mutuallyRequired: [summary, operationId] }
+    assertions: { maxLength: 10 }
+  rule/schema-ref:
+    subject: { type: MediaType, property: schema }
+    assertions:
+      schema:
+        type: object
+        properties: { id: { type: integer } }
+        required: [id]
+  rule/ref-on-property:
+    subject: { type: Response, property: content }
+    assertions: { ref: false }
+  rule/no-ref-components:
+    subject: { type: Schema }
+    where:
+      - subject: { type: NamedSchemas }
+        assertions: { defined: true }
+    assertions: { ref: true }
+  rule/mutually-exclusive:
+    subject: { type: Parameter }
+    assertions: { mutuallyExclusive: [example, examples] }
+  rule/contains:
+    subject: { type: Schema, property: required }
+    assertions: { contains: [id] }
+  rule/off:
+    subject: { type: Info, property: title }
+    severity: off
+    assertions: { const: never }
+  rule/warn:
+    subject: { type: Info, property: title }
+    severity: warn
+    reference: https://example.com/rules/warn
+    message: ""
+    assertions: { minLength: 100 }
+  rule/unknown-type:
+    subject: { type: Workflow }
+    assertions: { defined: true }
+  rule/version:
+    subject: { type: Info, property: version }
+    assertions: { const: "1.0.0" }
+oas3_1Rules:
+  rule/version:
+    subject: { type: Info, property: version }
+    message: "3.1: {{problems}}"
+    assertions: { const: "3.1.0" }

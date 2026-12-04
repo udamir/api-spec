@@ -34,3 +34,33 @@ export {
   type AssertionKeyword,
   type CanonicalProperty,
 } from "./vocabulary.ts"
+export {
+  applyAssertions as redoclyApplyAssertions,
+  getAssertsToApply as redoclyAssertsToApply,
+  keyPredicates as redoclyKeyPredicates,
+  RedoclyAssertionError,
+  runAssertion as redoclyRunAssertion,
+  type CustomAssertions,
+} from "./redocly/apply.ts"
+export {
+  asserts as REDOCLY_ASSERTS,
+  buildAssertCustomFunction as redoclyCustomFunction,
+  type CustomFunction as RedoclyCustomFunction,
+} from "./redocly/asserts.ts"
+export { Location as RedoclyLocation, type LocationSource as RedoclyLocationSource } from "./redocly/location.ts"
+export {
+  positionOf as redoclyTypePosition,
+  TYPE_TABLES as REDOCLY_TYPES,
+  type RedoclyVersion,
+} from "./redocly/positions.ts"
+export {
+  redoclyRule,
+  VERSION_FORMATS as REDOCLY_VERSION_FORMATS,
+  type RedoclyRuleCompilation,
+  type RedoclyRuleInput,
+} from "./redocly/rule.ts"
+export type {
+  AssertionContext as RedoclyAssertionContext,
+  AssertResult as RedoclyAssertResult,
+} from "./redocly/types.ts"
+export { getIntersectionLength as redoclyIntersectionLength, isOrdered as redoclyIsOrdered } from "./redocly/utils.ts"

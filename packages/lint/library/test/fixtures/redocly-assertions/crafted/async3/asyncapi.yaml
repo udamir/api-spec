@@ -1,0 +1,39 @@
+asyncapi: 3.0.0
+info:
+  title: Crafted
+  version: 1.0.0
+  tags:
+    - name: one
+servers:
+  a:
+    host: a.example.com
+    protocol: mqtt
+  b:
+    host: b.example.com
+    protocol: mqtt
+channels:
+  user_signedUp:
+    address: 'user/{id}'
+    servers:
+      - $ref: '#/servers/a'
+      - $ref: '#/servers/b'
+    messages:
+      signedUp:
+        payload:
+          type: string
+  orders:
+    address: orders
+operations:
+  sendSignedUp:
+    action: send
+    channel:
+      $ref: '#/channels/user_signedUp'
+    messages:
+      - $ref: '#/channels/user_signedUp/messages/signedUp'
+    reply:
+      channel:
+        $ref: '#/channels/orders'
+  onOrder:
+    action: receive
+    channel:
+      $ref: '#/channels/orders'

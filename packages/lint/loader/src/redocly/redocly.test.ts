@@ -353,10 +353,8 @@ describe("the Redocly layer", () => {
       0,
     ])
     expect(cells.find(({ cell }) => cell.rule === "document-schema")?.setting.strength).toBe("preset")
-    expect(layer.notes).toEqual([
-      "1 configurable rules (rule/a) are not compiled yet: Redocly assertions come with a later release",
-      "unknown Redocly rules (not run): nope, overlay-only",
-    ])
+    expect(layer.notes).toEqual(["unknown Redocly rules (not run): nope, overlay-only"])
+    expect(layer.view(null, []).custom).toEqual(["rule/a"])
     expect(governanceOf(config.governance.rules)).toContain("info-contact")
   })
 
@@ -372,8 +370,6 @@ describe("the Redocly layer", () => {
     expect(severity(`${DIR}/a.yaml`)).toBe(0)
     expect(layer.view(`${DIR}/a.yaml`, [])).toBe(layer.view(`${DIR}/a.yaml`, []))
     expect(severity(`${DIR}/other.yaml`)).toBe(-1)
-    const many = "rules:\n" + ["a", "b", "c", "d"].map((id) => `  rule/${id}: { subject: { type: Tag } }\n`).join("")
-    expect(redoclyLayer(catalog, await read(many)).notes[0]).toContain("(rule/a, rule/b, rule/c, …)")
   })
 })
 

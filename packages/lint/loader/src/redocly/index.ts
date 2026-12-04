@@ -3,13 +3,14 @@
 // takes that API's merged configuration). Loaded through `import()` by `loadRuleset`, never at startup.
 
 import { relative } from "node:path"
-import type { Ruleset } from "@fast-lint/core"
-import type { Catalog, CellSetting, CompatMode, ImplementationProvider } from "@fast-lint/rulesets"
+import { errorMessage, type Ruleset } from "@fast-lint/core"
+import type { Catalog, CompatMode, ImplementationProvider } from "@fast-lint/rulesets"
 import { RulesetValidationError } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { LayeredRuleset } from "../layers/loaded.ts"
 import type { Layer, LayerView } from "../layers/types.ts"
-import { isRedoclySeverity, redoclyCells, settingParts, type ConfigurableRule, type RedoclyCells } from "./cells.ts"
+import { isRedoclySeverity, redoclyCells, settingParts, type RedoclyCells } from "./cells.ts"
+import { compileConfigurable, type ConfigurableRules } from "./configurable.ts"
 import { LINTED_VERSIONS, rulesFor, type Governance } from "./governance.ts"
 import type { RedoclyPlugin } from "./plugins.ts"
 import { readRedoclyConfig, type RedoclyApi, type RedoclyConfig } from "./read.ts"
@@ -50,11 +51,27 @@ const assertionErrors = (assertions: unknown, plugins: readonly RedoclyPlugin[])
       : [`Plugin ${id} doesn't export assertions function with name ${fn}.`]
   })
 
-const checkConfig = (config: RedoclyConfig): void => {
+/** Redocly's errors of configurable rule definitions (a misused assertion, a missing `type` or `assertions`). */
+const definitionErrors = (catalog: Catalog, governance: Governance, plugins: readonly RedoclyPlugin[]): string[] => {
+  try {
+    compileConfigurable(redoclyCells({ catalog, governance, own: [], layer: "" }).configurable, plugins)
+    return []
+  } catch (error) {
+    return [errorMessage(error)]
+  }
+}
+
+const checkConfig = (config: RedoclyConfig, catalog: Catalog): void => {
   const messages = [
     ...governanceErrors(config.governance, config.plugins, ""),
     ...config.apis.flatMap((api) => governanceErrors(api.governance, config.plugins, `apis.${api.alias}: `)),
   ]
+  if (messages.length === 0)
+    messages.push(
+      ...[config.governance, ...config.apis.map((api) => api.governance)].flatMap((governance) =>
+        definitionErrors(catalog, governance, config.plugins),
+      ),
+    )
   const unique = [...new Set(messages)]
   if (unique.length > 0)
     throw new AggregateError(
@@ -65,38 +82,38 @@ const checkConfig = (config: RedoclyConfig): void => {
     )
 }
 
-const noteOf = (cells: RedoclyCells): string[] => {
-  const notes: string[] = []
-  const configurable = [...new Set(cells.configurable.map((rule: ConfigurableRule) => rule.id))]
-  if (configurable.length > 0)
-    notes.push(
-      `${String(configurable.length)} configurable rules (${configurable.slice(0, 3).join(", ")}${configurable.length > 3 ? ", …" : ""}) are not compiled yet: Redocly assertions come with a later release`,
-    )
+const noteOf = (cells: RedoclyCells, configurable: ConfigurableRules): string[] => {
+  const notes: string[] = [...configurable.notes]
   if (cells.unknown.length > 0) notes.push(`unknown Redocly rules (not run): ${cells.unknown.join(", ")}`)
   return notes
 }
 
-const EMPTY_RULES: Readonly<Record<string, never>> = {}
+const REDOCLY_PARSER_OPTIONS = { duplicateKeys: 0, incompatibleValues: -1 } as const
 
-const view = (key: string, cells: readonly CellSetting[]): LayerView => ({
+const view = (key: string, cells: RedoclyCells, configurable: ConfigurableRules): LayerView => ({
   key,
-  cells,
-  rules: EMPTY_RULES,
-  custom: [],
-  formats: [],
+  cells: [...cells.cells.values()],
+  rules: configurable.rules,
+  custom: Object.keys(configurable.rules),
+  formats: configurable.formats,
   locationOverrides: [],
+  // Redocly reports neither Spectral's incompatible-value parser diagnostic (a number as a mapping key) nor its
+  // `invalid-ref` diagnostics (D-54): unresolved references are `no-unresolved-refs`'
+  parserOptions: REDOCLY_PARSER_OPTIONS,
+  diagnostics: "redocly",
 })
 
 /** The layer of a Redocly configuration. */
 export const redoclyLayer = (catalog: Catalog, config: RedoclyConfig): Layer => {
   const root = redoclyCells({ catalog, governance: config.governance, own: config.own, layer: config.file })
-  const rootView = view("root", [...root.cells.values()])
+  const rootRules = compileConfigurable(root.configurable, config.plugins)
+  const rootView = view("root", root, rootRules)
   const apiViews = new Map<RedoclyApi, LayerView>()
   const apiView = (api: RedoclyApi): LayerView => {
     let known = apiViews.get(api)
     if (known === undefined) {
       const cells = redoclyCells({ catalog, governance: api.governance, own: api.own, layer: config.file })
-      known = view(`api:${api.alias}`, [...cells.cells.values()])
+      known = view(`api:${api.alias}`, cells, compileConfigurable(cells.configurable, config.plugins))
       apiViews.set(api, known)
     }
     return known
@@ -105,7 +122,7 @@ export const redoclyLayer = (catalog: Catalog, config: RedoclyConfig): Layer => 
     file: config.file,
     dialect: "redocly",
     files: config.files,
-    notes: noteOf(root),
+    notes: noteOf(root, rootRules),
     scoped: config.apis.some((api) => api.root !== undefined),
     view(source) {
       const api =
@@ -120,7 +137,7 @@ export const redoclyLayer = (catalog: Catalog, config: RedoclyConfig): Layer => 
 /** Reads a `redocly.yaml` and checks what fast-lint cannot run. */
 export const readChecked = async (file: string, options: RedoclyLoadOptions): Promise<RedoclyConfig> => {
   const config = await readRedoclyConfig(file, options)
-  checkConfig(config)
+  checkConfig(config, options.catalog)
   return config
 }
 
