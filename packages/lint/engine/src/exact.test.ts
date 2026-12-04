@@ -99,6 +99,20 @@ describe("exact suppressions", () => {
     )
   })
 
+  it("list the entries that suppressed a result, each once, in the order of first use", async () => {
+    const counters = stats()
+    const summaryEntry = { source: SOURCE, path: [...OPERATION, "summary"], rules: ["summary"] }
+    const byCode = { source: SOURCE, path: [...OPERATION, "summary"], rules: ["operation-summary"] }
+    const unused = { source: SOURCE, path: OPERATION, rules: ["summary"] }
+    const ref = { source: SOURCE, path: ["components", "schemas", "Gone", "$ref"], rules: ["invalid-ref"] }
+    await run([unused, summaryEntry, byCode, ref], counters)
+    expect(counters.usedSuppressions).toEqual([ref, summaryEntry, byCode])
+    expect(counters.suppressed).toBe(2)
+    const none = stats()
+    await run(undefined, none)
+    expect(none.usedSuppressions).toBeUndefined()
+  })
+
   it("name rules without a result code, canonical id or aliases by their name", async () => {
     const lintPlain = async (rules: string[]) =>
       brief(

@@ -19,6 +19,9 @@ export {
   type RulesetValidationErrorCode,
   type SourceContext,
 } from "./errors.ts"
+export type { IgnoreReadOptions } from "./ignore/index.ts"
+export { ignoreFileText, loadIgnoreFile, REDOCLY_IGNORE_FILE } from "./ignore/lazy.ts"
+export type { IgnoreEntry, IgnoreFile, IgnoreFormat, IgnoredProblem, LintedDocument } from "./ignore/types.ts"
 export { compatImporter, defaultIO, type LoaderIO, type ModuleImporter } from "./io.ts"
 export type { ConfigReport, ReportRule, ReportSetting } from "./layers/report.ts"
 export { describeConfiguration, loadRuleset, loadVendorFiles, type LoadOptions } from "./load.ts"

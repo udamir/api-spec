@@ -52,8 +52,13 @@ export interface LintStats {
   modelNodes: number
   /** True when the resolved tree was built. */
   resolved: boolean
-  /** Results removed by `LintOptions.suppressions` (set when suppressions are given). */
+  /** Results removed by `LintOptions.suppressions`, one per distinct result (set when suppressions are given). */
   suppressed?: number
+  /**
+   * The entries of `LintOptions.suppressions` that removed at least one result, in the order of first use (set when
+   * suppressions are given): an ignore file's entries missing here suppressed nothing in this document.
+   */
+  usedSuppressions?: readonly ExactSuppression[]
 }
 
 /** A document a host has already parsed (and bundled): what `lintDocument` lints. */

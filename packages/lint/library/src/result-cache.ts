@@ -10,9 +10,8 @@ import { join } from "node:path"
 import { threadId } from "node:worker_threads"
 import { getProp, isString } from "@fast-lint/core"
 import { sha256 } from "./fingerprint.ts"
-import type { Result, RuleInfo } from "./types.ts"
 import { VERSION } from "./version.ts"
-import { toResults, toRuleInfos } from "./wire.ts"
+import { runBody, toRun, type Run } from "./wire.ts"
 
 const SCHEMA = "fast-lint-results/1"
 
@@ -34,11 +33,7 @@ export interface Probe {
   readonly hash: string
 }
 
-/** The results of one entry document and the rules of the rulesets that linted it. */
-export interface Run {
-  readonly results: Result[]
-  readonly rules: RuleInfo[]
-}
+export type { Run } from "./wire.ts"
 
 /** Every other document a bundle tried to read: its id with the hash of its text, or undefined when unreadable. */
 export type Trace = ReadonlyMap<string, string | undefined>
@@ -91,9 +86,7 @@ const runOf = (text: string): Run | undefined => {
   } catch {
     return undefined
   }
-  const results = toResults(getProp(value, "results"))
-  const rules = toRuleInfos(getProp(value, "rules"))
-  return results === undefined || rules === undefined ? undefined : { results, rules }
+  return toRun(value)
 }
 
 export class ResultStore {
@@ -134,7 +127,7 @@ export class ResultStore {
   /** Stores a run; nothing is stored for a bundle that read or probed a remote document. Failures are ignored. */
   async write(probe: Probe, trace: Trace, run: Run): Promise<void> {
     if ([...trace.keys()].some(isRemote)) return
-    const body = JSON.stringify({ results: run.results, rules: run.rules })
+    const body = JSON.stringify(runBody(run))
     const header: Header = {
       schema: SCHEMA,
       slot: probe.slot,

@@ -174,6 +174,9 @@ export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOption
   await checkpoint(options.signal)
   run.stats.resolved = run.inventory.isResolved
   results.push(...ruleResults(run, exact))
-  if (options.suppressions !== undefined) run.stats.suppressed = exact.count
+  if (options.suppressions !== undefined) {
+    run.stats.suppressed = exact.count
+    run.stats.usedSuppressions = exact.used
+  }
   return prepareResults(results)
 }

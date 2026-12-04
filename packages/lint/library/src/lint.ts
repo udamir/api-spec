@@ -6,18 +6,28 @@ import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import type { ParsedDocument, ReadFile, Ruleset } from "@fast-lint/core"
 import { parseDocument } from "@fast-lint/adapters"
-import { lint as lintBundle, type LintOptions as EngineOptions } from "@fast-lint/engine"
+import { lint as lintBundle, type LintOptions as EngineOptions, type LintStats } from "@fast-lint/engine"
 import type { LoadedRuleset } from "@fast-lint/loader"
 import { bundle, type BundleOptions } from "@fast-lint/resolver"
 import { ruleInfos } from "./builtin.ts"
 import { lintMany } from "./files.ts"
 import { checkCompat } from "./compat.ts"
 import { environmentKey, optionsKey, rulesetFingerprint, sha256 } from "./fingerprint.ts"
-import { cachedPath, readInput, unitOf, type Unit } from "./input.ts"
+import { loadIgnores, newStats, writeIgnoreFile, type Ignores } from "./ignore.ts"
+import { cachedPath, inputPath, readInput, unitOf, type Unit } from "./input.ts"
 import { ResultStore, resultsDirectory, type CacheKeys, type Probe, type Run } from "./result-cache.ts"
 import { withPointers } from "./results.ts"
 import { discoverChoice, loadChoice, rulesetFor, type Choice, type Selection } from "./select.ts"
-import type { Linter, LintInput, LintOptions, Result, RuleInfo } from "./types.ts"
+import type {
+  GeneratedIgnoreFile,
+  LintedResults,
+  Linter,
+  LintInput,
+  LintOptions,
+  Result,
+  RuleInfo,
+  SuppressionReport,
+} from "./types.ts"
 
 const fetchText = async (uri: string): Promise<string> => {
   const response = await fetch(uri)
@@ -66,21 +76,38 @@ export const closedBundle: BundleOptions = {
   },
 }
 
-const engineOptions = (options: LintOptions): EngineOptions => ({
+const engineOptions = (options: LintOptions, ignores: Ignores, stats: LintStats): EngineOptions => ({
   ...(options.ignoreUnknownFormat === undefined ? {} : { ignoreUnknownFormat: options.ignoreUnknownFormat }),
   ...(options.signal === undefined ? {} : { signal: options.signal }),
+  ...(ignores.suppressions.length === 0 ? {} : { suppressions: ignores.suppressions, stats }),
 })
 
 interface Choices {
   readonly given: Choice | undefined
   readonly discovered: Choice | undefined
+  readonly ignores: Ignores
 }
+
+/** The selection of a run with the linter's ignore files. */
+type RunSelection = Selection & { readonly ignores: Ignores }
+
+/** What one run's units used of the ignore files. */
+interface Tally {
+  readonly used: Set<string>
+  suppressed: number
+}
+
+const withSuppression = (run: Run, tally: Tally, ignores: Ignores): Run =>
+  ignores.suppressions.length === 0
+    ? run
+    : { ...run, suppression: { used: [...tally.used], suppressed: tally.suppressed } }
 
 /** The linter; `run`, `store`, `selection` and `remember` serve `lintFiles` and the workers (`serve.ts`). */
 export class FileLinter implements Linter {
   readonly options: LintOptions
   readonly #keys: CacheKeys | undefined
   #base: Promise<Choices> | undefined
+  #ignores: Ignores | undefined
   #store: Promise<ResultStore | undefined> | undefined
   readonly #rules = new Map<string, RuleInfo>()
   readonly #infos = new WeakMap<Ruleset, RuleInfo[]>()
@@ -111,15 +138,36 @@ export class FileLinter implements Linter {
 
   /** Lints one input; returns its results with the rules of every ruleset that linted it. */
   async run(input: LintInput): Promise<Run> {
+    const run = await this.#run(input)
+    this.account(input, run)
+    return run
+  }
+
+  async suppressions(): Promise<SuppressionReport> {
+    return (await this.#choices()).ignores.report()
+  }
+
+  async generateIgnoreFile(linted: readonly LintedResults[]): Promise<GeneratedIgnoreFile> {
+    const { ignores } = await this.#choices()
+    return writeIgnoreFile(ignores, linted, this.options.cwd ?? process.cwd())
+  }
+
+  /** Records what a run of `input` (its own, a cached one or a worker's) used of the ignore files. */
+  account(input: LintInput, run: Run): void {
+    this.#ignores?.account(inputPath(input, this.options), run.results, run.suppression)
+  }
+
+  async #run(input: LintInput): Promise<Run> {
     const selection = await this.selection()
     const store = await this.store()
     const probe = store === undefined ? undefined : await this.probe(store, input)
     if (store !== undefined && probe !== undefined) return this.#runCached(probe, store, selection)
     const used: RuleInfo[] = []
     const results: Result[] = []
+    const tally: Tally = { used: new Set(), suppressed: 0 }
     for (const unit of await readInput(input, this.options))
-      results.push(...(await this.#lintUnit(unit, selection, used)))
-    return { results, rules: used }
+      results.push(...(await this.#lintUnit(unit, selection, { used, tally })))
+    return withSuppression({ results, rules: used }, tally, selection.ignores)
   }
 
   /** Reads a JSON or YAML document named by its path for a cache lookup; undefined for any other input. */
@@ -134,7 +182,7 @@ export class FileLinter implements Linter {
     return this.#store
   }
 
-  async selection(): Promise<Selection> {
+  async selection(): Promise<RunSelection> {
     const { compat } = this.options
     return {
       ...(await this.#choices()),
@@ -159,7 +207,9 @@ export class FileLinter implements Linter {
     const discovered = given === undefined && options.discover !== false ? await discoverChoice(options) : undefined
     const base = given ?? discovered
     if (base?.kind === "loaded") this.remember(this.#infosOf(base.loaded.ruleset))
-    return { given, discovered }
+    const ignores = await loadIgnores(options, base)
+    this.#ignores = ignores
+    return { given, discovered, ignores }
   }
 
   async #openStore(): Promise<ResultStore | undefined> {
@@ -172,11 +222,11 @@ export class FileLinter implements Linter {
   }
 
   async #cacheKeys(): Promise<CacheKeys | undefined> {
-    const { given, discovered } = await this.#choices()
+    const { given, discovered, ignores } = await this.#choices()
     const ruleset = await rulesetFingerprint(this.options, given ?? discovered)
     return ruleset === undefined
       ? undefined
-      : { environment: environmentKey(), ruleset, options: optionsKey(this.options) }
+      : { environment: environmentKey(), ruleset, options: `${optionsKey(this.options)}${ignores.key}` }
   }
 
   #infosOf(ruleset: Ruleset): RuleInfo[] {
@@ -187,7 +237,7 @@ export class FileLinter implements Linter {
     return infos
   }
 
-  async #runCached(probe: Probe, store: ResultStore, selection: Selection): Promise<Run> {
+  async #runCached(probe: Probe, store: ResultStore, selection: RunSelection): Promise<Run> {
     const hit = await store.read(probe)
     if (hit !== undefined) {
       this.remember(hit.rules)
@@ -195,13 +245,19 @@ export class FileLinter implements Linter {
     }
     const trace: Trace = new Map()
     const rules: RuleInfo[] = []
-    const results = await this.#lintUnit(unitOf(parseDocument(probe.text, probe.file)), selection, rules, trace)
-    const run = { results, rules }
+    const tally: Tally = { used: new Set(), suppressed: 0 }
+    const unit = unitOf(parseDocument(probe.text, probe.file))
+    const results = await this.#lintUnit(unit, selection, { used: rules, tally, trace })
+    const run = withSuppression({ results, rules }, tally, selection.ignores)
     await store.write(probe, trace, run)
     return run
   }
 
-  async #lintUnit(unit: Unit, selection: Selection, used: RuleInfo[], trace?: Trace): Promise<Result[]> {
+  async #lintUnit(
+    unit: Unit,
+    selection: RunSelection,
+    { used, tally, trace }: { used: RuleInfo[]; tally: Tally; trace?: Trace },
+  ): Promise<Result[]> {
     const document = unit.document
     const bundled = await bundle(document, unit.proto === undefined ? bundleOptions(this.options, trace) : closedBundle)
     if (trace !== undefined) for (const id of bundled.missing) trace.set(id, trace.get(id))
@@ -210,7 +266,10 @@ export class FileLinter implements Linter {
     const infos = this.#infosOf(ruleset)
     this.remember(infos)
     used.push(...infos)
-    return withPointers(await lintBundle(bundled, ruleset, engineOptions(this.options)))
+    const stats = newStats()
+    const results = await lintBundle(bundled, ruleset, engineOptions(this.options, selection.ignores, stats))
+    selection.ignores.collect(stats, tally)
+    return withPointers(results)
   }
 }
 

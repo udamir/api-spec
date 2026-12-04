@@ -7,7 +7,7 @@ import type { MessagePort } from "node:worker_threads"
 import { getProp, isString } from "@fast-lint/core"
 import { FileLinter } from "./lint.ts"
 import type { CacheKeys } from "./result-cache.ts"
-import { toInput, toOptions } from "./wire.ts"
+import { runBody, toInput, toOptions } from "./wire.ts"
 
 /** The port the worker talks through (`parentPort`, or one end of a `MessageChannel` in tests). */
 export type ServePort = Pick<MessagePort, "on" | "postMessage" | "close">
@@ -26,7 +26,7 @@ const handle = async (linter: FileLinter, port: ServePort, message: unknown): Pr
   try {
     if (input === undefined) throw new Error("Not a lint input")
     const run = await linter.run(input)
-    port.postMessage({ results: run.results, rules: run.rules })
+    port.postMessage(runBody(run))
   } catch {
     port.postMessage({ failed: true })
   }

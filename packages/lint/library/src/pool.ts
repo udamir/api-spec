@@ -3,10 +3,9 @@
 // loses only its current task, which the caller lints again in its own thread; the order of results is the caller's.
 
 import { Worker } from "node:worker_threads"
-import { getProp } from "@fast-lint/core"
 import type { CacheKeys, Run } from "./result-cache.ts"
 import type { LintInput, LintOptions } from "./types.ts"
-import { toResults, toRuleInfos } from "./wire.ts"
+import { toRun } from "./wire.ts"
 
 /** One input to lint; `index` is its place in the caller's order. */
 export interface Task {
@@ -36,11 +35,7 @@ const ENTRY = workerEntry(import.meta.url)
 export const spawnWorker: Spawn = (setup) => new Worker(ENTRY.url, { ...ENTRY.options, workerData: setup })
 
 /** A worker's reply: a run, or undefined for a failed task (or a message of any other shape). */
-const runOf = (value: unknown): Run | undefined => {
-  const results = toResults(getProp(value, "results"))
-  const rules = toRuleInfos(getProp(value, "rules"))
-  return results === undefined || rules === undefined ? undefined : { results, rules }
-}
+const runOf = toRun
 
 export class Pool {
   readonly #queue: Task[]

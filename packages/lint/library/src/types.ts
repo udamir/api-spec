@@ -80,6 +80,63 @@ export interface LintOptions {
    * cache key. An unknown mode throws `FastLintError("unsupported-input")`.
    */
   readonly compat?: CompatMode
+  /**
+   * Ignore files: exact-pointer suppressions by file, rule and pointer in Redocly's `.redocly.lint-ignore.yaml` format
+   * (design 13 F8). A result is suppressed when an entry names its file, its exact pointer (a missing member kept, as
+   * the Redocly and native profiles report it) and its rule: the id as written or, for a Redocly id, the catalog rule
+   * it is an alias of, whatever display id or profile the rule runs under. Default: the file next to every `redocly.yaml`
+   * the configuration is built from, else (unless `discover` is false) `.redocly.lint-ignore.yaml` in `cwd`, as
+   * Redocly CLI finds it. A list replaces that (relative to `cwd`); `[]` reads none. Part of the result cache key.
+   */
+  readonly ignoreFiles?: readonly string[]
+  /**
+   * False: the ignore files are read (for `Linter.generateIgnoreFile` and `Linter.suppressions`) but suppress nothing,
+   * as for Redocly's `--generate-ignore-file`. Default true.
+   */
+  readonly applyIgnoreFiles?: boolean
+}
+
+/** An entry of an ignore file that suppressed no result of the documents linted. */
+export interface UnusedSuppression {
+  /** The ignore file. */
+  readonly ignoreFile: string
+  /** The document as the ignore file names it, and resolved. */
+  readonly file: string
+  readonly source: string
+  /** The rule id and pointer as written. */
+  readonly rule: string
+  readonly pointer: string
+}
+
+/** What the ignore files did so far. */
+export interface SuppressionReport {
+  /** The ignore files read. */
+  readonly files: readonly string[]
+  /** Their distinct entries (file, rule, pointer). */
+  readonly entries: number
+  /** Results the entries suppressed (Redocly's "explicitly ignored" problems). */
+  readonly suppressed: number
+  /**
+   * Entries that suppressed nothing, among the files linted so far: the entry documents and the files their results
+   * (suppressed or not) are in. A referenced file with no result at all is not counted as linted.
+   */
+  readonly unused: readonly UnusedSuppression[]
+  /** What could not be read in the ignore files, one line each (`<file>: <what>`). */
+  readonly notes: readonly string[]
+}
+
+/** The results of one linted document, for `Linter.generateIgnoreFile`. */
+export interface LintedResults {
+  /** The entry document (relative to `cwd`). */
+  readonly document: string
+  readonly results: readonly Result[]
+}
+
+/** A written ignore file. */
+export interface GeneratedIgnoreFile {
+  readonly file: string
+  /** The problems written (results without a file are not). */
+  readonly problems: number
 }
 
 /** What the reporters and a ruleset overview need to know about one rule. */
@@ -107,6 +164,14 @@ export interface Linter {
   ruleset(): Promise<LoadedRuleset | undefined>
   /** The rules of every ruleset used so far: the given or discovered one first, then built-in ones in order of use. */
   rules(): readonly RuleInfo[]
+  /** What the ignore files suppressed in the documents linted so far, and their entries that suppressed nothing. */
+  suppressions(): Promise<SuppressionReport>
+  /**
+   * Redocly's `--generate-ignore-file`: writes the ignore file (the first of `ignoreFiles`, else next to the
+   * configuration's `redocly.yaml`, else in `cwd`) with every result of the documents, keeping the entries of other
+   * files. Lint with `applyIgnoreFiles: false` first, so results already ignored are written again (as Redocly does).
+   */
+  generateIgnoreFile(linted: readonly LintedResults[]): Promise<GeneratedIgnoreFile>
 }
 
 /** A document a host has already parsed and bundled (design 02 §2.12): the data is read, never modified. */

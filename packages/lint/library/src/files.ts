@@ -17,6 +17,8 @@ export interface Session {
   probe(store: ResultStore, input: LintInput): Promise<Probe | undefined>
   run(input: LintInput): Promise<Run>
   remember(infos: readonly RuleInfo[]): void
+  /** Records a run not made by `run` (a cache hit, a worker's): what it used of the ignore files. */
+  account(input: LintInput, run: Run): void
 }
 
 /** Documents per worker in `"auto"` mode: below twice this, the documents are linted in this thread. */
@@ -95,6 +97,7 @@ const settle = async (session: Session, item: Planned, run: Run | undefined): Pr
   const done = item.hit ?? run
   if (done === undefined) return (await session.run(item.input)).results
   session.remember(done.rules)
+  session.account(item.input, done)
   return done.results
 }
 
