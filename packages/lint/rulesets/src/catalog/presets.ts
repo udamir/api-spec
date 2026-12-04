@@ -120,14 +120,23 @@ const vacuumPreset = (catalog: Catalog, name: string, mode: PresetMode): CellSet
 const nativeSeverity = (rule: CatalogRule): PresetSeverity =>
   rule.native?.severity ?? rule.aliases.find((alias) => alias.spectral !== undefined)?.spectral?.severity ?? "warn"
 
+/**
+ * The options a rule cannot run without (no native default): those of Redocly's `all`, the one vendor preset that
+ * enables such rules (`allowedValues: [application/json]` of the mime-type rules, D-86). `fast-lint:all` sets them.
+ */
+const requiredOptions = (rule: CatalogRule): Readonly<Record<string, unknown>> | undefined =>
+  rule.aliases.find((alias) => alias.redoclyOptions?.all !== undefined)?.redoclyOptions?.all
+
 const nativePreset = (catalog: Catalog, name: string, all: boolean): CellSetting[] =>
   [...catalog.rules.values()]
-    .filter((rule) => rule.status === "core")
-    .flatMap((rule) => {
-      return settingsOf({ rule, alias: null }, nativeSeverity(rule), name, {
+    // API rules: protobuf modules keep `fast-lint:protoapi` and their `buf.yaml` (D-38)
+    .filter((rule) => rule.status === "core" && !rule.versions.includes("proto"))
+    .flatMap((rule) =>
+      settingsOf({ rule, alias: null }, nativeSeverity(rule), name, {
         enabled: all || rule.native?.recommended === true,
-      })
-    })
+        options: all ? requiredOptions(rule) : undefined,
+      }),
+    )
 
 /**
  * The cell settings of a preset, marked `preset` (the merge ranks explicit settings above them, D-55). `mode` is the

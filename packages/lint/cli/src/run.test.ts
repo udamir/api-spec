@@ -169,7 +169,7 @@ describe("run: lint", () => {
     expect((await execute(["lint", "doc.yaml"], { cwd: join(base, "discover") })).status).toBe(1)
     const none = await execute(["lint", "good.yaml", "-f", "json"])
     expect(none.err).toBe(
-      "No --ruleset and no .spectral.* file found: linting with the built-in ruleset of each document's format (spectral:oas, spectral:asyncapi)\n",
+      "No --ruleset and no configuration file (fast-lint.yaml, .spectral.*, redocly.yaml) found: linting with fast-lint:recommended\n",
     )
     expect(none.out).toContain('"code": "')
     const quiet = await execute(["lint", "-q", "-f", "json"], { stdin: "openapi: 3.0.3\ninfo: {}\n" })

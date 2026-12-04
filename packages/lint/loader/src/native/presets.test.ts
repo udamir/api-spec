@@ -1,0 +1,51 @@
+import type { Ruleset } from "@fast-lint/core"
+import { describe, expect, it } from "vite-plus/test"
+import type { LoaderIO } from "../io.ts"
+import { loadRuleset } from "../load.ts"
+
+const memory = (files: Readonly<Record<string, string>>): Partial<LoaderIO> => ({
+  readFile: (file) =>
+    files[file] === undefined ? Promise.reject(new Error(`ENOENT: ${file}`)) : Promise.resolve(files[file] ?? ""),
+  listDirectory: () => Promise.resolve(undefined),
+})
+
+const load = (config: string, options: Parameters<typeof loadRuleset>[1] = {}) =>
+  loadRuleset("/p/fast-lint.yaml", { io: memory({ "/p/fast-lint.yaml": config }), ...options })
+
+const enabled = (ruleset: Ruleset): Set<string | undefined> =>
+  new Set(
+    Object.values(ruleset.rules)
+      .filter((rule) => rule.enabled !== false)
+      .map((rule) => rule.canonical),
+  )
+
+describe("fast-lint.yaml extending the native presets", () => {
+  it("extends fast-lint:recommended and changes its rules by canonical id", async () => {
+    const loaded = await load(
+      "extends: fast-lint:recommended\nrules:\n  operation-summary: off\n  tags-alphabetical: error\n",
+    )
+    const rules = loaded.ruleset.rules
+    expect(enabled(loaded.ruleset).size).toBe(105)
+    expect(rules["operation-summary"]?.enabled).toBe(false)
+    expect(rules["tags-alphabetical"]).toMatchObject({ enabled: true, severity: 0, code: "tags-alphabetical" })
+    expect(rules["operation-tags"]).toMatchObject({ enabled: true, severity: 1, canonical: "operation-tags" })
+  })
+
+  it("takes Spectral's extends modes and fast-lint:all", async () => {
+    expect(enabled((await load("extends: [[fast-lint:recommended, all]]\n")).ruleset).size).toBe(138)
+    expect(enabled((await load("extends: [[fast-lint:recommended, off]]\n")).ruleset).size).toBe(0)
+    expect(enabled((await load("extends: fast-lint:all\n")).ruleset).size).toBe(138)
+  })
+
+  it("uses a given built-in of that name, and rejects unknown built-in names", async () => {
+    const given: Ruleset = {
+      rules: {},
+      formats: [],
+      parserOptions: { duplicateKeys: 0, incompatibleValues: 0 },
+      locationOverrides: [],
+    }
+    const loaded = await load("extends: fast-lint:recommended\n", { builtins: { "fast-lint:recommended": given } })
+    expect(Object.keys(loaded.ruleset.rules)).toEqual([])
+    await expect(load("extends: fast-lint:nothing\n")).rejects.toThrow("Invalid fast-lint configuration")
+  })
+})

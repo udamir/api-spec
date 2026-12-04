@@ -1,7 +1,7 @@
 {
   "name": "@fast-lint/rulesets",
   "version": "0.1.0",
-  "description": "Built-in rulesets: spectral:oas, spectral:asyncapi, fast-lint:protoapi (buf lint)",
+  "description": "Built-in rulesets: fast-lint:recommended, fast-lint:all, spectral:oas, spectral:asyncapi, spectral:arazzo, fast-lint:protoapi (buf lint), over the unified rule catalog",
   "license": "MIT",
   "type": "module",
   "files": [

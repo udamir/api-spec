@@ -64,7 +64,11 @@ describe("compat and the Spectral presets", () => {
 
   it("gives vacuum's ids as result codes, for built-in names, defaults and extending rulesets", async () => {
     expect(await codes({ ruleset: "spectral:oas", compat: "vacuum" })).toEqual(["oas3-example-external-check"])
-    expect(await codes({ discover: false, compat: "vacuum" })).toEqual(["oas3-example-external-check"])
+    // the default, fast-lint:recommended, with vacuum's ids where vacuum has the rule
+    expect(await codes({ discover: false })).toContain("no-example-value-and-externalValue")
+    const vacuum = await codes({ discover: false, compat: "vacuum" })
+    expect(vacuum).toContain("oas3-example-external-check")
+    expect(vacuum).not.toContain("no-example-value-and-externalValue")
     clearRulesetCache()
     expect(await codes({ ruleset, compat: "vacuum" })).toEqual(["oas3-example-external-check"])
     expect(await codes({ ruleset, compat: "vacuum" })).toEqual(["oas3-example-external-check"])

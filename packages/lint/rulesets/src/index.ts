@@ -21,7 +21,15 @@ export {
   asyncApiParserImplementation,
   asyncApiParserRuleset,
 } from "./asyncapi-parser/ruleset.ts"
-export { builtinRulesets, builtinRulesetsFor, protoapiRuleset } from "./builtins.ts"
+export { builtinRulesets, builtinRulesetsFor, loadNativePreset, protoapiDefault, protoapiRuleset } from "./builtins.ts"
+export { nativeOptions, optionsOf, type NativeOption } from "./native-options.ts"
+export {
+  compileNativePreset,
+  DEFAULT_PRESET,
+  isNativePresetName,
+  NATIVE_PRESET_NAMES,
+  type NativePresetOptions,
+} from "./native-presets.ts"
 export { loadNativeImplementations, nativeImplementation } from "./native.ts"
 export { asyncApiRuleset, oasRuleset, SPECTRAL_IMPLEMENTATIONS, type SpectralPresetName } from "./implementations.ts"
 export {

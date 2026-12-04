@@ -623,7 +623,6 @@ exports[`native messages > are snapshotted for review 1`] = `
     "Path parameter "baz" is not used in path "/foo"",
   ],
   "path-segment-plural": [
-    "Path segment "" is not plural",
     "Path segment "a" is not plural",
     "Path segment "api" is not plural",
     "Path segment "b" is not plural",
@@ -635,6 +634,7 @@ exports[`native messages > are snapshotted for review 1`] = `
     "Path segment "foo" is not plural",
     "Path segment "get" is not plural",
     "Path segment "good" is not plural",
+    "Path segment "last" is not plural",
   ],
   "paths-kebab-case": [
     "Path "/path/{}" is not kebab-case",

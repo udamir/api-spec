@@ -31,8 +31,8 @@ describe("compat notes of built-in presets", () => {
     expect(asLoaded(await builtinRuleset("spectral:oas")).notes).toBeUndefined()
   })
 
-  it("gives the notes of the default presets whose own rules ran", async () => {
-    const preset = await builtinRuleset("spectral:oas", "redocly")
+  it("gives the notes of the default ruleset when its rules ran", async () => {
+    const preset = await builtinRuleset("fast-lint:recommended", "redocly")
     const rules = Object.values(preset.rules).map((rule) => ({
       name: rule.code ?? rule.name,
       description: undefined,
@@ -45,7 +45,10 @@ describe("compat notes of built-in presets", () => {
     expect(notes.every((note) => note.includes("redocly"))).toBe(true)
     expect(await defaultRulesetNotes("redocly", [])).toEqual([])
     expect(await defaultRulesetNotes("auto", rules)).toEqual([])
-    expect(await defaultRulesetNotes("spectral", rules)).toEqual([])
+    // under spectral, the rules without a Spectral alias keep the native profile
+    expect(
+      (await defaultRulesetNotes("spectral", rules)).some((note) => note.includes("no spectral implementation")),
+    ).toBe(true)
   })
 })
 

@@ -104,9 +104,9 @@ describe("lint", () => {
     ])
   })
 
-  it("uses the built-in ruleset of the format without a ruleset", async () => {
+  it("uses fast-lint:recommended without a ruleset", async () => {
     const results = await lint({ file: join(base, "api/openapi.yaml") }, { discover: false, cwd: base })
-    expect(codes(results)).toContain("oas3-api-servers")
+    expect(codes(results)).toContain("no-empty-servers")
     expect(codes(results)).toContain("info-contact")
   })
 
@@ -127,7 +127,7 @@ describe("lint", () => {
     const named = await lint({ text: "a: 1", source: join(base, "x.yaml") }, { ruleset: "spectral:oas" })
     expect(codes(named)).toEqual(["unrecognized-format"])
     const document = parseYaml("asyncapi: 2.6.0\n", join(base, "y.yaml"))
-    expect(codes(await lint({ document }, { discover: false }))).toContain("asyncapi-info-contact")
+    expect(codes(await lint({ document }, { discover: false }))).toContain("document-schema")
   })
 
   it("lints protobuf modules with their buf.yaml", async () => {
@@ -223,6 +223,7 @@ describe("index", () => {
   it("exports the public API", () => {
     expect(Object.keys(api).sort()).toEqual([
       "COMPAT_MODES",
+      "DEFAULT_RULESET",
       "FastLintError",
       "VERSION",
       "clearRulesetCache",
@@ -230,6 +231,7 @@ describe("index", () => {
       "countResults",
       "createLinter",
       "defaultRulesetNotes",
+      "explain",
       "isCompatMode",
       "lint",
       "lintDocument",

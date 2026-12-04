@@ -6,16 +6,28 @@
 // `fast-lint:protoapi` is buf's defaults.
 
 import { loadCatalog } from "./catalog/load.ts"
+import { SEVERITY_NAMES, type PresetUse } from "./catalog/describe.ts"
 import type { CompatMode } from "./catalog/types.ts"
 import PRESETS from "./catalog/data/spectral-presets.json" with { type: "json" }
 import { SPECTRAL_IMPLEMENTATIONS, type SpectralPresetName } from "./implementations.ts"
 import { loadNativeImplementations } from "./native.ts"
+import { compileNativePreset } from "./native-presets.ts"
 import { compileSpectralPreset, linkSpectralPreset, readPresetsData, type SpectralPresetsData } from "./presets.ts"
 import { protoapiRulesetFor } from "./protoapi/ruleset.ts"
 import type { BuiltinRuleset } from "./types.ts"
 
 /** `fast-lint:protoapi` with buf's defaults (no `buf.yaml`: version v1, `DEFAULT`). */
 export const protoapiRuleset: BuiltinRuleset = protoapiRulesetFor(undefined)
+
+/** `fast-lint:protoapi`'s use of a protobuf rule (buf's v1 `DEFAULT` without a `buf.yaml`, D-38); undefined when off. */
+export const protoapiDefault = (id: string): PresetUse | undefined => {
+  const rule = Object.hasOwn(protoapiRuleset.rules, id) ? protoapiRuleset.rules[id] : undefined
+  if (rule === undefined || rule.enabled === false || rule.severity === -1) return undefined
+  return {
+    preset: "fast-lint:protoapi",
+    severities: [{ severity: SEVERITY_NAMES[rule.severity], versions: ["proto"] }],
+  }
+}
 
 /** The compiled presets of the catalog generator, read on first use. */
 let presetRows: SpectralPresetsData["presets"] | undefined
@@ -75,4 +87,23 @@ export const builtinRulesetsFor = (compat: CompatMode): Promise<Readonly<Record<
     byCompat.set(compat, rulesets)
   }
   return rulesets
+}
+
+const nativePresets = new Map<string, Promise<BuiltinRuleset>>()
+
+/**
+ * `fast-lint:recommended` or `fast-lint:all` under a compat mode, compiled once per (name, mode) on first use from the
+ * API catalog and the native implementations (both imported then), with the `spectral:*` rules as the implementations
+ * of Spectral-only rules (D-56, roadmap C10).
+ */
+export const loadNativePreset = (name: string, compat: CompatMode = "auto"): Promise<BuiltinRuleset> => {
+  const key = `${name}\u0000${compat}`
+  let preset = nativePresets.get(key)
+  if (preset === undefined) {
+    preset = Promise.all([loadCatalog(["api"]), loadNativeImplementations()]).then(([catalog, implementations]) =>
+      compileNativePreset(name, { catalog, implementations, builtins: builtinRulesets, compat }),
+    )
+    nativePresets.set(key, preset)
+  }
+  return preset
 }

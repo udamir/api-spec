@@ -42,11 +42,12 @@ const custom: Ruleset = compileRuleset({
 }).ruleset
 
 describe("lintDocument", () => {
-  it("lints the host's data with the built-in ruleset of its format, by pointer, with a summary per operation", async () => {
+  it("lints the host's data with fast-lint:recommended, by pointer, with a summary per operation", async () => {
     const report = await lintDocument(host)
     expect(report.results.length).toBeGreaterThan(0)
     expect(report.operations.map((op) => op.id)).toEqual(["/paths/~1pets/get"])
-    const tags = report.byPointer.get("/paths/~1pets/get")?.map((r) => r.code)
+    // native rules report a missing member at the member
+    const tags = report.byPointer.get("/paths/~1pets/get/tags")?.map((r) => r.code)
     expect(tags).toContain("operation-tags")
     expect(report.summary.entries["/paths/~1pets/get"]?.byRule["operation-tags"]).toBe(1)
     expect(report.summary.outsideResults.some((r) => r.code === "info-contact")).toBe(true)

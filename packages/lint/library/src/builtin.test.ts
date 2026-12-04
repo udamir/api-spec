@@ -5,6 +5,7 @@ import {
   asLoaded,
   builtinRuleset,
   builtinsFor,
+  DEFAULT_RULESET,
   defaultRuleset,
   isBuiltinName,
   isLoaded,
@@ -28,16 +29,22 @@ describe("built-in rulesets", () => {
     await expect(builtinRuleset("toString")).rejects.toMatchObject({ code: "ruleset-not-found" })
   })
 
-  it("chooses the ruleset of the document's format", async () => {
-    const { protoapiRuleset, builtinRulesets } = await rulesetsModule()
-    const oasRuleset = builtinRulesets["spectral:oas"]
-    expect(await defaultRuleset({ openapi: "3.1.0" })).toBe(oasRuleset)
-    expect(await defaultRuleset({ asyncapi: "2.6.0" })).toBe(builtinRulesets["spectral:asyncapi"])
+  it("lints every JSON and YAML document with fast-lint:recommended, a protobuf module with fast-lint:protoapi", async () => {
+    const { protoapiRuleset, loadNativePreset } = await rulesetsModule()
+    const recommended = await loadNativePreset("fast-lint:recommended")
+    expect(DEFAULT_RULESET).toBe("fast-lint:recommended")
+    for (const data of [
+      { openapi: "3.1.0" },
+      { asyncapi: "2.6.0" },
+      { $schema: "http://json-schema.org/draft-07/schema#" },
+      { arazzo: "1.0.0" },
+      { arazzo: "1.1.0" },
+      "text",
+    ])
+      expect(await defaultRuleset(data)).toBe(recommended)
     expect(await defaultRuleset({ protoapi: "0.1.0" })).toBe(protoapiRuleset)
-    expect(await defaultRuleset({ $schema: "http://json-schema.org/draft-07/schema#" })).toBe(oasRuleset)
-    expect(await defaultRuleset({ arazzo: "1.0.0" })).toBe(builtinRulesets["spectral:arazzo"])
-    expect(await defaultRuleset("text")).toBe(oasRuleset)
-    expect(await defaultRuleset("text", "spectral")).toBe(oasRuleset)
+    expect(await defaultRuleset("text", "spectral")).toBe(await loadNativePreset("fast-lint:recommended", "spectral"))
+    expect(await builtinRuleset("fast-lint:all")).toBe(await loadNativePreset("fast-lint:all"))
   })
 
   it("compiles the built-in rulesets of a compat mode", async () => {

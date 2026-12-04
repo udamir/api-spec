@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { fixtureCatalog } from "../../test/catalog-fixture.ts"
+import { loadCatalog } from "./load.ts"
 import { presetSettings } from "./presets.ts"
 import type { CellSetting } from "./types.ts"
 
@@ -61,18 +62,11 @@ describe("presetSettings", () => {
     expect(presetSettings(catalog, "vacuum:asyncapi")).toEqual([])
   })
 
-  it("selects native rules by canonical id, without vendor-only cells, packs or candidates", () => {
+  it("selects native API rules by canonical id, without vendor-only cells, packs, candidates or protobuf rules", () => {
     const all = presetSettings(catalog, "fast-lint:all")
     expect(all.some(({ cell }) => cell.facet === "x-webhooks")).toBe(false)
     expect(new Set(all.map(({ cell }) => cell.rule))).toEqual(
-      new Set([
-        "tag-description",
-        "path-params",
-        "no-identical-paths",
-        "spectral-only",
-        "redocly-only",
-        "protoapi-field-lower-snake-case",
-      ]),
+      new Set(["tag-description", "path-params", "no-identical-paths", "spectral-only", "redocly-only"]),
     )
     expect(all.every(({ setting }) => setting.enabled && setting.profile === "native")).toBe(true)
     const recommended = brief(presetSettings(catalog, "fast-lint:recommended"))
@@ -80,6 +74,14 @@ describe("presetSettings", () => {
     expect(recommended).toContain("no-identical-paths@oas2/equivalent off 0 native")
     expect(recommended).toContain("spectral-only@oas2 off 3 native")
     expect(recommended).toContain("redocly-only@oas3_0 off 1 native")
+  })
+
+  it("sets in fast-lint:all the options a rule cannot run without (Redocly's all)", async () => {
+    const real = await loadCatalog(["api"])
+    const options = (name: string) =>
+      presetSettings(real, name).find(({ cell }) => cell.rule === "response-mime-type")?.setting.options
+    expect(options("fast-lint:all")).toEqual({ allowedValues: ["application/json"] })
+    expect(options("fast-lint:recommended")).toEqual({})
   })
 
   it("rejects an unknown preset", () => {

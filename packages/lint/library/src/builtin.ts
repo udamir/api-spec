@@ -1,7 +1,7 @@
 // The built-in rulesets of `@fast-lint/rulesets`, imported on first use (design 02 §2.11), the default ruleset of a
 // document's format, and compiled rulesets seen as `LoadedRuleset`s. No Node API: the embedding entry uses it.
 
-import { FastLintError, getProp, type FormatFamily, type Ruleset } from "@fast-lint/core"
+import { FastLintError, getProp, type Ruleset } from "@fast-lint/core"
 import type { ProtoDocument } from "@fast-lint/adapters"
 import type { LoadedRuleset } from "@fast-lint/loader"
 import { detectFormats, familyOf } from "@fast-lint/model"
@@ -28,26 +28,29 @@ export const builtinsFor = async (
   compat: CompatMode = "auto",
 ): Promise<Readonly<Record<string, Rulesets.BuiltinRuleset>>> => (await rulesetsModule()).builtinRulesetsFor(compat)
 
-/** A built-in ruleset by name under a compat mode; an unknown name rejects with `ruleset-not-found`. */
+/**
+ * A built-in ruleset by name under a compat mode (`fast-lint:recommended` and `fast-lint:all` compiled from the catalog
+ * on first use); an unknown name rejects with `ruleset-not-found`.
+ */
 export const builtinRuleset = async (name: string, compat?: CompatMode): Promise<Ruleset> => {
+  const module = await rulesetsModule()
+  if (module.isNativePresetName(name)) return module.loadNativePreset(name, compat)
   const builtinRulesets = await builtinsFor(compat)
   const found = Object.hasOwn(builtinRulesets, name) ? builtinRulesets[name] : undefined
   if (found === undefined) throw new FastLintError("ruleset-not-found", `Unknown built-in ruleset ${name}`)
   return found
 }
 
-const FAMILY_DEFAULT: Readonly<Record<FormatFamily, string>> = {
-  openapi: "spectral:oas",
-  asyncapi: "spectral:asyncapi",
-  protoapi: "fast-lint:protoapi",
-  "json-schema": "spectral:oas",
-  arazzo: "spectral:arazzo",
-  unknown: "spectral:oas",
-}
+/** The ruleset without configuration (D-42 as amended by the owner, 2026-12-04; roadmap C10). */
+export const DEFAULT_RULESET = "fast-lint:recommended"
 
-/** The built-in ruleset for a document's format: OpenAPI (and anything unknown) `spectral:oas`, Arazzo `spectral:arazzo`, and so on. */
+/**
+ * The built-in ruleset for a document without configuration: `fast-lint:recommended` for every JSON and YAML document
+ * (OpenAPI, AsyncAPI, Arazzo 1.0 and 1.1, anything unrecognized), `fast-lint:protoapi` with buf's defaults for a
+ * protobuf module given as a parsed document (D-38).
+ */
 export const defaultRuleset = (data: unknown, compat?: CompatMode): Promise<Ruleset> =>
-  builtinRuleset(FAMILY_DEFAULT[familyOf(detectFormats(data))], compat)
+  builtinRuleset(familyOf(detectFormats(data)) === "protoapi" ? "fast-lint:protoapi" : DEFAULT_RULESET, compat)
 
 /** The import paths of a module's own files (buf's targets, the buf functions' `files` option). */
 export const ownImportPaths = (document: ProtoDocument): string[] =>
@@ -79,22 +82,17 @@ export const asLoaded = (ruleset: Ruleset): LoadedRuleset => {
   }
 }
 
-const DEFAULT_PRESETS = ["spectral:oas", "spectral:asyncapi", "spectral:arazzo"]
-
 const codesOf = (ruleset: Ruleset): string[] => ruleInfos(ruleset).map((info) => info.name)
 
 /**
- * The compat notes of the built-in rulesets a run used as defaults (D-42): under `redocly`, `native` and `vacuum`, the
- * rules the mode could not change, of each preset that has a rule among `rules` no other default preset has.
+ * The compat notes of the default ruleset when a run used it (D-42): under any mode but `auto`, the rules of
+ * `fast-lint:recommended` the mode could not change, when one of its rules is among `rules`.
  */
 export const defaultRulesetNotes = async (compat: CompatMode, rules: readonly RuleInfo[]): Promise<string[]> => {
-  if (compat === "auto" || compat === "spectral") return []
-  const presets = Object.entries(await builtinsFor(compat)).filter(([name]) => DEFAULT_PRESETS.includes(name))
+  if (compat === "auto") return []
+  const preset = await builtinRuleset(DEFAULT_RULESET, compat)
   const used = new Set(rules.map((rule) => rule.name))
-  return presets.flatMap(([name, preset]) => {
-    const others = new Set(presets.filter(([other]) => other !== name).flatMap(([, other]) => codesOf(other)))
-    return codesOf(preset).some((code) => used.has(code) && !others.has(code)) ? notesOf(preset) : []
-  })
+  return codesOf(preset).some((code) => used.has(code)) ? notesOf(preset) : []
 }
 
 /** The rules of a ruleset as the reporters and an overview need them, by result code (a catalog rule's display id). */
