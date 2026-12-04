@@ -1,6 +1,6 @@
 // Test support for the corpus runs: the reference corpus documents, Spectral 6.17.1 with its own `oas` / `asyncapi`
-// rulesets (every rule on) as the oracle, the built-in rulesets with every rule on through the engine, and the
-// classification of differences by the documented decisions (D-06, D-20).
+// rulesets (every rule on) as the oracle, the built-in rulesets (the catalog presets) with every rule on through the
+// engine, and the classification of differences by the documented decisions (D-06, D-20).
 
 import { readdirSync } from "node:fs"
 import { readFile } from "node:fs/promises"
@@ -9,7 +9,7 @@ import type { LintResult, Rule, RuleFunction, Ruleset } from "@fast-lint/core"
 import { lint, type LintStats } from "@fast-lint/engine"
 import { bundle } from "@fast-lint/resolver"
 import { parseDocument } from "@fast-lint/adapters"
-import { asyncApiRuleset, oasRuleset } from "../src/index.ts"
+import { builtinRulesets, type BuiltinRuleset } from "../src/index.ts"
 import { spectralCore, spectralParsers, spectralRefResolver, spectralRulesets } from "./spectral.ts"
 
 export const CORPUS =
@@ -49,8 +49,15 @@ const allRules = (ruleset: Ruleset): Ruleset => ({
   rules: Object.fromEntries(Object.entries(ruleset.rules).map(([name, rule]) => [name, { ...rule, enabled: true }])),
 })
 
-const ALL_OAS = allRules(oasRuleset)
-const ALL_ASYNCAPI = allRules(asyncApiRuleset)
+/** A built-in ruleset (the catalog preset). */
+const builtin = (name: string): BuiltinRuleset => {
+  const ruleset = builtinRulesets[name]
+  if (ruleset === undefined) throw new Error(`unknown ruleset ${name}`)
+  return ruleset
+}
+
+const ALL_OAS = allRules(builtin("spectral:oas"))
+const ALL_ASYNCAPI = allRules(builtin("spectral:asyncapi"))
 
 /** The function without `memoKey`: the engine never memoizes it. */
 const unmemoized = (fn: RuleFunction): RuleFunction => {

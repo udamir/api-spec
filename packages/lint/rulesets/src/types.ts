@@ -60,4 +60,9 @@ export interface BuiltinRuleset extends Ruleset {
   readonly aliases: Readonly<Record<string, AliasDefinition>>
   /** The Spectral-style definition the ruleset was compiled from (absent for `fast-lint:protoapi`). */
   readonly definition?: RulesetDefinition
+  /**
+   * What compiling a catalog preset could not do as asked (absent when nothing): rules a compat mode has no
+   * implementation for (they keep the preset's own), cells no implementation covers.
+   */
+  readonly notes?: readonly string[]
 }

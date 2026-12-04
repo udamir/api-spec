@@ -20,6 +20,7 @@ import {
   type Vendor,
 } from "../../packages/rulesets/src/index.ts"
 import { DATA_DIR, DEFAULT_DESIGN, generate, serialize, VENDOR_FILE } from "./generate.ts"
+import { PRESETS_FILE } from "./spectral-presets.ts"
 import { VENDOR_FACETS } from "./vendor-facets.ts"
 
 /** Canonical ids that are also a composite vendor id, kept because another name would rename a well-known check (§14.2). */
@@ -121,11 +122,12 @@ export const ambiguousIds = (catalog: Catalog): string[] => {
   })
 }
 
-const freshnessProblems = async (design: string): Promise<string[]> => {
-  const { api, proto, vendors } = await generate(design)
+const freshnessProblems = (design: string): string[] => {
+  const { api, proto, presets, vendors } = generate(design)
   const files: [string, unknown][] = [
     [join(DATA_DIR, "api.json"), api],
     [join(DATA_DIR, "proto.json"), proto],
+    [join(DATA_DIR, PRESETS_FILE), presets],
     [VENDOR_FILE, vendors],
   ]
   return files.flatMap(([file, value]) =>
@@ -152,7 +154,7 @@ export const checkCatalog = async (design = DEFAULT_DESIGN): Promise<CoverageRep
     ...repositoryProblems(catalog),
     ...namingProblems(catalog),
     ...vendorFacetProblems(catalog),
-    ...(freshness ? await freshnessProblems(design) : []),
+    ...(freshness ? freshnessProblems(design) : []),
   ]
   const aliases = Object.fromEntries(
     VENDORS.map((vendor) => [

@@ -61,6 +61,9 @@ export class RuleState {
   native: NativeRule | undefined
   /** Set by a location override of the document's source (Spectral enables such rules). */
   pointerOverridden = false
+  /** The result code and canonical id of a built-in catalog rule (D-63), kept when a definition overrides it. */
+  code: string | undefined
+  canonical: string | undefined
 
   constructor(name: string, owner: RuleOwner) {
     this.name = name
@@ -96,6 +99,8 @@ export class RuleState {
     state.documentationUrl = rule.documentationUrl
     state.severity = rule.severity
     state.formats = rule.formats
+    state.code = rule.code
+    state.canonical = rule.canonical
     if (rule.type === "native") state.native = rule
     else {
       state.resolved = rule.resolved

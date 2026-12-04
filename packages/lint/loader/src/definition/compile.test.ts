@@ -246,3 +246,26 @@ describe("compileRuleset with compiled (built-in) rulesets", () => {
     })
   })
 })
+
+const custom = () => ({ given: "$", then: { function: coreFunctions["truthy"] } })
+
+describe("explicitRules", () => {
+  it("names the definition's own rules and those of the overrides matching a document", () => {
+    const loaded = compileRuleset(
+      {
+        rules: { a: custom(), b: custom() },
+        overrides: [
+          { files: ["legacy/**"], rules: { c: custom() } },
+          { files: ["other.yaml#/info"], rules: { a: "off" } },
+        ],
+      },
+      { source: "/p/.spectral.yaml" },
+    )
+    expect([...(loaded.explicitRules?.("/p/legacy/x.yaml") ?? [])]).toEqual(["a", "b", "c"])
+    expect([...(loaded.explicitRules?.("/p/x.yaml") ?? [])]).toEqual(["a", "b"])
+    expect([...(loaded.explicitRules?.(null) ?? [])]).toEqual(["a", "b"])
+    const memory = compileRuleset({ rules: { a: custom() }, overrides: [{ files: ["x"], rules: { a: "off" } }] })
+    expect([...(memory.explicitRules?.("/p/x") ?? [])]).toEqual(["a"])
+    expect([...(compileRuleset({ rules: {} }).explicitRules?.("/p/x") ?? [])]).toEqual([])
+  })
+})

@@ -32,6 +32,18 @@ export interface LoadedRuleset {
    * Throws as Spectral does when the ruleset has overrides and `source` is null.
    */
   forSource(source: string | null, referenced?: readonly string[]): Ruleset
+  /**
+   * The rule names the configuration sets itself for a document (its own `rules` and those of the overrides that match
+   * `source`), as opposed to rules it takes from what it extends: the merge ranks these settings explicit (D-55).
+   */
+  explicitRules?(source: string | null): ReadonlySet<string>
+  /** Notes for the user about the configuration (conflicts between files, rules without an implementation yet). */
+  readonly notes?: readonly string[]
+  /**
+   * The ruleset of a protobuf module: `base` (the module's `buf.yaml` layer) with the configuration on top. Only a
+   * native configuration has it: Spectral and Redocly configurations lint JSON and YAML documents (design 14 §14.5).
+   */
+  forProto?(base: Ruleset, source: string | null): Ruleset
 }
 
 export interface CompileOptions {
@@ -96,6 +108,19 @@ class Loaded implements LoadedRuleset {
       located.length === 0 && sourced.compiled === this.#compiled ? this.ruleset : toIR(sourced.compiled, located)
     this.#irs.set(irKey, ir)
     return ir
+  }
+
+  explicitRules(source: string | null): ReadonlySet<string> {
+    const names = new Set(Object.keys(members(this.#compiled.definition["rules"])))
+    const overrides = this.#compiled.overrides
+    if (overrides === null || source === null || this.source === null) return names
+    const relativeSource = relativeTo(this.source, source)
+    for (const override of overrides) {
+      const { files, rules } = members(override)
+      if (items(files).some((pattern) => globMatch(relativeSource, sourcePart(String(pattern)))))
+        for (const name of Object.keys(members(rules))) names.add(name)
+    }
+    return names
   }
 }
 

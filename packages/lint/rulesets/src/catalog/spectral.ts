@@ -25,6 +25,6 @@ export const spectralImplementation =
       if (alias.vendor !== "spectral" || !facetsMatch(alias, request.facets)) return []
       const versions = alias.versions.filter((version) => request.versions.includes(version))
       const rule = sets.find((set) => Object.hasOwn(set.rules, alias.id))?.rules[alias.id]
-      return rule === undefined || versions.length === 0 ? [] : [{ rule, versions }]
+      return rule === undefined || versions.length === 0 ? [] : [{ rule, versions, alias }]
     })
   }

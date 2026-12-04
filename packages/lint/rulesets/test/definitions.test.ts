@@ -1,9 +1,10 @@
 // oxlint-disable unicorn/no-thenable -- rule definitions and the IR name their clauses `then`
 // The compiled built-in rulesets against Spectral's own: for every rule of `oas`, `asyncapi` and `arazzo` (spectral-rulesets
-// 1.23.1, loaded by spectral-core 1.24.1 as a ruleset nothing extends), the name, description, message, severity,
-// recommended and enabled flags, formats, documentation URL, resolved flag, `then` clauses (field, function, options)
-// and, for every format set a document can be detected with, the `given` expressions the engine applies against
-// `Rule#getGivenForFormats`; and the ruleset's formats, aliases and documentation URL.
+// 1.23.1, loaded by spectral-core 1.24.1 as a ruleset nothing extends), in the built-in rulesets (the presets over the
+// unified catalog) and in their Spectral implementations (compiled from the definitions), the name, description,
+// message, severity, recommended and enabled flags, formats, documentation URL, resolved flag, `then` clauses (field,
+// function, options) and, for every format set a document can be detected with, the `given` expressions the engine
+// applies against `Rule#getGivenForFormats`; and the ruleset's formats, aliases and documentation URL.
 
 import type { SpectralRule } from "@fast-lint/core"
 import { describe, expect, it } from "vite-plus/test"
@@ -11,6 +12,7 @@ import {
   arazzoRuleset,
   asyncApiRuleset,
   builtinFunctions,
+  builtinRulesets,
   FORMAT_WORLDS,
   oasRuleset,
   type BuiltinRuleset,
@@ -71,10 +73,19 @@ const aliasesOf = (aliases: Js): Js =>
     JSON.stringify(aliases ?? {}, (_key, value: Js) => (typeof value === "function" ? value.displayName : value)),
   )
 
+const builtin = (name: string): BuiltinRuleset => {
+  const ruleset = builtinRulesets[name]
+  if (ruleset === undefined) throw new Error(name)
+  return ruleset
+}
+
 const cases: readonly [string, BuiltinRuleset, Js][] = [
-  ["spectral:oas", oasRuleset, spectralRulesets.oas],
-  ["spectral:asyncapi", asyncApiRuleset, spectralRulesets.asyncapi],
-  ["spectral:arazzo", arazzoRuleset(), spectralRulesets.arazzo],
+  ["spectral:oas", builtin("spectral:oas"), spectralRulesets.oas],
+  ["spectral:asyncapi", builtin("spectral:asyncapi"), spectralRulesets.asyncapi],
+  ["spectral:arazzo", builtin("spectral:arazzo"), spectralRulesets.arazzo],
+  ["spectral:oas (implementation)", oasRuleset, spectralRulesets.oas],
+  ["spectral:asyncapi (implementation)", asyncApiRuleset, spectralRulesets.asyncapi],
+  ["spectral:arazzo (implementation)", arazzoRuleset(), spectralRulesets.arazzo],
 ]
 
 describe.each(cases)("%s equals Spectral's ruleset", (_name, mine, definition) => {

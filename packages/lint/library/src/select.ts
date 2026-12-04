@@ -1,10 +1,18 @@
-// Which ruleset lints a unit: the given one (a file, a built-in name, a compiled ruleset), else for JSON and YAML
-// documents the discovered `.spectral.*` file and for protobuf modules their own `buf.yaml`, else the built-in
-// ruleset of the document's format.
+// Which ruleset lints a unit: the given one (a file, a built-in name, a compiled ruleset), else the discovered
+// configuration (`fast-lint.yaml`, else `.spectral.*` and `redocly.yaml`, merged as layers when both exist, D-55), else
+// the built-in ruleset of the document's format. A protobuf module's base is its own `buf.yaml`; a native configuration
+// (given or discovered) is applied on top of it, Spectral and Redocly configurations lint JSON and YAML documents only.
 
 import { basename, isAbsolute, resolve } from "node:path"
 import { FastLintError, type Ruleset } from "@fast-lint/core"
-import { findRuleset, loadBufRulesets, type BufModuleRuleset, type LoadedRuleset } from "@fast-lint/loader"
+import {
+  findConfigFiles,
+  loadBufRulesets,
+  loadVendorFiles,
+  type BufModuleRuleset,
+  type LoadedRuleset,
+} from "@fast-lint/loader"
+import type { CompatMode } from "@fast-lint/rulesets"
 import {
   asLoaded,
   builtinRuleset,
@@ -15,7 +23,7 @@ import {
   protoapiFor,
   rulesetsModule,
 } from "./builtin.ts"
-import { loadRuleset } from "./cache.ts"
+import { loadRuleset, withCompat } from "./cache.ts"
 import type { Unit } from "./input.ts"
 import type { LintOptions, RulesetInput } from "./types.ts"
 
@@ -31,13 +39,13 @@ const isRemote = (file: string): boolean => /^https?:/i.test(file)
 
 const loadNamed = async (name: string, options: LintOptions): Promise<Choice> => {
   if (name === "fast-lint:protoapi") return { kind: "protoapi" }
-  if (isBuiltinName(name)) return { kind: "loaded", loaded: asLoaded(await builtinRuleset(name)) }
+  if (isBuiltinName(name)) return { kind: "loaded", loaded: asLoaded(await builtinRuleset(name, options.compat)) }
   const file = isRemote(name) || isAbsolute(name) ? name : resolve(options.cwd ?? process.cwd(), name)
   if (basename(file) === "buf.yaml") {
     const io = options.loader?.io
     return { kind: "buf", modules: await loadBufRulesets(file, io === undefined ? {} : { io }) }
   }
-  return { kind: "loaded", loaded: await loadRuleset(file, options.loader) }
+  return { kind: "loaded", loaded: await loadRuleset(file, options.loader, options.compat) }
 }
 
 /** Loads the given ruleset. */
@@ -46,10 +54,15 @@ export const loadChoice = (input: RulesetInput, options: LintOptions): Promise<C
   return Promise.resolve({ kind: "loaded", loaded: isLoaded(input) ? input : asLoaded(input) })
 }
 
-/** The default ruleset file of `cwd`, loaded; undefined when there is none. */
+/** The configuration files of `cwd`, loaded (vendor files found together merged); undefined when there is none. */
 export const discoverChoice = async (options: LintOptions): Promise<Choice | undefined> => {
-  const file = await findRuleset(options.cwd ?? process.cwd())
-  return file === undefined ? undefined : loadNamed(file, options)
+  const { native, vendors } = await findConfigFiles(options.cwd ?? process.cwd())
+  const [first] = vendors
+  const single = native ?? (vendors.length === 1 ? first : undefined)
+  if (single !== undefined) return loadNamed(single, options)
+  if (first === undefined) return undefined
+  const loader = await withCompat(options.loader ?? {}, options.compat ?? "auto")
+  return { kind: "loaded", loaded: await loadVendorFiles(vendors, loader) }
 }
 
 const bufRuleset = async (modules: readonly BufModuleRuleset[], unit: Unit): Promise<Ruleset> => {
@@ -65,6 +78,8 @@ export interface Selection {
   /** The discovered ruleset (JSON and YAML units without a given ruleset). */
   readonly discovered: Choice | undefined
   readonly defaults: boolean
+  /** The compat mode of the built-in rulesets (D-66). */
+  readonly compat?: CompatMode
 }
 
 const fromChoice = async (choice: Choice, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
@@ -73,10 +88,19 @@ const fromChoice = async (choice: Choice, unit: Unit, referenced: readonly strin
   return unit.proto === undefined ? builtinRuleset("fast-lint:protoapi") : protoapiFor(unit.proto)
 }
 
+/** A protobuf module's ruleset: its `buf.yaml` with a native configuration on top, else the given ruleset as before. */
+const protoRuleset = async (selection: Selection, unit: Unit, proto: NonNullable<Unit["proto"]>): Promise<Ruleset> => {
+  const choice = selection.given ?? selection.discovered
+  const forProto = choice?.kind === "loaded" ? choice.loaded.forProto?.bind(choice.loaded) : undefined
+  if (forProto !== undefined) return forProto(await protoapiFor(proto), unit.document.source)
+  return fromChoice(selection.given ?? PROTOAPI, unit, [])
+}
+
 /** The ruleset of one unit; `referenced` are the other documents its bundle read (location overrides need them). */
 export const rulesetFor = async (selection: Selection, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
-  const choice = selection.given ?? (unit.proto === undefined ? selection.discovered : PROTOAPI)
+  if (unit.proto !== undefined) return protoRuleset(selection, unit, unit.proto)
+  const choice = selection.given ?? selection.discovered
   if (choice !== undefined) return fromChoice(choice, unit, referenced)
-  if (selection.defaults) return defaultRuleset(unit.document.data)
+  if (selection.defaults) return defaultRuleset(unit.document.data, selection.compat)
   throw new FastLintError("ruleset-not-found", "No ruleset has been found")
 }

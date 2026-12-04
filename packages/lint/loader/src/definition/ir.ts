@@ -46,6 +46,8 @@ const clause = (then: ThenItem): ThenClause => {
 const spectralRule = (rule: RuleState, given: GivenCompiler): SpectralRule => ({
   type: "spectral",
   name: rule.name,
+  ...(rule.code === undefined ? {} : { code: rule.code }),
+  ...(rule.canonical === undefined ? {} : { canonical: rule.canonical }),
   description: rule.description,
   message: rule.message,
   severity: rule.severity,

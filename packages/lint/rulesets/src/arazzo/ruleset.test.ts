@@ -24,9 +24,11 @@ const context = (formats: ReadonlySet<Format>): FunctionContext => ({
 })
 
 describe("spectral:arazzo", () => {
-  it("is compiled once, on first read", () => {
+  it("is compiled once, on first read, and served as a catalog preset", () => {
     const ruleset = builtinRulesets["spectral:arazzo"]
-    expect(ruleset).toBe(arazzoRuleset())
+    expect(arazzoRuleset()).toBe(arazzoRuleset())
+    expect(builtinRulesets["spectral:arazzo"]).toBe(ruleset)
+    expect(Object.keys(ruleset?.rules ?? {})).toEqual(Object.keys(arazzoRuleset().rules))
     expect(ruleset?.name).toBe("spectral:arazzo")
     expect(Object.keys(ruleset?.rules ?? {})).toHaveLength(22)
     expect(ruleset?.formats).toEqual([arazzo1_0])

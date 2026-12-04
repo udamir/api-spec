@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import type { Ruleset } from "@fast-lint/core"
 import { describe, expect, it } from "vite-plus/test"
-import { arazzoRuleset } from "../src/index.ts"
+import { builtinRulesets } from "../src/index.ts"
 import { type Comparable, engineRun } from "./corpus.ts"
 import { spectralCore, spectralParsers, spectralRefResolver, spectralRulesets } from "./spectral.ts"
 
@@ -31,7 +31,8 @@ const DOCUMENTS = [
 ]
 
 const ALL: Ruleset = (() => {
-  const ruleset = arazzoRuleset()
+  const ruleset = builtinRulesets["spectral:arazzo"]
+  if (ruleset === undefined) throw new Error("spectral:arazzo")
   const rules = Object.fromEntries(
     Object.entries(ruleset.rules).map(([name, rule]) => [name, { ...rule, enabled: true }]),
   )

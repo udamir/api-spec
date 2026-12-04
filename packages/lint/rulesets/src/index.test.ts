@@ -20,8 +20,14 @@ describe("builtinRulesets", () => {
       "spectral:arazzo",
       "fast-lint:protoapi",
     ])
-    expect(builtinRulesets["spectral:oas"]).toBe(oasRuleset)
-    expect(builtinRulesets["spectral:asyncapi"]).toBe(asyncApiRuleset)
+    expect(builtinRulesets["spectral:oas"]).toBe(builtinRulesets["spectral:oas"])
+    expect(Object.keys(builtinRulesets["spectral:oas"]?.rules ?? {})).toEqual(Object.keys(oasRuleset.rules))
+    expect(Object.keys(builtinRulesets["spectral:asyncapi"]?.rules ?? {})).toEqual(Object.keys(asyncApiRuleset.rules))
+    expect(builtinRulesets["spectral:oas"]?.rules["operation-tags"]).toEqual({
+      ...oasRuleset.rules["operation-tags"],
+      code: "operation-tags",
+      canonical: "operation-tags",
+    })
     expect(builtinRulesets["fast-lint:protoapi"]).toBe(protoapiRuleset)
     expect(Object.isFrozen(builtinRulesets)).toBe(true)
     expect(Object.keys(oasRuleset.rules)).toHaveLength(57)

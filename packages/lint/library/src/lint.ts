@@ -135,7 +135,12 @@ export class FileLinter implements Linter {
   }
 
   async selection(): Promise<Selection> {
-    return { ...(await this.#choices()), defaults: this.options.defaults !== false }
+    const { compat } = this.options
+    return {
+      ...(await this.#choices()),
+      defaults: this.options.defaults !== false,
+      ...(compat === undefined ? {} : { compat }),
+    }
   }
 
   /** Adds the rules a run used to `rules()` (those of a cached run or a worker's included). */

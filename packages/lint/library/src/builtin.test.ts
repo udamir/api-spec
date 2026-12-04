@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test"
 import {
   asLoaded,
   builtinRuleset,
+  builtinsFor,
   defaultRuleset,
   isBuiltinName,
   isLoaded,
@@ -16,7 +17,7 @@ import {
 describe("built-in rulesets", () => {
   it("imports @fast-lint/rulesets once", async () => {
     expect(rulesetsModule()).toBe(rulesetsModule())
-    expect(await builtinRuleset("spectral:oas")).toBe((await rulesetsModule()).oasRuleset)
+    expect(await builtinRuleset("spectral:oas")).toBe((await rulesetsModule()).builtinRulesets["spectral:oas"])
   })
 
   it("rejects unknown names, prototype members included", async () => {
@@ -28,13 +29,28 @@ describe("built-in rulesets", () => {
   })
 
   it("chooses the ruleset of the document's format", async () => {
-    const { oasRuleset, asyncApiRuleset, protoapiRuleset, builtinRulesets } = await rulesetsModule()
+    const { protoapiRuleset, builtinRulesets } = await rulesetsModule()
+    const oasRuleset = builtinRulesets["spectral:oas"]
     expect(await defaultRuleset({ openapi: "3.1.0" })).toBe(oasRuleset)
-    expect(await defaultRuleset({ asyncapi: "2.6.0" })).toBe(asyncApiRuleset)
+    expect(await defaultRuleset({ asyncapi: "2.6.0" })).toBe(builtinRulesets["spectral:asyncapi"])
     expect(await defaultRuleset({ protoapi: "0.1.0" })).toBe(protoapiRuleset)
     expect(await defaultRuleset({ $schema: "http://json-schema.org/draft-07/schema#" })).toBe(oasRuleset)
     expect(await defaultRuleset({ arazzo: "1.0.0" })).toBe(builtinRulesets["spectral:arazzo"])
     expect(await defaultRuleset("text")).toBe(oasRuleset)
+    expect(await defaultRuleset("text", "spectral")).toBe(oasRuleset)
+  })
+
+  it("compiles the built-in rulesets of a compat mode", async () => {
+    const { builtinRulesets } = await rulesetsModule()
+    expect(await builtinsFor()).toBe(builtinRulesets)
+    expect(await builtinsFor("spectral")).toBe(builtinRulesets)
+    const vacuum = await builtinRuleset("spectral:oas", "vacuum")
+    expect(vacuum).toBe((await builtinsFor("vacuum"))["spectral:oas"])
+    expect(vacuum.rules["oas3-valid-media-example"]?.code).toBe("oas3-valid-schema-example")
+    expect(Object.keys(vacuum.rules).slice(0, 3)).toEqual(
+      Object.keys(builtinRulesets["spectral:oas"]?.rules ?? {}).slice(0, 3),
+    )
+    await expect(builtinRuleset("spectral:unknown", "native")).rejects.toThrow("Unknown built-in ruleset")
   })
 
   it("configures protoapi from the module", async () => {

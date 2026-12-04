@@ -226,6 +226,7 @@ describe("index", () => {
       "FastLintError",
       "VERSION",
       "clearRulesetCache",
+      "configReport",
       "countResults",
       "createLinter",
       "isCompatMode",

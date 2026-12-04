@@ -71,6 +71,34 @@ describe("applyCompat", () => {
     expect(native.notes).toEqual(['"nope" has no native implementation and keeps its own profile'])
   })
 
+  it("keeps settings already in the vendor's profile and ids", () => {
+    const settings = presetSettings(catalog, "spectral:oas")
+    expect(applyCompat(catalog, settings, "spectral")).toEqual({ settings, notes: [] })
+    const redocly = presetSettings(catalog, "redocly:recommended")
+    expect(applyCompat(catalog, redocly, "redocly").settings).toEqual(redocly)
+  })
+
+  it("keeps the setting of a cell whose new setting has no implementation", () => {
+    const settings = presetSettings(catalog, "spectral:oas").filter(({ cell }) => cell.rule === "tag-description")
+    const none = applyCompat(catalog, settings, "redocly", () => false)
+    expect(none).toEqual({
+      settings,
+      notes: ['"tag-description" has no redocly implementation and keeps its own profile'],
+    })
+    const seen: string[] = []
+    const some = applyCompat(catalog, settings, "redocly", ({ versions, setting }) => {
+      seen.push(`${versions.join()} ${setting.profile}`)
+      return versions.includes("oas2")
+    })
+    expect(brief(some.settings)).toEqual([
+      "tag-description@oas2/- tag-description redocly",
+      "tag-description@oas3_0/- tag-description spectral",
+      "tag-description@oas3_1/- tag-description spectral",
+      "tag-description@oas3_2/- tag-description spectral",
+    ])
+    expect(seen).toEqual(["oas2 redocly", "oas3_0 redocly"])
+  })
+
   it("lists the compat modes", () => {
     expect(COMPAT_MODES).toEqual(["auto", "spectral", "redocly", "vacuum", "native"])
     expect(isCompatMode("vacuum")).toBe(true)

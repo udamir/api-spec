@@ -6,6 +6,7 @@ import type { ProtoDocument } from "@fast-lint/adapters"
 import type { LoadedRuleset } from "@fast-lint/loader"
 import { detectFormats, familyOf } from "@fast-lint/model"
 import type * as Rulesets from "@fast-lint/rulesets"
+import type { CompatMode } from "@fast-lint/rulesets"
 import type { RuleInfo } from "./types.ts"
 
 let rulesets: Promise<typeof Rulesets> | undefined
@@ -19,9 +20,17 @@ export const rulesetsModule = (): Promise<typeof Rulesets> => {
 /** True for a name of the built-in namespaces (`spectral:oas`, `fast-lint:protoapi`, …). */
 export const isBuiltinName = (name: string): boolean => /^(?:spectral|fast-lint):/.test(name)
 
-/** A built-in ruleset by name; an unknown name rejects with `ruleset-not-found`. */
-export const builtinRuleset = async (name: string): Promise<Ruleset> => {
-  const { builtinRulesets } = await rulesetsModule()
+/**
+ * The built-in rulesets under a compat mode (D-66): `auto` and `spectral` the Spectral presets as they are, the others
+ * compiled from the catalog (loaded then) with the mode's profiles and result codes.
+ */
+export const builtinsFor = async (
+  compat: CompatMode = "auto",
+): Promise<Readonly<Record<string, Rulesets.BuiltinRuleset>>> => (await rulesetsModule()).builtinRulesetsFor(compat)
+
+/** A built-in ruleset by name under a compat mode; an unknown name rejects with `ruleset-not-found`. */
+export const builtinRuleset = async (name: string, compat?: CompatMode): Promise<Ruleset> => {
+  const builtinRulesets = await builtinsFor(compat)
   const found = Object.hasOwn(builtinRulesets, name) ? builtinRulesets[name] : undefined
   if (found === undefined) throw new FastLintError("ruleset-not-found", `Unknown built-in ruleset ${name}`)
   return found
@@ -37,8 +46,8 @@ const FAMILY_DEFAULT: Readonly<Record<FormatFamily, string>> = {
 }
 
 /** The built-in ruleset for a document's format: OpenAPI (and anything unknown) `spectral:oas`, Arazzo `spectral:arazzo`, and so on. */
-export const defaultRuleset = (data: unknown): Promise<Ruleset> =>
-  builtinRuleset(FAMILY_DEFAULT[familyOf(detectFormats(data))])
+export const defaultRuleset = (data: unknown, compat?: CompatMode): Promise<Ruleset> =>
+  builtinRuleset(FAMILY_DEFAULT[familyOf(detectFormats(data))], compat)
 
 /** The import paths of a module's own files (buf's targets, the buf functions' `files` option). */
 export const ownImportPaths = (document: ProtoDocument): string[] =>
