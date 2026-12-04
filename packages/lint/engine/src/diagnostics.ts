@@ -46,12 +46,12 @@ export const formatAgain = (diagnostic: LintResult): LintResult => {
   return message === diagnostic.message ? diagnostic : { ...diagnostic, message }
 }
 
-/** Every diagnostic of a bundle, in Spectral's order. */
-export const bundleDiagnostics = (bundle: Bundle, options: ParserOptions): LintResult[] => {
+/** Every diagnostic of a bundle, in Spectral's order; `references: false` leaves out the `invalid-ref` diagnostics. */
+export const bundleDiagnostics = (bundle: Bundle, options: ParserOptions, references = true): LintResult[] => {
   const out: LintResult[] = []
   for (const document of bundle.sources.values())
     if (document !== bundle.entry) for (const diagnostic of document.diagnostics) out.push(formatAgain(diagnostic))
-  out.push(...bundle.referenceErrors)
+  if (references) out.push(...bundle.referenceErrors)
   out.push(...entryDiagnostics(bundle.entry.diagnostics, options))
   return out
 }

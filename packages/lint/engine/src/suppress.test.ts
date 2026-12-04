@@ -58,6 +58,22 @@ describe("suppressions", () => {
     expect(await run([{ path: [...message, "fields", "id"], rules: ["OTHER"], cascade: true }])).toHaveLength(4)
   })
 
+  it("reports a catalog rule's result code and suppresses it by code or canonical id", async () => {
+    const coded = async (rules: string[]) => {
+      const entry = memoryDocument(SOURCE, data, { directives: [{ path: [], rules, cascade: true }] })
+      const extra = { code: "oas3-unused-component", canonical: "no-unused-components" }
+      const set = ruleset([spectralRule("oas3-unused-component#2", "$", [thenClause(reporter)], extra)])
+      return brief(await lint(await memoryBundle(entry), set))
+    }
+    expect(await coded(["OTHER"])).toEqual([
+      `oas3-unused-component 1 ${MESSAGE} m @${SOURCE}`,
+      `oas3-unused-component 1 ${ID} m @${SOURCE}`,
+      `oas3-unused-component 1 ${NAME} m @${SOURCE}`,
+    ])
+    expect(await coded(["oas3-unused-component"])).toEqual([])
+    expect(await coded(["no-unused-components"])).toEqual([])
+  })
+
   it("suppresses every rule but rule errors with an empty rule list, and rule errors only by their code", async () => {
     expect(await run([{ path: [], rules: [], cascade: true }])).toEqual([
       `rule-error 0  Rule "broken": Function "throwing" threw an exception: x @${SOURCE}`,

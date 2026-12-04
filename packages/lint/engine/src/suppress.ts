@@ -18,9 +18,14 @@ export interface ResultFilter {
 const pathMatches = (directive: SuppressionDirective, result: LintResult): boolean =>
   (directive.cascade || directive.path.length === result.path.length) && isPathPrefix(directive.path, result.path)
 
-/** Names a directive can use for a result: the rule, its aliases (buf IDs); a `rule-error` only by that code. */
+/**
+ * Names a directive can use for a result: the rule, its result code and canonical id (catalog rules), its aliases
+ * (buf IDs); a `rule-error` only by that code.
+ */
 const namesOf = (rule: Rule, result: LintResult): readonly string[] =>
-  result.code === "rule-error" ? ["rule-error"] : [rule.name, ...(rule.aliases ?? [])]
+  result.code === "rule-error"
+    ? ["rule-error"]
+    : [rule.name, result.code, ...(rule.canonical === undefined ? [] : [rule.canonical]), ...(rule.aliases ?? [])]
 
 const ruleMatches = (directive: SuppressionDirective, names: readonly string[], error: boolean): boolean =>
   directive.rules.length === 0 ? !error : directive.rules.some((name) => names.includes(name))

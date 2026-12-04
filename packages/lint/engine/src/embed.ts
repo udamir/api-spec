@@ -29,6 +29,7 @@ export const parsedDocument = (input: DocumentInput): ParsedDocument => ({
   diagnostics: input.diagnostics ?? [],
   index: { hasRefs: hasRefs(input.data) },
   locate: input.locate ?? noLocation,
+  ...(input.locateKey === undefined ? {} : { locateKey: input.locateKey }),
   ...(input.keyOrder === undefined ? {} : { keyOrder: input.keyOrder }),
   ...(input.directives === undefined ? {} : { directives: input.directives }),
 })

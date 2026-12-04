@@ -1,5 +1,6 @@
 // The results pipeline for rule output (spectral-core `processTargetResults`): origin mapping (resolved path → written
-// node → bundle source map → file), range, message templates, severity with location overrides.
+// node → bundle source map → file), range, message templates, severity with location overrides; the location
+// conventions of the rule (design 13 F1, F2, F6; `places.ts`).
 
 import {
   EMPTY_RANGE,
@@ -11,68 +12,37 @@ import {
   type Location,
   type LocationOverride,
   type ParsedDocument,
+  type Range,
   type Rule,
+  type RuleLocations,
   type Segment,
   type SeverityOrOff,
 } from "@fast-lint/core"
-import type { Inventory } from "@fast-lint/resolver"
-import { closestPath, decodeSegment, escapedPointer, lodashGet } from "./print.ts"
+import {
+  keyRange,
+  locateInFile,
+  locateInTree,
+  locationOf,
+  relatedOf,
+  resultPath,
+  sourceOf,
+  type Located,
+  type PlaceEnv,
+} from "./places.ts"
+import { escapedPointer, lodashGet } from "./print.ts"
 import type { RawResult } from "./sink.ts"
 import { renderTemplate, type MessageVars } from "./template.ts"
 
-export interface ReportEnv {
-  /** The entry document: Spectral's unresolved tree and document. */
-  readonly entry: ParsedDocument
-  readonly inventory: Inventory
-  /** The tree resolved rules ran on (Spectral's resolved tree; the entry data when not dereferenced). */
-  readonly resolvedTree: () => unknown
-  /** False for ProtoAPI, which is never dereferenced: resolved paths map like unresolved ones. */
-  readonly dereferenced: boolean
+export interface ReportEnv extends PlaceEnv {
   readonly overrides: readonly LocationOverride[]
-}
-
-/** Where a raw path is written: Spectral's associated item. */
-interface Located {
-  readonly document: ParsedDocument
-  readonly path: JsonPath
-  /** Spectral's `missingPropertyPath`; undefined when there is no associated item. */
-  readonly missingPropertyPath: JsonPath | undefined
-  /** False when Spectral found no associated item: the result has no source. */
-  readonly sourced: boolean
-}
-
-const fromInventory = (env: ReportEnv, path: JsonPath, resolved: boolean): Located => {
-  const origin = env.inventory.origin(path, resolved)
-  if (origin === null)
-    return {
-      document: env.entry,
-      path: closestPath(env.resolvedTree(), path),
-      missingPropertyPath: undefined,
-      sourced: false,
-    }
-  const missingPropertyPath = origin.missing.length === 0 ? origin.path : [...origin.path, ...origin.missing]
-  return { document: origin.document, path: origin.path, missingPropertyPath, sourced: true }
+  /** Conventions of rules without their own `locations` (`LintOptions.locations`). */
+  readonly locations: RuleLocations | undefined
 }
 
 const locate = (raw: RawResult, env: ReportEnv): Located => {
-  const path = raw.path.map(decodeSegment)
-  if (raw.tree === "unresolved")
-    return { document: env.entry, path: closestPath(env.entry.data, path), missingPropertyPath: path, sourced: true }
-  return fromInventory(env, path, raw.tree === "model-raw" ? false : env.dereferenced)
+  const location = raw.extras?.location
+  return location === undefined ? locateInTree(env, raw.tree, raw.path) : locateInFile(env, location)
 }
-
-/**
- * The node's location. Spectral asks for the closest range, which only its `Json` parser honours (adapters README
- * "closest"). A document can span files (a ProtoAPI module), so the source is the location's.
- */
-const locationOf = (located: Located): Location | undefined => {
-  const { document, path } = located
-  return document.locate(path, document.parser !== "yaml")
-}
-
-/** The result's source: none without an associated item (Spectral), else the file the node is written in. */
-const sourceOf = (located: Located, location: Location | undefined): string | undefined =>
-  located.sourced ? ((location === undefined ? located.document.source : location.source) ?? undefined) : undefined
 
 const propertyOf = ({ path, missingPropertyPath }: Located): Segment => {
   if (missingPropertyPath !== undefined && missingPropertyPath.length > path.length)
@@ -131,24 +101,37 @@ export interface Mapped {
   readonly document: ParsedDocument
 }
 
+/** The range and `onKey` of a result: the key's range for a report on the key when the rule keeps key ranges (F2). */
+const rangeOf = (
+  raw: RawResult,
+  located: Located,
+  location: Location | undefined,
+  locations: RuleLocations | undefined,
+): { range: Range; onKey?: true } =>
+  raw.extras?.onKey === true && locations?.keys === true
+    ? { range: keyRange(located, location), onKey: true }
+    : { range: location?.range ?? EMPTY_RANGE }
+
 const ruleResult = (
   raw: RawResult,
   located: Located,
   location: Location | undefined,
   env: ReportEnv,
 ): LintResult | undefined => {
-  const { rule } = raw
+  const { rule, extras } = raw
   const source = sourceOf(located, location)
   const severity = source === undefined ? rule.severity : severityAt(rule, source, located.path, env.overrides)
   if (severity === -1) return undefined
+  const locations = rule.locations ?? env.locations
   return {
-    code: rule.name,
+    code: rule.code ?? rule.name,
     message: messageOf(rule, raw, located),
-    path: located.path,
+    path: resultPath(located, locations),
     severity,
     ...(source === undefined ? {} : { source }),
-    range: location?.range ?? EMPTY_RANGE,
+    ...rangeOf(raw, located, location, locations),
     ...(rule.documentationUrl === null ? {} : { documentationUrl: rule.documentationUrl }),
+    ...(extras === undefined || locations?.related !== true ? {} : relatedOf(extras, raw.tree, env, locations)),
   }
 }
 

@@ -1,10 +1,35 @@
 // What rules report during a run, before the results pipeline: raw results with the tree their path belongs to,
 // pending promises of async functions, and the rule errors of D-07.
 
-import { errorMessage, getArray, getProp, isObject, type JsonPath, type Rule, type Segment } from "@fast-lint/core"
+import {
+  errorMessage,
+  getArray,
+  getProp,
+  isObject,
+  type FileLocation,
+  type JsonPath,
+  type Rule,
+  type Segment,
+} from "@fast-lint/core"
 
 /** The tree a raw path belongs to: the compat trees, or a model crawled over the raw or the resolved tree. */
 export type Tree = "resolved" | "unresolved" | "model-raw" | "model-resolved"
+
+/** A place a native rule reported: a path of the result's tree, or a place in a file of the bundle. */
+export interface RawPlace {
+  readonly path: JsonPath
+  readonly location: FileLocation | undefined
+  readonly onKey: boolean
+  readonly message: string | undefined
+}
+
+/** What a native report adds to its path (design 13 F2, F6, and reports at file locations). */
+export interface RawExtras {
+  readonly location: FileLocation | undefined
+  readonly onKey: boolean
+  readonly from: RawPlace | undefined
+  readonly related: readonly RawPlace[]
+}
 
 export interface RawResult {
   readonly rule: Rule
@@ -13,6 +38,8 @@ export interface RawResult {
   readonly tree: Tree
   /** A `rule-error` (D-07): the message is final, the severity is error. */
   readonly error: boolean
+  /** Places beyond the path; only native reports that name some have them. */
+  readonly extras: RawExtras | undefined
 }
 
 export class Sink {
@@ -21,14 +48,19 @@ export class Sink {
   readonly #failed = new Set<string>()
 
   add(rule: Rule, tree: Tree, path: JsonPath, message: string): void {
-    this.results.push({ rule, path, message, tree, error: false })
+    this.results.push({ rule, path, message, tree, error: false, extras: undefined })
+  }
+
+  /** A result with places beyond its path (native reports). */
+  push(result: RawResult): void {
+    this.results.push(result)
   }
 
   /** Reports the first failure of a rule; later failures of the same rule are not repeated. */
   fail(rule: Rule, tree: Tree, path: JsonPath, message: string): void {
     if (this.#failed.has(rule.name)) return
     this.#failed.add(rule.name)
-    this.results.push({ rule, path, message: `Rule "${rule.name}": ${message}`, tree, error: true })
+    this.results.push({ rule, path, message: `Rule "${rule.name}": ${message}`, tree, error: true, extras: undefined })
   }
 }
 

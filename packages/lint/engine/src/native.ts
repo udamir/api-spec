@@ -6,11 +6,12 @@ import {
   type DocumentView,
   type JsonPath,
   type ModelNode,
-  type NativeReport,
   type NativeRule,
   type NativeRuleContext,
 } from "@fast-lint/core"
 import type { Model } from "@fast-lint/model"
+import type { Bundle } from "@fast-lint/resolver"
+import { extrasOf, pathOf, placePath, referencedFrom } from "./native-context.ts"
 import type { Sink, Tree } from "./sink.ts"
 import type { LintStats } from "./types.ts"
 
@@ -26,6 +27,9 @@ interface Subscription {
 
 export interface NativeEnv {
   readonly model: Model
+  /** The data the model was built on: the bundle, or the resolved tree. */
+  readonly root: unknown
+  readonly bundle: Bundle
   readonly tree: Tree
   readonly document: DocumentView
   readonly sink: Sink
@@ -35,11 +39,6 @@ export interface NativeEnv {
 const EMPTY: JsonPath = []
 const NONE: readonly Subscription[] = []
 
-const reportPath = (report: NativeReport, current: ModelNode | undefined): JsonPath => {
-  const base = report.at?.path ?? current?.path ?? EMPTY
-  return report.path === undefined || report.path.length === 0 ? base : [...base, ...report.path]
-}
-
 const subscribe = (rule: NativeRule, env: NativeEnv): Subscription => {
   const subscription: Subscription = {
     rule,
@@ -48,13 +47,23 @@ const subscribe = (rule: NativeRule, env: NativeEnv): Subscription => {
     last: undefined,
     context: {
       report: (report) => {
-        const path = reportPath(report, subscription.current)
-        if (typeof report.message === "string") env.sink.add(rule, env.tree, path, report.message)
-        else env.sink.fail(rule, env.tree, path, "report() needs a message string")
+        const path = placePath(report, subscription.current)
+        if (typeof report.message !== "string") env.sink.fail(rule, env.tree, path, "report() needs a message string")
+        else {
+          const extras = extrasOf(report, subscription.current)
+          env.sink.push({ rule, path, message: report.message, tree: env.tree, error: false, extras })
+        }
       },
       options: rule.options,
       document: env.document,
       nodes: (kind) => env.model.nodes(kind),
+      root: env.root,
+      referencedFrom,
+      unresolvedReferences: () => env.bundle.unresolved,
+      // the bundle's paths: the resolved tree has no references written in it
+      ...(env.tree === "model-raw"
+        ? { writtenRef: (at: ModelNode | JsonPath) => env.bundle.writtenRef(pathOf(at)) }
+        : {}),
     },
   }
   return subscription

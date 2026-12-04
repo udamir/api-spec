@@ -15,7 +15,9 @@ import type { RunOptions } from "@fast-lint/query"
 import { createInventory, documentView, type Bundle, type Inventory } from "@fast-lint/resolver"
 import { Memo, runGroup, type CompatEnv } from "./compat.ts"
 import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
+import { exactFilter, type ExactFilter } from "./exact.ts"
 import { runNative } from "./native.ts"
+import { sourceIndex } from "./places.ts"
 import { planFor, type Formats, type RulePlan } from "./plan.ts"
 import { prepareResults } from "./prepare.ts"
 import { toResult, type ReportEnv } from "./report.ts"
@@ -110,9 +112,9 @@ const runModels = (run: Run): void => {
   const raw = run.bundle.document.data
   const resolved = native.some((rule) => rule.needs === "resolved") ? run.resolvedTree() : raw
   const formats = run.formats ?? new Set()
-  const env = { document: run.document, sink: run.sink, stats: run.stats }
+  const env = { document: run.document, sink: run.sink, stats: run.stats, bundle: run.bundle }
   const crawl = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void =>
-    runNative(rules, { ...env, tree, model: buildModel(data, formats, run.options.model ?? {}) })
+    runNative(rules, { ...env, tree, root: data, model: buildModel(data, formats, run.options.model ?? {}) })
   if (resolved === raw) crawl(raw, "model-raw", native)
   else {
     crawl(
@@ -128,17 +130,28 @@ const runModels = (run: Run): void => {
   }
 }
 
-const ruleResults = (run: Run): LintResult[] => {
-  const env: ReportEnv = { ...run, overrides: run.ruleset.locationOverrides }
+const ruleResults = (run: Run, exact: ExactFilter): LintResult[] => {
+  const env: ReportEnv = {
+    ...run,
+    overrides: run.ruleset.locationOverrides,
+    locations: run.options.locations,
+    bySource: sourceIndex(run.bundle),
+  }
   const filter = resultFilter(run.entry)
   const out: LintResult[] = []
   for (const raw of run.sink.results) {
     const mapped = toResult(raw, env)
-    if (mapped !== undefined && filter.keep(raw.rule, mapped.result, mapped.document === run.entry))
-      out.push(mapped.result)
+    if (mapped === undefined || !filter.keep(raw.rule, mapped.result, mapped.document === run.entry)) continue
+    if (!exact.suppresses(raw.rule, mapped.result)) out.push(mapped.result)
   }
   return out
 }
+
+/** The bundle's diagnostics (without `invalid-ref` when a rule reports references per site), exact suppressions applied. */
+const diagnostics = (bundle: Bundle, ruleset: Ruleset, options: LintOptions, exact: ExactFilter): LintResult[] =>
+  bundleDiagnostics(bundle, ruleset.parserOptions, options.referenceDiagnostics !== "none").filter(
+    (diagnostic) => !exact.suppresses(undefined, diagnostic),
+  )
 
 /**
  * Lints one bundled document with a compiled ruleset and returns Spectral's results: diagnostics, rule results mapped
@@ -146,7 +159,8 @@ const ruleResults = (run: Run): LintResult[] => {
  */
 export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOptions = {}): Promise<LintResult[]> => {
   const run = start(bundle, ruleset, options)
-  const results = bundleDiagnostics(bundle, ruleset.parserOptions)
+  const exact = exactFilter(options.suppressions)
+  const results = diagnostics(bundle, ruleset, options, exact)
   if (run.formats === null && ruleset.formats.length > 0) results.push(unrecognizedFormat(run.entry, ruleset.formats))
   await checkpoint(options.signal)
   runCompat(run)
@@ -155,6 +169,7 @@ export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOption
   if (run.sink.promises.length > 0) await Promise.all(run.sink.promises)
   await checkpoint(options.signal)
   run.stats.resolved = run.inventory.isResolved
-  results.push(...ruleResults(run))
+  results.push(...ruleResults(run, exact))
+  if (options.suppressions !== undefined) run.stats.suppressed = exact.count
   return prepareResults(results)
 }
