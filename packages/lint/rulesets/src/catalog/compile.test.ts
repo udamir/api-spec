@@ -73,9 +73,9 @@ describe("compileCatalog", () => {
   it("keeps a vendor rule's own id as its name under a compat mode, coded with the mode's display id", () => {
     const { settings } = applyCompat(catalog, presetSettings(catalog, "spectral:oas"), "vacuum")
     const { ruleset, notes } = compile(settings)
-    expect(Object.keys(ruleset.rules)).toEqual(["tag-description", "path-params", "path-params#2", "dup"])
-    expect(ruleset.rules["path-params"]).toMatchObject({ code: "path-params", formats: [oas2] })
-    expect(ruleset.rules["path-params#2"]).toMatchObject({ code: "dup", canonical: "path-params", formats: [oas3_0] })
+    // Spectral's `path-params` serves oas2 and oas3_0 with one rule; vacuum's `dup` covers oas3_0 only: no split
+    expect(Object.keys(ruleset.rules)).toEqual(["tag-description", "path-params", "dup"])
+    expect(ruleset.rules["path-params"]).toMatchObject({ code: "path-params", formats: [oas2, oas3_0] })
     expect(notes).toEqual([])
   })
 
@@ -103,6 +103,24 @@ describe("compileCatalog", () => {
       setting,
     }))
     expect(compile(forged, [native]).ruleset.rules).toEqual({})
+  })
+
+  it("reports vacuum's OpenAPI settings at the closest existing node, its other ones at the member", () => {
+    const vacuumOrigin = explicit("native", "tag-description", "warn").map(({ cell, setting }) => ({
+      cell,
+      setting: { ...setting, origin: { vendor: "vacuum" as const, layer: "vacuum.yaml", alias: "tag-description" } },
+    }))
+    const oasOnly = compile(
+      vacuumOrigin.filter(({ cell }) => cell.version.startsWith("oas")),
+      [native],
+    )
+    expect(oasOnly.ruleset.rules["tag-description"]?.locations).toEqual({
+      missingMember: "closest",
+      keys: true,
+      related: true,
+    })
+    const mixed = compile(vacuumOrigin, [native])
+    expect(mixed.ruleset.rules["tag-description"]?.locations).toMatchObject({ missingMember: "member" })
   })
 
   it("gives a rule without formats the formats of its versions, and ignores cells of unknown rules", () => {

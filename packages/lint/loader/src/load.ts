@@ -15,6 +15,7 @@ import { defaultIO, type LoaderIO } from "./io.ts"
 import { checkRemote, createLocator, isUrl } from "./migrate/locate.ts"
 import { migrate, type MigrationContext } from "./migrate/migrate.ts"
 import { isMigratable } from "./migrate/schema.ts"
+import { isVacuumRuleset } from "./vacuum/detect.ts"
 
 export interface LoadOptions {
   /** File, package and module access (default: Node's file system, `require.resolve`, `@fast-lint/compat`). */
@@ -139,9 +140,36 @@ const loadRedocly = async (file: string, io: LoaderIO, options: LoadOptions): Pr
   })
 }
 
+/** A local YAML or JSON file that is a vacuum ruleset (its `extends` names a vacuum-only set). */
+const isVacuumFile = async (file: string, io: LoaderIO): Promise<boolean> => {
+  if (!BASIC.test(extname(file))) return false
+  let text: string
+  try {
+    text = await io.readFile(file)
+  } catch {
+    return false
+  }
+  // cheap test first: a Spectral ruleset is parsed once, by its own loader
+  if (!/vacuum:|-recommended\b/.test(text)) return false
+  return isVacuumRuleset((extname(file) === ".json" ? parseJson(text, file) : parseYaml(text, file)).data)
+}
+
+/** A vacuum ruleset, through its front end loaded on first use. */
+const loadVacuum = async (file: string, io: LoaderIO, options: LoadOptions): Promise<LoadedRuleset> => {
+  const { loadVacuumConfig } = await import("./vacuum/index.ts")
+  return loadVacuumConfig(file, {
+    io,
+    catalog: await catalogOf(options),
+    builtins: await builtinsOf(options),
+    implementations: await implementationsOf(options),
+    ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
+    ...(options.compat === undefined ? {} : { compat: options.compat }),
+  })
+}
+
 /**
  * Loads the configuration `file`: a Spectral ruleset (YAML, JSON, JavaScript or TypeScript) as Spectral's CLI does, a
- * `fast-lint.yaml`, or a `redocly.yaml`.
+ * `fast-lint.yaml`, a `redocly.yaml`, or a vacuum ruleset (a YAML or JSON file that extends a `vacuum:*` set).
  */
 export const loadRuleset = async (file: string, options: LoadOptions = {}): Promise<LoadedRuleset> => {
   const io: LoaderIO = { ...defaultIO, ...options.io }
@@ -149,6 +177,7 @@ export const loadRuleset = async (file: string, options: LoadOptions = {}): Prom
   if (isUrl(source)) checkRemote(source, options.allowRemote ?? false)
   else if (isNativeConfigFile(source)) return loadNative(source, io, options)
   else if (isRedoclyConfigFile(source)) return loadRedocly(source, io, options)
+  else if (await isVacuumFile(source, io)) return loadVacuum(source, io, options)
   const session: Session = { io, options, files: new Set(), inProgress: new Map(), contexts: new Map() }
   const definition = await loadDefinition(source, session)
   const sourceContext = session.contexts.get(source)

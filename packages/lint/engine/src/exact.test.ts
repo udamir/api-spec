@@ -86,6 +86,14 @@ describe("exact suppressions", () => {
     expect(counters.suppressed).toBe(0)
   })
 
+  it("suppress in every source with `anySource` (vacuum's ignore files), with or without exact entries", async () => {
+    const summaryPath = [...OPERATION, "summary"]
+    const anywhere: ExactSuppression = { anySource: true, path: summaryPath, rules: ["summary"] }
+    const filtered = ALL.filter((line) => !line.endsWith("/summary"))
+    expect(await run([anywhere])).toEqual(filtered)
+    expect(await run([anywhere, { source: SOURCE, path: summaryPath, rules: ["other"] }])).toEqual(filtered)
+  })
+
   it("suppress every rule without rule names, but rule errors only by `rule-error`; diagnostics by code", async () => {
     const entries: ExactSuppression[] = [
       { source: SOURCE, path: [...OPERATION, "summary"], rules: [] },

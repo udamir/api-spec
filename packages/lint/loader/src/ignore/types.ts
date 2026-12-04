@@ -3,8 +3,11 @@
 
 import type { ExactSuppression, JsonPath } from "@fast-lint/core"
 
-/** The ignore file formats fast-lint reads: Redocly's `.redocly.lint-ignore.yaml` (vacuum's follows in C12). */
-export type IgnoreFormat = "redocly"
+/**
+ * The ignore file formats fast-lint reads: Redocly's `.redocly.lint-ignore.yaml` and vacuum's `--ignore-file` (rule id
+ * → JSONPaths, for every document: its entries have `file` and `source` `"*"` and pointers as vacuum's JSONPaths).
+ */
+export type IgnoreFormat = "redocly" | "vacuum"
 
 /** One entry of an ignore file: the results of `rule` at exactly `pointer` in `source`. */
 export interface IgnoreEntry {

@@ -15,7 +15,9 @@ describe("builtinRulesetsFor", () => {
     expect(rulesets["fast-lint:protoapi"]).toBe(protoapiRuleset)
     const asyncapi = rulesets["spectral:asyncapi"]
     expect(rulesets["spectral:asyncapi"]).toBe(asyncapi)
-    expect(asyncapi?.rules["asyncapi-payload-examples"]?.code).toBe("json-schema-examples-valid")
+    // vacuum's JSON Schema mode rules cover no API cells: AsyncAPI 2 keeps Spectral's id
+    expect(asyncapi?.rules["asyncapi-payload-examples"]?.code).toBe("asyncapi-payload-examples")
+    expect(asyncapi?.rules["asyncapi-3-tag-description"]?.code).toBe("asyncapi-3-tag-description")
     expect(rulesets["spectral:arazzo"]?.rules["arazzo-document-schema"]?.code).toBe("arazzo-structure")
   })
 })

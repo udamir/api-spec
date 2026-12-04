@@ -74,7 +74,7 @@ describe("fast-lint.yaml layers", () => {
       'rules/nope #/rules/nope: unknown rule "nope"',
       expect.stringContaining('rules/oas3-api-servers #/rules/oas3-api-servers: Rule "oas3-api-servers" is ambiguous'),
       expect.stringContaining("import/0 #/import/0: ENOENT: /p/.spectral.yaml"),
-      "import/1 #/import/1: cannot tell the configuration kind of /p/vendor.yaml: write { file, dialect: spectral | redocly }",
+      "import/1 #/import/1: cannot tell the configuration kind of /p/vendor.yaml: write { file, dialect: spectral | redocly | vacuum }",
       "import/2 #/import/2: Could not read configuration /p/a.yaml: ENOENT: /p/a.yaml",
       "import/3 #/import/3: native configurations cannot be imported yet",
     ])

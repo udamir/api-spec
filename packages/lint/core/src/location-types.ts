@@ -41,10 +41,12 @@ export interface UnresolvedReference extends WrittenReference {
 /**
  * A suppression at one exact location (an ignore-file entry, F8): results of `rules` (rule names, result codes or
  * aliases; every rule when empty) whose source is `source` and whose path equals `path` (segments compared as
- * strings). Results below `path` are not suppressed. `source` absent: results without a source.
+ * strings). Results below `path` are not suppressed. `source` absent: results without a source; `anySource`: results
+ * of every source (vacuum's ignore files name no file, D-58).
  */
 export interface ExactSuppression {
   readonly source?: string
+  readonly anySource?: boolean
   readonly path: JsonPath
   readonly rules: readonly string[]
 }

@@ -104,10 +104,9 @@ describe("built-in Spectral rulesets", () => {
     expect(notes).toBeUndefined()
     expect(rules["oas3-valid-media-example"]?.code).toBe("oas3-valid-schema-example")
     expect(rules["operation-tags"]?.code).toBe("operation-tags")
-    const split = Object.keys(rules).filter((ruleName) => ruleName.includes("#"))
-    expect(split).toEqual(["oas3-server-variables#2"])
-    const names = Object.keys(rules)
-    expect(names.indexOf("oas3-server-variables#2")).toBe(names.indexOf("oas3-server-variables") + 1)
+    // one Spectral rule serves every cell of its setting: no `#2` split where vacuum's id covers part of them
+    expect(Object.keys(rules).filter((ruleName) => ruleName.includes("#"))).toEqual([])
+    expect(rules["oas3-server-variables"]?.code).toBe("oas3-server-variables")
   })
 
   it("keeps Spectral's rules where --compat native or redocly has no implementation yet, with notes", () => {

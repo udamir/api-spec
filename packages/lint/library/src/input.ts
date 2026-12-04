@@ -5,7 +5,8 @@ import { readFile, stat } from "node:fs/promises"
 import { availableParallelism } from "node:os"
 import { basename, dirname, extname, resolve } from "node:path"
 import { errorMessage, FastLintError, type ParsedDocument } from "@fast-lint/core"
-import { loadProtoModules, parseDocument, type ProtoDocument } from "@fast-lint/adapters"
+import { loadProtoModules, type ProtoDocument } from "@fast-lint/adapters"
+import { parseText } from "./inline-ignore.ts"
 import type { LintInput, LintOptions } from "./types.ts"
 
 /** One API unit: an entry document, or the document of one protobuf module. */
@@ -70,7 +71,7 @@ const readPath = async (path: string, options: LintOptions): Promise<Unit[]> => 
     throw unreadable(error)
   }
   if (directory || isProtoPath(file)) return protoUnits([file], options)
-  return [unitOf(parseDocument(await readText(file, options.encoding), file))]
+  return [unitOf(parseText(await readText(file, options.encoding), file))]
 }
 
 /** The absolute path of an input named by its path (`"file"`, `{ file }`); undefined for any other input. */
@@ -94,6 +95,6 @@ export const readInput = (input: LintInput, options: LintOptions): Promise<Unit[
       input.proto.map((path) => resolve(options.cwd ?? process.cwd(), path)),
       options,
     )
-  if ("text" in input) return Promise.resolve([unitOf(parseDocument(input.text, input.source ?? null))])
+  if ("text" in input) return Promise.resolve([unitOf(parseText(input.text, input.source ?? null))])
   return Promise.resolve([unitOf(input.document)])
 }

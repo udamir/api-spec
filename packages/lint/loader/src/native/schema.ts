@@ -200,7 +200,7 @@ const importEntry = conditional(
     type: "object",
     required: ["file", "dialect"],
     additionalProperties: false,
-    properties: { file: { type: "string", minLength: 1 }, dialect: { enum: ["spectral", "redocly"] } },
+    properties: { file: { type: "string", minLength: 1 }, dialect: { enum: ["spectral", "redocly", "vacuum"] } },
   },
   { type: "string", minLength: 1 },
 )

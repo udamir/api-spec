@@ -69,7 +69,8 @@ const importOf = (entry: unknown, file: string): { readonly file: string; readon
   const written = isPlainObject(entry) ? String(entry["file"]) : String(entry)
   const path = isUrl(written) ? written : resolve(dirname(file), written)
   const dialect = isPlainObject(entry) ? getProp(entry, "dialect") : undefined
-  return { file: path, dialect: dialect === "spectral" || dialect === "redocly" ? dialect : dialectOfFile(path) }
+  const named = dialect === "spectral" || dialect === "redocly" || dialect === "vacuum" ? dialect : undefined
+  return { file: path, dialect: named ?? dialectOfFile(path) }
 }
 
 /** The errors a failed import load stands for, at the entry. */
@@ -90,9 +91,17 @@ const importLayer = async (entry: unknown, catalog: Catalog, input: LayeredNativ
     })
     return redoclyLayer(catalog, config)
   }
+  if (dialect === "vacuum") {
+    const { loadVacuumLayer } = await import("../vacuum/index.ts")
+    return loadVacuumLayer(file, {
+      io: options.io,
+      catalog,
+      ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
+    })
+  }
   throw new Error(
     dialect === undefined
-      ? `cannot tell the configuration kind of ${file}: write { file, dialect: spectral | redocly }`
+      ? `cannot tell the configuration kind of ${file}: write { file, dialect: spectral | redocly | vacuum }`
       : `${dialect} configurations cannot be imported yet`,
   )
 }

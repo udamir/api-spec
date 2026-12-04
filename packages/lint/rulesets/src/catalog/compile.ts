@@ -6,6 +6,7 @@
 
 import { setOwn, type Format, type ParserOptions, type Rule, type RuleLocations } from "@fast-lint/core"
 import { cellKey, plainFacet, twinAliasOf, vendorFacetOf } from "./cells.ts"
+import { VENDOR_PROFILES } from "./profiles.ts"
 import type {
   Catalog,
   CatalogRule,
@@ -16,6 +17,7 @@ import type {
   MissingImplementation,
   Profile,
   Setting,
+  Vendor,
   Version,
 } from "./types.ts"
 import { detectionFormats, orderVersions, restrictFormats, versionFormats } from "./versions.ts"
@@ -38,7 +40,7 @@ interface Group {
 const PARSER_OPTIONS: ParserOptions = { duplicateKeys: 0, incompatibleValues: 0 }
 
 /** The vendor a cell is only for: its vendor-only facet's, or its twin alias's (D-90); undefined for a shared cell. */
-const cellVendor = (rule: CatalogRule, facet: string | null): string | undefined => {
+const cellVendor = (rule: CatalogRule, facet: string | null): Vendor | undefined => {
   const twin = twinAliasOf(facet)
   if (twin !== undefined) return rule.aliases.filter((alias) => alias.id === twin).map((alias) => alias.vendor)[0]
   return vendorFacetOf(rule, facet)?.facet.vendor
@@ -50,7 +52,9 @@ const cellVendor = (rule: CatalogRule, facet: string | null): string | undefined
  */
 const allowed = (rule: CatalogRule, { cell, setting }: CellSetting): boolean => {
   const vendor = cellVendor(rule, cell.facet)
-  return vendor === undefined || (setting.origin.vendor === vendor && setting.profile === vendor)
+  if (vendor === undefined) return true
+  // a vendor without a profile of its own (vacuum: native, D-54) sets its cells under the profile its ids have
+  return setting.origin.vendor === vendor && setting.profile === VENDOR_PROFILES[vendor]
 }
 
 /** What a setting changes in an IR rule apart from its ids. */
@@ -176,7 +180,7 @@ const irRule = (
     severity: group.setting.severity,
     enabled: group.setting.enabled,
     formats,
-    ...locationsOf(base, group.setting.profile),
+    ...locationsOf(base, group.setting, piece.versions),
   }
 }
 
@@ -184,10 +188,25 @@ const irRule = (
  * A Spectral implementation serving the native profile of a Spectral-only rule keeps Spectral's conventions (its
  * results are Spectral's until a native port replaces it); every other rule gets its profile's.
  */
-const locationsOf = (base: Rule, profile: Profile): { readonly locations?: RuleLocations } => {
-  const locations = base.type === "spectral" ? undefined : PROFILE_LOCATIONS[profile]
+const locationsOf = (
+  base: Rule,
+  setting: Setting,
+  versions: readonly Version[],
+): { readonly locations?: RuleLocations } => {
+  if (base.type === "spectral") return {}
+  const openapi = versions.every((version) => version.startsWith("oas"))
+  const locations =
+    setting.origin.vendor === "vacuum" && openapi ? VACUUM_LOCATIONS : PROFILE_LOCATIONS[setting.profile]
   return locations === undefined ? {} : { locations }
 }
+
+/**
+ * Settings written in vacuum's ids run the native rules on OpenAPI documents with the closest existing node for a
+ * missing member, where vacuum's OpenAPI rules report it (at the object that lacks the member; its AsyncAPI and Arazzo
+ * rules report at the member, as the native profile does), so vacuum's ignore files and dashboards keep their places
+ * (owner direction 2026-12-04: vacuum's results reproduced by rule and location).
+ */
+const VACUUM_LOCATIONS: RuleLocations = { missingMember: "closest", keys: true, related: true }
 
 /** The name for the first IR rule of a name, then `#2`, `#3`, ... */
 const namer = (): ((name: string) => string) => {

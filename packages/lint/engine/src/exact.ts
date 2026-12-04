@@ -16,6 +16,9 @@ export interface ExactFilter {
 
 const keyOf = (source: string | undefined, path: JsonPath): string => JSON.stringify([source ?? null, path.map(String)])
 
+/** The key of an entry that applies to every source (`anySource`). */
+const anyKeyOf = (path: JsonPath): string => JSON.stringify(["*", path.map(String)])
+
 /**
  * Names an entry can use: a diagnostic's code; a rule's name, result code, canonical id and aliases; a `rule-error`
  * only by that code. An entry without rules names every result except rule errors.
@@ -35,7 +38,7 @@ export const exactFilter = (suppressions: readonly ExactSuppression[] | undefine
   if (suppressions === undefined || suppressions.length === 0) return NONE
   const index = new Map<string, ExactSuppression[]>()
   for (const entry of suppressions) {
-    const key = keyOf(entry.source, entry.path)
+    const key = entry.anySource === true ? anyKeyOf(entry.path) : keyOf(entry.source, entry.path)
     const list = index.get(key)
     if (list === undefined) index.set(key, [entry])
     else list.push(entry)
@@ -44,8 +47,10 @@ export const exactFilter = (suppressions: readonly ExactSuppression[] | undefine
   const used = new Set<ExactSuppression>()
   return {
     suppresses: (rule, result) => {
-      const entries = index.get(keyOf(result.source, result.path))
-      if (entries === undefined) return false
+      const exact = index.get(keyOf(result.source, result.path))
+      const any = index.get(anyKeyOf(result.path))
+      if (exact === undefined && any === undefined) return false
+      const entries = [...(exact ?? []), ...(any ?? [])]
       const names = namesOf(rule, result)
       const matching = entries.filter((entry) => matches(entry.rules, names, result))
       if (matching.length === 0) return false

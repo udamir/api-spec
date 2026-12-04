@@ -71,6 +71,21 @@ describe("applyCompat", () => {
     expect(native.notes).toEqual(['"nope" has no native implementation and keeps its own profile'])
   })
 
+  it("renames a native setting per cell with vacuum, a Spectral one only where one vacuum id covers all its cells", () => {
+    const native =
+      explicitSettings(catalog, "native", "tag-description", { severity: "warn", layer: "fast-lint.yaml" }) ?? []
+    const unknown = { cell: { rule: "nope", version: "oas2" as const, facet: null }, setting: native[0]!.setting }
+    expect(brief(applyCompat(catalog, [...native, unknown], "vacuum").settings)).toContain(
+      "tag-description@oas3_0/- tag-description native",
+    )
+    const vacuumOnly = presetSettings(catalog, "spectral:oas").filter(
+      ({ cell }) => cell.rule === "tag-description" && cell.version === "oas3_0",
+    )
+    expect(brief(applyCompat(catalog, vacuumOnly, "vacuum").settings)).toEqual([
+      "tag-description@oas3_0/- tag-description spectral",
+    ])
+  })
+
   it("keeps settings already in the vendor's profile and ids", () => {
     const settings = presetSettings(catalog, "spectral:oas")
     expect(applyCompat(catalog, settings, "spectral")).toEqual({ settings, notes: [] })

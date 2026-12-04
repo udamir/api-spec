@@ -8,6 +8,7 @@ import { loadCatalog, resolveRuleId, type Catalog, type Dialect } from "@fast-li
 import type { LoaderIO } from "../io.ts"
 import { generateRedoclyIgnore, redoclyEntries, redoclyPath, resolveIgnored, type RawEntry } from "./redocly.ts"
 import type { IgnoreEntry, IgnoreFile, LintedDocument } from "./types.ts"
+import { isVacuumIgnore, vacuumEntries } from "./vacuum.ts"
 
 export interface IgnoreReadOptions {
   /** How the file is read (default: the file system). */
@@ -27,13 +28,33 @@ export const suppressedNames = (catalog: Catalog, dialect: Dialect, id: string):
   return [...new Set([id, ...targets.map((target) => target.rule.id)])]
 }
 
+/** An ignore file's data, or the note of its syntax error (Redocly and vacuum skip such files). */
+const parsedData = (text: string, file: string): { data: unknown; notes: string[] } => {
+  const parsed = parseYaml(text, file)
+  const syntax = parsed.diagnostics.find((diagnostic) => diagnostic.severity === 0)
+  return syntax === undefined
+    ? { data: parsed.data, notes: [] }
+    : { data: undefined, notes: [`not read: ${syntax.message}`] }
+}
+
 /** The written entries of a Redocly ignore file's text, with notes; a syntax error leaves no entry (as Redocly). */
 const parseEntries = (text: string, file: string): { entries: RawEntry[]; notes: string[] } => {
-  const parsed = parseYaml(text, file)
+  const { data, notes } = parsedData(text, file)
+  return { entries: data === undefined ? [] : redoclyEntries(data, notes), notes }
+}
+
+/** A vacuum ignore file's entries: exact suppressions in every source, rule ids through vacuum's aliases. */
+const vacuumFile = (file: string, data: unknown, catalog: Catalog): IgnoreFile => {
   const notes: string[] = []
-  const syntax = parsed.diagnostics.find((diagnostic) => diagnostic.severity === 0)
-  if (syntax !== undefined) return { entries: [], notes: [`not read: ${syntax.message}`] }
-  return { entries: redoclyEntries(parsed.data, notes), notes }
+  const entries = vacuumEntries(data, notes).map(({ rule, expression, path }) => ({
+    ignoreFile: file,
+    file: "*",
+    source: "*",
+    rule,
+    pointer: expression,
+    suppression: { anySource: true, path, rules: suppressedNames(catalog, "vacuum", rule) },
+  }))
+  return { file, format: "vacuum", entries, notes }
 }
 
 /** Maps written entries to suppressions (one lookup per distinct rule id). */
@@ -53,14 +74,17 @@ const toEntries = (file: string, raw: readonly RawEntry[], catalog: Catalog): Ig
 }
 
 /**
- * An ignore file's text read (Redocly's `.redocly.lint-ignore.yaml` format). A file that is not valid YAML, or entries
- * of another shape, give notes instead of entries, since Redocly skips them silently.
+ * An ignore file's text read: Redocly's `.redocly.lint-ignore.yaml` format, or vacuum's (rule ids mapped to lists of
+ * JSONPaths, told by its shape). A file that is not valid YAML, or entries of another shape, give notes instead of
+ * entries, since Redocly and vacuum skip them.
  */
 export const parseIgnoreFile = async (
   file: string,
   text: string,
   options: IgnoreReadOptions = {},
 ): Promise<IgnoreFile> => {
+  const { data } = parsedData(text, file)
+  if (isVacuumIgnore(data)) return vacuumFile(file, data, await catalogOf(options))
   const { entries, notes } = parseEntries(text, file)
   return { file, format: "redocly", entries: toEntries(file, entries, await catalogOf(options)), notes }
 }

@@ -52,13 +52,9 @@ const vendorOverride =
     return alias === undefined ? undefined : { ...setting, profile: vendor, displayId: alias.id }
   }
 
-const OVERRIDES: Readonly<Record<Exclude<CompatMode, "auto">, Override>> = {
+const OVERRIDES: Readonly<Record<Exclude<CompatMode, "auto" | "vacuum">, Override>> = {
   spectral: vendorOverride("spectral"),
   redocly: vendorOverride("redocly"),
-  vacuum: (rule, cell, setting) => {
-    const alias = coveringAlias(rule, cell, "vacuum")
-    return { ...setting, displayId: alias?.id ?? setting.displayId }
-  },
   native: (_rule, _cell, setting) => ({ ...setting, profile: "native" }),
 }
 
@@ -83,6 +79,32 @@ const compatSetting = (
  * The settings under a compat mode, and one note per rule that has no implementation of that vendor and keeps its own:
  * no alias of the vendor, or (with `implemented`) no implementation of the new setting yet.
  */
+/**
+ * vacuum's ids for the settings that a Spectral rule implements: one IR rule serves all cells of such a setting, so
+ * its display id changes only when one vacuum id covers every one of them (Spectral's `oas3-server-variables` keeps its
+ * id: vacuum's `oas3-server-variable-default` is one facet of OpenAPI 3.0 only, and a split would make a `#2` rule).
+ */
+const spectralVacuumIds = (catalog: Catalog, settings: readonly CellSetting[]): Map<Setting, string | undefined> => {
+  const ids = new Map<Setting, Set<string | undefined>>()
+  for (const { cell, setting } of settings) {
+    const rule = catalog.rules.get(cell.rule)
+    if (rule === undefined || setting.profile !== "spectral") continue
+    const found = ids.get(setting) ?? new Set()
+    found.add(coveringAlias(rule, cell, "vacuum")?.id)
+    ids.set(setting, found)
+  }
+  return new Map([...ids].map(([setting, found]) => [setting, found.size === 1 ? [...found][0] : undefined]))
+}
+
+/** The `vacuum` override over a list of settings: vacuum's ids per cell, whole Spectral settings only. */
+const vacuumOverride = (catalog: Catalog, settings: readonly CellSetting[]): Override => {
+  const whole = spectralVacuumIds(catalog, settings)
+  return (rule, cell, setting) => {
+    const alias = whole.has(setting) ? whole.get(setting) : coveringAlias(rule, cell, "vacuum")?.id
+    return { ...setting, displayId: alias ?? setting.displayId }
+  }
+}
+
 export const applyCompat = (
   catalog: Catalog,
   settings: readonly CellSetting[],
@@ -90,7 +112,7 @@ export const applyCompat = (
   implemented?: Implemented,
 ): { readonly settings: CellSetting[]; readonly notes: string[] } => {
   if (compat === "auto") return { settings: [...settings], notes: [] }
-  const override = OVERRIDES[compat]
+  const override = compat === "vacuum" ? vacuumOverride(catalog, settings) : OVERRIDES[compat]
   const kept = new Set<string>()
   const out = settings.map((item) => {
     const changed = compatSetting(catalog.rules.get(item.cell.rule), item, override, implemented)
