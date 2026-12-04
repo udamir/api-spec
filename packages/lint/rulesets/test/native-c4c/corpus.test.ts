@@ -42,8 +42,8 @@ const BUDGET: Readonly<Record<string, number>> = {
   "no-required-schema-properties-undefined": 3,
   // Redocly's walk order (its type tree's property order) decides which `required` set a property is checked against
   "required-string-property-missing-min-length": 228,
-  // a discriminator selects the `oneOf` branch in Redocly's Ajv (discriminator: true); a format edge case
-  "no-invalid-media-type-examples": 7,
+  // a format edge case (`date-time`)
+  "no-invalid-media-type-examples": 1,
 }
 
 const files = (): string[] => corpusDocuments().map((name) => `${CORPUS}/${name}`)

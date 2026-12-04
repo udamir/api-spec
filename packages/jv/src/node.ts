@@ -86,6 +86,8 @@ export class AnyKw {
   anyOfSkip = false
   /** From 2019-09 Ajv runs every `anyOf` branch (it merges the evaluated properties of each passing one). */
   anyOfAll = false
+  /** A discriminator selects the `anyOf`/`oneOf` branch (Ajv's `discriminator` option): the keywords do not run. */
+  discriminated = false
 }
 
 export class NumKw {
@@ -134,6 +136,15 @@ export class ArrKw {
   unevaluated: SNode | null = null
 }
 
+/** A prepared `discriminator`: the tag property, the composite keyword and the branch index of each tag value. */
+export interface Discriminator {
+  readonly tagName: string
+  readonly keyword: "anyOf" | "oneOf"
+  readonly mapping: ReadonlyMap<string, number>
+  readonly branches: readonly SNode[]
+  readonly steps: readonly Step[]
+}
+
 export class ObjKw {
   maxProps: number | undefined = undefined
   minProps: number | undefined = undefined
@@ -163,6 +174,8 @@ export class ObjKw {
   depReq: readonly (readonly [string, readonly string[]])[] | null = null
   depSchemas: readonly DependentSchema[] | null = null
   unevaluated: SNode | null = null
+  /** `discriminator` (Ajv's option): the branch of `anyOf`/`oneOf` its tag value selects. */
+  discr: Discriminator | null = null
 }
 
 /** A prepared schema node. */

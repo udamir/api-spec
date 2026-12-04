@@ -2,7 +2,7 @@
 // `validateExample`, MIT): Ajv's errors with Redocly's wording and places, and the errors its Ajv fork adds for a
 // `readOnly` property in a request example and a `writeOnly` property in a response example.
 
-import { isPlainObject, type JsonPath } from "@fast-lint/core"
+import { isPlainObject, type JsonPath, type Suggestion } from "@fast-lint/core"
 import type { AjvError, Scope } from "@fast-lint/validator"
 import { resolveRef } from "../resolve.ts"
 import { templateText } from "../values.ts"
@@ -12,6 +12,15 @@ export interface ExampleProblem {
   readonly path: JsonPath
   readonly message: string
   readonly onKey: boolean
+  /** Redocly's `suggest`: the allowed values of an `enum` error. */
+  readonly suggest?: readonly Suggestion[]
+}
+
+/** A JSON value as a suggestion: scalars as they are, anything else as its JSON text. */
+const suggestion = (value: unknown): Suggestion => {
+  if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean")
+    return value
+  return JSON.stringify(value)
 }
 
 const decode = (segment: string): string => segment.replaceAll("~1", "/").replaceAll("~0", "~")
@@ -20,18 +29,31 @@ const segmentsOf = (pointer: string): string[] => (pointer === "" ? [] : pointer
 
 const escape = (segment: string): string => segment.replaceAll("~", "~0").replaceAll("/", "~1")
 
-/** One Ajv error as Redocly reports it. */
-export const redoclyProblem = (error: AjvError): ExampleProblem => {
+/** The allowed values of an `enum` error. */
+const enumValues = (error: AjvError): readonly unknown[] | undefined => {
+  const allowed: unknown = error.params["allowedValues"]
+  return error.keyword === "enum" && Array.isArray(allowed) ? allowed : undefined
+}
+
+/** Ajv's message with Redocly's additions: an enum's values, `type`, the property's name. */
+const messageOf = (error: AjvError, values: readonly unknown[] | undefined): string => {
   let message = error.message
-  const allowed = error.params["allowedValues"]
-  if (error.keyword === "enum" && Array.isArray(allowed))
-    message += ` ${allowed.map((value: unknown) => `"${templateText(value)}"`).join(", ")}`
+  if (values !== undefined) message += ` ${values.map((value) => `"${templateText(value)}"`).join(", ")}`
   if (error.keyword === "type") message = `type ${message}`
   const relative = error.instancePath.slice(1)
   const name = relative.slice(relative.lastIndexOf("/") + 1)
-  if (name !== "") message = `\`${name}\` property ${message}`
+  return name === "" ? message : `\`${name}\` property ${message}`
+}
+
+/** One Ajv error as Redocly reports it (an enum's values as its suggestions). */
+export const redoclyProblem = (error: AjvError): ExampleProblem => {
+  const values = enumValues(error)
+  const message = messageOf(error, values)
   const extra = error.keyword === "additionalProperties" || error.keyword === "unevaluatedProperties"
-  if (!extra) return { path: segmentsOf(error.instancePath), message: message, onKey: false }
+  if (!extra) {
+    const place = { path: segmentsOf(error.instancePath), message, onKey: false }
+    return values === undefined ? place : { ...place, suggest: values.map(suggestion) }
+  }
   const property = String(error.params["additionalProperty"] ?? error.params["unevaluatedProperty"])
   return {
     path: segmentsOf(`${error.instancePath}/${escape(property)}`),

@@ -63,9 +63,9 @@ const withExamples = {
 describe("valid-schema-example", () => {
   it("natively validates example and default with Spectral's messages, objects open", () => {
     expect(run(validSchemaExample, withExamples)).toEqual([
-      '/components/schemas/Base/example/id "id" property type must be integer',
-      '/components/schemas/Bounded/example "example" property must be < 3',
-      '/components/schemas/Nullable/default "default" property type must be string,null',
+      '/components/schemas/Base/example/id Example does not match the schema: "id" property type must be integer',
+      '/components/schemas/Bounded/example Example does not match the schema: "example" property must be < 3',
+      '/components/schemas/Nullable/default Default does not match the schema: "default" property type must be string,null',
     ])
   })
 
@@ -83,8 +83,8 @@ describe("valid-schema-example", () => {
       "/components/schemas/S/examples/0 Example value must conform to the schema: type must be string. </components/schemas/S>",
     ])
     expect(run(validSchemaExample, doc)).toEqual([
-      '/components/schemas/S/examples/0 "0" property type must be string',
-      '/components/schemas/S/examples/2 "2" property type must be string',
+      '/components/schemas/S/examples/0 Example does not match the schema: "0" property type must be string',
+      '/components/schemas/S/examples/2 Example does not match the schema: "2" property type must be string',
     ])
     expect(run(validSchemaExample, doc, { facets: ["example"] })).toEqual([])
   })
@@ -92,7 +92,7 @@ describe("valid-schema-example", () => {
   it("natively closes objects with allowAdditionalProperties: false", () => {
     const doc = oas30({ B: { type: "object", properties: { id: {} }, example: { foo: 1 } } })
     expect(run(validSchemaExample, doc, { options: { allowAdditionalProperties: false } })).toEqual([
-      '/components/schemas/B/example "example" property must not have unevaluated properties',
+      '/components/schemas/B/example Example does not match the schema: "example" property must not have unevaluated properties',
     ])
   })
 
@@ -104,14 +104,14 @@ describe("valid-schema-example", () => {
       components: { schemas: { S: { type: "integer", examples: ["x"], default: "y" } } },
     }
     expect(run(validSchemaExample, doc)).toEqual([
-      '/channels/c/publish/message/payload/examples/0 "0" property type must be string',
-      '/channels/c/publish/message/payload/default "default" property type must be string',
-      '/components/schemas/S/examples/0 "0" property type must be integer',
-      '/components/schemas/S/default "default" property type must be integer',
+      '/channels/c/publish/message/payload/examples/0 Example does not match the schema: "0" property type must be string',
+      '/channels/c/publish/message/payload/default Default does not match the schema: "default" property type must be string',
+      '/components/schemas/S/examples/0 Example does not match the schema: "0" property type must be integer',
+      '/components/schemas/S/default Default does not match the schema: "default" property type must be integer',
     ])
     expect(run(validSchemaExample, doc, { facets: ["payload-examples", "default"] })).toEqual([
-      '/channels/c/publish/message/payload/examples/0 "0" property type must be string',
-      '/components/schemas/S/default "default" property type must be integer',
+      '/channels/c/publish/message/payload/examples/0 Example does not match the schema: "0" property type must be string',
+      '/components/schemas/S/default Default does not match the schema: "default" property type must be integer',
     ])
   })
 })
@@ -119,9 +119,9 @@ describe("valid-schema-example", () => {
 describe("valid-media-example", () => {
   it("natively: media types with Spectral's messages, request and response scopes", () => {
     expect(run(validMediaExample, withExamples)).toEqual([
-      '/paths//a/post/requestBody/content/application/json/example "example" property must have required property "secret"',
-      '/paths//a/post/responses/200/content/application/json/examples/one/value/email "email" property must match format "email"',
-      '/components/examples/Two/value "value" property must have required property "id"',
+      '/paths//a/post/requestBody/content/application/json/example Example does not match the schema: "example" property must have required property "secret"',
+      '/paths//a/post/responses/200/content/application/json/examples/one/value/email Example does not match the schema: "email" property must match format "email"',
+      '/components/examples/Two/value Example does not match the schema: "value" property must have required property "id"',
     ])
   })
 
@@ -169,10 +169,10 @@ describe("valid-media-example", () => {
       },
     )
     expect(run(validMediaExample, doc)).toEqual([
-      '/paths//p/parameters/0/example "example" property type must be integer',
-      '/paths//p/parameters/1/examples/a/value "value" property type must be integer',
-      '/paths//p/parameters/1/examples/c/dataValue "dataValue" property type must be integer',
-      '/paths//p/get/responses/200/headers/H/example "example" property type must be integer',
+      '/paths//p/parameters/0/example Example does not match the schema: "example" property type must be integer',
+      '/paths//p/parameters/1/examples/a/value Example does not match the schema: "value" property type must be integer',
+      '/paths//p/parameters/1/examples/c/dataValue Example does not match the schema: "dataValue" property type must be integer',
+      '/paths//p/get/responses/200/headers/H/example Example does not match the schema: "example" property type must be integer',
     ])
     expect(run(validMediaExample, doc, { ...REDOCLY, facets: ["parameter"] })).toEqual([
       "/paths//p/parameters/0/example Example value must conform to the schema: type must be integer. </paths//p/parameters/0>",
@@ -180,7 +180,7 @@ describe("valid-media-example", () => {
       "/paths//p/parameters/1/examples/c/dataValue Example value must conform to the schema: type must be integer. </paths//p/parameters/1>",
     ])
     expect(run(validMediaExample, doc, { facets: ["header"] })).toEqual([
-      '/paths//p/get/responses/200/headers/H/example "example" property type must be integer',
+      '/paths//p/get/responses/200/headers/H/example Example does not match the schema: "example" property type must be integer',
     ])
   })
 
@@ -199,7 +199,7 @@ describe("valid-media-example", () => {
       },
     }
     expect(run(validMediaExample, swagger)).toEqual([
-      '/paths//a/get/responses/200/examples/application/json "application/json" property type must be integer',
+      '/paths//a/get/responses/200/examples/application/json Example does not match the schema: "application/json" property type must be integer',
     ])
     const async = {
       asyncapi: "2.6.0",
@@ -224,8 +224,8 @@ describe("valid-media-example", () => {
       },
     }
     expect(run(validMediaExample, async)).toEqual([
-      '/channels/c/publish/message/examples/0/payload "payload" property type must be string',
-      '/channels/c/publish/message/examples/0/headers/h "h" property type must be integer',
+      '/channels/c/publish/message/examples/0/payload Example does not match the schema: "payload" property type must be string',
+      '/channels/c/publish/message/examples/0/headers/h Example does not match the schema: "h" property type must be integer',
     ])
   })
 

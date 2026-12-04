@@ -89,4 +89,6 @@ const prepareBranches = (f: Factory, raw: Raw, k: AnyKw): void => {
   const modern = f.vocab !== VOCAB_4 && f.vocab !== VOCAB_7
   k.anyOfSkip = !modern && (k.anyOf ?? []).some((n) => n.kind === K_TRUE)
   k.anyOfAll = modern
+  // Ajv's `anyOf` and `oneOf` return at once under a `discriminator` when the option is on
+  k.discriminated = f.discriminator && Boolean(raw["discriminator"])
 }

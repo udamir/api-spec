@@ -17,6 +17,12 @@ export interface Factory {
   appliedRef(raw: Raw): SNode | null
   /** Ajv knows the dynamic anchor when it compiles a `$dynamicRef` written in `site`. */
   anchorKnown(site: Raw, anchor: string): boolean
+  /** Ajv's `discriminator` option (Redocly's fork of the keyword). */
+  readonly discriminator: boolean
+  /** True when the raw schema has a keyword with rules besides `except` (Ajv's `schemaHasRulesButRef`). */
+  hasRules(raw: Raw, except?: string): boolean
+  /** The raw target of a reference written in `site`, or `undefined`. */
+  targetRaw(site: Raw, ref: string): unknown
 }
 
 /** `raw[key]` when it is a number. */

@@ -1,0 +1,27 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`document-schema helpers > checks list lengths, long enums, item enums, item types, patterns and lower bounds 1`] = `
+[
+  " The \`k\` list must have at least 2 entries.",
+  " The \`3\` list must have at least one entry.",
+  "big \`big\` "z" is not a valid value.",
+  "tags/1 \`tags\` can be one of the following only: "x".",
+  "nums/1 Expected type \`integer\` but got \`string\`.",
+  "code The "code" field must match the pattern "^a+$".",
+  "min The value of the min field must be greater than or equal to 3",
+  "list The value of the list field must be greater than or equal to 3",
+]
+`;
+
+exports[`document-schema helpers > checks list lengths, long enums, item enums, item types, patterns and lower bounds 2`] = `
+[
+  " "k" has fewer than 2 entries",
+  " Item 3 has no entries",
+  "big "big" is "z", not an allowed value",
+  "tags/1 "tags" is "y", not "x"",
+  "nums/1 Item 1 of "nums" is a string, not an integer",
+  "code "code" is "b", which does not match "^a+$"",
+  "min "min" is "2", less than 3",
+  "list "list" is [2], less than 3",
+]
+`;

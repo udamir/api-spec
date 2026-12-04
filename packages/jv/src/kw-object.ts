@@ -7,6 +7,7 @@ import { K_FALSE, K_TRUE } from "./constants.ts"
 import { markKey, runOps } from "./eval-run.ts"
 import { sub } from "./kernel.ts"
 import { dependenciesOk, dependentRequiredOk, dependentSchemasOk } from "./kw-dependencies.ts"
+import { discriminatorOk } from "./kw-discriminator.ts"
 import { unevaluatedPropertiesOk } from "./kw-unevaluated.ts"
 import type { ObjKw, SNode, Step } from "./node.ts"
 import { requiredFor } from "./relax.ts"
@@ -196,7 +197,8 @@ const secondHalfOk = (node: SNode, k: ObjKw, data: Data, st: State): boolean =>
   patternPropertiesOk(k, data, st) &&
   dependentRequiredOk(k, data, st) &&
   dependentSchemasOk(k, data, st) &&
-  unevaluatedPropertiesOk(node, k, data, st)
+  unevaluatedPropertiesOk(node, k, data, st) &&
+  discriminatorOk(k, data, st)
 
 const OBJECT_CHECKS: readonly Check<ObjKw, Data>[] = [
   maxPropertiesOk,
@@ -215,7 +217,8 @@ const OBJECT_CHECKS: readonly Check<ObjKw, Data>[] = [
 export const objectGroup = (node: SNode, k: ObjKw, data: Data, st: State): boolean => {
   if (st.collect && st.allErrors) {
     const valid = allPass(OBJECT_CHECKS, k, data, st)
-    return unevaluatedPropertiesOk(node, k, data, st) && valid
+    const evaluated = unevaluatedPropertiesOk(node, k, data, st)
+    return discriminatorOk(k, data, st) && evaluated && valid
   }
   return firstHalfOk(k, data, st) && secondHalfOk(node, k, data, st)
 }

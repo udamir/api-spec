@@ -3,7 +3,7 @@ import { fixtureCatalog, fixtureRulesets } from "../../test/catalog-fixture.ts"
 import { resolveRuleId } from "./aliases.ts"
 import { targetSetting } from "./cells.ts"
 import { spectralImplementation } from "./spectral.ts"
-import type { Dialect, Version } from "./types.ts"
+import type { Dialect, Setting, Version } from "./types.ts"
 
 const catalog = fixtureCatalog()
 const provider = spectralImplementation(fixtureRulesets())
@@ -31,5 +31,19 @@ describe("spectralImplementation", () => {
     expect(names(provider(request("native", "spectral-only", ["oas2"])))).toEqual(["dup@oas2"])
     expect(names(provider(request("native", "tag-description", ["oas2"])))).toEqual([])
     expect(names(provider(request("redocly", "tag-description", ["oas2"])))).toEqual([])
+  })
+
+  it("serves the native variant that is Spectral's check (document-schema's JSON Schemas)", () => {
+    const base = request("native", "spectral-only", ["oas2"])
+    const rule = { ...base.rule, id: "document-schema", implementations: { spectral: true, native: "write" as const } }
+    const at = (options: Record<string, unknown>, vendor: Setting["origin"]["vendor"] = "fast-lint") =>
+      names(
+        provider({ ...base, rule, setting: { ...base.setting, options, origin: { ...base.setting.origin, vendor } } }),
+      )
+    expect(at({})).toEqual(["dup@oas2"])
+    expect(at({ validator: "type-tree" })).toEqual([])
+    expect(at({}, "redocly")).toEqual([])
+    expect(at({ validator: "json-schema" }, "redocly")).toEqual(["dup@oas2"])
+    expect(names(provider({ ...base, rule: { ...rule, id: "other" } }))).toEqual([])
   })
 })

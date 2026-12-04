@@ -104,7 +104,7 @@ const clause = (node: SNode | null): SNode | null => (node === null || node.kind
 
 const anyIssue: Handler = (w, node) => {
   const a = present(node.any)
-  return a.anyOfSkip ? null : children(w, present(a.anyOf), stepsOf(a.anyOfSteps, false))
+  return a.anyOfSkip || a.discriminated ? null : children(w, present(a.anyOf), stepsOf(a.anyOfSteps, false))
 }
 
 const ifIssue: Handler = (w, node) => {
@@ -202,7 +202,7 @@ const HANDLERS: ReadonlyMap<string, Handler> = new Map<string, Handler>([
   ["enum", (_, node) => (present(node.any).enumVals?.length === 0 ? EMPTY_ENUM : null)],
   ["not", (w, node) => child(w, present(node.any).not, at("not", false, true))],
   ["anyOf", anyIssue],
-  ["oneOf", (w, node) => children(w, present(present(node.any).oneOf), stepsOf(present(node.any).oneOfSteps, false))],
+  ["oneOf", (w, node) => (present(node.any).discriminated ? null : oneOfIssue(w, node))],
   ["allOf", (w, node) => children(w, present(present(node.any).allOf), stepsOf(present(node.any).allOfSteps, false))],
   ["if", ifIssue],
   ["exclusiveMaximum", (_, node) => issueOf(node, "exclusiveMaximum")],
@@ -229,6 +229,16 @@ const HANDLERS: ReadonlyMap<string, Handler> = new Map<string, Handler>([
   ["unevaluatedProperties", unevaluatedPropertiesIssue],
 ])
 
+const oneOfIssue: Handler = (w, node) =>
+  children(w, present(present(node.any).oneOf), stepsOf(present(node.any).oneOfSteps, false))
+
+/** `discriminator`, the last keyword under Ajv's option: its own errors, then the branches it compiles. */
+const discriminatorIssue: Handler = (w, node) => {
+  const discriminator = node.obj?.discr ?? null
+  if (discriminator === null) return issueOf(node, "discriminator")
+  return children(w, discriminator.branches, stepsOf(discriminator.steps, false))
+}
+
 const keywordsIssue = (w: Walk, node: SNode): CompileIssue | null => {
   const raw = node.raw
   /* v8 ignore next -- a normal node is prepared from an object */
@@ -238,6 +248,13 @@ const keywordsIssue = (w: Walk, node: SNode): CompileIssue | null => {
     const issue = usageIssue(w.c, raw, keyword) ?? HANDLERS.get(keyword)?.(w, node) ?? null
     if (issue !== null) return issue
   }
+  return lastIssue(w, node, raw)
+}
+
+/** The keywords Ajv compiles last: `discriminator` (added after the vocabularies), then ajv-errors' `errorMessage`. */
+const lastIssue = (w: Walk, node: SNode, raw: Readonly<Record<string, unknown>>): CompileIssue | null => {
+  const discriminator = raw["discriminator"] === undefined ? null : discriminatorIssue(w, node)
+  if (discriminator !== null) return discriminator
   return w.place === null || !node.errorMessage ? null : errorMessageIssue(node, raw["errorMessage"], w.place)
 }
 

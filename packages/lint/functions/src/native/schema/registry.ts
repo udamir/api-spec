@@ -1,6 +1,7 @@
 // The native schema and example rules of stage C4c by canonical catalog id.
 
 import { noIllogicalCompositionKeywords } from "./composition.ts"
+import { documentSchema } from "./document-schema.ts"
 import { duplicatedEntryInEnum, typedEnum } from "./enum.ts"
 import { validMediaExample } from "./examples/media-examples.ts"
 import { validSchemaExample } from "./examples/schema-examples.ts"
@@ -23,4 +24,5 @@ export const schemaRules: Readonly<Record<string, NativeRuleImplementation>> = {
   "valid-schema-example": validSchemaExample,
   "valid-media-example": validMediaExample,
   "no-illogical-composition-keywords": noIllogicalCompositionKeywords,
+  "document-schema": documentSchema,
 }

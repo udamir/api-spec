@@ -50,6 +50,19 @@ export interface DocumentValidatorOptions {
   readonly nullableMessage?: boolean
   /** Validate every schema against the dialect's meta-schema as Ajv's compile does (default true). */
   readonly metaValidation?: boolean
+  /**
+   * References on cycles: `cut` as Spectral's resolver leaves them (the default; Ajv cannot compile a schema that
+   * reaches one), or `follow` as Ajv follows them in one schema document (Redocly's example rules).
+   */
+  readonly cycles?: "cut" | "follow"
+  /** Ajv's `multipleOfPrecision`: `multipleOf` holds when the quotient is within `1e-<digits>` of an integer. */
+  readonly multipleOfPrecision?: number
+  /**
+   * Ajv's `discriminator` option as Redocly's Ajv fork implements the keyword: the tag selects the `oneOf` (else
+   * `anyOf`) branch by `mapping` or by its tag property's `const`/`enum`; what the fork cannot compile is a compile
+   * issue with the fork's message.
+   */
+  readonly discriminator?: boolean
 }
 
 /** Options of standalone (inline schema) validation, with Spectral `schema` function semantics. */

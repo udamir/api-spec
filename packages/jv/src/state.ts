@@ -63,6 +63,8 @@ export class State {
   readonly anchors = new Map<string, SNode>()
   /** The node Ajv compiled as the current function (`validateName`), for `$dynamicRef` without a known anchor. */
   env: SNode | null = null
+  /** Ajv's `multipleOfPrecision` (`undefined`: the quotient must be an integer). */
+  precision: number | undefined = undefined
   constructor(source: NodeSource) {
     this.source = source
   }

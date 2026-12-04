@@ -40,11 +40,16 @@ const exclusiveMinOk = (k: NumKw, data: number, st: State): boolean => {
   return true
 }
 
+/** Ajv's `Math.abs(Math.round(res) - res) > 1e-<precision>` negated (a NaN quotient passes, as in Ajv's code). */
+const nearInteger = (res: number, precision: number): boolean =>
+  !(Math.abs(Math.round(res) - res) > Number(`1e-${precision}`))
+
 const multipleOfOk = (k: NumKw, data: number, st: State): boolean => {
   const m = k.multipleOf
   if (m === undefined) return true
   const res = data / m
-  if (m !== 0 && res === Number.parseInt(String(res))) return true
+  if (m !== 0 && (st.precision === undefined ? res === Number.parseInt(String(res)) : nearInteger(res, st.precision)))
+    return true
   if (st.collect) fail(st, "multipleOf", { multipleOf: m }, `must be multiple of ${m}`)
   return false
 }

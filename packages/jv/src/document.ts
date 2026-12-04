@@ -58,11 +58,16 @@ export class DocumentValidator {
   constructor(document: unknown, options: DocumentValidatorOptions = {}) {
     this.options = options
     const name = instanceOf(options.dialect ?? "draft4")
-    this.resources = new Resources(document, { idKey: null, cuts: true })
+    this.resources = new Resources(document, { idKey: null, cuts: true, followCycles: options.cycles === "follow" })
     const registry = metaRegistry(name)
-    this.compiler = new Compiler(this.resources, { vocab: registry.instance.vocab, oas2: options.oas2 ?? false })
+    this.compiler = new Compiler(this.resources, {
+      vocab: registry.instance.vocab,
+      oas2: options.oas2 ?? false,
+      discriminator: options.discriminator ?? false,
+    })
     this.registry = options.metaValidation === false ? null : registry
     this.st = new State(this.compiler)
+    this.st.precision = options.multipleOfPrecision
     this.main = { compiler: this.compiler, st: this.st, programs: new WeakMap() }
   }
 
@@ -126,8 +131,11 @@ export class DocumentValidator {
         vocab: this.compiler.vocab,
         oas2: this.options.oas2 ?? false,
         errorMessages: true,
+        discriminator: this.options.discriminator ?? false,
       })
-      this.messageSide = { compiler, st: new State(compiler), programs: new WeakMap() }
+      const st = new State(compiler)
+      st.precision = this.options.multipleOfPrecision
+      this.messageSide = { compiler, st, programs: new WeakMap() }
     }
     return this.messageSide
   }

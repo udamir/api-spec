@@ -70,9 +70,13 @@ const nativeItems = (site: Site, facets: Facets): ExampleItem[] => {
   return items
 }
 
-/** Redocly's items: `examples` items (at the index of their first equal, Redocly's `indexOf`), then `example`. */
+/**
+ * Redocly's items: `examples` items (at the index of their first equal, Redocly's `indexOf`), then `example`; a schema
+ * its Ajv cannot compile is reported at the schema's `schema` child (`parentLocation.child('schema')`).
+ */
 const redoclyItems = (site: Site): ExampleItem[] => {
   const schema = toPointer(site.path)
+  const erroredAt = [...site.path, "schema"]
   const value = site.value
   const items: ExampleItem[] = []
   const examples = value["examples"]
@@ -84,11 +88,12 @@ const redoclyItems = (site: Site): ExampleItem[] => {
         path: [...site.path, "examples", examples.indexOf(example)],
         scope: "none",
         allErrors: false,
+        erroredAt,
       })
   const example = value["example"]
   const nullable = value["nullable"] === true && example === null && value["type"] !== undefined
   if (example !== undefined && !nullable)
-    items.push({ schema, value: example, path: [...site.path, "example"], scope: "none", allErrors: false })
+    items.push({ schema, value: example, path: [...site.path, "example"], scope: "none", allErrors: false, erroredAt })
   return items
 }
 
@@ -101,6 +106,7 @@ const report = (site: Site, context: NativeRuleContext, problems: readonly Place
       at,
       path: problem.path,
       ...(problem.onKey ? { onKey: true } : {}),
+      ...(problem.suggest === undefined ? {} : { suggest: problem.suggest }),
       ...(from ? { from: { at, path: site.path } } : {}),
     })
 }

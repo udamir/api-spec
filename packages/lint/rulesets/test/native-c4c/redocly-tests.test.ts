@@ -32,8 +32,6 @@ const KNOWN: Readonly<Record<string, string>> = {
   "no-enum-type-mismatch#16": "Arazzo: the model has no Arazzo kind tree yet (stage C9)",
   "no-required-schema-properties-undefined#51": "Arazzo: the model has no Arazzo kind tree yet (stage C9)",
   "no-schema-type-mismatch#62": "Arazzo: the model has no Arazzo kind tree yet (stage C9)",
-  "no-invalid-schema-examples#28":
-    "multipleOf: Redocly's Ajv runs with multipleOfPrecision 6; @fast-lint/validator has no such option (requested)",
 }
 
 /** The codes the case's rules compile to with a C4c implementation (other rules, e.g. `struct`, are not compared). */

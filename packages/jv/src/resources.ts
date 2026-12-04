@@ -16,6 +16,8 @@ export interface ResourceOptions {
   readonly idKey: "$id" | "id" | null
   /** Compute Spectral's cut and broken references (document mode). */
   readonly cuts: boolean
+  /** Follow the references on cycles as Ajv does on one schema document (broken references are still known). */
+  readonly followCycles?: boolean
 }
 
 /** A pointer walk: Ajv decodes each token (`%`-escapes, then `~1`, `~0`). */
@@ -47,7 +49,7 @@ export class Resources {
     this.root = root
     this.idKey = options.idKey
     const cuts = options.cuts ? findCuts(root, (ref) => this.get(ref) !== undefined) : undefined
-    this.cut = cuts?.cut ?? new Set()
+    this.cut = options.followCycles === true ? new Set() : (cuts?.cut ?? new Set())
     this.broken = cuts?.broken ?? new Set()
     if (this.idKey !== null) this.index(root, this.idKey)
   }

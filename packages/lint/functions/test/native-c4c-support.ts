@@ -6,6 +6,7 @@
 import type { JsonPath, ModelNode, NativePlace, NativeReport, NativeRule, WrittenReference } from "@fast-lint/core"
 import { buildModel, detectFormats } from "@fast-lint/model"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../src/native/schema/implementation.ts"
+import { assertNativeStyle } from "./message-style.ts"
 
 const pointer = (path: JsonPath): string => `/${path.map((segment) => String(segment)).join("/")}`
 
@@ -19,6 +20,15 @@ export interface RunOptions {
   readonly writtenRef?: (path: JsonPath) => WrittenReference | undefined
   /** Keep repeated reports (default: dropped, as the engine's de-duplication does). */
   readonly repeats?: boolean
+  /** Check each message against the style guide (the native profile). */
+  readonly native?: boolean
+  /** Add a report's suggestions (` suggest=a|b`) and own documentation URL (` docs=<url>`). */
+  readonly extras?: boolean
+}
+
+const extrasOf = (report: NativeReport): string => {
+  const suggest = report.suggest === undefined ? "" : ` suggest=${report.suggest.map(String).join("|")}`
+  return suggest + (report.documentationUrl === undefined ? "" : ` docs=${report.documentationUrl}`)
 }
 
 /** The reports of a rule on a document. */
@@ -29,9 +39,11 @@ export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {
   let current: ModelNode | undefined
   const context = {
     report: (report: NativeReport) => {
+      if (options.native === true) assertNativeStyle(report.message)
       const key = report.onKey === true ? " (key)" : ""
       const from = report.from === undefined ? "" : ` <${pointer(place(report.from, current))}>`
-      reports.push(`${pointer(place(report, current))} ${report.message}${key}${from}`)
+      const extras = options.extras === true ? extrasOf(report) : ""
+      reports.push(`${pointer(place(report, current))} ${report.message}${key}${from}${extras}`)
     },
     options: rule.options,
     document: { formats, data, source: null } as never,
@@ -58,7 +70,10 @@ export const run = (
   data: unknown,
   request: Partial<NativeRuleRequest> = {},
   options: RunOptions = {},
-): string[] => runRule(implementation.create({ ...NATIVE, ...request }), data, options)
+): string[] => {
+  const full = { ...NATIVE, ...request }
+  return runRule(implementation.create(full), data, { ...options, native: full.profile !== "redocly" })
+}
 
 /** The Redocly profile with its `x-webhooks` vendor facet. */
 export const REDOCLY: Partial<NativeRuleRequest> = { profile: "redocly", facets: [null, "x-webhooks"] }

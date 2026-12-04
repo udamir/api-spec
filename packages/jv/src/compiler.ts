@@ -28,6 +28,8 @@ export interface CompilerOptions {
   readonly unicodeRegExp?: boolean
   /** ajv-errors is registered (Spectral's allErrors instances): `errorMessage` is a keyword. */
   readonly errorMessages?: boolean
+  /** Ajv's `discriminator` option, as Redocly's Ajv fork implements the keyword (`anyOf` or `oneOf`, `mapping`). */
+  readonly discriminator?: boolean
   /** Prepares targets found in the parent resources (the instance's meta-schemas, compiled as Ajv compiled them). */
   readonly parent?: ParentSource
 }
@@ -49,6 +51,12 @@ const fragmentKind = (ref: string): number => {
   return fragment.startsWith("/") ? POINTER : ANCHOR
 }
 
+/** The known keywords with the optional ones that are on. */
+const withKeywords = (known: ReadonlySet<string>, optional: Readonly<Record<string, boolean>>): ReadonlySet<string> => {
+  const extra = Object.keys(optional).filter((keyword) => optional[keyword] === true)
+  return extra.length > 0 ? new Set([...known, ...extra]) : known
+}
+
 export class Compiler implements Factory, NodeSource {
   readonly resources: Resources
   readonly vocab: Vocab
@@ -57,6 +65,7 @@ export class Compiler implements Factory, NodeSource {
   readonly assertFormats: boolean
   readonly unicodeRegExp: boolean
   readonly errorMessages: boolean
+  readonly discriminator: boolean
   /** Replayed evaluated properties of the schema (eval-props.ts), set once prepared. */
   programs: Programs | null = null
   readonly trueNode = new SNode(K_TRUE, true)
@@ -76,8 +85,11 @@ export class Compiler implements Factory, NodeSource {
     this.applyRefSiblings = options.applyRefSiblings ?? false
     this.assertFormats = options.assertFormats ?? true
     this.errorMessages = options.errorMessages ?? false
-    const known = knownKeywords(options.vocab)
-    this.known = this.errorMessages ? new Set([...known, "errorMessage"]) : known
+    this.discriminator = options.discriminator ?? false
+    this.known = withKeywords(knownKeywords(options.vocab), {
+      errorMessage: this.errorMessages,
+      discriminator: this.discriminator,
+    })
     this.unicodeRegExp = options.unicodeRegExp ?? false
     this.flags = this.unicodeRegExp ? "u" : ""
     this.parent = options.parent ?? null
@@ -155,6 +167,10 @@ export class Compiler implements Factory, NodeSource {
   anchorKnown(site: Raw, anchor: string): boolean {
     const family = this.resources.familyOf(site)
     return isObject(family) && this.anchorsOf(family).has(anchor)
+  }
+
+  targetRaw(site: Raw, ref: string): unknown {
+    return this.resources.resolve(site, ref)
   }
 
   /** True when the raw schema has a keyword with rules in this vocabulary. */

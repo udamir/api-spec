@@ -1,12 +1,13 @@
 // Validation of example values for the example rules, one validator per document and mode: natively Spectral's
-// `oasExample` semantics (its messages, formats, open objects, `default` included), for the Redocly profile its Ajv
+// `oasExample` semantics (formats, open objects, `default` included) with fast-lint's wording, for the Redocly profile its Ajv
 // fork's (closed objects by default, draft 4 bounds, request/response members, Redocly's wording).
 
-import { fromPointer, isObject, type JsonPath, type ModelNode } from "@fast-lint/core"
+import { fromPointer, isObject, type JsonPath, type ModelNode, type Suggestion } from "@fast-lint/core"
 import { isRef, resolveRef, valueAt } from "../resolve.ts"
 import { DocumentValidator, type Scope } from "@fast-lint/validator"
 import type { SpecVersion } from "../sites.ts"
 import { redoclyCopy } from "./redocly-copy.ts"
+import { nativeExampleMessage } from "./native-wording.ts"
 import { contextProblems, redoclyProblem, type ExampleProblem } from "./redocly-errors.ts"
 
 /** One value to validate: the pointer of its schema in the bundle, the value, where it is, the API side. */
@@ -17,6 +18,8 @@ export interface ExampleItem {
   readonly scope: Scope
   /** Validate with every error (Spectral's AsyncAPI functions), else Spectral's `oasExample` setting. */
   readonly allErrors: boolean
+  /** Where Redocly reports a schema its Ajv cannot compile (default: the schema). */
+  readonly erroredAt?: JsonPath
 }
 
 /** A problem at a document path. */
@@ -24,6 +27,7 @@ export interface Placed {
   readonly path: JsonPath
   readonly message: string
   readonly onKey: boolean
+  readonly suggest?: readonly Suggestion[]
 }
 
 export type Checker = (item: ExampleItem) => Placed[]
@@ -66,7 +70,11 @@ export const nativeChecker = (
       if (node === undefined) return []
       return validator
         .results(node, valueOf(root, item.value), item.path, { scope: item.scope, allErrors: item.allErrors })
-        .map((result) => ({ path: result.path, message: result.message, onKey: false }))
+        .map((result) => ({
+          path: result.path,
+          message: nativeExampleMessage(result.message, item.path, result.path),
+          onKey: false,
+        }))
     }
   })
 
@@ -76,25 +84,13 @@ const placed = (item: ExampleItem, problem: ExampleProblem): Placed => ({
   path: [...item.path, ...problem.path],
   message: `${MESSAGE}: ${problem.message}.`,
   onKey: problem.onKey,
+  ...(problem.suggest === undefined ? {} : { suggest: problem.suggest }),
 })
 
 /** A `$ref` example value is validated as its target (Spectral's resolved document). */
 const valueOf = (root: unknown, value: unknown): unknown => (isRef(value) ? resolveRef(root, value).value : value)
 
-/**
- * Lets the validator follow references on cycles, as Ajv does for Redocly (DocumentValidator cuts them, as
- * Spectral's resolver does). The validator has no option for it yet (requested from `@fast-lint/validator`); its
- * cut set is emptied before any schema is prepared.
- */
-const followCycles = (validator: DocumentValidator): void => {
-  const resources: unknown = Reflect.get(validator, "resources")
-  /* v8 ignore next -- the validator's own members: a change there shows as differences in the Redocly tests */
-  const cut: unknown = isObject(resources) ? Reflect.get(resources, "cut") : undefined
-  /* v8 ignore next */
-  if (cut instanceof Set) cut.clear()
-}
-
-/** Redocly's validation: its Ajv fork played on a 2020-12 copy of the bundle (`redoclyCopy`), cycles followed. */
+/** Redocly's validation: its Ajv fork played on a 2020-12 copy of the bundle (`redoclyCopy`), with its options. */
 export const redoclyChecker = (
   root: unknown,
   version: SpecVersion,
@@ -103,24 +99,34 @@ export const redoclyChecker = (
 ): Checker =>
   checkerFor(root, `redocly:${version}:${String(closed)}`, () => {
     const copy = redoclyCopy(root, schemas(), { closed, draft4: version === "oas2" || version === "oas3_0" })
-    const validator = new DocumentValidator(copy, { dialect: "draft2020-12", metaValidation: false })
-    followCycles(validator)
+    // Redocly's Ajv options: cycles followed in one document, `discriminator: true`, `multipleOfPrecision: 6`
+    const validator = new DocumentValidator(copy, {
+      dialect: "draft2020-12",
+      metaValidation: false,
+      cycles: "follow",
+      discriminator: true,
+      multipleOfPrecision: 6,
+    })
     return (item) => {
       const node = validator.nodeAt(item.schema)
       if (node === undefined) return []
       const value = item.value
       const outcome = validator.check(node, value, { scope: item.scope, allErrors: true })
       if (outcome === "skip") return []
-      if (outcome !== null && !Array.isArray(outcome)) return [errored(item, outcome.message)]
+      // Redocly's `validateExample` drops this one compile error of its Ajv fork: the example is not validated
+      if (outcome !== null && !Array.isArray(outcome))
+        return outcome.message === NO_COMPOSITE ? [] : [errored(item, outcome.message)]
       const errors = (outcome ?? []).map(redoclyProblem)
       const context = contextProblems(copy, valueAt(copy, fromPointer(item.schema)), value, item.scope)
       return [...errors, ...context].map((problem) => placed(item, problem))
     }
   })
 
+const NO_COMPOSITE = "discriminator: requires oneOf or anyOf composite keyword"
+
 /** Redocly's report of a schema its Ajv cannot compile: at the schema. */
 const errored = (item: ExampleItem, message: string): Placed => ({
-  path: fromPointer(item.schema),
+  path: item.erroredAt ?? fromPointer(item.schema),
   message: `Example validation errored: ${message}.`,
   onKey: false,
 })

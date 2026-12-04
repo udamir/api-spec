@@ -52,8 +52,16 @@ interface Opening {
   readonly opened: Map<object, string>
 }
 
+/** A discriminator `mapping` value naming a branch's `$ref` follows the branch to its open copy. */
+const remap = (owner: Mutable, from: unknown, to: string): void => {
+  const discriminator = owner["discriminator"]
+  const mapping = isMutable(discriminator) ? discriminator["mapping"] : undefined
+  if (!isMutable(mapping)) return
+  for (const [key, value] of Object.entries(mapping)) if (value === from) mapping[key] = to
+}
+
 /** Points a branch `$ref` to an open copy of its target when the copy closed the target. */
-const openTarget = (ref: Mutable, { copy, open, closed, opened }: Opening): void => {
+const openTarget = ({ owner, ref }: Branch, { copy, open, closed, opened }: Opening): void => {
   const target = resolveRef(copy, ref).value
   if (!isPlainObject(target) || !closed.has(target)) return
   let pointer = opened.get(target)
@@ -64,11 +72,18 @@ const openTarget = (ref: Mutable, { copy, open, closed, opened }: Opening): void
     open.push(schema)
     opened.set(target, pointer)
   }
+  remap(owner, ref["$ref"], pointer)
   ref["$ref"] = pointer
 }
 
+/** A `$ref` branch and the schema it is a branch of. */
+interface Branch {
+  readonly owner: Mutable
+  readonly ref: Mutable
+}
+
 /** The `$ref` branches whose target stays open: of `allOf`, `anyOf`, `oneOf`, and a `$ref` under `not`. */
-const branchRefs = (schema: Mutable): Mutable[] => {
+const branchRefs = (schema: Mutable): Branch[] => {
   const refs: Mutable[] = []
   for (const keyword of ["allOf", "anyOf", "oneOf"]) {
     const branches = schema[keyword]
@@ -77,7 +92,7 @@ const branchRefs = (schema: Mutable): Mutable[] => {
   }
   const not = schema["not"]
   if (isRef(not) && isMutable(not)) refs.push(not)
-  return refs
+  return refs.map((ref) => ({ owner: schema, ref }))
 }
 
 export interface CopyOptions {
@@ -94,7 +109,7 @@ export const redoclyCopy = (root: unknown, schemas: readonly ModelNode[], option
   const open: unknown[] = []
   copy[OPEN] = open
   const closed = new Set<object>()
-  const branches: Mutable[] = []
+  const branches: Branch[] = []
   for (const node of schemas) {
     const schema = valueAt(copy, node.path)
     if (!isMutable(schema)) continue

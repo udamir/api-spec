@@ -69,7 +69,7 @@ const anyBranchOk = (a: AnyKw, branches: readonly SNode[], data: unknown, st: St
 
 const anyOfOk = (a: AnyKw, data: unknown, st: State): boolean => {
   const branches = a.anyOf
-  if (branches === null || a.anyOfSkip) return true
+  if (branches === null || a.anyOfSkip || a.discriminated) return true
   const before = st.errors.length
   st.composite++
   const valid = anyBranchOk(a, branches, data, st)
@@ -98,7 +98,7 @@ const passingPair = (a: AnyKw, branches: readonly SNode[], data: unknown, st: St
 /** `oneOf` stops at the second passing branch, as Ajv's nested code does; `passingSchemas` names both. */
 const oneOfOk = (a: AnyKw, data: unknown, st: State): boolean => {
   const branches = a.oneOf
-  if (branches === null) return true
+  if (branches === null || a.discriminated) return true
   const before = st.errors.length
   st.composite++
   const [first, second] = passingPair(a, branches, data, st)

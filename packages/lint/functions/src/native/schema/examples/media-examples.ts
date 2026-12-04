@@ -62,9 +62,14 @@ const reportItems = (site: Site, context: NativeRuleContext, problems: readonly 
       at,
       path: problem.path,
       ...(problem.onKey ? { onKey: true } : {}),
+      ...(problem.suggest === undefined ? {} : { suggest: problem.suggest }),
       ...(vendor ? { from: { at, path: site.path } } : {}),
     })
 }
+
+/** Redocly's page of the alias the rule runs as (`no-invalid-parameter-examples` has its own). */
+const pageOf = (request: NativeRuleRequest): string =>
+  request.alias === "no-invalid-parameter-examples" ? request.alias : "no-invalid-media-type-examples"
 
 export const validMediaExample: NativeRuleImplementation = {
   profiles: ["native", "redocly"],
@@ -81,7 +86,7 @@ export const validMediaExample: NativeRuleImplementation = {
       name: NAME,
       kinds: [...sources.keys()],
       families: FAMILIES,
-      documentationUrl: `${REDOCLY_DOCS}/oas/no-invalid-media-type-examples`,
+      documentationUrl: `${REDOCLY_DOCS}/oas/${pageOf(request)}`,
       options: { allowAdditionalProperties },
       xWebhooks: hasVendorFacet(request, "x-webhooks"),
       check: (site, context, defer) => {

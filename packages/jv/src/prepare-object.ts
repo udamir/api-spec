@@ -5,6 +5,7 @@ import { isObject, isString, type JsonObject } from "@fast-lint/core"
 import { VOCAB_2019 } from "./constants.ts"
 import { hasAny, numberAt, type Factory } from "./factory.ts"
 import { addIssue, DependentSchema, ObjKw, Step, type Raw, type SNode } from "./node.ts"
+import { prepareDiscriminator } from "./prepare-discriminator.ts"
 import { childStep } from "./steps.ts"
 
 const KEYWORDS_7 = [
@@ -80,9 +81,12 @@ const prepareDependencies = (f: Factory, raw: Raw, k: ObjKw): void => {
   if (isObject(schemas)) k.depSchemas = schemaDeps(f, schemas, "dependentSchemas")
 }
 
+const hasObjectKeywords = (f: Factory, raw: Raw, modern: boolean): boolean =>
+  (f.discriminator && raw["discriminator"] !== undefined) || hasAny(raw, modern ? KEYWORDS_2019 : KEYWORDS_7)
+
 export const prepareObject = (f: Factory, raw: Raw, node: SNode): ObjKw | null => {
   const modern = f.vocab >= VOCAB_2019
-  if (!hasAny(raw, modern ? KEYWORDS_2019 : KEYWORDS_7)) return null
+  if (!hasObjectKeywords(f, raw, modern)) return null
   const k = new ObjKw()
   k.maxProps = numberAt(raw, "maxProperties")
   k.minProps = numberAt(raw, "minProperties")
@@ -95,5 +99,6 @@ export const prepareObject = (f: Factory, raw: Raw, node: SNode): ObjKw | null =
   preparePatterns(f, raw, node, k)
   k.patternsNoBreak = modern && raw["additionalProperties"] === undefined
   if (modern && raw["unevaluatedProperties"] !== undefined) k.unevaluated = f.node(raw["unevaluatedProperties"])
+  k.discr = prepareDiscriminator(f, raw, node)
   return k
 }
