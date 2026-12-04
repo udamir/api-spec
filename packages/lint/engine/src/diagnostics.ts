@@ -46,11 +46,26 @@ export const formatAgain = (diagnostic: LintResult): LintResult => {
   return message === diagnostic.message ? diagnostic : { ...diagnostic, message }
 }
 
-/** Every diagnostic of a bundle, in Spectral's order; `references: false` leaves out the `invalid-ref` diagnostics. */
-export const bundleDiagnostics = (bundle: Bundle, options: ParserOptions, references = true): LintResult[] => {
+/** Which diagnostics of a bundle are reported. */
+export interface DiagnosticsSelection {
+  /** The `invalid-ref` diagnostics (default true). */
+  readonly references?: boolean
+  /** `parserOptions` apply to the referenced documents too (Redocly's diagnostics; default false, as Spectral). */
+  readonly everywhere?: boolean
+}
+
+/** Every diagnostic of a bundle, in Spectral's order. */
+export const bundleDiagnostics = (
+  bundle: Bundle,
+  options: ParserOptions,
+  { references = true, everywhere = false }: DiagnosticsSelection = {},
+): LintResult[] => {
   const out: LintResult[] = []
-  for (const document of bundle.sources.values())
-    if (document !== bundle.entry) for (const diagnostic of document.diagnostics) out.push(formatAgain(diagnostic))
+  for (const document of bundle.sources.values()) {
+    if (document === bundle.entry) continue
+    const formatted = document.diagnostics.map(formatAgain)
+    out.push(...(everywhere ? entryDiagnostics(formatted, options) : formatted))
+  }
   if (references) out.push(...bundle.referenceErrors)
   out.push(...entryDiagnostics(bundle.entry.diagnostics, options))
   return out

@@ -147,15 +147,21 @@ const ruleResults = (run: Run, exact: ExactFilter): LintResult[] => {
   return out
 }
 
-/** Spectral's `invalid-ref` diagnostics, unless turned off or an active rule reports unresolved references per site. */
+/**
+ * Spectral's `invalid-ref` diagnostics, unless turned off, the ruleset's diagnostics are Redocly's or an active rule
+ * reports unresolved references per site.
+ */
 const referenceDiagnostics = (run: Run): boolean =>
-  run.options.referenceDiagnostics !== "none" && !run.plan.native.some((rule) => rule.reportsUnresolvedReferences)
+  run.options.referenceDiagnostics !== "none" &&
+  run.ruleset.diagnostics !== "redocly" &&
+  !run.plan.native.some((rule) => rule.reportsUnresolvedReferences)
 
 /** The bundle's diagnostics (without `invalid-ref` when a rule reports references per site), exact suppressions applied. */
 const diagnostics = (run: Run, exact: ExactFilter): LintResult[] =>
-  bundleDiagnostics(run.bundle, run.ruleset.parserOptions, referenceDiagnostics(run)).filter(
-    (diagnostic) => !exact.suppresses(undefined, diagnostic),
-  )
+  bundleDiagnostics(run.bundle, run.ruleset.parserOptions, {
+    references: referenceDiagnostics(run),
+    everywhere: run.ruleset.diagnostics === "redocly",
+  }).filter((diagnostic) => !exact.suppresses(undefined, diagnostic))
 
 /**
  * Lints one bundled document with a compiled ruleset and returns Spectral's results: diagnostics, rule results mapped

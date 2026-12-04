@@ -52,6 +52,12 @@ describe("lint", () => {
       `invalid-ref 0 b/$ref ENOENT: no such file or directory, open '/api/missing.json' @${SOURCE}`,
       "parser 0 name Duplicate key: name: name @/api/pet.json",
     ])
+    const redocly = await lint(bundled, { ...set, diagnostics: "redocly" })
+    expect(brief(redocly)).toEqual([
+      `parser 2  Mapping key must be a string scalar rather than number @${SOURCE}`,
+      `parser 0  Unexpected token @${SOURCE}`,
+      `protoapi-build 0  Build issue @${SOURCE}`,
+    ])
   })
 
   it("reports unrecognized formats with the registered names, unless unknown formats are ignored", async () => {

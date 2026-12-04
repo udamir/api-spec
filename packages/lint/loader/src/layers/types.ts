@@ -19,6 +19,8 @@ export interface LayerView {
   readonly locationOverrides: readonly LocationOverride[]
   /** The layer's parser options, when it sets them. */
   readonly parserOptions?: ParserOptions | undefined
+  /** Whose diagnostics the layer's runs report, when it says (a Redocly configuration's are Redocly's, D-54). */
+  readonly diagnostics?: "spectral" | "redocly" | undefined
 }
 
 /** A configuration file compiled to a layer. */

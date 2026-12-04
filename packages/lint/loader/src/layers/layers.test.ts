@@ -146,7 +146,9 @@ describe("vendor files found together", () => {
     expect(both.files).toContain("https://example.com/r.yaml")
     const alone = await loadRuleset("/p/r/redocly.yaml", { io, catalog, allowRemote: true, compat: "redocly" })
     expect(alone).toBeInstanceOf(LayeredRuleset)
-    expect(alone.ruleset.parserOptions).toEqual({ duplicateKeys: 0, incompatibleValues: 0 })
+    // Redocly's diagnostics: no incompatible-value parser diagnostic, no invalid-ref (D-54)
+    expect(alone.ruleset.parserOptions).toEqual({ duplicateKeys: 0, incompatibleValues: -1 })
+    expect(alone.ruleset.diagnostics).toBe("redocly")
     // the native implementations are the default: Redocly's info-contact runs natively
     expect(alone.notes).toEqual([])
     expect(alone.ruleset.rules["info-contact"]).toMatchObject({ type: "native", code: "info-contact" })

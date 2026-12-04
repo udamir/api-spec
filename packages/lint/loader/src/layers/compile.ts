@@ -87,6 +87,12 @@ const missingNote = (missing: readonly MissingImplementation[]): string | undefi
   return `${String(ids.length)} configured rules have no implementation yet and do not run (${shown}${more})`
 }
 
+/** The diagnostics of the highest view that says whose they are. */
+const diagnosticsOf = (views: readonly NamedView[]): Pick<Ruleset, "diagnostics"> => {
+  const value = views.find(({ view }) => view.diagnostics !== undefined)?.view.diagnostics
+  return value === undefined ? {} : { diagnostics: value }
+}
+
 /** Merges the views and compiles the result. */
 export const compileMerged = (options: MergedCompileOptions): MergedCompilation => {
   const { catalog, views, ordered } = options
@@ -114,6 +120,7 @@ export const compileMerged = (options: MergedCompileOptions): MergedCompilation 
     parserOptions:
       views.find(({ view }) => view.parserOptions !== undefined)?.view.parserOptions ?? DEFAULT_PARSER_OPTIONS,
     locationOverrides: views.toReversed().flatMap(({ view }) => view.locationOverrides),
+    ...diagnosticsOf(views),
   }
   const notes = [conflictNote(merged), missingNote(missing), ...compat.notes, ...compiled.notes].filter(
     (note) => note !== undefined,
