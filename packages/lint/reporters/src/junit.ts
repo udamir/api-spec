@@ -16,7 +16,7 @@ const XML_ENTITIES: Readonly<Record<string, string>> = {
 }
 
 /** U+FFFD, written for characters XML 1.0 cannot represent (C0 controls other than tab and line breaks, U+FFFE/F, lone surrogates). */
-const REPLACEMENT = "�"
+const REPLACEMENT = "\uFFFD"
 
 /** A BMP character (or lone surrogate) that XML 1.0's `Char` production allows. */
 const legal = (char: string): boolean => {
@@ -28,12 +28,12 @@ const legal = (char: string): boolean => {
 /** Spectral's `xmlEscape`: markup characters as entities, controls and BMP non-ASCII as decimal references. */
 export const xmlEscape = (value: string): string =>
   // oxlint-disable-next-line no-control-regex -- Spectral escapes control characters
-  value.replace(/[<>&"'\x00-\x1F\x7F\u0080-￿]/gu, (char) => XML_ENTITIES[char] ?? `&#${char.charCodeAt(0)};`)
+  value.replace(/[<>&"'\x00-\x1F\x7F\u0080-\uFFFF]/gu, (char) => XML_ENTITIES[char] ?? `&#${char.charCodeAt(0)};`)
 
 /** `xmlEscape` for valid XML: a character XML 1.0 cannot hold becomes U+FFFD's reference. */
 export const xmlEscapeValid = (value: string): string =>
   // oxlint-disable-next-line no-control-regex -- control characters are escaped
-  value.replace(/[<>&"'\x00-\x1F\x7F\u0080-￿]/gu, (char) => {
+  value.replace(/[<>&"'\x00-\x1F\x7F\u0080-\uFFFF]/gu, (char) => {
     const entity = XML_ENTITIES[char]
     if (entity !== undefined) return entity
     return `&#${legal(char) ? char.charCodeAt(0) : REPLACEMENT.charCodeAt(0)};`
@@ -42,7 +42,7 @@ export const xmlEscapeValid = (value: string): string =>
 /** Text inside CDATA: every `]]>` split; characters XML 1.0 cannot hold become U+FFFD. */
 const cdataValid = (text: string): string =>
   // oxlint-disable-next-line no-control-regex -- control characters are replaced
-  text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]|\p{Cs}/gu, REPLACEMENT).replaceAll("]]>", "]]]]><![CDATA[>")
+  text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|\p{Cs}/gu, REPLACEMENT).replaceAll("]]>", "]]]]><![CDATA[>")
 
 /** Only the first `]]>` is split, as in Spectral. */
 const cdataCompat = (text: string): string => text.replace("]]>", "]]]]><![CDATA[>")

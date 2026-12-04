@@ -16,7 +16,7 @@ const NASTY: readonly LintResult[] = [
   result({ source: "/r/]]>.yaml", message: "tab\tnew\nline\r\nreturn\r end", path: ["a]]>b", "c&d"] }),
   result({
     source: "/r/ctl\u0001.yaml",
-    message: "nul \u0000 bell \u0007 ￾ ￿ lone \uDC00 \uD83D ok \u{1F600}",
+    message: "nul \u0000 bell \u0007 \uFFFE \uFFFF lone \uDC00 \uD83D ok \u{1F600}",
   }),
   result({ message: "", code: "", documentationUrl: "https://x.y/?a=1&b=]]>" }),
 ]
@@ -26,7 +26,7 @@ const ALL: readonly (readonly LintResult[])[] = [...Object.values(CASES), NASTY]
 /** What XML can hold: characters outside XML 1.0's `Char` become U+FFFD. */
 const representable = (text: string): string =>
   // oxlint-disable-next-line no-control-regex -- control characters are what is tested
-  text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]|\p{Cs}/gu, "�")
+  text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|\p{Cs}/gu, "\uFFFD")
 
 const className = (source: string): string => {
   const extension = stoplightExtname(source)
@@ -122,7 +122,7 @@ describe("github-actions (default)", () => {
   })
 })
 
-const TEAMCITY: Readonly<Record<string, string>> = { n: "\n", r: "\r", x: "\u0085", l: " ", p: " " }
+const TEAMCITY: Readonly<Record<string, string>> = { n: "\n", r: "\r", x: "\u0085", l: "\u2028", p: "\u2029" }
 
 const unescapeTeamcity = (text: string): string =>
   text.replace(/\|(['|nrxlp[\]])/g, (_match, char: string) => TEAMCITY[char] ?? char)
