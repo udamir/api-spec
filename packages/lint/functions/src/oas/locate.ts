@@ -1,5 +1,6 @@
 // Maps a path of Spectral's resolved tree to the JSON pointer of the same node in the raw (unresolved) document:
-// local `$ref`s are followed before every step, as json-ref-resolver substituted them.
+// local `$ref`s are followed before every step, as json-ref-resolver substituted them. The target of each reference
+// text is looked up once per document (a large document repeats the same `$ref`s at thousands of sites).
 
 import { getPath, getProp, isObject, isObjectLike, toPointer, type JsonPath } from "@fast-lint/core"
 import { pointerToPath } from "../pointer.ts"
@@ -23,27 +24,51 @@ const target = (raw: unknown, ref: string): Cursor | undefined => {
   return node === undefined ? undefined : { node, path }
 }
 
-/** Follows a chain of local references; `undefined` for an external, missing or endless one. */
-const follow = (raw: unknown, cursor: Cursor): Cursor | undefined => {
-  let at = cursor
-  for (let hops = 0; isObject(at.node); hops++) {
-    const ref = at.node["$ref"]
+const targets = new WeakMap<object, Map<string, Cursor | undefined>>()
+
+/** `target`, remembered per document and reference text. */
+const cachedTarget = (raw: object, ref: string): Cursor | undefined => {
+  let known = targets.get(raw)
+  if (known === undefined) {
+    known = new Map()
+    targets.set(raw, known)
+  }
+  if (known.has(ref)) return known.get(ref)
+  const found = target(raw, ref)
+  known.set(ref, found)
+  return found
+}
+
+/** Follows a chain of local references from `node`: its target, `null` for a node that is not one, `undefined` for an external, missing or endless one. */
+const follow = (raw: object, node: unknown): Cursor | null | undefined => {
+  let at: Cursor | null = null
+  for (let hops = 0; ; hops++) {
+    const current: unknown = at === null ? node : at.node
+    const ref: unknown = isObject(current) ? current["$ref"] : undefined
     if (typeof ref !== "string") return at
-    const next = hops < MAX_HOPS ? target(raw, ref) : undefined
+    const next: Cursor | undefined = hops < MAX_HOPS ? cachedTarget(raw, ref) : undefined
     if (next === undefined) return undefined
     at = next
   }
-  return at
 }
 
 /** The raw pointer (`/a/b`) of the object at `path` of the resolved tree, or `undefined`. */
-export const rawPointer = (raw: unknown, path: JsonPath): string | undefined => {
-  let at: Cursor | undefined = { node: raw, path: [] }
-  for (const segment of path) {
-    at = follow(raw, at)
-    if (at === undefined || !isObjectLike(at.node)) return undefined
-    at = { node: getProp(at.node, segment), path: [...at.path, String(segment)] }
+export const rawPointer = (raw: object, path: JsonPath): string | undefined => {
+  let node: unknown = raw
+  let segments: string[] = []
+  const settle = (): boolean => {
+    const found = follow(raw, node)
+    if (found === undefined) return false
+    if (found !== null) {
+      node = found.node
+      segments = [...found.path]
+    }
+    return true
   }
-  at = follow(raw, at)
-  return at === undefined || !isObject(at.node) ? undefined : toPointer(at.path)
+  for (const segment of path) {
+    if (!settle() || !isObjectLike(node)) return undefined
+    node = getProp(node, segment)
+    segments.push(String(segment))
+  }
+  return settle() && isObject(node) ? toPointer(segments) : undefined
 }
