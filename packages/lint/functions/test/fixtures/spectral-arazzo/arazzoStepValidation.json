@@ -1,0 +1,356 @@
+[
+ {
+  "id": "spectral-arazzo/arazzoStepValidation#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepValidation.test.ts",
+   "case": "arazzoStepValidation > should not report any errors for valid operationId, operationPath, and workflowId"
+  },
+  "type": "function",
+  "function": "arazzoStepValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "stepId": "step1",
+       "operationId": "$sourceDescriptions.validSource.operationId"
+      },
+      {
+       "stepId": "step2",
+       "operationPath": "{$sourceDescriptions.validSource.url}#/paths/~1pet~1findByStatus"
+      },
+      {
+       "stepId": "step3",
+       "workflowId": "$sourceDescriptions.validSource.workflowId"
+      }
+     ]
+    }
+   ],
+   "sourceDescriptions": [
+    {
+     "name": "validSource",
+     "url": "http://example.com",
+     "type": "arazzo"
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepValidation#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepValidation.test.ts",
+   "case": "arazzoStepValidation > should report an error for invalid operationId runtime expression"
+  },
+  "type": "function",
+  "function": "arazzoStepValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "stepId": "step1",
+       "operationId": "$invalidSourceDescription.operationId"
+      }
+     ]
+    }
+   ],
+   "sourceDescriptions": [
+    {
+     "name": "validSource",
+     "url": "http://example.com",
+     "type": "arazzo"
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 2
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Runtime expression \"$invalidSourceDescription.operationId\" is invalid in step \"step1\".",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "operationId"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Runtime expression \"$invalidSourceDescription.operationId\" is invalid in step \"step1\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "operationId"
+     ]
+    },
+    {
+     "message": "Source description \"operationId\" not found for operationId \"$invalidSourceDescription.operationId\" in step \"step1\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "operationId"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepValidation#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepValidation.test.ts",
+   "case": "arazzoStepValidation > should report an error for invalid operationPath format"
+  },
+  "type": "function",
+  "function": "arazzoStepValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "stepId": "step1",
+       "operationPath": "invalidOperationPathFormat"
+      }
+     ]
+    }
+   ],
+   "sourceDescriptions": [
+    {
+     "name": "validSource",
+     "url": "http://example.com",
+     "type": "arazzo"
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "OperationPath \"invalidOperationPathFormat\" must be a valid runtime expression following the format \"{$sourceDescriptions.<name>.url}#<json-pointer>\".",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "operationPath"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "OperationPath \"invalidOperationPathFormat\" must be a valid runtime expression following the format \"{$sourceDescriptions.<name>.url}#<json-pointer>\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "operationPath"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepValidation#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepValidation.test.ts",
+   "case": "arazzoStepValidation > should report an error for invalid workflowId runtime expression"
+  },
+  "type": "function",
+  "function": "arazzoStepValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "stepId": "step1",
+       "workflowId": "$invalidSourceDescription.workflowId"
+      }
+     ]
+    }
+   ],
+   "sourceDescriptions": [
+    {
+     "name": "validSource",
+     "url": "http://example.com",
+     "type": "arazzo"
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 2
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Runtime expression \"$invalidSourceDescription.workflowId\" is invalid in step \"step1\".",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "workflowId"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Runtime expression \"$invalidSourceDescription.workflowId\" is invalid in step \"step1\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "workflowId"
+     ]
+    },
+    {
+     "message": "Source description \"workflowId\" not found for workflowId \"$invalidSourceDescription.workflowId\" in step \"step1\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "workflowId"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepValidation#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepValidation.test.ts",
+   "case": "arazzoStepValidation > should report an error for missing source description in operationPath"
+  },
+  "type": "function",
+  "function": "arazzoStepValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "stepId": "step1",
+       "operationPath": "{$sourceDescriptions.missingSource.url}#foo"
+      }
+     ]
+    }
+   ],
+   "sourceDescriptions": [
+    {
+     "name": "validSource",
+     "url": "http://example.com",
+     "type": "arazzo"
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Source description \"missingSource\" not found for operationPath \"{$sourceDescriptions.missingSource.url}#foo\" in step \"step1\".",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "operationPath"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Source description \"missingSource\" not found for operationPath \"{$sourceDescriptions.missingSource.url}#foo\" in step \"step1\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "operationPath"
+     ]
+    }
+   ]
+  }
+ }
+]

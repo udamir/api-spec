@@ -1,0 +1,304 @@
+[
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-step-validation#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepValidation.test.ts",
+   "case": "arazzoStepValidation > should not report any errors for valid operationId, operationPath, and workflowId"
+  },
+  "type": "lint",
+  "rule": "arazzo-step-validation",
+  "function": "arazzoStepValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-step-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[{\"stepId\":\"step1\",\"operationId\":\"$sourceDescriptions.validSource.operationId\"},{\"stepId\":\"step2\",\"operationPath\":\"{$sourceDescriptions.validSource.url}#/paths/~1pet~1findByStatus\"},{\"stepId\":\"step3\",\"workflowId\":\"$sourceDescriptions.validSource.workflowId\"}]}],\"sourceDescriptions\":[{\"name\":\"validSource\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-step-validation#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepValidation.test.ts",
+   "case": "arazzoStepValidation > should report an error for invalid operationId runtime expression"
+  },
+  "type": "lint",
+  "rule": "arazzo-step-validation",
+  "function": "arazzoStepValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-step-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[{\"stepId\":\"step1\",\"operationId\":\"$invalidSourceDescription.operationId\"}]}],\"sourceDescriptions\":[{\"name\":\"validSource\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-step-validation",
+     "message": "Every step must have a valid \"stepId\" and an valid \"operationId\" or \"operationPath\" or \"workflowId\".",
+     "path": [
+      "workflows",
+      "0",
+      "steps",
+      "0",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 98
+      },
+      "end": {
+       "line": 0,
+       "character": 137
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-step-validation#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepValidation.test.ts",
+   "case": "arazzoStepValidation > should report an error for invalid operationPath format"
+  },
+  "type": "lint",
+  "rule": "arazzo-step-validation",
+  "function": "arazzoStepValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-step-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[{\"stepId\":\"step1\",\"operationPath\":\"invalidOperationPathFormat\"}]}],\"sourceDescriptions\":[{\"name\":\"validSource\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-step-validation",
+     "message": "Every step must have a valid \"stepId\" and an valid \"operationId\" or \"operationPath\" or \"workflowId\".",
+     "path": [
+      "workflows",
+      "0",
+      "steps",
+      "0",
+      "operationPath"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 100
+      },
+      "end": {
+       "line": 0,
+       "character": 128
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-step-validation#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepValidation.test.ts",
+   "case": "arazzoStepValidation > should report an error for invalid workflowId runtime expression"
+  },
+  "type": "lint",
+  "rule": "arazzo-step-validation",
+  "function": "arazzoStepValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-step-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[{\"stepId\":\"step1\",\"workflowId\":\"$invalidSourceDescription.workflowId\"}]}],\"sourceDescriptions\":[{\"name\":\"validSource\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-step-validation",
+     "message": "Every step must have a valid \"stepId\" and an valid \"operationId\" or \"operationPath\" or \"workflowId\".",
+     "path": [
+      "workflows",
+      "0",
+      "steps",
+      "0",
+      "workflowId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 97
+      },
+      "end": {
+       "line": 0,
+       "character": 135
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-step-validation#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepValidation.test.ts",
+   "case": "arazzoStepValidation > should report an error for missing source description in operationPath"
+  },
+  "type": "lint",
+  "rule": "arazzo-step-validation",
+  "function": "arazzoStepValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-step-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[{\"stepId\":\"step1\",\"operationPath\":\"{$sourceDescriptions.missingSource.url}#foo\"}]}],\"sourceDescriptions\":[{\"name\":\"validSource\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-step-validation",
+     "message": "Every step must have a valid \"stepId\" and an valid \"operationId\" or \"operationPath\" or \"workflowId\".",
+     "path": [
+      "workflows",
+      "0",
+      "steps",
+      "0",
+      "operationPath"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 100
+      },
+      "end": {
+       "line": 0,
+       "character": 145
+      }
+     }
+    }
+   ]
+  }
+ }
+]

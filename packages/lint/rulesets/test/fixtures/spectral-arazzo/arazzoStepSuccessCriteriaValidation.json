@@ -1,0 +1,128 @@
+[
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-step-success-criteria-validation#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessCriteriaValidation.test.ts",
+   "case": "arazzoStepSuccessCriteriaValidation > should not report any errors for valid success criteria"
+  },
+  "type": "lint",
+  "rule": "arazzo-step-success-criteria-validation",
+  "function": "arazzoStepSuccessCriteriaValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-step-success-criteria-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[{\"stepId\":\"step1\",\"successCriteria\":[{\"condition\":\"$statusCode == 200\"}]}]}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-step-success-criteria-validation#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessCriteriaValidation.test.ts",
+   "case": "arazzoStepSuccessCriteriaValidation > should report an error for invalid context in success criteria"
+  },
+  "type": "lint",
+  "rule": "arazzo-step-success-criteria-validation",
+  "function": "arazzoStepSuccessCriteriaValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-step-success-criteria-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[{\"stepId\":\"step1\",\"successCriteria\":[{\"context\":\"invalidContext\",\"condition\":\"$statusCode == 200\"}]}]}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-step-success-criteria-validation#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessCriteriaValidation.test.ts",
+   "case": "arazzoStepSuccessCriteriaValidation > should report an error for missing condition in success criteria"
+  },
+  "type": "lint",
+  "rule": "arazzo-step-success-criteria-validation",
+  "function": "arazzoStepSuccessCriteriaValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-step-success-criteria-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[{\"stepId\":\"step1\",\"successCriteria\":[{\"context\":\"$response.body\",\"condition\":\"\"}]}]}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ }
+]

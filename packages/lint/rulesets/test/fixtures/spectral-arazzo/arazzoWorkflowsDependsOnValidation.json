@@ -1,0 +1,428 @@
+[
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-workflow-depends-on-validation#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowsDependsOnValidation.test.ts",
+   "case": "arazzoWorkflowDependsOnValidation > should not report any errors for valid dependsOn references"
+  },
+  "type": "lint",
+  "rule": "arazzo-workflow-depends-on-validation",
+  "function": "arazzoWorkflowDependsOnValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-workflow-depends-on-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[]},{\"workflowId\":\"workflow2\",\"dependsOn\":[\"workflow1\"],\"steps\":[]}],\"sourceDescriptions\":[{\"name\":\"source1\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-workflow-depends-on-validation#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowsDependsOnValidation.test.ts",
+   "case": "arazzoWorkflowDependsOnValidation > should report an error for duplicate workflowId in dependsOn"
+  },
+  "type": "lint",
+  "rule": "arazzo-workflow-depends-on-validation",
+  "function": "arazzoWorkflowDependsOnValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-workflow-depends-on-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[]},{\"workflowId\":\"workflow2\",\"dependsOn\":[\"workflow1\",\"workflow1\"],\"steps\":[]}],\"sourceDescriptions\":[{\"name\":\"source1\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-workflow-depends-on-validation",
+     "message": "Every workflow dependency must be valid.",
+     "path": [
+      "workflows",
+      "1",
+      "dependsOn",
+      "1"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 120
+      },
+      "end": {
+       "line": 0,
+       "character": 131
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-workflow-depends-on-validation#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowsDependsOnValidation.test.ts",
+   "case": "arazzoWorkflowDependsOnValidation > should report an error for non-existent local workflowId in dependsOn"
+  },
+  "type": "lint",
+  "rule": "arazzo-workflow-depends-on-validation",
+  "function": "arazzoWorkflowDependsOnValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-workflow-depends-on-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[]},{\"workflowId\":\"workflow2\",\"dependsOn\":[\"workflow3\"],\"steps\":[]}],\"sourceDescriptions\":[{\"name\":\"source1\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-workflow-depends-on-validation",
+     "message": "Every workflow dependency must be valid.",
+     "path": [
+      "workflows",
+      "1",
+      "dependsOn",
+      "0"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 108
+      },
+      "end": {
+       "line": 0,
+       "character": 119
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-workflow-depends-on-validation#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowsDependsOnValidation.test.ts",
+   "case": "arazzoWorkflowDependsOnValidation > should report an error for non-existent source description in dependsOn"
+  },
+  "type": "lint",
+  "rule": "arazzo-workflow-depends-on-validation",
+  "function": "arazzoWorkflowDependsOnValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-workflow-depends-on-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[]},{\"workflowId\":\"workflow2\",\"dependsOn\":[\"$sourceDescriptions.nonExistent.workflow3\"],\"steps\":[]}],\"sourceDescriptions\":[{\"name\":\"source1\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-workflow-depends-on-validation",
+     "message": "Every workflow dependency must be valid.",
+     "path": [
+      "workflows",
+      "1",
+      "dependsOn",
+      "0"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 108
+      },
+      "end": {
+       "line": 0,
+       "character": 151
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-workflow-depends-on-validation#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowsDependsOnValidation.test.ts",
+   "case": "arazzoWorkflowDependsOnValidation > should report an error for missing workflowId part in runtime expression"
+  },
+  "type": "lint",
+  "rule": "arazzo-workflow-depends-on-validation",
+  "function": "arazzoWorkflowDependsOnValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-workflow-depends-on-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[]},{\"workflowId\":\"workflow2\",\"dependsOn\":[\"$sourceDescriptions.source1\"],\"steps\":[]}],\"sourceDescriptions\":[{\"name\":\"source1\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-workflow-depends-on-validation",
+     "message": "Every workflow dependency must be valid.",
+     "path": [
+      "workflows",
+      "1",
+      "dependsOn",
+      "0"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 108
+      },
+      "end": {
+       "line": 0,
+       "character": 137
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-workflow-depends-on-validation#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowsDependsOnValidation.test.ts",
+   "case": "arazzoWorkflowDependsOnValidation > should report an error for non-arazzo type in source description"
+  },
+  "type": "lint",
+  "rule": "arazzo-workflow-depends-on-validation",
+  "function": "arazzoWorkflowDependsOnValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-workflow-depends-on-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[]},{\"workflowId\":\"workflow2\",\"dependsOn\":[\"$sourceDescriptions.source1.workflow3\"],\"steps\":[]}],\"sourceDescriptions\":[{\"name\":\"source1\",\"url\":\"http://example.com\",\"type\":\"openapi\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-workflow-depends-on-validation",
+     "message": "Every workflow dependency must be valid.",
+     "path": [
+      "workflows",
+      "1",
+      "dependsOn",
+      "0"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 108
+      },
+      "end": {
+       "line": 0,
+       "character": 147
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-workflow-depends-on-validation#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowsDependsOnValidation.test.ts",
+   "case": "arazzoWorkflowDependsOnValidation > should report an error for invalid runtime expression in dependsOn"
+  },
+  "type": "lint",
+  "rule": "arazzo-workflow-depends-on-validation",
+  "function": "arazzoWorkflowDependsOnValidation",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-workflow-depends-on-validation": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[]},{\"workflowId\":\"workflow2\",\"dependsOn\":[\"$invalid.source1.expression\"],\"steps\":[]}],\"sourceDescriptions\":[{\"name\":\"source1\",\"url\":\"http://example.com\",\"type\":\"arazzo\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-workflow-depends-on-validation",
+     "message": "Every workflow dependency must be valid.",
+     "path": [
+      "workflows",
+      "1",
+      "dependsOn",
+      "0"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 108
+      },
+      "end": {
+       "line": 0,
+       "character": 137
+      }
+     }
+    }
+   ]
+  }
+ }
+]

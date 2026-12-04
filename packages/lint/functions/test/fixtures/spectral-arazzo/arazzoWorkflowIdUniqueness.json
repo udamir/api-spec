@@ -1,0 +1,98 @@
+[
+ {
+  "id": "spectral-arazzo/arazzoWorkflowIdUniqueness#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowIdUniqueness.test.ts",
+   "case": "arazzoWorkflowIdUniqueness > should not report any errors for unique workflowIds"
+  },
+  "type": "function",
+  "function": "arazzoWorkflowIdUniqueness",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": []
+    },
+    {
+     "workflowId": "workflow2",
+     "steps": []
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoWorkflowIdUniqueness#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowIdUniqueness.test.ts",
+   "case": "arazzoWorkflowIdUniqueness > should report an error for duplicate workflowIds"
+  },
+  "type": "function",
+  "function": "arazzoWorkflowIdUniqueness",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": []
+    },
+    {
+     "workflowId": "workflow1",
+     "steps": []
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "\"workflowId\" must be unique across all workflows. \"workflow1\" is duplicated.",
+      "path": [
+       "workflows",
+       1,
+       "workflowId"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "\"workflowId\" must be unique across all workflows. \"workflow1\" is duplicated.",
+     "path": [
+      "workflows",
+      1,
+      "workflowId"
+     ]
+    }
+   ]
+  }
+ }
+]
