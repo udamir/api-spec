@@ -11,11 +11,13 @@
     "check:arch": "node scripts/check-architecture.ts",
     "check:catalog": "node --conditions=source scripts/catalog/check.ts",
     "catalog:generate": "node --conditions=source scripts/catalog/generate.ts",
+    "docs:rules": "node --conditions=source scripts/catalog/docs.ts",
     "test": "vp test run",
     "coverage": "vp test run --coverage",
     "build": "pnpm -r --filter \"./packages/*\" run build",
     "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm coverage && pnpm build",
-    "fast-lint": "node --conditions=source packages/cli/src/main.ts"
+    "fast-lint": "node --conditions=source packages/cli/src/main.ts",
+    "bench:check": "node bench/budget.ts"
   },
   "devDependencies": {
     "@asyncapi/specs": "6.11.1",

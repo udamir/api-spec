@@ -1,0 +1,14 @@
+{
+  "calibration": 37,
+  "cases": {
+    "startup: no configuration": 56,
+    "startup: -r spectral:oas": 59,
+    "startup: -r fast-lint:all": 69,
+    "lint: fast-lint:recommended": 72,
+    "lint: fast-lint:all": 88,
+    "lint: spectral:oas all": 99,
+    "lint: Redocly recommended": 68,
+    "lint: Redocly all": 81,
+    "lint: vacuum OWASP": 39
+  }
+}

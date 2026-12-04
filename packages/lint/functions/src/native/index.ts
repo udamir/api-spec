@@ -9,6 +9,8 @@ import { metaRules } from "./meta/registry.ts"
 import { schemaRules } from "./schema/registry.ts"
 import { securityRules } from "./security/registry.ts"
 import type { NativeRuleImplementation } from "./types.ts"
+import { checkNames, checkTypes } from "./options.ts"
+import { restrictToVendorFacet } from "./vendor-facet.ts"
 
 type Registry = Readonly<Record<string, NativeRuleImplementation>>
 
@@ -26,11 +28,25 @@ export const NATIVE_GROUPS: Readonly<Record<"meta" | "api" | "schema" | "asyncap
     arazzo: arazzoRules,
   }
 
+/**
+ * An implementation whose options are checked against its declared ones first (options.ts), and whose
+ * `x-webhooks`-only requests report below `x-webhooks` only (vendor-facet.ts).
+ */
+const wrapped = (id: string, implementation: NativeRuleImplementation): NativeRuleImplementation => ({
+  ...implementation,
+  create: (request) => {
+    checkNames(id, implementation, request)
+    const rule = implementation.create(request)
+    checkTypes(id, implementation, request)
+    return restrictToVendorFacet(request, rule)
+  },
+})
+
 const merged = (): Readonly<Record<string, readonly NativeRuleImplementation[]>> => {
   const rules = new Map<string, NativeRuleImplementation[]>()
   for (const registry of Object.values(NATIVE_GROUPS))
     for (const [id, implementation] of Object.entries(registry))
-      rules.set(id, [...(rules.get(id) ?? []), implementation])
+      rules.set(id, [...(rules.get(id) ?? []), wrapped(id, implementation)])
   return Object.fromEntries(rules)
 }
 

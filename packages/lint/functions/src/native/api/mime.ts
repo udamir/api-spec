@@ -86,6 +86,11 @@ const mimeBody =
   })
 
 export const MIME_RULES = {
-  "request-mime-type": implementation("request-mime-type", "request-mime-type", mimeBody("consumes")),
-  "response-mime-type": implementation("response-mime-type", "response-mime-type", mimeBody("produces")),
+  // `allowedValues` is required (Redocly's error when it is missing); declared for its type
+  "request-mime-type": implementation("request-mime-type", "request-mime-type", mimeBody("consumes"), {
+    allowedValues: [],
+  }),
+  "response-mime-type": implementation("response-mime-type", "response-mime-type", mimeBody("produces"), {
+    allowedValues: [],
+  }),
 }

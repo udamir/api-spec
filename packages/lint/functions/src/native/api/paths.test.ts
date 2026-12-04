@@ -58,9 +58,7 @@ describe("path key rules", () => {
     expect(runNative(rule("path-segment-plural"), doc)).toMatchInlineSnapshot(`
       [
         "/paths//getUser/{}/@key Path segment "getUser" is not plural",
-        "/paths//getUser/{}/@key Path segment "" is not plural",
         "/paths//files/{id}?x=1@key Path segment "{id}?x=1" is not plural",
-        "/paths//@key Path segment "" is not plural",
         "/paths//Pets_list/postItems@key Path segment "Pets_list" is not plural",
       ]
     `)
@@ -73,6 +71,15 @@ describe("path key rules", () => {
         "/paths//Pets_list/postItems@key Path segment "Pets_list" is not plural",
       ]
     `)
+  })
+
+  it("path-segment-plural: the empty segment of a trailing slash is no word natively, singular under Redocly", () => {
+    const pets = openapi("3.0.3", { paths: { "/pets/": { get: {} }, "/": {} } })
+    expect(runNative(rule("path-segment-plural"), pets)).toEqual([])
+    expect(runNative(rule("path-segment-plural"), pets, { profile: "redocly" })).toEqual([
+      "/paths//pets/@key path segment `` should be plural.",
+      "/paths//@key path segment `` should be plural.",
+    ])
   })
 
   it("under Redocly: keys that are not paths and path items written twice", () => {

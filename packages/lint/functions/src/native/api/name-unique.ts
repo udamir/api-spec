@@ -198,5 +198,12 @@ const body = (request: NativeRuleRequest): RuleBody<State> => ({
 })
 
 export const NAME_UNIQUE_RULES = {
-  "component-name-unique": implementation("component-name-unique", "component-name-unique", body),
+  // each component type: "off" or a severity name (Redocly's `forceSeverity`), absent: on at the rule's severity
+  "component-name-unique": implementation("component-name-unique", "component-name-unique", body, {
+    schemas: null,
+    parameters: null,
+    responses: null,
+    requestBodies: null,
+    strategy: "default",
+  }),
 }

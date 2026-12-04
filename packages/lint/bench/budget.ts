@@ -1,0 +1,179 @@
+// Performance budgets (roadmap stage P): a fast check that fails on regressions, for CI (`pnpm bench:check` after
+// `pnpm build`). Two kinds of cases, each in fresh processes, interleaved, median of RUNS:
+//
+// - startup: the command on an 11-line OpenAPI document with no configuration (the default `fast-lint:recommended`),
+//   with `-r spectral:oas` and with `-r fast-lint:all` (`--no-cache`, the compile cache warm);
+// - lint: per-document time of each preset on a fixed sample of the corpus (warm, in one process per preset):
+//   `fast-lint:recommended`, `fast-lint:all`, `spectral:oas` all, Redocly `recommended` and `all`, vacuum OWASP.
+//
+// Budgets are in `bench/budget.json`, recorded on the reference machine with a calibration workload (JSON parsing and
+// a fixed allocation-heavy loop, the kind of work linting does); on another machine every budget is scaled by the
+// ratio of its calibration time to the recorded one. A case fails when it exceeds its scaled budget by more than
+// TOLERANCE (default 25%). Also machine-independent: the no-configuration startup may exceed `-r spectral:oas`'s by
+// at most 10%.
+//
+//   node bench/budget.ts [--update] [--runs 7]
+//
+// FAST_LINT_CORPUS: the corpus directory (the lint cases are skipped, with a note, when it is missing).
+
+import { spawnSync } from "node:child_process"
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { parseArgs } from "node:util"
+
+const ROOT = join(import.meta.dirname, "..")
+const CLI = join(ROOT, "packages/cli/dist/main.mjs")
+const ENTRY = join(ROOT, "packages/fast-lint/dist/index.mjs")
+const BUDGETS = join(import.meta.dirname, "budget.json")
+const CONFIG = join(import.meta.dirname, "config")
+const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(ROOT, "../speclint-poc/corpus/cache")
+const TOLERANCE = Number(process.env["FAST_LINT_BUDGET_TOLERANCE"] ?? 0.25)
+
+/** The fixed sample: small to large, OpenAPI 2.0, 3.0, 3.1, AsyncAPI 2 and 3 (about 4 MB). */
+const SAMPLE = [
+  "oas-gov_bc_ca_open511.yaml",
+  "oas-urlbox_io.json",
+  "oas-o2_cz_mobility.json",
+  "oas-box_com.json",
+  "aas-v2.6.0-streetlights-mqtt.yml",
+  "aas-v3.0.0-social_media_backend_asyncapi.yaml",
+]
+
+const PRESETS: Readonly<Record<string, string>> = {
+  "fast-lint:recommended": "fast-lint:recommended",
+  "fast-lint:all": "fast-lint:all",
+  "spectral:oas all": join(CONFIG, "spectral-all.yaml"),
+  "Redocly recommended": join(CONFIG, "redocly.yaml"),
+  "Redocly all": join(CONFIG, "redocly-all/redocly.yaml"),
+  "vacuum OWASP": join(CONFIG, "vacuum-owasp.yaml"),
+}
+
+const { values } = parseArgs({ options: { update: { type: "boolean" }, runs: { type: "string", default: "7" } } })
+const RUNS = Number(values.runs)
+
+const median = (samples: readonly number[]): number => {
+  const sorted = [...samples].sort((a, b) => a - b)
+  return sorted[sorted.length >> 1] ?? Number.NaN
+}
+
+/** Wall time of one process, in ms. */
+const timed = (args: readonly string[], cwd: string): number => {
+  const start = process.hrtime.bigint()
+  const run = spawnSync(process.execPath, args, { cwd, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } })
+  if (run.status !== 0 && run.status !== 1)
+    throw new Error(`${args.join(" ")}: exit ${String(run.status)} ${run.stderr}`)
+  return Number(process.hrtime.bigint() - start) / 1e6
+}
+
+/** Startup cases: the command on the trivial document, from a directory without configuration. */
+const startupCases = (): Record<string, () => number> => {
+  const dir = mkdtempSync(join(tmpdir(), "fast-lint-budget-"))
+  const doc = join(dir, "trivial.yaml")
+  writeFileSync(doc, readFileSync(join(CONFIG, "trivial.yaml")))
+  const lint = (extra: readonly string[]) => () => timed([CLI, "lint", "-q", "-f", "json", ...extra, doc], dir)
+  return {
+    "startup: no configuration": lint([]),
+    "startup: -r spectral:oas": lint(["-r", "spectral:oas"]),
+    "startup: -r fast-lint:all": lint(["-r", "fast-lint:all"]),
+  }
+}
+
+/** A preset's warm time per round over the sample, measured in a fresh process (median of three rounds). */
+const LINT_SCRIPT = `
+const { createLinter } = await import(process.argv[1])
+const [ruleset, ...files] = process.argv.slice(2)
+const linter = createLinter({ ruleset, discover: false })
+const rounds = []
+for (let round = 0; round < 4; round++) {
+  const start = performance.now()
+  for (const file of files) await linter.lint(file)
+  if (round > 0) rounds.push(performance.now() - start)
+}
+rounds.sort((a, b) => a - b)
+console.log(rounds[1])
+`
+
+const lintCases = (): Record<string, () => number> => {
+  const files = SAMPLE.map((name) => join(CORPUS, name))
+  if (!files.every((file) => existsSync(file))) {
+    console.log(`lint cases skipped: the corpus sample is not in ${CORPUS}`)
+    return {}
+  }
+  return Object.fromEntries(
+    Object.entries(PRESETS).map(([name, ruleset]) => [
+      `lint: ${name}`,
+      () => {
+        const run = spawnSync(process.execPath, ["--input-type=module", "-e", LINT_SCRIPT, ENTRY, ruleset, ...files], {
+          encoding: "utf8",
+        })
+        if (run.status !== 0) throw new Error(`${name}: ${run.stderr}`)
+        return Number(run.stdout.trim())
+      },
+    ]),
+  )
+}
+
+/** The calibration workload: parsing the sample and building objects, in ms (median of five). */
+const calibrate = (): number => {
+  const texts = SAMPLE.filter((name) => name.endsWith(".json"))
+    .map((name) => join(CORPUS, name))
+    .filter((file) => existsSync(file))
+    .map((file) => readFileSync(file, "utf8"))
+  const samples: number[] = []
+  for (let round = 0; round < 6; round++) {
+    const start = performance.now()
+    for (let i = 0; i < 5; i++) for (const text of texts) JSON.stringify(JSON.parse(text))
+    const objects: unknown[] = []
+    for (let i = 0; i < 400_000; i++) objects.push({ i, s: `k${i % 1000}`, a: [i] })
+    if (round > 0) samples.push(performance.now() - start)
+  }
+  return median(samples)
+}
+
+interface Budgets {
+  readonly calibration: number
+  readonly cases: Record<string, number>
+}
+
+const measure = (cases: Record<string, () => number>): Record<string, number> => {
+  const names = Object.keys(cases)
+  const samples = new Map<string, number[]>(names.map((name) => [name, []]))
+  for (const name of names) cases[name]?.() // warm-up: file cache, compile cache
+  for (let round = 0; round < RUNS; round++)
+    for (const name of round % 2 === 0 ? names : names.toReversed()) samples.get(name)?.push(cases[name]?.() ?? 0)
+  return Object.fromEntries(names.map((name) => [name, median(samples.get(name) ?? [])]))
+}
+
+const main = (): number => {
+  const calibration = calibrate()
+  const measured = measure({ ...startupCases(), ...lintCases() })
+  if (values.update === true) {
+    const rounded = Object.fromEntries(Object.entries(measured).map(([name, ms]) => [name, Math.round(ms)]))
+    writeFileSync(BUDGETS, `${JSON.stringify({ calibration: Math.round(calibration), cases: rounded }, null, 2)}\n`)
+    console.log(`budgets written to ${BUDGETS}`)
+  }
+  const budgets = JSON.parse(readFileSync(BUDGETS, "utf8")) as Budgets
+  const scale = calibration / budgets.calibration
+  console.log(
+    `calibration ${calibration.toFixed(0)} ms (recorded ${budgets.calibration} ms): budgets × ${scale.toFixed(2)}`,
+  )
+  let failures = 0
+  for (const [name, ms] of Object.entries(measured)) {
+    const budget = (budgets.cases[name] ?? Number.NaN) * scale
+    // a case without a budget fails too (NaN): record budgets with --update
+    const over = !(ms <= budget * (1 + TOLERANCE))
+    if (over) failures++
+    console.log(
+      `${over ? "FAIL" : "ok  "} ${name.padEnd(32)} ${ms.toFixed(0).padStart(6)} ms  budget ${budget.toFixed(0)} ms`,
+    )
+  }
+  const noConfig = measured["startup: no configuration"] ?? 0
+  const spectral = measured["startup: -r spectral:oas"] ?? Number.NaN
+  const relative = noConfig <= spectral * 1.1
+  if (!relative) failures++
+  console.log(`${relative ? "ok  " : "FAIL"} no-configuration startup within 10% of -r spectral:oas`)
+  return failures
+}
+
+process.exitCode = main() > 0 ? 1 : 0

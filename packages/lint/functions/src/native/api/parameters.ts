@@ -243,11 +243,14 @@ export const PARAMETER_RULES = {
     "boolean-parameter-prefixes",
     "boolean-parameter-prefixes",
     booleanPrefixesBody,
+    { prefixes: ["is", "has"] },
   ),
   "array-parameter-serialization": implementation(
     "array-parameter-serialization",
     "array-parameter-serialization",
     arraySerializationBody,
+    // absent: every location
+    { in: null },
   ),
   "spec-no-invalid-parameter-combinations": implementation(
     "spec-no-invalid-parameter-combinations",

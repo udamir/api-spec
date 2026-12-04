@@ -5,7 +5,7 @@
 // `rules/common/{no-identical-paths,path-declaration-must-exist,no-path-trailing-slash,path-not-include-query,
 // no-http-verbs-in-paths,paths-kebab-case,path-segment-plural,path-http-verbs-order}.ts` (MIT, see NOTICE).
 
-import { type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { FastLintError, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
 import { notCase, quote } from "../messages.ts"
 import { isSingular } from "./pluralize.ts"
 import {
@@ -66,9 +66,12 @@ const nativeKeyBody = (rule: KeyRule, request: NativeRuleRequest): RuleBody => {
   }
 }
 
-const keyRule = (id: string, docs: string, rule: KeyRule) =>
-  implementation(id, docs, (request) =>
-    isRedocly(request) ? redoclyKeyBody(rule, request) : nativeKeyBody(rule, request),
+const keyRule = (id: string, docs: string, rule: KeyRule, defaults: Readonly<Record<string, unknown>> = {}) =>
+  implementation(
+    id,
+    docs,
+    (request) => (isRedocly(request) ? redoclyKeyBody(rule, request) : nativeKeyBody(rule, request)),
+    defaults,
   )
 
 const declarations: KeyRule = {
@@ -171,11 +174,12 @@ const plural: KeyRule = {
   check: (request) => {
     const ignoreLast = Boolean(option(request, "ignoreLastPathSegment"))
     const exceptions = stringsOption(request, "exceptions") ?? []
+    // Redocly checks the empty segment of a trailing slash too (and calls it singular); natively it is no word
     return (key, report) => {
       if (!key.startsWith("/")) return
       const segments = key.split("/").slice(1)
       if (ignoreLast && segments.length > 0) segments.pop()
-      for (const segment of segments)
+      for (const segment of segments.filter((item) => isRedocly(request) || item !== ""))
         if (!exceptions.includes(segment) && !isPathParameter(segment) && isSingular(segment))
           report(
             worded(
@@ -215,7 +219,9 @@ const DEFAULT_ORDER = ["get", "head", "post", "put", "patch", "delete", "options
 
 const verbsOrderBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
   const order = option(request, "order") ?? DEFAULT_ORDER
-  if (!Array.isArray(order)) throw new Error("path-http-verbs-order `order` option must be an array")
+  // Redocly's message, as an invalid configuration (the rule is not built)
+  if (!Array.isArray(order))
+    throw new FastLintError("ruleset-invalid", "path-http-verbs-order `order` option must be an array")
   return {
     on: ["oas:PathItem"],
     create: seenSet,
@@ -244,8 +250,16 @@ export const PATH_RULES = {
   "path-declarations-must-exist": keyRule("path-declarations-must-exist", "path-declaration-must-exist", declarations),
   "path-keys-no-trailing-slash": keyRule("path-keys-no-trailing-slash", "no-path-trailing-slash", trailingSlash),
   "path-not-include-query": keyRule("path-not-include-query", "path-not-include-query", query),
-  "no-http-verbs-in-paths": keyRule("no-http-verbs-in-paths", "no-http-verbs-in-paths", verbs),
+  "no-http-verbs-in-paths": keyRule("no-http-verbs-in-paths", "no-http-verbs-in-paths", verbs, {
+    splitIntoWords: false,
+    excludedPaths: [],
+  }),
   "paths-kebab-case": keyRule("paths-kebab-case", "paths-kebab-case", kebab),
-  "path-segment-plural": keyRule("path-segment-plural", "path-segment-plural", plural),
-  "path-http-verbs-order": implementation("path-http-verbs-order", "path-http-verbs-order", verbsOrderBody),
+  "path-segment-plural": keyRule("path-segment-plural", "path-segment-plural", plural, {
+    ignoreLastPathSegment: false,
+    exceptions: [],
+  }),
+  "path-http-verbs-order": implementation("path-http-verbs-order", "path-http-verbs-order", verbsOrderBody, {
+    order: DEFAULT_ORDER,
+  }),
 }

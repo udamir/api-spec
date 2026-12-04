@@ -150,5 +150,10 @@ const successBody = (request: NativeRuleRequest): RuleBody => ({
 
 export const OPERATION_CHECK_RULES = {
   "operation-parameters": implementation("operation-parameters", "operation-parameters-unique", parametersBody),
-  "operation-success-response": implementation("operation-success-response", "operation-2xx-response", successBody),
+  "operation-success-response": implementation("operation-success-response", "operation-2xx-response", successBody, {
+    codes: [...NATIVE_CODES],
+    allowDefault: false,
+    validateWebhooks: false,
+    disallowDefault: false,
+  }),
 }

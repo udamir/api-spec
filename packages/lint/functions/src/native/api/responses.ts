@@ -187,10 +187,12 @@ export const RESPONSE_RULES = {
     "response-contains-header",
     "response-contains-header",
     containsHeaderBody,
+    { names: {} },
   ),
   "response-contains-property": implementation(
     "response-contains-property",
     "response-contains-property",
     containsPropertyBody,
+    { names: {} },
   ),
 }
