@@ -1,0 +1,28 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`path-params > natively the duplicate facet alone 1`] = `
+[
+  "/paths//a/{id}/{id} Path "/a/{id}/{id}" must not use parameter "{id}" multiple times.",
+  "/paths//a/{id}/{id}/parameters/1 Path parameter "id" must not be defined multiple times.",
+]
+`;
+
+exports[`path-params > natively the not-required facet alone 1`] = `
+[
+  "/paths//a/{id}/{id}/parameters/0 Path parameter "id" must have "required" property that is set to "true".",
+]
+`;
+
+exports[`path-params > natively the undefined facet alone 1`] = `
+[
+  "/paths//b/{x}/get Operation must define parameter "{x}" as expected by path "/b/{x}".",
+  "/paths//c/{c}/get Operation must define parameter "{c}" as expected by path "/c/{c}".",
+]
+`;
+
+exports[`path-params > natively the unused facet alone 1`] = `
+[
+  "/paths//a/{id}/{id}/parameters/2 Parameter "extra" must be used in path "/a/{id}/{id}".",
+  "/paths//a/{id}/{id}/get/parameters/0 Parameter "other" must be used in path "/a/{id}/{id}".",
+]
+`;
