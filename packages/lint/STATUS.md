@@ -11,9 +11,11 @@ Work is planned in waves; each wave ends with `pnpm verify` green and a local co
 | 2 | `functions` (Spectral's 38 functions, buf lint functions), `engine`; integration (core contract: typed `parser`/`isOwnSource`, `memoKey`, rule `enabled`, `pathToPointer`, `FunctionOptionsErrorShape`; dependency cleanup, NOTICE, D-26 to D-32) | done (`pnpm verify` green: 132 files, 1592 tests, 100 % coverage) |
 | 3 | `rulesets` (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`), `loader`, `compat`; integration (loader and compat import `@fast-lint/rulesets` by name, `compileBuiltinRuleset` renamed apart from the loader's `compileRuleset`, adapters and query fixes, D-33 to D-40) | done (`pnpm verify` green: 160 files, 4,831 tests passed and 49 skipped, 100 % coverage) |
 | 4 | `fast-lint` library, `cli`, converted third-party suites, corpus differential; integration (parity fixes in query, resolver, engine, loader, functions; Azure fixtures re-recorded; `--ignore-references`; D-41 to D-45) | done (`pnpm verify` green: 178 files, 5,065 tests passed and 50 skipped, 100 % coverage) |
-| 5 | result cache, worker pool, performance budgets, benchmark (`BENCHMARK.md`) | in progress: result cache, worker pool and the cross-tool benchmark done (below, [BENCHMARK.md](BENCHMARK.md)); performance budgets remain |
+| 5 | result cache, worker pool, performance budgets, benchmark (`BENCHMARK.md`) | done: result cache, worker pool, the cross-tool benchmark (below, [BENCHMARK.md](BENCHMARK.md)) and the performance budgets (`pnpm bench:check`, D-132, stage P) |
 | owner decisions (2026-12-04) | every open decision answered; D-11 (correct reporters, `--spectral-compat`), D-42 (built-in ruleset when none is found), D-49 (validator fully native, Ajv as test oracle only) implemented; unified rule catalog decided (D-52 to D-59, D-42 amended, D-50 extension confirmed) and planned as the 1.0 roadmap | done (below: "Owner decisions of 2026-12-04", "Next stages: the 1.0 roadmap") |
 | 1.0 roadmap, wave 1 | stages N1 (`fast-lint.yaml` declarative rules), N2 (`spectral:arazzo`), C0 (unified rule catalog), C2 (engine location features of design 13); integration: Arazzo as its own format family, `ref` assertions on the `$ref` as written, D-60 to D-71 | done (below: "1.0 roadmap wave 1") |
+| 1.0 roadmap, waves 2–3b | stages C1, C3, C4, C11 (wave 2), messages, `document-schema`, C6, C7, C8 (wave 3a), C5, C9, C12 (wave 3b); D-72 to D-117 | done (below) |
+| 1.0 roadmap, final stages | P (performance and robustness), C10 (`fast-lint:recommended` default, rule documentation, `explain`), M (migration); integration: shared-schema results once per origin, catalog severities, D-118 to D-135. **The 1.0 roadmap is complete**; release work remains (1.0 checklist) | done (below: "1.0 roadmap final stages") |
 
 ## Converters started early
 
@@ -126,7 +128,7 @@ The owner's decisions of 2026-12-04 on the unified rule catalog (DECISIONS D-52 
 | 3 | C8 | `.redocly.lint-ignore.yaml` import into alias-aware suppressions; **done** (wave 3a) | 1 | C2 |
 | 3 | C9 | Arazzo: model kinds, 29 Arazzo-only native ports, cross-format rules on Arazzo, composite classifiers; **done** (wave 3b) | 4.5 | N2, C4 |
 | 3 | C12 | vacuum (D-58): aliases and presets as data, vacuum ruleset loading, ignore file and `x-lint-ignore` import, the 33-rule security pack for `vacuum:owasp`, `--compat vacuum` display ids with native messages, corpus differential per vacuum preset; **done** (wave 3b; full parity with vacuum's non-OWASP rules not pursued before 1.0, D-116) | 3 | C0, C3, C8 |
-| 4 | C10 | `fast-lint:recommended` (105 rules, D-56) and `fast-lint:all`; the no-configuration default switched to `fast-lint:recommended` (D-42 amended); generated rule documentation, `explain` origins | 1 | C4, C9, C11 |
+| 4 | C10 | `fast-lint:recommended` (105 rules, D-56) and `fast-lint:all`; the no-configuration default switched to `fast-lint:recommended` (D-42 amended); generated rule documentation, `explain` origins; **done** (final stages) | 1 | C4, C9, C11 |
 | – | **1.0 total** | | **about 33–34** | |
 
 Order: rows with the same number can run in parallel; a stage starts when the stages it depends on are done. Acceptance for every catalog stage: Spectral parity suites unchanged, each vendor preset compiled and run against the vendor's own results on the corpus (design 14 §14.7), `pnpm verify` green. Not in 1.0: the 20 vacuum-only candidate rules, a vacuum message profile, the Redocly plugin API (on demand), Overlay/OpenRPC/GraphQL rules; the `aip` pack is its own stage. D-12 (json-crawl) stays open.
@@ -223,16 +225,110 @@ Three stages in parallel, integrated and committed together; D-107 to D-117 adde
 
 Open items:
 
-- **Arazzo**: a 1.1 document without configuration gets no built-in rules (C10's default); the Redocly tests of `spec-step-operationId-resolved` whose source descriptions are outside the corpus checkout; remote source descriptions are not fetched (D-06).
+- **Arazzo**: the Redocly tests of `spec-step-operationId-resolved` whose source descriptions are outside the corpus checkout; remote source descriptions are not fetched (D-06).
 - **vacuum**: the differences above (D-116); vacuum's JavaScript functions; the command line has no option for an explicit ignore file (the library's `ignoreFiles` reads vacuum's).
 - **Redocly** (unchanged from 3a): Markdown files as `$ref` targets of scalar fields, per-API `message` overrides, moved content, the validator's recursion guard for self-referencing compositions, `component-name-unique` across `$ref` chains.
 - **Test suites**: the per-group Redocly fixtures stay beside the consolidated suite (D-109); one converter for both after 1.0.
 
-Remaining roadmap after wave 3b:
+All stages of the 1.0 roadmap are done: the performance and robustness stage (P), C10 and migration (M) in the final stages below. What remains before a release is listed in the 1.0 checklist.
 
-- **Performance and robustness stage**: measure and optimise the native rules and the catalog paths added in waves 2–3 (corpus and large-document timings against Spectral, Redocly and vacuum), memory, worker and cache behaviour, fuzzing of the loaders and the bundler, the validator's recursion guard.
-- **C10**: `fast-lint:recommended` (105 rules, D-56) and `fast-lint:all`; the no-configuration default switched to `fast-lint:recommended` (D-42 amended, Arazzo 1.1 included); generated rule documentation, `explain` origins.
-- **Migration**: a `fast-lint migrate` command (an existing `.spectral.*`, `redocly.yaml`, vacuum ruleset and ignore files to a `fast-lint.yaml` that imports or replaces them, with the result differences shown) and migration guides from Spectral, Redocly and vacuum.
+## 1.0 roadmap final stages (P, C10, M)
+
+Three stages in parallel, integrated and committed together; with them the 1.0 roadmap is complete.
+
+### P: performance and robustness
+
+Decisions D-126 to D-132 (DECISIONS.md); timings and the before/after of each change in [BENCHMARK.md](BENCHMARK.md) ("Presets and stage P").
+
+- **Robustness** (`packages/fast-lint/test/robustness.test.ts`, `test-support/robustness.ts`): self-referencing schemas through every applicator (OpenAPI 2.0, 3.0, 3.1, AsyncAPI 2, 3), nesting of 300 to 5,000 levels, 200,000-item arrays, 5 MB strings, a 1 MB key, a regular expression V8 cannot compile, broken references, a 200,000-value `enum` on a schema referenced from 300 places, and five seeded mutations of every JSON corpus document (`FAST_LINT_FULL=1`; two documents by default), linted with all six presets (Spectral's rulesets, Redocly `recommended` and `all`, vacuum's OWASP set, `fast-lint:recommended`, `fast-lint:all`): every lint resolves, no `rule-error`, each document under 15 s (30 s with `FAST_LINT_FULL=1`). Before the stage the generated documents gave 96 rejected runs of 576 (stack overflows in the parser, the bundler, the query walk, the validator, spread `push`), three hangs and `rule-error` results.
+- **Depth safety**: a document nested deeper than the stack allows gets one `document-too-deep` error and keeps the other stages' results (D-126); the validator stops at 640 nested calls with Spectral's `Maximum call stack size exceeded` message, and V8's regular-expression errors are schema issues (D-127).
+- **Hangs fixed**: `uniqueItems` in one pass, `oasPathParam` with a set (D-128), Redocly-profile walk orders with a key index, `$ref` chains memoized per document (`document-schema`, `no-unused-components`), validator reference cuts with parent links, results appended in loops instead of spread `push`/`Math.max`.
+- **Shared schemas** (integration, D-129): a memoized function's output on a shared node is given once per origin, not once per place of the resolved tree (`Inventory#placeKey`; `typedEnum` memoizable). A 20,000-value `enum` on a schema referenced from 358 places exhausted a 4 GB heap under the Spectral rules; now 0.24 s, results identical (property test of the key, the corpus A/B byte-identical). The fuzz test's 2,000-value cap is removed.
+- **Performance** (in-process warm round over the 79 single-file corpus documents, before → after the stage): `fast-lint:recommended` −30%, `fast-lint:all` −28%, `spectral:oas` all −13%, Redocly `recommended` −13%, `all` −15%, vacuum OWASP −7% (`no-unused-components` 1,040 → 104 ms per round, message templates print the path only when they name it, the OpenAPI 3.0 `x-webhooks` model built once per document).
+- **Native options** (D-130): every native implementation declares its options (16 declarations filled); unknown options and wrong types are `ruleset-invalid` under the native profile. `x-webhooks`-only requests report below `x-webhooks` only (D-131). `path-segment-plural` no longer reports the empty segment of a trailing slash natively (Redocly's profile keeps Redocly's result).
+- **Budgets** (D-132): `pnpm bench:check` after `pnpm build`: startup and the warm per-preset round on a six-document sample against `bench/budget.json`, +25% tolerance, the no-configuration startup within 110% of `-r spectral:oas`.
+
+### C10: `fast-lint:recommended`, rule documentation, `explain`
+
+D-90 to D-106 are recorded as decided under the owner's direction of 2026-12-04; C10 adds D-118 to D-125 (DECISIONS.md).
+
+- **Presets** (D-118, D-120, D-121): `fast-lint:recommended` and `fast-lint:all` are built-in rulesets (`@fast-lint/rulesets` `loadNativePreset`, `compileNativePreset`, `src/native-presets.ts`): the catalog's native selections compiled with the native implementations and, for Spectral-only rules and `document-schema`'s official schemas, the `spectral:*` rules; every core API rule compiled (138 rules, 162 IR rules), the 105 of `fast-lint:recommended` enabled (51 errors, 53 warnings, 1 info since D-125; the others disabled with `recommended: false`), compiled on first use per compat mode, with notes for rules a compat mode cannot change. `fast-lint:all` sets `allowedValues: [application/json]` on the mime-type rules (Redocly's `all`), which otherwise threw on every response; the `fast-lint:*` presets leave protobuf rules to `fast-lint:protoapi` (D-38). `--ruleset fast-lint:recommended|fast-lint:all`, `extends: fast-lint:recommended` (with Spectral's modes) in `fast-lint.yaml` (`loader/src/native/presets.ts`).
+- **Default** (D-42 amended, D-119): every JSON and YAML document without configuration (OpenAPI, AsyncAPI, Arazzo 1.0 and 1.1, anything unrecognized) is linted with `fast-lint:recommended`; the command line notes `No --ruleset and no configuration file (fast-lint.yaml, .spectral.*, redocly.yaml) found: linting with fast-lint:recommended` (not with `--quiet`); the library (`DEFAULT_RULESET`, `defaults: false` turns it off) and `fast-lint/embed` do the same (headless Chromium: 13 results, identical to Node). The open item "a 1.1 Arazzo document gets no family default" is closed: an Arazzo 1.1 document gets the 38 Arazzo rules of the preset. Protobuf modules keep their `buf.yaml`.
+- **`explain`** (D-122): `explain(id, options)` in `fast-lint` and `fast-lint explain <rule-id> [--ruleset <file>] [--json]`: a canonical id or any vendor id (every rule a composite vendor id names), the catalog metadata, the vendor aliases with versions, facets and match class, the presets that enable the rule with severities per version, the native options (defaults and expected values, read from the implementation's own check), the vendor pins, and the setting the configuration gives it: the default, a built-in name's preset settings, or the files' merged layers as `config print` reports them (winner, how it won, every file's setting); custom rules of the configuration by name; an unknown id exits 2.
+- **Rule documentation** (D-123): `docs/rules/` — 218 pages (138 core API rules, the 33 rules of the security pack, 47 protobuf rules) and an index (presets, rules by category, match classes). Each page: formats, category, native default, what it checks, the ids per vendor ("Known as"), the severity in every preset, the options with values and defaults and a `fast-lint.yaml` snippet, a failing and a passing example taken from the converted vendor tests (Spectral, Spectral's Arazzo tests, parser-js, Redocly's unit tests, the Spectral OWASP ruleset) with the native rule's results, and the origins with how the vendor profiles differ (pins). 149 of the 171 API rules have a failing example, 132 a passing one. Generated by `scripts/catalog/rule-docs.ts` (`pnpm docs:rules`); `pnpm check:catalog` (in `pnpm verify`) regenerates and fails on any stale, missing or extra page.
+- **Corpus** (D-124, `scripts/recommended-corpus.ts`; 82 documents: 63 OpenAPI incl. the Box, Stripe and Twilio splits, 19 AsyncAPI; one thread, from source):
+
+| Preset | Results | Errors | Warnings | Info | Documents with errors |
+|---|---|---|---|---|---|
+| **`fast-lint:recommended`** | 24,143 | 36 | 24,098 | 9 | 7 |
+| Spectral recommended (`spectral:oas` / `spectral:asyncapi` per format) | 9,435 | 2,940 | 6,480 | 15 | 44 |
+| Redocly `recommended` | 17,204 | 7,424 | 9,780 | 0 | 59 |
+
+  `fast-lint:recommended`'s errors are specification violations: `no-unresolved-refs` 15, `no-identical-paths` 15, `document-schema` 4, `oas2-anyOf` 1, `oas2-oneOf` 1 (re-run at the integration: `api-id-uri` 6 and `default-content-type` 5 are warnings now, D-125) (design 15 §15.7 estimated 24,602 results and 59 errors in 9 documents from vendor runs: `no-duplicated-tag-names` checks each list, D-79, so its 8 estimated cross-list duplicates are not reported; parser-js's two AsyncAPI rules had no run in the estimate). Largest rules: `parameter-description` 4,378, `operation-summary` 4,295, `operation-4xx-response` 4,100, `operation-tags` 2,780, `operation-tag-defined` 2,033, `no-$ref-siblings` 1,615. Spectral's errors are mostly `no-$ref-siblings` (1,506) and example validation (1,396); Redocly's `operation-summary` (4,295), `security-defined` (1,404) and `nullable-type-sibling` (1,333).
+- **Startup** (from `dist`, median of 20, small OpenAPI 3.1 document; machine shared with two other stages, so absolute numbers are higher than in wave 3b): no configuration (`fast-lint:recommended`) 97 ms with the compile cache warm and the result cache missed, against 90 ms with `-r spectral:oas`; 62 ms both with the result cache hit; 107 ms against 92 ms with `--no-cache`. The default loads the API catalog (3.3 ms) and the native ports (6.4 ms without the compile cache) and compiles the preset (3.4 ms); `spectral:*` runs load neither.
+- **Tests**: new suites `rulesets/src/native-presets.test.ts`, `native-options.test.ts`, `catalog/describe.test.ts`, `loader/src/native/presets.test.ts`, `fast-lint/src/explain.test.ts`, `cli/src/explain.test.ts`; tests that assumed the Spectral default now expect `fast-lint:recommended` (`builtin`, `lint`, `embed`, `compat`, `redocly-dialect`, CLI `run`). Parity suites unchanged (they name their rulesets); the Spectral CLI harness scenario `no-ruleset` stays a known difference.
+
+Open items of C10:
+
+- Resolved at the integration: `api-id-uri` and `default-content-type` are warnings (D-125; `fast-lint:recommended` now has 51 errors, 53 warnings, 1 info); `path-segment-plural` no longer reports the empty segment of a trailing slash natively (stage P).
+- 22 API rule pages have no failing example: no single-document vendor test the native rule reports on (the Arazzo documentation and id rules, `operation-summary`, `info-summary`, the mime-type and `response-contains-*` rules whose tests set options, `component-name-unique`, `path-segment-plural`, `required-string-property-missing-min-length`, `spec-example-values`, five security-pack rules); crafted examples could follow.
+- `explain <file>:<line>` and `explain --cost` (design 04 §4.5) are not in 1.0.
+
+### M: migration
+
+Decisions D-133 to D-135.
+
+- **`fast-lint migrate`** (`@fast-lint/loader` `migrateConfiguration`, `findVendorFiles`; CLI `src/migrate.ts`, `src/migrate-compare.ts`): `--from auto|spectral|redocly|vacuum`, `-r` (repeatable), `--ignore-file`, `--native`, `--write [--force]`, `--json`, documents to compare. By default a `fast-lint.yaml` that imports the vendor files (and names their ignore files), so results stay the vendor's; `--native` sets every rule a native implementation covers by its canonical id, with options that keep the vendor's behaviour, and prints a rule table; with documents, both configurations lint them and the differences are shown.
+- **Configuration** (D-134, D-135): a `fast-lint.yaml` of one `import:` entry is that vendor file, loaded unchanged; `ignoreFiles` in `fast-lint.yaml` and `lint --ignore-file` (repeatable) name ignore files (Redocly's or vacuum's format); catalog rule settings accept `{ severity, options }`; a native layer brings parser options and formats only when it writes them.
+- **Guides**: `docs/migration/` (overview, from Spectral, from Redocly, from vacuum: option mapping, known differences, CI examples); root README "Migrating".
+- **Evidence**: `packages/cli/test/migrate-parity.test.ts` and `migrate-corpus.test.ts`: the default migration gives identical results on every vendor configuration of the suites (OpenLint 254, of which 50 rejected with the same messages; Redocly e2e 183, 4 rejected alike; Redocly's rule unit configurations 687; vacuum's presets and an ignore file; with the corpus the OWASP, APIs You Won't Hate, Baloise, IBM and Azure rulesets and vacuum's example rulesets); `fast-lint/src/ignore-config.test.ts` for the ignore-file options.
+
+### Integration of the final stages
+
+- **Shared schemas** (D-129): the open item of stage P is fixed; see the P section. **Catalog**: `api-id-uri` and `default-content-type` are warnings (D-125), `docs/rules` regenerated (219 files). Decisions D-125 to D-135. The validator's generated differential gets a longer timeout with `FAST_LINT_FULL=1` (20,000 runs take 40–95 s per test alone and timed out at the global 120 s once under the full parallel run).
+- **Gates**: `pnpm verify` green (348 test files, 9,887 tests passed and 22 skipped, 100% coverage); `pnpm bench:check` green (every case within its budget; the no-configuration startup 57 ms against 59 ms for `-r spectral:oas`).
+- **Parity** (`FAST_LINT_FULL=1`: 348 files, 10,484 tests passed, the validator differential re-run alone after its timeout; counts printed by the runners):
+
+| Suite | Result | Change |
+|---|---|---|
+| Spectral rule scenarios (600) | 597 identical, 3 known (D-06) | none |
+| parser-js on `spectral:asyncapi` (168) / parser-js-only (49) | 166 identical, 2 rule errors (D-07) / 42 agree, 7 listed | none |
+| Spectral Arazzo scenarios (107) / Arazzo corpus | 107/107 / 13 documents, 40 results, 11 identical, 5 rule errors (D-07) | none |
+| OpenLint (254) / as `fast-lint.yaml` | 254/254, rejection messages 48/50 / 45 of 46 | none |
+| Third-party rulesets | OWASP 121/121, APIs You Won't Hate 51/51, Baloise 101/101, IBM 973/991, Azure 453/453; functions corpus 79 documents / 8,648 results and third-party 2,640 documents / 24,888 results with 0 differences | none |
+| Spectral CLI harness (69) | 54 identical (68 run) | none |
+| Full corpus differential | 81 documents / 13,565 results: 76 identical, 16 D-06 + 14 D-20 | none |
+| Redocly parity (CLI 2.87.0's unit and e2e tests) | unit 646 identical + 41 known, e2e 165 identical + 19 known | none |
+| Redocly corpus differential per preset (267 documents) | `minimal` 9,920 of 9,946, `recommended`/`recommended-strict` 16,451 of 16,477, `all` 137,933 of 137,961, `spec` 2,741 of 2,762; 0 unexplained | none |
+| Redocly Arazzo (rules and assertions) | passing | none |
+| vacuum differential (`vacuum:owasp`, 3 runs) | 106,379 of 106,434 stable results matched (55 missing, 541 extra, causes as in wave 3b) | none |
+| Migration parity | default migration identical: OpenLint 254 (50 rejected alike), Redocly e2e 179 (4 rejected alike), Redocly unit 687, vacuum presets 7, third-party and vacuum example rulesets; `--native` identical for OpenLint 204/204, OWASP, APIs You Won't Hate, Baloise, Azure; Redocly e2e 142/175 and unit 479/687 (96% at the same place, the rest native messages and codes), vacuum presets 0/7 (D-116) | new (M) |
+| Robustness fuzz (six presets, generated and mutated corpus documents) | every lint resolves, no `rule-error`, within budget | new (P), 2,000-value cap removed |
+
+- **Benchmark** (BENCHMARK.md, "Presets and stage P", re-measured at the integration; cold processes, `--no-cache`, median of 3): same rules as Spectral 6.17.1: GitHub 0.63 s against 11.40 s, corpus 2.80 s with one worker (1.13 s with `--workers auto`) against 34.21 s, a small document 0.10 s against 0.27 s; same `redocly.yaml` as Redocly CLI 2.87.0: `recommended` GitHub 0.78 s against 0.95 s, corpus 2.96 s against 4.12 s; `all` 1.08 s against 1.36 s and 3.77 s against 5.26 s; a small document 0.10 s for both. Startup 92 ms (`fast-lint:recommended` default 102 ms, warm caches 63 ms) against Spectral 267 ms and Redocly 96 ms.
+
+### 1.0 checklist
+
+| Item | State |
+|---|---|
+| Unified catalog, vendor presets as faithful copies (Spectral, Redocly, vacuum, buf), `--compat` | done (C0–C3, C12) |
+| Native rules: OpenAPI, AsyncAPI, Arazzo, security pack, parser-js rules | done (C4, C9, C11, C12) |
+| Redocly at the full level (configuration, configurable rules, ignore file, reporters, tests) | done (C3, C5–C8) |
+| vacuum rulesets, ignore files, `vacuum:owasp` | done (C12); full parity with vacuum's non-OWASP rules not pursued before 1.0 (D-116) |
+| `fast-lint:recommended` / `fast-lint:all`, the default without configuration, `explain`, rule documentation | done (C10) |
+| Performance and robustness (native rule timings, memory, workers and cache, loader and bundler fuzzing, the validator's recursion guard, performance budgets) | done (P, integration: D-126 to D-132) |
+| Migration: `fast-lint migrate`, migration guides, an explicit ignore-file option on the command line | done (M: D-133 to D-135) |
+| Open differences kept for 1.0 | listed: Redocly (Markdown `$ref` scalars, per-API messages, moved content, `component-name-unique` across `$ref` chains), vacuum (D-116), Arazzo remote source descriptions (D-06), Spectral's resolver against the working directory (D-06, 3 scenarios) |
+
+**Before a release** (not done; nothing is published):
+
+| Item | What remains |
+|---|---|
+| Package names | the npm scope `@fast-lint` is a placeholder (D-02, `scope.json`, `scripts/rename-scope.ts`); package names and the `fast-lint` bin name to confirm as available |
+| Versions and changelog | a first version for every package (all `0.0.0` today; one version for the workspace or per package), a `CHANGELOG.md` per published package written against no previous release, `private` and `publishConfig` set |
+| Package contents | `files` fields shipping `LICENSE-APACHE-2.0` and `NOTICE` (Apache-2.0 §4(a), "Known gaps"), `repository`, `homepage` and documentation URLs (rule pages are linked by repository path today), `engines` checked against the dependencies; the `pnpm pack` tarballs inspected |
+| Release checks | `pnpm verify`, `pnpm bench:check` and every parity suite with `FAST_LINT_FULL=1` on the release commit; the Spectral CLI harness and the Redocly and vacuum differentials re-run there; the benchmark rows of the release commit |
+| Publishing | a publish workflow (provenance, `pnpm publish -r`), the GitHub repository and its CI (today a local repository) — owner's decision |
 
 ## Parity after wave 4 integration
 
