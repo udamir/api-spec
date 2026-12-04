@@ -17,7 +17,7 @@ import { noteDefaultCompat, writeNotes } from "./notes.ts"
 import { listTargets } from "./targets.ts"
 
 const BUILTIN_NOTE =
-  "No --ruleset and no .spectral.* file found: linting with the built-in ruleset of each document's format (spectral:oas, spectral:asyncapi)\n"
+  "No --ruleset and no configuration file (fast-lint.yaml, .spectral.*, redocly.yaml) found: linting with fast-lint:recommended\n"
 
 const PROTO = /(?:\.proto|(?:^|[\\/])buf(?:\.work)?\.yaml)$/
 
@@ -69,8 +69,8 @@ const targetsOf = async (settings: LintSettings, io: CliIO): Promise<readonly st
 }
 
 /**
- * Without a ruleset, JSON and YAML documents are linted with the built-in ruleset of their format (D-42); a note on
- * stderr says so, unless `--quiet`. Protobuf modules use their `buf.yaml` either way.
+ * Without a ruleset, JSON and YAML documents are linted with `fast-lint:recommended` (D-42 as amended); a note on
+ * stderr names it, unless `--quiet`. Protobuf modules use their `buf.yaml` either way.
  */
 const noteDefaults = async (settings: LintSettings, io: CliIO, files: readonly string[]): Promise<void> => {
   const documents = settings.stdin || files.some((file) => !PROTO.test(file))
@@ -128,6 +128,12 @@ const outcomeOf = async (linter: Linter, linted: Linted): Promise<Outcome> => ({
   ignored: (await linter.suppressions()).suppressed,
 })
 
+/** The ignore-file options: `--ignore-file`, and none applied for `--generate-ignore-file`. */
+const ignoreOptions = (settings: LintSettings): { applyIgnoreFiles?: boolean; ignoreFiles?: readonly string[] } => ({
+  ...(settings.generateIgnoreFile ? { applyIgnoreFiles: false } : {}),
+  ...(settings.ignoreFiles === undefined ? {} : { ignoreFiles: settings.ignoreFiles }),
+})
+
 /** Lints the targets; undefined for `--generate-ignore-file`, which writes the results instead of reporting them. */
 const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome | undefined> => {
   if (settings.resolver !== undefined) await refuseResolver(settings.resolver, io.cwd)
@@ -141,7 +147,7 @@ const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome | und
     ...(cache === undefined ? {} : { cache }),
     workers: settings.workers,
     compat: settings.compat,
-    ...(settings.generateIgnoreFile ? { applyIgnoreFiles: false } : {}),
+    ...ignoreOptions(settings),
   })
   const hasRuleset = await loadBase(linter, settings, io)
   await noteIgnoreFiles(linter, settings, io)
@@ -168,7 +174,7 @@ const lintCommand = async (settings: LintSettings, io: CliIO): Promise<number> =
 }
 
 const NO_CONFIGURATION =
-  "No configuration file: documents are linted with the built-in ruleset of their format, protobuf modules with their buf.yaml\n"
+  "No configuration file: documents are linted with fast-lint:recommended, protobuf modules with their buf.yaml\n"
 
 /** `config print`: the configuration of the working directory (or `--ruleset`) as text or JSON. */
 const configCommand = async (command: Extract<Command, { kind: "config" }>, io: CliIO): Promise<number> => {
@@ -192,6 +198,8 @@ export const run = async (argv: readonly string[], io: CliIO): Promise<number> =
   const command = commandOf(argv, io.stdinIsTTY)
   if (command.kind === "lint") return lintCommand(command.settings, io)
   if (command.kind === "config") return configCommand(command, io)
+  if (command.kind === "explain") return (await import("./explain.ts")).runExplain(command, io)
+  if (command.kind === "migrate") return (await import("./migrate.ts")).migrateCommand(command, io)
   if (command.kind === "usage") {
     await io.stderr(command.message === "" ? `${command.help}\n` : `${command.help}\n\n${command.message}\n`)
     return EXIT_ERROR

@@ -23,7 +23,14 @@ export type Operation =
       /** The file's top-level `formats`: the default of its rules. */
       readonly formats?: unknown
     }
-  | { readonly kind: "set"; readonly name: string; readonly value: unknown; readonly place: Place }
+  | {
+      readonly kind: "set"
+      readonly name: string
+      readonly value: unknown
+      readonly place: Place
+      /** `{ severity, options }`: the options of a catalog rule. */
+      readonly options?: Readonly<Record<string, unknown>>
+    }
 
 /** A built-in ruleset or a Spectral ruleset file the configuration extends. */
 export interface BuiltinUse {
@@ -52,6 +59,13 @@ export const errorAt = (place: Place, message: string, code: RulesetValidationEr
 const listOf = (value: unknown): readonly unknown[] =>
   Array.isArray(value) ? value : value === undefined ? [] : [value]
 
+/** A setting: a severity, or `{ severity, options? }`. */
+const setOperation = (name: string, value: unknown, place: Place): Operation => {
+  if (!isPlainObject(value)) return { kind: "set", name, value, place }
+  const options = value["options"]
+  return { kind: "set", name, value: value["severity"], place, ...(isPlainObject(options) ? { options } : {}) }
+}
+
 /** The rule definitions and settings of one file's `rules`, in order (`formats`: the file's default formats). */
 export const ruleOperations = (
   rules: unknown,
@@ -63,7 +77,7 @@ export const ruleOperations = (
     const place = { context, path: [...base, name] }
     return isPlainObject(value) && "on" in value
       ? { kind: "define", name, definition: value, place, formats }
-      : { kind: "set", name, value: isPlainObject(value) ? value["severity"] : value, place }
+      : setOperation(name, value, place)
   })
 
 interface Session {

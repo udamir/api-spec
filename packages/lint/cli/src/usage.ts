@@ -1,12 +1,17 @@
 // Help texts in yargs' layout (what Spectral CLI prints), with fast-lint's name.
 
-import { CONFIG_OPTIONS, GLOBAL_OPTIONS, LINT_OPTIONS, type OptionSpec } from "./options.ts"
+import { CONFIG_OPTIONS, GLOBAL_OPTIONS, LINT_OPTIONS, MIGRATE_OPTIONS, type OptionSpec } from "./options.ts"
 
 export const NAME = "fast-lint"
 
 const LINT_DESCRIPTION = "lint JSON/YAML documents and protobuf modules from files"
 
 const CONFIG_DESCRIPTION = "print the configuration: each rule's setting and the files that set it"
+
+const MIGRATE_DESCRIPTION = "migrate a Spectral, Redocly or vacuum configuration to fast-lint.yaml"
+
+const EXPLAIN_DESCRIPTION =
+  "explain a rule: what it checks, where it comes from, the presets and the configuration that set it"
 
 const quoted = (values: readonly string[]): string => values.map((value) => `"${value}"`).join(", ")
 
@@ -34,6 +39,8 @@ export const mainHelp = (): string =>
     "Commands:",
     `  ${NAME} lint [documents..]  ${LINT_DESCRIPTION}`,
     `  ${NAME} config print        ${CONFIG_DESCRIPTION}`,
+    `  ${NAME} explain <rule-id>   ${EXPLAIN_DESCRIPTION}`,
+    `  ${NAME} migrate             ${MIGRATE_DESCRIPTION}`,
     "",
     "Options:",
     ...optionTable(GLOBAL_OPTIONS),
@@ -62,4 +69,32 @@ export const configHelp = (): string =>
     "",
     "Options:",
     ...optionTable([...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]),
+  ].join("\n")
+
+/** `fast-lint explain --help`. */
+export const explainHelp = (): string =>
+  [
+    `${NAME} explain <rule-id>`,
+    "",
+    EXPLAIN_DESCRIPTION,
+    "",
+    "Positionals:",
+    "  rule-id  a canonical rule id or any vendor's id of a rule (Spectral, Redocly, vacuum, buf, …)  [string]",
+    "",
+    "Options:",
+    ...optionTable([...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]),
+  ].join("\n")
+
+/** `fast-lint migrate --help`. */
+export const migrateHelp = (): string =>
+  [
+    `${NAME} migrate [documents..]`,
+    "",
+    MIGRATE_DESCRIPTION,
+    "",
+    "Positionals:",
+    "  documents  documents to lint with both configurations, comparing the results  [array] [default: []]",
+    "",
+    "Options:",
+    ...optionTable([...GLOBAL_OPTIONS, ...MIGRATE_OPTIONS]),
   ].join("\n")

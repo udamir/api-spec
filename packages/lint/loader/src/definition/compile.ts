@@ -44,6 +44,11 @@ export interface LoadedRuleset {
    * native configuration has it: Spectral and Redocly configurations lint JSON and YAML documents (design 14 §14.5).
    */
   forProto?(base: Ruleset, source: string | null): Ruleset
+  /**
+   * The ignore files the configuration names (`fast-lint.yaml` `ignoreFiles`, absolute): they replace the ones found
+   * next to `redocly.yaml` or in the working directory. Absent: the configuration names none.
+   */
+  readonly ignoreFiles?: readonly string[]
 }
 
 export interface CompileOptions {

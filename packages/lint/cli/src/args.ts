@@ -138,3 +138,9 @@ export const invalidChoices = (args: ParsedArgs, specs: readonly OptionSpec[]): 
           `Argument: ${spec.name}, Given: "${item}", Choices: ${choices.map((choice) => `"${choice}"`).join(", ")}`,
       )
   })
+
+/** The values of a repeatable option; undefined when it is not given. */
+export const list = (values: ReadonlyMap<string, Value>, name: string): readonly string[] | undefined => {
+  const value = values.get(name)
+  return Array.isArray(value) ? value : undefined
+}

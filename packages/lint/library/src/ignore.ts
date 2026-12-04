@@ -15,6 +15,7 @@ import {
   REDOCLY_IGNORE_FILE,
   type IgnoreEntry,
   type IgnoreFile,
+  type LoadedRuleset,
 } from "@fast-lint/loader"
 import type { Choice } from "./select.ts"
 import type { GeneratedIgnoreFile, LintedResults, LintOptions, Result, SuppressionReport } from "./types.ts"
@@ -28,15 +29,17 @@ export interface RunSuppression {
 const isRemote = (file: string): boolean => /^https?:/i.test(file)
 
 /**
- * The ignore files of a run: `ignoreFiles` when given; else the one next to every local `redocly.yaml` the
- * configuration was built from (the given or discovered file, or one `fast-lint.yaml` imports); else, unless discovery
- * is off, the one in `cwd` (Redocly without a configuration file).
+ * The ignore files of a run: `ignoreFiles` when given; else those the configuration names (`fast-lint.yaml`
+ * `ignoreFiles`); else the one next to every local `redocly.yaml` the configuration was built from (the given or
+ * discovered file, or one `fast-lint.yaml` imports); else, unless discovery is off, the one in `cwd` (Redocly without a
+ * configuration file).
  */
 export const ignoreFilePaths = (options: LintOptions, choice: Choice | undefined): string[] => {
   const cwd = options.cwd ?? process.cwd()
   if (options.ignoreFiles !== undefined) return options.ignoreFiles.map((file) => resolve(cwd, file))
-  const files = choice?.kind === "loaded" ? choice.loaded.files : []
-  const configs = files.filter((file) => !isRemote(file) && isRedoclyConfigFile(file))
+  const loaded: Pick<LoadedRuleset, "files" | "ignoreFiles"> = choice?.kind === "loaded" ? choice.loaded : { files: [] }
+  if (loaded.ignoreFiles !== undefined) return [...loaded.ignoreFiles]
+  const configs = loaded.files.filter((file) => !isRemote(file) && isRedoclyConfigFile(file))
   if (configs.length > 0) return [...new Set(configs.map((file) => join(dirname(file), REDOCLY_IGNORE_FILE)))]
   return options.discover === false ? [] : [join(cwd, REDOCLY_IGNORE_FILE)]
 }

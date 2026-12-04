@@ -19,7 +19,8 @@
   "dependencies": {
     "@fast-lint/core": "workspace:*",
     "fast-lint": "workspace:*",
-    "@fast-lint/reporters": "workspace:*"
+    "@fast-lint/reporters": "workspace:*",
+    "@fast-lint/loader": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

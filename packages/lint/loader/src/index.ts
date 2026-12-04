@@ -7,6 +7,7 @@ export { compileRuleset, CompiledInput, type CompileOptions, type LoadedRuleset 
 export {
   findConfigFiles,
   findRuleset,
+  findVendorFiles,
   isDefaultRulesetFile,
   isNativeConfigFile,
   isRedoclyConfigFile,
@@ -25,4 +26,6 @@ export type { IgnoreEntry, IgnoreFile, IgnoreFormat, IgnoredProblem, LintedDocum
 export { compatImporter, defaultIO, type LoaderIO, type ModuleImporter } from "./io.ts"
 export type { ConfigReport, ReportRule, ReportSetting } from "./layers/report.ts"
 export { describeConfiguration, loadRuleset, loadVendorFiles, type LoadOptions } from "./load.ts"
+export { migrateConfiguration } from "./migration/lazy.ts"
+export type * from "./migration/types.ts"
 export { assertValidRuleset } from "./validate/index.ts"

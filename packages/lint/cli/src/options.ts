@@ -41,13 +41,22 @@ export const GLOBAL_OPTIONS: readonly OptionSpec[] = [
   { name: "help", type: "boolean", description: "Show help" },
 ]
 
+/** The `--ignore-file` option (of `lint` and `migrate`). */
+export const IGNORE_FILE_OPTION: OptionSpec = {
+  name: "ignore-file",
+  type: "array",
+  description:
+    "ignore file to read (Redocly's .redocly.lint-ignore.yaml format or vacuum's), more than one by repeating the flag; replaces the ignore files found and those fast-lint.yaml names",
+}
+
 /** The ignore-file options of `lint` (Redocly's `.redocly.lint-ignore.yaml`). */
 export const IGNORE_OPTIONS: readonly OptionSpec[] = [
+  IGNORE_FILE_OPTION,
   {
     name: "generate-ignore-file",
     type: "boolean",
     description:
-      "write every result to .redocly.lint-ignore.yaml (next to redocly.yaml, else in the working directory) instead of reporting, as Redocly's --generate-ignore-file",
+      "write every result to the ignore file (the first --ignore-file, else the one fast-lint.yaml names, else .redocly.lint-ignore.yaml next to redocly.yaml or in the working directory) instead of reporting, as Redocly's --generate-ignore-file",
     default: false,
   },
   {
@@ -169,4 +178,41 @@ export const CONFIG_OPTIONS: readonly OptionSpec[] = [
     description: "path/URL to a configuration file (default: the files found in the working directory)",
   },
   { name: "json", type: "boolean", description: "print the configuration as JSON", default: false },
+]
+
+export const MIGRATE_FROM = ["auto", "spectral", "redocly", "vacuum"] as const
+
+export type MigrateFrom = (typeof MIGRATE_FROM)[number]
+
+/** The options of `migrate`. */
+export const MIGRATE_OPTIONS: readonly OptionSpec[] = [
+  {
+    name: "from",
+    type: "string",
+    description:
+      "the vendor configuration to migrate (auto: the .spectral.* file and redocly.yaml found, or --ruleset)",
+    choices: MIGRATE_FROM,
+    default: "auto",
+  },
+  {
+    name: "ruleset",
+    alias: "r",
+    type: "array",
+    description: "vendor configuration file (a vacuum ruleset must be given), more than one by repeating the flag",
+  },
+  IGNORE_FILE_OPTION,
+  {
+    name: "native",
+    type: "boolean",
+    description: "set every rule fast-lint implements natively by its fast-lint id; the vendor file keeps the rest",
+    default: false,
+  },
+  { name: "write", type: "boolean", description: "write fast-lint.yaml instead of printing it", default: false },
+  { name: "force", type: "boolean", description: "with --write, replace an existing fast-lint.yaml", default: false },
+  {
+    name: "json",
+    type: "boolean",
+    description: "print the migration (configuration and changes) as JSON",
+    default: false,
+  },
 ]

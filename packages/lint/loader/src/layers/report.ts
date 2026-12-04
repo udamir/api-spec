@@ -5,6 +5,7 @@
 import type { SeverityOrOff } from "@fast-lint/core"
 import type { Catalog, Dialect, Setting, Version } from "@fast-lint/rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
+import { importedInner } from "./imported.ts"
 import { LayeredRuleset } from "./loaded.ts"
 import { mergeViews } from "./merge.ts"
 import { spectralLayer } from "./spectral.ts"
@@ -99,6 +100,8 @@ export const configReport = (
   loaded: LoadedRuleset,
   layerOf?: (loaded: LoadedRuleset) => Layer | undefined,
 ): ConfigReport => {
+  const inner = importedInner(loaded)
+  if (inner !== undefined) return configReport(catalog, inner, layerOf)
   if (loaded instanceof LayeredRuleset) return layeredReport(loaded)
   const layer = layerOf?.(loaded) ?? spectralLayer(catalog, loaded, loaded.source ?? "<ruleset>")
   const merged = mergeViews({ catalog, views: [{ layer: layer.file, view: layer.view(null, []) }], ordered: true })

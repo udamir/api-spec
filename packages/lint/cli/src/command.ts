@@ -4,7 +4,7 @@
 import { itemAt } from "@fast-lint/core"
 import { isFormatName } from "@fast-lint/reporters"
 import { isCompatMode, type CompatMode } from "fast-lint"
-import { invalidChoices, parseArgs, type ParsedArgs, type Value } from "./args.ts"
+import { invalidChoices, list, parseArgs, type ParsedArgs, type Value } from "./args.ts"
 import {
   CONFIG_OPTIONS,
   GLOBAL_OPTIONS,
@@ -14,7 +14,9 @@ import {
   type FailSeverity,
 } from "./options.ts"
 import { isRedoclyFormat, type CliFormat } from "./redocly.ts"
-import { configHelp, lintHelp, mainHelp } from "./usage.ts"
+import { configHelp, explainHelp, lintHelp, mainHelp, migrateHelp } from "./usage.ts"
+import { explainArguments, type ExplainCommand } from "./explain.ts"
+import { migrateArguments, type MigrateCommand } from "./migrate.ts"
 
 export interface LintSettings {
   /** Documents and globs; empty when stdin is read. */
@@ -53,6 +55,8 @@ export interface LintSettings {
   readonly generateIgnoreFile: boolean
   /** `--report-unused-suppressions`: notes for ignore-file entries that suppressed nothing. */
   readonly reportUnusedSuppressions: boolean
+  /** `--ignore-file` (repeatable): the ignore files, instead of those found or named by the configuration. */
+  readonly ignoreFiles: readonly string[] | undefined
 }
 
 export type Command =
@@ -61,6 +65,8 @@ export type Command =
   | { readonly kind: "usage"; readonly help: string; readonly message: string }
   | { readonly kind: "lint"; readonly settings: LintSettings }
   | { readonly kind: "config"; readonly ruleset: string | undefined; readonly json: boolean }
+  | ExplainCommand
+  | MigrateCommand
 
 const STDOUT = "<stdout>"
 
@@ -144,6 +150,7 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     workers: workersOf(text(values, "workers")),
     generateIgnoreFile: flag(values, "generate-ignore-file"),
     reportUnusedSuppressions: flag(values, "report-unused-suppressions"),
+    ignoreFiles: list(values, "ignore-file"),
   }
 }
 
@@ -216,9 +223,27 @@ const configCommand = (argv: readonly string[]): Command => {
   return { kind: "config", ruleset: text(args.values, "ruleset"), json: flag(args.values, "json") }
 }
 
+/** `explain <rule-id> [--ruleset <file>] [--json]`. */
+const explainCommand = (argv: readonly string[]): Command => {
+  if (parseArgs(argv, [...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]).values.get("help") === true)
+    return { kind: "help", text: explainHelp() }
+  const parsed = explainArguments(argv)
+  return "message" in parsed ? { kind: "usage", help: explainHelp(), message: parsed.message } : parsed
+}
+
+/** `migrate [documents..] [--from …] [--ruleset <file>] [--ignore-file <file>] [--native] [--write] [--json]`. */
+const migrateCommand = (argv: readonly string[]): Command => {
+  if (parseArgs(argv, GLOBAL_OPTIONS).values.get("help") === true) return { kind: "help", text: migrateHelp() }
+  const parsed = migrateArguments(argv)
+  return "message" in parsed ? { kind: "usage", help: migrateHelp(), message: parsed.message } : parsed
+}
+
 /** What the arguments ask for. `stdinIsTTY`: without documents, stdin is read unless it is a terminal. */
 export const commandOf = (argv: readonly string[], stdinIsTTY: boolean): Command => {
-  if (parseArgs(argv, [...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]).positionals[0] === "config") return configCommand(argv)
+  const first = parseArgs(argv, [...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]).positionals[0]
+  if (first === "config") return configCommand(argv)
+  if (first === "explain") return explainCommand(argv)
+  if (first === "migrate") return migrateCommand(argv)
   const args = parseArgs(argv, [...GLOBAL_OPTIONS, ...LINT_OPTIONS])
   const command = args.positionals[0]
   if (args.values.get("version") === true) return { kind: "version" }

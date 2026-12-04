@@ -44,6 +44,17 @@ const resolutionError = (catalog: Catalog, operation: Operation): RulesetValidat
 export const nativeLayerOf = (catalog: Catalog, loaded: LoadedRuleset): Layer | undefined =>
   loaded instanceof NativeRuleset ? nativeLayer(catalog, loaded) : undefined
 
+/**
+ * What the native layer brings of its own: parser options only when the file writes them, formats only when it has IR
+ * rules, so a `fast-lint.yaml` that only imports vendor files lints as they do (no `unrecognized-format` for documents
+ * a Spectral ruleset without formats lints, Redocly's parser options).
+ */
+const ownView = (native: NativeRuleset, view: LayerView): LayerView => ({
+  ...view,
+  formats: Object.keys(view.rules).length === 0 ? [] : view.formats,
+  parserOptions: native.ownParserOptions ? view.parserOptions : undefined,
+})
+
 /** The layer of the native configuration. */
 const nativeLayer = (catalog: Catalog, native: NativeRuleset): Layer => {
   const views = new Map<string, LayerView>()
@@ -57,7 +68,7 @@ const nativeLayer = (catalog: Catalog, native: NativeRuleset): Layer => {
       const parts = native.parts(source)
       const known = views.get(parts.key)
       if (known !== undefined) return known
-      const view = irView({ catalog, layer: native.source, dialect: "native", ...parts })
+      const view = ownView(native, irView({ catalog, layer: native.source, dialect: "native", ...parts }))
       views.set(parts.key, view)
       return view
     },
@@ -65,7 +76,10 @@ const nativeLayer = (catalog: Catalog, native: NativeRuleset): Layer => {
 }
 
 /** One `import:` entry: a file and its dialect (written, or known from the file name). */
-const importOf = (entry: unknown, file: string): { readonly file: string; readonly dialect: Dialect | undefined } => {
+export const importOf = (
+  entry: unknown,
+  file: string,
+): { readonly file: string; readonly dialect: Dialect | undefined } => {
   const written = isPlainObject(entry) ? String(entry["file"]) : String(entry)
   const path = isUrl(written) ? written : resolve(dirname(file), written)
   const dialect = isPlainObject(entry) ? getProp(entry, "dialect") : undefined
@@ -74,7 +88,7 @@ const importOf = (entry: unknown, file: string): { readonly file: string; readon
 }
 
 /** The errors a failed import load stands for, at the entry. */
-const importErrors = (error: unknown, place: Place): RulesetValidationError[] => {
+export const importErrors = (error: unknown, place: Place): RulesetValidationError[] => {
   const inner = aggregated(error) ?? [error]
   return inner.map((item) => errorAt(place, errorMessage(item), "invalid-extend-definition"))
 }
@@ -155,5 +169,6 @@ export const layeredNative = async (input: LayeredNativeInput): Promise<LayeredR
     source: collected.root.file,
     compat: options.compat,
     forProto: (base, source) => native.forProto(base, source),
+    ignoreFiles: native.ignoreFiles,
   })
 }

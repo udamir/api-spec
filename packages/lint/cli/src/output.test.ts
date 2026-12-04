@@ -29,6 +29,7 @@ const settings: LintSettings = {
   maxProblems: 100,
   generateIgnoreFile: false,
   reportUnusedSuppressions: false,
+  ignoreFiles: undefined,
 }
 
 describe("report", () => {

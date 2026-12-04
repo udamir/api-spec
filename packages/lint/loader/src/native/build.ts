@@ -105,6 +105,8 @@ export const applySettings = (
     const named = namedRules(rules, operation.name)
     for (const rule of named) rules[rule.name] = withSetting(rule, operation.value)
     if (named.length === 0) unknown.push(operation)
+    else if (operation.options !== undefined)
+      errors.push(errorAt(operation.place, "options are accepted for catalog rules only", "invalid-rule-definition"))
   }
 }
 

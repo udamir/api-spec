@@ -148,9 +148,15 @@ const rule: Schema = {
   },
 }
 
+/** A setting: a severity, or `{ severity, options }` (`options`: a catalog rule's native options, chapter 15). */
 const setting = conditional(
   OBJECT,
-  { type: "object", required: ["severity"], additionalProperties: false, properties: { severity } },
+  {
+    type: "object",
+    required: ["severity"],
+    additionalProperties: false,
+    properties: { severity, options: { type: "object" } },
+  },
   severity,
 )
 
@@ -211,7 +217,10 @@ const parserOptions: Schema = {
   properties: { duplicateKeys: severity, incompatibleValues: severity },
 }
 
-/** The schema of `fast-lint.yaml`: `extends`, `rules`, `formats`, `import`, `parserOptions`, `apis`, `overrides`. */
+/**
+ * The schema of `fast-lint.yaml`: `extends`, `rules`, `formats`, `import`, `ignoreFiles`, `parserOptions`, `apis`,
+ * `overrides`.
+ */
 export const CONFIG_SCHEMA: Schema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   type: "object",
@@ -220,6 +229,7 @@ export const CONFIG_SCHEMA: Schema = {
   properties: {
     ...common,
     import: { type: "array", items: importEntry },
+    ignoreFiles: { type: "array", items: { type: "string", minLength: 1 } },
     parserOptions,
     apis: { type: "array", items: api },
     overrides: { type: "array", items: override },

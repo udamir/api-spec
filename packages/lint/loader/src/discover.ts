@@ -31,15 +31,23 @@ export interface ConfigFiles {
   readonly vendors: readonly string[]
 }
 
+/** The vendor files among sorted names: the Spectral ruleset (Spectral's choice), then `redocly.yaml`. */
+const vendorNames = (names: readonly string[]): string[] =>
+  [names.find((name) => DEFAULT_RULESET_FILE.test(name)), names.find(isRedoclyConfigFile)].filter(
+    (name) => name !== undefined,
+  )
+
 /** The configuration files of `directory`. */
 export const findConfigFiles = async (directory: string): Promise<ConfigFiles> => {
   const names = (await readdir(directory)).sort(codePointCompare)
   const native = names.find((name) => NATIVE_CONFIG_FILE.test(name))
   if (native !== undefined) return { native: join(directory, native), vendors: [] }
-  const spectral = names.find((name) => DEFAULT_RULESET_FILE.test(name))
-  const vendors = [spectral, names.find(isRedoclyConfigFile)].filter((name) => name !== undefined)
-  return { native: undefined, vendors: vendors.map((name) => join(directory, name)) }
+  return { native: undefined, vendors: vendorNames(names).map((name) => join(directory, name)) }
 }
+
+/** The vendor files of `directory` (`.spectral.*`, `redocly.yaml`), whether or not it has a native configuration. */
+export const findVendorFiles = async (directory: string): Promise<string[]> =>
+  vendorNames((await readdir(directory)).sort(codePointCompare)).map((name) => join(directory, name))
 
 /** The default ruleset file of `directory` (a native configuration before a Spectral ruleset), or undefined. */
 export const findRuleset = async (directory: string): Promise<string | undefined> => {

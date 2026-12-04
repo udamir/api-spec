@@ -22,6 +22,8 @@ export interface LayeredOptions {
   readonly compat?: CompatMode | undefined
   /** The protobuf ruleset of the native layer (`fast-lint.yaml` over each module's `buf.yaml`). */
   readonly forProto?: (base: Ruleset, source: string | null) => Ruleset
+  /** The ignore files `fast-lint.yaml` names. */
+  readonly ignoreFiles?: readonly string[] | undefined
 }
 
 /** A merged configuration: every layer of `fast-lint.yaml` and its imports, or vendor files found together. */
@@ -37,6 +39,7 @@ export class LayeredRuleset implements LoadedRuleset {
   readonly layers: readonly Layer[]
   /** The layers have an order (`fast-lint.yaml` and its imports) rather than being vendor files found together. */
   readonly ordered: boolean
+  readonly ignoreFiles?: readonly string[]
   readonly #options: LayeredOptions
   readonly #byKey = new Map<string, Ruleset>()
 
@@ -45,6 +48,7 @@ export class LayeredRuleset implements LoadedRuleset {
     this.layers = options.layers
     this.ordered = options.ordered
     this.source = options.source
+    if (options.ignoreFiles !== undefined) this.ignoreFiles = options.ignoreFiles
     this.files = [...new Set(options.layers.flatMap((layer) => layer.files))]
     this.hasOverrides = options.layers.some((layer) => layer.scoped)
     const base = this.#compile(null, [])

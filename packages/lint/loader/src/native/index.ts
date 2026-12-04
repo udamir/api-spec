@@ -4,15 +4,19 @@
 // have, or imports vendor files (`import:`), is merged with them as layers (design 14 §14.5, `./layered.ts`, loaded on
 // first use). Loaded through `import()` by `loadRuleset`, so Spectral rulesets never load it.
 
+import { dirname, resolve } from "node:path"
 import type { ParserOptions, Rule, Ruleset } from "@fast-lint/core"
 import { errorMessage, toSeverity } from "@fast-lint/core"
 import type { Catalog, CompatMode, ImplementationProvider } from "@fast-lint/rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
+import type { CatalogSetting } from "../layers/ir.ts"
 import type { RulesetValidationError } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { allSettings, scopesOf, settingsFor, type Scopes } from "./apis.ts"
 import { applySettings, extendBuiltins, formatsOf } from "./build.ts"
 import { collect, errorAt, type Collected, type Operation } from "./collect.ts"
+import type { ConfigFile } from "./files.ts"
+import { withNativePresets } from "./presets.ts"
 import { protoRuleset } from "./proto.ts"
 
 export interface NativeLoadOptions {
@@ -43,7 +47,7 @@ export interface NativeParts {
   /** Names the configuration file itself (and its matching scopes) sets. */
   readonly explicit: ReadonlySet<string>
   /** Settings naming catalog rules the IR does not have, in order. */
-  readonly settings: readonly { readonly id: string; readonly value: unknown }[]
+  readonly settings: readonly CatalogSetting[]
 }
 
 export class NativeRuleset implements LoadedRuleset {
@@ -51,6 +55,9 @@ export class NativeRuleset implements LoadedRuleset {
   readonly files: readonly string[]
   readonly hasOverrides: boolean
   readonly ruleset: Ruleset
+  /** The file writes `parserOptions` (else, merged as a layer, the parser options of its imports apply). */
+  readonly ownParserOptions: boolean
+  readonly ignoreFiles?: readonly string[]
   readonly #scopes: Scopes
   readonly #root: readonly Operation[]
   readonly #protoNames: ((name: string) => readonly string[]) | undefined
@@ -70,6 +77,9 @@ export class NativeRuleset implements LoadedRuleset {
     this.#root = collected.operations
     this.#protoNames = protoNames
     this.hasOverrides = allSettings(scopes).length > 0
+    this.ownParserOptions = collected.root.data["parserOptions"] !== undefined
+    const ignoreFiles = ignoreFilesOf(collected.root)
+    if (ignoreFiles !== undefined) this.ignoreFiles = ignoreFiles
   }
 
   /** The ruleset with the settings of the APIs and overrides the document belongs to. */
@@ -97,7 +107,7 @@ export class NativeRuleset implements LoadedRuleset {
       explicit: new Set([...own, ...(scoped?.settings ?? [])].map((operation) => operation.name)),
       settings: operations.flatMap((operation) =>
         operation.kind === "set" && !Object.hasOwn(ruleset.rules, operation.name)
-          ? [{ id: operation.name, value: operation.value }]
+          ? [{ id: operation.name, value: operation.value, options: operation.options }]
           : [],
       ),
     }
@@ -114,6 +124,12 @@ export class NativeRuleset implements LoadedRuleset {
     if (source === null || !this.hasOverrides) return this.#root
     return [...this.#root, ...settingsFor(this.#scopes, this.source, source).settings]
   }
+}
+
+/** The `ignoreFiles` of a configuration (validated by the schema), relative to its directory. */
+export const ignoreFilesOf = (root: ConfigFile): readonly string[] | undefined => {
+  const list = root.data["ignoreFiles"]
+  return Array.isArray(list) ? list.map((file) => resolve(dirname(root.file), String(file))) : undefined
 }
 
 const withSettings = (ruleset: Ruleset, settings: readonly Operation[]): Ruleset => {
@@ -150,11 +166,27 @@ const loadRulesets = async (collected: Collected, options: NativeLoadOptions, er
   return rulesets
 }
 
+/** Members that leave a configuration of one `import:` entry the imported file itself. */
+const SOLE_IMPORT_MEMBERS = new Set(["import", "ignoreFiles", "description"])
+
+/** True for a configuration that only imports one vendor file (with its ignore files): that file lints unchanged. */
+const isSoleImport = (data: Readonly<Record<string, unknown>>): boolean => {
+  const imports = data["import"]
+  return (
+    Array.isArray(imports) &&
+    imports.length === 1 &&
+    Object.keys(data).every((key) => SOLE_IMPORT_MEMBERS.has(key) || key.startsWith("x-"))
+  )
+}
+
 /** Loads a `fast-lint.yaml` (or `.json`) configuration. */
 export const loadNativeConfig = async (file: string, options: NativeLoadOptions): Promise<LoadedRuleset> => {
   const collected = await collect(file, options.io)
+  if (isSoleImport(collected.root.data)) return (await import("./sole-import.ts")).loadSoleImport(collected, options)
   const errors: RulesetValidationError[] = [...collected.errors]
-  const builtins = collected.builtins.some((use) => use.kind === "builtin") ? await options.builtins() : {}
+  const builtins = collected.builtins.some((use) => use.kind === "builtin")
+    ? await withNativePresets(collected.builtins, await options.builtins(), options)
+    : {}
   const base = extendBuiltins(collected.builtins, builtins, errors, await loadRulesets(collected, options, errors))
   const rules: Record<string, Rule> = { ...base.rules }
   const unknown: Operation[] = []

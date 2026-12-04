@@ -297,6 +297,9 @@ importers:
       '@fast-lint/core':
         specifier: workspace:*
         version: link:../core
+      '@fast-lint/loader':
+        specifier: workspace:*
+        version: link:../loader
       '@fast-lint/reporters':
         specifier: workspace:*
         version: link:../reporters

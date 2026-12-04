@@ -22,6 +22,8 @@ import type { LayerView } from "./types.ts"
 export interface CatalogSetting {
   readonly id: string
   readonly value: unknown
+  /** Native options of the catalog rule (`{ severity, options }`). */
+  readonly options?: Readonly<Record<string, unknown>> | undefined
 }
 
 export interface IrViewInput {
@@ -72,8 +74,14 @@ export const irView = (input: IrViewInput): LayerView => {
     if (resolution === undefined) custom.push(rule.name)
     else add(ruleCells(input, rule, resolution))
   }
-  for (const { id, value } of input.settings ?? [])
-    add(explicitSettings(input.catalog, input.dialect, id, { severity: value, layer: input.layer }) ?? [])
+  for (const { id, value, options } of input.settings ?? [])
+    add(
+      explicitSettings(input.catalog, input.dialect, id, {
+        severity: value,
+        layer: input.layer,
+        ...(options === undefined ? {} : { options }),
+      }) ?? [],
+    )
   return {
     key: input.key,
     cells: [...cells.values()],

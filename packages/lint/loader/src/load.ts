@@ -15,6 +15,7 @@ import { defaultIO, type LoaderIO } from "./io.ts"
 import { checkRemote, createLocator, isUrl } from "./migrate/locate.ts"
 import { migrate, type MigrationContext } from "./migrate/migrate.ts"
 import { isMigratable } from "./migrate/schema.ts"
+import type { NativeLoadOptions } from "./native/index.ts"
 import { isVacuumRuleset } from "./vacuum/detect.ts"
 
 export interface LoadOptions {
@@ -107,24 +108,27 @@ export const catalogOf = async (options: LoadOptions): Promise<Catalog> =>
   options.catalog ?? (await (await import("@fast-lint/rulesets")).loadCatalog())
 
 /** The implementations of the options, else `@fast-lint/rulesets`' native ones (loaded on first use). */
-const implementationsOf = async (options: LoadOptions): Promise<readonly ImplementationProvider[]> =>
+export const implementationsOf = async (options: LoadOptions): Promise<readonly ImplementationProvider[]> =>
   options.implementations ?? (await (await import("@fast-lint/rulesets")).loadNativeImplementations())
 
 const builtinsOf = async (options: LoadOptions): Promise<Readonly<Record<string, Ruleset>>> =>
   options.builtins ?? (await defaultBuiltins())
 
+/** What the native front end needs of the options (also what loads the vendor files `import:` names). */
+export const nativeLoadOptions = (io: LoaderIO, options: LoadOptions): NativeLoadOptions => ({
+  io,
+  builtins: () => builtinsOf(options),
+  loadSpectral: (path) => loadRuleset(path, options),
+  catalog: () => catalogOf(options),
+  ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
+  implementations: () => implementationsOf(options),
+  ...(options.compat === undefined ? {} : { compat: options.compat }),
+})
+
 /** A native configuration (`fast-lint.yaml`), through its front end loaded on first use. */
 const loadNative = async (file: string, io: LoaderIO, options: LoadOptions): Promise<LoadedRuleset> => {
   const { loadNativeConfig } = await import("./native/index.ts")
-  return loadNativeConfig(file, {
-    io,
-    builtins: () => builtinsOf(options),
-    loadSpectral: (path) => loadRuleset(path, options),
-    catalog: () => catalogOf(options),
-    ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
-    implementations: () => implementationsOf(options),
-    ...(options.compat === undefined ? {} : { compat: options.compat }),
-  })
+  return loadNativeConfig(file, nativeLoadOptions(io, options))
 }
 
 /** A `redocly.yaml`, through its front end loaded on first use. */
