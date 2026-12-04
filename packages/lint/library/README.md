@@ -52,7 +52,7 @@ Spectral's `IRuleResult` (`code`, `message`, `path`, `severity`, `source`, `rang
 | `ruleset` | none | a ruleset file (Spectral YAML, JSON, JavaScript or TypeScript; a `buf.yaml`: the protoapi ruleset of its first module), a built-in name (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`: each module's own `buf.yaml`), a compiled `Ruleset` or a `LoadedRuleset`; used for every unit |
 | `cwd` | `process.cwd()` | discovery directory and base of relative paths |
 | `discover` | `true` | without `ruleset`, JSON and YAML documents use Spectral's default ruleset file of `cwd` (`.spectral.{yaml,yml,json,js,mjs,cjs,ts,mts,cts}`, first in code-point order, D-36) |
-| `defaults` | `true` | without a given or discovered ruleset, the built-in ruleset of the document's format: OpenAPI (and anything unknown) `spectral:oas`, AsyncAPI `spectral:asyncapi`; `false`: such a document rejects with `ruleset-not-found` |
+| `defaults` | `true` | without a given or discovered ruleset, the built-in ruleset of the document's format: OpenAPI (and anything unknown) `spectral:oas`, AsyncAPI `spectral:asyncapi`, Arazzo `spectral:arazzo`; `false`: such a document rejects with `ruleset-not-found` |
 | `ignoreUnknownFormat` | `false` | Spectral's option |
 | `encoding` | `utf8` | text encoding of documents read from files |
 | `root`, `allowRemote` | entry directory, none | reference policy (D-06) |
@@ -60,6 +60,7 @@ Spectral's `IRuleResult` (`code`, `message`, `path`, `severity`, `source`, `rang
 | `signal` | none | an aborted run rejects with `FastLintError("aborted")` |
 | `loader` | `{}` | `@fast-lint/loader` options for ruleset files (`allowRemote` for remote rulesets, D-33; `ignoreRuleProperties`; `io`) |
 | `cache` | none | cache directory: results of JSON and YAML documents read from files are kept in `<cache>/<version>/results` and reused while nothing they depend on changed ([Result cache](#result-cache)) |
+| `compat` | `"auto"` | the vendor profile of rules built from the unified catalog (D-54): `auto` keeps each rule's profile as its configuration chose, `spectral`/`redocly`/`native` override it where the rule has that implementation (and `spectral`/`redocly` make that vendor's rule id the result code), `vacuum` only makes vacuum's ids the result codes; part of the result cache key; an unknown mode throws `FastLintError("unsupported-input")`. `COMPAT_MODES` and `isCompatMode` list and check the modes |
 | `workers` | `1` | worker threads of `lintFiles`, and of the build of one large protobuf module: a number, or `"auto"` ([Worker threads](#worker-threads)) |
 
 Protobuf modules without a given ruleset always use their own `buf.yaml` lint section (`fast-lint:protoapi`, buf's v1 defaults without one, D-38); a discovered Spectral ruleset applies to JSON and YAML documents only.
@@ -129,7 +130,8 @@ fast-lint lint [documents..] [options]
 |---|---|
 | `-r, --ruleset <file>` | the ruleset for every document: a file, a built-in name (`spectral:oas`, …) or a `buf.yaml`. Without it JSON and YAML documents use the `.spectral.*` file of the working directory, else the built-in ruleset of their format (`spectral:oas`, `spectral:asyncapi`) with a one-line note on stderr (not with `--quiet`; D-42); protobuf modules use their `buf.yaml` |
 | `-f, --format <name>` | `json`, `stylish` (default), `junit`, `html`, `text`, `teamcity`, `pretty`, `github-actions`, `sarif`, `code-climate`, `gitlab`, `markdown`; repeatable |
-| `--spectral-compat` | every format byte-identical to Spectral 6.17.1's formatters, quirks included (unescaped sources in `junit` and `teamcity`, `org.spectral` and "Spectral Report", partial workflow-command escaping, the `stylish` digit rewrite, `markdown`'s padding); without it the output is correct (valid XML, full escaping, fast-lint's names; D-11, reporters README) |
+| `--compat <mode>` | `auto` (default), `spectral`, `redocly`, `vacuum`, `native`: the vendor profile of catalog rules (D-54; option `compat`). `spectral` also writes every format as `--spectral-compat` describes; the reporters of the other modes come with stage C6 (today they write the default output). `--spectral-compat` with another mode is a usage error |
+| `--spectral-compat` | same as `--compat spectral` (D-11 generalised by D-54): every format byte-identical to Spectral 6.17.1's formatters, quirks included (unescaped sources in `junit` and `teamcity`, `org.spectral` and "Spectral Report", partial workflow-command escaping, the `stylish` digit rewrite, `markdown`'s padding); without it the output is correct (valid XML, full escaping, fast-lint's names; D-11, reporters README) |
 | `-o, --output <file>`, `--output.<format> <file>` | where the first format goes, or one file per format (`--format json --format junit --output.junit r.xml`: json to stdout); formats and outputs must pair up as in Spectral |
 | `-F, --fail-severity <level>` | `error` (default), `warn`, `info`, `hint`: results at or above it give exit status 1 |
 | `-D, --display-only-failures` | output only results at or above the fail severity |
