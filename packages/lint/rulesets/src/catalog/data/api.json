@@ -2528,7 +2528,7 @@
    ],
    "native": {
     "behaviour": "asyncapi-parser",
-    "severity": "error",
+    "severity": "warn",
     "recommended": true
    },
    "implementations": {
@@ -2548,7 +2548,7 @@
    ],
    "native": {
     "behaviour": "asyncapi-parser",
-    "severity": "error",
+    "severity": "warn",
     "recommended": true
    },
    "implementations": {
