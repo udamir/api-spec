@@ -8,6 +8,7 @@ import {
   getProp,
   getString,
   isObject,
+  isObjectLike,
   isPathPrefix,
   type JsonPath,
   type ModelNode,
@@ -83,19 +84,53 @@ export const stringsOption = (request: NativeRuleRequest, name: string): readonl
 export const refTarget = (root: unknown, ref: string | undefined): unknown =>
   ref?.startsWith("#") === true ? getPath(root, fromPointer(ref)) : undefined
 
-/** The target of a local `$ref` in the bundle, following chains; undefined when it does not resolve. */
-export const resolveRef = (root: unknown, value: unknown): { value: unknown; path: JsonPath } | undefined => {
+type Resolved = { value: unknown; path: JsonPath } | undefined
+
+/** Resolutions per document and reference object (every reference of a chain shares its chain's end). */
+const resolutions = new WeakMap<object, WeakMap<object, Resolved>>()
+
+const resolutionsOf = (root: unknown): WeakMap<object, Resolved> => {
+  /* v8 ignore next -- a document root is an object */
+  if (!isObjectLike(root)) return new WeakMap()
+  let memo = resolutions.get(root)
+  if (memo === undefined) {
+    memo = new WeakMap()
+    resolutions.set(root, memo)
+  }
+  return memo
+}
+
+/**
+ * The target of a local `$ref` in the bundle, following chains; undefined when it does not resolve. Memoized per
+ * document for every reference of the chain, so resolving each reference of a long chain stays linear.
+ */
+export const resolveRef = (root: unknown, value: unknown): Resolved => {
+  const memo = resolutionsOf(root)
   let current = value
   let path: JsonPath | undefined
-  const seen = new Set<unknown>()
-  for (let ref = getString(current, "$ref"); ref !== undefined; ref = getString(current, "$ref")) {
-    if (seen.has(current) || !ref.startsWith("#")) return undefined
-    seen.add(current)
+  const seen = new Set<object>()
+  let found: Resolved
+  for (let ref = getString(current, "$ref"); ; ref = getString(current, "$ref")) {
+    if (ref === undefined) {
+      found = { value: current, path: path ?? [] }
+      break
+    }
+    // a string `$ref` member: the current value is an object
+    /* v8 ignore next -- getString found a member, so the value is an object */
+    if (!isObjectLike(current)) break
+    const object = current
+    if (memo.has(object)) {
+      found = memo.get(object)
+      break
+    }
+    if (seen.has(object) || !ref.startsWith("#")) break
+    seen.add(object)
     path = fromPointer(ref)
     current = getPath(root, path)
-    if (current === undefined) return undefined
+    if (current === undefined) break
   }
-  return { value: current, path: path ?? [] }
+  for (const object of seen) memo.set(object, found)
+  return found
 }
 
 /** The value itself, or the target of its `$ref` (Redocly's `resolve(node).node`). */

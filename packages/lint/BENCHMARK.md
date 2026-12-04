@@ -6,6 +6,8 @@ fast-lint's command (built `dist`, commit `ebcd063`) against Spectral, the specl
 
 ## Summary
 
+**At the 1.0 integration** (2026-12-04, section "Presets and stage P"; cold processes, `--no-cache`): with Spectral's rules fast-lint lints the GitHub description in 0.63 s against Spectral 6.17.1's 11.40 s (18×) and the 81-document corpus in 2.80 s with one worker against 34.21 s (12×; 1.13 s with `--workers auto`); with Redocly's rules from the same `redocly.yaml` it lints GitHub in 0.78 s against Redocly CLI 2.87.0's 0.95 s (`all`: 1.08 s against 1.36 s) and the corpus in 2.96 s against 4.12 s (`all`: 3.77 s against 5.26 s). It starts in 92 ms (102 ms with the `fast-lint:recommended` default, 63 ms with warm caches) against Spectral's 267 ms and Redocly's 96 ms; on a small document fast-lint and Redocly CLI take the same 0.10 s. The table below is the cross-tool measurement of 2026-12-03/04 (commits `ebcd063`, `cd9a442`).
+
 Median wall time; CPU is user + system of the process (all threads). fast-lint runs with `--no-cache` (no compile cache, no result cache) unless a row says otherwise.
 
 | Tool | Rules | Large document (GitHub, 11.6 MB) | Corpus, 81 documents | Trivial document (startup) |
@@ -191,6 +193,51 @@ Profiled per phase in fresh processes (`--cpu-prof`); each change keeps the outp
 | googleapis, fast-lint | 9.93 s, CPU 12.3 s | 3.21 s, CPU 16.9 s | 63% of the time was protoapi's build of the module (6.5 s; 25% in its symbol visibility check, which walks every file of the `google` package per name lookup: quadratic, to fix in protoapi), 13% the rules, 4% a reference-graph walk of the document. Now: the module is built in 8 worker threads (1.4 s wall; the main thread merges and lints), the reference walk is skipped for ProtoAPI (never dereferenced), IMPORT_USED and the casing rules are cheaper (rules 0.93 → 0.41 s). The main thread's 0.9 s of rules and reports is the rest. |
 | GitHub, fast-lint | 0.86 s (0.93 s at the start of this work) | 0.66 s | 52% of the time was mapping each example's schema to the raw document (`rawPointer`: every `$ref` followed was URI-decoded and walked again at every site, 0.24 s); now resolved once per reference text and document. What remains against speclint-poc (0.63 s) is the example validation in `@fast-lint/validator` (0.25 s: the validator per document, 60 ms of it building cycle cuts the resolver already knows; `nodeAt`; the validation itself) and the walk of the shared subtrees. |
 
+## Presets and stage P (2026-12-04)
+
+Measured on 2026-12-04 at the integration of the 1.0 final stages (P, C10, M and the shared-schema fix, D-129), built `dist`, same machine and method: `node bench/run.ts presets 3` (one warm-up run, then 3; median) and `node bench/run.ts startup 10`. Every fast-lint preset with `--no-cache`. Like-for-like rows: fast-lint with `spectral:oas`/`spectral:asyncapi` all (`bench/config/spectral-all.yaml`) against Spectral 6.17.1 with the same file, and fast-lint with a `redocly.yaml` (`bench/config/redocly.yaml`: `recommended`; `bench/config/redocly-all/redocly.yaml`: `all`) against Redocly CLI 2.87.0 with the same file (`REDOCLY_TELEMETRY=off`). `fast-lint:recommended`, `fast-lint:all` and vacuum's OWASP set (`bench/config/vacuum-owasp.yaml`) have no vendor counterpart run here. The third round of the corpus rows overlapped another process (fast-lint `w1` rows 3.1–5.6 s, Spectral 34.6 s); the medians are the first two rounds' level, which matched the stage P measurement within 3%.
+
+| Preset | Small document (open511, 7.9 KB) | GitHub (11.6 MB) | Corpus, 81, `--workers 1` | Corpus, `--workers auto` |
+|---|---|---|---|---|
+| fast-lint `fast-lint:recommended` | 0.11 s | 0.57 s (CPU 0.96 s, 330 MB) | 2.76 s (CPU 4.40 s, 644 MB) | 1.31 s (CPU 10.2 s) |
+| fast-lint `fast-lint:all` | 0.12 s | 0.88 s (1.51 s, 558 MB) | 3.74 s (6.07 s, 1,458 MB) | 1.81 s (12.9 s) |
+| fast-lint `spectral:oas` all | 0.10 s | **0.63 s** (0.97 s, 263 MB) | **2.80 s** (4.16 s, 656 MB) | 1.13 s (9.0 s) |
+| Spectral 6.17.1, same rules | 0.27 s | 11.40 s (13.96 s, 2,091 MB) | 34.21 s (41.9 s, 3,413 MB) | |
+| fast-lint Redocly `recommended` | 0.10 s | **0.78 s** (1.42 s, 487 MB) | **2.96 s** (4.70 s, 792 MB) | 1.29 s (9.0 s) |
+| Redocly CLI 2.87.0 `recommended` | 0.10 s | 0.95 s (1.43 s, 567 MB) | 4.12 s (5.39 s, 849 MB) | |
+| fast-lint Redocly `all` | 0.10 s | **1.08 s** (1.87 s, 652 MB) | **3.77 s** (5.92 s, 1,337 MB) | 1.99 s (11.8 s) |
+| Redocly CLI 2.87.0 `all` | 0.10 s | 1.36 s (1.92 s, 787 MB) | 5.26 s (7.01 s, 1,092 MB) | |
+| fast-lint vacuum OWASP | 0.09 s | 0.39 s (0.64 s, 369 MB) | 1.74 s (3.00 s, 1,128 MB) | 1.01 s (6.3 s) |
+
+Results: fast-lint and Spectral 13,553 and 13,565 on the corpus (the three documents above); fast-lint and Redocly 15,670 and 15,755 (`recommended`), 135,976 and 136,099 (`all`) problems in the reports — the Redocly differential (`scripts/redocly-e2e.ts`, distinct problems, corpus and Redocly's e2e documents, 267 documents) has 0 unexplained differences for every preset. Startup (trivial document, `--no-cache`, no compile cache; Spectral 267 ms, Redocly CLI 96 ms): `spectral:oas` all 92 ms, no configuration (`fast-lint:recommended`) 102 ms, `fast-lint:all` 106 ms; with the compile cache warm (the command's default; `bench/budget.ts`) 59 ms, 56 ms and 69 ms: the default ruleset starts no slower than `-r spectral:oas` once modules are cached (the remaining 10 ms without the compile cache is compiling the native rule entry, 444 KB; precompiled preset data would not remove it, so no change).
+
+**Changes in stage P** (each with the parity suites, `FAST_LINT_FULL=1`, the Redocly and vacuum differentials unchanged; in-process warm time per round over the 79 single-file corpus documents, `bench/lint-corpus.ts`, fresh process per run, two runs each; before = the same tree without the stage P changes):
+
+| Preset (in process, per round) | Before | After |
+|---|---|---|
+| `fast-lint:recommended` | 3,161–3,178 ms | 2,213–2,230 ms (−30%) |
+| `fast-lint:all` | 3,976–4,028 ms | 2,881–2,923 ms (−28%) |
+| `spectral:oas` all | 2,647–2,678 ms | 2,294–2,341 ms (−13%) |
+| Redocly `recommended` | 2,712–2,727 ms | 2,368–2,391 ms (−13%) |
+| Redocly `all` | 3,578–3,688 ms | 3,065–3,124 ms (−15%) |
+| vacuum OWASP | 1,300–1,347 ms | 1,231–1,236 ms (−7%) |
+
+| Change | Evidence (before → after) |
+|---|---|
+| `no-unused-components` (native profile): a component was compared with every `$ref` of the document (path copies per comparison); now one set of every reference prefix and one lookup per component | per-rule profile (`bench/profile-rules.ts fast-lint:all`): 1,040 → 104 ms per corpus round; the preset 4,355 → 3,370 ms |
+| Message templates print the path and read the value only when a template names them (the path's URI encoding was paid for every result) | every preset; a path of 20,000 template segments with 20,000 results: Spectral rules 75 s → 8.3 s, then (row below) 44 ms |
+| `oasPathParam` (Spectral's `path-params`): template names checked with a set, one result per repeated name (Spectral repeats identical results, which its de-duplication merges; final results identical, raw function output differs, D-entry below) | long path with 20,000 `{p}`: 8.3 s → 44 ms |
+| `@fast-lint/validator` reference cuts: the walk copied each node's path (quadratic in depth, OOM on a 20,000-level schema); now parent links, paths built for reference sites only | per-document `DocumentValidator` setup; 20,000-level `oneOf`: out of memory → 7 ms |
+| `uniqueItems` without item types: pairwise like Ajv → one pass over canonical keys (same pair) | a 200,000-value `enum` (checked against the meta-schema): > 60 s (killed) → 0.23 s per preset |
+| Redocly-profile `operation-operationId-unique` walk order: a key index per parent object instead of `indexOf` per operation | 20,000 paths, Redocly `recommended`: 17.0 s → 1.7 s |
+| `$ref` chains: `document-schema`'s resolution and loop check, `no-unused-components`' resolution memoized per document (O(n³) and O(n²) → O(n)) | 1,500-reference chain, Redocly presets: 2.8 s → 0.28 s (3,000 references took 25 s when the bundler got through them) |
+| OpenAPI 3.0 `x-webhooks` model of the schema rules built once per document instead of once per rule | GitHub, Redocly `recommended` 1.07 → 0.75–0.79 s, `all` 1.38 → 1.04–1.07 s (now faster than Redocly CLI) |
+| Results appended in loops instead of spread `push(...)` (engine, query, library, resolver, adapters, the Redocly stylish reporter's `Math.max(...)`) | 160,000 results: `RangeError` → 2.7 s |
+
+**Robustness** (`packages/fast-lint/test/robustness.test.ts`, `test-support/robustness.ts`): self-referencing schemas through every applicator (OpenAPI 2.0, 3.0, 3.1, AsyncAPI 2, 3), nesting of 300 to 5,000 levels, 200,000-item arrays, 5 MB strings, a 1 MB key, a regular expression V8 cannot compile, broken references, and five seeded mutations of every JSON corpus document, with all six presets: every lint resolves, no `rule-error`, each document under 15 s (30 s with `FAST_LINT_FULL=1`). Before stage P the generated documents gave 96 rejected lint runs of 576 (stack overflows in the parser, the bundler, the query walk, the validator, a spread `push`), three hangs (a 200,000-value `enum`, a 20,000-segment path, 20,000 paths under Redocly) and `rule-error` results. A document nested deeper than the stack allows now gets one `document-too-deep` error (Spectral exits with "Maximum call stack size exceeded" from about 1,500 levels).
+
+**Budgets in CI**: `pnpm bench:check` (`bench/budget.ts`, about 20 s after `pnpm build`): startup with no configuration, `-r spectral:oas` and `-r fast-lint:all`, and the warm per-round time of every preset on a fixed six-document sample, each in fresh processes, interleaved, median of 7; budgets in `bench/budget.json` (recorded here; `--update` re-records), scaled by a calibration workload on other machines; a case fails beyond +25% (`FAST_LINT_BUDGET_TOLERANCE`), and the no-configuration startup fails beyond 110% of `-r spectral:oas`'s.
+
 ## Failures and what was not measured
 
 - Spectral on the Stripe split: killed after 31 minutes (one attempt). Spectral on the 82-document corpus with the Stripe split ran 34 CPU-minutes before it was stopped, so the corpus is 81 documents for every tool.
@@ -203,7 +250,10 @@ Profiled per phase in fresh processes (`--cpu-prof`); each change keeps the outp
 
 ```bash
 pnpm build
-node bench/run.ts startup 10      # also: per-file, corpus, stripe-split, proto (default 5 runs)
+node bench/run.ts startup 10      # also: per-file, corpus, stripe-split, proto, presets (default 5 runs)
+node bench/budget.ts              # pnpm bench:check: the performance budgets (--update to re-record)
+node bench/profile-rules.ts fast-lint:all 3 25   # per-rule time of a preset on the corpus
+node bench/lint-corpus.ts fast-lint:all 3 [dist entry]   # warm in-process round (for --cpu-prof, before/after)
 node bench/compare.ts             # per-document counts of fast-lint, Spectral, speclint-poc
 node bench/report.ts > bench/results/summary.md
 ```

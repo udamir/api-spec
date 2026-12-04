@@ -5,7 +5,7 @@
 // scenario alternate within each round. Results: `bench/results/<scenario>.json`, summarized by `bench/report.ts`.
 //
 //   node bench/run.ts <scenario|all> [runs=5]
-//   scenarios: startup, per-file, corpus, stripe-split, proto (BENCH_NO_WARMUP=1: no warm-up run)
+//   scenarios: startup, per-file, corpus, stripe-split, proto, presets (BENCH_NO_WARMUP=1: no warm-up run)
 //
 // Paths (override with environment variables): FAST_LINT_BENCH_TOOLS (the bench project with Spectral, vacuum,
 // Redocly and buf installed), SPECLINT_POC, FAST_LINTER_TEST_CORPUS, PROTOLINT.
@@ -183,18 +183,8 @@ const vacuum = (files: readonly string[], ruleset: string | undefined): Step => 
     writes: true,
   }
 }
-const redocly = (files: readonly string[]): Step => ({
-  cmd: [
-    join(BIN, "redocly"),
-    "lint",
-    "--config",
-    join(CONFIG, "redocly.yaml"),
-    "--format",
-    "json",
-    "--max-problems",
-    "10000000",
-    ...files,
-  ],
+const redocly = (files: readonly string[], config = join(CONFIG, "redocly.yaml")): Step => ({
+  cmd: [join(BIN, "redocly"), "lint", "--config", config, "--format", "json", "--max-problems", "10000000", ...files],
   cwd: WORK,
   report: report(),
 })
@@ -238,6 +228,18 @@ const startup = (): Case[] => {
       "spectral:oas all",
       "trivial.yaml",
     )(fastLint([doc], ALL, NO_CACHE), jsonArray),
+    one(
+      "fast-lint no configuration --no-cache",
+      "fast-lint",
+      "fast-lint:recommended (default)",
+      "trivial.yaml",
+    )(fastLint([doc], "", NO_CACHE, WORK), jsonArray),
+    one(
+      "fast-lint fast-lint:all --no-cache",
+      "fast-lint",
+      "fast-lint:all",
+      "trivial.yaml",
+    )(fastLint([doc], "fast-lint:all", NO_CACHE), jsonArray),
     one(
       "fast-lint warm caches",
       "fast-lint",
@@ -420,7 +422,55 @@ const stripeSplit = (): Case[] => {
   ]
 }
 
+// Presets (roadmap stage P): fast-lint's native presets, Spectral's rulesets, Redocly's `recommended` and `all` through a
+// `redocly.yaml`, vacuum's OWASP set; Spectral and Redocly CLI with the same rules where they have them.
+const REDOCLY_ALL = join(CONFIG, "redocly-all/redocly.yaml")
+const VACUUM_OWASP = join(CONFIG, "vacuum-owasp.yaml")
+const PRESET_FILES = ["oas-gov_bc_ca_open511.yaml", "oas-github_com_api_github_com.json"]
+
+/** The fast-lint cases of every preset for some inputs, with extra options. */
+const fastLintPresets = (files: readonly string[], input: string, extra: readonly string[], tag: string): Case[] =>
+  (
+    [
+      ["fast-lint:recommended", "fast-lint:recommended"],
+      ["fast-lint:all", "fast-lint:all"],
+      ["spectral:oas all", ALL],
+      ["Redocly recommended", join(CONFIG, "redocly.yaml")],
+      ["Redocly all", REDOCLY_ALL],
+      ["vacuum OWASP", VACUUM_OWASP],
+    ] as const
+  ).map(([ruleset, value]) =>
+    one(
+      `${input} fast-lint ${ruleset}${tag}`,
+      "fast-lint",
+      ruleset,
+      input,
+    )(fastLint(files, value, [...NO_CACHE, ...extra]), jsonArray),
+  )
+
+/** Spectral and Redocly CLI with the same rules. */
+const vendorPresets = (files: readonly string[], input: string): Case[] => [
+  one(`${input} spectral`, "Spectral", "spectral:oas all", input)(spectral(files, ALL), jsonArray),
+  one(`${input} redocly recommended`, "Redocly", "Redocly recommended", input)(redocly(files), redoclyCount),
+  one(`${input} redocly all`, "Redocly", "Redocly all", input)(redocly(files, REDOCLY_ALL), redoclyCount),
+]
+
+const presets = (): Case[] => {
+  const files = corpusFiles()
+  const n = `corpus (${files.length})`
+  return [
+    ...PRESET_FILES.flatMap((name) => {
+      const file = join(CORPUS, name)
+      return [...fastLintPresets([file], name, [], ""), ...vendorPresets([file], name)]
+    }),
+    ...fastLintPresets(files, n, ["--workers", "1"], " w1"),
+    ...fastLintPresets(files, n, ["--workers", "auto"], " auto"),
+    ...vendorPresets(files, n),
+  ]
+}
+
 const SCENARIOS: Readonly<Record<string, () => Case[]>> = {
+  presets,
   startup,
   "per-file": perFile,
   corpus,

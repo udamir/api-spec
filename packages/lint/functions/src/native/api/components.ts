@@ -4,9 +4,9 @@
 // Redocly 2.87.0 `rules/oas3/no-unused-components.ts` (MIT, see NOTICE).
 
 import {
+  escapePointerToken,
   fromPointer,
   getPath,
-  isPathPrefix,
   getProp,
   getString,
   isObject,
@@ -145,6 +145,22 @@ const redoclyBody = (): RuleBody<RedoclyState> => ({
 
 // ---------------------------------------------------------------- native
 
+/** A key of a path (JSON pointer tokens, so distinct paths have distinct keys). */
+const tokenKey = (prefix: string, segment: unknown): string => `${prefix}/${escapePointerToken(String(segment))}`
+
+/**
+ * The keys of every prefix of every reference: a component is used when its path is one of them (a `$ref` to it or
+ * below it). One set lookup per component instead of comparing each component with every reference.
+ */
+const usedPrefixes = (refs: readonly JsonPath[]): Set<string> => {
+  const keys = new Set<string>([""])
+  for (const ref of refs) {
+    let key = ""
+    for (const segment of ref) keys.add((key = tokenKey(key, segment)))
+  }
+  return keys
+}
+
 /** Every `$ref` of the bundle (extensions and examples included) and discriminator mapping values, as pointers. */
 const referenced = (root: unknown): JsonPath[] => {
   const refs: JsonPath[] = []
@@ -201,22 +217,22 @@ const nativeMaps = (root: unknown): ComponentMap[] => {
   }))
 }
 
-const isUsed = (path: JsonPath, refs: readonly JsonPath[]): boolean =>
-  refs.some((ref) => isPathPrefix(path.map(String), ref.map(String)))
+const isUsed = (path: JsonPath, used: ReadonlySet<string>): boolean =>
+  used.has(path.reduce<string>((key, segment) => tokenKey(key, segment), ""))
 
 const nativeBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["Api"],
   families: ["openapi", "asyncapi"],
   check: (node, context) => {
     const root = context.root
-    const refs = referenced(root)
+    const used = usedPrefixes(referenced(root))
     const requirements = requirementNames(root)
     const async3 = asyncApiMajor(root, "3.")
     for (const map of nativeMaps(root).filter((item) => facetOn(request, item.facet))) {
       const scheme = map.facet === "securitySchemes"
       for (const name of keysOf(getPath(root, map.path))) {
         const path = [...map.path, name]
-        if (isUsed(path, refs) || (scheme && !async3 && requirements.has(name))) continue
+        if (isUsed(path, used) || (scheme && !async3 && requirements.has(name))) continue
         reportAt(context, node, {
           message: unused(scheme ? "Security scheme" : "Component", name),
           path,

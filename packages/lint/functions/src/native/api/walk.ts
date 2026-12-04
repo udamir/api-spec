@@ -64,6 +64,21 @@ const ROOT_ORDER = [
 ]
 const METHOD_ORDER = ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"]
 
+/** The index of each member of an object, built once per object (one lookup per operation stays linear). */
+const memberIndexes = new WeakMap<object, ReadonlyMap<string, number>>()
+
+const memberIndex = (parent: unknown, key: string): number => {
+  /* v8 ignore next -- a walk path's parents are objects */
+  if (!isObjectLike(parent)) return -1
+  let indexes = memberIndexes.get(parent)
+  if (indexes === undefined) {
+    indexes = new Map(keysOf(parent).map((name, index) => [name, index]))
+    memberIndexes.set(parent, indexes)
+  }
+  /* v8 ignore next -- a walk path's member is a key of its parent */
+  return indexes.get(key) ?? -1
+}
+
 /** The rank of each member of a walk path: declared members in Redocly's order, then the others as written. */
 export const walkOrder = (root: unknown, path: JsonPath): number[] => {
   let value = root
@@ -71,7 +86,7 @@ export const walkOrder = (root: unknown, path: JsonPath): number[] => {
     const parent = resolved(root, value)
     value = getProp(parent, segment)
     const declared = (i === 0 ? ROOT_ORDER : METHOD_ORDER).indexOf(String(segment))
-    return declared >= 0 ? declared : 100 + keysOf(parent).indexOf(String(segment))
+    return declared >= 0 ? declared : 100 + memberIndex(parent, String(segment))
   })
 }
 

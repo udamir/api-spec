@@ -2,16 +2,18 @@
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
-| fast-lint --no-cache | trivial.yaml | 90 ms (89 ms–92 ms, n=10) | 90 ms | 70 MB | 5 | 0 |  |
-| fast-lint warm caches | trivial.yaml | 63 ms (61 ms–65 ms, n=10) | 60 ms | 61 MB | 5 | 0 |  |
-| spectral | trivial.yaml | 264 ms (262 ms–272 ms, n=10) | 310 ms | 129 MB | 5 | 0 |  |
-| speclint-poc | trivial.yaml | 208 ms (205 ms–221 ms, n=10) | 290 ms | 136 MB | 5 | 0 |  |
-| vacuum same rules | trivial.yaml | 69 ms (65 ms–72 ms, n=10) | 70 ms | 47 MB | 4 | 0 |  |
-| vacuum recommended | trivial.yaml | 66 ms (64 ms–73 ms, n=10) | 60 ms | 46 MB | 0 | 0 |  |
-| redocly recommended | trivial.yaml | 95 ms (94 ms–106 ms, n=10) | 100 ms | 77 MB | 2 | 0 |  |
-| fast-lint proto --no-cache | trivial proto module | 90 ms (89 ms–91 ms, n=10) | 90 ms | 74 MB | 0 | 0 |  |
-| buf | trivial proto module | 69 ms (68 ms–71 ms, n=10) | 70 ms | 51 MB | 0 | 0 |  |
-| protolint | trivial proto module | 7 ms (6 ms–7 ms, n=10) | 0 ms | 17 MB | 0 | 0 |  |
+| fast-lint --no-cache | trivial.yaml | 92 ms (92 ms–94 ms, n=10) | 100 ms | 72 MB | 5 | 0 |  |
+| fast-lint no configuration --no-cache | trivial.yaml | 102 ms (101 ms–105 ms, n=10) | 110 ms | 82 MB | 1 | 0 |  |
+| fast-lint fast-lint:all --no-cache | trivial.yaml | 106 ms (104 ms–107 ms, n=10) | 120 ms | 86 MB | 5 | 0 |  |
+| fast-lint warm caches | trivial.yaml | 63 ms (62 ms–66 ms, n=10) | 60 ms | 64 MB | 5 | 0 |  |
+| spectral | trivial.yaml | 267 ms (264 ms–275 ms, n=10) | 310 ms | 129 MB | 5 | 0 |  |
+| speclint-poc | trivial.yaml | 209 ms (207 ms–214 ms, n=10) | 300 ms | 136 MB | 5 | 0 |  |
+| vacuum same rules | trivial.yaml | 68 ms (65 ms–71 ms, n=10) | 65 ms | 46 MB | 4 | 0 |  |
+| vacuum recommended | trivial.yaml | 67 ms (64 ms–70 ms, n=10) | 65 ms | 46 MB | 0 | 0 |  |
+| redocly recommended | trivial.yaml | 96 ms (94 ms–97 ms, n=10) | 100 ms | 77 MB | 2 | 0 |  |
+| fast-lint proto --no-cache | trivial proto module | 91 ms (90 ms–93 ms, n=10) | 90 ms | 76 MB | 0 | 0 |  |
+| buf | trivial proto module | 66 ms (62 ms–68 ms, n=10) | 60 ms | 51 MB | 0 | 0 |  |
+| protolint | trivial proto module | 6 ms (6 ms–7 ms, n=10) | 0 ms | 17 MB | 0 | 0 |  |
 
 ## per-file (2026-12-04; n = measured runs, after one unmeasured warm-up run)
 

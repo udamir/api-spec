@@ -82,14 +82,22 @@ const ruleError = (raw: RawResult, located: Located, location: Location | undefi
   }
 }
 
+/**
+ * A template reads `name`: a `{{name}}` placeholder names it, and a `#{{expression}}` may compute it. Printing the
+ * path costs a URI encoding of every segment, which is linear in the key lengths and was paid for every result.
+ */
+const reads = (template: string | null, name: string): boolean =>
+  template !== null && template.includes("{{") && (template.includes(name) || template.includes("#{{"))
+
 const messageOf = (rule: Rule, raw: RawResult, located: Located): string => {
   const { document, path } = located
+  const wanted = (name: string): boolean => reads(raw.message, name) || reads(rule.message, name)
   const vars: MessageVars = {
     property: propertyOf(located),
     error: raw.message,
-    path: escapedPointer(path),
+    path: wanted("path") ? escapedPointer(path) : "",
     description: rule.description,
-    value: path.length === 0 ? document.data : lodashGet(document.data, path),
+    value: !wanted("value") ? undefined : path.length === 0 ? document.data : lodashGet(document.data, path),
   }
   vars.error = renderTemplate(raw.message, vars)
   const message = rule.message === null ? (rule.description ?? vars.error) : renderTemplate(rule.message, vars)
