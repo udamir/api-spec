@@ -168,6 +168,16 @@ describe("oasPathParam", () => {
   })
 })
 
+describe("oasPathParam on a template name used three times", () => {
+  it("gives Spectral's results once each (Spectral repeats identical ones, which its de-duplication merges)", async () => {
+    const paths = { "/c/{x}/{x}/{x}/{y}/{y}": { get: { parameters: [param("x"), param("y")] } } }
+    const { expected, actual } = await compare("oasPathParam", paths, null)
+    const distinct = [...new Set((JSON.parse(expected) as unknown[]).map((item) => JSON.stringify(item)))]
+    expect(JSON.parse(actual)).toEqual(distinct.map((item) => JSON.parse(item) as unknown))
+    expect(JSON.parse(expected)).toHaveLength(3)
+  })
+})
+
 describe("security and tags", () => {
   const oas2 = {
     swagger: "2.0",

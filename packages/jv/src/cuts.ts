@@ -30,24 +30,38 @@ export const refTokens = (ref: string): string[] => {
   return body === "" ? [] : body.split("/").slice(1).map(decodeToken)
 }
 
+/** A position of the walk: its value, and the key that leads to it from its parent position (the root has none). */
+interface Link {
+  readonly value: unknown
+  readonly parent: Link | null
+  readonly key: string
+}
+
+/** The location of a position, from the parent links (built for reference sites only, so the walk stays linear). */
+const locationOf = (link: Link): string[] => {
+  const location: string[] = []
+  for (let at: Link | null = link; at?.parent != null; at = at.parent) location.push(at.key)
+  return location.toReversed()
+}
+
 /** Every local reference site (an object with a string `$ref`), in document order; siblings are not entered. */
 const collectSites = (root: unknown, exists: (ref: string) => boolean, broken: Set<object>): Site[] => {
   const sites: Site[] = []
-  const stack: (readonly [unknown, readonly string[]])[] = [[root, []]]
-  for (let entry = stack.pop(); entry !== undefined; entry = stack.pop()) {
-    const [value, location] = entry
+  const stack: Link[] = [{ value: root, parent: null, key: "" }]
+  for (let link = stack.pop(); link !== undefined; link = stack.pop()) {
+    const value = link.value
     if (!isObjectLike(value)) continue
     const ref = Array.isArray(value) ? undefined : getProp(value, "$ref")
     if (typeof ref === "string") {
       if (!ref.startsWith("#")) continue
-      if (exists(ref)) sites.push({ node: value, location, target: refTokens(ref).join(SEPARATOR) })
+      if (exists(ref)) sites.push({ node: value, location: locationOf(link), target: refTokens(ref).join(SEPARATOR) })
       else broken.add(value)
       continue
     }
     const keys = Object.keys(value)
     for (let i = keys.length - 1; i >= 0; i--) {
       const key = itemAt(keys, i)
-      stack.push([getProp(value, key), [...location, key]])
+      stack.push({ value: getProp(value, key), parent: link, key })
     }
   }
   return sites
@@ -57,8 +71,10 @@ const collectSites = (root: unknown, exists: (ref: string) => boolean, broken: S
 const containersOf = (sites: readonly Site[], ids: ReadonlyMap<string, number>): number[][] =>
   sites.map((site) => {
     const inside: number[] = []
+    let prefix = ""
     for (let i = 0; i <= site.location.length; i++) {
-      const id = ids.get(site.location.slice(0, i).join(SEPARATOR))
+      if (i > 0) prefix = i === 1 ? itemAt(site.location, 0) : `${prefix}${SEPARATOR}${itemAt(site.location, i - 1)}`
+      const id = ids.get(prefix)
       if (id !== undefined) inside.push(id)
     }
     return inside

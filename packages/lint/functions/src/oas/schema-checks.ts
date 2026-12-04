@@ -2,7 +2,7 @@
 
 import type { Format, FunctionResult, JsonPath } from "@fast-lint/core"
 import { oas2, oas3_0 } from "@fast-lint/model"
-import { ANY_INPUT, checked, defineFunction } from "../define/define.ts"
+import { ANY_INPUT, checked, defineFunction, PATH_INDEPENDENT } from "../define/define.ts"
 import { printValue } from "../print.ts"
 import { isObjectLoose, read } from "./operations.ts"
 
@@ -62,6 +62,8 @@ const typesOf = (
 export const typedEnum = defineFunction(
   {
     name: "typedEnum",
+    // input, the document's formats and paths below `context.path` only: a shared schema is checked once
+    memoKey: PATH_INDEPENDENT,
     input: checked<TypedEnumInput>({
       type: "object",
       properties: {

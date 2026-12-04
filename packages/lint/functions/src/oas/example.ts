@@ -111,7 +111,7 @@ const validateItems = (site: Site, setup: Setup, first: Target): FunctionResult[
   const results: FunctionResult[] = []
   for (const item of site.items) {
     const found = target.validator.results(target.node, item.value, item.path, { scope: site.scope })
-    results.push(...found)
+    for (const result of found) results.push(result)
     if (item.value === undefined || compiled || setup.plan.oas2) continue
     compiled = true
     if (found.length > 0 && isIssue(target.validator.check(target.node, item.value, { scope: site.scope })))

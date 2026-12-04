@@ -47,7 +47,7 @@ const parseYamlText = (text: string, source: string | null): TextDocument => {
     ...rest,
     range: lines.range(start, end),
   }))
-  raw.push(...yamlErrors(root?.errors ?? [], lines))
+  for (const error of yamlErrors(root?.errors ?? [], lines)) raw.push(error)
   const locator = new YamlLocator(root, lines)
   return {
     source,

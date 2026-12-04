@@ -55,12 +55,20 @@ interface Followed {
   readonly chain: readonly Hop[]
 }
 
+/**
+ * The resolutions of one document by `$ref` text. A resolution depends on the text only, and a text met again while it
+ * is being followed is a loop (whatever reference object holds it: the path back to it closes a cycle through every
+ * reference being followed), so one map both memoizes and detects loops: a chain of n references costs O(n), not the
+ * O(n³) of following each reference's whole chain with a list of the references in progress.
+ */
+type Memo = Map<string, Followed | undefined>
+
 /** One pointer segment from `at`; through the reference `at` is when the member is not its own. */
-const stepInto = (root: unknown, at: Followed, segment: string, stack: readonly Ref[]): Followed | undefined => {
+const stepInto = (root: unknown, at: Followed, segment: string, memo: Memo): Followed | undefined => {
   let parent = at.node
   let path = at.path
   if (member(parent, segment) === undefined && isRef(parent)) {
-    const through = follow(root, parent, stack)
+    const through = follow(root, parent, memo)
     if (through === undefined) return undefined
     path = through.path
     parent = through.node
@@ -70,49 +78,78 @@ const stepInto = (root: unknown, at: Followed, segment: string, stack: readonly 
   return { node: next, path: [...path, Array.isArray(parent) ? Number(segment) : segment], chain: [] }
 }
 
-/** Follows the pointer of `ref`; `stack` holds the references being followed (a repeat is a loop). */
-const follow = (root: unknown, ref: Ref, stack: readonly Ref[]): Followed | undefined => {
-  if (stack.includes(ref)) return undefined
+/** Follows the pointer of `ref` (memoized; `undefined` while in progress, so a repeat is a loop). */
+const follow = (root: unknown, ref: Ref, memo: Memo): Followed | undefined => {
+  const text = String(ref["$ref"])
+  if (memo.has(text)) return memo.get(text)
+  memo.set(text, undefined)
+  const found = followOnce(root, ref, memo)
+  memo.set(text, found)
+  return found
+}
+
+const followOnce = (root: unknown, ref: Ref, memo: Memo): Followed | undefined => {
   const segments = localSegments(String(ref["$ref"]))
   if (segments === undefined) return undefined
-  const inner = [...stack, ref]
   let at: Followed | undefined = { node: root, path: [], chain: [] }
   for (const segment of segments) {
-    at = stepInto(root, at, segment, inner)
+    at = stepInto(root, at, segment, memo)
     if (at === undefined) return undefined
   }
   const { node, path } = at
   if (!isRef(node)) return { node, path, chain: [] }
-  const target = follow(root, node, inner)
+  const target = follow(root, node, memo)
   if (target === undefined) return undefined
   return Object.keys(node).length > 1 ? { ...target, chain: [{ node, path }, ...target.chain] } : target
 }
 
-const resolved = new WeakMap<object, Map<string, Target | undefined>>()
+const resolved = new WeakMap<object, Memo>()
 
 /** The target of a reference, or undefined when it cannot be resolved; one resolution per document and `$ref`. */
 export const resolveTreeRef = (root: unknown, ref: Ref): Target | undefined => {
-  if (!isPlainObject(root)) return follow(root, ref, [])
-  const text = String(ref["$ref"])
-  const known = resolved.get(root) ?? new Map<string, Target | undefined>()
-  resolved.set(root, known)
-  if (!known.has(text)) known.set(text, follow(root, ref, []))
-  return known.get(text)
+  if (!isPlainObject(root)) return follow(root, ref, new Map())
+  let memo = resolved.get(root)
+  if (memo === undefined) {
+    memo = new Map()
+    resolved.set(root, memo)
+  }
+  return follow(root, ref, memo)
+}
+
+const loops = new WeakMap<object, WeakMap<Ref, boolean>>()
+
+const loopMemo = (root: unknown): WeakMap<Ref, boolean> => {
+  /* v8 ignore next -- a document root is an object */
+  if (!isPlainObject(root)) return new WeakMap()
+  let memo = loops.get(root)
+  if (memo === undefined) {
+    memo = new WeakMap()
+    loops.set(root, memo)
+  }
+  return memo
 }
 
 /**
  * True when the reference's chain of references (each target found by its pointer, without following references on
- * the way) comes back to a reference of the chain: a loop that never reaches a value.
+ * the way) comes back to a reference of the chain: a loop that never reaches a value. Every reference of the chain
+ * shares the answer (memoized per document), so checking each reference of a long chain stays linear.
  */
 export const isRefLoop = (root: unknown, ref: unknown): boolean => {
-  const chain: Ref[] = []
+  const memo = loopMemo(root)
+  const chain = new Set<Ref>()
   let current: unknown = ref
+  let loop = false
   while (isRef(current)) {
-    if (chain.includes(current)) return true
-    chain.push(current)
+    const known = memo.get(current)
+    if (known !== undefined || chain.has(current)) {
+      loop = known ?? true
+      break
+    }
+    chain.add(current)
     const segments = localSegments(String(current["$ref"]))
-    if (segments === undefined) return false
+    if (segments === undefined) break
     current = segments.reduce<unknown>((node, segment) => member(node, segment), root)
   }
-  return false
+  for (const item of chain) memo.set(item, loop)
+  return loop
 }

@@ -7,6 +7,7 @@
 
 import { isPlainObject, type JsonPath, type ModelNode } from "@fast-lint/core"
 import { isRef, resolveRef, valueAt } from "../resolve.ts"
+import { deepClone } from "./deep-clone.ts"
 
 /** Where the open copies of `allOf` targets go in the copy (a member no OpenAPI or AsyncAPI document uses). */
 export const OPEN = "x-fast-lint-open"
@@ -104,7 +105,7 @@ export interface CopyOptions {
 
 /** The bundle as Redocly's Ajv sees its schemas; `schemas` are the schema nodes of the model (written places). */
 export const redoclyCopy = (root: unknown, schemas: readonly ModelNode[], options: CopyOptions): Mutable => {
-  const cloned: unknown = structuredClone(root)
+  const cloned: unknown = deepClone(root)
   const copy: Mutable = isMutable(cloned) ? cloned : {}
   const open: unknown[] = []
   copy[OPEN] = open

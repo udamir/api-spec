@@ -23,11 +23,19 @@ export interface CompatEnv {
   readonly sink: Sink
   readonly memo: Memo
   readonly stats: LintStats
+  /**
+   * The resolved tree's place keys (`Inventory#placeKey`): a memo hit at a place whose key an earlier output of the
+   * same entry was given at maps every result where those were mapped, so it is not materialized again. Undefined
+   * when the resolved tree is not dereferenced.
+   */
+  readonly placeKey?: (path: JsonPath) => string | undefined
 }
 
 interface MemoEntry {
   readonly base: JsonPath
   readonly out: readonly unknown[] | undefined
+  /** Place keys of the resolved tree the output was given at; built on the first hit there. */
+  places?: Set<string>
 }
 
 /** Results of memoizable functions per `then`, node object and key (design P2, O3). */
@@ -119,6 +127,27 @@ const callFunction = (call: Call, then: ThenClause, value: unknown, context: Cal
   }
 }
 
+/**
+ * The output of a memo hit was already given at a place of the resolved tree with the same key: its results (rebased
+ * below the place, or kept where they point elsewhere) map to the same origins, so they are the same results, which
+ * the de-duplication drops (a shared schema reached from many places gives its results once, not once per place).
+ */
+const givenBefore = (call: Call, hit: MemoEntry, path: JsonPath): boolean => {
+  const placeKey = call.env.placeKey
+  // the resolved group runs first, so an output hit on the resolved tree was computed there
+  if (placeKey === undefined || call.tree !== "resolved") return false
+  const key = placeKey(path)
+  if (key === undefined) return false
+  if (hit.places === undefined) {
+    hit.places = new Set()
+    const base = placeKey(hit.base)
+    if (base !== undefined) hit.places.add(base)
+  }
+  if (hit.places.has(key)) return true
+  hit.places.add(key)
+  return false
+}
+
 const invoke = (call: Call, then: ThenClause, value: unknown, context: CallContext): void => {
   const { memo, stats } = call.env
   const path = context.path
@@ -126,7 +155,8 @@ const invoke = (call: Call, then: ThenClause, value: unknown, context: CallConte
   const hit = slot === undefined ? undefined : memo.get(then, slot.node, slot.key)
   if (hit !== undefined) {
     stats.memoHits++
-    if (hit.out !== undefined) collect(call, then, hit.out, { base: hit.base, at: path })
+    if (hit.out !== undefined && hit.out.length > 0 && !givenBefore(call, hit, path))
+      collect(call, then, hit.out, { base: hit.base, at: path })
     return
   }
   const out = callFunction(call, then, value, context)

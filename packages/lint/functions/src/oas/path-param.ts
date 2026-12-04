@@ -33,16 +33,22 @@ const collectAll = (parameters: unknown, base: Segment[], results: FunctionResul
   return params
 }
 
-/** Template names of a path, reporting names used twice. */
+/**
+ * Template names of a path, reporting names used twice. Spectral reports every repetition with the same message and
+ * path, which its de-duplication merges; one result per repeated name is the same output in linear time.
+ */
 const templateNames = (path: string, results: FunctionResult[]): string[] => {
-  const names: string[] = []
+  const names = new Set<string>()
+  const repeated = new Set<string>()
   for (const match of path.matchAll(PATH_REGEX)) {
     const name = match[0].replace(/[{}?*;]/g, "")
-    if (names.includes(name))
+    if (!names.has(name)) names.add(name)
+    else if (!repeated.has(name)) {
+      repeated.add(name)
       results.push(result(`Path "${path}" must not use parameter "{${name}}" multiple times.`, ["paths", path]))
-    else names.push(name)
+    }
   }
-  return names
+  return [...names]
 }
 
 interface PathContext {

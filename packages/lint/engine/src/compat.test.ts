@@ -21,6 +21,15 @@ const run = async (data: unknown, rules: Parameters<typeof ruleset>[0], stats?: 
 
 const newStats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, modelNodes: 0, resolved: false })
 
+/** The results of a shared node given once per origin (rule `code`). */
+const onceAt = (code: string) => [
+  `${code} 1 d inside @${SOURCE}`,
+  `${code} 1 d missing @${SOURCE}`,
+  `${code} 1 s inside @${SOURCE}`,
+  `${code} 1 s missing @${SOURCE}`,
+  `${code} 1 z elsewhere @${SOURCE}`,
+  `${code} 1 s/q below @${SOURCE}`,
+]
 describe("compat rules", () => {
   it("calls the then functions on every lint target and templates the messages", async () => {
     const rule = spectralRule("info-title", "$.info", [
@@ -161,6 +170,43 @@ describe("compat rules", () => {
       `memo 1 a/q below @${SOURCE}`,
       `memo 1 b/q below @${SOURCE}`,
     ])
+  })
+
+  it("gives the output of a shared node once per origin, not once per place of the resolved tree", async () => {
+    let calls = 0
+    const memo = (name: string) =>
+      fn(
+        name,
+        (_input, _options, context) => (
+          calls++,
+          [
+            { message: "inside" },
+            { message: "below", path: [...context.path, "q"] },
+            { message: "missing", path: [...context.path, "nope"] },
+            { message: "elsewhere", path: ["z"] },
+          ]
+        ),
+        { memoKey: () => "" },
+      )
+    const data = {
+      a: { $ref: "#/s" },
+      b: { $ref: "#/s" },
+      c: { p: { $ref: "#/s" } },
+      d: { $ref: "#/s", description: "sibling" },
+      w: { $ref: "#/v" },
+      v: { p: { $ref: "#/s" } },
+      s: { q: 1 },
+      z: 0,
+    }
+    const stats = newStats()
+    const places = ["$.a", "$.b", "$.c.p", "$.d", "$.w.p", "$.s"]
+    const results = await run(data, [spectralRule("m1", places, [thenClause(memo("first"))])], stats)
+    // the first call at the schema as written, which has no key
+    const second = await run(data, [spectralRule("m2", places.toReversed(), [thenClause(memo("second"))])], stats)
+    expect(calls).toBe(2)
+    expect(stats.memoHits).toBe(10)
+    expect(brief(results)).toEqual(onceAt("m1"))
+    expect(brief(second)).toEqual(onceAt("m2"))
   })
 
   it("keys the memo by node and by memoKey", async () => {

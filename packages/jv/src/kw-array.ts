@@ -4,10 +4,10 @@
 import { itemAt } from "@fast-lint/core"
 import { K_FALSE, K_TRUE } from "./constants.ts"
 import { typeOk } from "./datatype.ts"
-import { equal } from "./equal.ts"
 import { runOps } from "./eval-run.ts"
 import { sub } from "./kernel.ts"
 import { unevaluatedItemsOk } from "./kw-unevaluated.ts"
+import { duplicatePair } from "./unique.ts"
 import type { ArrKw, SNode } from "./node.ts"
 import { allPass, fail, type Check, type State } from "./state.ts"
 import { CONTAINS_STEP, ITEMS_STEP } from "./steps.ts"
@@ -147,14 +147,9 @@ const duplicateIndexed = (k: ArrKw, data: readonly unknown[]): readonly [number,
   return null
 }
 
-const duplicateDeep = (data: readonly unknown[]): readonly [number, number] | null => {
-  for (let i = data.length; i--;) for (let j = i; j--;) if (equal(data[i], data[j])) return [i, j]
-  return null
-}
-
 const uniqueOk = (k: ArrKw, data: readonly unknown[], st: State): boolean => {
   if (!k.unique || data.length < 2) return true
-  const dup = k.uniqueTypes !== 0 ? duplicateIndexed(k, data) : duplicateDeep(data)
+  const dup = k.uniqueTypes !== 0 ? duplicateIndexed(k, data) : duplicatePair(data)
   if (dup === null) return true
   if (st.collect) {
     const [i, j] = dup

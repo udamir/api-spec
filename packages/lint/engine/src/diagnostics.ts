@@ -11,6 +11,7 @@ import {
   type SeverityOrOff,
 } from "@fast-lint/core"
 import type { Bundle } from "@fast-lint/resolver"
+import { appendAll } from "./too-deep.ts"
 
 const severityOf = (diagnostic: LintResult, options: ParserOptions): SeverityOrOff | undefined => {
   if (diagnostic.message.startsWith("Mapping key must be a string scalar rather than"))
@@ -64,10 +65,10 @@ export const bundleDiagnostics = (
   for (const document of bundle.sources.values()) {
     if (document === bundle.entry) continue
     const formatted = document.diagnostics.map(formatAgain)
-    out.push(...(everywhere ? entryDiagnostics(formatted, options) : formatted))
+    appendAll(out, everywhere ? entryDiagnostics(formatted, options) : formatted)
   }
-  if (references) out.push(...bundle.referenceErrors)
-  out.push(...entryDiagnostics(bundle.entry.diagnostics, options))
+  if (references) appendAll(out, bundle.referenceErrors)
+  appendAll(out, entryDiagnostics(bundle.entry.diagnostics, options))
   return out
 }
 

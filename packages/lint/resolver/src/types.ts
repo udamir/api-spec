@@ -95,6 +95,11 @@ export interface Inventory {
   readonly entryDereference: EntryDereference
   /** Maps a path of the resolved (or unresolved) tree to where its node is written; `null` where Spectral has none. */
   origin(path: JsonPath, resolved: boolean): InventoryOrigin | null
+  /**
+   * A key of a place of the resolved tree: places with the same key map every relative path below them to the same
+   * origin. `undefined` where the origin of a path below the place can depend on more of the place.
+   */
+  placeKey(path: JsonPath): string | undefined
   /** Spectral's `IDocumentInventory` for rule functions. */
   view(formats?: ReadonlySet<Format> | null): InventoryView
 }

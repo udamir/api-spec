@@ -3,7 +3,7 @@
 // tree's resolver leaves it unresolved) and reported once, at the reference. Native profile only: Redocly's `struct`
 // reports nothing for it.
 
-import { getProp, type JsonPath } from "@fast-lint/core"
+import { getProp, itemAt, type JsonPath } from "@fast-lint/core"
 import { quote } from "../messages.ts"
 import { isRefLoop } from "./document-schema-refs.ts"
 
@@ -16,21 +16,22 @@ export interface RefLoop {
 /** The message of a looping reference. */
 export const loopMessage = (ref: string): string => `Reference ${quote(ref)} loops without reaching a value`
 
-/** Every `$ref` of the document whose resolution loops, in document order; each object once. */
+/** Every `$ref` of the document whose resolution loops, in document order; each object once (an explicit stack). */
 export const refLoops = (root: unknown): RefLoop[] => {
   const found: RefLoop[] = []
   const seen = new Set<object>()
-  const visit = (value: unknown, path: JsonPath): void => {
-    if (typeof value !== "object" || value === null || seen.has(value)) return
+  const stack: [unknown, JsonPath][] = [[root, []]]
+  for (let top = stack.pop(); top !== undefined; top = stack.pop()) {
+    const [value, path] = top
+    if (typeof value !== "object" || value === null || seen.has(value)) continue
     seen.add(value)
-    if (Array.isArray(value)) {
-      value.forEach((item: unknown, index) => visit(item, [...path, index]))
-      return
-    }
-    const ref = getProp(value, "$ref")
+    const ref = Array.isArray(value) ? undefined : getProp(value, "$ref")
     if (typeof ref === "string" && isRefLoop(root, value)) found.push({ path: [...path, "$ref"], ref })
-    for (const [key, member] of Object.entries(value)) visit(member, [...path, key])
+    const keys: readonly (string | number)[] = Array.isArray(value) ? value.map((_, i) => i) : Object.keys(value)
+    for (let i = keys.length - 1; i >= 0; i--) {
+      const key = itemAt(keys, i)
+      stack.push([Reflect.get(value, key), [...path, key]])
+    }
   }
-  visit(root, [])
   return found
 }

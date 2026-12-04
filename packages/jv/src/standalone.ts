@@ -16,6 +16,7 @@ import { Resources } from "./resources.ts"
 import { schemaResults } from "./spectral-results.ts"
 import type { AjvError, CheckResult, CompileIssue, DialectName, SchemaFunctionOptions, SchemaResult } from "./types.ts"
 import { VOCAB_4 } from "./constants.ts"
+import { issueOf } from "./overflow.ts"
 
 export interface SchemaValidatorOptions {
   /** Ajv's `unicodeRegExp`: Spectral's `schema` function turns it off; a plain Ajv (asyncApiPayloadValidation) has it on. */
@@ -103,7 +104,20 @@ export class SchemaValidator {
     return prepared
   }
 
+  /** The prepared schema; what preparing it throws at the stack's limit is its compile issue, as Ajv's compile throws. */
   private build(schema: unknown, name: Instance["name"], allErrors: boolean): PreparedSchema {
+    try {
+      return this.compile(schema, name, allErrors)
+    } catch (error) {
+      const issue = issueOf(error)
+      if (issue === undefined) throw error
+      const vocab = metaRegistry(name).instance.vocab
+      const compiler = new Compiler(new Resources({}, { idKey: null, cuts: false }), { vocab })
+      return new PreparedSchema(compiler, compiler.trueNode, { always: issue, once: null })
+    }
+  }
+
+  private compile(schema: unknown, name: Instance["name"], allErrors: boolean): PreparedSchema {
     const registry = metaRegistry(name)
     const vocab = registry.instance.vocab
     const idKey = vocab === VOCAB_4 ? "id" : "$id"

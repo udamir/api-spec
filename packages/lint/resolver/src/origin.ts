@@ -156,16 +156,29 @@ const hop = (context: OriginContext, resolution: GraphResolution, walker: Walker
   while (hops < MAX_HOPS && jump(context, resolution, walker)) hops++
 }
 
-const followReferences = (context: OriginContext, resolution: GraphResolution, path: JsonPath): Walker => {
-  const walker: Walker = { path, node: context.data, tokens: [], inside: false, end: undefined }
-  for (const segment of path) {
+const newWalker = (context: OriginContext, path: JsonPath): Walker => ({
+  path,
+  node: context.data,
+  tokens: [],
+  inside: false,
+  end: undefined,
+})
+
+/** Walks the segments of the walker's path, following references before each; false when the walk stops early. */
+const consume = (context: OriginContext, resolution: GraphResolution, walker: Walker): boolean => {
+  for (const segment of walker.path) {
     hop(context, resolution, walker)
-    if (walker.end !== undefined || !isObjectLike(walker.node) || !hasOwn(walker.node, segment)) return walker
+    if (walker.end !== undefined || !isObjectLike(walker.node) || !hasOwn(walker.node, segment)) return false
     walker.inside ||= isRef(walker.node)
     walker.node = getProp(walker.node, segment)
     walker.tokens.push(segment)
   }
-  hop(context, resolution, walker)
+  return true
+}
+
+const followReferences = (context: OriginContext, resolution: GraphResolution, path: JsonPath): Walker => {
+  const walker = newWalker(context, path)
+  if (consume(context, resolution, walker)) hop(context, resolution, walker)
   return walker
 }
 
@@ -194,4 +207,60 @@ export const resolvedOrigin = (
         ? []
         : path.slice(lastIndexOf(path, itemAt(path, closest - 1)) + 1)
   return { document: documentOf(context, origin.document), path: origin.path, missing }
+}
+
+/**
+ * Where the raw walk of the entry along a place meets a `$ref`: `inside` when it fails at one before the place's end
+ * (`crossesRef` gives `rest > 0` below the place), `end` when the place is a `$ref` written alone (`rest > 0` below it,
+ * `rest === 0` at it), `undefined` when the place is written in the entry.
+ */
+const refCrossing = (raw: unknown, path: JsonPath): "inside" | "end" | undefined => {
+  let piece = raw
+  for (const segment of path) {
+    if (!isObjectLike(piece) || !hasOwn(piece, segment)) return isRef(piece) ? "inside" : undefined
+    piece = getProp(piece, segment)
+  }
+  return isRef(piece) && Object.keys(piece).length === 1 ? "end" : undefined
+}
+
+const failures = new WeakMap<GraphResolution, boolean>()
+
+/** A reference of the bundle failed: the walk can end early, where the mapping reads the whole requested path. */
+const hasFailures = (resolution: GraphResolution): boolean => {
+  let failed = failures.get(resolution)
+  if (failed === undefined) {
+    failed = resolution.graph.sites.some((site) => site.kind === "ref" && site.target === undefined)
+    failures.set(resolution, failed)
+  }
+  return failed
+}
+
+/** The resolved node at a place is a `$ref` kept as written (a cycle): its `$ref` member walks differently. */
+const keptRef = (resolved: unknown, path: JsonPath): boolean => {
+  let node = resolved
+  for (const segment of path) node = isObjectLike(node) ? getProp(node, segment) : undefined
+  return isObjectLike(node) && hasOwn(node, "$ref")
+}
+
+/**
+ * A key of a place of the resolved tree such that the origin of every path below it (`resolvedOrigin` of the place
+ * followed by any relative path) depends only on the key and the relative path: the walk's state after the place and
+ * the references there (bundle tokens, whether it is below a `$ref` member) and, when the `$ref` is crossed inside the
+ * place, its last segment, which the missing members read when the relative path does not exist. `undefined` where the mapping can
+ * read more of the place: no source, the place written in the entry, failed references, a `$ref` kept on a cycle, a
+ * walk that stops inside the place.
+ */
+export const resolvedPlaceKey = (
+  context: OriginContext,
+  resolution: GraphResolution,
+  path: JsonPath,
+): string | undefined => {
+  if (context.entry.source === null || hasFailures(resolution)) return undefined
+  const crossing = refCrossing(context.entry.data, path)
+  if (crossing === undefined || keptRef(resolution.resolved, path)) return undefined
+  const walker = newWalker(context, path)
+  if (!consume(context, resolution, walker)) return undefined
+  // the walk below the place, and at it, starts by following the references there
+  hop(context, resolution, walker)
+  return JSON.stringify([walker.tokens, walker.inside, crossing === "inside" ? itemAt(path, path.length - 1) : null])
 }

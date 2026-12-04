@@ -429,7 +429,10 @@ const mineOutcome = (
   return norm(result)
 }
 
-describe("generated schemas against Ajv and Spectral's schema function", () => {
+// 20,000 runs take 40–95 s per test alone, past the global 120 s under a full parallel run
+const TIMEOUT = RUNS > 1500 ? 900_000 : 120_000
+
+describe("generated schemas against Ajv and Spectral's schema function", { timeout: TIMEOUT }, () => {
   it("matches Ajv's verdicts, errors and compile errors", () => {
     let checks = 0
     fc.assert(

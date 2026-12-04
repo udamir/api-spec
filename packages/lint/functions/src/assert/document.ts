@@ -82,8 +82,7 @@ const referencedPointers = (root: unknown): Set<string> => {
     seen.add(value)
     const pointer = decodeLocal(getString(value, "$ref") ?? "")
     if (pointer !== undefined) addTarget(pointers, pointer)
-    const children: unknown[] = Object.values(value)
-    stack.push(...children)
+    for (const child of Object.values(value) as unknown[]) stack.push(child)
   }
   return pointers
 }

@@ -13,7 +13,7 @@ import {
   type ReferenceGraphView,
 } from "@fast-lint/core"
 import { bundleState } from "./bundle.ts"
-import { type OriginContext, resolvedOrigin, unresolvedOrigin } from "./origin.ts"
+import { type OriginContext, resolvedOrigin, resolvedPlaceKey, unresolvedOrigin } from "./origin.ts"
 import { externalRefs, graphNodes, rootNode } from "./ref-graph.ts"
 import { entryDereference, type EntryDereference, untouchedDereference } from "./ref-map.ts"
 import { hasGraph, type Resolution, resolveBundle } from "./resolve.ts"
@@ -108,6 +108,10 @@ export const createInventory = (bundle: Bundle): Inventory => {
       return current !== undefined && hasGraph(current)
         ? resolvedOrigin(context, current, path)
         : unresolvedOrigin(context, path)
+    },
+    placeKey: (path: JsonPath): string | undefined => {
+      const current = resolve()
+      return hasGraph(current) ? resolvedPlaceKey(context, current, path) : undefined
     },
     view: (formats?: Formats) => inventoryView(inventory, context, formats),
   }

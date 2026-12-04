@@ -14,6 +14,7 @@ import { objectGroup } from "./kw-object.ts"
 import { validateRef } from "./kw-ref.ts"
 import { numberGroup, stringGroup } from "./kw-scalar.ts"
 import type { SNode } from "./node.ts"
+import { MAX_DEPTH, overflow } from "./overflow.ts"
 import { fail, type State } from "./state.ts"
 
 /** The value does not have the group's type: a single-type schema reports its type error here. */
@@ -92,7 +93,7 @@ const validateNode = (node: SNode, data: unknown, st: State): boolean => {
 
 /** Validates `data` against `node`; in a counted error pass, valid means no new error (Ajv's `_errs === errors`). */
 export const validate = (node: SNode, data: unknown, st: State): boolean => {
-  st.depth++
+  if (++st.depth > MAX_DEPTH) throw overflow()
   const valid = st.programs === null ? counted(node, data, st) : withProgram(node, data, st, st.programs)
   st.depth--
   return valid

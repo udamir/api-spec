@@ -18,6 +18,11 @@ import type {
   PlusTracer,
 } from "./types.ts"
 
+/** Appends every item (a spread `push` overflows the stack on some 100,000 items). */
+const appendAll = <T>(target: T[], items: readonly T[]): void => {
+  for (const item of items) target.push(item)
+}
+
 type TypeTest = (value: unknown) => boolean
 
 /** `JSONPath.toPathArray`, as written in jsonpath-plus 10.4.0. */
@@ -239,7 +244,7 @@ export class PlusRun implements PlusTracer {
     if (guard?.has(frame.value) === true) return out
     guard?.add(frame.value)
     for (const key of keysOf(frame.value))
-      if (typeof member(frame.value, key) === "object") out.push(...this.child(expr, frame, key, false))
+      if (typeof member(frame.value, key) === "object") appendAll(out, this.child(expr, frame, key, false))
     guard?.delete(frame.value)
     return out
   }
@@ -251,14 +256,14 @@ export class PlusRun implements PlusTracer {
     const out: ParentSelector[] = []
     // each index is a frame of its own (`_trace(unshift(i, expr), val, …)`), which applies the selectors it gets
     for (let i = clamp(slice.start), end = clamp(slice.end ?? length); i < end; i += slice.step)
-      out.push(...this.resolve(this.child(next, frame, i, false), frame))
+      appendAll(out, this.resolve(this.child(next, frame, i, false), frame))
     return out
   }
 
   filter(program: FilterProgram, next: PlusLink | null, frame: PlusFrame): ParentSelector[] {
     const out: ParentSelector[] = []
     for (const key of keysOf(frame.value))
-      if (program.run(new PlusScope(frame, key, this.root))) out.push(...this.child(next, frame, key, false))
+      if (program.run(new PlusScope(frame, key, this.root))) appendAll(out, this.child(next, frame, key, false))
     return out
   }
 }

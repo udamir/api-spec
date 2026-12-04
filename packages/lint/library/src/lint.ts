@@ -18,6 +18,7 @@ import { loadIgnores, newStats, writeIgnoreFile, type Ignores } from "./ignore.t
 import { cachedPath, inputPath, readInput, unitOf, type Unit } from "./input.ts"
 import { ResultStore, resultsDirectory, type CacheKeys, type Probe, type Run } from "./result-cache.ts"
 import { withPointers } from "./results.ts"
+import { unlessTooDeep } from "./too-deep.ts"
 import { discoverChoice, loadChoice, rulesetFor, type Choice, type Selection } from "./select.ts"
 import type {
   GeneratedIgnoreFile,
@@ -158,7 +159,7 @@ export class FileLinter implements Linter {
 
   /** Lints one input; returns its results with the rules of every ruleset that linted it. */
   async run(input: LintInput): Promise<Run> {
-    const run = await this.#run(input)
+    const run = await unlessTooDeep(this.#run(input), input, this.options)
     this.account(input, run)
     return run
   }
@@ -186,7 +187,7 @@ export class FileLinter implements Linter {
     const results: Result[] = []
     const tally: Tally = { used: new Set(), suppressed: 0 }
     for (const unit of await readInput(input, this.options))
-      results.push(...(await this.#lintUnit(unit, selection, { used, tally })))
+      for (const result of await this.#lintUnit(unit, selection, { used, tally })) results.push(result)
     return withSuppression({ results, rules: used }, tally, selection.ignores)
   }
 

@@ -13,7 +13,7 @@ import {
   type NativeRule,
   type NativeRuleContext,
 } from "@fast-lint/core"
-import { buildModel, detectFormats } from "@fast-lint/model"
+import { buildModel, detectFormats, type Model } from "@fast-lint/model"
 import { nativeRule } from "./implementation.ts"
 
 /** Redocly's spec versions (`specVersion`), as the rules distinguish them; null for other formats. */
@@ -69,6 +69,28 @@ const modelSite = (node: ModelNode, value: JsonObject, context: NativeRuleContex
   },
 })
 
+const shims = new WeakMap<object, Model>()
+
+/**
+ * The model of a 3.0 document's `x-webhooks` with its components, built once per document (every schema rule with
+ * the facet visits it; building it per rule and document cost about 15 model builds of the components). OpenAPI 3.0
+ * paths need keys that start with `/`; webhook keys are names, so the shim is a 3.1 document.
+ */
+const shimModel = (data: Readonly<Record<string, unknown>>, hooks: unknown): Model => {
+  let model = shims.get(data)
+  if (model === undefined) {
+    const shim = {
+      openapi: "3.1.0",
+      info: { title: "", version: "" },
+      webhooks: hooks,
+      components: data["components"] ?? {},
+    }
+    model = buildModel(shim, detectFormats(shim))
+    shims.set(data, model)
+  }
+  return model
+}
+
 /** The nodes of `kinds` written under OpenAPI 3.0 `x-webhooks` (Redocly's walk types them as webhooks). */
 export const xWebhookSites = (
   root: ModelNode,
@@ -79,14 +101,7 @@ export const xWebhookSites = (
   const data = dataOf(context)
   const hooks = getProp(data, "x-webhooks")
   if (version !== "oas3_0" || !isObject(hooks) || !isObject(data)) return []
-  // OpenAPI 3.0 paths need keys that start with `/`; webhook keys are names, so the shim is a 3.1 document
-  const shim = {
-    openapi: "3.1.0",
-    info: { title: "", version: "" },
-    webhooks: hooks,
-    components: data["components"] ?? {},
-  }
-  const model = buildModel(shim, detectFormats(shim))
+  const model = shimModel(data, hooks)
   const sites: Site[] = []
   model.visit((node) => {
     if (!kinds.has(node.kind) || node.path[0] !== "webhooks" || !isPlainObject(node.value)) return

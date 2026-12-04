@@ -68,7 +68,7 @@ export const asyncApiParserMessageExamples = defineFunction(
       const value = read(example, "payload")
       if (value === undefined || parsed.schema === undefined) return
       const path = [...context.path, "examples", index, "payload"]
-      results.push(...validate(value, parsed.schema, { ...context, path }))
+      for (const result of validate(value, parsed.schema, { ...context, path })) results.push(result)
     })
     return results
   },

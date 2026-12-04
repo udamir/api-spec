@@ -7,10 +7,11 @@ import { getProp, isObject, isObjectLike, type Segment } from "@fast-lint/core"
 import { rootIssue } from "./compile-issue.ts"
 import { replayFor, someNode } from "./replay.ts"
 import { Compiler } from "./compiler.ts"
-import { K_REF, SCOPE_NONE, SCOPE_REQUEST, SCOPE_RESPONSE } from "./constants.ts"
+import { K_NORMAL, K_REF, SCOPE_NONE, SCOPE_REQUEST, SCOPE_RESPONSE } from "./constants.ts"
 import { instanceOf } from "./dialect.ts"
 import { metaRegistry, schemaInvalid, type MetaRegistry, type MetaValidator } from "./meta.ts"
-import type { SNode } from "./node.ts"
+import { SNode } from "./node.ts"
+import { issueOf } from "./overflow.ts"
 import type { Programs } from "./eval-ops.ts"
 import { validateWith } from "./prepared.ts"
 import { Resources } from "./resources.ts"
@@ -51,6 +52,8 @@ export class DocumentValidator {
   private readonly slow = new WeakMap<SNode, Map<string, CompileIssue | null>>()
   private readonly messages = new WeakMap<SNode, boolean>()
   private readonly views = new WeakMap<SNode, unknown>()
+  /** Nodes whose schema could not be prepared, with the issue (a schema nested too deeply). */
+  private readonly failed = new WeakMap<SNode, CompileIssue>()
   /** ajv-errors' `errorMessage` exists on Spectral's allErrors instance only: a second compiler prepares it. */
   private messageSide: Side | null = null
   private readonly main: Side
@@ -77,10 +80,23 @@ export class DocumentValidator {
     if (node === undefined) {
       const raw = this.resources.get(pointer)
       if (raw === undefined) return undefined
-      node = this.compiler.node(raw)
+      node = this.prepared(raw)
       this.byPointer.set(pointer, node)
     }
     return node
+  }
+
+  /** The node of a raw schema; one whose preparation throws (a schema nested too deeply) checks to that issue. */
+  private prepared(raw: unknown): SNode {
+    try {
+      return this.compiler.node(raw)
+    } catch (error) {
+      const issue = issueOf(error)
+      if (issue === undefined) throw error
+      const node = new SNode(K_NORMAL, raw)
+      this.failed.set(node, issue)
+      return node
+    }
   }
 
   /**
@@ -89,6 +105,18 @@ export class DocumentValidator {
    * issue Spectral reports as the message.
    */
   check(node: SNode, value: unknown, options: CheckOptions = {}): CheckResult {
+    const failed = this.failed.get(node)
+    if (failed !== undefined) return failed
+    try {
+      return this.checked(node, value, options)
+    } catch (error) {
+      const issue = issueOf(error)
+      if (issue === undefined) throw error
+      return issue
+    }
+  }
+
+  private checked(node: SNode, value: unknown, options: CheckOptions): CheckResult {
     const scope = SCOPES.get(options.scope ?? "none") ?? SCOPE_NONE
     const allErrors = options.allErrors ?? false
     const meta = this.metaIssue(node, scope, allErrors)

@@ -6,6 +6,7 @@ import {
   getProp,
   isObject,
   type DocumentView,
+  type JsonPath,
   type LintResult,
   type ParsedDocument,
   type Ruleset,
@@ -21,6 +22,7 @@ import { sourceIndex } from "./places.ts"
 import { planFor, type Formats, type RulePlan } from "./plan.ts"
 import { prepareResults } from "./prepare.ts"
 import { toResult, type ReportEnv } from "./report.ts"
+import { appendAll, overflowed, tooDeep, untilOverflow } from "./too-deep.ts"
 import { sharedNodes } from "./shared.ts"
 import { Sink } from "./sink.ts"
 import { resultFilter } from "./suppress.ts"
@@ -93,7 +95,14 @@ const runCompat = (run: Run): void => {
   for (const invalid of plan.invalid)
     run.sink.fail(invalid.rule, "unresolved", [], `Invalid given "${invalid.expression}": ${invalid.reason}`)
   const inventory = compatInventory(run)
-  const env: CompatEnv = { document: run.document, inventory, sink: run.sink, memo: new Memo(), stats: run.stats }
+  const env: CompatEnv = {
+    document: run.document,
+    inventory,
+    sink: run.sink,
+    memo: new Memo(),
+    stats: run.stats,
+    ...(run.dereferenced ? { placeKey: (path: JsonPath) => run.inventory.placeKey(path) } : {}),
+  }
   if (plan.resolved.expressions.length > 0) {
     const data = run.resolvedTree()
     const replay = run.options.replay !== false && data !== entry.data
@@ -175,18 +184,19 @@ const diagnostics = (run: Run, exact: ExactFilter): LintResult[] =>
  * to the files and nodes where they are written, suppressions applied, de-duplicated and sorted.
  */
 export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOptions = {}): Promise<LintResult[]> => {
-  const run = start(bundle, ruleset, options)
+  const run = untilOverflow(() => start(bundle, ruleset, options))
+  if (run === undefined) return [tooDeep(bundle.entry, "formats")]
   const exact = exactFilter(options.suppressions)
   const results = diagnostics(run, exact)
   if (run.formats === null && ruleset.formats.length > 0) results.push(unrecognizedFormat(run.entry, ruleset.formats))
   await checkpoint(options.signal)
-  runCompat(run)
+  if (overflowed(() => runCompat(run))) results.push(tooDeep(run.entry, "spectral"))
   await checkpoint(options.signal)
-  runModels(run)
+  if (overflowed(() => runModels(run))) results.push(tooDeep(run.entry, "native"))
   if (run.sink.promises.length > 0) await Promise.all(run.sink.promises)
   await checkpoint(options.signal)
   run.stats.resolved = run.inventory.isResolved
-  results.push(...ruleResults(run, exact))
+  if (overflowed(() => appendAll(results, ruleResults(run, exact)))) results.push(tooDeep(run.entry, "results"))
   if (options.suppressions !== undefined) {
     run.stats.suppressed = exact.count
     run.stats.usedSuppressions = exact.used

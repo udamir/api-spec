@@ -95,7 +95,7 @@ export const someNode = (c: NodeSource, root: SNode, test: (node: SNode) => bool
     if (node.kind === K_REF) stack.push(c.target(node))
     if (node.kind !== K_NORMAL) continue
     if (test(node)) return true
-    stack.push(...childrenOf(node))
+    for (const child of childrenOf(node)) stack.push(child)
   }
   return false
 }

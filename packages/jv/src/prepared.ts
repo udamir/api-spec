@@ -11,6 +11,7 @@ import type { AjvError, CompileIssue } from "./types.ts"
 import { validate } from "./validate.ts"
 import { AjvCodeError } from "./eval-run.ts"
 import { SCOPE_NONE } from "./constants.ts"
+import { issueOf, STACK_OVERFLOW } from "./overflow.ts"
 import { OP_DECLARE, OP_DECLARE_CALL, OP_ITEMS, type Op, type Programs, type PropsProgram } from "./eval-ops.ts"
 
 /** What Ajv reports before validating: on every compile, or only on the first one. */
@@ -101,7 +102,6 @@ const allOps = (p: PropsProgram): readonly Op[] =>
  * `TypeError` ("undefined is not a function") instead of a `RangeError`; deep in the recursion it is the overflow.
  */
 const DEEP = 256
-const STACK_OVERFLOW: CompileIssue = { missing: false, message: "Maximum call stack size exceeded" }
 
 /**
  * Runs the verdict pass and, for an invalid value, the error pass (`st.scope` is set by the caller). Endless
@@ -116,7 +116,8 @@ export const validateWith = (
   try {
     return passes(st, root, value, allErrors)
   } catch (error) {
-    if (error instanceof RangeError) return { missing: false, message: error.message }
+    const issue = issueOf(error)
+    if (issue !== undefined) return issue
     if (error instanceof TypeError && !(error instanceof AjvCodeError) && st.depth > DEEP) return STACK_OVERFLOW
     throw error
   }

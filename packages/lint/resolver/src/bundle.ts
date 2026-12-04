@@ -94,8 +94,8 @@ const withDiagnostics = (entry: ParsedDocument, diagnostics: readonly LintResult
 
 const allDiagnostics = (parts: Parts): LintResult[] => {
   const out: LintResult[] = []
-  for (const document of parts.documents.values()) out.push(...document.diagnostics)
-  out.push(...parts.errors)
+  for (const document of parts.documents.values()) for (const diagnostic of document.diagnostics) out.push(diagnostic)
+  for (const error of parts.errors) out.push(error)
   return out
 }
 

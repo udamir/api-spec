@@ -68,8 +68,9 @@ const severityColor = (severity: ProblemSeverity, colors: Palette): ((text: stri
   severity === "error" ? colors.red : colors.yellow
 
 const stylishFile = (problems: readonly Problem[], colors: Palette): string => {
-  const ruleIdPad = Math.max(...problems.map((problem) => problem.ruleId.length))
-  const locationPad = Math.max(...problems.map((problem) => lineCol(problem.location).length))
+  // reduce, not Math.max(...): a spread of some 100,000 arguments overflows the stack
+  const ruleIdPad = problems.reduce((max, problem) => Math.max(max, problem.ruleId.length), -Infinity)
+  const locationPad = problems.reduce((max, problem) => Math.max(max, lineCol(problem.location).length), -Infinity)
   const lines = problems.map((problem) => {
     const name = severityColor(problem.severity, colors)(SEVERITY_NAMES[problem.severity].toLowerCase().padEnd(7))
     return `  ${lineCol(problem.location).padEnd(locationPad)}  ${name}  ${problem.ruleId.padEnd(ruleIdPad)}  ${problem.message}\n`
