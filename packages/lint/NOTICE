@@ -92,6 +92,10 @@ jsonpath-plus 10.4.0 (https://github.com/s3u/JSONPath), Copyright (c) 2011-2019 
 
 expr-eval-fork 3.0.3 (https://github.com/jorenbroekema/expr-eval), Copyright (c) 2015 Matthew Crumley. Behaviour reproduced in @fast-lint/query: the part of its grammar that Spectral's message templates reach, evaluated without eval (src/template.ts).
 
+spectral-owasp-ruleset (https://github.com/stoplightio/spectral-owasp-ruleset, commit 624d67f3a124de36502ad3d06c35917da19dff85), Copyright Stoplight, Inc. Behaviour reproduced in @fast-lint/functions: the checks of its rules as the native rules of the security pack (src/native/security/*.ts). Its rule tests were converted into test fixtures (packages/fast-lint/test/fixtures/rulesets-owasp, not distributed).
+
+Rule documentation: the example documents of the generated rule pages (docs/rules, scripts/catalog/rule-docs.ts) are taken from the converted test fixtures named above (Spectral's and parser-js's rule tests, Apache License 2.0; Redocly CLI's rule tests and the spectral-owasp-ruleset tests, MIT License); each page names the test its examples come from.
+
 ISC License
 
 cliui 7.0.4 (https://github.com/yargs/cliui), Copyright (c) 2015, Contributors. Ported into @fast-lint/reporters: the `div` row and column layout Spectral's `pretty` format uses (src/layout.ts).

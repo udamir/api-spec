@@ -14,7 +14,8 @@ vp test run packages/<name>               # tests of one package
 vp test run packages/<name> --coverage --coverage.include='packages/<name>/src/**'
 pnpm coverage                             # all tests, 100 % thresholds
 pnpm build                                # vp pack in every package
-pnpm verify                               # typecheck + check + architecture + coverage + build: the gate for every commit
+pnpm verify                               # typecheck + check + architecture + catalog + coverage + build: the gate for every commit
+pnpm docs:rules                           # regenerate docs/rules after a catalog, native rule or message change (check:catalog compares)
 pnpm fast-lint lint <file>                # run the CLI from source
 ```
 

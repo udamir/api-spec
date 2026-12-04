@@ -14,6 +14,15 @@ export {
 export { cellKey, explicitSettings, targetCells, targetSetting, targetSettings, type SettingInput } from "./cells.ts"
 export { applyCompat, coveringAlias, type Implemented } from "./compat.ts"
 export { compileCatalog, type CatalogCompileOptions } from "./compile.ts"
+export {
+  describeRule,
+  rulesNamed,
+  type PresetSeverityUse,
+  type PresetUse,
+  type RuleDescription,
+  type RuleMatch,
+  type RuleOrigin,
+} from "./describe.ts"
 export { CATALOG_PARTS, loadCatalog, type CatalogPartName } from "./load.ts"
 export { catalogOf, parseCatalogPart, VENDORS, type CatalogPart } from "./parse.ts"
 export { PRESET_NAMES, presetSettings, type PresetMode } from "./presets.ts"
