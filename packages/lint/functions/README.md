@@ -86,6 +86,36 @@ Spectral parity: Spectral's Arazzo functions read members without checking types
 
 Verification: `src/arazzo/converted.test.ts` runs the 107 calls of Spectral's 12 Arazzo function test files (converted by `scripts/convert/spectral-arazzo-convert.ts` into `test/fixtures/spectral-arazzo`, with the 175 upstream assertions, all holding for Spectral 6.17.1) through both functions; `src/arazzo/arazzo.test.ts` compares every rule function with Spectral's on 61 edge-case documents with three format sets, on five option values, `arazzoRuntimeExpressionValidation` on 6,090 expression/document/index combinations and `arazzoCriterionValidation` on 22 criteria, and every rule function on generated documents (each document and each of its workflows; `FAST_LINT_RUNS`, default 300): with `FAST_LINT_RUNS=20000`, 240,000 documents, 0 differences in results or throws.
 
+## Native rule ports (`@fast-lint/functions/native`, `src/native`)
+
+The native implementations of the unified catalog's rules (roadmap C4; design 13, 14 §14.3, 15), in their own package entry: `@fast-lint/rulesets`' `loadNativeImplementations()` imports it on first use, so a Spectral lint never loads it.
+
+| Export | Semantics |
+|---|---|
+| `nativeRules` | Every implementation by canonical catalog id (one per group that has checks for the rule). |
+| `NATIVE_GROUPS` | The registries per group: `meta` (info, docs, tags, servers, security; 19 rules), `api` (operations, responses, paths, parameters, `spec-*`, references, components; 37 rules), `schema` (enums, types, required, composition, examples; 12 rules), `asyncapi` (channels, server security; 3 rules). |
+| `NativeRuleImplementation`, `NativeRuleRequest`, `NativeProfile` | The contract: `profiles` (`redocly`, `native`), `families`, `defaults`, vendor `pins`, and `create(request)` giving the IR rule for a profile, the setting's options, the cells' facets and the id the setting was written as; the catalog sets its name, code, severity, formats and locations. |
+| `hasVendorFacet(request, facet)` | The request selects a vendor-only facet (`x-webhooks` or `x-webhooks:<facet>`, D-83); never implied by a rule without facets. |
+
+Under the `redocly` profile a rule reproduces Redocly CLI 2.87.0 (messages, locations, options, its `x-webhooks` vendor facet); under the `native` profile it has chapter 15's behaviour and defaults and does not lint OpenAPI 3.0 `x-webhooks` (D-57). Native messages still reuse Redocly's or Spectral's text; fast-lint's own wording is the next step (D-75). Differentials: rulesets README "Native implementations (C4)". `path-segment-plural` uses pluralize 8.0.0's `isSingular` as Redocly bundles it (`src/native/api/pluralize.ts`; NOTICE).
+
+## parser-js functions (`@fast-lint/functions/asyncapi-parser`, `src/asyncapi-parser`)
+
+The functions of @asyncapi/parser's own rules that `spectral:asyncapi` has no equivalent for (asyncapi/parser-js commit 0541953, `packages/parser/src/ruleset`), in their own package entry: `@fast-lint/rulesets` imports it on the first call of one of them.
+
+| Export | Semantics |
+|---|---|
+| `asyncApiParserCheckId` | parser-js's `checkId` (`{ idField: "operationId" \| "messageId" }`): the id of the message or operation, its traits merged (`mergeTraits`), must be truthy (`truthy`'s result). |
+| `asyncApiParserUnusedSecuritySchemes` | `unusedSecuritySchemes`: every `components.securitySchemes` entry no server's and no 2.x operation's security requirement names. |
+| `asyncApiParserOperationMessagesUnambiguity` | `operationMessagesUnambiguity` (3.x): every message `$ref` of an operation starts with its channel's `$ref` + `/messages`; input with a `$ref` that is not a `uri-reference` is skipped (Spectral's `createRulesetFunction` with ajv-formats). |
+| `asyncApiParserMessageExamples` | `asyncapi2-message-examples-custom-format`'s function: a message with examples and a payload has its payload parsed by the parser of its `schemaFormat` (Avro: `avroToJsonSchema`; others as written, as parser-js's AsyncAPI parser and unregistered formats give them) and each example's payload validated with Spectral's `schema` (allErrors); a parser error is one result at `payload`. |
+| `avroToJsonSchema`, `AVRO_FORMATS` | @asyncapi/avro-schema-parser 3.1.0's conversion (records, unions as `oneOf` with `null` last, named references, required fields, `doc`, `default`, `example`, numeric, string and array attributes) and its 6 schema formats. |
+| `asyncApiParserFunctions` | Frozen registry of the 4 rule functions by the names the rule definitions use. |
+
+Parity: the functions read through JavaScript's semantics where parser-js would throw (a `null` example, a version that is not `major.minor.patch`), so the engine reports a `rule-error` (D-07) where parser-js's lint fails. Deviations: a parser error's message leaves out the error's stack (parser-js appends it, naming its own files); the functions are synchronous; of parser-js's schema parsers only Avro is ported (the parser-js test setup registers it; OpenAPI, RAML and protobuf parsers are not).
+
+Verification: `src/asyncapi-parser/asyncapi-parser.test.ts` (expectations computed by the original code); `avroToJsonSchema` was compared with the original (`packages/avro-schema-parser/src/index.ts`, run under Node's type stripping) on 120,000 generated Avro schemas (nested records, unions, named references, every attribute, malformed input): 0 differences in results or thrown messages, apart from names of `Object.prototype` members (`"constructor"`), which the original finds in its record cache; the rule scenarios are in `packages/rulesets/test/parser-js.test.ts`.
+
 ## buf lint functions (`src/proto`)
 
 The rule functions behind `fast-lint:protoapi`: buf lint's rules (buf v1.75.0, `private/bufpkg/bufcheck`) written natively over ProtoAPI 0.1 documents (design 03 §3.3, 04), with buf's message texts and, through ProtoAPI paths, buf's locations. Rule IDs, categories and `buf.yaml` handling belong to the rulesets and loader packages; `src/proto` holds the functions and a table they consume; the package index exports them.
