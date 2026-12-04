@@ -5,16 +5,15 @@ import type { JsonPath, ParsedDocument } from "@fast-lint/core"
 import type { Document as SpectralDocument } from "@stoplight/spectral-core"
 import type * as Parsers from "@stoplight/spectral-parsers"
 import type { IParser } from "@stoplight/spectral-parsers"
-import type * as RefResolver from "@stoplight/spectral-ref-resolver"
 import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
+import { createDeterministicResolver } from "../../../test-support/spectral-resolver.ts"
 
 const require = createRequire(import.meta.url)
 // CommonJS packages, loaded with require so that the helpers also run under plain Node
 const { Document } = require("@stoplight/spectral-core") as { Document: typeof SpectralDocument }
 const { Json, Yaml } = require("@stoplight/spectral-parsers") as typeof Parsers
-const { createHttpAndFileResolver } = require("@stoplight/spectral-ref-resolver") as typeof RefResolver
 // DocumentInventory is not exported by name; load it from the package's dist folder
 const inventoryModule = join(dirname(require.resolve("@stoplight/spectral-core")), "documentInventory.js")
 const { DocumentInventory } = require(inventoryModule) as {
@@ -67,7 +66,7 @@ export const readText = (uri: string): Promise<string> => readFile(uri, "utf8")
 /** Spectral's resolved inventory of a file, as `Spectral.run` builds it. */
 export const spectralInventory = async (file: string): Promise<SpectralInventory> => {
   const text = await readText(file)
-  const inventory = new DocumentInventory(new Document(text, parserOf(file), file), createHttpAndFileResolver())
+  const inventory = new DocumentInventory(new Document(text, parserOf(file), file), createDeterministicResolver())
   await inventory.resolve()
   return inventory
 }

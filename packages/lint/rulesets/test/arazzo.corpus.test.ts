@@ -5,11 +5,12 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
+import { createDeterministicResolver } from "../../../test-support/spectral-resolver.ts"
 import type { Ruleset } from "@fast-lint/core"
 import { describe, expect, it } from "vite-plus/test"
 import { builtinRulesets } from "../src/index.ts"
 import { type Comparable, engineRun } from "./corpus.ts"
-import { spectralCore, spectralParsers, spectralRefResolver, spectralRulesets } from "./spectral.ts"
+import { spectralCore, spectralParsers, spectralRulesets } from "./spectral.ts"
 
 const CORPUS =
   process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(import.meta.dirname, "../../../../fast-linter-test-corpus")
@@ -70,7 +71,7 @@ const spectralRun = async (
   source: string,
   off: readonly string[],
 ): Promise<{ readonly results: Comparable[] } | { readonly thrownBy: string }> => {
-  const spectral = new spectralCore.Spectral({ resolver: spectralRefResolver.createHttpAndFileResolver() })
+  const spectral = new spectralCore.Spectral({ resolver: createDeterministicResolver() })
   const rules = Object.fromEntries(off.map((rule) => [rule, "off"]))
   spectral.setRuleset(new spectralCore.Ruleset({ extends: [[spectralRulesets.arazzo, "all"]], rules }))
   try {

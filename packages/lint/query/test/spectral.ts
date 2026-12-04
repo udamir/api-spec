@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
+import { createDeterministicResolver } from "../../../test-support/spectral-resolver.ts"
 
 const require = createRequire(import.meta.url)
 
@@ -24,7 +25,6 @@ const core = require("@stoplight/spectral-core") as {
 }
 const parsers = require("@stoplight/spectral-parsers") as { Yaml: unknown; Json: unknown }
 const rulesets = require("@stoplight/spectral-rulesets") as { oas: unknown; asyncapi: unknown }
-const resolver = require("@stoplight/spectral-ref-resolver") as { createHttpAndFileResolver: () => unknown }
 const inventoryModule = join(dirname(require.resolve("@stoplight/spectral-core")), "documentInventory.js")
 const { DocumentInventory } = require(inventoryModule) as {
   DocumentInventory: new (document: unknown, resolver: unknown) => { resolved: unknown; resolve(): Promise<void> }
@@ -37,7 +37,7 @@ export const spectralDocument = (file: string): { readonly data: unknown } =>
 
 /** The resolved tree Spectral lints `resolved` rules on. */
 export const spectralResolved = async (file: string): Promise<unknown> => {
-  const inventory = new DocumentInventory(spectralDocument(file), resolver.createHttpAndFileResolver())
+  const inventory = new DocumentInventory(spectralDocument(file), createDeterministicResolver())
   await inventory.resolve()
   return inventory.resolved
 }

@@ -5,12 +5,13 @@
 import { readdirSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
+import { createDeterministicResolver } from "../../../test-support/spectral-resolver.ts"
 import type { LintResult, Rule, RuleFunction, Ruleset } from "@fast-lint/core"
 import { lint, type LintStats } from "@fast-lint/engine"
 import { bundle } from "@fast-lint/resolver"
 import { parseDocument } from "@fast-lint/adapters"
 import { builtinRulesets, type BuiltinRuleset } from "../src/index.ts"
-import { spectralCore, spectralParsers, spectralRefResolver, spectralRulesets } from "./spectral.ts"
+import { spectralCore, spectralParsers, spectralRulesets } from "./spectral.ts"
 
 export const CORPUS =
   process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
@@ -123,7 +124,7 @@ export const spectralRun = async (name: string, text: string, source: string): P
     ruleset = new spectralCore.Ruleset({ extends: [[spectralRulesets[family], "all"]] })
     spectralRulesetsByFamily.set(family, ruleset)
   }
-  const spectral = new spectralCore.Spectral({ resolver: spectralRefResolver.createHttpAndFileResolver() })
+  const spectral = new spectralCore.Spectral({ resolver: createDeterministicResolver() })
   spectral.setRuleset(ruleset)
   const results: LintResult[] = await spectral.run(new spectralCore.Document(text, spectralParsers.Yaml, source))
   return results.map(comparable)

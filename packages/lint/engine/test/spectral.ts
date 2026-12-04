@@ -7,9 +7,9 @@ import { detectFormats } from "@fast-lint/model"
 import { bundle } from "@fast-lint/resolver"
 import type * as SpectralCore from "@stoplight/spectral-core"
 import type * as Parsers from "@stoplight/spectral-parsers"
-import type * as RefResolver from "@stoplight/spectral-ref-resolver"
 import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
+import { createDeterministicResolver } from "../../../test-support/spectral-resolver.ts"
 import { parseDocument } from "@fast-lint/adapters"
 import { lint } from "../src/index.ts"
 import type { LintOptions } from "../src/index.ts"
@@ -17,7 +17,6 @@ import type { LintOptions } from "../src/index.ts"
 const require = createRequire(import.meta.url)
 const core = require("@stoplight/spectral-core") as typeof SpectralCore
 const { Yaml } = require("@stoplight/spectral-parsers") as typeof Parsers
-const { createHttpAndFileResolver } = require("@stoplight/spectral-ref-resolver") as typeof RefResolver
 
 export const { Spectral, Document, Ruleset: SpectralRuleset } = core
 export type SpectralRulesetInstance = InstanceType<typeof core.Ruleset>
@@ -93,7 +92,7 @@ export const spectralRun = async (
   text: string,
   source: string,
 ): Promise<Comparable[]> => {
-  const spectral = new Spectral({ resolver: createHttpAndFileResolver() })
+  const spectral = new Spectral({ resolver: createDeterministicResolver() })
   spectral.setRuleset(ruleset)
   const results = await spectral.run(new Document(text, Yaml, source))
   return results.map(comparable)
