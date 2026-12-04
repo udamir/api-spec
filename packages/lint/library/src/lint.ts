@@ -53,8 +53,12 @@ const bundleOptions = (options: LintOptions, trace?: Trace): BundleOptions => ({
   ...(options.references === undefined ? {} : { references: options.references }),
 })
 
-/** A protobuf module is one document already: nothing is read. */
+/**
+ * A protobuf module is one document already: nothing is read, and its references (`#/components/...`, never
+ * dereferenced, D-24) are not walked.
+ */
 export const closedBundle: BundleOptions = {
+  references: "ignore",
   readFile: (uri) => Promise.reject(new Error(`No file is read for a protobuf module: '${uri}'`)),
   parse: (_text: string, uri: string): ParsedDocument => {
     throw new Error(`No file is parsed for a protobuf module: '${uri}'`)
