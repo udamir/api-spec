@@ -189,20 +189,45 @@ const DEFS = { check, rule }
 const common = {
   extends: conditional(ARRAY, { type: "array", items: extendsEntry }, string),
   rules,
+  formats,
   description: string,
 }
 
-/** The schema of `fast-lint.yaml`: `extends`, `rules`, `apis`, `overrides`. */
+/** `import:` entries: a vendor file, its kind known from its name, or `{ file, dialect }`. */
+const importEntry = conditional(
+  OBJECT,
+  {
+    type: "object",
+    required: ["file", "dialect"],
+    additionalProperties: false,
+    properties: { file: { type: "string", minLength: 1 }, dialect: { enum: ["spectral", "redocly"] } },
+  },
+  { type: "string", minLength: 1 },
+)
+
+const parserOptions: Schema = {
+  type: "object",
+  additionalProperties: false,
+  properties: { duplicateKeys: severity, incompatibleValues: severity },
+}
+
+/** The schema of `fast-lint.yaml`: `extends`, `rules`, `formats`, `import`, `parserOptions`, `apis`, `overrides`. */
 export const CONFIG_SCHEMA: Schema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   type: "object",
   additionalProperties: false,
   patternProperties: extension,
-  properties: { ...common, apis: { type: "array", items: api }, overrides: { type: "array", items: override } },
+  properties: {
+    ...common,
+    import: { type: "array", items: importEntry },
+    parserOptions,
+    apis: { type: "array", items: api },
+    overrides: { type: "array", items: override },
+  },
   $defs: DEFS,
 }
 
-/** The schema of a rule file `fast-lint.yaml` extends: `extends` and `rules`. */
+/** The schema of a rule file `fast-lint.yaml` extends: `extends`, `rules` and `formats`. */
 export const RULES_FILE_SCHEMA: Schema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   type: "object",

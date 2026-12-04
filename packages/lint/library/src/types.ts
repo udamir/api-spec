@@ -74,7 +74,9 @@ export interface LintOptions {
    * it chose (`.spectral.*`: Spectral's, `redocly.yaml`: Redocly's, `fast-lint.yaml`: native); `spectral`, `redocly`
    * and `native` give every rule with that implementation that profile and (`spectral`, `redocly`) that vendor's rule
    * id as its result code; `vacuum` only vacuum's ids as result codes (no vacuum profile). Rulesets built from the
-   * unified catalog read it; the Spectral rulesets of today are the `spectral` profile already. Part of the result
+   * unified catalog read it: the built-in `spectral:*` presets (by name, as the default, and as extended by ruleset
+   * files, whose own `rules` keep overriding them by Spectral's names) under `vacuum`, `redocly` and `native`; a rule
+   * without such an implementation keeps Spectral's (D-66). `spectral` changes no result. Part of the result
    * cache key. An unknown mode throws `FastLintError("unsupported-input")`.
    */
   readonly compat?: CompatMode

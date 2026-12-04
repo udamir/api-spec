@@ -41,12 +41,45 @@ export const readConfigFile = async (file: string, root: boolean, io: LoaderIO):
   return { file, data: parsed.data, context }
 }
 
-/** An `extends` entry: a built-in ruleset name with its mode, or a rule file or directory. */
+export type ExtendsMode = "recommended" | "all" | "off"
+
+/**
+ * An `extends` entry: a built-in ruleset name with its mode, a Spectral ruleset (by path, with its mode), or rule
+ * files (a file or the files of a directory).
+ */
 export type ExtendsEntry =
-  | { readonly kind: "builtin"; readonly name: string; readonly mode: "recommended" | "all" | "off" }
+  | { readonly kind: "builtin"; readonly name: string; readonly mode: ExtendsMode }
+  | { readonly kind: "ruleset"; readonly file: string; readonly mode: ExtendsMode }
   | { readonly kind: "files"; readonly files: readonly string[] }
 
 const BUILTIN = /^[a-z][a-z0-9-]*:/
+const SPECTRAL_NAME = /(?:^|[\\/])\.?spectral\.(?:ya?ml|json|[cm]?[jt]s)$|\.[cm]?[jt]s$/i
+/** Members only a Spectral ruleset has. */
+const SPECTRAL_MEMBERS = ["functions", "functionsDir", "aliases", "overrides", "parserOptions", "documentationUrl"]
+
+/** True when a YAML or JSON file is a Spectral ruleset rather than a rule file: Spectral members or a rule with `given`. */
+const isSpectralData = (data: unknown): boolean => {
+  if (!isPlainObject(data)) return false
+  if (SPECTRAL_MEMBERS.some((member) => member in data)) return true
+  const rules = data["rules"]
+  return isPlainObject(rules) && Object.values(rules).some((rule) => isPlainObject(rule) && "given" in rule)
+}
+
+/** True when an `extends` path names a Spectral ruleset: by its name (`.spectral.*`, JavaScript), or by its content. */
+export const isSpectralRuleset = async (file: string, io: LoaderIO): Promise<boolean> => {
+  if (/^https?:/i.test(file) || SPECTRAL_NAME.test(file)) return true
+  if (!RULE_FILE.test(file)) return false
+  try {
+    const text = await io.readFile(file)
+    return isSpectralData(
+      (extname(file).toLowerCase() === ".json" ? parseJson(text, file) : parseYaml(text, file)).data,
+    )
+  } catch {
+    return false
+  }
+}
+
+const modeOf = (mode: unknown): ExtendsMode => (mode === "all" || mode === "off" ? mode : "recommended")
 
 /** The rule files of an `extends` path: the file, or the YAML and JSON files of a directory in code-point order. */
 const filesAt = async (path: string, io: LoaderIO): Promise<readonly string[]> => {
@@ -66,9 +99,11 @@ export const extendsEntry = async (
 ): Promise<ExtendsEntry | { readonly kind: "invalid"; readonly message: string }> => {
   const list: readonly unknown[] | undefined = Array.isArray(entry) ? entry : undefined
   const name = String(list === undefined ? entry : list[0])
-  const mode: unknown = list?.[1]
-  if (BUILTIN.test(name))
-    return { kind: "builtin", name, mode: mode === "all" || mode === "off" ? mode : "recommended" }
-  if (list !== undefined) return { kind: "invalid", message: "only built-in rulesets take an extends mode" }
-  return { kind: "files", files: await filesAt(resolve(dirname(file), name), io) }
+  const mode = modeOf(list?.[1])
+  if (BUILTIN.test(name) && !/^https?:/i.test(name)) return { kind: "builtin", name, mode }
+  const path = /^https?:/i.test(name) ? name : resolve(dirname(file), name)
+  if (await isSpectralRuleset(path, io)) return { kind: "ruleset", file: path, mode }
+  if (list !== undefined)
+    return { kind: "invalid", message: "only built-in and Spectral rulesets take an extends mode" }
+  return { kind: "files", files: await filesAt(path, io) }
 }

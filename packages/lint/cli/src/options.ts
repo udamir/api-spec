@@ -133,3 +133,14 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
     default: "auto",
   },
 ]
+
+/** The options of `config print`. */
+export const CONFIG_OPTIONS: readonly OptionSpec[] = [
+  {
+    name: "ruleset",
+    alias: "r",
+    type: "string",
+    description: "path/URL to a configuration file (default: the files found in the working directory)",
+  },
+  { name: "json", type: "boolean", description: "print the configuration as JSON", default: false },
+]

@@ -2,10 +2,11 @@
 // Spectral rulesets, `buf.yaml` or the built-in rulesets; the embedding API for hosts that parsed the document.
 
 export { FastLintError, type ErrorCode, type LintResult, type Ruleset } from "@fast-lint/core"
-export type { LoadedRuleset, LoadOptions } from "@fast-lint/loader"
+export type { ConfigReport, LoadedRuleset, LoadOptions, ReportRule, ReportSetting } from "@fast-lint/loader"
 export type { CompatMode } from "@fast-lint/rulesets"
 export { clearRulesetCache, loadRuleset } from "./cache.ts"
 export { COMPAT_MODES, isCompatMode } from "./compat.ts"
+export { configReport } from "./config.ts"
 export { lintDocument, lintOperation } from "./embed.ts"
 export { operationEntries, operationMap, referencedPointers } from "./entries.ts"
 export { createLinter, lint } from "./lint.ts"

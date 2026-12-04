@@ -1,10 +1,12 @@
 // Help texts in yargs' layout (what Spectral CLI prints), with fast-lint's name.
 
-import { GLOBAL_OPTIONS, LINT_OPTIONS, type OptionSpec } from "./options.ts"
+import { CONFIG_OPTIONS, GLOBAL_OPTIONS, LINT_OPTIONS, type OptionSpec } from "./options.ts"
 
 export const NAME = "fast-lint"
 
 const LINT_DESCRIPTION = "lint JSON/YAML documents and protobuf modules from files"
+
+const CONFIG_DESCRIPTION = "print the configuration: each rule's setting and the files that set it"
 
 const quoted = (values: readonly string[]): string => values.map((value) => `"${value}"`).join(", ")
 
@@ -31,6 +33,7 @@ export const mainHelp = (): string =>
     "",
     "Commands:",
     `  ${NAME} lint [documents..]  ${LINT_DESCRIPTION}`,
+    `  ${NAME} config print        ${CONFIG_DESCRIPTION}`,
     "",
     "Options:",
     ...optionTable(GLOBAL_OPTIONS),
@@ -48,4 +51,15 @@ export const lintHelp = (): string =>
     "",
     "Options:",
     ...optionTable([...GLOBAL_OPTIONS, ...LINT_OPTIONS]),
+  ].join("\n")
+
+/** `fast-lint config --help`. */
+export const configHelp = (): string =>
+  [
+    `${NAME} config print`,
+    "",
+    CONFIG_DESCRIPTION,
+    "",
+    "Options:",
+    ...optionTable([...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]),
   ].join("\n")

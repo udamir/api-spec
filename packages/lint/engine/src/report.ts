@@ -29,6 +29,7 @@ import {
   type Located,
   type PlaceEnv,
 } from "./places.ts"
+import { overrideSeverity } from "./override.ts"
 import { escapedPointer, lodashGet } from "./print.ts"
 import type { RawResult } from "./sink.ts"
 import { renderTemplate, type MessageVars } from "./template.ts"
@@ -61,7 +62,7 @@ export const severityAt = (
   let depth = -1
   for (const override of overrides) {
     if (override.source !== source || override.path.length < depth || !isPathPrefix(override.path, path)) continue
-    const value = Object.hasOwn(override.rules, rule.name) ? override.rules[rule.name] : undefined
+    const value = overrideSeverity(override.rules, rule)
     if (value === undefined) continue
     severity = value
     depth = override.path.length

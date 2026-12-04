@@ -244,7 +244,7 @@ apis:
 `,
       }),
     ).toEqual([
-      "invalid-extend-definition extends/1 #/extends/1: only built-in rulesets take an extends mode @0:25",
+      "invalid-extend-definition extends/1 #/extends/1: only built-in and Spectral rulesets take an extends mode @0:25",
       'invalid-extend-definition extends/0 #/extends/0: unknown built-in ruleset "spectral:nope" @0:10',
       'invalid-rule-definition rules/r/when/unique #/rules/r/when/unique: "unique" is only allowed in a top-level "then" item @4:20',
       'invalid-rule-definition rules/unknown #/rules/unknown: unknown rule "unknown" @6:11',

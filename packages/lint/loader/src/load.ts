@@ -4,11 +4,13 @@
 
 import { extname, resolve } from "node:path"
 import { FastLintError, errorMessage, isObject, type Ruleset } from "@fast-lint/core"
+import type { Catalog, CompatMode, ImplementationProvider } from "@fast-lint/rulesets"
 import { parseJson, parseYaml } from "@fast-lint/adapters"
 import { defaultBuiltins } from "./builtins.ts"
 import { compileRuleset, type LoadedRuleset } from "./definition/compile.ts"
-import { isNativeConfigFile } from "./discover.ts"
+import { isNativeConfigFile, isRedoclyConfigFile } from "./discover.ts"
 import type { SourceContext } from "./errors.ts"
+import type { ConfigReport } from "./layers/report.ts"
 import { defaultIO, type LoaderIO } from "./io.ts"
 import { checkRemote, createLocator, isUrl } from "./migrate/locate.ts"
 import { migrate, type MigrationContext } from "./migrate/migrate.ts"
@@ -23,6 +25,16 @@ export interface LoadOptions {
   readonly builtins?: Readonly<Record<string, Ruleset>>
   /** Rule members removed before validation, in every rule of every definition (Azure's `rpcGuidelineCode`, …). */
   readonly ignoreRuleProperties?: readonly string[]
+  /** The unified rule catalog (default: `@fast-lint/rulesets`' `loadCatalog()`, loaded only when a configuration needs it). */
+  readonly catalog?: Catalog
+  /**
+   * Implementations of catalog cells besides the Spectral rules (default: `@fast-lint/rulesets`'
+   * `loadNativeImplementations()`, the native rule ports and parser-js's rules, loaded only when a configuration needs
+   * them).
+   */
+  readonly implementations?: readonly ImplementationProvider[]
+  /** `--compat` (D-54, D-66) for merged configurations: each cell's profile and display id under the mode. */
+  readonly compat?: CompatMode
 }
 
 const BASIC = /\.(json|ya?ml)$/i
@@ -89,18 +101,54 @@ const loadDefinition = async (file: string, session: Session): Promise<unknown> 
   return definition
 }
 
+/** The catalog of the options, else `@fast-lint/rulesets`' (both loaded on first use). */
+export const catalogOf = async (options: LoadOptions): Promise<Catalog> =>
+  options.catalog ?? (await (await import("@fast-lint/rulesets")).loadCatalog())
+
+/** The implementations of the options, else `@fast-lint/rulesets`' native ones (loaded on first use). */
+const implementationsOf = async (options: LoadOptions): Promise<readonly ImplementationProvider[]> =>
+  options.implementations ?? (await (await import("@fast-lint/rulesets")).loadNativeImplementations())
+
+const builtinsOf = async (options: LoadOptions): Promise<Readonly<Record<string, Ruleset>>> =>
+  options.builtins ?? (await defaultBuiltins())
+
 /** A native configuration (`fast-lint.yaml`), through its front end loaded on first use. */
 const loadNative = async (file: string, io: LoaderIO, options: LoadOptions): Promise<LoadedRuleset> => {
   const { loadNativeConfig } = await import("./native/index.ts")
-  return loadNativeConfig(file, { io, builtins: async () => options.builtins ?? (await defaultBuiltins()) })
+  return loadNativeConfig(file, {
+    io,
+    builtins: () => builtinsOf(options),
+    loadSpectral: (path) => loadRuleset(path, options),
+    catalog: () => catalogOf(options),
+    ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
+    implementations: () => implementationsOf(options),
+    ...(options.compat === undefined ? {} : { compat: options.compat }),
+  })
 }
 
-/** Loads the ruleset file `file` (YAML, JSON, JavaScript or TypeScript) as Spectral's CLI does. */
+/** A `redocly.yaml`, through its front end loaded on first use. */
+const loadRedocly = async (file: string, io: LoaderIO, options: LoadOptions): Promise<LoadedRuleset> => {
+  const { loadRedoclyConfig } = await import("./redocly/index.ts")
+  return loadRedoclyConfig(file, {
+    io,
+    catalog: await catalogOf(options),
+    builtins: await builtinsOf(options),
+    implementations: await implementationsOf(options),
+    ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
+    ...(options.compat === undefined ? {} : { compat: options.compat }),
+  })
+}
+
+/**
+ * Loads the configuration `file`: a Spectral ruleset (YAML, JSON, JavaScript or TypeScript) as Spectral's CLI does, a
+ * `fast-lint.yaml`, or a `redocly.yaml`.
+ */
 export const loadRuleset = async (file: string, options: LoadOptions = {}): Promise<LoadedRuleset> => {
   const io: LoaderIO = { ...defaultIO, ...options.io }
   const source = isUrl(file) ? file : resolve(file)
   if (isUrl(source)) checkRemote(source, options.allowRemote ?? false)
   else if (isNativeConfigFile(source)) return loadNative(source, io, options)
+  else if (isRedoclyConfigFile(source)) return loadRedocly(source, io, options)
   const session: Session = { io, options, files: new Set(), inProgress: new Map(), contexts: new Map() }
   const definition = await loadDefinition(source, session)
   const sourceContext = session.contexts.get(source)
@@ -110,4 +158,40 @@ export const loadRuleset = async (file: string, options: LoadOptions = {}): Prom
     files: [...session.files],
     ...(options.ignoreRuleProperties === undefined ? {} : { ignoreRuleProperties: options.ignoreRuleProperties }),
   })
+}
+
+/**
+ * Loads vendor configuration files found together (a Spectral ruleset and a `redocly.yaml`, without `fast-lint.yaml`):
+ * one file loads as `loadRuleset` does; several merge without an order (D-55).
+ */
+export const loadVendorFiles = async (files: readonly string[], options: LoadOptions = {}): Promise<LoadedRuleset> => {
+  const [only] = files
+  if (files.length === 1 && only !== undefined) return loadRuleset(only, options)
+  const { loadVendorLayers } = await import("./layers/vendors.ts")
+  const io: LoaderIO = { ...defaultIO, ...options.io }
+  return loadVendorLayers(
+    files.map((file) => resolve(file)),
+    {
+      io,
+      catalog: await catalogOf(options),
+      builtins: await builtinsOf(options),
+      implementations: await implementationsOf(options),
+      ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
+      ...(options.compat === undefined ? {} : { compat: options.compat }),
+      loadSpectral: (file) => loadRuleset(file, options),
+    },
+  )
+}
+
+/** What a loaded configuration sets, per catalog rule and file (`fast-lint config print`). */
+export const describeConfiguration = async (
+  loaded: LoadedRuleset,
+  options: LoadOptions = {},
+): Promise<ConfigReport> => {
+  const [{ configReport }, { nativeLayerOf }] = await Promise.all([
+    import("./layers/report.ts"),
+    import("./native/layered.ts"),
+  ])
+  const catalog = await catalogOf(options)
+  return configReport(catalog, loaded, (item) => nativeLayerOf(catalog, item))
 }

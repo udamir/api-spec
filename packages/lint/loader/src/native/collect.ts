@@ -5,7 +5,7 @@
 import { getProp, isPlainObject, type JsonPath } from "@fast-lint/core"
 import { located, RulesetValidationError, type SourceContext } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
-import { extendsEntry, readConfigFile, type ConfigFile } from "./files.ts"
+import { extendsEntry, readConfigFile, type ConfigFile, type ExtendsMode } from "./files.ts"
 import { withPath } from "./validate.ts"
 
 /** Where a value is written: for errors. */
@@ -20,17 +20,23 @@ export type Operation =
       readonly name: string
       readonly definition: Readonly<Record<string, unknown>>
       readonly place: Place
+      /** The file's top-level `formats`: the default of its rules. */
+      readonly formats?: unknown
     }
   | { readonly kind: "set"; readonly name: string; readonly value: unknown; readonly place: Place }
 
+/** A built-in ruleset or a Spectral ruleset file the configuration extends. */
 export interface BuiltinUse {
+  /** The built-in name, or the Spectral ruleset's path. */
   readonly name: string
-  readonly mode: "recommended" | "all" | "off"
+  readonly kind: "builtin" | "ruleset"
+  readonly mode: ExtendsMode
   readonly place: Place
 }
 
 export interface Collected {
   readonly root: ConfigFile
+  /** Built-in and Spectral rulesets, in `extends` order. */
   readonly builtins: BuiltinUse[]
   readonly operations: Operation[]
   /** Every file read. */
@@ -46,12 +52,17 @@ export const errorAt = (place: Place, message: string, code: RulesetValidationEr
 const listOf = (value: unknown): readonly unknown[] =>
   Array.isArray(value) ? value : value === undefined ? [] : [value]
 
-/** The rule definitions and settings of one file's `rules`, in order. */
-export const ruleOperations = (rules: unknown, context: SourceContext, base: JsonPath): Operation[] =>
+/** The rule definitions and settings of one file's `rules`, in order (`formats`: the file's default formats). */
+export const ruleOperations = (
+  rules: unknown,
+  context: SourceContext,
+  base: JsonPath,
+  formats?: unknown,
+): Operation[] =>
   Object.entries(isPlainObject(rules) ? rules : {}).map(([name, value]): Operation => {
     const place = { context, path: [...base, name] }
     return isPlainObject(value) && "on" in value
-      ? { kind: "define", name, definition: value, place }
+      ? { kind: "define", name, definition: value, place, formats }
       : { kind: "set", name, value: isPlainObject(value) ? value["severity"] : value, place }
   })
 
@@ -71,7 +82,9 @@ const collectExtends = async (config: ConfigFile, session: Session): Promise<voi
     const place = { context: config.context, path: listed ? ["extends", index] : ["extends"] }
     const resolved = await extendsEntry(entry, config.file, session.io)
     if (resolved.kind === "invalid") session.errors.push(errorAt(place, resolved.message, "invalid-extend-definition"))
-    else if (resolved.kind === "builtin") session.builtins.push({ name: resolved.name, mode: resolved.mode, place })
+    else if (resolved.kind === "builtin") session.builtins.push({ ...resolved, place })
+    else if (resolved.kind === "ruleset")
+      session.builtins.push({ kind: "ruleset", name: resolved.file, mode: resolved.mode, place })
     else for (const file of resolved.files) if (!session.seen.has(file)) await collectFile(file, false, session)
   }
 }
@@ -81,7 +94,7 @@ async function collectFile(file: string, root: boolean, session: Session): Promi
   session.files.push(file)
   const config = await readConfigFile(file, root, session.io)
   await collectExtends(config, session)
-  session.operations.push(...ruleOperations(config.data["rules"], config.context, ["rules"]))
+  session.operations.push(...ruleOperations(config.data["rules"], config.context, ["rules"], config.data["formats"]))
   return config
 }
 

@@ -4,9 +4,10 @@
 import { stat } from "node:fs/promises"
 import { isAbsolute, resolve } from "node:path"
 import { itemAt, type LintResult } from "@fast-lint/core"
-import { createLinter, VERSION, type Linter } from "fast-lint"
+import { configReport, createLinter, VERSION, type Linter } from "fast-lint"
 import { resultCacheBase } from "./cache-dir.ts"
-import { commandOf, type LintSettings } from "./command.ts"
+import { commandOf, type Command, type LintSettings } from "./command.ts"
+import { configJson, configText } from "./config.ts"
 import { CliError, EXIT_ERROR, fail } from "./failure.ts"
 import type { CliIO } from "./io.ts"
 import { report, type Outcome } from "./output.ts"
@@ -43,6 +44,7 @@ const checkRulesetFile = async (ruleset: string, cwd: string): Promise<void> => 
 const loadBase = async (linter: Linter, settings: LintSettings, io: CliIO): Promise<boolean> => {
   if (settings.ruleset !== undefined) await checkRulesetFile(settings.ruleset, io.cwd)
   const base = await linter.ruleset()
+  if (!settings.quiet) for (const note of base?.notes ?? []) await io.stderr(`Note: ${note}\n`)
   if (base !== undefined && settings.verbose) {
     const rules = Object.values(base.ruleset.rules)
     const enabled = rules.filter((rule) => rule.enabled !== false && rule.severity !== -1).length
@@ -136,10 +138,31 @@ const lintCommand = async (settings: LintSettings, io: CliIO): Promise<number> =
   return report(outcome, settings, io)
 }
 
+const NO_CONFIGURATION =
+  "No configuration file: documents are linted with the built-in ruleset of their format, protobuf modules with their buf.yaml\n"
+
+/** `config print`: the configuration of the working directory (or `--ruleset`) as text or JSON. */
+const configCommand = async (command: Extract<Command, { kind: "config" }>, io: CliIO): Promise<number> => {
+  try {
+    if (command.ruleset !== undefined) await checkRulesetFile(command.ruleset, io.cwd)
+    const described = await configReport({
+      cwd: io.cwd,
+      ...(command.ruleset === undefined ? {} : { ruleset: command.ruleset }),
+    })
+    await io.stdout(
+      described === undefined ? NO_CONFIGURATION : command.json ? configJson(described) : configText(described, io.cwd),
+    )
+    return 0
+  } catch (error) {
+    return fail(error, false, io)
+  }
+}
+
 /** Runs the command line `argv` (without the node and script arguments) and returns the exit status. */
 export const run = async (argv: readonly string[], io: CliIO): Promise<number> => {
   const command = commandOf(argv, io.stdinIsTTY)
   if (command.kind === "lint") return lintCommand(command.settings, io)
+  if (command.kind === "config") return configCommand(command, io)
   if (command.kind === "usage") {
     await io.stderr(command.message === "" ? `${command.help}\n` : `${command.help}\n\n${command.message}\n`)
     return EXIT_ERROR

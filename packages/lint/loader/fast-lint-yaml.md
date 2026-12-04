@@ -32,11 +32,18 @@ overrides:
 
 | Member | Value |
 |---|---|
-| `extends` | a string or a list: a built-in ruleset name (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`, any name the host registers), `[name, mode]` with `recommended` (default), `all` or `off`, or a path to a rule file or a directory of rule files. Built-in rulesets are compiled with Spectral's `extends` semantics; rule files are read before the file that extends them, each once (cycles end). |
-| `rules` | rule id → a declarative rule (an object with `on`), or a setting of a rule defined earlier (`error`, `warn`, `info`, `hint`, `off`, `0`–`3`, or `{ severity }`). A later definition of the same id replaces the earlier one; `off` disables a rule and keeps its severity; a severity enables it. A setting for an unknown rule is an error. |
+| `extends` | a string or a list: a built-in ruleset name (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`, any name the host registers), `[name, mode]` with `recommended` (default), `all` or `off`, a path to a Spectral ruleset (a `.spectral.*` file, a JavaScript or TypeScript module, a URL, or a YAML/JSON file with Spectral's members or a rule with `given`; also `[path, mode]`), or a path to a rule file or a directory of rule files. Built-in and Spectral rulesets are compiled together with Spectral's `extends` semantics (an extended Spectral ruleset's `overrides` do not apply, as in Spectral); rule files are read before the file that extends them, each once (cycles end). |
+| `rules` | rule id → a declarative rule (an object with `on`), or a setting (`error`, `warn`, `info`, `hint`, `off`, `0`–`3`, or `{ severity }`) of a rule defined earlier (by its name, or the result code of its IR rules) or of a catalog rule (its canonical id, or a vendor id every vendor means the same rules by, D-65). A later definition of the same id replaces the earlier one; `off` disables a rule and keeps its severity; a severity enables it. A setting naming neither is an error. |
+| `formats` | the default `formats` of the declarative rules of this file (in rule files too). |
+| `parserOptions` | `{ duplicateKeys, incompatibleValues }`: the severities of the parser's diagnostics, as in Spectral rulesets. |
+| `import` | vendor configuration files merged below this one (design 14 §14.5): `.spectral.*` and `redocly.yaml` by name, any other file as `{ file, dialect: spectral \| redocly }`. Each is compiled with its own tool's semantics into a layer of catalog settings; per cell, an explicit setting (a file's `rules`, version sections, overrides) beats a preset one (`extends`), then this file beats the imports and a later import beats an earlier one. |
 | `apis` | the APIs of the repository: `{ name, entry \| glob, rules? }`. A document belongs to the APIs whose `entry` is its path or whose `glob` matches it (relative to the configuration's directory). |
 | `overrides` | `{ apis?, files?, rules }`: settings for the documents of the APIs whose names match `apis` (glob patterns) or whose paths match `files` (Spectral's override globs). |
 | `description`, `x-…` | documentation and extensions, ignored. |
+
+A configuration that sets catalog rules its IR does not have, or imports vendor files, is merged as layers; `fast-lint config print` shows each catalog rule's winning setting and the files that set it.
+
+On protobuf modules the module's `buf.yaml` is the base: this file's declarative rules are added and its settings applied on top (by `protoapi-*` name or buf id); the settings of what it extends do not apply there. Spectral and Redocly configurations lint JSON and YAML documents only.
 
 A document's settings are applied over `rules` in this order: the `rules` of every API it belongs to, in `apis` order, then every matching override, in order. Rule files (the files `extends` names) may hold `extends`, `rules`, `description` and `x-` members only.
 
@@ -63,12 +70,12 @@ A check selects a subject on the node and applies assertions to it:
 | neither | the node itself. |
 | `keys: true` | the subject is the list of the object's keys; failures of item assertions are reported at the key's member. |
 | `formats` | the check applies only to these families or formats (others pass). |
-| `optional: true` | value assertions pass on an absent subject. |
+| `optional: true` | accepted for compatibility; value assertions are skipped on an absent subject anyway (D-69). |
 | `message` | replaces the messages of this check's failures. |
 | `not` | a nested check (on the same node) that must fail. |
 | `name: …`, `deprecated: …` (any canonical property) | shorthand: a value is `{ property, const: value }`, an object is `{ property, … }`. `when: { deprecated: true }`, `when: { name: { pattern: "Id$" } }`. |
 
-An absent subject (an undefined property or member) fails value and member assertions with `must be defined` in `then`, unless the check is `optional` or holds a presence assertion, which then decides alone. In `when`, an absent subject fails the check.
+On an absent subject (an undefined property or member) value and member assertions are skipped, as Spectral and Redocly skip absent values (D-69): presence is required only through a presence assertion (`defined: true`, `truthy`, `nonEmpty`), which decides alone. A `when` check of value assertions on an absent subject therefore passes, as Redocly's `where`.
 
 ### Assertions
 
@@ -100,6 +107,6 @@ Messages are Spectral's where a Spectral core function does the same check, so r
 
 ## Differences from Spectral and Redocly
 
-- Spectral's `given` matches only what exists, so its value functions never see an absent value; a declarative check reports `must be defined` unless it is `optional` (decision proposed with this format).
+- Like Spectral (whose `given` matches only what exists) and Redocly, a value assertion on an absent subject is skipped (D-69); write `defined: true` to require the member.
 - `field: "@key"` with a value assertion prints the key; Spectral prints the value at the key's path (`Object{}`).
 - Redocly's assertion set maps onto this vocabulary (`defined`, `pattern`, `notPattern`, `enum`, `const`, `disallowed`, `nonEmpty`, `minLength`, `maxLength`, `casing`, `sortOrder`, `mutuallyExclusive`, `mutuallyRequired`, `requireAny` → `or`, `required` → `requireAll`, `contains`, `ref`, `schema`); its messages, subject locators, `where` chains and key locations are the converter's part (STATUS stage C7).

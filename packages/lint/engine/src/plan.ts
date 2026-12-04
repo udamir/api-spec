@@ -15,6 +15,7 @@ import type {
   SpectralRule,
 } from "@fast-lint/core"
 import { familyOf } from "@fast-lint/model"
+import { overrideSeverity } from "./override.ts"
 import { QueryPlan, validateJsonPath } from "@fast-lint/query"
 
 export type Formats = ReadonlySet<Format> | null
@@ -78,7 +79,7 @@ export const matchesFormat = (ruleFormats: readonly Format[] | null, formats: Fo
  */
 export const isActive = (rule: Rule, ruleset: Ruleset): boolean =>
   (rule.enabled !== false && rule.severity !== -1) ||
-  ruleset.locationOverrides.some((override) => Object.hasOwn(override.rules, rule.name))
+  ruleset.locationOverrides.some((override) => overrideSeverity(override.rules, rule) !== undefined)
 
 const viewSeverity = (severity: SeverityOrOff): RuleView["severity"] => (severity === -1 ? 1 : severity)
 

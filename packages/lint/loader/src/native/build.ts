@@ -14,16 +14,22 @@ const DEFAULT_PARSER_OPTIONS: ParserOptions = { duplicateKeys: 0, incompatibleVa
 
 const EMPTY: Ruleset = { rules: {}, formats: [], parserOptions: DEFAULT_PARSER_OPTIONS, locationOverrides: [] }
 
-/** The built-in rulesets the configuration extends, compiled together as one Spectral `extends` list. */
+/**
+ * The built-in and Spectral rulesets the configuration extends, compiled together as one Spectral `extends` list
+ * (`rulesets`: the Spectral rulesets by path, loaded; one that failed to load is left out).
+ */
 export const extendBuiltins = (
   uses: readonly BuiltinUse[],
   builtins: Readonly<Record<string, Ruleset>>,
   errors: RulesetValidationError[],
+  rulesets: ReadonlyMap<string, Ruleset> = new Map(),
 ): Ruleset => {
   const entries = uses.flatMap((use) => {
-    const ruleset = Object.hasOwn(builtins, use.name) ? builtins[use.name] : undefined
+    const builtin = Object.hasOwn(builtins, use.name) ? builtins[use.name] : undefined
+    const ruleset = use.kind === "ruleset" ? rulesets.get(use.name) : builtin
     if (ruleset === undefined) {
-      errors.push(errorAt(use.place, `unknown built-in ruleset "${use.name}"`, "invalid-extend-definition"))
+      if (use.kind === "builtin")
+        errors.push(errorAt(use.place, `unknown built-in ruleset "${use.name}"`, "invalid-extend-definition"))
       return []
     }
     const input = new CompiledInput(ruleset, use.name)
@@ -54,7 +60,7 @@ const define = (
     return declarativeRule({
       name,
       on: definition["on"],
-      formats: stringsOf(definition["formats"]),
+      formats: stringsOf(definition["formats"]) ?? stringsOf(operation.formats),
       when: definition["when"],
       // oxlint-disable-next-line unicorn/no-thenable -- the rule member `then`
       then: definition["then"],
@@ -74,11 +80,21 @@ const define = (
   }
 }
 
-/** Applies severity settings to the rules; a setting naming no rule is an error. */
+/** The rules a setting names: the rule of that name, else every rule with that result code (`x`, `x#2`, …). */
+export const namedRules = (rules: Readonly<Record<string, Rule>>, name: string): Rule[] => {
+  const rule = Object.hasOwn(rules, name) ? rules[name] : undefined
+  return rule === undefined ? Object.values(rules).filter((item) => item.code === name) : [rule]
+}
+
+/**
+ * Applies the operations to the rules: definitions compile, settings change the rules they name. A setting naming no
+ * rule goes to `unknown` (a catalog id, resolved by the caller, or an unknown rule).
+ */
 export const applySettings = (
   rules: Record<string, Rule>,
   operations: readonly Operation[],
   errors: RulesetValidationError[],
+  unknown: Operation[],
 ): void => {
   for (const operation of operations) {
     if (operation.kind === "define") {
@@ -86,12 +102,17 @@ export const applySettings = (
       if (rule !== undefined) rules[operation.name] = rule
       continue
     }
-    const rule = Object.hasOwn(rules, operation.name) ? rules[operation.name] : undefined
-    if (rule === undefined)
-      errors.push(errorAt(operation.place, `unknown rule "${operation.name}"`, "invalid-rule-definition"))
-    else rules[operation.name] = withSetting(rule, operation.value)
+    const named = namedRules(rules, operation.name)
+    for (const rule of named) rules[rule.name] = withSetting(rule, operation.value)
+    if (named.length === 0) unknown.push(operation)
   }
 }
+
+/** The `unknown rule` error of a setting. */
+export const unknownRule = (
+  operation: Operation,
+  message = `unknown rule "${operation.name}"`,
+): RulesetValidationError => errorAt(operation.place, message, "invalid-rule-definition")
 
 /** The ruleset's formats: those of the extended rulesets, then every format declarative rules can see. */
 export const formatsOf = (base: Ruleset): Ruleset["formats"] => [

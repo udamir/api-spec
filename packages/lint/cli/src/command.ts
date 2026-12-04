@@ -5,8 +5,15 @@ import { itemAt } from "@fast-lint/core"
 import { isFormatName, type FormatName } from "@fast-lint/reporters"
 import { isCompatMode, type CompatMode } from "fast-lint"
 import { invalidChoices, parseArgs, type ParsedArgs, type Value } from "./args.ts"
-import { GLOBAL_OPTIONS, isEncoding, isFailSeverity, LINT_OPTIONS, type FailSeverity } from "./options.ts"
-import { lintHelp, mainHelp } from "./usage.ts"
+import {
+  CONFIG_OPTIONS,
+  GLOBAL_OPTIONS,
+  isEncoding,
+  isFailSeverity,
+  LINT_OPTIONS,
+  type FailSeverity,
+} from "./options.ts"
+import { configHelp, lintHelp, mainHelp } from "./usage.ts"
 
 export interface LintSettings {
   /** Documents and globs; empty when stdin is read. */
@@ -44,6 +51,7 @@ export type Command =
   | { readonly kind: "version" }
   | { readonly kind: "usage"; readonly help: string; readonly message: string }
   | { readonly kind: "lint"; readonly settings: LintSettings }
+  | { readonly kind: "config"; readonly ruleset: string | undefined; readonly json: boolean }
 
 const STDOUT = "<stdout>"
 
@@ -166,8 +174,22 @@ const lintCommand = (args: ParsedArgs, stdinIsTTY: boolean): Command => {
   return error === undefined ? { kind: "lint", settings: settingsOf(args, stdin, outputs) } : usage(error)
 }
 
+const configUsage = (message: string): Command => ({ kind: "usage", help: configHelp(), message })
+
+/** `config print [--ruleset <file>] [--json]`. */
+const configCommand = (argv: readonly string[]): Command => {
+  const args = parseArgs(argv, [...GLOBAL_OPTIONS, ...CONFIG_OPTIONS])
+  if (args.values.get("help") === true) return { kind: "help", text: configHelp() }
+  if (args.unknown.length > 0) return configUsage(unknownMessage(args.unknown))
+  const [, sub, ...rest] = args.positionals
+  if (sub !== "print" || rest.length > 0)
+    return configUsage(sub === undefined ? "Missing command: print" : `Unknown command: ${[sub, ...rest].join(" ")}`)
+  return { kind: "config", ruleset: text(args.values, "ruleset"), json: flag(args.values, "json") }
+}
+
 /** What the arguments ask for. `stdinIsTTY`: without documents, stdin is read unless it is a terminal. */
 export const commandOf = (argv: readonly string[], stdinIsTTY: boolean): Command => {
+  if (parseArgs(argv, [...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]).positionals[0] === "config") return configCommand(argv)
   const args = parseArgs(argv, [...GLOBAL_OPTIONS, ...LINT_OPTIONS])
   const command = args.positionals[0]
   if (args.values.get("version") === true) return { kind: "version" }
