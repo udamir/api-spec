@@ -159,7 +159,7 @@ export const jsonSchemaDraft2020_12: Format = draft("draft2020-12", "JSON Schema
 // Arazzo and ProtoAPI -------------------------------------------------------------------------------------------
 
 export const arazzo1_0: Format = define("Arazzo 1.0.x", matches("arazzo", /^1\.0(?:\.[0-9]*)?$/), {
-  family: "unknown",
+  family: "arazzo",
   version: null,
 })
 
@@ -213,9 +213,9 @@ export const detectFormats = (
   return found
 }
 
-const FAMILY_ORDER: readonly FormatFamily[] = ["protoapi", "openapi", "asyncapi", "json-schema"]
+const FAMILY_ORDER: readonly FormatFamily[] = ["protoapi", "openapi", "asyncapi", "arazzo", "json-schema"]
 
-/** The API family of detected formats: ProtoAPI, OpenAPI, AsyncAPI, JSON Schema in that priority, else `unknown`. */
+/** The API family of detected formats: ProtoAPI, OpenAPI, AsyncAPI, Arazzo, JSON Schema in that priority, else `unknown`. */
 export const familyOf = (formats: Iterable<Format>): FormatFamily => {
   const families = new Set<FormatFamily>()
   for (const format of formats) {

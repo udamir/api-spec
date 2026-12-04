@@ -14,7 +14,12 @@ import { loadAsyncApiSpecs, loadOasSchemas } from "./schemas.ts"
 
 describe("builtinRulesets", () => {
   it("holds the built-in rulesets by their extends name", () => {
-    expect(Object.keys(builtinRulesets)).toEqual(["spectral:oas", "spectral:asyncapi", "fast-lint:protoapi"])
+    expect(Object.keys(builtinRulesets)).toEqual([
+      "spectral:oas",
+      "spectral:asyncapi",
+      "spectral:arazzo",
+      "fast-lint:protoapi",
+    ])
     expect(builtinRulesets["spectral:oas"]).toBe(oasRuleset)
     expect(builtinRulesets["spectral:asyncapi"]).toBe(asyncApiRuleset)
     expect(builtinRulesets["fast-lint:protoapi"]).toBe(protoapiRuleset)

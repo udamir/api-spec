@@ -18,6 +18,11 @@
       "types": "./dist/assert.d.mts",
       "default": "./dist/assert.mjs"
     },
+    "./arazzo": {
+      "source": "./src/arazzo/index.ts",
+      "types": "./dist/arazzo.d.mts",
+      "default": "./dist/arazzo.mjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

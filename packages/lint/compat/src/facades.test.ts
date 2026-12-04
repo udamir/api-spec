@@ -2,7 +2,7 @@
 import { createRequire } from "node:module"
 import type { Rule, Ruleset, SpectralRule } from "@fast-lint/core"
 import { coreFunctions } from "@fast-lint/functions"
-import { oas2, oas3 } from "@fast-lint/model"
+import { arazzo1_0, oas2, oas3 } from "@fast-lint/model"
 import { describe, expect, it } from "vite-plus/test"
 import {
   DEFAULT_PARSER_OPTIONS,
@@ -216,11 +216,19 @@ describe("@stoplight/spectral-rulesets facade", () => {
     ).not.toHaveProperty("aliases")
   })
 
-  it("builds oas and asyncapi from the built-in rulesets once", () => {
+  it("builds oas, asyncapi and arazzo from the built-in rulesets once", () => {
     const oas: unknown = Reflect.get(spectralRulesets, "oas")
     expect(oas).toHaveProperty("rules")
     expect(Reflect.get(spectralRulesets, "oas")).toBe(oas)
-    expect(Object.keys(spectralRulesets)).toEqual(["oas", "asyncapi"])
+    expect(Object.keys(spectralRulesets)).toEqual(["oas", "asyncapi", "arazzo"])
+    const arazzo = Reflect.get(spectralRulesets, "arazzo") as { formats: unknown[]; rules: Record<string, unknown> }
+    expect(arazzo.formats).toEqual([arazzo1_0])
+    expect(Object.keys(arazzo.rules)).toHaveLength(22)
+    expect(arazzo.rules["arazzo-workflow-stepId-unique"]).toMatchObject({
+      severity: 0,
+      given: ["$.workflows[*]"],
+      then: [{ function: expect.objectContaining({ name: "arazzoStepIdUniqueness" }) }],
+    })
     expect(Object.keys(spectralModules)).toContain("@stoplight/types")
   })
 })

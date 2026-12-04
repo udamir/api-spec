@@ -2,7 +2,6 @@
 // mode `off`, `rules: { <rule>: true }`) as IR, and one fixture document parsed, bundled and linted by the engine.
 
 import type { Format, LintResult, Rule, Ruleset } from "@fast-lint/core"
-import { arazzo1_0 } from "@fast-lint/model"
 import { bundle } from "@fast-lint/resolver"
 import { lint } from "@fast-lint/engine"
 import { parseDocument, parseJson, parseYaml } from "@fast-lint/adapters"
@@ -12,9 +11,6 @@ export interface FixtureRuleset {
   readonly extends: readonly (readonly [string, string])[]
   readonly rules: Readonly<Record<string, boolean>>
 }
-
-/** The rulesets the fixtures extend that fast-lint does not ship: their formats only (every rule is off). */
-const FOREIGN_FORMATS: Readonly<Record<string, readonly Format[]>> = { "spectral:arazzo": [arazzo1_0] }
 
 const cache = new Map<string, Ruleset>()
 
@@ -31,8 +27,9 @@ export const fixtureRuleset = (definition: FixtureRuleset): Ruleset => {
   for (const [name, mode] of definition.extends) {
     if (mode !== "off") throw new Error(`mode ${mode}`)
     const ruleset = builtinRulesets[name]
-    for (const format of ruleset?.formats ?? FOREIGN_FORMATS[name] ?? []) formats.add(format)
-    for (const [ruleName, rule] of Object.entries(ruleset?.rules ?? {})) rules[ruleName] = { ...rule, enabled: false }
+    if (ruleset === undefined) throw new Error(`unknown ruleset ${name}`)
+    for (const format of ruleset.formats) formats.add(format)
+    for (const [ruleName, rule] of Object.entries(ruleset.rules)) rules[ruleName] = { ...rule, enabled: false }
   }
   for (const [ruleName, on] of Object.entries(definition.rules)) {
     const rule = rules[ruleName]

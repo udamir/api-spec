@@ -186,6 +186,7 @@ export const KIND_PREFIX: Readonly<Record<FormatFamily, string>> = {
   asyncapi: "asyncapi",
   protoapi: "proto",
   "json-schema": "schema",
+  arazzo: "arazzo",
   unknown: "unknown",
 }
 

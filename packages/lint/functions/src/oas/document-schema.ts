@@ -41,7 +41,8 @@ const suggestion = (input: unknown, error: AjvError, allowed: readonly unknown[]
   return best === null ? "" : `. Did you mean "${best}"?`
 }
 
-const toResult = (input: unknown, error: AjvError): FunctionResult => {
+/** One Ajv error as Spectral's document-schema functions word it (also `arazzoDocumentSchema`'s `processError`). */
+export const toResult = (input: unknown, error: AjvError): FunctionResult => {
   const path = error.instancePath === "" ? [] : error.instancePath.slice(1).split("/")
   const property = path.length === 0 ? null : itemAt(path, path.length - 1)
   if (error.keyword === "additionalProperties") {

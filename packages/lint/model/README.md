@@ -11,7 +11,7 @@ Format detection (Spectral's formats plus ProtoAPI), kind trees for OpenAPI 2.0â
 | `protoapi` | `ProtoAPI 0.x`: a plain object whose `protoapi` is a string `0.<minor>[.<patch>]` |
 | `ALL_FORMATS` | every format above (Spectral's export order, then `protoapi`) |
 | `detectFormats(data, formats = ALL_FORMATS, source = null): ReadonlySet<Format>` | the formats that match, in the order given; empty when none does (Spectral then sets `document.formats` to null and reports `unrecognized-format`) |
-| `familyOf(formats): FormatFamily` | `protoapi`, `openapi`, `asyncapi`, `json-schema` in that priority, else `unknown` (Arazzo and custom formats) |
+| `familyOf(formats): FormatFamily` | `protoapi`, `openapi`, `asyncapi`, `arazzo`, `json-schema` in that priority, else `unknown` (custom formats); Arazzo has no kind tree |
 | `versionOf(formats): string \| null` | the most specific version of the family's formats: `"2.0"`, `"3.1"`, `"2.6"`, `"3.0"`; the major (`"3"`, `"2"`, `"0"`) when only the major format matched; the draft for JSON Schema; null otherwise |
 | `buildModel(data, formats = detectFormats(data), options = {}): Model` | the model of a raw, bundled document (all references local); the kind tree is chosen by `familyOf`/`versionOf` of `formats` |
 | `ModelOptions` | `tagServices`: OpenAPI tags are `Service`s (off); `summaryFallback`: `description` falls back to `summary` (off) |
@@ -22,7 +22,7 @@ Format detection (Spectral's formats plus ProtoAPI), kind trees for OpenAPI 2.0â
 | `typeOf(field): ModelNode \| undefined` | the definition of a field's type: the target of a reference field or of its `items` reference, the message or enum of a ProtoAPI field (also of a repeated item or a map value); undefined for an inline or scalar type |
 | `casing(name): Casing \| undefined` | the first of `flat`, `camel`, `pascal`, `kebab`, `snake`, `cobol`, `macro` whose Spectral `casing` pattern (digits allowed) matches |
 | `isCasing(name, casing)` | `name` matches Spectral's pattern for `casing` |
-| `convert(name, to: Casing \| FormatFamily)` | `name` in a casing, or in the field-name convention of a family (camel for OpenAPI, AsyncAPI, JSON Schema; snake for ProtoAPI; unchanged for `unknown`) |
+| `convert(name, to: Casing \| FormatFamily)` | `name` in a casing, or in the field-name convention of a family (camel for OpenAPI, AsyncAPI, JSON Schema, Arazzo; snake for ProtoAPI; unchanged for `unknown`) |
 | `words(name)`, `asciiLower`, `asciiUpper` | the word split `convert` uses (ASCII separators, camel boundaries, acronyms: `HTTPServer` â†’ `HTTP`, `Server`) and ASCII-only case mapping |
 | `CanonicalKind`, `CanonicalType`, `Casing` | types |
 

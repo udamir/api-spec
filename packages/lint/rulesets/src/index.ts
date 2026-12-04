@@ -2,6 +2,8 @@
 // `fast-lint:protoapi`), the `buf.yaml` configuration of the protoapi ruleset, the definitions behind them, and the
 // unified rule catalog (loaded on first use).
 
+import { ARAZZO_DEFINITION } from "./arazzo/definition.ts"
+import { arazzoRuleset } from "./arazzo/ruleset.ts"
 import { ASYNCAPI_DEFINITION } from "./asyncapi/definition.ts"
 import { compileBuiltinRuleset } from "./compile.ts"
 import { builtinFunctions } from "./functions.ts"
@@ -17,7 +19,8 @@ export { builtinFunctions, documentSchemaFunctions } from "./functions.ts"
 export { DEFAULT_BUF_CONFIG, type BufLintConfig } from "./protoapi/config.ts"
 export { protoapiRuleName, protoapiRulesetFor, type ProtoapiOptions } from "./protoapi/ruleset.ts"
 export { FORMAT_WORLDS } from "./worlds.ts"
-export { ASYNCAPI_DEFINITION, OAS_DEFINITION }
+export { arazzoFunctions, arazzoRuleset, loadArazzoSchemas } from "./arazzo/ruleset.ts"
+export { ARAZZO_DEFINITION, ASYNCAPI_DEFINITION, OAS_DEFINITION }
 export type {
   AliasDefinition,
   AliasTarget,
@@ -41,9 +44,12 @@ export const asyncApiRuleset: BuiltinRuleset = compile("spectral:asyncapi", ASYN
 /** `fast-lint:protoapi` with buf's defaults (no `buf.yaml`: version v1, `DEFAULT`). */
 export const protoapiRuleset: BuiltinRuleset = protoapiRulesetFor(undefined)
 
-/** The built-in rulesets by the name a ruleset's `extends` uses. */
+/** The built-in rulesets by the name a ruleset's `extends` uses (`spectral:arazzo` is compiled on first read). */
 export const builtinRulesets: Readonly<Record<string, BuiltinRuleset>> = Object.freeze({
   "spectral:oas": oasRuleset,
   "spectral:asyncapi": asyncApiRuleset,
+  get "spectral:arazzo"(): BuiltinRuleset {
+    return arazzoRuleset()
+  },
   "fast-lint:protoapi": protoapiRuleset,
 })

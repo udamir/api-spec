@@ -248,17 +248,18 @@ describe("familyOf and versionOf", () => {
     [{ protoapi: "0.1" }, "protoapi", "0"],
     [{ $schema: "http://json-schema.org/draft-07/schema#" }, "json-schema", "draft7"],
     [{ type: "object" }, "json-schema", null],
-    [{ arazzo: "1.0.0" }, "unknown", null],
+    [{ arazzo: "1.0.0" }, "arazzo", null],
     [{}, "unknown", null],
   ])("%j is %s %s", (doc, family, version) => {
     expect(formats.familyOf(detected(doc))).toBe(family)
     expect(formats.versionOf(detected(doc))).toBe(version)
   })
 
-  it("prefers ProtoAPI, OpenAPI, AsyncAPI, JSON Schema and ignores unknown formats", () => {
+  it("prefers ProtoAPI, OpenAPI, AsyncAPI, Arazzo, JSON Schema and ignores unknown formats", () => {
     const custom = Object.assign(() => true, { displayName: "Custom" })
     expect(formats.familyOf([formats.jsonSchemaLoose, formats.aas2, formats.oas3])).toBe("openapi")
     expect(formats.familyOf([formats.oas3, formats.protoapi])).toBe("protoapi")
+    expect(formats.familyOf([formats.arazzo1_0, formats.jsonSchemaLoose])).toBe("arazzo")
     expect(formats.familyOf([custom])).toBe("unknown")
     expect(formats.versionOf([custom])).toBeNull()
     expect(formats.versionOf([formats.oas3_1, formats.oas3, formats.aas2_6])).toBe("3.1")

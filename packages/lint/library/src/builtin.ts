@@ -32,10 +32,11 @@ const FAMILY_DEFAULT: Readonly<Record<FormatFamily, string>> = {
   asyncapi: "spectral:asyncapi",
   protoapi: "fast-lint:protoapi",
   "json-schema": "spectral:oas",
+  arazzo: "spectral:arazzo",
   unknown: "spectral:oas",
 }
 
-/** The built-in ruleset for a document's format: OpenAPI (and anything unknown) `spectral:oas`, and so on. */
+/** The built-in ruleset for a document's format: OpenAPI (and anything unknown) `spectral:oas`, Arazzo `spectral:arazzo`, and so on. */
 export const defaultRuleset = (data: unknown): Promise<Ruleset> =>
   builtinRuleset(FAMILY_DEFAULT[familyOf(detectFormats(data))])
 

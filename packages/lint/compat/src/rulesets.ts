@@ -1,4 +1,4 @@
-// The `@stoplight/spectral-rulesets` facade: `oas`, `asyncapi` (and `arazzo` when built in) as Spectral ruleset
+// The `@stoplight/spectral-rulesets` facade: `oas`, `asyncapi` and `arazzo` as Spectral ruleset
 // definitions built from the compiled built-in rulesets of `@fast-lint/rulesets`, so a JavaScript ruleset can extend
 // them, read their rules and change them (IBM's ruleset sets `oas.rules[...].formats`) as with Spectral's objects.
 // Each `given` target of a rule becomes a scoped alias with one target, which applies exactly when the target does.
@@ -59,9 +59,6 @@ export const toDefinition = (ruleset: Ruleset): Definition => {
   return Object.keys(aliases).length === 0 ? { formats, rules } : { formats, aliases, rules }
 }
 
-const builtin = (name: string): BuiltinRuleset | undefined =>
-  Object.hasOwn(builtinRulesets, name) ? builtinRulesets[name] : undefined
-
 const definitions = new WeakMap<Ruleset, Definition>()
 
 /** The definition of a built-in ruleset, built once (the same object for every import, as Spectral's module). */
@@ -73,13 +70,23 @@ const definitionOf = (ruleset: Ruleset): Definition => {
   return definition
 }
 
+/** The built-in ruleset, read on first access of its member (`spectral:arazzo` is compiled when first read). */
+const memberOf = (name: string) => ({
+  enumerable: true,
+  get: (): Definition => {
+    const ruleset: BuiltinRuleset | undefined = builtinRulesets[name]
+    /* v8 ignore next -- only names of `builtinRulesets` become members */
+    if (ruleset === undefined) throw new Error(`no built-in ruleset ${name}`)
+    return definitionOf(ruleset)
+  },
+})
+
 /** The members of `@stoplight/spectral-rulesets` the facade provides (those built in), built on first access. */
 export const spectralRulesets: Readonly<Record<string, unknown>> = Object.defineProperties(
   {},
   Object.fromEntries(
-    Object.entries(NAMES).flatMap(([member, name]) => {
-      const ruleset = builtin(name)
-      return ruleset === undefined ? [] : [[member, { enumerable: true, get: () => definitionOf(ruleset) }]]
-    }),
+    Object.entries(NAMES)
+      .filter(([, name]) => Object.hasOwn(builtinRulesets, name))
+      .map(([member, name]) => [member, memberOf(name)]),
   ),
 )

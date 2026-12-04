@@ -23,16 +23,17 @@ describe("built-in rulesets", () => {
     expect(isBuiltinName("spectral:oas")).toBe(true)
     expect(isBuiltinName("fast-lint:protoapi")).toBe(true)
     expect(isBuiltinName("./spectral:oas")).toBe(false)
-    await expect(builtinRuleset("spectral:arazzo")).rejects.toThrow("Unknown built-in ruleset spectral:arazzo")
+    await expect(builtinRuleset("spectral:unknown")).rejects.toThrow("Unknown built-in ruleset spectral:unknown")
     await expect(builtinRuleset("toString")).rejects.toMatchObject({ code: "ruleset-not-found" })
   })
 
   it("chooses the ruleset of the document's format", async () => {
-    const { oasRuleset, asyncApiRuleset, protoapiRuleset } = await rulesetsModule()
+    const { oasRuleset, asyncApiRuleset, protoapiRuleset, builtinRulesets } = await rulesetsModule()
     expect(await defaultRuleset({ openapi: "3.1.0" })).toBe(oasRuleset)
     expect(await defaultRuleset({ asyncapi: "2.6.0" })).toBe(asyncApiRuleset)
     expect(await defaultRuleset({ protoapi: "0.1.0" })).toBe(protoapiRuleset)
     expect(await defaultRuleset({ $schema: "http://json-schema.org/draft-07/schema#" })).toBe(oasRuleset)
+    expect(await defaultRuleset({ arazzo: "1.0.0" })).toBe(builtinRulesets["spectral:arazzo"])
     expect(await defaultRuleset("text")).toBe(oasRuleset)
   })
 

@@ -39,6 +39,7 @@ export const FUNCTION_NAMES: ReadonlyMap<unknown, string> = (() => {
   ])
     add(name, dist(`asyncapi/functions/${name}`).default)
   add("asyncApiDocumentSchema", dist("asyncapi/functions/asyncApiDocumentSchema").asyncApiDocumentSchema)
+  for (const [name, fn] of Object.entries(dist("arazzo/functions"))) add(name, fn)
   return names
 })()
 

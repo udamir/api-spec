@@ -54,11 +54,12 @@ const JOIN: Readonly<Record<Casing, (parts: readonly string[]) => string>> = {
   macro: (parts) => parts.map(asciiUpper).join("_"),
 }
 
-/** The field-name convention of a family: camel for OpenAPI, AsyncAPI and JSON Schema, snake for ProtoAPI. */
+/** The field-name convention of a family: camel for OpenAPI, AsyncAPI, JSON Schema and Arazzo, snake for ProtoAPI. */
 const FAMILY_CASING: Readonly<Record<FormatFamily, Casing | undefined>> = {
   openapi: "camel",
   asyncapi: "camel",
   "json-schema": "camel",
+  arazzo: "camel",
   protoapi: "snake",
   unknown: undefined,
 }
