@@ -1,0 +1,1399 @@
+{
+  "versions": {"@graphql-eslint/eslint-plugin":"4.4.2","eslint":"10.15.0","graphql":"16.15.0"},
+  "presets": ["schema-recommended","schema-all","schema-relay"],
+  "rules": [
+    {
+      "id": "alphabetize",
+      "category": ["Schema","Operations"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {
+        "schema-all": [
+          "error",
+          {
+            "definitions": true,
+            "fields": ["ObjectTypeDefinition","InterfaceTypeDefinition","InputObjectTypeDefinition"],
+            "values": true,
+            "arguments": ["FieldDefinition","Field","DirectiveDefinition","Directive"],
+            "groups": ["id","*","createdAt","updatedAt"]
+          }
+        ]
+      },
+      "mapping": {
+        "class": "L",
+        "needs": "member order as written; definition order (source facts) for `definitions`",
+        "kinds": "gql:Object, gql:Interface, gql:InputObject (fields), gql:Enum (values), gql:Field/gql:Operation/gql:Directive args, directive usages, gql:Document (definitions)",
+        "note": "options name AST kinds (`fields`, `arguments`), translated at load; `groups` ordering"
+      },
+      "messages": {"alphabetize":"{{ currNode }} should be before {{ prevNode }}"},
+      "options": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "fields": {
+              "type": "array",
+              "uniqueItems": true,
+              "minItems": 1,
+              "items": {"enum":["ObjectTypeDefinition","InterfaceTypeDefinition","InputObjectTypeDefinition"]},
+              "description": "Fields of `type`, `interface`, and `input`."
+            },
+            "values": {"type":"boolean","description":"Values of `enum`."},
+            "selections": {
+              "type": "array",
+              "uniqueItems": true,
+              "minItems": 1,
+              "items": {"enum":["OperationDefinition","FragmentDefinition"]},
+              "description": "Selections of `fragment` and operations `query`, `mutation` and `subscription`."
+            },
+            "variables": {"type":"boolean","description":"Variables of operations `query`, `mutation` and `subscription`."},
+            "arguments": {
+              "type": "array",
+              "uniqueItems": true,
+              "minItems": 1,
+              "items": {"enum":["FieldDefinition","Field","DirectiveDefinition","Directive"]},
+              "description": "Arguments of fields and directives."
+            },
+            "definitions": {
+              "type": "boolean",
+              "description": "Definitions – `type`, `interface`, `enum`, `scalar`, `input`, `union` and `directive`."
+            },
+            "groups": {
+              "type": "array",
+              "uniqueItems": true,
+              "minItems": 2,
+              "items": {"type":"string"},
+              "description": "Order group. Example: `['...', 'id', '*', '{']` where:\n- `...` stands for fragment spreads\n- `id` stands for field with name `id`\n- `*` stands for everything else\n- `{` stands for fields `selection set`"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "description-style",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {"class":"S","needs":"description style (block or inline) per node","kinds":"every described node"},
+      "messages": {},
+      "options": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {"style":{"enum":["block","inline"],"default":"block"}}
+        }
+      }
+    },
+    {
+      "id": "executable-definitions",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "ExecutableDefinitionsRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "fields-on-correct-type",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "FieldsOnCorrectTypeRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "fragments-on-composite-type",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "FragmentsOnCompositeTypesRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "input-name",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-all":"error"},
+      "mapping": {
+        "class": "L",
+        "needs": "root type by name (`Mutation`, `Query`), argument type name",
+        "kinds": "gql:Operation (mutation, query), gql:Argument"
+      },
+      "messages": {},
+      "options": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "checkInputType": {
+              "type": "boolean",
+              "default": false,
+              "description": "Check that the input type name follows the convention \\<mutationName>Input"
+            },
+            "caseSensitiveInputType": {
+              "type": "boolean",
+              "default": true,
+              "description": "Allow for case discrepancies in the input type name"
+            },
+            "checkQueries": {"type":"boolean","default":false,"description":"Apply the rule to Queries"},
+            "checkMutations": {"type":"boolean","default":true,"description":"Apply the rule to Mutations"}
+          }
+        }
+      }
+    },
+    {
+      "id": "known-argument-names",
+      "category": ["Schema","Operations"],
+      "inScope": true,
+      "graphqlJs": "KnownArgumentNamesRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "X",
+        "needs": "directive definitions vs directive usages' arguments",
+        "kinds": "directive usages, gql:Directive"
+      },
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "known-directives",
+      "category": ["Schema","Operations"],
+      "inScope": true,
+      "graphqlJs": "KnownDirectivesRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "X",
+        "needs": "directive definitions and locations vs usages",
+        "kinds": "directive usages, gql:Directive",
+        "note": "`ignoreClientDirectives` applies to operations only"
+      },
+      "messages": {},
+      "options": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ignoreClientDirectives"],
+          "properties": {
+            "ignoreClientDirectives": {"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string"}}
+          }
+        }
+      }
+    },
+    {
+      "id": "known-fragment-names",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "KnownFragmentNamesRule",
+      "requiresSchema": true,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "known-type-names",
+      "category": ["Schema","Operations"],
+      "inScope": true,
+      "graphqlJs": "KnownTypeNamesRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "X",
+        "needs": "type definitions vs type references (gqlapi must keep unknown references)",
+        "kinds": "every type usage, components"
+      },
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "lone-anonymous-operation",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "LoneAnonymousOperationRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "lone-executable-definition",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {"lone-executable-definition":"{{name}} should be in a separate file."},
+      "options": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "ignore": {
+              "type": "array",
+              "uniqueItems": true,
+              "minItems": 1,
+              "items": {"enum":["fragment","query","mutation","subscription"]},
+              "maxItems": 3,
+              "description": "Allow certain definitions to be placed alongside others."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "lone-schema-definition",
+      "category": ["Schema"],
+      "inScope": true,
+      "graphqlJs": "LoneSchemaDefinitionRule",
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {"class":"S","needs":"duplicate `schema` definitions","kinds":"gql:Document"},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "match-document-filename",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {
+        "MATCH_EXTENSION": "File extension \"{{ fileExtension }}\" don't match extension \"{{ expectedFileExtension }}\"",
+        "MATCH_STYLE": "Unexpected filename \"{{ filename }}\". Rename it to \"{{ expectedFilename }}\""
+      },
+      "options": {
+        "definitions": {
+          "asString": {
+            "enum": ["camelCase","PascalCase","snake_case","UPPER_CASE","kebab-case","matchDocumentStyle"],
+            "description": "One of: `camelCase`, `PascalCase`, `snake_case`, `UPPER_CASE`, `kebab-case`, `matchDocumentStyle`"
+          },
+          "asObject": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "style": {
+                "enum": ["camelCase","PascalCase","snake_case","UPPER_CASE","kebab-case","matchDocumentStyle"],
+                "description": "One of: `camelCase`, `PascalCase`, `snake_case`, `UPPER_CASE`, `kebab-case`, `matchDocumentStyle`"
+              },
+              "suffix": {"type":"string"},
+              "prefix": {"type":"string"}
+            }
+          }
+        },
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "fileExtension": {"enum":[".gql",".graphql"]},
+            "query": {"oneOf":[{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}]},
+            "mutation": {"oneOf":[{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}]},
+            "subscription": {"oneOf":[{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}]},
+            "fragment": {"oneOf":[{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}]}
+          }
+        }
+      }
+    },
+    {
+      "id": "naming-convention",
+      "category": ["Schema","Operations"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {
+        "schema-recommended": [
+          "error",
+          {
+            "types": "PascalCase",
+            "FieldDefinition": "camelCase",
+            "InputValueDefinition": "camelCase",
+            "Argument": "camelCase",
+            "DirectiveDefinition": "camelCase",
+            "EnumValueDefinition": "UPPER_CASE",
+            "FieldDefinition[parent.name.value=Query]": {"forbiddenPrefixes":["query","get"],"forbiddenSuffixes":["Query"]},
+            "FieldDefinition[parent.name.value=Mutation]": {"forbiddenPrefixes":["mutation"],"forbiddenSuffixes":["Mutation"]},
+            "FieldDefinition[parent.name.value=Subscription]": {"forbiddenPrefixes":["subscription"],"forbiddenSuffixes":["Subscription"]},
+            "EnumTypeDefinition,EnumTypeExtension": {"forbiddenPrefixes":["Enum"],"forbiddenSuffixes":["Enum"]},
+            "InterfaceTypeDefinition,InterfaceTypeExtension": {"forbiddenPrefixes":["Interface"],"forbiddenSuffixes":["Interface"]},
+            "UnionTypeDefinition,UnionTypeExtension": {"forbiddenPrefixes":["Union"],"forbiddenSuffixes":["Union"]},
+            "ObjectTypeDefinition,ObjectTypeExtension": {"forbiddenPrefixes":["Type"],"forbiddenSuffixes":["Type"]}
+          }
+        ],
+        "schema-all": [
+          "error",
+          {
+            "types": "PascalCase",
+            "FieldDefinition": "camelCase",
+            "InputValueDefinition": "camelCase",
+            "Argument": "camelCase",
+            "DirectiveDefinition": "camelCase",
+            "EnumValueDefinition": "UPPER_CASE",
+            "FieldDefinition[parent.name.value=Query]": {"forbiddenPrefixes":["query","get"],"forbiddenSuffixes":["Query"]},
+            "FieldDefinition[parent.name.value=Mutation]": {"forbiddenPrefixes":["mutation"],"forbiddenSuffixes":["Mutation"]},
+            "FieldDefinition[parent.name.value=Subscription]": {"forbiddenPrefixes":["subscription"],"forbiddenSuffixes":["Subscription"]},
+            "EnumTypeDefinition,EnumTypeExtension": {"forbiddenPrefixes":["Enum"],"forbiddenSuffixes":["Enum"]},
+            "InterfaceTypeDefinition,InterfaceTypeExtension": {"forbiddenPrefixes":["Interface"],"forbiddenSuffixes":["Interface"]},
+            "UnionTypeDefinition,UnionTypeExtension": {"forbiddenPrefixes":["Union"],"forbiddenSuffixes":["Union"]},
+            "ObjectTypeDefinition,ObjectTypeExtension": {"forbiddenPrefixes":["Type"],"forbiddenSuffixes":["Type"]}
+          }
+        ]
+      },
+      "mapping": {
+        "class": "L",
+        "needs": "names; parent type name for `[parent.name.value=…]` selectors",
+        "kinds": "gql:Object, gql:Interface, gql:Union, gql:Scalar, gql:InputObject, gql:Enum, gql:Field, gql:Operation, gql:Argument, gql:InputField, gql:EnumValue, gql:Directive",
+        "note": "kind keys and the certified selector subset compiled to kinds + `when`; other esquery selectors rejected"
+      },
+      "messages": {},
+      "options": {
+        "definitions": {
+          "asString": {
+            "enum": ["camelCase","PascalCase","snake_case","UPPER_CASE"],
+            "description": "One of: `camelCase`, `PascalCase`, `snake_case`, `UPPER_CASE`"
+          },
+          "asObject": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "style": {
+                "enum": ["camelCase","PascalCase","snake_case","UPPER_CASE"],
+                "description": "One of: `camelCase`, `PascalCase`, `snake_case`, `UPPER_CASE`"
+              },
+              "prefix": {"type":"string"},
+              "suffix": {"type":"string"},
+              "forbiddenPatterns": {
+                "type": "array",
+                "uniqueItems": true,
+                "minItems": 1,
+                "items": {"type":"object"},
+                "description": "Should be of instance of `RegEx`"
+              },
+              "requiredPattern": {"type":"object","description":"Should be of instance of `RegEx`"},
+              "forbiddenPrefixes": {
+                "type": "array",
+                "uniqueItems": true,
+                "minItems": 1,
+                "items": {"type":"string"},
+                "description": "> [!WARNING]\n>\n> This option is deprecated and will be removed in the next major release. Use [`forbiddenPatterns`](#forbiddenpatterns-array) instead."
+              },
+              "forbiddenSuffixes": {
+                "type": "array",
+                "uniqueItems": true,
+                "minItems": 1,
+                "items": {"type":"string"},
+                "description": "> [!WARNING]\n>\n> This option is deprecated and will be removed in the next major release. Use [`forbiddenPatterns`](#forbiddenpatterns-array) instead."
+              },
+              "requiredPrefixes": {
+                "type": "array",
+                "uniqueItems": true,
+                "minItems": 1,
+                "items": {"type":"string"},
+                "description": "> [!WARNING]\n>\n> This option is deprecated and will be removed in the next major release. Use [`requiredPattern`](#requiredpattern-object) instead."
+              },
+              "requiredSuffixes": {
+                "type": "array",
+                "uniqueItems": true,
+                "minItems": 1,
+                "items": {"type":"string"},
+                "description": "> [!WARNING]\n>\n> This option is deprecated and will be removed in the next major release. Use [`requiredPattern`](#requiredpattern-object) instead."
+              },
+              "ignorePattern": {"type":"string","description":"Option to skip validation of some words, e.g. acronyms"}
+            }
+          }
+        },
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "types": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "Includes:\n- `ObjectTypeDefinition`\n- `InterfaceTypeDefinition`\n- `EnumTypeDefinition`\n- `ScalarTypeDefinition`\n- `InputObjectTypeDefinition`\n- `UnionTypeDefinition`"
+            },
+            "Argument": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#Argument)."
+            },
+            "DirectiveDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#DirectiveDefinition)."
+            },
+            "EnumTypeDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#EnumTypeDefinition)."
+            },
+            "EnumValueDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#EnumValueDefinition)."
+            },
+            "FieldDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#FieldDefinition)."
+            },
+            "FragmentDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#FragmentDefinition)."
+            },
+            "InputObjectTypeDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#InputObjectTypeDefinition)."
+            },
+            "InputValueDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#InputValueDefinition)."
+            },
+            "InterfaceTypeDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#InterfaceTypeDefinition)."
+            },
+            "ObjectTypeDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#ObjectTypeDefinition)."
+            },
+            "OperationDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#OperationDefinition)."
+            },
+            "ScalarTypeDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#ScalarTypeDefinition)."
+            },
+            "UnionTypeDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#UnionTypeDefinition)."
+            },
+            "VariableDefinition": {
+              "oneOf": [{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}],
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#VariableDefinition)."
+            },
+            "allowLeadingUnderscore": {"type":"boolean","default":false},
+            "allowTrailingUnderscore": {"type":"boolean","default":false}
+          },
+          "patternProperties": {
+            "^(Argument|DirectiveDefinition|EnumTypeDefinition|EnumValueDefinition|FieldDefinition|FragmentDefinition|InputObjectTypeDefinition|InputValueDefinition|InterfaceTypeDefinition|ObjectTypeDefinition|OperationDefinition|ScalarTypeDefinition|UnionTypeDefinition|VariableDefinition)(.+)?$": {"oneOf":[{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asObject"}]}
+          },
+          "description": "> It's possible to use a [`selector`](https://eslint.org/docs/developer-guide/selectors) that starts with allowed `ASTNode` names which are described below.\n>\n> Paste or drop code into the editor in [ASTExplorer](https://astexplorer.net) and inspect the generated AST to compose your selector.\n>\n> Example: pattern property `FieldDefinition[parent.name.value=Query]` will match only fields for type `Query`."
+        }
+      }
+    },
+    {
+      "id": "no-anonymous-operations",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {
+        "no-anonymous-operations": "Anonymous GraphQL operations are forbidden. Make sure to name your {{ operation }}!"
+      },
+      "options": []
+    },
+    {
+      "id": "no-deprecated",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {"no-deprecated":"{{ type }} is marked as deprecated in your GraphQL schema (reason: {{ reason }})"},
+      "options": []
+    },
+    {
+      "id": "no-duplicate-fields",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {"no-duplicate-fields":"{{ type }} `{{ fieldName }}` defined multiple times."},
+      "options": []
+    },
+    {
+      "id": "no-fragment-cycles",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "NoFragmentCyclesRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "no-hashtag-description",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {"class":"S","needs":"`#` comments directly before definitions and members","kinds":"gql:Document"},
+      "messages": {
+        "HASHTAG_COMMENT": "Unexpected GraphQL descriptions as hashtag `#` for {{ nodeName }}.\nPrefer using `\"\"\"` for multiline, or `\"` for a single line description."
+      },
+      "options": []
+    },
+    {
+      "id": "no-one-place-fragments",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": false,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {
+        "no-one-place-fragments": "Fragment `{{fragmentName}}` used only once. Inline him in \"{{filePath}}\"."
+      },
+      "options": []
+    },
+    {
+      "id": "no-root-type",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-all":["error",{"disallow":["mutation","subscription"]}]},
+      "mapping": {
+        "class": "L",
+        "needs": "root type names from the schema",
+        "kinds": "gql:Document (root types)",
+        "note": "reports each `type`/`extend type` of the root (source facts)"
+      },
+      "messages": {},
+      "options": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["disallow"],
+          "properties": {
+            "disallow": {"type":"array","uniqueItems":true,"minItems":1,"items":{"enum":["mutation","subscription"]}}
+          }
+        }
+      }
+    },
+    {
+      "id": "no-scalar-result-type-on-mutation",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-all":"error"},
+      "mapping": {"class":"C","needs":"kind of the referenced result type","kinds":"gql:Operation (mutation)"},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "no-typename-prefix",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "L",
+        "needs": "parent type name",
+        "kinds": "gql:Object, gql:Interface (fields)",
+        "note": "extension nodes are separate AST nodes in graphql-eslint, merged by gqlapi (source facts)"
+      },
+      "messages": {
+        "NO_TYPENAME_PREFIX": "Field \"{{ fieldName }}\" starts with the name of the parent type \"{{ typeName }}\""
+      },
+      "options": []
+    },
+    {
+      "id": "no-undefined-variables",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "NoUndefinedVariablesRule",
+      "requiresSchema": true,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "no-unreachable-types",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "X",
+        "needs": "reachability from the root types and directive definitions (graphql-eslint `getReachableTypes`)",
+        "kinds": "gql:Object, gql:Interface, gql:Union, gql:Scalar, gql:InputObject, gql:Enum",
+        "note": "≈ unused components"
+      },
+      "messages": {"no-unreachable-types":"{{ type }} `{{ typeName }}` is unreachable."},
+      "options": []
+    },
+    {
+      "id": "no-unused-fields",
+      "category": ["Schema"],
+      "inScope": false,
+      "excluded": "schema rule that needs the operation documents (siblings)",
+      "requiresSchema": true,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {"no-unused-fields":"Field \"{{fieldName}}\" is unused"},
+      "options": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ignoredFieldSelectors": {
+              "type": "array",
+              "uniqueItems": true,
+              "minItems": 1,
+              "description": "Fields that will be ignored and are allowed to be unused.\n\nE.g. The following selector will ignore all the relay pagination fields for every connection exposed in the schema:\n```json\n[\n  \"[parent.name.value=PageInfo][name.value=/(endCursor|startCursor|hasNextPage|hasPreviousPage)/]\",\n  \"[parent.name.value=/Edge$/][name.value=cursor]\",\n  \"[parent.name.value=/Connection$/][name.value=pageInfo]\"\n]\n```\n> [!TIP]\n>\n> These fields are defined by ESLint [`selectors`](https://eslint.org/docs/developer-guide/selectors).\n> Paste or drop code into the editor in [ASTExplorer](https://astexplorer.net) and inspect the generated AST to compose your selector.",
+              "items": {"type":"string","pattern":"^\\[(.+)]$"}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "no-unused-fragments",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "NoUnusedFragmentsRule",
+      "requiresSchema": true,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "no-unused-variables",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "NoUnusedVariablesRule",
+      "requiresSchema": true,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "one-field-subscriptions",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "SingleFieldSubscriptionsRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "overlapping-fields-can-be-merged",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "OverlappingFieldsCanBeMergedRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "possible-fragment-spread",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "PossibleFragmentSpreadsRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "possible-type-extension",
+      "category": ["Schema"],
+      "inScope": true,
+      "graphqlJs": "PossibleTypeExtensionsRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {"class":"S","needs":"extensions and the kinds of their targets","kinds":"gql:Document"},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "provided-required-arguments",
+      "category": ["Schema","Operations"],
+      "inScope": true,
+      "graphqlJs": "ProvidedRequiredArgumentsRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "X",
+        "needs": "required arguments of directive definitions vs usages",
+        "kinds": "directive usages, gql:Directive"
+      },
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "relay-arguments",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-relay":"error"},
+      "mapping": {
+        "class": "C",
+        "needs": "argument types (scalar check through the referenced type)",
+        "kinds": "gql:Field, gql:Operation returning `…Connection`"
+      },
+      "messages": {
+        "MISSING_ARGUMENTS": "A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both."
+      },
+      "options": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "includeBoth": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enforce including both forward and backward pagination arguments"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "relay-connection-types",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-relay":"error"},
+      "mapping": {
+        "class": "C",
+        "needs": "`edges`/`pageInfo` field types",
+        "kinds": "gql:Object (and other kinds named `…Connection`)"
+      },
+      "messages": {
+        "MUST_BE_OBJECT_TYPE": "Connection type must be an Object type.",
+        "MUST_HAVE_CONNECTION_SUFFIX": "Connection type must have `Connection` suffix.",
+        "MUST_CONTAIN_FIELD_EDGES": "Connection type must contain a field `edges` that return a list type.",
+        "MUST_CONTAIN_FIELD_PAGE_INFO": "Connection type must contain a field `pageInfo` that return a non-null `PageInfo` Object type.",
+        "EDGES_FIELD_MUST_RETURN_LIST_TYPE": "`edges` field must return a list type.",
+        "PAGE_INFO_FIELD_MUST_RETURN_NON_NULL_TYPE": "`pageInfo` field must return a non-null `PageInfo` Object type."
+      },
+      "options": []
+    },
+    {
+      "id": "relay-edge-types",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-relay":"error"},
+      "mapping": {
+        "class": "C",
+        "needs": "the edge types reached from connections, `Node` interface, list item types",
+        "kinds": "gql:Object"
+      },
+      "messages": {
+        "MESSAGE_MUST_BE_OBJECT_TYPE": "Edge type must be an Object type.",
+        "MESSAGE_MISSING_EDGE_SUFFIX": "Edge type must have \"Edge\" suffix.",
+        "MESSAGE_LIST_TYPE_ONLY_EDGE_TYPE": "A list type should only wrap an edge type.",
+        "MESSAGE_SHOULD_IMPLEMENTS_NODE": "Edge type's field `node` must implement `Node` interface."
+      },
+      "options": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "withEdgeSuffix": {"type":"boolean","default":true,"description":"Edge type name must end in \"Edge\"."},
+            "shouldImplementNode": {
+              "type": "boolean",
+              "default": true,
+              "description": "Edge type's field `node` must implement `Node` interface."
+            },
+            "listTypeCanWrapOnlyEdgeType": {"type":"boolean","default":true,"description":"A list type should only wrap an edge type."}
+          }
+        }
+      }
+    },
+    {
+      "id": "relay-page-info",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-relay":"error"},
+      "mapping": {
+        "class": "C",
+        "needs": "the `PageInfo` type and its field types; reports a missing `PageInfo` at the document start",
+        "kinds": "gql:Document, gql:Object"
+      },
+      "messages": {
+        "MESSAGE_MUST_EXIST": "The server must provide a `PageInfo` object.",
+        "MESSAGE_MUST_BE_OBJECT_TYPE": "`PageInfo` must be an Object type."
+      },
+      "options": []
+    },
+    {
+      "id": "require-deprecation-date",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-all":"error"},
+      "mapping": {
+        "class": "L",
+        "needs": "`@deprecated` arguments; the current date (`can be removed` after the date)",
+        "kinds": "deprecated elements (directive usages)",
+        "note": "results depend on the day of the run"
+      },
+      "messages": {
+        "MESSAGE_REQUIRE_DATE": "Directive \"@deprecated\" must have a deletion date for {{ nodeName }}",
+        "MESSAGE_INVALID_FORMAT": "Deletion date must be in format \"DD/MM/YYYY\" for {{ nodeName }}",
+        "MESSAGE_INVALID_DATE": "Invalid \"{{ deletionDate }}\" deletion date for {{ nodeName }}",
+        "MESSAGE_CAN_BE_REMOVED": "{{ nodeName }} сan be removed"
+      },
+      "options": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {"type":"object","additionalProperties":false,"properties":{"argumentName":{"type":"string"}}}
+      }
+    },
+    {
+      "id": "require-deprecation-reason",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "L",
+        "needs": "`@deprecated(reason:)` usage",
+        "kinds": "deprecated elements (directive usages)"
+      },
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "require-description",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {
+        "schema-recommended": ["error",{"types":true,"DirectiveDefinition":true,"rootField":true}],
+        "schema-all": ["error",{"types":true,"DirectiveDefinition":true,"rootField":true}]
+      },
+      "mapping": {
+        "class": "L",
+        "needs": "descriptions; root type names for `rootField`",
+        "kinds": "gql:Object, gql:Interface, gql:Union, gql:Scalar, gql:InputObject, gql:Enum, gql:Field, gql:Operation, gql:InputField, gql:Argument, gql:EnumValue, gql:Directive",
+        "note": "kind options and `ignoredSelectors` (esquery) translated at load"
+      },
+      "messages": {"require-description":"Description is required for {{ nodeName }}"},
+      "options": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "types": {
+              "type": "boolean",
+              "enum": [true],
+              "description": "Includes:\n- `ObjectTypeDefinition`\n- `InterfaceTypeDefinition`\n- `EnumTypeDefinition`\n- `ScalarTypeDefinition`\n- `InputObjectTypeDefinition`\n- `UnionTypeDefinition`"
+            },
+            "rootField": {
+              "type": "boolean",
+              "enum": [true],
+              "description": "Definitions within `Query`, `Mutation`, and `Subscription` root types."
+            },
+            "ignoredSelectors": {
+              "type": "array",
+              "uniqueItems": true,
+              "minItems": 1,
+              "items": {"type":"string"},
+              "description": "Ignore specific selectors\n> [!TIP]\n>\n> These fields are defined by ESLint [`selectors`](https://eslint.org/docs/developer-guide/selectors).\n> Paste or drop code into the editor in [ASTExplorer](https://astexplorer.net) and inspect the generated AST to compose your selector."
+            },
+            "DirectiveDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#DirectiveDefinition)."
+            },
+            "EnumTypeDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#EnumTypeDefinition)."
+            },
+            "EnumValueDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#EnumValueDefinition)."
+            },
+            "FieldDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#FieldDefinition)."
+            },
+            "InputObjectTypeDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#InputObjectTypeDefinition)."
+            },
+            "InputValueDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#InputValueDefinition)."
+            },
+            "InterfaceTypeDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#InterfaceTypeDefinition)."
+            },
+            "ObjectTypeDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#ObjectTypeDefinition)."
+            },
+            "OperationDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#OperationDefinition).\n\n> [!WARNING]\n>\n> You must use only comment syntax `#` and not description syntax `\"\"\"` or `\"`."
+            },
+            "ScalarTypeDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#ScalarTypeDefinition)."
+            },
+            "UnionTypeDefinition": {
+              "type": "boolean",
+              "description": "> [!NOTE]\n>\n> Read more about this kind on [spec.graphql.org](https://spec.graphql.org/October2021/#UnionTypeDefinition)."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "require-field-of-type-query-in-mutation-result",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-all":"error"},
+      "mapping": {
+        "class": "C",
+        "needs": "fields of the referenced mutation result type",
+        "kinds": "gql:Operation (mutation)"
+      },
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "require-import-fragment",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": false,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {
+        "require-import-fragment": "Expected \"{{fragmentName}}\" fragment to be imported.",
+        "add-import-expression": "Add import expression for \"{{fragmentName}}\"."
+      },
+      "options": []
+    },
+    {
+      "id": "require-nullable-fields-with-oneof",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-all":"error"},
+      "mapping": {"class":"L","needs":"`@oneOf` usage, field nullability","kinds":"gql:Object, gql:InputObject"},
+      "messages": {"require-nullable-fields-with-oneof":"{{ nodeName }} must be nullable when \"@oneOf\" is in use"},
+      "options": []
+    },
+    {
+      "id": "require-nullable-result-in-root",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-all":"error"},
+      "mapping": {
+        "class": "L",
+        "needs": "root type names, result nullability, the referenced type's name",
+        "kinds": "gql:Operation (query, mutation)"
+      },
+      "messages": {"require-nullable-result-in-root":"Unexpected non-null result {{ resultType }} in {{ rootType }}"},
+      "options": []
+    },
+    {
+      "id": "require-selections",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": true,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {
+        "require-selections": "Field{{ pluralSuffix }} {{ fieldName }} must be selected when it's available on a type.\nInclude it in your selection set{{ addition }}."
+      },
+      "options": {
+        "definitions": {
+          "asString": {"type":"string"},
+          "asArray": {"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string"}}
+        },
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fieldName": {"oneOf":[{"$ref":"#/definitions/asString"},{"$ref":"#/definitions/asArray"}],"default":"id"},
+            "requireAllFields": {"type":"boolean","description":"Whether all fields of `fieldName` option must be included."}
+          }
+        }
+      }
+    },
+    {
+      "id": "require-type-pattern-with-oneof",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-all":"error"},
+      "mapping": {"class":"L","needs":"`@oneOf` usage, field names","kinds":"gql:Object"},
+      "messages": {
+        "require-type-pattern-with-oneof": "{{ nodeName }} is defined as output with \"@oneOf\" and must be defined with \"{{ fieldName }}\" field"
+      },
+      "options": []
+    },
+    {
+      "id": "scalar-leafs",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "ScalarLeafsRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "selection-set-depth",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": false,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {},
+      "options": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxDepth"],
+          "properties": {
+            "maxDepth": {"type":"number"},
+            "ignore": {"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string"}}
+          }
+        }
+      }
+    },
+    {
+      "id": "strict-id-in-types",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "L",
+        "needs": "root type names, field types",
+        "kinds": "gql:Object",
+        "note": "visits definitions only (not extensions)"
+      },
+      "messages": {},
+      "options": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "acceptedIdNames": {"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string"},"default":["id"]},
+            "acceptedIdTypes": {"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string"},"default":["ID"]},
+            "exceptions": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "types": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "minItems": 1,
+                  "items": {"type":"string"},
+                  "description": "This is used to exclude types with names that match one of the specified values."
+                },
+                "suffixes": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "minItems": 1,
+                  "items": {"type":"string"},
+                  "description": "This is used to exclude types with names with suffixes that match one of the specified values."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "unique-argument-names",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "UniqueArgumentNamesRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "unique-directive-names",
+      "category": ["Schema"],
+      "inScope": true,
+      "graphqlJs": "UniqueDirectiveNamesRule",
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {"class":"S","needs":"duplicate directive definitions","kinds":"gql:Document"},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "unique-directive-names-per-location",
+      "category": ["Schema","Operations"],
+      "inScope": true,
+      "graphqlJs": "UniqueDirectivesPerLocationRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "X",
+        "needs": "`repeatable` of the directive definition vs usages at one location",
+        "kinds": "directive usages"
+      },
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "unique-enum-value-names",
+      "category": ["Schema"],
+      "inScope": true,
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "X",
+        "needs": "case-insensitive duplicates among the values of one definition or extension",
+        "kinds": "gql:Enum",
+        "note": "extension nodes are separate AST nodes in graphql-eslint, merged by gqlapi (source facts)"
+      },
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "unique-field-definition-names",
+      "category": ["Schema"],
+      "inScope": true,
+      "graphqlJs": "UniqueFieldDefinitionNamesRule",
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {"class":"S","needs":"duplicate fields (lost by gqlapi's maps)","kinds":"gql:Document"},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "unique-fragment-name",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": false,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {"unique-fragment-name":"Fragment named \"{{ documentName }}\" already defined in:\n{{ summary }}"},
+      "options": []
+    },
+    {
+      "id": "unique-input-field-names",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "UniqueInputFieldNamesRule",
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "unique-operation-name",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "requiresSchema": false,
+      "requiresSiblings": true,
+      "presets": {},
+      "messages": {
+        "unique-operation-name": "Operation named \"{{ documentName }}\" already defined in:\n{{ summary }}"
+      },
+      "options": []
+    },
+    {
+      "id": "unique-operation-types",
+      "category": ["Schema"],
+      "inScope": true,
+      "graphqlJs": "UniqueOperationTypesRule",
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {
+        "class": "S",
+        "needs": "duplicate root operation types in `schema`/`extend schema`",
+        "kinds": "gql:Document"
+      },
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "unique-type-names",
+      "category": ["Schema"],
+      "inScope": true,
+      "graphqlJs": "UniqueTypeNamesRule",
+      "requiresSchema": false,
+      "requiresSiblings": false,
+      "presets": {"schema-recommended":"error","schema-all":"error"},
+      "mapping": {"class":"S","needs":"duplicate type definitions","kinds":"gql:Document"},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "unique-variable-names",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "UniqueVariableNamesRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "value-literals-of-correct-type",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "ValuesOfCorrectTypeRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "variables-are-input-types",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "VariablesAreInputTypesRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    },
+    {
+      "id": "variables-in-allowed-position",
+      "category": ["Operations"],
+      "inScope": false,
+      "excluded": "operation/document rule",
+      "graphqlJs": "VariablesInAllowedPositionRule",
+      "requiresSchema": true,
+      "requiresSiblings": false,
+      "presets": {},
+      "messages": {},
+      "options": []
+    }
+  ]
+}
