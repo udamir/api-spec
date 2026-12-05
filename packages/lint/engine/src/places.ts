@@ -13,7 +13,7 @@ import {
   type RuleLocations,
 } from "@aspec/lint-core"
 import type { Bundle, Inventory } from "@aspec/lint-resolver"
-import { closestPath, decodeSegment } from "./print.ts"
+import { closestPath, decodePath } from "./print.ts"
 import type { RawPlace, Tree } from "./sink.ts"
 
 export interface PlaceEnv {
@@ -59,7 +59,7 @@ const fromInventory = (env: PlaceEnv, path: JsonPath, resolved: boolean): Locate
 
 /** A raw path of a tree, decoded as Spectral decodes result paths. */
 export const locateInTree = (env: PlaceEnv, tree: Tree, raw: JsonPath): Located => {
-  const path = raw.map(decodeSegment)
+  const path = decodePath(raw)
   if (tree === "unresolved") {
     const closest = closestPath(env.entry.data, path)
     return { document: env.entry, path: closest, missingPropertyPath: path, member: path, sourced: true }

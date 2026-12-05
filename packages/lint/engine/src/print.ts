@@ -10,6 +10,12 @@ export const decodePointerFragment = (text: string): string =>
 export const decodeSegment = (segment: Segment): string =>
   typeof segment === "string" ? decodePointerFragment(segment) : String(segment)
 
+/** A path with every segment decoded (`decodeSegment`): the path itself when no segment changes. */
+export const decodePath = (path: JsonPath): JsonPath => {
+  for (const segment of path) if (typeof segment !== "string" || segment.includes("~")) return path.map(decodeSegment)
+  return path
+}
+
 /** spectral-runtime `printPath(path, PrintStyle.EscapedPointer)`: `#/paths/~1pets/get`. */
 export const escapedPointer = (path: JsonPath): string => pathToPointer(path.map(decodeSegment))
 

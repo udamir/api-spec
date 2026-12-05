@@ -19,10 +19,17 @@ interface MemberIndex {
   readonly last: Map<string, number>
 }
 
+interface Trail {
+  readonly segments: Segment[]
+  readonly nodes: number[]
+}
+
 export class JsonTreeIndex {
   readonly tree: JsonTree
   readonly #members = new Map<number, MemberIndex>()
   readonly #items = new Map<number, number[]>()
+  /** Per lookup, the segments of the last path found and the node after each (the root first). */
+  readonly #trails: Partial<Record<Lookup, Trail>> = {}
 
   constructor(tree: JsonTree) {
     this.tree = tree
@@ -103,13 +110,26 @@ export class JsonTreeIndex {
     return step >= 0 ? this.item(id, step) : -1
   }
 
-  /** The node at `path`, or with `closest` its deepest existing ancestor; -1 when there is none. */
+  /**
+   * The node at `path`, or with `closest` its deepest existing ancestor; -1 when there is none. The walk continues
+   * from the nodes of the segments the last path of the lookup shares: results are located in walk order, and a
+   * result's key range right after its range.
+   */
   find(path: JsonPath, closest: boolean, lookup: Lookup): number {
-    let node = 0
-    for (const segment of path) {
+    const trail = (this.#trails[lookup] ??= { segments: [], nodes: [0] })
+    const { segments, nodes } = trail
+    let common = 0
+    while (common < path.length && common < segments.length && segments[common] === path[common]) common++
+    segments.length = common
+    nodes.length = common + 1
+    let node = itemAt(nodes, common)
+    for (let i = common; i < path.length; i++) {
+      const segment = itemAt(path, i)
       const next = this.child(node, segment, lookup)
       if (next === -1) return closest ? node : -1
       node = next
+      segments.push(segment)
+      nodes.push(node)
     }
     return node
   }

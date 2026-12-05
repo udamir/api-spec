@@ -3,6 +3,7 @@
 // reached through a merged alias are read as Spectral's walk left them (`dereferenceAnchor` copies with inner aliases
 // to the anchor replaced by null), which `anchor` tracks.
 
+import { itemAt } from "@aspec/lint-core"
 import type { JsonPath, Range, Segment } from "@aspec/lint-core"
 import type { LineIndex } from "./lines.ts"
 import { isNode, isSelfReference, KIND, nodeOf } from "./yaml-ast.ts"
@@ -73,13 +74,16 @@ const lastOf = (children: readonly unknown[] | undefined, anchor: string | undef
   children === undefined || children.length === 0 ? undefined : nodeOf(effective(children[children.length - 1], anchor))
 
 export class YamlLocator {
-  readonly #root: YNode | undefined
   readonly #lines: LineIndex
   readonly #index = new WeakMap<YNode, Map<unknown, Member>>()
 
+  /** The segments of the last path found and the node after each (the root first; undefined below an undefined value). */
+  readonly #segments: Segment[] = []
+  readonly #nodes: (Located | undefined)[]
+
   constructor(root: YNode | undefined, lines: LineIndex) {
-    this.#root = root
     this.#lines = lines
+    this.#nodes = [root === undefined ? undefined : { node: root, anchor: undefined }]
   }
 
   range(path: JsonPath, closest: boolean): Range | undefined {
@@ -99,14 +103,26 @@ export class YamlLocator {
     return key === undefined ? undefined : this.#lines.range(key.startPosition, key.endPosition)
   }
 
-  /** `findNodeAtPath`. */
+  /**
+   * `findNodeAtPath`, continued from the nodes of the segments the last path shares: results are located in walk
+   * order, and a result's key range right after its range.
+   */
   find(path: JsonPath, closest: boolean): Located | undefined {
-    let current: Located | undefined = this.#root === undefined ? undefined : { node: this.#root, anchor: undefined }
-    for (const segment of path) {
+    const segments = this.#segments
+    const nodes = this.#nodes
+    let common = 0
+    while (common < path.length && common < segments.length && segments[common] === path[common]) common++
+    segments.length = common
+    nodes.length = common + 1
+    let current = nodes[common]
+    for (let i = common; i < path.length; i++) {
       if (current === undefined) return undefined
+      const segment = itemAt(path, i)
       const next = this.#step(current, segment)
       if (next === null) return closest ? current : undefined
       current = next
+      segments.push(segment)
+      nodes.push(current)
     }
     return current
   }
