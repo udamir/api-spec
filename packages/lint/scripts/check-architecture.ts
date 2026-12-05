@@ -5,7 +5,8 @@
 // 3. Startup-path rules (design P7): no Spectral, nimma or lodash import in any `src` file, and Ajv, protoapi and
 //    `@bufbuild/protobuf` and `@aspec/lint-functions/native` only through dynamic `import()`.
 // 4. Browser rule: no module the `@aspec/lint/embed` entry loads (static or dynamic imports, workspace packages
-//    followed, type-only imports skipped) imports a Node built-in (`scripts/browser-embed.ts` runs it in Chromium).
+//    followed, `@aspec/jv/examples` and `@aspec/lint-engine/tree` included, type-only imports skipped) imports a Node
+//    built-in (`scripts/browser-embed.ts` runs it in Chromium).
 // 5. Tree engine rules (design chapter 16 §16.2.1): `@aspec/lint-kinds` imports no other package of the linter (it can
 //    be extracted), and no module of the tree engine (`engine/src/tree/`) imports `@aspec/lint-model`.
 // 6. Monorepo rules: `@aspec/jv` imports no package of the linter (it has no dependencies at all), the facade
@@ -139,6 +140,8 @@ const isNodeBuiltin = (spec: string): boolean => spec.startsWith("node:") || bui
 const checkBrowserSafe = (entry: string, packages: Pkg[]): void => {
   const indexOf = new Map(packages.map((p) => [p.name, join(p.dir, "src", "index.ts")]))
   indexOf.set("@aspec/lint-library/embed", join(ROOT, "library", "src", "embedding.ts"))
+  indexOf.set("@aspec/lint-engine/tree", join(ROOT, "engine", "src", "tree", "index.ts"))
+  indexOf.set("@aspec/jv/examples", join(PACKAGES, "jv", "src", "examples.ts"))
   const seen = new Set<string>()
   const stack = [entry]
   for (let file = stack.pop(); file !== undefined; file = stack.pop()) {
