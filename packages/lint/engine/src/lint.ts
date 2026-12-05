@@ -177,6 +177,14 @@ const runModels = (run: Run, route: TreeRoute | undefined): void => {
   }
 }
 
+/** The native rules: their route loaded, what they load awaited, then run; true when the run hit the stack limit. */
+const nativeStage = async (run: Run): Promise<boolean> => {
+  const route = await treeRoute(run)
+  const loads = loadsOf(run.plan.native)
+  if (loads.length > 0) await Promise.all(loads)
+  return overflowed(() => runModels(run, route))
+}
+
 const ruleResults = (run: Run, exact: ExactFilter): LintResult[] => {
   const env: ReportEnv = {
     ...run,
@@ -236,10 +244,7 @@ export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOption
   await checkpoint(options.signal)
   if (overflowed(() => runCompat(run))) results.push(tooDeep(run.entry, "spectral"))
   await checkpoint(options.signal)
-  const route = await treeRoute(run)
-  const loads = loadsOf(run.plan.native)
-  if (loads.length > 0) await Promise.all(loads)
-  if (overflowed(() => runModels(run, route))) results.push(tooDeep(run.entry, "native"))
+  if (await nativeStage(run)) results.push(tooDeep(run.entry, "native"))
   if (run.sink.promises.length > 0) await Promise.all(run.sink.promises)
   await checkpoint(options.signal)
   run.stats.resolved = run.inventory.isResolved

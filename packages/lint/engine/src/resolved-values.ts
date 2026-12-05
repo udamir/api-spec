@@ -9,8 +9,8 @@
 // (`resolved-origin.ts`), which the result pipeline maps to the origin Spectral's mapping gives the resolved path.
 
 import { isObject, isObjectLike, setOwn, type JsonPath, type ResolvedValues } from "@aspec/lint-core"
-import { originPath, rawTarget, targetOf } from "./resolved-origin.ts"
-import { isRefNode, localTokens, References, scanSites, type Followed } from "./tree/followed.ts"
+import { originPath, targetOf } from "./resolved-origin.ts"
+import { isRefNode, localTokens, referenceLoops, References, scanSites, type Followed } from "./tree/followed.ts"
 
 type Holder = Record<string, unknown> | unknown[]
 
@@ -58,19 +58,6 @@ const dirtyOf = (root: object, sites: readonly { readonly location: readonly str
     }
   }
   return dirty
-}
-
-/** The reference's chain of `$ref` objects comes back to one of them without reaching a value. */
-const loops = (root: unknown, node: { readonly $ref: string }): boolean => {
-  const seen = new Set<object>()
-  for (let current: unknown = node; isRefNode(current);) {
-    if (seen.has(current)) return true
-    seen.add(current)
-    const target = rawTarget(root, current.$ref)
-    if (target === undefined) return false
-    current = target.value
-  }
-  return false
 }
 
 class Emitter {
@@ -130,8 +117,6 @@ class Emitter {
 
   /** A `$ref` object: its target's output, or the object as written (kept, or a pointer through a `$ref`'s members). */
   reference(node: { readonly $ref: string }, loc: Loc): unknown {
-    // a chain of references that loops without content keeps its first `$ref` as written (the graph's error)
-    if (loops(this.root, node)) return node
     const followed = this.references.follow(node, tokensOf(loc))
     if (followed === null) {
       this.keep(node)
@@ -155,7 +140,8 @@ class Emitter {
    */
   keepInner(node: object, followed: Followed): void {
     const inner = followed.value
-    if (inner === node || !isRefNode(inner) || crossed(this.root, followed.written) || loops(this.root, inner)) return
+    if (inner === node || !isRefNode(inner) || crossed(this.root, followed.written) || referenceLoops(this.root, inner))
+      return
     this.keep(inner)
   }
 }

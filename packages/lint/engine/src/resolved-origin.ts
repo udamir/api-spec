@@ -7,7 +7,7 @@
 // Spectral's mapping keeps one) maps through the result pipeline to the origin the resolved path maps to.
 
 import { fromPointer, isObjectLike, itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
-import { isRefNode, localTokens } from "./tree/followed.ts"
+import { isRefNode, localTokens, pointerLocation } from "./tree/followed.ts"
 
 /** What the mapping reads: the bundle, the entry as written, the resolved tree and the references it kept on cycles. */
 export interface OriginInput {
@@ -49,96 +49,14 @@ const crossesRef = (entry: unknown, path: JsonPath, length: number): { readonly 
   return isRefNode(piece) && Object.keys(piece).length === 1 ? { rest: 0 } : null
 }
 
-const ARRAY_INDEX = /^(?:0|[1-9]\d*)$/
-const UNSAFE = new Set(["__proto__", "constructor", "prototype"])
-
-/** api-ref-bundler's `walkTokens` for one token; undefined when the member is missing. */
-const step = (node: unknown, token: string): { readonly value: unknown } | undefined => {
-  if (Array.isArray(node))
-    return ARRAY_INDEX.test(token) && Number(token) < node.length ? { value: node[Number(token)] } : undefined
-  return isObjectLike(node) && !UNSAFE.has(token) && Object.hasOwn(node, token)
-    ? { value: Reflect.get(node, token) }
-    : undefined
-}
-
-const hasSiblings = (value: object): boolean => Object.keys(value).some((key) => key !== "$ref")
-
-const CYCLE: unique symbol = Symbol("cycle")
-
-type Target = { readonly tokens: string[]; readonly node: unknown }
-
-/**
- * A reference's target as the reference graph resolves it (api-ref-bundler's `resolveRef`, the followed walk's
- * `pointerLocation`): the pointer walked from the root, each `$ref` object on the way followed (a token may address a
- * sibling member where the `$ref` loops back or has siblings), a `$ref` object at the end followed unless it has
- * siblings; undefined where the graph fails (CYCLE where the references loop).
- */
-const resolveRef = (root: unknown, ref: string, guard: Set<string>): Target | typeof CYCLE | undefined => {
-  if (guard.has(ref)) return CYCLE
+/** A reference's target in the bundle as the reference graph resolves it (`pointerLocation`); undefined when it fails. */
+export const targetOf = (root: unknown, ref: string): { tokens: string[]; node: unknown } | undefined => {
   const tokens = localTokens(ref)
-  if (tokens === undefined) return undefined
-  guard.add(ref)
-  const target = pointerTarget(root, tokens, guard)
-  guard.delete(ref)
-  return target
-}
-
-/** A walk along a pointer: the value reached, where it is written, the next token's index. */
-interface Cursor {
-  node: unknown
-  at: string[]
-  i: number
-}
-
-/** One `$ref` object on a pointer's way: its target, or the sibling member `token`; false where the graph fails. */
-const throughRef = (root: unknown, cursor: Cursor, token: string | undefined, guard: Set<string>): boolean => {
-  const node = cursor.node
-  /* v8 ignore next -- the caller passes a `$ref` object */
-  if (!isRefNode(node)) return false
-  const inner = resolveRef(root, node.$ref, guard)
-  if (inner === undefined) return false
-  // through a sibling member: the only content a token can address where the `$ref` loops back, else merged
-  if (token !== undefined && (inner === CYCLE || hasSiblings(node)) && Object.hasOwn(node, token)) {
-    cursor.node = Reflect.get(node, token)
-    cursor.at = [...cursor.at, token]
-    cursor.i++
-    return true
-  }
-  if (inner === CYCLE) return false
-  cursor.node = inner.node
-  cursor.at = inner.tokens
-  return true
-}
-
-const pointerTarget = (root: unknown, tokens: readonly string[], guard: Set<string>): Target | undefined => {
-  const cursor: Cursor = { node: root, at: [], i: 0 }
-  for (;;) {
-    const token = tokens[cursor.i]
-    if (isRefNode(cursor.node) && (token !== undefined || !hasSiblings(cursor.node))) {
-      if (!throughRef(root, cursor, token, guard)) return undefined
-      continue
-    }
-    if (token === undefined) return { tokens: cursor.at, node: cursor.node }
-    const next = step(cursor.node, token)
-    if (next === undefined) return undefined
-    cursor.node = next.value
-    cursor.at = [...cursor.at, token]
-    cursor.i++
-  }
-}
-
-/** The raw value a local `$ref` points at (own members only); undefined when it points at nothing. */
-export const rawTarget = (root: unknown, ref: string): { readonly value: unknown } | undefined => {
-  const tokens = localTokens(ref)
-  let found: { readonly value: unknown } | undefined = tokens === undefined ? undefined : { value: root }
-  for (const token of tokens ?? []) found = found === undefined ? undefined : step(found.value, token)
-  return found
-}
-
-/** A reference's target in the bundle as the graph resolves it; undefined when it fails. */
-export const targetOf = (root: unknown, ref: string): Target | undefined => {
-  const tokens = localTokens(ref)
-  return tokens === undefined ? undefined : pointerTarget(root, tokens, new Set([ref]))
+  const location = tokens === undefined ? undefined : pointerLocation(root, tokens)
+  if (location === undefined) return undefined
+  let node = root
+  for (const token of location) node = Reflect.get(Object(node), token)
+  return { tokens: location, node }
 }
 
 interface Walker {
