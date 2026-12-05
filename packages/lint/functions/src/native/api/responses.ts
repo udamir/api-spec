@@ -4,14 +4,7 @@
 // `rules/oas3/operation-4xx-problem-details-rfc7807.ts`, `rules/common/response-contains-header.ts`,
 // `rules/oas{2,3}/response-contains-property.ts` (MIT, see NOTICE).
 
-import {
-  getProp,
-  isObject,
-  isPlainObject,
-  type JsonPath,
-  type ModelNode,
-  type NativeRuleContext,
-} from "@aspec/lint-core"
+import { getProp, isObject, isPlainObject, type JsonPath } from "@aspec/lint-core"
 import { empty, missing, quote } from "../messages.ts"
 import { reportAt, resolveSchema, schemaHasProperty } from "./schemas.ts"
 import { implementation, isRedocly, keysOf, option, resolveRef, siteKey, worded } from "./support.ts"
@@ -22,7 +15,7 @@ import { seenSet } from "./walk.ts"
 const codeRange = (code: string): string => code.replace(/^(\d)\d\d$/, (_, digit: string) => `${digit}XX`)
 
 /** The names configured for a status code: by code, then by range (`4XX`, `4xx`). */
-const namesFor = (request: NativeRuleRequest, key: string): readonly string[] => {
+export const namesFor = (request: NativeRuleRequest, key: string): readonly string[] => {
   const names = option(request, "names")
   const range = codeRange(key)
   for (const candidate of [key, range, range.toLowerCase()]) {
@@ -38,7 +31,10 @@ const located = (root: unknown, value: unknown, at: JsonPath): { value: unknown;
   getProp(value, "$ref") === undefined ? { value, path: at } : resolveRef(root, value)
 
 /** The responses of an operation by status code (Redocly's `Operation > Response`; a shared response once per code). */
-const operationResponses = (node: ModelNode, root: unknown): { key: string; value: unknown; path: JsonPath }[] => {
+export const operationResponses = (
+  node: { readonly value: unknown; readonly path: JsonPath },
+  root: unknown,
+): { key: string; value: unknown; path: JsonPath }[] => {
   const responses = getProp(node.value, "responses")
   return keysOf(responses).flatMap((key) => {
     const target = located(root, getProp(responses, key), [...node.path, "responses", key])
@@ -46,28 +42,41 @@ const operationResponses = (node: ModelNode, root: unknown): { key: string; valu
   })
 }
 
+/** A report at an absolute path, on the key. */
+export type AtKey = (message: string, at: JsonPath) => void
+
+/** The configured headers the responses of an operation lack. */
+export const missingHeaders = (
+  request: NativeRuleRequest,
+  operation: { readonly value: unknown; readonly path: JsonPath },
+  root: unknown,
+  report: AtKey,
+): void => {
+  for (const response of operationResponses(operation, root)) {
+    const headers = keysOf(getProp(response.value, "headers")).map((name) => name.toLowerCase())
+    for (const header of namesFor(request, response.key))
+      if (!headers.includes(header.toLowerCase()))
+        report(
+          worded(
+            request,
+            `Response object must contain a "${header}" header.`,
+            `Response ${quote(response.key)} has no header ${quote(header)}`,
+          ),
+          [...response.path, "headers"],
+        )
+  }
+}
+
 const containsHeaderBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:Operation"],
-  check: (node, context) => {
-    for (const response of operationResponses(node, context.root)) {
-      const headers = keysOf(getProp(response.value, "headers")).map((name) => name.toLowerCase())
-      for (const header of namesFor(request, response.key))
-        if (!headers.includes(header.toLowerCase()))
-          reportAt(context, node, {
-            message: worded(
-              request,
-              `Response object must contain a "${header}" header.`,
-              `Response ${quote(response.key)} has no header ${quote(header)}`,
-            ),
-            path: [...response.path, "headers"],
-            onKey: true,
-          })
-    }
-  },
+  check: (node, context) =>
+    missingHeaders(request, node, context.root, (message, path) =>
+      reportAt(context, node, { message, path, onKey: true }),
+    ),
 })
 
 /** The first schema level of a response: each media type's `schema` (3.x), the response's `schema` (2.0). */
-const responseSchemas = (
+export const responseSchemas = (
   root: unknown,
   response: { value: unknown; path: JsonPath },
 ): { value: unknown; path: JsonPath }[] => {
@@ -87,34 +96,44 @@ const responseSchemas = (
   })
 }
 
+/** The configured top-level properties the object schemas of the responses of an operation lack. */
+export const missingProperties = (
+  request: NativeRuleRequest,
+  operation: { readonly value: unknown; readonly path: JsonPath },
+  root: unknown,
+  report: AtKey,
+): void => {
+  for (const response of operationResponses(operation, root)) {
+    if (response.key === "204") continue
+    for (const schema of responseSchemas(root, response)) {
+      if (getProp(schema.value, "type") !== "object") continue
+      const properties = getProp(schema.value, "properties")
+      for (const name of namesFor(request, response.key))
+        if (!getProp(properties, name))
+          report(
+            worded(
+              request,
+              `Response object must contain a top-level "${name}" property.`,
+              `Response ${quote(response.key)} schema has no top-level property ${quote(name)}`,
+            ),
+            [...schema.path, "properties"],
+          )
+    }
+  }
+}
+
 const containsPropertyBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:Operation"],
-  check: (node, context) => {
-    for (const response of operationResponses(node, context.root)) {
-      if (response.key === "204") continue
-      for (const schema of responseSchemas(context.root, response)) {
-        if (getProp(schema.value, "type") !== "object") continue
-        const properties = getProp(schema.value, "properties")
-        for (const name of namesFor(request, response.key))
-          if (!getProp(properties, name))
-            reportAt(context, node, {
-              message: worded(
-                request,
-                `Response object must contain a top-level "${name}" property.`,
-                `Response ${quote(response.key)} schema has no top-level property ${quote(name)}`,
-              ),
-              path: [...schema.path, "properties"],
-              onKey: true,
-            })
-      }
-    }
-  },
+  check: (node, context) =>
+    missingProperties(request, node, context.root, (message, path) =>
+      reportAt(context, node, { message, path, onKey: true }),
+    ),
 })
 
-const PROBLEM_JSON = "application/problem+json"
+export const PROBLEM_JSON = "application/problem+json"
 
 /** A problem details media type without a `schema` (absent) or with an empty one. */
-const schemaMessage = (redocly: boolean, absent: boolean): string => {
+export const schemaMessage = (redocly: boolean, absent: boolean): string => {
   if (redocly)
     return absent
       ? "MediaType object should contain `schema` field."
@@ -123,57 +142,75 @@ const schemaMessage = (redocly: boolean, absent: boolean): string => {
 }
 
 /** A problem details schema without a `type` or `title` property. */
-const propertyMessage = (redocly: boolean, field: string): string =>
+export const propertyMessage = (redocly: boolean, field: string): string =>
   redocly
     ? `SchemaProperties object should contain \`${field}\` field.`
     : `Problem details schema has no property ${quote(field)}`
 
 /** The `application/problem+json` media type of a 4xx response: its schema has `type` and `title`. */
 const problemDetails = (
-  node: ModelNode,
-  context: NativeRuleContext,
+  root: unknown,
   media: { value: unknown; path: JsonPath },
   redocly: boolean,
+  report: AtKey,
 ): void => {
   if (!isPlainObject(media.value)) return
   const schemaRef = media.value["schema"]
   if (schemaRef === undefined || !schemaRef) {
-    const message = schemaMessage(redocly, schemaRef === undefined)
-    reportAt(context, node, { message, path: [...media.path, "schema"], onKey: true })
+    report(schemaMessage(redocly, schemaRef === undefined), [...media.path, "schema"])
     return
   }
-  const schema = resolveSchema(context.root, schemaRef, [...media.path, "schema"])
+  const schema = resolveSchema(root, schemaRef, [...media.path, "schema"])
   if (schema.value === undefined) return
   for (const field of ["type", "title"])
-    if (!schemaHasProperty(context.root, schemaRef, field))
-      reportAt(context, node, {
-        message: propertyMessage(redocly, field),
-        path: isObject(getProp(schema.value, "properties")) ? [...schema.path, "properties", field] : schema.path,
-        onKey: true,
-      })
+    if (!schemaHasProperty(root, schemaRef, field))
+      report(
+        propertyMessage(redocly, field),
+        isObject(getProp(schema.value, "properties")) ? [...schema.path, "properties", field] : schema.path,
+      )
+}
+
+/** A response (with its key at its referencing site) checked against RFC 7807, the problem details media type. */
+export interface ProblemResponse {
+  readonly key: unknown
+  readonly value: unknown
+  readonly path: JsonPath
+}
+
+/** RFC 7807 problem details of a 4xx response: `own` reports on the response's key, `report` at absolute paths. */
+export const problemResponse = (
+  request: NativeRuleRequest,
+  response: ProblemResponse,
+  root: unknown,
+  reports: { readonly own: (message: string) => void; readonly at: AtKey },
+): void => {
+  if (!/4[Xx0-9]{2}/.test(String(response.key))) return
+  const content = getProp(response.value, "content")
+  const written = getProp(content, PROBLEM_JSON)
+  if (!isObject(content) || !written) {
+    reports.own(
+      worded(
+        request,
+        "Response `4xx` must have content-type `application/problem+json`.",
+        `Response ${quote(response.key)} has no ${quote(PROBLEM_JSON)} content`,
+      ),
+    )
+    return
+  }
+  const target = getProp(written, "$ref") === undefined ? undefined : resolveRef(root, written)
+  const media = target ?? { value: written, path: [...response.path, "content", PROBLEM_JSON] }
+  problemDetails(root, media, isRedocly(request), reports.at)
 }
 
 const rfc7807Body = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => ({
   on: ["oas:Response"],
   create: seenSet,
   check: (node, context, seen) => {
-    if (!seen.first(node.value) || !/4[Xx0-9]{2}/.test(String(siteKey(node)))) return
-    const content = getProp(node.value, "content")
-    const written = getProp(content, PROBLEM_JSON)
-    if (!isObject(content) || !written) {
-      context.report({
-        message: worded(
-          request,
-          "Response `4xx` must have content-type `application/problem+json`.",
-          `Response ${quote(siteKey(node))} has no ${quote(PROBLEM_JSON)} content`,
-        ),
-        onKey: true,
-      })
-      return
-    }
-    const target = getProp(written, "$ref") === undefined ? undefined : resolveRef(context.root, written)
-    const media = target ?? { value: written, path: [...node.path, "content", PROBLEM_JSON] }
-    problemDetails(node, context, media, isRedocly(request))
+    if (!seen.first(node.value)) return
+    problemResponse(request, { key: siteKey(node), value: node.value, path: node.path }, context.root, {
+      own: (message) => context.report({ message, onKey: true }),
+      at: (message, path) => reportAt(context, node, { message, path, onKey: true }),
+    })
   },
 })
 

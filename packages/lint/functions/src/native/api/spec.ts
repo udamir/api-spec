@@ -3,30 +3,40 @@
 // `spec-no-invalid-additionalOperations`, `spec-no-invalid-encoding-combinations`, `spec-no-invalid-tag-parents`,
 // `spec-example-values`. Redocly 2.87.0 `rules/oas3/spec-*.ts` (MIT, see NOTICE).
 
-import {
-  getArray,
-  getProp,
-  getString,
-  hasOwn,
-  isObject,
-  isObjectLike,
-  type ModelNode,
-  type NativeRuleContext,
-} from "@aspec/lint-core"
+import { getArray, getProp, getString, hasOwn, isObject, isObjectLike, type JsonPath } from "@aspec/lint-core"
 import { noMatch, notAllowed, notDefined, quote } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
 import { implementation, isRedocly, keysOf, oasVersion, printed, refTarget, resolveRef, worded } from "./support.ts"
-import type { NativeRuleRequest, RuleBody } from "./types.ts"
+import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
 import { seenSet } from "./walk.ts"
 
 type Seen = ReturnType<typeof seenSet>
 
+/** A node as the checks of this file read it (a model node, or a tree port's node view). */
+export interface SpecNode {
+  readonly kind: string
+  readonly key: string | number | undefined
+  readonly value: unknown
+  readonly path: JsonPath
+}
+
+/** A check of one node of the document (`root` gives it, on demand), reporting below the node. */
+export type SpecCheck = (node: SpecNode, context: Reports, root: () => unknown) => void
+
+/** A check of each object of its kinds once (Redocly's top-level visitors), shared with its tree port. */
+export interface OnceCheck {
+  readonly on: readonly string[]
+  /** The check of one object (the tree port's visitor). */
+  readonly visit: SpecCheck
+}
+
 /** A body that checks each object of its kinds once (Redocly's top-level visitors). */
-const once = (on: readonly string[], check: (node: ModelNode, context: NativeRuleContext) => void): RuleBody<Seen> => ({
+const once = (on: readonly string[], check: SpecCheck): RuleBody<Seen> & OnceCheck => ({
   on,
+  visit: check,
   create: seenSet,
   check: (node, context, seen) => {
-    if (seen.first(node.value)) check(node, context)
+    if (seen.first(node.value)) check(node, context, () => context.root)
   },
 })
 
@@ -45,35 +55,45 @@ const NAME_PATTERN = "^[a-zA-Z0-9\\.\\-_]+$"
 /** The same expression without escapes, as the native message shows it. */
 const NAME_PATTERN_TEXT = "^[a-zA-Z0-9._-]+$"
 
+/** The component names that do not match the pattern, reported (at absolute paths) where the component is defined. */
+export const invalidMapNames = (
+  request: NativeRuleRequest,
+  components: { readonly value: unknown; readonly path: JsonPath },
+  root: unknown,
+  report: (message: string, at: JsonPath) => void,
+): void => {
+  const pattern = new RegExp(NAME_PATTERN)
+  for (const map of COMPONENT_MAPS) {
+    const entries = getProp(components.value, map)
+    for (const key of keysOf(entries)) {
+      if (pattern.test(key)) continue
+      const value = getProp(entries, key)
+      const target =
+        getString(value, "$ref") === undefined ? { path: [...components.path, map, key] } : resolveRef(root, value)
+      if (target !== undefined)
+        report(
+          worded(
+            request,
+            `The map key in ${map} "${key}" does not match the regular expression "${NAME_PATTERN}"`,
+            noMatch("Component name", key, NAME_PATTERN_TEXT),
+          ),
+          target.path,
+        )
+    }
+  }
+}
+
 const mapNamesBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:Components"],
-  check: (node, context) => {
-    const pattern = new RegExp(NAME_PATTERN)
-    for (const map of COMPONENT_MAPS) {
-      const entries = getProp(node.value, map)
-      for (const key of keysOf(entries)) {
-        if (pattern.test(key)) continue
-        const value = getProp(entries, key)
-        const target =
-          getString(value, "$ref") === undefined ? { path: [...node.path, map, key] } : resolveRef(context.root, value)
-        if (target !== undefined)
-          reportAt(context, node, {
-            message: worded(
-              request,
-              `The map key in ${map} "${key}" does not match the regular expression "${NAME_PATTERN}"`,
-              noMatch("Component name", key, NAME_PATTERN_TEXT),
-            ),
-            path: target.path,
-            onKey: true,
-          })
-      }
-    }
-  },
+  check: (node, context) =>
+    invalidMapNames(request, node, context.root, (message, path) =>
+      reportAt(context, node, { message, path, onKey: true }),
+    ),
 })
 
-const xmlBody = (request: NativeRuleRequest): RuleBody<Seen> =>
-  once(["oas:XML"], (node, context) => {
-    if (oasVersion(context.root) !== "oas3_2" || getProp(node.value, "nodeType") === undefined) return
+export const xmlBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
+  once(["oas:XML"], (node, context, root) => {
+    if (oasVersion(root()) !== "oas3_2" || getProp(node.value, "nodeType") === undefined) return
     for (const field of ["attribute", "wrapped"])
       if (getProp(node.value, field) !== undefined)
         context.report({
@@ -103,14 +123,14 @@ const requiredIn = (root: unknown, schema: unknown, name: string, visited: Set<u
   return tests.some((test) => test() === true)
 }
 
-const defaultMappingBody = (request: NativeRuleRequest): RuleBody<Seen> =>
-  once(["oas:Schema"], (node, context) => {
+export const defaultMappingBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
+  once(["oas:Schema"], (node, context, root) => {
     const discriminator = getProp(node.value, "discriminator")
     const name = getProp(discriminator, "propertyName")
     if (typeof name !== "string" || name === "") return
     const mapping = getProp(discriminator, "defaultMapping")
     if (mapping === undefined) {
-      if (!requiredIn(context.root, node.value, name, new Set()))
+      if (!requiredIn(root(), node.value, name, new Set()))
         context.report({
           message: worded(
             request,
@@ -121,9 +141,9 @@ const defaultMappingBody = (request: NativeRuleRequest): RuleBody<Seen> =>
         })
       return
     }
-    const names = keysOf(getProp(getProp(context.root, "components"), "schemas"))
+    const names = keysOf(getProp(getProp(root(), "components"), "schemas"))
     const text = printed(mapping)
-    if (refTarget(context.root, text) === undefined && !names.includes(text))
+    if (refTarget(root(), text) === undefined && !names.includes(text))
       context.report({
         message: worded(
           request,
@@ -144,7 +164,7 @@ const misplaced = (request: NativeRuleRequest, key: string): string =>
   )
 
 /** Operations of `additionalOperations`, and those written next to a path item's `$ref` (Redocly walks the siblings). */
-const additionalOperationsBody = (request: NativeRuleRequest): RuleBody<Seen> =>
+export const additionalOperationsBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
   once(["oas:Operation", "oas:Reference"], (node, context) => {
     if (node.kind === "oas:Reference") {
       for (const key of keysOf(getProp(node.value, "additionalOperations")))
@@ -157,7 +177,7 @@ const additionalOperationsBody = (request: NativeRuleRequest): RuleBody<Seen> =>
       context.report({ message: misplaced(request, key), onKey: true })
   })
 
-const encodingBody = (request: NativeRuleRequest): RuleBody<Seen> =>
+export const encodingBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
   once(["oas:MediaType", "oas:Encoding"], (node, context) => {
     const value = node.value
     if (!isObjectLike(value) || !hasOwn(value, "encoding")) return
@@ -174,11 +194,11 @@ const encodingBody = (request: NativeRuleRequest): RuleBody<Seen> =>
   })
 
 /** Redocly seeds the visited names with the characters of the tag's name (`new Set(tag.name)`); natively its name. */
-const tagParentsBody = (request: NativeRuleRequest): RuleBody<Seen> =>
-  once(["oas:Tag"], (node, context) => {
+export const tagParentsBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
+  once(["oas:Tag"], (node, context, root) => {
     const parent = getProp(node.value, "parent")
     if (parent === undefined) return
-    const tags = getProp(context.root, "tags")
+    const tags = getProp(root(), "tags")
     const list: unknown[] = [tags].flat()
     const parentOf = (name: unknown): unknown =>
       getProp(
@@ -221,7 +241,7 @@ const EXAMPLE_EXCLUSIVE = [
   ["externalValue", "serializedValue"],
 ] as const
 
-const exampleValuesBody = (request: NativeRuleRequest): RuleBody<Seen> =>
+export const exampleValuesBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
   once(["oas:Example"], (node, context) => {
     for (const [field, other] of EXAMPLE_EXCLUSIVE)
       if (getProp(node.value, field) !== undefined && getProp(node.value, other) !== undefined)

@@ -5,14 +5,7 @@
 // Redocly 2.87.0 `rules/common/path-params-defined.ts` (MIT, see NOTICE); spectral-rulesets 1.23.1 `oasPathParam`
 // (Apache-2.0, see NOTICE).
 
-import {
-  getArray,
-  getProp,
-  isObjectLike,
-  type JsonPath,
-  type ModelNode,
-  type NativeRuleContext,
-} from "@aspec/lint-core"
+import { getArray, getProp, isObjectLike, type JsonPath, type ModelNode } from "@aspec/lint-core"
 import { notUnique, quote } from "../messages.ts"
 import { documentNode, reportAt } from "./schemas.ts"
 import {
@@ -26,7 +19,7 @@ import {
   resolveRef,
   siteKey,
 } from "./support.ts"
-import type { NativeRuleRequest, RuleBody } from "./types.ts"
+import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
 import { seenSet } from "./walk.ts"
 
 const TEMPLATE = /\{([a-zA-Z0-9_.-]+)\}+/g
@@ -48,18 +41,21 @@ const pathParameters = (value: unknown, base: JsonPath, root: unknown): PathPara
     return [{ name: printed(name), path: target.path, site: target.path === site ? undefined : site }]
   })
 
+/** A report at an absolute path, optionally on the key and `from` the `$ref` site a value was reached through. */
+export interface Placed {
+  readonly message: string
+  readonly at: JsonPath
+  readonly onKey?: boolean
+  readonly from?: JsonPath
+}
+
 /** A parameter not in the template: at its `name`, `from` the `$ref` it was reached through. */
-const checkUsed = (
-  node: ModelNode,
-  context: NativeRuleContext,
-  template: Template,
-  parameter: PathParameter,
-): string => {
+const checkUsed = (report: (placed: Placed) => void, template: Template, parameter: PathParameter): string => {
   if (!template.names.has(parameter.name))
-    reportAt(context, node, {
+    report({
       message: `Path parameter \`${parameter.name}\` is not used in the path \`${template.path}\`.`,
-      path: [...parameter.path, "name"],
-      ...(parameter.site === undefined ? {} : { from: { at: documentNode(node), path: parameter.site } }),
+      at: [...parameter.path, "name"],
+      ...(parameter.site === undefined ? {} : { from: parameter.site }),
     })
   return parameter.name
 }
@@ -79,26 +75,33 @@ const callbackDepth = (node: ModelNode): number => {
   return depth
 }
 
+/** A path item as Redocly's `path-parameters-defined` sees it: its key at its referencing site, its callback depth. */
+export interface PathItemSite {
+  readonly key: unknown
+  readonly value: unknown
+  readonly path: JsonPath
+  readonly depth: number
+}
+
 /** Redocly: the path item's own path parameters, then each operation's against the template. */
-const redoclyPathItem = (node: ModelNode, context: NativeRuleContext): void => {
-  const path = String(siteKey(node))
+export const redoclyPathItem = (item: PathItemSite, root: unknown, report: (placed: Placed) => void): void => {
+  const path = String(item.key)
   const template: Template = {
     path,
     names: new Set([...path.matchAll(TEMPLATE)].map((match) => match.slice(1, 2).join(""))),
   }
-  const used = (parameter: PathParameter): string => checkUsed(node, context, template, parameter)
-  const defined = new Set(pathParameters(node.value, node.path, context.root).map(used))
-  const depth = callbackDepth(node)
-  for (const operation of pathItemOperations(node.value, node.path)) {
-    const own = new Set(pathParameters(operation.value, operation.path, context.root).map(used))
+  const used = (parameter: PathParameter): string => checkUsed(report, template, parameter)
+  const defined = new Set(pathParameters(item.value, item.path, root).map(used))
+  for (const operation of pathItemOperations(item.value, item.path)) {
+    const own = new Set(pathParameters(operation.value, operation.path, root).map(used))
     for (const name of template.names)
       if (!defined.has(name) && !own.has(name))
-        reportAt(context, node, {
+        report({
           message: `The operation does not define the path parameter \`{${name}}\` expected by path \`${path}\`.`,
-          path: [...operation.path, "parameters"],
+          at: [...operation.path, "parameters"],
           onKey: true,
         })
-    if (depth >= 2) reportAt(context, node, { message: MAX_DEPTH_MESSAGE, path: operation.path })
+    if (item.depth >= 2) report({ message: MAX_DEPTH_MESSAGE, at: operation.path })
   }
 }
 
@@ -106,7 +109,16 @@ const redoclyBody = (): RuleBody<ReturnType<typeof seenSet>> => ({
   on: ["oas:PathItem"],
   create: seenSet,
   check: (node, context, seen) => {
-    if (seen.first(node.value)) redoclyPathItem(node, context)
+    if (!seen.first(node.value)) return
+    const item = { key: siteKey(node), value: node.value, path: node.path, depth: callbackDepth(node) }
+    redoclyPathItem(item, context.root, ({ message, at, onKey, from }) =>
+      reportAt(context, node, {
+        message,
+        path: at,
+        ...(onKey === undefined ? {} : { onKey }),
+        ...(from === undefined ? {} : { from: { at: documentNode(node), path: from } }),
+      }),
+    )
   },
 })
 
@@ -117,7 +129,7 @@ const OPERATION_KEYS: readonly string[] = ["get", "head", "post", "put", "patch"
 
 interface Run {
   readonly request: NativeRuleRequest
-  readonly context: NativeRuleContext
+  readonly context: Reports
   readonly root: unknown
 }
 
@@ -174,15 +186,18 @@ const checkSpectralPath = (run: Run, path: string, item: unknown): void => {
   }
 }
 
+/** Spectral's `oasPathParam` on the path items of a `paths` object (reports below it). */
+export const spectralPaths = (request: NativeRuleRequest, paths: unknown, root: unknown, context: Reports): void => {
+  const run: Run = { request, context, root }
+  for (const path of keysOf(paths)) {
+    const item = resolved(root, getProp(paths, path))
+    if (isObjectLike(item)) checkSpectralPath(run, path, item)
+  }
+}
+
 const nativeBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:Paths"],
-  check: (node, context) => {
-    const run: Run = { request, context, root: context.root }
-    for (const path of keysOf(node.value)) {
-      const item = resolved(context.root, getProp(node.value, path))
-      if (isObjectLike(item)) checkSpectralPath(run, path, item)
-    }
-  },
+  check: (node, context) => spectralPaths(request, node.value, context.root, context),
 })
 
 export const PATH_PARAMS_RULES = {

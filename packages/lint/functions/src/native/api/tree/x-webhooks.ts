@@ -183,7 +183,7 @@ const replay = (def: RuleDefinition, ctx: RuleContext<Facet>): void => {
 const recording =
   (visit: Visitor): Visitor<Facet> =>
   (node, ctx) => {
-    if (isObjectLike(node.value)) ctx.state.seen.add(node.value)
+    first(ctx.state, node.value)
     visit(node, ctx)
   }
 

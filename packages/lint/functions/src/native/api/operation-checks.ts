@@ -4,11 +4,11 @@
 // `allowDefault`); Redocly's `operation-2xx-response` (`Paths > Responses`, webhooks with `validateWebhooks`).
 // Redocly 2.87.0 `rules/common/operation-parameters-unique.ts`, `operation-2xx-response.ts` (MIT, see NOTICE).
 
-import { getArray, getProp, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
+import { getArray, getProp, type ModelNode } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
 import { isPathsOperation } from "./operations.ts"
 import { facetOn, implementation, isRedocly, keysOf, option, printed, resolved, stringsOption } from "./support.ts"
-import type { NativeRuleRequest, RuleBody } from "./types.ts"
+import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
 import { underPaths, underWebhooks } from "./walk.ts"
 
 /** A parameter that repeats the `name` and `in` of an earlier one. */
@@ -16,7 +16,7 @@ const duplicate = (param: unknown): string =>
   `Parameter ${quote(getProp(param, "name"))} in ${quote(getProp(param, "in"))} is not unique`
 
 /** The resolved parameters of a list with their index (unresolvable references left out, as Redocly's walk does). */
-const parametersOf = (node: ModelNode, root: unknown): { value: unknown; index: number }[] =>
+const parametersOf = (node: { readonly value: unknown }, root: unknown): { value: unknown; index: number }[] =>
   (getArray(node.value, "parameters") ?? []).flatMap((value, index) => {
     const target = resolved(root, value)
     return target === undefined ? [] : [{ value: target, index }]
@@ -25,10 +25,14 @@ const parametersOf = (node: ModelNode, root: unknown): { value: unknown; index: 
 const paramId = (value: unknown): string => `${printed(getProp(value, "in"))}___${printed(getProp(value, "name"))}`
 
 /** Redocly: repeats of `in` + `name` in the parameters of a path item or of an operation. */
-const redoclyUnique = (node: ModelNode, context: NativeRuleContext): void => {
+export const redoclyUnique = (
+  node: { readonly value: unknown; readonly kind: string },
+  context: Reports,
+  root: unknown,
+): void => {
   const seen = new Set<string>()
   const pathItem = node.kind === "oas:PathItem"
-  for (const { value, index } of parametersOf(node, context.root)) {
+  for (const { value, index } of parametersOf(node, root)) {
     const id = paramId(value)
     if (seen.has(id))
       context.report({
@@ -48,7 +52,7 @@ interface Counts {
 }
 
 /** Spectral runs on the resolved document: a `$ref` counts as its target, an unresolvable one not at all. */
-const countParameters = (node: ModelNode, root: unknown): Counts => {
+const countParameters = (node: { readonly value: unknown }, root: unknown): Counts => {
   const counts: Counts = { duplicates: [], body: [], formData: false }
   const seen = new Set<string>()
   for (const { value: param, index } of parametersOf(node, root)) {
@@ -64,9 +68,14 @@ const countParameters = (node: ModelNode, root: unknown): Counts => {
 }
 
 /** Spectral's `oasOpParams` on the parameters of an operation of `paths`, by facet. */
-const spectralParameters = (node: ModelNode, context: NativeRuleContext, request: NativeRuleRequest): void => {
+export const spectralParameters = (
+  node: { readonly value: unknown },
+  context: Reports,
+  request: NativeRuleRequest,
+  root: unknown,
+): void => {
   if ((getArray(node.value, "parameters")?.length ?? 0) < 2) return
-  const { duplicates, body, formData } = countParameters(node, context.root)
+  const { duplicates, body, formData } = countParameters(node, root)
   if (facetOn(request, "unique"))
     for (const { index, param } of duplicates)
       context.report({ message: duplicate(param), path: ["parameters", index] })
@@ -78,7 +87,7 @@ const spectralParameters = (node: ModelNode, context: NativeRuleContext, request
   if (facetOn(request, "single-body")) singleBody(context, body)
 }
 
-const singleBody = (context: NativeRuleContext, body: readonly number[]): void => {
+const singleBody = (context: Reports, body: readonly number[]): void => {
   for (const index of body.slice(1))
     context.report({
       message: 'Operation has more than one "body" parameter',
@@ -89,8 +98,9 @@ const singleBody = (context: NativeRuleContext, body: readonly number[]): void =
 const parametersBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:PathItem", "oas:Operation"],
   check: (node, context) => {
-    if (isRedocly(request)) redoclyUnique(node, context)
-    else if (node.kind === "oas:Operation" && isPathsOperation(node)) spectralParameters(node, context, request)
+    if (isRedocly(request)) redoclyUnique(node, context, context.root)
+    else if (node.kind === "oas:Operation" && isPathsOperation(node))
+      spectralParameters(node, context, request, context.root)
   },
 })
 
@@ -105,11 +115,16 @@ const inRange = (code: string, range: string, oas3: boolean): boolean => {
 const NATIVE_CODES: readonly string[] = ["2xx", "3xx"]
 
 /** Spectral's `oasOpSuccessResponse` with the native options: `codes` (default 2xx and 3xx), `allowDefault`. */
-const nativeSuccess = (node: ModelNode, context: NativeRuleContext, request: NativeRuleRequest): void => {
+export const nativeSuccess = (
+  node: { readonly value: unknown },
+  context: Reports,
+  request: NativeRuleRequest,
+  root: unknown,
+): void => {
   const responses = getProp(node.value, "responses")
   if (responses === undefined) return
   const codes = stringsOption(request, "codes") ?? NATIVE_CODES
-  const oas3 = getProp(context.root, "openapi") !== undefined
+  const oas3 = getProp(root, "openapi") !== undefined
   const keys = keysOf(responses)
   if (option(request, "allowDefault") === true && keys.includes("default")) return
   if (keys.some((key) => codes.some((range) => inRange(key, range, oas3)))) return
@@ -124,12 +139,17 @@ const nativeSuccess = (node: ModelNode, context: NativeRuleContext, request: Nat
 const inRedoclyScope = (node: ModelNode, request: NativeRuleRequest): boolean =>
   underPaths(node) || (underWebhooks(node) && option(request, "validateWebhooks") === true)
 
-/** Redocly's `validateResponseCodes` for `2XX`. */
-const redoclySuccess = (node: ModelNode, context: NativeRuleContext, request: NativeRuleRequest): void => {
-  if (!inRedoclyScope(node, request)) return
+export const REDOCLY_SUCCESS = "Operation must have at least one `2XX` response."
+
+/** Redocly's `validateResponseCodes` for `2XX` on the codes of a responses object. */
+export const hasRedoclySuccess = (responses: unknown, request: NativeRuleRequest): boolean => {
   const allowDefault = option(request, "disallowDefault") !== true
-  const found = keysOf(node.value).some((code) => (allowDefault && code === "default") || /^2[0-9Xx]{2}$/.test(code))
-  if (!found) context.report({ message: "Operation must have at least one `2XX` response.", onKey: true })
+  return keysOf(responses).some((code) => (allowDefault && code === "default") || /^2[0-9Xx]{2}$/.test(code))
+}
+
+const redoclySuccess = (node: ModelNode, context: Reports, request: NativeRuleRequest): void => {
+  if (inRedoclyScope(node, request) && !hasRedoclySuccess(node.value, request))
+    context.report({ message: REDOCLY_SUCCESS, onKey: true })
 }
 
 const successBody = (request: NativeRuleRequest): RuleBody => ({
@@ -138,13 +158,9 @@ const successBody = (request: NativeRuleRequest): RuleBody => ({
     // Redocly walks `responses: null` as a Responses object without codes; the model makes no node of it
     if (isRedocly(request) && node.kind === "oas:Operation") {
       if (getProp(node.value, "responses") === null && inRedoclyScope(node, request))
-        context.report({
-          message: "Operation must have at least one `2XX` response.",
-          path: ["responses"],
-          onKey: true,
-        })
+        context.report({ message: REDOCLY_SUCCESS, path: ["responses"], onKey: true })
     } else if (isRedocly(request)) redoclySuccess(node, context, request)
-    else if (isPathsOperation(node)) nativeSuccess(node, context, request)
+    else if (isPathsOperation(node)) nativeSuccess(node, context, request, context.root)
   },
 })
 

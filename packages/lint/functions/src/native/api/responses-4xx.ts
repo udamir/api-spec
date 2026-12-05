@@ -8,9 +8,9 @@ import { implementation, isRedocly, keysOf, option, stringsOption } from "./supp
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { nearest, underPaths, underWebhooks } from "./walk.ts"
 
-const REDOCLY = "Operation must have at least one `4XX` response."
-const NATIVE = "Operation has no 4XX response"
-const CODE = /^4[0-9Xx]{2}$/
+export const REDOCLY = "Operation must have at least one `4XX` response."
+export const NATIVE = "Operation has no 4XX response"
+export const CODE = /^4[0-9Xx]{2}$/
 
 /** Redocly's `Paths > Operation` (callbacks included) and, with `validateWebhooks`, `WebhooksMap > Operation`. */
 const inScope = (node: ModelNode, request: NativeRuleRequest): boolean =>

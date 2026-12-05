@@ -4,15 +4,15 @@
 // responses). OpenAPI 2.0: `consumes`/`produces` of the root and of every operation. Redocly 2.87.0
 // `rules/oas{2,3}/{request,response}-mime-type.ts`, `utils/validate-mime-type.ts` (MIT, see NOTICE).
 
-import { getProp, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
+import { getProp, type ModelNode } from "@aspec/lint-core"
 import { quote, quoteList } from "../messages.ts"
 import { implementation, isRedocly, keysOf, oasVersion, stringsOption } from "./support.ts"
-import type { NativeRuleRequest, RuleBody } from "./types.ts"
+import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
 import { nearest, underPaths, underWebhooks } from "./walk.ts"
 
-type Direction = "consumes" | "produces"
+export type Direction = "consumes" | "produces"
 
-const allowedValues = (request: NativeRuleRequest, direction: Direction): readonly string[] => {
+export const allowedValues = (request: NativeRuleRequest, direction: Direction): readonly string[] => {
   const values = stringsOption(request, "allowedValues")
   if (values === undefined)
     throw new Error(
@@ -27,9 +27,9 @@ const notAllowed = (request: NativeRuleRequest, mime: unknown, allowed: readonly
     : `Media type ${quote(mime)} is not allowed; allowed: ${allowed.length === 0 ? "none" : quoteList(allowed)}`
 
 /** OpenAPI 2.0: `consumes` or `produces` of the root or an operation, each value not allowed at its first index. */
-const checkList = (
-  node: ModelNode,
-  context: NativeRuleContext,
+export const checkList = (
+  node: { readonly value: unknown },
+  context: Reports,
   direction: Direction,
   request: NativeRuleRequest,
 ): void => {
@@ -44,9 +44,9 @@ const checkList = (
 }
 
 /** OpenAPI 3.x: the keys of `content`. */
-const checkContent = (
-  node: ModelNode,
-  context: NativeRuleContext,
+export const checkContent = (
+  node: { readonly value: unknown },
+  context: Reports,
   request: NativeRuleRequest,
   allowed: readonly string[],
 ): void => {

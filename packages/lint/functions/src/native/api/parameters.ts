@@ -8,7 +8,7 @@ import { getArray, getProp, type JsonPath, type ModelNode, type NativeRuleContex
 import { missing, notAllowed, quote, quoteList } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
 import { implementation, isRedocly, oasVersion, printed, resolved, resolveRef, stringsOption } from "./support.ts"
-import type { NativeRuleRequest, RuleBody } from "./types.ts"
+import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
 import { nearest, seenSet } from "./walk.ts"
 
 const prefixesText = (prefixes: readonly string[]): string => {
@@ -16,19 +16,24 @@ const prefixesText = (prefixes: readonly string[]): string => {
   return wrapped.length === 1 ? wrapped.join("") : `${wrapped.slice(0, -1).join(", ")} or ${wrapped.slice(-1).join("")}`
 }
 
-const booleanPrefixesBody = (request: NativeRuleRequest): RuleBody => {
+/** The message for a boolean parameter whose name has none of the `prefixes`; undefined when it has one. */
+export const unprefixed = (request: NativeRuleRequest): ((parameter: unknown) => string | undefined) => {
   const prefixes = stringsOption(request, "prefixes") ?? ["is", "has"]
   const pattern = new RegExp(`^(${prefixes.join("|")})[A-Z-_]`)
+  return (parameter) => {
+    const name = printed(getProp(parameter, "name"))
+    if (pattern.test(name)) return undefined
+    return isRedocly(request)
+      ? `Boolean parameter \`${name}\` should have ${prefixesText(prefixes)} prefix.`
+      : `Boolean parameter ${quote(getProp(parameter, "name"))} does not start with ${quoteList(prefixes)}`
+  }
+}
+
+const booleanPrefixesBody = (request: NativeRuleRequest): RuleBody => {
+  const problem = unprefixed(request)
   const report = (context: NativeRuleContext, parameter: ModelNode): void => {
-    const name = printed(getProp(parameter.value, "name"))
-    if (!pattern.test(name))
-      context.report({
-        message: isRedocly(request)
-          ? `Boolean parameter \`${name}\` should have ${prefixesText(prefixes)} prefix.`
-          : `Boolean parameter ${quote(getProp(parameter.value, "name"))} does not start with ${quoteList(prefixes)}`,
-        at: parameter,
-        path: ["name"],
-      })
+    const message = problem(parameter.value)
+    if (message !== undefined) context.report({ message, at: parameter, path: ["name"] })
   }
   return {
     on: ["oas:Parameter", "oas:Schema"],
@@ -46,24 +51,35 @@ const booleanPrefixesBody = (request: NativeRuleRequest): RuleBody => {
 const isArraySchema = (schema: unknown): boolean =>
   getProp(schema, "type") === "array" || Boolean(getProp(schema, "items")) || Boolean(getProp(schema, "prefixItems"))
 
-const arraySerializationBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
+/** The message for an array parameter without `style` or `explode` (in the configured locations), else undefined. */
+export const arrayProblem = (
+  request: NativeRuleRequest,
+): ((parameter: unknown, root: unknown) => string | undefined) => {
   const locations = stringsOption(request, "in")
+  return (parameter, root) => {
+    if (getProp(parameter, "schema") === undefined) return undefined
+    const location = getProp(parameter, "in")
+    if (
+      !isArraySchema(resolved(root, getProp(parameter, "schema"))) ||
+      (getProp(parameter, "style") !== undefined && getProp(parameter, "explode") !== undefined) ||
+      (locations !== undefined && (!location || !locations.includes(printed(location))))
+    )
+      return undefined
+    return isRedocly(request)
+      ? `Parameter \`${printed(getProp(parameter, "name"))}\` should have \`style\` and \`explode \` fields`
+      : `Array parameter ${quote(getProp(parameter, "name"))} does not set both "style" and "explode"`
+  }
+}
+
+const arraySerializationBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
+  const problem = arrayProblem(request)
   return {
     on: ["oas:Parameter"],
     create: seenSet,
     check: (node, context, seen) => {
-      if (!seen.first(node.value) || getProp(node.value, "schema") === undefined) return
-      const location = getProp(node.value, "in")
-      if (
-        isArraySchema(resolved(context.root, getProp(node.value, "schema"))) &&
-        (getProp(node.value, "style") === undefined || getProp(node.value, "explode") === undefined) &&
-        (locations === undefined || (Boolean(location) && locations.includes(printed(location))))
-      )
-        context.report({
-          message: isRedocly(request)
-            ? `Parameter \`${printed(getProp(node.value, "name"))}\` should have \`style\` and \`explode \` fields`
-            : `Array parameter ${quote(getProp(node.value, "name"))} does not set both "style" and "explode"`,
-        })
+      if (!seen.first(node.value)) return
+      const message = problem(node.value, context.root)
+      if (message !== undefined) context.report({ message })
     },
   }
 }
@@ -95,7 +111,7 @@ const COMBINATIONS: Readonly<Record<"redocly" | "native", CombinationMessages>> 
 }
 
 /** A path parameter is required and its name has no braces. */
-const pathParameter = (node: ModelNode, context: NativeRuleContext, messages: CombinationMessages): void => {
+const pathParameter = (node: { readonly value: unknown }, context: Reports, messages: CombinationMessages): void => {
   const required = getProp(node.value, "required")
   const name = getProp(node.value, "name")
   if (required !== true)
@@ -106,18 +122,25 @@ const pathParameter = (node: ModelNode, context: NativeRuleContext, messages: Co
   if (/[{}]/.test(printed(name))) context.report({ message: messages.braces(name), path: ["name"] })
 }
 
+/** `spec-no-invalid-parameter-combinations` on a parameter or header (reports below it). */
+export const combinations =
+  (request: NativeRuleRequest) =>
+  (node: { readonly value: unknown; readonly kind: string }, context: Reports): void => {
+    const messages = COMBINATIONS[isRedocly(request) ? "redocly" : "native"]
+    const object = node.kind === "oas:Parameter" ? "Parameter" : "Header"
+    for (const [field, other] of EXCLUSIVE)
+      if (getProp(node.value, field) !== undefined && getProp(node.value, other) !== undefined)
+        context.report({ message: messages.exclusive(field, other, object), path: [field], onKey: true })
+    if (object === "Parameter" && getProp(node.value, "in") === "path") pathParameter(node, context, messages)
+  }
+
 const combinationsBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
-  const messages = COMBINATIONS[isRedocly(request) ? "redocly" : "native"]
+  const check = combinations(request)
   return {
     on: ["oas:Parameter", "oas:Header"],
     create: seenSet,
     check: (node, context, seen) => {
-      if (!seen.first(node.value)) return
-      const object = node.kind === "oas:Parameter" ? "Parameter" : "Header"
-      for (const [field, other] of EXCLUSIVE)
-        if (getProp(node.value, field) !== undefined && getProp(node.value, other) !== undefined)
-          context.report({ message: messages.exclusive(field, other, object), path: [field], onKey: true })
-      if (object === "Parameter" && getProp(node.value, "in") === "path") pathParameter(node, context, messages)
+      if (seen.first(node.value)) check(node, context)
     },
   }
 }
@@ -172,25 +195,26 @@ interface QueryState {
   querystring: JsonPath | undefined
 }
 
-/** The checked path item and the messages of the request's profile. */
+/** The checked path item, where its reports go (absolute paths) and the messages of the request's profile. */
 interface Site {
-  readonly context: NativeRuleContext
-  readonly node: ModelNode
+  readonly report: (message: string, at: JsonPath) => void
+  readonly node: { readonly value: unknown; readonly path: JsonPath }
+  readonly root: unknown
   readonly messages: QuerystringMessages
 }
 
-const mixed = ({ context, node, messages }: Site, parameter: ListParameter, state: QueryState): void => {
+const mixed = ({ report, messages }: Site, parameter: ListParameter, state: QueryState): void => {
   if (parameter.in === "query") {
-    if (state.querystring !== undefined) reportAt(context, node, { message: messages.queryAfter, path: parameter.path })
+    if (state.querystring !== undefined) report(messages.queryAfter, parameter.path)
     state.query ??= parameter.path
   } else if (parameter.in === "querystring") {
-    if (state.query !== undefined) reportAt(context, node, { message: messages.querystringAfter, path: parameter.path })
+    if (state.query !== undefined) report(messages.querystringAfter, parameter.path)
     state.querystring ??= parameter.path
   }
 }
 
-const multiple = ({ context, node, messages }: Site, count: number, path: JsonPath): void => {
-  if (count > 1) reportAt(context, node, { message: messages.multiple, path: [...path, "parameters"] })
+const multiple = ({ report, messages }: Site, count: number, path: JsonPath): void => {
+  if (count > 1) report(messages.multiple, [...path, "parameters"])
 }
 
 const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"]
@@ -198,8 +222,8 @@ const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "tr
 const count = (list: readonly ListParameter[]): number => list.filter((item) => item.in === "querystring").length
 
 const pathItemQuerystring = (site: Site): void => {
-  const { node, context } = site
-  const own = listParameters(context.root, node.value, node.path)
+  const { node, root } = site
+  const own = listParameters(root, node.value, node.path)
   multiple(site, count(own), node.path)
   const pathState: QueryState = { query: undefined, querystring: undefined }
   for (const parameter of own) mixed(site, parameter, pathState)
@@ -211,29 +235,44 @@ const pathItemQuerystring = (site: Site): void => {
     const operation = key.reduce<unknown>((value, segment) => getProp(value, segment), node.value)
     if (operation === undefined) continue
     const path = [...node.path, ...key]
-    const list = listParameters(context.root, operation, path)
+    const list = listParameters(root, operation, path)
     multiple(site, count(own) + count(list), path)
     const state = { ...pathState }
     for (const parameter of list) mixed(site, parameter, state)
   }
 }
 
+/** `spec-querystring-parameters` on a path item (`report`: absolute paths) or a parameter (reports below it). */
+export const querystring =
+  (request: NativeRuleRequest) =>
+  (
+    node: { readonly value: unknown; readonly path: JsonPath; readonly kind: string },
+    root: unknown,
+    reports: Reports & { readonly at: (message: string, at: JsonPath) => void },
+  ): void => {
+    const messages = QUERYSTRING[isRedocly(request) ? "redocly" : "native"]
+    if (node.kind === "oas:PathItem") {
+      pathItemQuerystring({ report: reports.at, node, root, messages })
+      return
+    }
+    if (getProp(node.value, "in") !== "querystring") return
+    if (getProp(node.value, "content") === undefined) reports.report({ message: messages.content })
+    for (const field of SCHEMA_FIELDS)
+      if (getProp(node.value, field) !== undefined)
+        reports.report({ message: messages.field(field), path: [field], onKey: true })
+  }
+
 const querystringBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
-  const messages = QUERYSTRING[isRedocly(request) ? "redocly" : "native"]
+  const check = querystring(request)
   return {
     on: ["oas:Parameter", "oas:PathItem"],
     create: seenSet,
     check: (node, context, seen) => {
       if (!seen.first(node.value)) return
-      if (node.kind === "oas:PathItem") {
-        pathItemQuerystring({ context, node, messages })
-        return
-      }
-      if (getProp(node.value, "in") !== "querystring") return
-      if (getProp(node.value, "content") === undefined) context.report({ message: messages.content })
-      for (const field of SCHEMA_FIELDS)
-        if (getProp(node.value, field) !== undefined)
-          context.report({ message: messages.field(field), path: [field], onKey: true })
+      check(node, context.root, {
+        report: (report) => context.report(report),
+        at: (message, path) => reportAt(context, node, { message, path }),
+      })
     },
   }
 }
