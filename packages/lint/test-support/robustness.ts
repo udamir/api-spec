@@ -3,13 +3,19 @@
 // every kind of preset: Spectral's rulesets, Redocly's presets, vacuum's OWASP set and the native presets. Each run
 // must resolve, give no `rule-error` and finish in time.
 //
-//   node --conditions=source test-support/robustness.ts <preset> <document ...>
+//   node --conditions=source test-support/robustness.ts <preset> [--without-graph] <document ...>
+//
+// `--without-graph` lints each document as a parsed document whose index says it has no `$ref` (the host's word), so
+// the bundler (a dependency whose reference crawl recurses once per reference) is left out and the rules meet chains of
+// references deeper than it can follow: the struct walk, the followed walk and the collectors must not recurse.
 //
 // prints one JSON line per document: `{ file, ms, results, ruleErrors, codes }` or `{ file, error }`. Plain Node is
 // what the command line runs (vitest's module wrappers can turn V8's stack overflow into another error).
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
+import type { ParsedDocument } from "../core/src/index.ts"
+import { CHAIN_SHAPES, chainDocument } from "./deep-chains.ts"
 
 const ROOT = join(import.meta.dirname, "..")
 
@@ -348,6 +354,18 @@ export const generateDocuments = (
   })
 }
 
+/** Chains of references of every shape (`deep-chains.ts`) and length, written to `dir`. */
+export const chainDocuments = (dir: string, lengths: readonly number[]): string[] => {
+  mkdirSync(dir, { recursive: true })
+  return lengths.flatMap((length) =>
+    CHAIN_SHAPES.map((shape) => {
+      const file = join(dir, `chain-${shape}-${length}.json`)
+      writeFileSync(file, JSON.stringify(chainDocument(shape, length)))
+      return file
+    }),
+  )
+}
+
 /** Every mutation of each corpus JSON document (YAML ones are left alone), written to `dir`. */
 export const mutateCorpus = (
   dir: string,
@@ -377,15 +395,28 @@ export interface Outcome {
   readonly error?: string
 }
 
-const run = async (preset: string, files: readonly string[]): Promise<void> => {
+/** A document as the host parses it, with an index saying it has no `$ref` (the bundler is left out). */
+const withoutGraph = async (file: string): Promise<{ readonly document: ParsedDocument }> => {
+  const { parseDocument } = await import("../adapters/src/index.ts")
+  const parsed = parseDocument(readFileSync(file, "utf8"), file)
+  return {
+    document: Object.assign(Object.create(Object.getPrototypeOf(parsed) as object | null) as ParsedDocument, parsed, {
+      index: { hasRefs: false },
+    }),
+  }
+}
+
+const run = async (preset: string, args: readonly string[]): Promise<void> => {
   const { createLinter } = await import("../library/src/index.ts")
+  const graphless = args[0] === "--without-graph"
+  const files = graphless ? args.slice(1) : args
   const work = join(files[0] ?? ROOT, "..", "..")
   const linter = createLinter({ ruleset: rulesetOf(preset, work), discover: false })
   for (const file of files) {
     const start = performance.now()
     let outcome: Outcome
     try {
-      const results = await linter.lint(file)
+      const results = await linter.lint(graphless ? await withoutGraph(file) : file)
       outcome = {
         file,
         ms: Math.round(performance.now() - start),
