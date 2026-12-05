@@ -1,0 +1,356 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`example validator on AsyncAPI, Arazzo and GraphAPI > validates Arazzo inputs' examples and defaults 1`] = `
+[
+  "workflows/0/inputs/examples/1/n Example does not match the schema: "n" property type must be integer",
+  "workflows/0/inputs/properties/n/default Default does not match the schema: "default" property type must be integer",
+  "components/inputs/I/examples/0 Example does not match the schema: "0" property type must be string",
+]
+`;
+
+exports[`example validator on AsyncAPI, Arazzo and GraphAPI > validates GraphAPI argument and input field defaults against their types 1`] = `
+[
+  "native",
+  [
+    "queries/q/args/a/default Default does not match the schema: "default" property type must be integer,null",
+    "queries/q/args/c/default Default does not match the schema: "default" property must be equal to one of the allowed values: "RED"; did you mean "RED"?",
+    "queries/q/args/d/default/name Default does not match the schema: "name" property type must be string",
+    "queries/q/args/d/default Default does not match the schema: "default" property type must be null",
+    "queries/q/args/d/default Default does not match the schema: "default" property must match a schema in anyOf; none of the schemas matched, see the other errors reported for this value",
+    "components/objects/O/methods/m/args/x/default Default does not match the schema: "default" property must be <= 2147483647",
+    "components/directives/d/args/r/default Default does not match the schema: "default" property type must be string,null",
+  ],
+]
+`;
+
+exports[`example validator on AsyncAPI, Arazzo and GraphAPI > validates GraphAPI argument and input field defaults against their types 2`] = `
+[
+  "spectral",
+  [
+    "queries/q/args/a/default "default" property type must be integer,null",
+    "queries/q/args/c/default "default" property must be equal to one of the allowed values: "RED". Did you mean "RED"?",
+    "queries/q/args/d/default/name "name" property type must be string",
+    "queries/q/args/d/default "default" property type must be null",
+    "queries/q/args/d/default "default" property must match a schema in anyOf. None of the schemas matched, see the other errors reported for this value",
+    "components/objects/O/methods/m/args/x/default "default" property must be <= 2147483647",
+    "components/directives/d/args/r/default "default" property type must be string,null",
+  ],
+]
+`;
+
+exports[`example validator on AsyncAPI, Arazzo and GraphAPI > validates GraphAPI argument and input field defaults against their types 3`] = `
+[
+  "redocly",
+  [
+    "queries/q/args/a/default Example value must conform to the schema: type must be integer,null.",
+    "queries/q/args/c/default Example value must conform to the schema: must be equal to one of the allowed values "RED".",
+    "queries/q/args/d/default/name Example value must conform to the schema: \`name\` property type must be string.",
+    "queries/q/args/d/default Example value must conform to the schema: type must be null.",
+    "queries/q/args/d/default Example value must conform to the schema: must match a schema in anyOf.",
+    "components/objects/O/methods/m/args/x/default Example value must conform to the schema: must be <= 2147483647.",
+    "components/directives/d/args/r/default Example value must conform to the schema: type must be string,null.",
+  ],
+]
+`;
+
+exports[`example validator on AsyncAPI, Arazzo and GraphAPI > validates messages and schemas: async2 1`] = `
+[
+  "native",
+  [
+    "channels/c/subscribe/message/oneOf/0/examples/0/payload Example does not match the schema: "payload" property must have required property "a"",
+    "channels/c/subscribe/message/oneOf/0/examples/0/headers/h Example does not match the schema: "h" property type must be integer",
+    "channels/c/subscribe/message/oneOf/0/payload/examples/0 Example does not match the schema: "0" property must have required property "a"",
+    "channels/c/subscribe/message/oneOf/0/payload/default Default does not match the schema: "default" property type must be object",
+    "components/schemas/S/examples/0 Example does not match the schema: "0" property type must be string",
+    "components/schemas/S/default Default does not match the schema: "default" property type must be string",
+    "components/messages/M/examples/0/payload Example does not match the schema: "payload" property type must be string",
+  ],
+]
+`;
+
+exports[`example validator on AsyncAPI, Arazzo and GraphAPI > validates messages and schemas: async2 2`] = `
+[
+  "spectral",
+  [
+    "channels/c/subscribe/message/oneOf/0/examples/0/payload "payload" property must have required property "a"",
+    "channels/c/subscribe/message/oneOf/0/examples/0/headers/h "h" property type must be integer",
+    "channels/c/subscribe/message/oneOf/0/payload/examples/0 "0" property must have required property "a"",
+    "channels/c/subscribe/message/oneOf/0/payload/default "default" property type must be object",
+    "channels/c/subscribe/message/oneOf/1/examples/0/payload schema is invalid: data/type must be equal to one of the allowed values, data/type must be array, data/type must match a schema in anyOf !",
+    "components/schemas/S/examples/0 "0" property type must be string",
+    "components/schemas/S/default "default" property type must be string",
+    "components/messages/M/examples/0/payload "payload" property type must be string",
+  ],
+]
+`;
+
+exports[`example validator on AsyncAPI, Arazzo and GraphAPI > validates messages and schemas: async2 3`] = `
+[
+  "redocly",
+  [
+    "channels/c/subscribe/message/oneOf/0/examples/0/payload Example value must conform to the schema: must have required property 'a'.",
+    "channels/c/subscribe/message/oneOf/0/examples/0/headers/h Example value must conform to the schema: \`h\` property type must be integer.",
+    "channels/c/subscribe/message/oneOf/0/payload/examples/0 Example value must conform to the schema: must have required property 'a'.",
+    "components/schemas/S/examples/0 Example value must conform to the schema: type must be string.",
+    "components/schemas/S/example Example value must conform to the schema: type must be string.",
+    "components/messages/M/examples/0/payload Example value must conform to the schema: type must be string.",
+  ],
+]
+`;
+
+exports[`example validator on AsyncAPI, Arazzo and GraphAPI > validates messages and schemas: async3 1`] = `
+[
+  "native",
+  [
+    "channels/c/subscribe/message/oneOf/0/examples/0/payload Example does not match the schema: "payload" property must have required property "a"",
+    "channels/c/subscribe/message/oneOf/0/examples/0/headers/h Example does not match the schema: "h" property type must be integer",
+    "channels/c/subscribe/message/oneOf/0/payload/examples/0 Example does not match the schema: "0" property must have required property "a"",
+    "channels/c/subscribe/message/oneOf/0/payload/default Default does not match the schema: "default" property type must be object",
+    "components/schemas/S/examples/0 Example does not match the schema: "0" property type must be string",
+    "components/schemas/S/default Default does not match the schema: "default" property type must be string",
+    "components/messages/M/examples/0/payload Example does not match the schema: "payload" property type must be string",
+  ],
+]
+`;
+
+exports[`example validator on AsyncAPI, Arazzo and GraphAPI > validates messages and schemas: async3 2`] = `
+[
+  "spectral",
+  [
+    "channels/c/subscribe/message/oneOf/0/examples/0/payload "payload" property must have required property "a"",
+    "channels/c/subscribe/message/oneOf/0/examples/0/headers/h "h" property type must be integer",
+    "channels/c/subscribe/message/oneOf/0/payload/examples/0 "0" property must have required property "a"",
+    "channels/c/subscribe/message/oneOf/0/payload/default "default" property type must be object",
+    "channels/c/subscribe/message/oneOf/1/examples/0/payload schema is invalid: data/type must be equal to one of the allowed values, data/type must be array, data/type must match a schema in anyOf !",
+    "components/schemas/S/examples/0 "0" property type must be string",
+    "components/schemas/S/default "default" property type must be string",
+    "components/messages/M/examples/0/payload "payload" property type must be string",
+  ],
+]
+`;
+
+exports[`example validator on AsyncAPI, Arazzo and GraphAPI > validates messages and schemas: async3 3`] = `
+[
+  "redocly",
+  [
+    "channels/c/subscribe/message/oneOf/0/examples/0/payload Example value must conform to the schema: must have required property 'a'.",
+    "channels/c/subscribe/message/oneOf/0/examples/0/headers/h Example value must conform to the schema: \`h\` property type must be integer.",
+    "channels/c/subscribe/message/oneOf/0/payload/examples/0 Example value must conform to the schema: must have required property 'a'.",
+    "components/schemas/S/examples/0 Example value must conform to the schema: type must be string.",
+    "components/schemas/S/example Example value must conform to the schema: type must be string.",
+    "components/messages/M/examples/0/payload Example value must conform to the schema: type must be string.",
+  ],
+]
+`;
+
+exports[`example validator on OpenAPI > closes objects natively through a copy and for Redocly through a view 1`] = `
+[
+  "paths//a/parameters/0/example Example does not match the schema: "example" property type must be integer",
+  "paths//a/post/parameters/0/examples/a/value Example does not match the schema: "value" property type must be integer",
+  "paths//a/post/requestBody/content/application/json/examples/one/value Example does not match the schema: "value" property must not have unevaluated properties",
+  "components/examples/Two/value/name Example does not match the schema: "name" property type must be string",
+  "paths//a/post/responses/200/content/application/json/example Example does not match the schema: "example" property must have required property "id"",
+  "paths//a/post/responses/200/headers/H/example Example does not match the schema: "example" property type must be string",
+  "paths//a/post/callbacks/cb/{$url}/post/requestBody/content/a/b/example Example does not match the schema: "example" property must have required property "id"",
+  "webhooks/hook/post/responses/200/content/a/b/example Example does not match the schema: "example" property must have required property "name"",
+  "components/schemas/Num/example Example does not match the schema: "example" property type must be number",
+  "components/schemas/Bad/example Example does not match the schema: schema is invalid: data/minimum must be number !",
+  "components/parameters/P/example Example does not match the schema: "example" property type must be string",
+  "components/headers/X/example Example does not match the schema: "example" property type must be string",
+  "components/requestBodies/B/content/a/b/example Example does not match the schema: "example" property type must be string",
+  "components/responses/R/content/a/b/example Example does not match the schema: "example" property type must be string",
+  "components/pathItems/I/get/parameters/0/example Example does not match the schema: "example" property type must be string",
+]
+`;
+
+exports[`example validator on OpenAPI > closes objects natively through a copy and for Redocly through a view 2`] = `
+[
+  "paths//a/parameters/0/example Example value must conform to the schema: type must be integer.",
+  "paths//a/post/parameters/0/examples/a/value Example value must conform to the schema: type must be integer.",
+  "paths//a/post/requestBody/content/application/json/examples/one/value/extra Example value must conform to the schema: must NOT have unevaluated properties \`extra\`. (key)",
+  "paths//a/post/requestBody/content/application/json/examples/one/value/id Example value must conform to the schema: \`id\` property must NOT be present in request context.",
+  "components/examples/Two/value/name Example value must conform to the schema: \`name\` property type must be string.",
+  "paths//a/post/responses/200/content/application/json/example Example value must conform to the schema: must have required property 'id'.",
+  "paths//a/post/responses/200/content/application/json/example Example value must conform to the schema: must have required property 'name'.",
+  "paths//a/post/responses/200/content/application/json/example/w Example value must conform to the schema: \`w\` property must NOT be present in response context.",
+  "paths//a/post/responses/200/headers/H/example Example value must conform to the schema: type must be string.",
+  "paths//a/post/callbacks/cb/{$url}/post/requestBody/content/a/b/example Example value must conform to the schema: must have required property 'id'.",
+  "paths//a/post/callbacks/cb/{$url}/post/requestBody/content/a/b/example Example value must conform to the schema: must have required property 'name'.",
+  "webhooks/hook/post/responses/200/content/a/b/example Example value must conform to the schema: must have required property 'name'.",
+  "webhooks/hook/post/responses/200/content/a/b/example/id Example value must conform to the schema: \`id\` property must NOT be present in request context.",
+  "components/schemas/Num/example Example value must conform to the schema: type must be number.",
+  "components/schemas/Bad/schema Example validation errored: minimum value must be ["number"]. !",
+  "components/parameters/P/example Example value must conform to the schema: type must be string.",
+  "components/headers/X/example Example value must conform to the schema: type must be string.",
+  "components/requestBodies/B/content/a/b/example Example value must conform to the schema: type must be string.",
+  "components/responses/R/content/a/b/example Example value must conform to the schema: type must be string.",
+  "components/pathItems/I/get/parameters/0/example Example value must conform to the schema: type must be string.",
+]
+`;
+
+exports[`example validator on OpenAPI > shares one validator per document and options, and validates a shared value once 1`] = `
+[
+  " Example does not match the schema: Object must have required property "name"",
+]
+`;
+
+exports[`example validator on OpenAPI > validates OpenAPI 3.1 documents with their declared dialect 1`] = `
+[
+  "paths//a/parameters/0/example "example" property type must be integer",
+  "paths//a/post/parameters/0/examples/a/value "value" property type must be integer",
+  "paths//a/post/parameters/0/examples/b/value #{{print("property")}}must exist",
+  "paths//a/post/requestBody/content/application/json/examples/two/value/name "name" property type must be string",
+  "paths//a/post/responses/200/content/application/json/example "example" property must have required property "id"",
+  "paths//a/post/responses/200/headers/H/example "example" property type must be string",
+  "paths//a/post/callbacks/cb/{$url}/post/requestBody/content/a/b/example "example" property must have required property "id"",
+  "webhooks/hook/post/responses/200/content/a/b/example "example" property must have required property "name"",
+  "components/schemas/Num/example "example" property type must be number",
+  "components/schemas/Bad/example schema is invalid: data/minimum must be number",
+  "components/parameters/P/example "example" property type must be string",
+  "components/headers/X/example "example" property type must be string",
+  "components/requestBodies/B/content/a/b/example "example" property type must be string",
+  "components/responses/R/content/a/b/example "example" property type must be string",
+  "components/pathItems/I/get/parameters/0/example "example" property type must be string",
+]
+`;
+
+exports[`example validator on OpenAPI > validates OpenAPI 3.1 documents with their declared dialect 2`] = `
+[
+  "paths//a/parameters/0/example "example" property type must be integer",
+  "paths//a/post/parameters/0/examples/a/value "value" property type must be integer",
+  "paths//a/post/parameters/0/examples/b/value #{{print("property")}}must exist",
+  "paths//a/post/requestBody/content/application/json/examples/two/value/name "name" property type must be string",
+  "paths//a/post/responses/200/content/application/json/example "example" property must have required property "id"",
+  "paths//a/post/responses/200/headers/H/example "example" property type must be string",
+  "paths//a/post/callbacks/cb/{$url}/post/requestBody/content/a/b/example "example" property must have required property "id"",
+  "webhooks/hook/post/responses/200/content/a/b/example "example" property must have required property "name"",
+  "components/schemas/Num/example "example" property type must be number",
+  "components/schemas/Bad/example schema is invalid: data/minimum must be number",
+  "components/parameters/P/example "example" property type must be string",
+  "components/headers/X/example "example" property type must be string",
+  "components/requestBodies/B/content/a/b/example "example" property type must be string",
+  "components/responses/R/content/a/b/example "example" property type must be string",
+  "components/pathItems/I/get/parameters/0/example "example" property type must be string",
+]
+`;
+
+exports[`example validator on OpenAPI > validates every site of a 2.0 document: native 1`] = `
+[
+  "paths//a/get/parameters/0/schema/example Example does not match the schema: "example" property type must be string",
+  "paths//a/get/responses/200/examples/application/json Example does not match the schema: "application/json" property type must be integer",
+  "definitions/D/example Example does not match the schema: "example" property type must be string,null",
+  "parameters/P/schema/example Example does not match the schema: "example" property type must be string",
+  "responses/R/examples/a/b Example does not match the schema: "a/b" property type must be string",
+]
+`;
+
+exports[`example validator on OpenAPI > validates every site of a 2.0 document: redocly 1`] = `
+[
+  "paths//a/get/parameters/0/schema/example Example value must conform to the schema: type must be string.",
+  "paths//a/get/responses/200/examples/application/json Example value must conform to the schema: type must be integer.",
+  "definitions/D/example Example value must conform to the schema: type must be string.",
+  "parameters/P/schema/example Example value must conform to the schema: type must be string.",
+  "responses/R/examples/a/b Example value must conform to the schema: type must be string.",
+]
+`;
+
+exports[`example validator on OpenAPI > validates every site of a 2.0 document: spectral 1`] = `
+[
+  "paths//a/get/parameters/0/schema/example "example" property type must be string",
+  "paths//a/get/responses/200/examples/application/json "application/json" property type must be integer",
+  "definitions/D/example "example" property type must be string,null",
+  "parameters/P/schema/example "example" property type must be string",
+  "responses/R/examples/a/b "a/b" property type must be string",
+]
+`;
+
+exports[`example validator on OpenAPI > validates every site of a 3.0 document: native 1`] = `
+[
+  "paths//a/parameters/0/example Example does not match the schema: "example" property type must be integer",
+  "paths//a/post/parameters/0/examples/a/value Example does not match the schema: "value" property type must be integer",
+  "components/examples/Two/value/name Example does not match the schema: "name" property type must be string",
+  "paths//a/post/responses/200/content/application/json/example Example does not match the schema: "example" property must have required property "id"",
+  "paths//a/post/responses/200/headers/H/example Example does not match the schema: "example" property type must be string",
+  "paths//a/post/callbacks/cb/{$url}/post/requestBody/content/a/b/example Example does not match the schema: "example" property must have required property "id"",
+  "webhooks/hook/post/responses/200/content/a/b/example Example does not match the schema: "example" property must have required property "name"",
+  "components/schemas/Num/example Example does not match the schema: "example" property type must be number",
+  "components/schemas/Bad/example Example does not match the schema: schema is invalid: data/minimum must be number !",
+  "components/parameters/P/example Example does not match the schema: "example" property type must be string",
+  "components/headers/X/example Example does not match the schema: "example" property type must be string",
+  "components/requestBodies/B/content/a/b/example Example does not match the schema: "example" property type must be string",
+  "components/responses/R/content/a/b/example Example does not match the schema: "example" property type must be string",
+  "components/pathItems/I/get/parameters/0/example Example does not match the schema: "example" property type must be string",
+]
+`;
+
+exports[`example validator on OpenAPI > validates every site of a 3.0 document: redocly 1`] = `
+[
+  "paths//a/parameters/0/example Example value must conform to the schema: type must be integer.",
+  "paths//a/post/parameters/0/examples/a/value Example value must conform to the schema: type must be integer.",
+  "paths//a/post/requestBody/content/application/json/examples/one/value/extra Example value must conform to the schema: must NOT have unevaluated properties \`extra\`. (key)",
+  "paths//a/post/requestBody/content/application/json/examples/one/value/id Example value must conform to the schema: \`id\` property must NOT be present in request context.",
+  "components/examples/Two/value/name Example value must conform to the schema: \`name\` property type must be string.",
+  "paths//a/post/responses/200/content/application/json/example Example value must conform to the schema: must have required property 'id'.",
+  "paths//a/post/responses/200/content/application/json/example Example value must conform to the schema: must have required property 'name'.",
+  "paths//a/post/responses/200/content/application/json/example/w Example value must conform to the schema: \`w\` property must NOT be present in response context.",
+  "paths//a/post/responses/200/headers/H/example Example value must conform to the schema: type must be string.",
+  "paths//a/post/callbacks/cb/{$url}/post/requestBody/content/a/b/example Example value must conform to the schema: must have required property 'id'.",
+  "paths//a/post/callbacks/cb/{$url}/post/requestBody/content/a/b/example Example value must conform to the schema: must have required property 'name'.",
+  "webhooks/hook/post/responses/200/content/a/b/example Example value must conform to the schema: must have required property 'name'.",
+  "webhooks/hook/post/responses/200/content/a/b/example/id Example value must conform to the schema: \`id\` property must NOT be present in request context.",
+  "components/schemas/Num/example Example value must conform to the schema: type must be number.",
+  "components/schemas/Bad/schema Example validation errored: minimum value must be ["number"]. !",
+  "components/parameters/P/example Example value must conform to the schema: type must be string.",
+  "components/headers/X/example Example value must conform to the schema: type must be string.",
+  "components/requestBodies/B/content/a/b/example Example value must conform to the schema: type must be string.",
+  "components/responses/R/content/a/b/example Example value must conform to the schema: type must be string.",
+  "components/pathItems/I/get/parameters/0/example Example value must conform to the schema: type must be string.",
+]
+`;
+
+exports[`example validator on OpenAPI > validates every site of a 3.0 document: spectral 1`] = `
+[
+  "paths//a/parameters/0/example "example" property type must be integer",
+  "paths//a/post/parameters/0/examples/a/value "value" property type must be integer",
+  "paths//a/post/parameters/0/examples/b/value #{{print("property")}}must exist",
+  "paths//a/post/requestBody/content/application/json/examples/two/value/name "name" property type must be string",
+  "paths//a/post/responses/200/content/application/json/example "example" property must have required property "id"",
+  "paths//a/post/responses/200/headers/H/example "example" property type must be string",
+  "paths//a/post/callbacks/cb/{$url}/post/requestBody/content/a/b/example "example" property must have required property "id"",
+  "webhooks/hook/post/responses/200/content/a/b/example "example" property must have required property "name"",
+  "components/schemas/Num/example "example" property type must be number",
+  "components/schemas/Bad/example schema is invalid: data/minimum must be number",
+  "components/parameters/P/example "example" property type must be string",
+  "components/headers/X/example "example" property type must be string",
+  "components/requestBodies/B/content/a/b/example "example" property type must be string",
+  "components/responses/R/content/a/b/example "example" property type must be string",
+  "components/pathItems/I/get/parameters/0/example "example" property type must be string",
+]
+`;
+
+exports[`the memo per source location > validates a component example referenced from several sites once per schema and scope 1`] = `
+[
+  "native",
+  [
+    "components/examples/E/value/n Example does not match the schema: "n" property type must be integer",
+    "components/examples/E/value/n Example does not match the schema: "n" property type must be integer",
+    "components/examples/E/value/n Example does not match the schema: "n" property type must be integer",
+  ],
+  1,
+]
+`;
+
+exports[`the memo per source location > validates a component example referenced from several sites once per schema and scope 2`] = `
+[
+  "redocly",
+  [
+    "components/examples/E/value/n Example value must conform to the schema: \`n\` property type must be integer.",
+    "components/examples/E/value/extra Example value must conform to the schema: must NOT have unevaluated properties \`extra\`. (key)",
+    "components/examples/E/value/n Example value must conform to the schema: \`n\` property type must be integer.",
+    "components/examples/E/value/extra Example value must conform to the schema: must NOT have unevaluated properties \`extra\`. (key)",
+    "components/examples/E/value/n Example value must conform to the schema: \`n\` property type must be integer.",
+    "components/examples/E/value/extra Example value must conform to the schema: must NOT have unevaluated properties \`extra\`. (key)",
+  ],
+  1,
+]
+`;

@@ -4,10 +4,10 @@
 // parsed by the schema parser of that format (Avro as @asyncapi/avro-schema-parser converts it; AsyncAPI and
 // formats without a parser as written, as parser-js's registry gives them).
 
-import { getProp, isObject, type FunctionContext, type FunctionResult } from "@aspec/lint-core"
-import { OPTION_SCHEMAS } from "../core/option-schemas.ts"
-import { schemaResults } from "../core/schema.ts"
-import { checked, defineFunction, invalidOptions } from "../define/define.ts"
+import { getProp, type FunctionContext, type FunctionResult } from "@aspec/lint-core"
+import { payloadExampleResults } from "@aspec/jv/examples"
+import { checked, defineFunction } from "../define/define.ts"
+import { spectralHost } from "../oas/oas-schema.ts"
 import { AVRO_FORMATS, avroToJsonSchema, read, text } from "./avro.ts"
 
 /** parser-js's `getSemver` reads every part of the version: a version without three parts throws. */
@@ -42,12 +42,6 @@ const parsePayload = (payload: unknown, format: string, path: FunctionContext["p
   }
 }
 
-/** Spectral's `schema` function with `allErrors`, as parser-js calls it (its options validated first). */
-const validate = (value: unknown, schema: unknown, context: FunctionContext): FunctionResult[] => {
-  if (!isObject(schema)) throw invalidOptions("schema", OPTION_SCHEMAS.schema, { allErrors: true, schema })
-  return schemaResults(value, { allErrors: true, schema }, context)
-}
-
 export const asyncApiParserMessageExamples = defineFunction(
   {
     name: "",
@@ -62,14 +56,7 @@ export const asyncApiParserMessageExamples = defineFunction(
     const format = schemaFormatOf(getProp(target, "schemaFormat"), version)
     assertSemver(version)
     const parsed = parsePayload(payload, format, context.path)
-    const results = [...parsed.errors]
-    if (!Array.isArray(examples)) return results
-    examples.forEach((example: unknown, index) => {
-      const value = read(example, "payload")
-      if (value === undefined || parsed.schema === undefined) return
-      const path = [...context.path, "examples", index, "payload"]
-      for (const result of validate(value, parsed.schema, { ...context, path })) results.push(result)
-    })
-    return results
+    if (!Array.isArray(examples)) return parsed.errors
+    return [...parsed.errors, ...payloadExampleResults(examples, parsed.schema, context.path, spectralHost(context))]
   },
 )

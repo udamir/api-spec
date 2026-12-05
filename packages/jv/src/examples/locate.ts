@@ -2,8 +2,8 @@
 // local `$ref`s are followed before every step, as json-ref-resolver substituted them. The target of each reference
 // text is looked up once per document (a large document repeats the same `$ref`s at thousands of sites).
 
-import { getPath, getProp, isObject, isObjectLike, toPointer, type JsonPath } from "@aspec/lint-core"
-import { pointerToPath } from "../pointer.ts"
+import { getProp, isObject, isObjectLike, type JsonPath } from "../base.ts"
+import { getPath, pointerToPath, toPointer } from "./json.ts"
 
 const MAX_HOPS = 64
 

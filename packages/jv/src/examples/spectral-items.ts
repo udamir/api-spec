@@ -1,9 +1,9 @@
 // The values oasExample validates (`getMediaValidationItems`, `getSchemaValidationItems`) and its request/response
 // relaxation (`isMediaRequest`, `isMediaResponse`).
 
-import type { JsonPath, Segment } from "@aspec/lint-core"
-import type { Scope } from "@aspec/jv"
-import { isObjectLoose, read } from "./operations.ts"
+import { isObjectLike, type JsonPath, type Segment } from "../base.ts"
+import type { Scope } from "../types.ts"
+import { read } from "./json.ts"
 
 export interface ExampleOptions {
   readonly oasVersion?: 2 | 3
@@ -86,7 +86,7 @@ const examples = (version: 2 | 3, media: MediaField, value: object, path: JsonPa
   const items: ValidationItem[] = []
   for (const key of Object.keys(value)) {
     const example = read(value, key)
-    const keyed = media.keyed && isObjectLoose(example)
+    const keyed = media.keyed && isObjectLike(example)
     if (version === 3 && media.keyed && (!keyed || "externalValue" in example)) continue
     items.push({
       value: keyed ? read(example, "value") : example,
@@ -103,7 +103,7 @@ export const mediaItems = (options: ExampleOptions, target: object, path: JsonPa
     if (!(media.field in target)) continue
     const value = read(target, media.field)
     if (!media.multiple) return [{ value, path: [...path, media.field] }]
-    if (isObjectLoose(value)) return examples(version, media, value, path)
+    if (isObjectLike(value)) return examples(version, media, value, path)
   }
   return []
 }

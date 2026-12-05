@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
-import { isObjectLike, type ModelNode } from "@aspec/lint-core"
-import { buildModel, detectFormats } from "@aspec/lint-model"
-import { DocumentValidator } from "@aspec/jv"
+import { isObjectLike } from "../base.ts"
+import { DocumentValidator } from "../document.ts"
 import { OPEN, redoclyCopy, redoclyView, type CopyOptions, type RedoclyView } from "./redocly-copy.ts"
+import { schemaPositions } from "./table-more.ts"
+import type { SchemaPosition } from "./types.ts"
 
-const schemasOf = (doc: object): readonly ModelNode[] => buildModel(doc, detectFormats(doc)).nodes("oas:Schema")
+const schemasOf = (doc: object): readonly SchemaPosition[] => schemaPositions(doc, "oas3_0")
 
 /** The view as a document: every object read through the overlay, shared objects shared (as `structuredClone` keeps them). */
 const materialize = (view: RedoclyView): unknown => {

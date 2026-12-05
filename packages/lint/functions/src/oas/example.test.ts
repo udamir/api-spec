@@ -7,7 +7,7 @@ import { getPath, isObject, type JsonPath, type Segment } from "@aspec/lint-core
 import { describe, expect, it } from "vite-plus/test"
 import { compare, spectralContext, toContext, type CaseContext } from "../../test/oracle.ts"
 import { oasExample } from "./example.ts"
-import { jsonCopy, oasSchema } from "./oas-schema.ts"
+import { oasSchema } from "./oas-schema.ts"
 
 const require = createRequire(import.meta.url)
 const { Resolver } = require("@stoplight/json-ref-resolver")
@@ -352,10 +352,6 @@ describe("oasSchema", () => {
     const schema = { unevaluatedItems: false, anyOf: [{ prefixItems: [{}] }, { prefixItems: [{}, {}] }] }
     const { expected, actual } = await compare("oasSchema", [1, 2, 3], { schema }, { formats: ["oas3", "oas3_1"] })
     expect(actual).toBe(expected)
-  })
-
-  it("copies like JSON.stringify", () => {
-    expect(jsonCopy({ a: undefined, b: [1] })).toEqual({ b: [1] })
   })
 })
 

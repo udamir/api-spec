@@ -3,9 +3,10 @@
 // open objects; facets `media-type`, `parameter`, `header`, `message`; `message-custom-format` has no native check).
 // The Redocly profile is `no-invalid-media-type-examples` (facet `media-type`) and `no-invalid-parameter-examples`
 // (facet `parameter`) of Redocly CLI 2.87.0 (MIT): their items, closed objects unless `allowAdditionalProperties`,
-// Redocly's wording, `from` the media type or parameter.
+// Redocly's wording, `from` the media type or parameter. The items and their validation are `@aspec/jv/examples`'.
 
-import type { NativeRule, NativeRuleContext } from "@aspec/lint-core"
+import type { ModelNode, NativeRule } from "@aspec/lint-core"
+import { holdsExamples, type Scope } from "@aspec/jv/examples"
 import {
   booleanOptions,
   hasFacet,
@@ -13,58 +14,37 @@ import {
   type NativeRuleImplementation,
   type NativeRuleRequest,
 } from "../implementation.ts"
-import { dataOf, rootOf, siteRule, type Site, type SiteState } from "../sites.ts"
+import { siteRule, type SiteState } from "../sites.ts"
 import { REDOCLY_DOCS } from "../values.ts"
-import { nativeChecker, redoclyChecker, type ExampleItem, type Placed } from "./checkers.ts"
-import {
-  nativeHolderItems,
-  nativeMessageItems,
-  nativeResponse2Items,
-  redoclyMediaItems,
-  redoclyParameterItems,
-} from "./media-items.ts"
+import { reportResults, siteKindOf, validatorOf } from "./shared.ts"
 
 const NAME = "valid-media-example"
 const FAMILIES = ["openapi", "asyncapi"] as const
 
-type Items = (site: Site, root: unknown) => ExampleItem[]
-
-/** The item sources by kind for the request's facets and profile. */
-const sourcesOf = (request: NativeRuleRequest): Map<string, Items> => {
-  const sources = new Map<string, Items>()
-  if (request.profile === "redocly") {
-    if (hasFacet(request, "media-type")) sources.set("oas:MediaType", redoclyMediaItems)
-    if (hasFacet(request, "parameter")) sources.set("oas:Parameter", redoclyParameterItems)
-    return sources
-  }
-  if (hasFacet(request, "media-type")) {
-    sources.set("oas:MediaType", nativeHolderItems)
-    sources.set("oas:Response", (site, root) => (site.version === "oas2" ? nativeResponse2Items(site, root) : []))
-  }
-  if (hasFacet(request, "parameter"))
-    sources.set("oas:Parameter", (site, root) => (site.version === "oas2" ? [] : nativeHolderItems(site, root)))
-  if (hasFacet(request, "header"))
-    sources.set("oas:Header", (site, root) => (site.version === "oas2" ? [] : nativeHolderItems(site, root)))
-  if (hasFacet(request, "message")) sources.set("asyncapi:Message", nativeMessageItems)
-  return sources
+/** The kinds the rule checks for the request's facets and profile. */
+const kindsOf = (request: NativeRuleRequest): string[] => {
+  const kinds: string[] = []
+  const vendor = request.profile === "redocly"
+  if (hasFacet(request, "media-type")) kinds.push(...(vendor ? ["oas:MediaType"] : ["oas:MediaType", "oas:Response"]))
+  if (hasFacet(request, "parameter")) kinds.push("oas:Parameter")
+  if (!vendor && hasFacet(request, "header")) kinds.push("oas:Header")
+  if (!vendor && hasFacet(request, "message")) kinds.push("asyncapi:Message")
+  return kinds
 }
 
-const schemas = (context: NativeRuleContext) => (): ReturnType<NativeRuleContext["nodes"]> => [
-  ...context.nodes("oas:Schema"),
-  ...context.nodes("asyncapi:Schema"),
-]
+const REDOCLY_SCOPES: ReadonlyMap<string, Scope> = new Map([
+  ["oas:Parameter", "request"],
+  ["oas:RequestBody", "request"],
+  ["oas:Response", "response"],
+])
 
-const reportItems = (site: Site, context: NativeRuleContext, problems: readonly Placed[], vendor: boolean): void => {
-  const at = rootOf(site.node)
-  for (const problem of problems)
-    context.report({
-      message: problem.message,
-      at,
-      path: problem.path,
-      ...(problem.onKey ? { onKey: true } : {}),
-      ...(problem.suggest === undefined ? {} : { suggest: problem.suggest }),
-      ...(vendor ? { from: { at, path: site.path } } : {}),
-    })
+/** Redocly's `apiContext` of a media type: of its nearest Parameter, RequestBody or Response; none elsewhere. */
+const redoclyScope = (node: ModelNode): Scope => {
+  for (let current = node.parent(); current !== undefined; current = current.parent()) {
+    const scope = REDOCLY_SCOPES.get(current.kind)
+    if (scope !== undefined) return scope
+  }
+  return "none"
 }
 
 /** Redocly's page of the alias the rule runs as (`no-invalid-parameter-examples` has its own). */
@@ -81,26 +61,28 @@ export const validMediaExample: NativeRuleImplementation = {
     const { allowAdditionalProperties } = booleanOptions(NAME, request.options, {
       allowAdditionalProperties: !vendor,
     })
-    const sources = sourcesOf(request)
+    const closed = !allowAdditionalProperties
     return siteRule({
       name: NAME,
-      kinds: [...sources.keys()],
+      kinds: kindsOf(request),
       families: FAMILIES,
       documentationUrl: `${REDOCLY_DOCS}/oas/${pageOf(request)}`,
       options: { allowAdditionalProperties },
       xWebhooks: hasVendorFacet(request, "x-webhooks"),
       check: (site, context, defer) => {
-        const root = dataOf(context)
-        /* v8 ignore next -- the rule subscribes to the kinds of its sources only */
-        const items = sources.get(site.node.kind)?.(site, root) ?? []
+        const kind = siteKindOf(site)
+        if (!holdsExamples(kind, site.value)) return
+        const validator = validatorOf(site, context, vendor, closed)
+        const scope = vendor ? redoclyScope(site.node) : (site.node.scope ?? "none")
+        const items = validator.itemsAt(kind, site.value, site.path, scope)
         if (items.length === 0) return
-        const closed = !allowAdditionalProperties
-        const run = (): void => {
-          const checker = vendor
-            ? redoclyChecker(root, site.version, schemas(context), closed)
-            : nativeChecker(root, site.version, schemas(context), closed)
-          reportItems(site, context, items.flatMap(checker), vendor)
-        }
+        const run = (): void =>
+          reportResults(
+            site,
+            context,
+            items.flatMap((item) => validator.validate(item)),
+            vendor,
+          )
         // closing objects copies the document with every schema of the model: only known after the crawl
         if (closed) defer(run)
         else run()

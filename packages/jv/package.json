@@ -1,7 +1,7 @@
 {
   "name": "@aspec/jv",
   "version": "0.1.0",
-  "description": "Interpreting JSON Schema validator with Ajv-identical errors and Spectral messages",
+  "description": "Interpreting JSON Schema validator with Ajv-identical errors and Spectral messages, and the example-validation engine",
   "keywords": [
     "ajv",
     "json-schema",

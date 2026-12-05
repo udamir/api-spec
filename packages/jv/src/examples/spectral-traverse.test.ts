@@ -2,7 +2,7 @@
 
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
-import { cleanSchema, nullableFromExtension, relaxRequired, traverse, type Visit } from "./traverse.ts"
+import { cleanSchema, nullableFromExtension, relaxRequired, traverse, type Visit } from "./spectral-traverse.ts"
 
 const require = createRequire(createRequire(import.meta.url).resolve("ajv"))
 const oracle = require("json-schema-traverse")

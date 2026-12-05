@@ -5,7 +5,7 @@ import type { FunctionResult, JsonPath } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { spectralContext, toContext } from "../../test/oracle.ts"
 import { oasExample } from "./example.ts"
-import { scopeKey } from "./example-items.ts"
+import { scopeKey } from "@aspec/jv/examples"
 
 const schema = {
   type: "object",

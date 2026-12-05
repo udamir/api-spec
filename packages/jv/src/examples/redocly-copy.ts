@@ -7,9 +7,9 @@
 // copies in an overlay, nothing else is copied); the native checker, which also validates schemas against the
 // meta-schema, gets the same changes on a copy of the bundle (`redoclyCopy`).
 
-import { isPlainObject, type JsonPath, type ModelNode } from "@aspec/lint-core"
-import { pointerToPath } from "../../../pointer.ts"
-import { isRef } from "../resolve.ts"
+import { isPlainObject, type JsonPath } from "../base.ts"
+import { isRef, pointerToPath } from "./json.ts"
+import type { SchemaPosition } from "./types.ts"
 import { deepClone } from "./deep-clone.ts"
 
 /** Where the open copies of `allOf` targets go in the copy (a member no OpenAPI or AsyncAPI document uses). */
@@ -193,14 +193,14 @@ export interface CopyOptions {
 interface Mode {
   readonly access: Access
   /** At the node's path of the copy, or the node's value read through the overlay. */
-  readonly locate: (node: ModelNode) => unknown
+  readonly locate: (node: SchemaPosition) => unknown
 }
 
 /** Applies the changes to `document` (the transformed root) for every schema node of the model (written places). */
 const transform = (
   { access, locate }: Mode,
   document: Mutable,
-  schemas: readonly ModelNode[],
+  schemas: readonly SchemaPosition[],
   options: CopyOptions,
 ): void => {
   const open: unknown[] = []
@@ -225,7 +225,7 @@ const transform = (
 }
 
 /** A copy of the bundle as Redocly's Ajv sees its schemas; `schemas` are the schema nodes of the model. */
-export const redoclyCopy = (root: unknown, schemas: readonly ModelNode[], options: CopyOptions): Mutable => {
+export const redoclyCopy = (root: unknown, schemas: readonly SchemaPosition[], options: CopyOptions): Mutable => {
   const cloned: unknown = deepClone(root)
   const copy: Mutable = isMutable(cloned) ? cloned : {}
   transform({ access: IN_PLACE, locate: (node) => valueAt(IN_PLACE, copy, node.path) }, copy, schemas, options)
@@ -244,7 +244,7 @@ export interface RedoclyView {
  * `redoclyCopy` without the copy: the changed objects only, as shallow copies. A model node's value is the value at
  * its path (the model crawls the bundle it is given), so the overlay's object of the value is the copy's at the path.
  */
-export const redoclyView = (root: unknown, schemas: readonly ModelNode[], options: CopyOptions): RedoclyView => {
+export const redoclyView = (root: unknown, schemas: readonly SchemaPosition[], options: CopyOptions): RedoclyView => {
   const overlay = new Overlay()
   const document: Mutable = isMutable(root) ? overlay.write(root) : {}
   transform({ access: overlay, locate: (node) => overlay.read(node.value) }, document, schemas, options)

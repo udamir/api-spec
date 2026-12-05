@@ -6,7 +6,7 @@
 
 import { isPlainObject as isJsonObject } from "@aspec/lint-core"
 import { SchemaValidator } from "@aspec/jv"
-import { redoclyProblem } from "../../native/schema/examples/redocly-errors.ts"
+import { redoclyProblem } from "@aspec/jv/examples"
 import { Location } from "./location.ts"
 import type { AssertionFn, AssertionFnContext } from "./types.ts"
 

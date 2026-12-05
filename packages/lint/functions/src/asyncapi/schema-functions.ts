@@ -2,27 +2,13 @@
 // schemas (traits merged first), schema defaults and examples, and payload schemas against the AsyncAPI Schema
 // Object definition.
 
-import { isObject, type Format, type FunctionContext, type FunctionResult, type RuleFunction } from "@aspec/lint-core"
+import type { Format, FunctionResult, RuleFunction } from "@aspec/lint-core"
 import { issueResults, plainResults, SchemaValidator } from "@aspec/jv"
-import { OPTION_SCHEMAS } from "../core/option-schemas.ts"
-import { schemaResults } from "../core/schema.ts"
-import { ANY_INPUT, checked, defineFunction, invalidOptions } from "../define/define.ts"
-import { collect, type Results } from "../results.ts"
+import { messageExampleResults, schemaExampleResults, type SchemaFragment } from "@aspec/jv/examples"
+import { ANY_INPUT, checked, defineFunction } from "../define/define.ts"
+import { spectralHost } from "../oas/oas-schema.ts"
 import { mergeTraits } from "./merge-traits.ts"
 import { copyOfSchema, selectAsyncApiSchema, withoutMetaSchemas, type AsyncApiSpecs } from "./specs.ts"
-
-const member = (value: unknown, key: string): unknown => {
-  if (value === null || value === undefined)
-    throw new TypeError(`Cannot read properties of ${String(value)} (reading '${key}')`)
-  const found: unknown = typeof value === "object" ? Reflect.get(value, key) : undefined
-  return found
-}
-
-/** One `schema` call with `allErrors`, as Spectral makes it (options validated: the schema must be an object). */
-const validate = (value: unknown, schema: unknown, context: FunctionContext): Results => {
-  if (!isObject(schema)) throw invalidOptions("schema", OPTION_SCHEMAS.schema, { allErrors: true, schema })
-  return schemaResults(value, { allErrors: true, schema }, context)
-}
 
 export const asyncApi2MessageExamplesValidation = defineFunction(
   {
@@ -30,28 +16,8 @@ export const asyncApi2MessageExamplesValidation = defineFunction(
     input: checked<object>({ type: "object", properties: { name: { type: "string" }, summary: { type: "string" } } }),
     options: null,
   },
-  (target, _options, context) => {
-    const message = mergeTraits(target)
-    const examples: unknown = Reflect.get(message, "examples")
-    if (!examples) return undefined
-    if (!Array.isArray(examples)) return []
-    const parts: Results[] = []
-    examples.forEach((example: unknown, index) => {
-      for (const field of ["payload", "headers"]) {
-        const value = member(example, field)
-        if (value === undefined) continue
-        const schema: unknown = Reflect.get(message, field) ?? {}
-        parts.push(validate(value, schema, { ...context, path: [...context.path, "examples", index, field] }))
-      }
-    })
-    return collect(parts)
-  },
+  (target, _options, context) => messageExampleResults(mergeTraits(target), context.path, spectralHost(context)),
 )
-
-interface SchemaFragment {
-  readonly default?: unknown
-  readonly examples?: readonly unknown[]
-}
 
 export const asyncApiSchemaValidation = defineFunction(
   {
@@ -69,21 +35,7 @@ export const asyncApiSchemaValidation = defineFunction(
       required: ["type"],
     }),
   },
-  (target, { type }, context) => {
-    const items =
-      type === "default"
-        ? [{ path: ["default"], value: target.default }]
-        : (target.examples ?? []).map((value, i) => ({ path: ["examples", i], value }))
-    const parts = items.map((item) => {
-      const results = schemaResults(
-        item.value,
-        { schema: target, allErrors: true },
-        { ...context, path: [...context.path, ...item.path] },
-      )
-      return typeof item.value === "string" ? [] : results
-    })
-    return collect(parts)
-  },
+  (target, { type }, context) => schemaExampleResults(target, type, context.path, spectralHost(context)),
 )
 
 /** Spectral's payload schema: the Schema Object definition of the version, with the other definitions. */
