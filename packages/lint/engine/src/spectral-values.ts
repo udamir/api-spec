@@ -65,6 +65,11 @@ class ResolvingScope extends Scope {
   }
 }
 
+/** The automaton's pre-checks: a filter that holds only for objects, or only at one key. */
+const skips = (program: FilterProgram, node: NodeView): boolean =>
+  (program.objectOnly && (typeof node.value !== "object" || node.value === null)) ||
+  (program.keyEq !== undefined && node.key !== program.keyEq)
+
 /** The filter outcomes kept for one node. */
 interface FilterOutcomes {
   value: unknown
@@ -154,9 +159,18 @@ export class SpectralValues {
    * rules that share a filter, as the automaton's trie shares its edge, evaluate it once per node.
    */
   filter(program: FilterProgram, node: NodeView, tree: "resolved" | "unresolved"): boolean {
-    // the automaton's pre-checks: a filter that holds only for objects, or only at one key
-    if (program.objectOnly && (typeof node.value !== "object" || node.value === null)) return false
-    if (program.keyEq !== undefined && node.key !== program.keyEq) return false
+    if (skips(program, node)) return false
+    const at = this.#outcomesAt(node, tree)
+    for (let i = 0; i < at.count; i++) if (at.programs[i] === program) return at.outcomes[i] === true
+    const outcome = this.#evaluate(program, node, tree)
+    if (outcome === undefined) return this.#onResolved(program, node)
+    at.programs[at.count] = program
+    at.outcomes[at.count++] = outcome
+    return outcome
+  }
+
+  /** The outcomes kept for the node; a node other than the last one starts over. */
+  #outcomesAt(node: NodeView, tree: "resolved" | "unresolved"): FilterOutcomes {
     const at = this.#at
     if (at.value !== node.value || at.key !== node.key || at.tree !== tree) {
       at.value = node.value
@@ -164,12 +178,7 @@ export class SpectralValues {
       at.tree = tree
       at.count = 0
     }
-    for (let i = 0; i < at.count; i++) if (at.programs[i] === program) return at.outcomes[i] === true
-    const outcome = this.#evaluate(program, node, tree)
-    if (outcome === undefined) return this.#onResolved(program, node)
-    at.programs[at.count] = program
-    at.outcomes[at.count++] = outcome
-    return outcome
+    return at
   }
 
   /** The filter on the walked value; undefined where it reads a `$ref` (it then runs on the resolved tree's value). */

@@ -12,6 +12,17 @@ import { canonicalFilter } from "./spectral-values.ts"
 
 const SOURCE = "/api/openapi.json"
 
+/** A filter program of a source (its other members are not read by `canonicalFilter`). */
+const stubProgram = (source: string, _dialect: string) => ({
+  source,
+  run: () => true,
+  objectOnly: false,
+  keyEq: undefined,
+  usesContext: false,
+  usesRoot: false,
+  resolving: () => () => true,
+})
+
 const both = async (
   data: unknown,
   rules: Parameters<typeof ruleset>[0],
@@ -119,19 +130,10 @@ describe("the Spectral route", () => {
   })
 
   it("keeps one filter program per source, within a bound", () => {
-    const compileFilter = (source: string, _dialect: string) => ({
-      source,
-      run: () => true,
-      objectOnly: false,
-      keyEq: undefined,
-      usesContext: false,
-      usesRoot: false,
-      resolving: () => () => true,
-    })
-    const first = canonicalFilter(compileFilter("@.a === 1", "nimma"))
-    expect(canonicalFilter(compileFilter("@.a === 1", "nimma"))).toBe(first)
-    for (let i = 0; i <= 4097; i++) canonicalFilter(compileFilter(`@.b === ${i}`, "nimma"))
-    const again = compileFilter("@.a === 1", "nimma")
+    const first = canonicalFilter(stubProgram("@.a === 1", "nimma"))
+    expect(canonicalFilter(stubProgram("@.a === 1", "nimma"))).toBe(first)
+    for (let i = 0; i <= 4097; i++) canonicalFilter(stubProgram(`@.b === ${i}`, "nimma"))
+    const again = stubProgram("@.a === 1", "nimma")
     expect(canonicalFilter(again)).toBe(again)
   })
 })
