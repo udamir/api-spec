@@ -45,13 +45,26 @@ export const nativeLayerOf = (catalog: Catalog, loaded: LoadedRuleset): Layer | 
   loaded instanceof NativeRuleset ? nativeLayer(catalog, loaded) : undefined
 
 /**
- * What the native layer brings of its own: parser options only when the file writes them, formats only when it has IR
- * rules, so a `aspec-lint.yaml` that only imports vendor files lints as they do (no `unrecognized-format` for documents
- * a Spectral ruleset without formats lints, Redocly's parser options).
+ * The formats the native layer brings: none without IR rules, so a `aspec-lint.yaml` that only imports vendor files
+ * lints as they do (no `unrecognized-format` for documents a Spectral ruleset without formats lints); only its rules'
+ * formats when every rule is a declarative rule with formats (what `aspec lint convert` writes beside the import of
+ * the vendor file, whose formats stay the registered ones); else every format declarative rules can see.
+ */
+const ownFormats = (view: LayerView): LayerView["formats"] => {
+  const rules = Object.values(view.rules)
+  if (rules.length === 0) return []
+  const declared = rules.map((rule) => (rule.type === "native" && rule.canonical === undefined ? rule.formats : null))
+  if (declared.some((formats) => formats === null)) return view.formats
+  return [...new Set(declared.flatMap((formats) => formats ?? []))]
+}
+
+/**
+ * What the native layer brings of its own: parser options only when the file writes them (Redocly's parser options
+ * stay), formats as `ownFormats` says.
  */
 const ownView = (native: NativeRuleset, view: LayerView): LayerView => ({
   ...view,
-  formats: Object.keys(view.rules).length === 0 ? [] : view.formats,
+  formats: ownFormats(view),
   parserOptions: native.ownParserOptions ? view.parserOptions : undefined,
 })
 

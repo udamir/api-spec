@@ -4,7 +4,14 @@
 
 import type { ParserOptions, Rule, Ruleset } from "@aspec/lint-core"
 import { toSeverity } from "@aspec/lint-core"
-import { AssertionDefinitionError, declarativeRule, FORMATS } from "@aspec/lint-functions/assert"
+import {
+  AssertionDefinitionError,
+  declarativeRule,
+  FORMATS,
+  RedoclyAssertionError,
+  redoclyRule,
+  type RedoclyVersion,
+} from "@aspec/lint-functions/assert"
 import { compileRuleset } from "../definition/compile.ts"
 import { CompiledInput } from "../definition/ruleset.ts"
 import type { RulesetValidationError } from "../errors.ts"
@@ -50,6 +57,40 @@ const stringsOf = (value: unknown): readonly string[] | undefined =>
 
 const optionalString = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined)
 
+/** Redocly's spec versions: what a `dialect: redocly` rule without `versions` is configured for. */
+export const REDOCLY_VERSIONS: readonly RedoclyVersion[] = [
+  "oas2",
+  "oas3_0",
+  "oas3_1",
+  "oas3_2",
+  "async2",
+  "async3",
+  "arazzo1",
+]
+
+const isVersion = (value: unknown): value is RedoclyVersion => REDOCLY_VERSIONS.some((version) => version === value)
+
+/**
+ * A Redocly configurable rule written in `aspec-lint.yaml` (`dialect: redocly`, what `aspec lint convert` writes for
+ * `rule/…` of a `redocly.yaml`): compiled by the Redocly dialect as `redocly.yaml`'s rules are, with Redocly's messages
+ * and locations, for the spec versions of `versions` (default: all). A rule whose severity is `off` compiles to none.
+ */
+const defineRedocly = (
+  operation: Extract<Operation, { kind: "define" }>,
+  errors: RulesetValidationError[],
+): Rule | undefined => {
+  const { dialect: _dialect, versions, ...definition } = operation.definition
+  try {
+    const list = Array.isArray(versions) ? versions.filter(isVersion) : REDOCLY_VERSIONS
+    return redoclyRule({ id: operation.name, definition, versions: list }).rule
+  } catch (error) {
+    /* v8 ignore next -- redoclyRule throws RedoclyAssertionError only */
+    if (!(error instanceof RedoclyAssertionError)) throw error
+    errors.push(errorAt(operation.place, error.message, "invalid-rule-definition"))
+    return undefined
+  }
+}
+
 /** Compiles a declarative rule definition (validated by the schema). */
 const define = (
   operation: Extract<Operation, { kind: "define" }>,
@@ -63,6 +104,7 @@ const define = (
       kinds: definition["kinds"],
       paths: definition["paths"],
       follow: definition["follow"],
+      dialect: definition["dialect"],
       formats: stringsOf(definition["formats"]) ?? stringsOf(operation.formats),
       when: definition["when"],
       // oxlint-disable-next-line unicorn/no-thenable -- the rule member `then`
@@ -111,7 +153,8 @@ export const applySettings = (
 ): void => {
   for (const operation of operations) {
     if (operation.kind === "define") {
-      const rule = define(operation, errors)
+      const redocly = operation.definition["dialect"] === "redocly"
+      const rule = redocly ? defineRedocly(operation, errors) : define(operation, errors)
       if (rule !== undefined) rules[operation.name] = rule
       continue
     }

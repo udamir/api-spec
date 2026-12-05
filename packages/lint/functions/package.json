@@ -41,7 +41,8 @@
   "dependencies": {
     "@aspec/lint-core": "workspace:*",
     "@aspec/lint-model": "workspace:*",
-    "@aspec/jv": "workspace:*"
+    "@aspec/jv": "workspace:*",
+    "@aspec/lint-query": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

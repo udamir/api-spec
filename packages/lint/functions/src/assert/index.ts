@@ -58,6 +58,8 @@ export {
 } from "./redocly/positions.ts"
 export {
   redoclyRule,
+  redoclySource,
+  type RedoclySource,
   VERSION_FORMATS as REDOCLY_VERSION_FORMATS,
   type RedoclyRuleCompilation,
   type RedoclyRuleInput,

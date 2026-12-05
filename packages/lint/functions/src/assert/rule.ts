@@ -23,6 +23,8 @@ export interface DeclarativeRuleDefinition {
   readonly paths?: unknown
   /** `written` (default) or `resolved`: path targets see references as written or followed (Spectral's resolved). */
   readonly follow?: unknown
+  /** `spectral`: the checks read `field` and treat absent subjects as Spectral's core functions do (`CheckOptions`). */
+  readonly dialect?: unknown
   /** Families (`openapi`, `asyncapi`, `protoapi`) or Spectral format names (`oas3_1`, `aas2_6`). */
   readonly formats?: readonly string[] | undefined
   /** Checks the node must pass for the rule to apply (one or a list). */
@@ -72,17 +74,37 @@ const formatsOf = (names: readonly string[] | undefined): readonly Format[] | nu
   return [...formats]
 }
 
+/** What compiling the checks of one rule shares: the ids of stateful assertions, the dialect. */
+interface Compiling {
+  readonly nextId: () => number
+  readonly spectral: boolean
+}
+
 const checksOf = (
   value: unknown,
   key: "when" | "then",
-  nextId: () => number,
+  compiling: Compiling,
   path: readonly (string | number)[] = [key],
 ): readonly Check[] => {
   if (value === undefined) return []
   const items = listOf(value)
   return items.map((item, index) =>
-    compileCheck(item, { unique: key === "then", path: Array.isArray(value) ? [...path, index] : path, nextId }),
+    compileCheck(item, {
+      unique: key === "then",
+      path: Array.isArray(value) ? [...path, index] : path,
+      nextId: compiling.nextId,
+      spectral: compiling.spectral,
+    }),
   )
+}
+
+const spectralOf = (definition: DeclarativeRuleDefinition): boolean => {
+  const { dialect } = definition
+  if (dialect !== undefined && dialect !== "spectral")
+    throw new AssertionDefinitionError(`"dialect" must be "spectral" (or "redocly", compiled by the loader)`, [
+      "dialect",
+    ])
+  return dialect === "spectral"
 }
 
 const newState = (): RunState => ({ root: undefined, referenced: undefined, unique: new Map(), defined: new Map() })
@@ -112,11 +134,14 @@ const baseOf = (definition: DeclarativeRuleDefinition) => ({
 const treeRuleOf = (
   definition: DeclarativeRuleDefinition,
   kinds: readonly string[] | undefined,
-  nextId: () => number,
+  compiling: Compiling,
 ): NativeRule<RunState> => {
-  const compiler: CheckCompiler = { checks: (value, key, path) => checksOf(value, key, nextId, path) }
-  // oxlint-disable-next-line unicorn/no-thenable -- the rule's `then` checks
-  const rule = { when: checksOf(definition.when, "when", nextId), then: checksOf(definition.then, "then", nextId) }
+  const compiler: CheckCompiler = { checks: (value, key, path) => checksOf(value, key, compiling, path) }
+  const rule = {
+    when: checksOf(definition.when, "when", compiling),
+    // oxlint-disable-next-line unicorn/no-thenable -- the rule's `then` checks
+    then: checksOf(definition.then, "then", compiling),
+  }
   if (kinds !== undefined && rule.then.length === 0)
     throw new AssertionDefinitionError(`"then" must hold at least one check`, ["then"])
   const paths = definition.paths === undefined ? undefined : pathTargets(definition.paths, rule, compiler)
@@ -140,14 +165,14 @@ const finalizeDefined = (state: RunState, context: Parameters<NonNullable<Native
 /** Compiles a declarative rule; throws `AssertionDefinitionError` with the path of the offending value. */
 export const declarativeRule = (definition: DeclarativeRuleDefinition): NativeRule<RunState> => {
   let id = 0
-  const nextId = (): number => id++
+  const compiling: Compiling = { nextId: () => id++, spectral: spectralOf(definition) }
   const kinds = kindsOf(definition)
   const follow = followOf(definition)
   if (definition.paths !== undefined || (definition.follow !== undefined && follow === "resolved"))
-    return treeRuleOf(definition, kinds, nextId)
+    return treeRuleOf(definition, kinds, compiling)
   if (kinds === undefined) throw new AssertionDefinitionError(`a rule needs "on" (or "kinds") or "paths"`, [])
-  const when = checksOf(definition.when, "when", nextId)
-  const then = checksOf(definition.then, "then", nextId)
+  const when = checksOf(definition.when, "when", compiling)
+  const then = checksOf(definition.then, "then", compiling)
   if (then.length === 0) throw new AssertionDefinitionError(`"then" must hold at least one check`, ["then"])
   return {
     ...baseOf(definition),

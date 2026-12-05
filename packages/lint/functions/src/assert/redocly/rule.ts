@@ -196,6 +196,31 @@ const partsOf = (input: RedoclyRuleInput): Parts => {
   }
 }
 
+/** What a compiled configurable rule was compiled from (`aspec lint convert` writes it back as `dialect: redocly`). */
+export interface RedoclySource {
+  readonly id: string
+  readonly definition: unknown
+  readonly versions: readonly RedoclyVersion[]
+  /** The definition calls plugin assertion functions. */
+  readonly custom: boolean
+}
+
+/** True when the definition or a `where` item names a plugin assertion (`<plugin>/<name>`). */
+const usesPlugins = (definition: unknown): boolean => {
+  const where: unknown = isPlainObject(definition) ? definition["where"] : undefined
+  const items: readonly unknown[] = Array.isArray(where) ? [definition, ...(where as readonly unknown[])] : [definition]
+  return items.some((item) => {
+    const assertions = isPlainObject(item) ? item["assertions"] : undefined
+    return isPlainObject(assertions) && Object.keys(assertions).some((name) => name.includes("/"))
+  })
+}
+
+/** Sources by the rule's `on` list (IR rules are copied by settings and layers; the list stays the same object). */
+const sources = new WeakMap<object, RedoclySource>()
+
+/** The source of a native rule `redoclyRule` compiled, else undefined. */
+export const redoclySource = (rule: NativeRule): RedoclySource | undefined => sources.get(rule.on)
+
 /** Compiles a configurable rule; throws `RedoclyAssertionError` with Redocly's message for a definition it rejects. */
 export const redoclyRule = (input: RedoclyRuleInput): RedoclyRuleCompilation => {
   const parts = partsOf(input)
@@ -226,5 +251,11 @@ export const redoclyRule = (input: RedoclyRuleInput): RedoclyRuleCompilation => 
     families: null,
     check: check(parts, input.versions),
   }
+  sources.set(on, {
+    id: input.id,
+    definition: input.definition,
+    versions: input.versions,
+    custom: usesPlugins(input.definition),
+  })
   return { rule, notes }
 }

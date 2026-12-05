@@ -160,7 +160,10 @@ const paths: Schema = {
   ),
 }
 
-/** The members a rule must have: `paths` (positions bring their checks), else kinds (`on` or `kinds`) and `then`. */
+/**
+ * The members a rule must have: `paths` (positions bring their checks), else kinds (`on` or `kinds`) and `then`.
+ * `dialect: spectral` checks read `field` as Spectral does (any JSONPath).
+ */
 const targets = conditional(
   { required: ["paths"] },
   {},
@@ -179,6 +182,7 @@ const rule: Schema = {
     kinds,
     paths,
     follow: { enum: ["written", "resolved"] },
+    dialect: { const: "spectral" },
     formats,
     when: checks,
     // oxlint-disable-next-line unicorn/no-thenable -- the rule member `then`
@@ -210,15 +214,47 @@ const setting = conditional(
   ),
 )
 
-/** A rule definition names targets (`on`, `kinds` or `paths`); anything else is a setting. */
+/** A rule definition names targets (`on`, `kinds` or `paths`) or a dialect; anything else is a setting. */
 const definition: Schema = {
   type: "object",
-  anyOf: [{ required: ["on"] }, { required: ["kinds"] }, { required: ["paths"] }],
+  anyOf: [{ required: ["on"] }, { required: ["kinds"] }, { required: ["paths"] }, { required: ["dialect"] }],
+}
+
+/** A Redocly configurable rule (`dialect: redocly`): Redocly's members, checked by the Redocly dialect's compiler. */
+const redoclyRuleSchema: Schema = {
+  type: "object",
+  required: ["dialect", "subject", "assertions"],
+  additionalProperties: false,
+  patternProperties: extension,
+  properties: {
+    dialect: { const: "redocly" },
+    versions: {
+      type: "array",
+      minItems: 1,
+      items: { enum: ["oas2", "oas3_0", "oas3_1", "oas3_2", "async2", "async3", "arazzo1"] },
+    },
+    subject: { type: "object" },
+    assertions: { type: "object" },
+    where: { type: "array" },
+    message: string,
+    severity: { enum: ["error", "warn", "off"] },
+    suggest: { type: "array" },
+    reference: string,
+    description: string,
+  },
 }
 
 const rules: Schema = {
   type: "object",
-  additionalProperties: conditional(definition, { $ref: "#/$defs/rule" }, setting),
+  additionalProperties: conditional(
+    definition,
+    conditional(
+      { required: ["dialect"], properties: { dialect: { const: "redocly" } } },
+      { $ref: "#/$defs/redoclyRule" },
+      { $ref: "#/$defs/rule" },
+    ),
+    setting,
+  ),
 }
 
 const settings: Schema = { type: "object", additionalProperties: setting }
@@ -246,7 +282,7 @@ const override: Schema = {
   properties: { apis: nonEmptyStrings, files: nonEmptyStrings, rules: settings },
 }
 
-const DEFS = { check, rule, position }
+const DEFS = { check, rule, position, redoclyRule: redoclyRuleSchema }
 
 const common = {
   extends: conditional(ARRAY, { type: "array", items: extendsEntry }, string),

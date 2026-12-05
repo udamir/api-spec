@@ -70,9 +70,9 @@ const setOperation = (name: string, value: unknown, place: Place): Operation => 
   return { kind: "set", name, value: value["severity"], place, ...(isPlainObject(options) ? { options } : {}) }
 }
 
-/** A declarative rule (it names targets: `on`, `kinds` or `paths`), not a setting. */
+/** A declarative rule (it names targets: `on`, `kinds` or `paths`, or is a Redocly configurable rule), not a setting. */
 export const isDefinition = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  isPlainObject(value) && ("on" in value || "kinds" in value || "paths" in value)
+  isPlainObject(value) && ("on" in value || "kinds" in value || "paths" in value || "dialect" in value)
 
 /** The rule definitions and settings of one file's `rules`, in order (`formats`: the file's default formats). */
 export const ruleOperations = (
