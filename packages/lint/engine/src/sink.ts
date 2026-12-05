@@ -8,6 +8,7 @@ import {
   isObject,
   type FileLocation,
   type JsonPath,
+  type Range,
   type RuleBase,
   type Segment,
   type Suggestion,
@@ -37,6 +38,8 @@ export interface RawExtras {
   readonly severity: Severity | undefined
   /** The report's documentation URL (Redocly's per-report `reference`); undefined: the rule's. */
   readonly documentationUrl: string | undefined
+  /** The range in the document's text the report names (`Report.range`); absent: where the path is written. */
+  readonly range?: Range
 }
 
 export interface RawResult {

@@ -5,6 +5,7 @@
 import type { ExampleValidator } from "@aspec/jv/examples"
 import {
   SEVERITY,
+  type AdapterFacts,
   type BundleFacts,
   type ExamplesOptions,
   type JsonPath,
@@ -78,7 +79,8 @@ const hasExtras = (report: Report): boolean =>
   report.related !== undefined ||
   report.suggest !== undefined ||
   report.severity !== undefined ||
-  report.documentationUrl !== undefined
+  report.documentationUrl !== undefined ||
+  report.range !== undefined
 
 /** The extras of a report; undefined when it names nothing beyond its path (no allocation). */
 const extrasOf = (report: Report, env: ReportEnv): RawExtras | undefined => {
@@ -91,6 +93,7 @@ const extrasOf = (report: Report, env: ReportEnv): RawExtras | undefined => {
     suggest: report.suggest ?? [],
     severity: report.severity === undefined ? undefined : SEVERITY[report.severity],
     documentationUrl: report.documentationUrl,
+    ...(report.range === undefined ? {} : { range: report.range }),
   }
 }
 
@@ -161,6 +164,10 @@ export class RuleCtx implements RuleContext {
 
   get bundle(): BundleFacts | undefined {
     return this.env.bundle
+  }
+
+  adapterFacts<F extends keyof AdapterFacts>(family: F): AdapterFacts[F] | undefined {
+    return this.env.bundle?.adapterFacts?.[family]
   }
 
   examples(options: ExamplesOptions): ExampleValidator {

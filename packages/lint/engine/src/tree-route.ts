@@ -4,7 +4,7 @@
 // document's kind tree is the one the model would crawl (same tree key); a v1 rule that reads the model's index
 // (`NativeRuleContext.nodes`) gets it from one more walk of the tree (`tree/nodes.ts`), so no model is built.
 
-import type { BundleFacts, Format, JsonPath, NativeRule } from "@aspec/lint-core"
+import type { AdapterFacts, BundleFacts, Format, JsonPath, NativeRule } from "@aspec/lint-core"
 import { builtinTree } from "@aspec/lint-kinds"
 import { treeKey } from "@aspec/lint-model"
 import type { NativeEnv } from "./native.ts"
@@ -28,7 +28,12 @@ const factsOf = (env: TreeRouteEnv): BundleFacts => ({
   writtenRef: (path) => env.bundle.writtenRef(path),
   unresolved: () => env.bundle.unresolved,
   range: (path) => env.document.getRangeForJsonPath(path, false),
+  ...adapterFactsOf(env.bundle.document.adapterFacts),
 })
+
+/** The adapter's facts of the document, when it has some. */
+const adapterFactsOf = (facts: Partial<AdapterFacts> | undefined): Pick<BundleFacts, "adapterFacts"> =>
+  facts === undefined ? {} : { adapterFacts: facts }
 
 /** Runs native rules on the tree engine (one walk of `env.root`). */
 export const runNativeOnTree = (rules: readonly NativeRule[], env: TreeRouteEnv): void => {

@@ -13,9 +13,19 @@ import {
 const rangeText = ({ start, end }: Range): string =>
   `{"start":{"line":${start.line},"character":${start.character}},"end":{"line":${end.line},"character":${end.character}}}`
 
-/** Spectral's `computeResultFingerprint`: code, path (or range at the root), source and message. */
+/**
+ * Results located at a range their rule named (`Report.range`): several nodes of the source can share a document path
+ * (a GraphQL type's definition and its extensions), so the range tells them apart.
+ */
+export const RANGED: WeakSet<LintResult> = new WeakSet()
+
+/**
+ * Spectral's `computeResultFingerprint`: code, path (or range at the root), source and message; the range too for a
+ * result located at a range its rule named.
+ */
 export const fingerprint = (result: LintResult): string => {
   let id = result.code + (result.path.length > 0 ? JSON.stringify(result.path) : rangeText(result.range))
+  if (RANGED.has(result) && result.path.length > 0) id += rangeText(result.range)
   if (result.source !== undefined) id += result.source
   return id + result.message
 }

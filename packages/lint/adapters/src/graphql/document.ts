@@ -5,8 +5,15 @@
 
 import { errorMessage, getArray, getProp, toPointer } from "@aspec/lint-core"
 import type { JsonPath, LintResult, Location, ParsedDocument, Range } from "@aspec/lint-core"
-import type { GraphQLSchema } from "graphql"
+import type { GraphqlFacts } from "@aspec/lint-core"
+import type * as Gqlapi from "gqlapi"
+import type * as Graphql from "graphql"
+import type { DocumentNode, GraphQLSchema } from "graphql"
+import type { specifiedSDLRules } from "graphql/validation/specifiedRules.js"
+import type { validateSDL } from "graphql/validation/validate.js"
+import { graphqlFacts, type SdlValidator } from "./facts.ts"
 import { graphqlLocations, type GraphqlLocations, type RootGroups } from "./locations.ts"
+import { astRoots, unknownTypes, withoutDirectiveUsages, withoutStubs, withStubs } from "./tolerant.ts"
 
 /** The document of a `.graphql` schema: a GraphAPI document located in its SDL. */
 export interface GraphqlDocument extends ParsedDocument {
@@ -89,31 +96,104 @@ interface Built {
   readonly data: unknown
   readonly diagnostics: readonly LintResult[]
   readonly locations: GraphqlLocations
+  /** The source facts (absent when the text does not parse). */
+  readonly facts?: GraphqlFacts
+}
+
+/** The modules a build uses: graphql's CommonJS entry, its SDL validation, and gqlapi. */
+interface Modules {
+  readonly graphql: typeof Graphql
+  readonly validateSDL: typeof validateSDL
+  readonly sdlRules: typeof specifiedSDLRules
+  readonly gqlapi: typeof Gqlapi
+}
+
+const loadModules = async (): Promise<Modules> => {
+  // graphql's CommonJS entry, the one gqlapi's `import "graphql"` loads (no `exports` map: Node takes `main`), so the
+  // schema is built by the same graphql-js instance gqlapi checks it with
+  const [graphql, validate, rules, gqlapi] = await Promise.all([
+    import("graphql/index.js"),
+    import("graphql/validation/validate.js"),
+    import("graphql/validation/specifiedRules.js"),
+    import("gqlapi"),
+  ])
+  return { graphql, validateSDL: validate.validateSDL, sdlRules: rules.specifiedSDLRules, gqlapi }
+}
+
+/** graphql-js's SDL validation with one of its SDL rules by name, as located errors. */
+const sdlValidator =
+  (modules: Modules, document: DocumentNode): SdlValidator =>
+  (name) => {
+    const rule = modules.sdlRules.find((item) => item.name === name)
+    if (rule === undefined) return []
+    return modules.validateSDL(document, null, [rule]).map((error) => {
+      // every SDL rule locates its errors at nodes of the document
+      /* v8 ignore next */
+      const at = error.locations?.[0] ?? { line: 1, column: 1 }
+      return { message: error.message, line: at.line, column: at.column }
+    })
+  }
+
+interface Converted {
+  readonly data: unknown
+  readonly roots: RootGroups
+}
+
+/**
+ * The GraphAPI document of a schema: gqlapi's conversion of the schema graphql-js builds (unknown types defined as stub
+ * scalars, removed afterwards); when gqlapi rejects the schema (a directive usage with an invalid argument value), the
+ * conversion of the schema without directive usages. Throws when neither builds.
+ */
+const convert = (modules: Modules, document: DocumentNode, unknown: readonly string[]): Converted => {
+  const build = (ast: DocumentNode): Converted => {
+    const schema = modules.graphql.buildASTSchema(withStubs(modules.graphql, ast, unknown), { assumeValidSDL: true })
+    return { data: withoutStubs(modules.gqlapi.buildFromSchema(schema), unknown), roots: rootGroups(schema) }
+  }
+  try {
+    return build(document)
+  } catch {
+    return build(withoutDirectiveUsages(modules.graphql, document))
+  }
+}
+
+/** The document's facts whether or not the conversion succeeds; the conversion's failure is a diagnostic. */
+const tolerantBuild = (modules: Modules, document: DocumentNode, text: string, source: string | null): Built => {
+  const unknown = unknownTypes(modules.graphql, document)
+  let converted: Converted
+  let diagnostics: readonly LintResult[] = []
+  try {
+    converted = convert(modules, document, unknown)
+  } catch (error) {
+    converted = { data: EMPTY_DOCUMENT, roots: astRoots(document) }
+    diagnostics = [buildError(error, source)]
+  }
+  const { data, roots } = converted
+  const facts = graphqlFacts({
+    text,
+    document,
+    roots,
+    unknownTypes: unknown,
+    validate: sdlValidator(modules, document),
+  })
+  const locations = diagnostics.length > 0 ? new Map() : graphqlLocations(text, document, roots)
+  return { data, diagnostics, locations, facts }
 }
 
 const build = async (text: string, source: string | null): Promise<Built> => {
-  // graphql's CommonJS entry, the one gqlapi's `import "graphql"` loads (no `exports` map: Node takes `main`), so the
-  // schema is built by the same graphql-js instance gqlapi checks it with
-  const [graphql, gqlapi] = await Promise.all([import("graphql/index.js"), import("gqlapi")])
+  const modules = await loadModules()
   let document
   try {
-    document = graphql.parse(text)
+    document = modules.graphql.parse(text)
   } catch (error) {
     // graphql-js's parser throws syntax errors only
     return { data: EMPTY_DOCUMENT, diagnostics: [parserError(error, source)], locations: new Map() }
   }
-  try {
-    const schema = graphql.buildASTSchema(document, { assumeValidSDL: true })
-    const data: unknown = gqlapi.buildFromSchema(schema)
-    return { data, diagnostics: [], locations: graphqlLocations(text, document, rootGroups(schema)) }
-  } catch (error) {
-    return { data: EMPTY_DOCUMENT, diagnostics: [buildError(error, source)], locations: new Map() }
-  }
+  return tolerantBuild(modules, document, text, source)
 }
 
 /** Parses GraphQL SDL into a GraphAPI document located in the text. */
 export const parseGraphql = async (text: string, source: string | null): Promise<GraphqlDocument> => {
-  const { data, diagnostics, locations } = await build(text, source)
+  const { data, diagnostics, locations, facts } = await build(text, source)
   const at = (range: Range): Location => ({ source, range })
   return {
     graphql: true,
@@ -121,6 +201,7 @@ export const parseGraphql = async (text: string, source: string | null): Promise
     data,
     diagnostics,
     index: { hasRefs: hasRefs(data) },
+    ...(facts === undefined ? {} : { adapterFacts: { graphapi: facts } }),
     locate(path: JsonPath, closest: boolean): Location | undefined {
       for (let length = path.length; length >= 0; length--) {
         const range = locations.get(toPointer(length === path.length ? path : path.slice(0, length)))

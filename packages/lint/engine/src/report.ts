@@ -30,6 +30,7 @@ import {
   type PlaceEnv,
 } from "./places.ts"
 import { overrideSeverity } from "./override.ts"
+import { RANGED } from "./prepare.ts"
 import { escapedPointer, lodashGet } from "./print.ts"
 import type { RawExtras, RawResult } from "./sink.ts"
 import { renderTemplate, type MessageVars } from "./template.ts"
@@ -169,7 +170,11 @@ const ruleFields = (rule: RuleBase, extras: RawExtras | undefined): Pick<LintRes
 /** One rule result as Spectral builds it, or undefined when its severity is off. */
 export const toResult = (raw: RawResult, env: ReportEnv): Mapped | undefined => {
   const located = locate(raw, env)
-  const location = locationOf(located)
+  const range = raw.extras?.range
+  const written = locationOf(located)
+  // a report that names its range (`Report.range`) keeps its path and takes that range in the path's file
+  const location = range === undefined ? written : { source: located.document.source, range }
   const result = raw.error ? ruleError(raw, located, location) : ruleResult(raw, located, location, env)
+  if (result !== undefined && range !== undefined) RANGED.add(result)
   return result === undefined ? undefined : { result, document: located.document }
 }

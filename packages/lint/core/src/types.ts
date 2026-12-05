@@ -1,5 +1,7 @@
 // Shared contracts of every fast-lint package. Types only: no runtime code lives in this file.
 
+import type { AdapterFacts } from "./graphql-types.ts"
+
 /** One step of a JSON path: an object key or an array index. */
 export type Segment = string | number
 
@@ -125,6 +127,11 @@ export interface ParsedDocument {
    * true for a result source in one of the document's own files. Absent: every source is the document's own.
    */
   isOwnSource?(source: string | null | undefined): boolean
+  /**
+   * What the document's adapter recorded beyond the data, by API family (a GraphQL schema's syntax tree, design
+   * §16.6.7), built on first use; absent for documents without such facts.
+   */
+  readonly adapterFacts?: Partial<AdapterFacts>
 }
 
 /** Reads the text of a file or URL that another document references. */

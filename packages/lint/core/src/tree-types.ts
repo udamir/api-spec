@@ -5,6 +5,7 @@
 // and options type is still a `RuleDefinition` (the engine holds rules of many state types in one list).
 
 import type { ExampleValidator, ExampleVersion, Semantics } from "@aspec/jv/examples"
+import type { AdapterFacts } from "./graphql-types.ts"
 import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
 import type { RuleBase, Scope } from "./ruleset-types.ts"
 import type { JsonPath, Range, Segment, Suggestion } from "./types.ts"
@@ -107,6 +108,11 @@ export interface ReportPlace {
 /** A problem. `path` is below the visited node (the root in `finalize`), `at` absolute. */
 export interface Report extends ReportPlace {
   readonly message: string
+  /**
+   * The range in the document's text the result names, instead of the range its path is written at: for adapters whose
+   * facts know token positions (a GraphQL name token, `ctx.adapterFacts`). The result's path stays the report's.
+   */
+  readonly range?: Range
   /** The `$ref` site the node was reached through (Redocly's `from`): a place, or `"site"` for the visit's own site. */
   readonly from?: ReportPlace | "site"
   readonly related?: readonly ReportPlace[]
@@ -154,6 +160,8 @@ export interface BundleFacts {
    * written there. Absent where the host knows no positions. Buf's SYNTAX_SPECIFIED and IMPORT_USED read it.
    */
   range?(path: JsonPath): Range | undefined
+  /** The facts the document's adapter recorded, by API family (`RuleContext.adapterFacts`). */
+  readonly adapterFacts?: Partial<AdapterFacts>
 }
 
 /** The rule's view of one run: one object per (rule, document), created before the walk. */
@@ -173,6 +181,12 @@ export interface RuleContext<S = unknown, O extends Options = Options> {
    * The tree engine provides it on every run; optional so that contexts which wrap another need not forward it.
    */
   examples?(options: ExamplesOptions): ExampleValidator
+  /**
+   * What the document's adapter knows beyond the document's data, by API family (extension point, design §16.4.8):
+   * `adapterFacts("graphapi")` gives a GraphQL schema's syntax tree (`GraphqlFacts`); undefined for a document of another
+   * family or without facts. Optional so that contexts which wrap another need not forward it.
+   */
+  adapterFacts?<F extends keyof AdapterFacts>(family: F): AdapterFacts[F] | undefined
   /** @internal The bundle's facts of the document (built-in rules only; absent on the resolved tree). */
   readonly bundle?: BundleFacts | undefined
 }

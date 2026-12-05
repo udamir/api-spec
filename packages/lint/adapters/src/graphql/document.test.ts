@@ -99,12 +99,12 @@ describe("parseGraphql", () => {
   })
 
   it("reports a schema gqlapi cannot build as a graphapi-build diagnostic", async () => {
-    const document = await parseGraphql("type Query { a: Missing }", null)
+    const document = await parseGraphql("type Query { a: Int }\nschema { query: Int }", null)
     expect(document.index.hasRefs).toBe(false)
     expect(document.diagnostics).toEqual([
       {
         code: "graphapi-build",
-        message: 'Unknown type: "Missing".',
+        message: "type.getInterfaces is not a function",
         path: [],
         severity: 0,
         range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
@@ -135,7 +135,7 @@ describe("GraphQL input detection", () => {
 describe("parseGraphql diagnostics without and with a source", () => {
   it("leaves the source out when there is none, and names it when there is", async () => {
     expect((await parseGraphql("type {", null)).diagnostics[0]).not.toHaveProperty("source")
-    expect((await parseGraphql("type Query { a: Missing }", "x.graphql")).diagnostics[0]).toMatchObject({
+    expect((await parseGraphql("schema { query: Int }", "x.graphql")).diagnostics[0]).toMatchObject({
       source: "x.graphql",
     })
   })
