@@ -145,4 +145,13 @@ describe("Redocly's skipped nodes", () => {
       "no-enum-type-mismatch /api/a.yaml#/definitions/B/properties/y",
     ])
   })
+
+  it("keep a result below a skipped place the walk does not reach", async () => {
+    const documents: Record<string, unknown> = {
+      "/api/a.yaml": { openapi: "3.0.3", info: { title: "t", version: "1" }, "x-a": { b: { c: 1 } } },
+    }
+    const results = [typeError(["x-a", "b", "c"]), result("rule/w", ["x-a", "b", "c", "d"])]
+    const kept = await withoutSkipped({ results, entry: "/api/a.yaml", read: (source) => documents[source] })
+    expect(kept).toEqual(results)
+  })
 })
