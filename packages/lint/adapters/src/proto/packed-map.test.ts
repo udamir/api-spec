@@ -40,4 +40,11 @@ describe("packed source maps", () => {
     expect(lookupPacked([], "#/a")).toBeUndefined()
     expect(packSourceMap([]).table.length).toBe(2)
   })
+
+  it("look in more maps than a lookup reads first slots for at first", () => {
+    const maps = Array.from({ length: 20 }, (_, i) => packSourceMap([[`#/m${String(i)}`, at(`${String(i)}.proto`, i)]]))
+    expect(lookupPacked(maps, "#/m19")?.file).toBe("19.proto")
+    expect(lookupPacked(maps, "#/m3")?.file).toBe("3.proto")
+    expect(lookupPacked(maps, "#/none")).toBeUndefined()
+  })
 })

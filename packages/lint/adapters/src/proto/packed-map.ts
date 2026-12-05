@@ -20,12 +20,17 @@ export interface PackedSourceMap {
 
 const SPAN = 5
 
-/** FNV-1a over the UTF-16 code units. */
-const hashOf = (text: string): number => {
-  let hash = 0x811c9dc5
-  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193)
-  return hash >>> 0
+/** The FNV-1a hash of the empty text. */
+export const HASH_SEED = 0x811c9dc5
+
+/** FNV-1a over the UTF-16 code units of `text`, continued from the hash of the text before it. */
+export const hashOn = (hash: number, text: string): number => {
+  let next = hash
+  for (let i = 0; i < text.length; i++) next = Math.imul(next ^ text.charCodeAt(i), 0x01000193)
+  return next >>> 0
 }
+
+const hashOf = (text: string): number => hashOn(HASH_SEED, text)
 
 const tableFor = (pointers: readonly string[]): Int32Array<ArrayBuffer> => {
   let size = 2
@@ -75,23 +80,41 @@ const locationAt = (map: PackedSourceMap, index: number): ProtoLocation => {
   }
 }
 
-const find = (map: PackedSourceMap, pointer: string, hash: number): ProtoLocation | undefined => {
-  const mask = map.table.length - 1
-  for (let slot = hash & mask; ; slot = (slot + 1) & mask) {
-    const index = itemAt(map.table, slot) - 1
-    if (index < 0) return undefined
-    const start = itemAt(map.offsets, index)
-    if (itemAt(map.offsets, index + 1) - start - 1 === pointer.length && map.keys.startsWith(pointer, start))
-      return locationAt(map, index)
+/** The entry of a pointer in a map, probing from the slot's first entry (read beforehand); -1 when it has none. */
+const find = (map: PackedSourceMap, pointer: string, hash: number, first: number): number => {
+  const { table, offsets } = map
+  const mask = table.length - 1
+  let entry = first
+  for (let slot = hash & mask; entry !== 0; entry = itemAt(table, (slot = (slot + 1) & mask))) {
+    const start = itemAt(offsets, entry - 1)
+    if (itemAt(offsets, entry) - start - 1 === pointer.length && map.keys.startsWith(pointer, start)) return entry - 1
   }
+  return -1
 }
 
-/** The location of a pointer in the first map that has it, or undefined. */
-export const lookupPacked = (maps: readonly PackedSourceMap[], pointer: string): ProtoLocation | undefined => {
-  const hash = hashOf(pointer)
-  for (const map of maps) {
-    const found = find(map, pointer, hash)
-    if (found !== undefined) return found
+/** The first entry of each map's slot for a hash (reused: lookups do not nest). */
+let firsts = new Int32Array(16)
+
+/**
+ * The location of a pointer in the first map that has it, or undefined; `hash` is its `hashOn(HASH_SEED, pointer)`.
+ * The first slot of every map is read before any is compared: the reads are independent, so the processor overlaps
+ * their cache misses instead of waiting for each map's in turn.
+ */
+export const lookupPacked = (
+  maps: readonly PackedSourceMap[],
+  pointer: string,
+  hash = hashOf(pointer),
+): ProtoLocation | undefined => {
+  const count = maps.length
+  if (firsts.length < count) firsts = new Int32Array(count)
+  for (let i = 0; i < count; i++) {
+    const { table } = itemAt(maps, i)
+    firsts[i] = itemAt(table, hash & (table.length - 1))
+  }
+  for (let i = 0; i < count; i++) {
+    const map = itemAt(maps, i)
+    const index = find(map, pointer, hash, itemAt(firsts, i))
+    if (index >= 0) return locationAt(map, index)
   }
   return undefined
 }

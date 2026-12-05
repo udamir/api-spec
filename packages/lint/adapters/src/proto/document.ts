@@ -1,9 +1,10 @@
 // A ProtoAPI build as a ParsedDocument: locations through the build's source map (0-based, exclusive end), build
 // issues as diagnostics, the module's own files (review Q21) and comment directives.
 
-import { codePointCompare, getObject, toPointer } from "@aspec/lint-core"
+import { codePointCompare, escapePointerToken, getObject, itemAt, toPointer } from "@aspec/lint-core"
 import type {
   JsonPath,
+  Segment,
   LintResult,
   Location,
   ParsedDocument,
@@ -14,7 +15,7 @@ import type {
 import type { BuildIssue, BuildIssueCode, Location as ProtoLocation, SourceMap } from "protoapi"
 import type { BufLintConfig } from "./buf-config.ts"
 import { pointerPath } from "./directives.ts"
-import { lookupPacked, unpackSourceMaps } from "./packed-map.ts"
+import { HASH_SEED, hashOn, lookupPacked, unpackSourceMaps } from "./packed-map.ts"
 import type { PackedSourceMap } from "./packed-map.ts"
 
 /** A ProtoAPI document of one module or image. */
@@ -98,12 +99,45 @@ const hasRefs = (document: unknown): boolean => {
 const isPacked = (sourceMap: SourceMap | readonly PackedSourceMap[]): sourceMap is readonly PackedSourceMap[] =>
   Array.isArray(sourceMap)
 
-/** Looks a pointer up in the build's source map, or in the packed maps of its chunks. */
+/**
+ * The pointers of paths with their hashes, continued from the segments the last path shares: results come in walk
+ * order, so consecutive paths share most of their pointer (`#/components/messages/<name>/properties/…`), which is
+ * hashed once.
+ */
+const pointerTrail = (): ((path: JsonPath) => { readonly pointer: string; readonly hash: number }) => {
+  const segments: Segment[] = []
+  const pointers = ["#"]
+  const hashes = [hashOn(HASH_SEED, "#")]
+  const out = { pointer: "#", hash: itemAt(hashes, 0) }
+  return (path) => {
+    let common = 0
+    while (common < path.length && common < segments.length && segments[common] === path[common]) common++
+    segments.length = common
+    pointers.length = common + 1
+    hashes.length = common + 1
+    for (let i = common; i < path.length; i++) {
+      const segment = itemAt(path, i)
+      const token = `/${escapePointerToken(String(segment))}`
+      segments.push(segment)
+      pointers.push(itemAt(pointers, i) + token)
+      hashes.push(hashOn(itemAt(hashes, i), token))
+    }
+    out.pointer = itemAt(pointers, path.length)
+    out.hash = itemAt(hashes, path.length)
+    return out
+  }
+}
+
+/** Looks a path up in the build's source map, or in the packed maps of its chunks. */
 const sourceMapLookup = (
   sourceMap: SourceMap | readonly PackedSourceMap[],
-): ((pointer: string) => ProtoLocation | undefined) => {
-  if (!isPacked(sourceMap)) return (pointer) => sourceMap[pointer]
-  return (pointer) => lookupPacked(sourceMap, pointer)
+): ((path: JsonPath) => ProtoLocation | undefined) => {
+  if (!isPacked(sourceMap)) return (path) => sourceMap[`#${toPointer(path)}`]
+  const pointerOf = pointerTrail()
+  return (path) => {
+    const { pointer, hash } = pointerOf(path)
+    return lookupPacked(sourceMap, pointer, hash)
+  }
 }
 
 export const protoDocument = (input: ProtoDocumentInput): ProtoDocument => {
@@ -116,7 +150,7 @@ export const protoDocument = (input: ProtoDocumentInput): ProtoDocument => {
   const ownSet = new Set(ownFiles)
   // a file root is where buf puts annotations without a location: line 1, column 1 (the map's entry starts at `syntax`)
   const entry = (path: JsonPath): ProtoLocation | undefined => {
-    const found = lookup(`#${toPointer(path)}`)
+    const found = lookup(path)
     return found !== undefined && path.length === 2 && path[0] === "files" ? { ...found, ...FILE_START } : found
   }
   const at = (location: ProtoLocation): Location => ({ source: sourceOf(location.file), range: toRange(location) })
