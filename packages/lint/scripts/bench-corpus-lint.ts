@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url"
 
 const CORPUS = process.argv[2] ?? process.env["FAST_LINT_CORPUS"] ?? "../speclint-poc/corpus/cache"
 const ROUNDS = Number(process.argv[3] ?? 5)
-const ENTRY = resolve(process.argv[4] ?? join(import.meta.dirname, "../packages/fast-lint/dist/index.mjs"))
+const ENTRY = resolve(process.argv[4] ?? join(import.meta.dirname, "../dist/index.mjs"))
 
 interface Linter {
   lint(input: string): Promise<unknown>

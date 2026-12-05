@@ -10,7 +10,7 @@ import { readdirSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
 
 const ROOT = resolve(import.meta.dirname, "..")
-const PARENT = resolve(ROOT, "..")
+const PARENT = resolve(ROOT, "../../..")
 const BIN = join(process.env["FAST_LINT_BENCH_TOOLS"] ?? join(PARENT, "fast-lint-bench"), "node_modules/.bin")
 const POC = process.env["SPECLINT_POC"] ?? join(PARENT, "speclint-poc")
 const CORPUS = join(POC, "corpus/cache")
@@ -58,7 +58,7 @@ const codes = (results: readonly Result[]): Map<string, number> => {
 const fastLint = byDocument(
   JSON.parse(
     run("node", [
-      join(ROOT, "packages/cli/dist/main.mjs"),
+      join(ROOT, "../cli/dist/aspec.mjs"),
       "lint",
       "-r",
       RULESET,

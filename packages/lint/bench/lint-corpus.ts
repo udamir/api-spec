@@ -7,9 +7,9 @@ import { readdirSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 
-const [preset = "fast-lint:all", roundsArg = "3", entryArg] = process.argv.slice(2)
-const ENTRY = resolve(entryArg ?? join(import.meta.dirname, "../packages/fast-lint/dist/index.mjs"))
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(import.meta.dirname, "../../speclint-poc/corpus/cache")
+const [preset = "aspec:all", roundsArg = "3", entryArg] = process.argv.slice(2)
+const ENTRY = resolve(entryArg ?? join(import.meta.dirname, "../dist/index.mjs"))
+const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
 const { createLinter } = (await import(pathToFileURL(ENTRY).href)) as {
   createLinter: (options: Record<string, unknown>) => { lint(input: string): Promise<unknown[]> }
 }

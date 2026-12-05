@@ -5,7 +5,7 @@
 //
 //   node bench/profile-rules.ts <preset> [rounds=3] [top=25] [fast-lint dist entry]
 //
-// preset: a `--ruleset` value (`spectral:oas`, `fast-lint:all`, a file) or `redocly-recommended`, `redocly-all`,
+// preset: a `--ruleset` value (`spectral:oas`, `aspec:all`, a file) or `redocly-recommended`, `redocly-all`,
 // `vacuum-owasp` (configuration files written to a temporary directory). FAST_LINT_CORPUS: the corpus directory.
 
 import { mkdtempSync, mkdirSync, readdirSync, writeFileSync } from "node:fs"
@@ -13,10 +13,10 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 
-const [preset = "fast-lint:all", roundsArg = "3", topArg = "25", entryArg] = process.argv.slice(2)
+const [preset = "aspec:all", roundsArg = "3", topArg = "25", entryArg] = process.argv.slice(2)
 const ROUNDS = Number(roundsArg)
-const ENTRY = resolve(entryArg ?? join(import.meta.dirname, "../packages/fast-lint/dist/index.mjs"))
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(import.meta.dirname, "../../speclint-poc/corpus/cache")
+const ENTRY = resolve(entryArg ?? join(import.meta.dirname, "../dist/index.mjs"))
+const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
 
 const CONFIGS: Readonly<Record<string, readonly [string, string]>> = {
   "redocly-recommended": ["redocly.yaml", "extends: [recommended]\n"],

@@ -1,10 +1,14 @@
 // Performance budgets (roadmap stage P): a fast check that fails on regressions, for CI (`pnpm bench:check` after
-// `pnpm build`). Two kinds of cases, each in fresh processes, interleaved, median of RUNS:
+// the builds of `@aspec/jv`, `@aspec/lint` and `aspec`). Two kinds of cases, each in fresh processes, interleaved,
+// median of RUNS:
 //
-// - startup: the command on an 11-line OpenAPI document with no configuration (the default `fast-lint:recommended`),
-//   with `-r spectral:oas` and with `-r fast-lint:all` (`--no-cache`, the compile cache warm);
+// - startup: `aspec lint` (the built `aspec` command line) on an 11-line OpenAPI document with no configuration (the
+//   default `aspec:recommended`), with `-r spectral:oas` and with `-r aspec:all` (the compile cache warm). The
+//   budgets are fast-lint's own command (recorded before the move into aspec, D-132). With BASELINE_CLI (a built
+//   fast-lint or `aspec` command line) the same cases also run with it, interleaved in the same rounds, and each
+//   `aspec lint` case may exceed the baseline's median by at most STARTUP_ALLOWANCE (5 ms, chapter 16 §16.2.4);
 // - lint: per-document time of each preset on a fixed sample of the corpus (warm, in one process per preset):
-//   `fast-lint:recommended`, `fast-lint:all`, `spectral:oas` all, Redocly `recommended` and `all`, vacuum OWASP.
+//   `aspec:recommended`, `aspec:all`, `spectral:oas` all, Redocly `recommended` and `all`, vacuum OWASP.
 //
 // Budgets are in `bench/budget.json`, recorded on the reference machine with a calibration workload (JSON parsing and
 // a fixed allocation-heavy loop, the kind of work linting does); on another machine every budget is scaled by the
@@ -23,12 +27,15 @@ import { join } from "node:path"
 import { parseArgs } from "node:util"
 
 const ROOT = join(import.meta.dirname, "..")
-const CLI = join(ROOT, "packages/cli/dist/main.mjs")
-const ENTRY = join(ROOT, "packages/fast-lint/dist/index.mjs")
+const CLI = process.env["ASPEC_CLI"] ?? join(ROOT, "../cli/dist/aspec.mjs")
+const ENTRY = join(ROOT, "dist/index.mjs")
 const BUDGETS = join(import.meta.dirname, "budget.json")
 const CONFIG = join(import.meta.dirname, "config")
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(ROOT, "../speclint-poc/corpus/cache")
+const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(ROOT, "../../../speclint-poc/corpus/cache")
 const TOLERANCE = Number(process.env["FAST_LINT_BUDGET_TOLERANCE"] ?? 0.25)
+/** How much slower `aspec lint` may start than the baseline command line (BASELINE_CLI), in ms. */
+const STARTUP_ALLOWANCE = 5
+const BASELINE_CLI = process.env["BASELINE_CLI"]
 
 /** The fixed sample: small to large, OpenAPI 2.0, 3.0, 3.1, AsyncAPI 2 and 3 (about 4 MB). */
 const SAMPLE = [
@@ -41,8 +48,8 @@ const SAMPLE = [
 ]
 
 const PRESETS: Readonly<Record<string, string>> = {
-  "fast-lint:recommended": "fast-lint:recommended",
-  "fast-lint:all": "fast-lint:all",
+  "aspec:recommended": "aspec:recommended",
+  "aspec:all": "aspec:all",
   "spectral:oas all": join(CONFIG, "spectral-all.yaml"),
   "Redocly recommended": join(CONFIG, "redocly.yaml"),
   "Redocly all": join(CONFIG, "redocly-all/redocly.yaml"),
@@ -68,14 +75,21 @@ const timed = (args: readonly string[], cwd: string): number => {
 
 /** Startup cases: the command on the trivial document, from a directory without configuration. */
 const startupCases = (): Record<string, () => number> => {
-  const dir = mkdtempSync(join(tmpdir(), "fast-lint-budget-"))
+  const dir = mkdtempSync(join(tmpdir(), "aspec-lint-budget-"))
   const doc = join(dir, "trivial.yaml")
   writeFileSync(doc, readFileSync(join(CONFIG, "trivial.yaml")))
-  const lint = (extra: readonly string[]) => () => timed([CLI, "lint", "-q", "-f", "json", ...extra, doc], dir)
+  const lint = (cli: string, extra: readonly string[]) => () =>
+    timed([cli, "lint", "-q", "-f", "json", ...extra, doc], dir)
+  const cases = (cli: string, prefix: string, all: string): Record<string, () => number> => ({
+    [`${prefix}startup: no configuration`]: lint(cli, []),
+    [`${prefix}startup: -r spectral:oas`]: lint(cli, ["-r", "spectral:oas"]),
+    [`${prefix}startup: -r aspec:all`]: lint(cli, ["-r", all]),
+  })
+  // a pre-A0 baseline (fast-lint) knows the preset by its old name only
+  const legacy = BASELINE_CLI?.endsWith("main.mjs") === true ? "fast-lint:all" : "aspec:all"
   return {
-    "startup: no configuration": lint([]),
-    "startup: -r spectral:oas": lint(["-r", "spectral:oas"]),
-    "startup: -r fast-lint:all": lint(["-r", "fast-lint:all"]),
+    ...cases(CLI, "", "aspec:all"),
+    ...(BASELINE_CLI === undefined ? {} : cases(BASELINE_CLI, "baseline ", legacy)),
   }
 }
 
@@ -160,12 +174,22 @@ const main = (): number => {
   )
   let failures = 0
   for (const [name, ms] of Object.entries(measured)) {
+    if (name.startsWith("baseline ")) continue
     const budget = (budgets.cases[name] ?? Number.NaN) * scale
     // a case without a budget fails too (NaN): record budgets with --update
     const over = !(ms <= budget * (1 + TOLERANCE))
     if (over) failures++
     console.log(
       `${over ? "FAIL" : "ok  "} ${name.padEnd(32)} ${ms.toFixed(0).padStart(6)} ms  budget ${budget.toFixed(0)} ms`,
+    )
+  }
+  for (const [name, ms] of Object.entries(measured)) {
+    const baseline = measured[`baseline ${name}`]
+    if (baseline === undefined) continue
+    const ok = ms <= baseline + STARTUP_ALLOWANCE
+    if (!ok) failures++
+    console.log(
+      `${ok ? "ok  " : "FAIL"} ${name.padEnd(32)} ${ms.toFixed(1).padStart(6)} ms  baseline ${baseline.toFixed(1)} ms (+${STARTUP_ALLOWANCE} ms allowed)`,
     )
   }
   const noConfig = measured["startup: no configuration"] ?? 0

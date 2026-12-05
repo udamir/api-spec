@@ -25,7 +25,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
 const ROOT = resolve(import.meta.dirname, "..")
-const PARENT = resolve(ROOT, "..")
+const PARENT = resolve(ROOT, "../../..")
 const TOOLS = process.env["FAST_LINT_BENCH_TOOLS"] ?? join(PARENT, "fast-lint-bench")
 const BIN = join(TOOLS, "node_modules/.bin")
 const POC = process.env["SPECLINT_POC"] ?? join(PARENT, "speclint-poc")
@@ -35,7 +35,7 @@ const CORPUS = join(POC, "corpus/cache")
 const GOOGLEAPIS = join(TOOLS, "corpus/googleapis")
 const GOOGLEAPIS_NO_COMPUTE = join(TOOLS, "corpus/googleapis-nocompute")
 const BUF_LINT_TESTDATA = join(TEST_CORPUS, "buf/private/bufpkg/bufcheck/testdata/lint")
-const CLI = join(ROOT, "packages/cli/dist/main.mjs")
+const CLI = join(ROOT, "../cli/dist/aspec.mjs")
 const CONFIG = join(ROOT, "bench/config")
 const RESULTS = join(ROOT, "bench/results")
 const WORK = mkdtempSync(join(tmpdir(), "fast-lint-bench-"))
@@ -231,15 +231,15 @@ const startup = (): Case[] => {
     one(
       "fast-lint no configuration --no-cache",
       "fast-lint",
-      "fast-lint:recommended (default)",
+      "aspec:recommended (default)",
       "trivial.yaml",
     )(fastLint([doc], "", NO_CACHE, WORK), jsonArray),
     one(
-      "fast-lint fast-lint:all --no-cache",
+      "fast-lint aspec:all --no-cache",
       "fast-lint",
-      "fast-lint:all",
+      "aspec:all",
       "trivial.yaml",
-    )(fastLint([doc], "fast-lint:all", NO_CACHE), jsonArray),
+    )(fastLint([doc], "aspec:all", NO_CACHE), jsonArray),
     one(
       "fast-lint warm caches",
       "fast-lint",
@@ -432,8 +432,8 @@ const PRESET_FILES = ["oas-gov_bc_ca_open511.yaml", "oas-github_com_api_github_c
 const fastLintPresets = (files: readonly string[], input: string, extra: readonly string[], tag: string): Case[] =>
   (
     [
-      ["fast-lint:recommended", "fast-lint:recommended"],
-      ["fast-lint:all", "fast-lint:all"],
+      ["aspec:recommended", "aspec:recommended"],
+      ["aspec:all", "aspec:all"],
       ["spectral:oas all", ALL],
       ["Redocly recommended", join(CONFIG, "redocly.yaml")],
       ["Redocly all", REDOCLY_ALL],

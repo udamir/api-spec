@@ -1,4 +1,4 @@
-// `fast-lint:recommended` on the reference corpus against the vendors' recommended presets (roadmap C10, STATUS): per
+// `aspec:recommended` on the reference corpus against the vendors' recommended presets (roadmap C10, STATUS): per
 // preset the results by severity, the documents with errors and the time. Spectral's recommended is fast-lint's
 // `spectral:oas` / `spectral:asyncapi` / `spectral:arazzo` presets per document format (their results are Spectral
 // 6.17.1's, the parity suites), Redocly's a `redocly.yaml` with `extends: [recommended]` (Redocly CLI 2.87.0's results
@@ -9,12 +9,12 @@
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { parseDocument } from "../packages/adapters/src/index.ts"
+import { parseDocument } from "../adapters/src/index.ts"
 import { readFileSync } from "node:fs"
-import { createLinter, type Result } from "../packages/fast-lint/src/index.ts"
-import { detectFormats, familyOf } from "../packages/model/src/index.ts"
+import { createLinter, type Result } from "../library/src/index.ts"
+import { detectFormats, familyOf } from "../model/src/index.ts"
 
-const CORPUS = process.argv[2] ?? join(import.meta.dirname, "../../speclint-poc/corpus/cache")
+const CORPUS = process.argv[2] ?? join(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
 
 const documents = (): string[] => {
   const single = readdirSync(CORPUS).filter((name) => /\.(ya?ml|json)$/.test(name))
@@ -80,7 +80,7 @@ const redocly = join(temp, "redocly.yaml")
 writeFileSync(redocly, "extends:\n  - recommended\n")
 try {
   const rows: [string, Tally][] = [
-    ["fast-lint:recommended", await tally(files, () => "fast-lint:recommended")],
+    ["aspec:recommended", await tally(files, () => "aspec:recommended")],
     ["Spectral recommended", await tally(files, (file) => SPECTRAL[families.get(file) ?? ""] ?? "spectral:oas")],
     ["Redocly recommended", await tally(files, () => redocly)],
   ]

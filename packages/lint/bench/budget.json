@@ -3,9 +3,9 @@
   "cases": {
     "startup: no configuration": 54,
     "startup: -r spectral:oas": 57,
-    "startup: -r fast-lint:all": 68,
-    "lint: fast-lint:recommended": 61,
-    "lint: fast-lint:all": 76,
+    "startup: -r aspec:all": 68,
+    "lint: aspec:recommended": 61,
+    "lint: aspec:all": 76,
     "lint: spectral:oas all": 66,
     "lint: Redocly recommended": 56,
     "lint: Redocly all": 69,

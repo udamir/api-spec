@@ -1,4 +1,4 @@
-// Proof that `fast-lint/embed` runs in a browser: bundles the entry with the workspace's bundler (vite-plus, browser
+// Proof that `@aspec/lint/embed` runs in a browser: bundles the entry with the workspace's bundler (vite-plus, browser
 // target, one file, any Node built-in import fails the build), loads the bundle in headless Chromium (Playwright;
 // Playwright's Chromium, or the installed Google Chrome) and lints an OpenAPI 3.1 document with `spectral:oas`
 // (the document-schema rule included), then compares the results with the same call in Node.
@@ -15,7 +15,7 @@ import { build } from "vite-plus"
 
 const ROOT = resolve(import.meta.dirname, "..")
 const source = process.argv.includes("--source")
-const dir = mkdtempSync(join(tmpdir(), "fast-lint-browser-"))
+const dir = mkdtempSync(join(tmpdir(), "aspec-lint-browser-"))
 
 const DOCUMENT = {
   openapi: "3.1.0",
@@ -32,7 +32,7 @@ const DOCUMENT = {
   tags: [{ name: "pets", extra: true }],
 }
 
-const ENTRY = `import { lintDocument } from "fast-lint/embed"
+const ENTRY = `import { lintDocument } from "@aspec/lint/embed"
 export const run = async (data) => {
   const report = await lintDocument({ data }, { ruleset: "spectral:oas" })
   return report.results.map((r) => ({ code: r.code, pointer: r.pointer, message: r.message, severity: r.severity }))
@@ -60,9 +60,9 @@ const bundle = async (): Promise<string> => {
     root: ROOT,
     plugins: [noNodeBuiltins],
     resolve: {
-      // `fast-lint/embed` as a dependent package resolves it (the workspace package, built or from source).
+      // `@aspec/lint/embed` as a dependent package resolves it (the workspace package, built or from source).
       alias: {
-        "fast-lint/embed": join(ROOT, "packages/fast-lint", source ? "src/embedding.ts" : "dist/embedding.mjs"),
+        "@aspec/lint/embed": join(ROOT, source ? "src/embed.ts" : "dist/embed.mjs"),
       },
       conditions: [...(source ? ["source"] : []), "browser", "module", "import", "default"],
     },

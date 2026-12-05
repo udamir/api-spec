@@ -15,7 +15,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "poc": "tsx poc/run.ts",
-    "aspec": "tsx src/cli/main.ts"
+    "aspec": "tsx src/cli/main.ts",
+    "verify": "pnpm --filter @aspec/jv --filter @aspec/lint --filter aspec run verify && pnpm --filter @aspec/lint run bench:check",
+    "verify:parity": "pnpm --filter @aspec/jv --filter @aspec/lint run test:parity",
+    "test:load": "pnpm --filter aspec run test:load"
   },
   "dependencies": {
     "@redocly/openapi-core": "2.54.3",

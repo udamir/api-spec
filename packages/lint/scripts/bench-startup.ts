@@ -12,7 +12,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
 const RUNS = Number(process.argv[2] ?? 20)
-const CLI = resolve(process.env["FAST_LINT_CLI"] ?? join(import.meta.dirname, "../packages/cli/dist/main.mjs"))
+const CLI = resolve(process.env["FAST_LINT_CLI"] ?? join(import.meta.dirname, "../../cli/dist/aspec.mjs"))
 const dir = mkdtempSync(join(tmpdir(), "fast-lint-startup-"))
 
 const document = (version: string, run: number): string =>

@@ -3,20 +3,25 @@
 // 1. Every workspace import in `src` is declared in the package's dependencies, and the package graph is acyclic.
 // 2. The module import graph inside each package is acyclic.
 // 3. Startup-path rules (design P7): no Spectral, nimma or lodash import in any `src` file, and Ajv, protoapi and
-//    `@bufbuild/protobuf` and `@fast-lint/functions/native` only through dynamic `import()`.
-// 4. Browser rule: no module the `fast-lint/embed` entry loads (static or dynamic imports, workspace packages
+//    `@bufbuild/protobuf` and `@aspec/lint-functions/native` only through dynamic `import()`.
+// 4. Browser rule: no module the `@aspec/lint/embed` entry loads (static or dynamic imports, workspace packages
 //    followed, type-only imports skipped) imports a Node built-in (`scripts/browser-embed.ts` runs it in Chromium).
+// 5. Monorepo rules: `@aspec/jv` imports no package of the linter (it has no dependencies at all), the facade
+//    (`packages/lint/src`) only re-exports workspace packages, and the `aspec` command line imports `@aspec/lint` only
+//    from its `lint` command module, so no other command loads the linter.
 //
 // Usage: node scripts/check-architecture.ts
 
-import { readdirSync, readFileSync, statSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { builtinModules } from "node:module"
 import { dirname, join, relative, resolve } from "node:path"
 
 const ROOT = resolve(import.meta.dirname, "..")
+const PACKAGES = resolve(ROOT, "..")
 const SCOPE = JSON.parse(readFileSync(join(ROOT, "scope.json"), "utf8")).scope as string
 
 interface Pkg {
+  /** The package directory */
   dir: string
   name: string
   deps: Set<string>
@@ -31,11 +36,20 @@ const listFiles = (dir: string): string[] =>
     return entry.endsWith(".ts") && !entry.endsWith(".test.ts") ? [path] : []
   })
 
-const readPackages = (): Pkg[] =>
-  readdirSync(join(ROOT, "packages")).map((dir) => {
-    const json = JSON.parse(readFileSync(join(ROOT, "packages", dir, "package.json"), "utf8"))
-    return { dir, name: json.name, deps: new Set(Object.keys({ ...json.dependencies, ...json.optionalDependencies })) }
-  })
+const readPackage = (dir: string, dev = false): Pkg => {
+  const json = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))
+  const deps = { ...json.dependencies, ...json.optionalDependencies, ...(dev ? json.devDependencies : {}) }
+  return { dir, name: json.name, deps: new Set(Object.keys(deps)) }
+}
+
+/** The private workspace packages under `packages/lint/`, `@aspec/jv`, and the facade (its bundled packages are dev). */
+const readPackages = (): Pkg[] => [
+  ...readdirSync(ROOT)
+    .filter((entry) => existsSync(join(ROOT, entry, "package.json")) && entry !== "node_modules")
+    .map((entry) => readPackage(join(ROOT, entry))),
+  readPackage(join(PACKAGES, "jv")),
+  readPackage(ROOT, true),
+]
 
 const IMPORT = /(?:^|\n)\s*(?:import|export)\s[^"';]*?from\s*["']([^"']+)["']|(?:^|\n)\s*import\s*["']([^"']+)["']/g
 const DYNAMIC = /import\(\s*["']([^"']+)["']\s*\)/g
@@ -47,7 +61,7 @@ const dynamicImports = (text: string): string[] => [...text.matchAll(DYNAMIC)].m
 const FORBIDDEN = [/^@stoplight\/spectral-/, /^nimma/, /^lodash/, /^@stoplight\/json/, /^ajv/]
 // the native rule ports (C4) load only when a configuration selects a Redocly- or native-profile cell; the Redocly
 // formats (C6) only when one is written
-const LAZY_ONLY = [/^protoapi/, /^@bufbuild\//, /^@fast-lint\/functions\/native/, /^@fast-lint\/reporters\/redocly/]
+const LAZY_ONLY = [/^protoapi/, /^@bufbuild\//, /^@aspec\/lint-functions\/native/, /^@aspec\/lint-reporters\/redocly/]
 
 const packageOf = (specifier: string, names: Set<string>): string | undefined => {
   const parts = specifier.split("/")
@@ -60,7 +74,9 @@ const checkImports = (pkg: Pkg, file: string, names: Set<string>, graph: Map<str
   const where = relative(ROOT, file)
   for (const spec of staticImports(text)) {
     if (FORBIDDEN.some((re) => re.test(spec))) errors.push(`${where}: forbidden import ${spec}`)
+    // the facade's entries are separate load paths: `@aspec/lint/reporters/redocly` is the Redocly formats' own entry
     if (
+      pkg.dir !== ROOT &&
       LAZY_ONLY.some((re) => re.test(spec)) &&
       !/^import type /m.test(text.slice(text.indexOf(spec) - 200, text.indexOf(spec)))
     )
@@ -119,17 +135,33 @@ const isNodeBuiltin = (spec: string): boolean => spec.startsWith("node:") || bui
 
 /** Every module reachable from `entry` inside the workspace, with the Node built-ins each imports. */
 const checkBrowserSafe = (entry: string, packages: Pkg[]): void => {
-  const indexOf = new Map(packages.map((p) => [p.name, join(ROOT, "packages", p.dir, "src", "index.ts")]))
+  const indexOf = new Map(packages.map((p) => [p.name, join(p.dir, "src", "index.ts")]))
+  indexOf.set("@aspec/lint-library/embed", join(ROOT, "library", "src", "embedding.ts"))
   const seen = new Set<string>()
   const stack = [entry]
   for (let file = stack.pop(); file !== undefined; file = stack.pop()) {
     if (seen.has(file)) continue
     seen.add(file)
     for (const spec of runtimeImports(readFileSync(file, "utf8"))) {
-      if (isNodeBuiltin(spec)) errors.push(`${relative(ROOT, file)}: imports ${spec} on the fast-lint/embed path`)
+      if (isNodeBuiltin(spec)) errors.push(`${relative(ROOT, file)}: imports ${spec} on the @aspec/lint/embed path`)
       else if (spec.startsWith(".")) stack.push(resolve(dirname(file), spec))
       else if (indexOf.has(spec)) stack.push(indexOf.get(spec) ?? "")
     }
+  }
+}
+
+/** `@aspec/jv` imports no linter package; the `aspec` CLI imports `@aspec/lint` only from its `lint` command. */
+const checkMonorepo = (): void => {
+  for (const file of listFiles(join(PACKAGES, "jv", "src")))
+    for (const spec of runtimeImports(readFileSync(file, "utf8")))
+      if (spec.startsWith(`${SCOPE}/lint`)) errors.push(`${relative(PACKAGES, file)}: @aspec/jv imports ${spec}`)
+  const cli = join(PACKAGES, "cli", "src")
+  for (const file of listFiles(cli)) {
+    if (/[\\/]cli[\\/]commands[\\/]lint\.ts$|[\\/]lint-command[\\/]/.test(file)) continue
+    const text = readFileSync(file, "utf8")
+    for (const spec of [...staticImports(text), ...dynamicImports(text)])
+      if (spec.startsWith(`${SCOPE}/lint`))
+        errors.push(`${relative(PACKAGES, file)}: imports ${spec} outside the lint command`)
   }
 }
 
@@ -137,24 +169,24 @@ const main = (): void => {
   const packages = readPackages()
   const names = new Set(packages.map((p) => p.name))
   for (const p of packages)
-    if (p.name !== "fast-lint" && !p.name.startsWith(`${SCOPE}/`))
-      errors.push(`${p.dir}: package name outside ${SCOPE}`)
+    if (!p.name.startsWith(`${SCOPE}/`)) errors.push(`${relative(PACKAGES, p.dir)}: package name outside ${SCOPE}`)
   const graph = new Map(packages.map((p) => [p.name, new Set<string>()]))
   for (const pkg of packages) {
-    const files = listFiles(join(ROOT, "packages", pkg.dir, "src"))
+    const files = listFiles(join(pkg.dir, "src"))
     for (const file of files) checkImports(pkg, file, names, graph)
     const cycle = findCycle(moduleGraph(files))
     if (cycle) errors.push(`module cycle in ${pkg.name}: ${cycle.map((f) => relative(ROOT, f)).join(" -> ")}`)
   }
   const cycle = findCycle(graph)
   if (cycle) errors.push(`package cycle: ${cycle.join(" -> ")}`)
-  checkBrowserSafe(join(ROOT, "packages", "fast-lint", "src", "embedding.ts"), packages)
+  checkBrowserSafe(join(ROOT, "src", "embed.ts"), packages)
+  checkMonorepo()
   if (errors.length > 0) {
     console.error(errors.join("\n"))
     process.exit(1)
   }
   console.log(
-    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, fast-lint/embed free of Node built-ins`,
+    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, @aspec/lint/embed free of Node built-ins, @aspec/jv independent, aspec loads the linter only in its lint command`,
   )
 }
 
