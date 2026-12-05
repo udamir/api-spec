@@ -163,7 +163,7 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
   {
     name: "engine",
     type: "string",
-    description: "engine of the native rules: model (the model crawl), tree (the tree engine), auto",
+    description: "engine of the native rules: model (the model crawl), tree (the tree engine), auto (per rule)",
     choices: ENGINES,
     default: "model",
   },

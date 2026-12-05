@@ -26,6 +26,7 @@ import type * as TreeRouteModule from "./tree-route.ts"
 import { appendAll, overflowed, tooDeep, untilOverflow } from "./too-deep.ts"
 import { sharedNodes } from "./shared.ts"
 import { Sink } from "./sink.ts"
+import { byNeeds, routesOf } from "./routes.ts"
 import { resultFilter } from "./suppress.ts"
 import type { LintOptions, LintStats } from "./types.ts"
 import { compatInventory } from "./view.ts"
@@ -116,11 +117,11 @@ const runCompat = (run: Run): void => {
   runGroup(plan.unresolved, { data: entry.data, tree: "unresolved", options: unresolvedOptions(run) }, env)
 }
 
-/** The tree route of native rules (`engine: "tree"`), loaded only when a run asks for it. */
+/** The tree route of native rules (`engine: "tree"` or `"auto"`), loaded only when a run has a rule on it. */
 type TreeRoute = typeof TreeRouteModule
 
-const treeRoute = async (options: LintOptions): Promise<TreeRoute | undefined> =>
-  options.engine === "tree" ? import("./tree-route.ts") : undefined
+const treeRoute = async (run: Run): Promise<TreeRoute | undefined> =>
+  routesOf(run.plan.native, run.options.engine ?? "model").tree.length > 0 ? import("./tree-route.ts") : undefined
 
 const runModels = (run: Run, route: TreeRoute | undefined): void => {
   const { native } = run.plan
@@ -138,21 +139,18 @@ const runModels = (run: Run, route: TreeRoute | undefined): void => {
   }
   const modelOptions = run.options.model ?? {}
   const crawl = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void => {
-    if (route !== undefined) route.runNativeOnTree(rules, { ...env, tree, root: data, formats, modelOptions })
-    else runNative(rules, { ...env, tree, root: data, model: buildModel(data, formats, modelOptions) })
+    const routes = routesOf(rules, run.options.engine ?? "model")
+    // the tree route is loaded whenever the plan has a rule on the tree engine
+    /* v8 ignore next */
+    if (routes.tree.length > 0) route?.runNativeOnTree(routes.tree, { ...env, tree, root: data, formats, modelOptions })
+    if (routes.model.length > 0)
+      runNative(routes.model, { ...env, tree, root: data, model: buildModel(data, formats, modelOptions) })
   }
   if (resolved === raw) crawl(raw, "model-raw", native)
   else {
-    crawl(
-      raw,
-      "model-raw",
-      native.filter((rule) => rule.needs !== "resolved"),
-    )
-    crawl(
-      resolved,
-      "model-resolved",
-      native.filter((rule) => rule.needs === "resolved"),
-    )
+    const split = byNeeds(native)
+    crawl(raw, "model-raw", split.raw)
+    crawl(resolved, "model-resolved", split.resolved)
   }
 }
 
@@ -202,7 +200,7 @@ export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOption
   await checkpoint(options.signal)
   if (overflowed(() => runCompat(run))) results.push(tooDeep(run.entry, "spectral"))
   await checkpoint(options.signal)
-  const route = await treeRoute(options)
+  const route = await treeRoute(run)
   if (overflowed(() => runModels(run, route))) results.push(tooDeep(run.entry, "native"))
   if (run.sink.promises.length > 0) await Promise.all(run.sink.promises)
   await checkpoint(options.signal)

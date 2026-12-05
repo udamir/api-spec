@@ -203,6 +203,11 @@ declare module "./ruleset-types.ts" {
   interface NativeRule<S> {
     /** The rule as a tree rule: the tree engine runs it instead of adapting `check`. */
     readonly tree?: RuleDefinition
+    /**
+     * Where `engine: "auto"` runs the rule: `"model"` keeps it on the model crawl (a v1 rule that needs the model's
+     * crawl); by default it runs on the tree engine (its port, else `check` through the v1 adapter).
+     */
+    readonly route?: "model"
   }
 }
 

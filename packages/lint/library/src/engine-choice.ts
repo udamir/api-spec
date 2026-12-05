@@ -1,6 +1,6 @@
-// `engine` (design chapter 16, stage T0): which engine runs native rules. `model` (the default) crawls the model;
-// `tree` runs them through the v1 adapter on the tree engine's walk; `auto` picks the tree engine for tree rules and
-// the model for v1 native rules (today: the model, so `auto` changes no result).
+// `engine` (design chapter 16 §16.6.1): which engine runs native rules. `model` (the default) crawls the model with
+// every rule's v1 `check`; `tree` runs every rule on the tree engine's walk (its tree-rule port, else `check` through the
+// v1 adapter); `auto` routes per rule: the tree engine, except rules that keep the model crawl (`route: "model"`).
 
 import { AspecLintError } from "@aspec/lint-core"
 
