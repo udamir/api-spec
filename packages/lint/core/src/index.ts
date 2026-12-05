@@ -4,6 +4,7 @@ export type * from "./location-types.ts"
 export type * from "./tree-types.ts"
 export type * from "./graphql-types.ts"
 export { defineRule } from "./rule.ts"
+export { deprecate, RULE_FIELD_DEPRECATIONS, type Deprecation } from "./deprecation.ts"
 export { itemAt } from "./array.ts"
 export { AspecLintError, errorMessage, FastLintError, isFunctionOptionsError, type ErrorCode } from "./errors.ts"
 export {
