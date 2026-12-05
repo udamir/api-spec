@@ -1,5 +1,6 @@
 import * as spectral from "@stoplight/spectral-formats"
 import fc from "fast-check"
+import { createRequire } from "node:module"
 import { runInNewContext } from "node:vm"
 import { describe, expect, it } from "vite-plus/test"
 import * as formats from "./formats.ts"
@@ -268,5 +269,95 @@ describe("familyOf and versionOf", () => {
     expect(formats.familyOf([custom])).toBe("unknown")
     expect(formats.versionOf([custom])).toBeNull()
     expect(formats.versionOf([formats.oas3_1, formats.oas3, formats.aas2_6])).toBe("3.1")
+  })
+})
+
+const { Resolver } = createRequire(import.meta.url)("@stoplight/spectral-ref-resolver") as {
+  Resolver: new () => { resolve(data: unknown): Promise<{ result: unknown }> }
+}
+
+/** Spectral's detection on Spectral's resolved tree (json-ref-resolver's dereference), by format name. */
+const spectralOnResolved = async (document: unknown): Promise<string[]> => {
+  const { result } = await new Resolver().resolve(document)
+  return FORMAT_NAMES.filter((name) => pick(spectral, name)(result, null))
+}
+
+const oursAsWritten = (document: unknown): string[] =>
+  FORMAT_NAMES.filter((name) => pick(formats, name)(document, null))
+
+const KNOWN = [...formats.ALL_FORMATS, formats.arazzo1, formats.arazzo1_1]
+
+describe("detectableAsWritten", () => {
+  it("holds where no member a format reads is or holds a $ref object", () => {
+    expect(formats.detectableAsWritten({ openapi: "3.1.0", paths: { $ref: "#/x" } }, KNOWN)).toBe(true)
+    expect(formats.detectableAsWritten({ openapi: { $ref: "#/v" } }, KNOWN)).toBe(false)
+    expect(formats.detectableAsWritten({ asyncapi: [[{ $ref: "#/v" }]] }, KNOWN)).toBe(false)
+    expect(formats.detectableAsWritten({ type: ["string", { $ref: "#/t" }] }, KNOWN)).toBe(false)
+    expect(formats.detectableAsWritten({ allOf: { $ref: "#/a" } }, KNOWN)).toBe(false)
+    expect(formats.detectableAsWritten(Object.create({ $schema: { $ref: "#/s" } }), KNOWN)).toBe(false)
+    expect(formats.detectableAsWritten({ $ref: "#/a" }, KNOWN)).toBe(false)
+    expect(formats.detectableAsWritten([{ $ref: "#/a" }], KNOWN)).toBe(true)
+    expect(formats.detectableAsWritten("text", KNOWN)).toBe(true)
+    expect(formats.detectableAsWritten(null, KNOWN)).toBe(true)
+  })
+
+  it("does not hold for a format of the ruleset's own", () => {
+    const custom = Object.assign(() => true, { displayName: "Custom" })
+    expect(formats.detectableAsWritten({ openapi: "3.1.0" }, [formats.oas3, custom])).toBe(false)
+  })
+
+  it("gives Spectral's detection on the resolved tree where it holds (generated documents with references)", async () => {
+    const value = fc.oneof(
+      fc.constantFrom(...VERSIONS, ...SCHEMAS, "object", "string", "foo"),
+      fc.jsonValue({ maxDepth: 2 }),
+    )
+    const ref = fc.constantFrom("#/defs/a", "#/defs/b", "#/defs/c", "#/nope", "#/defs")
+    const member = fc.oneof(
+      { weight: 3, arbitrary: value },
+      { weight: 2, arbitrary: ref.map(($ref) => ({ $ref })) },
+      {
+        weight: 1,
+        arbitrary: fc.array(
+          fc.oneof(
+            value,
+            ref.map(($ref) => ({ $ref })),
+          ),
+          { maxLength: 3 },
+        ),
+      },
+    )
+    const key = fc.constantFrom(
+      "swagger",
+      "openapi",
+      "asyncapi",
+      "arazzo",
+      "protoapi",
+      "graphapi",
+      "$schema",
+      "type",
+      "enum",
+      "allOf",
+      "oneOf",
+      "anyOf",
+      "not",
+      "if",
+      "info",
+    )
+    const document = fc.record({
+      members: fc.dictionary(key, member, { maxKeys: 4 }),
+      defs: fc.record({ a: value, b: value, c: fc.array(value, { maxLength: 2 }) }),
+    })
+    let held = 0
+    await fc.assert(
+      fc.asyncProperty(document, async ({ members, defs }) => {
+        // a parsed document: plain objects (the generator's records have no prototype)
+        const doc: unknown = JSON.parse(JSON.stringify({ ...members, defs }))
+        if (!formats.detectableAsWritten(doc, KNOWN)) return true
+        held++
+        return JSON.stringify(oursAsWritten(doc)) === JSON.stringify(await spectralOnResolved(doc))
+      }),
+      { numRuns: 1500 },
+    )
+    expect(held).toBeGreaterThan(300)
   })
 })

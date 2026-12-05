@@ -18,6 +18,7 @@ export {
   arazzo1_1,
   asyncApi2,
   asyncapi2,
+  detectableAsWritten,
   detectDialect,
   detectFormats,
   extractDraftVersion,

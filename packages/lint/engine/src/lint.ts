@@ -12,7 +12,7 @@ import {
   type ParsedDocument,
   type Ruleset,
 } from "@aspec/lint-core"
-import { buildModel, detectFormats } from "@aspec/lint-model"
+import { buildModel, detectableAsWritten, detectFormats } from "@aspec/lint-model"
 import type { RunOptions } from "@aspec/lint-query"
 import { createInventory, documentView, type Bundle, type Inventory } from "@aspec/lint-resolver"
 import { Memo, runGroup, type CompatEnv } from "./compat.ts"
@@ -62,6 +62,13 @@ const detect = (data: unknown, run: { ruleset: Ruleset; entry: ParsedDocument; o
 /** The raw root is a reference, so formats can only be detected on the resolved tree. */
 const rootIsRef = (data: unknown): boolean => isObject(data) && typeof getProp(data, "$ref") === "string"
 
+/**
+ * Formats of a dereferenced document are Spectral's, detected on the resolved tree, which the entry as written gives
+ * unless a ruleset's own format or a `$ref` object where the formats read decides (`detectableAsWritten`).
+ */
+const onResolvedTree = (data: unknown, plan: RulePlan, ruleset: Ruleset): boolean =>
+  (plan.needsResolved || rootIsRef(data)) && !detectableAsWritten(data, ruleset.formats)
+
 const start = (bundle: Bundle, ruleset: Ruleset, options: LintOptions): Run => {
   const entry = bundle.entry
   const inventory = createInventory(bundle)
@@ -69,7 +76,7 @@ const start = (bundle: Bundle, ruleset: Ruleset, options: LintOptions): Run => {
   let formats = detect(entry.data, base)
   let plan = planFor(ruleset, formats)
   const dereferenced = !COLLECTED_REFERENCES.has(plan.family)
-  if (dereferenced && (plan.needsResolved || rootIsRef(entry.data))) {
+  if (dereferenced && onResolvedTree(entry.data, plan, ruleset)) {
     formats = detect(inventory.resolved, base)
     plan = planFor(ruleset, formats)
   }

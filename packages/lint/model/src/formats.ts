@@ -236,6 +236,52 @@ export const detectFormats = (
   return found
 }
 
+/** The root members the formats of this module read (`key in document`, then the member's value). */
+const FORMAT_MEMBERS = [
+  "swagger",
+  "openapi",
+  "asyncapi",
+  "arazzo",
+  "protoapi",
+  "graphapi",
+  "$schema",
+  "type",
+  "enum",
+  ...COMPOUND_KEYWORDS,
+] as const
+
+/** An object a dereference may replace: one with a `$ref` member (own or inherited, of any type: conservative). */
+const mayBeReplaced = (value: unknown): boolean => typeof value === "object" && value !== null && "$ref" in value
+
+/**
+ * True when a dereference may change what a format reads of a member: the member is a `$ref` object, or an array
+ * holding one at any depth of arrays (`String` of an array joins its items, `type` tests every item).
+ */
+const memberChanges = (member: unknown): boolean => {
+  const stack: unknown[] = [member]
+  while (stack.length > 0) {
+    const value = stack.pop()
+    if (mayBeReplaced(value)) return true
+    if (Array.isArray(value)) for (const item of value) stack.push(item)
+  }
+  return false
+}
+
+/**
+ * True when `formats` detected on the document as written (the bundle's entry) give the formats Spectral detects on
+ * the resolved tree: every format is one of this module's (each reads root members only, never below them), the root
+ * is no `$ref` object, and no member a format reads is (or, through arrays, holds) a `$ref` object. The dereference
+ * keeps every other object's members and their types, so the predicates see the same values. False for a ruleset's
+ * own format functions, which may read anything.
+ */
+export const detectableAsWritten = (data: unknown, formats: Iterable<Format>): boolean => {
+  for (const format of formats) if (!INFO.has(format)) return false
+  if (mayBeReplaced(data)) return false
+  if (typeof data !== "object" || data === null) return true
+  for (const key of FORMAT_MEMBERS) if (key in data && memberChanges(Reflect.get(data, key))) return false
+  return true
+}
+
 const FAMILY_ORDER: readonly FormatFamily[] = ["protoapi", "graphapi", "openapi", "asyncapi", "arazzo", "json-schema"]
 
 /**
