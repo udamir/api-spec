@@ -2,7 +2,7 @@ import { range, type LintResult } from "@aspec/lint-core"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import { fingerprint, prepareResults } from "./prepare.ts"
+import { compareResults, fingerprint, prepareResults, RANGED } from "./prepare.ts"
 
 const require = createRequire(import.meta.url)
 const utils = join(dirname(require.resolve("@stoplight/spectral-core")), "runner", "utils")
@@ -43,6 +43,12 @@ const at = (line: number): LintResult => ({
   range: range(line, 0, line, 1),
 })
 
+/** De-duplication by the fingerprint set and the sort by `compareResults`, as before the sort keys. */
+const reference = (input: readonly LintResult[]): LintResult[] => {
+  const seen = new Set<string>()
+  return input.filter((result) => !seen.has(fingerprint(result)) && seen.add(fingerprint(result))).sort(compareResults)
+}
+
 describe("prepareResults", () => {
   it("de-duplicates and sorts as spectral-core does", () => {
     for (let seed = 1; seed <= 40; seed++) {
@@ -54,5 +60,30 @@ describe("prepareResults", () => {
   it("uses the range in the fingerprint of a root result", () => {
     expect(fingerprint(at(1))).not.toBe(fingerprint(at(2)))
     expect(prepareResults([at(2), at(1), at(1)])).toEqual([at(1), at(2)])
+  })
+
+  it("sorts and de-duplicates as the fingerprint set and compareResults do", () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const next = random(seed)
+      const input = results(seed, 200).map((result) => ({
+        ...result,
+        // codes and sources the collators find equal although they differ, numbers by value, text outside ASCII
+        code: pick(next, ["rule01", "rule1", "rule-10", "Rule-1", "ä", "a"]),
+        ...(next() < 0.2 ? {} : { source: pick(next, ["/a.yaml", "/A.yaml", "/ä.yaml", "/a.yaml"]) }),
+      }))
+      for (const result of input) if (next() < 0.1) RANGED.add(result)
+      const expected = reference(input)
+      const actual = prepareResults(input)
+      expect(actual.length).toBe(expected.length)
+      actual.forEach((result, index) => expect(result).toBe(expected[index]))
+    }
+  })
+
+  it("keeps the first of results with the same fingerprint and results whose messages differ", () => {
+    const first = { ...at(1), path: ["a"] }
+    const second = { ...at(2), path: ["a"] }
+    const other = { ...at(1), path: ["a"], message: "n" }
+    expect(prepareResults([first, other, second])).toEqual([first, other])
+    expect(prepareResults([second, first])[0]).toBe(second)
   })
 })

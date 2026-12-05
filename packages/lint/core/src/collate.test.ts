@@ -56,4 +56,23 @@ describe("lazyCollator", () => {
       }
     }
   })
+
+  it("orders strings with a long common prefix like Intl.Collator", () => {
+    const tail = fc.string({ unit: fc.constantFrom("0", "1", "9", "a", "A", "b", "-", "/", "."), maxLength: 6 })
+    const prefix = fc.constantFrom("", "/x/google/cloud/v1/", "a1", "a0", "item 12", "x01")
+    for (const numeric of [false, true]) {
+      const icu = new Intl.Collator("en", { numeric })
+      const mine = lazyCollator(numeric)
+      fc.assert(
+        fc.property(prefix, tail, tail, (p, a, b) => {
+          expect([p + a, p + b, sign(mine.compare(p + a, p + b))]).toEqual([
+            p + a,
+            p + b,
+            sign(icu.compare(p + a, p + b)),
+          ])
+        }),
+        { numRuns: 20_000, seed: 20261206 },
+      )
+    }
+  })
 })

@@ -27,8 +27,8 @@ const DIGITS = Number(PRIMARY[48])
 const isUpper = (code: number): boolean => code >= 65 && code <= 90
 const isDigit = (code: number): boolean => code >= 48 && code <= 57
 
-const printable = (text: string): boolean => {
-  for (let i = 0; i < text.length; i++) {
+const printable = (text: string, from: number): boolean => {
+  for (let i = from; i < text.length; i++) {
     const code = text.charCodeAt(i)
     if (code < 32 || code > 126) return false
   }
@@ -101,9 +101,29 @@ const step = (a: string, b: string, c: Cursor, numeric: boolean): number => {
   return 0
 }
 
-/** The collation order of two printable ASCII strings. */
-const compareAscii = (a: string, b: string, numeric: boolean): number => {
+/**
+ * The length of the common prefix of two strings, or -1 when it has a character outside printable ASCII. Identical
+ * characters weigh nothing, so the collation of printable ASCII starts after them; paths and sources share long
+ * prefixes.
+ */
+const commonPrefix = (a: string, b: string): number => {
+  const length = Math.min(a.length, b.length)
+  let i = 0
+  for (; i < length; i++) {
+    const code = a.charCodeAt(i)
+    if (code !== b.charCodeAt(i)) break
+    if (code < 32 || code > 126) return -1
+  }
+  return i
+}
+
+/** The collation order of two printable ASCII strings whose first `prefix` characters are the same. */
+const compareAscii = (a: string, b: string, numeric: boolean, prefix: number): number => {
   const c = new Cursor()
+  let start = prefix
+  // a digit run the prefix ends in is compared by value from its start
+  if (numeric) while (start > 0 && isDigit(a.charCodeAt(start - 1))) start--
+  c.i = c.j = start
   while (c.i < a.length && c.j < b.length) {
     const order = step(a, b, c, numeric)
     if (order !== 0) return order
@@ -124,7 +144,8 @@ export const lazyCollator = (numeric: boolean): Collator => {
   return {
     compare: (a: string, b: string): number => {
       if (a === b) return 0
-      if (printable(a) && printable(b)) return compareAscii(a, b, numeric)
+      const prefix = commonPrefix(a, b)
+      if (prefix >= 0 && printable(a, prefix) && printable(b, prefix)) return compareAscii(a, b, numeric, prefix)
       icu ??= new Intl.Collator("en", { numeric })
       return icu.compare(a, b)
     },

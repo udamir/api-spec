@@ -46,15 +46,83 @@ export const compareResults = (left: LintResult, right: LintResult): number =>
   compareOptional(left.code, right.code, numericCollator) ||
   sign(textCollator.compare(left.path.join(), right.path.join()))
 
-/** De-duplicates (first wins) and sorts (stable), as Spectral's runner does. */
-export const prepareResults = (results: readonly LintResult[]): LintResult[] => {
+/** The results with distinct fingerprints, the first of each. */
+const unique = (results: readonly LintResult[]): LintResult[] => {
   const seen = new Set<string>()
-  const unique: LintResult[] = []
+  const out: LintResult[] = []
   for (const result of results) {
     const id = fingerprint(result)
     if (seen.has(id)) continue
     seen.add(id)
-    unique.push(result)
+    out.push(result)
   }
-  return unique.sort(compareResults)
+  return out
 }
+
+/**
+ * The rank of each distinct value in the collator's order (values it finds equal share a rank): the sort compares
+ * numbers instead of collating the same sources and codes at every comparison.
+ */
+const ranks = (values: Iterable<string>, collator: Collator): Map<string, number> => {
+  const rank = new Map<string, number>()
+  let previous: string | undefined
+  let current = 0
+  for (const value of [...new Set(values)].sort(collator.compare)) {
+    if (previous !== undefined && collator.compare(previous, value) !== 0) current++
+    rank.set(value, current)
+    previous = value
+  }
+  return rank
+}
+
+/** A result with its sort keys. */
+interface Keyed {
+  readonly result: LintResult
+  /** -1: no source (first). */
+  readonly source: number
+  readonly line: number
+  readonly character: number
+  readonly code: number
+  /** The joined path, on first need. */
+  path: string | undefined
+  readonly index: number
+}
+
+const definedSources = function* (results: readonly LintResult[]): Generator<string> {
+  for (const { source } of results) if (source !== undefined) yield source
+}
+
+const joined = (keyed: Keyed): string => (keyed.path ??= keyed.result.path.join())
+
+const compareKeyed = (a: Keyed, b: Keyed): number =>
+  a.source - b.source ||
+  sign(a.line - b.line) ||
+  sign(a.character - b.character) ||
+  a.code - b.code ||
+  sign(textCollator.compare(joined(a), joined(b))) ||
+  a.index - b.index
+
+/**
+ * The results in the order of `compareResults`, stable: sources and codes by rank, positions as numbers, and the
+ * joined path, collated, only for results that tie on all of them (joined once per result).
+ */
+const sorted = (results: readonly LintResult[]): LintResult[] => {
+  const sources = ranks(definedSources(results), textCollator)
+  const codes = ranks(
+    results.map((result) => result.code),
+    numericCollator,
+  )
+  const keyed = results.map((result, index): Keyed => ({
+    result,
+    source: result.source === undefined ? -1 : Number(sources.get(result.source)),
+    line: result.range.start.line,
+    character: result.range.start.character,
+    code: Number(codes.get(result.code)),
+    path: undefined,
+    index,
+  }))
+  return keyed.sort(compareKeyed).map((entry) => entry.result)
+}
+
+/** De-duplicates (first wins) and sorts (stable), as Spectral's runner does. */
+export const prepareResults = (results: readonly LintResult[]): LintResult[] => sorted(unique(results))
