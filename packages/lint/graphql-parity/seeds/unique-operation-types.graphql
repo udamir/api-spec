@@ -1,0 +1,34 @@
+# case: valid one root type per operation
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Query {
+  x: String
+}
+
+type Mutation {
+  y: String
+}
+# case: invalid query type given twice
+schema {
+  query: Query
+  query: Query
+}
+
+type Query {
+  x: String
+}
+# case: invalid schema extension redefines the query type
+schema {
+  query: Query
+}
+
+extend schema {
+  query: Query
+}
+
+type Query {
+  x: String
+}

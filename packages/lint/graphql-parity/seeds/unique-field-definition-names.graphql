@@ -1,0 +1,30 @@
+# case: valid extension adds a new field
+type Query {
+  x: String
+}
+
+extend type Query {
+  y: String
+}
+# case: invalid field defined twice
+type Query {
+  x: String
+  x: Int
+}
+# case: invalid extension redefines a field
+type Query {
+  x: String
+}
+
+extend type Query {
+  x: Int
+}
+# case: invalid input field defined twice
+type Query {
+  x(filter: Filter): String
+}
+
+input Filter {
+  term: String
+  term: String
+}

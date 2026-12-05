@@ -1,0 +1,16 @@
+# case: valid directive defined for the location
+directive @tag(name: String) on FIELD_DEFINITION | OBJECT
+
+type Query @tag(name: "root") {
+  me: String @tag(name: "me")
+}
+# case: invalid unknown directive
+type Query {
+  me: String @unknown
+}
+# case: invalid directive at a location it does not allow
+directive @onlyObject on OBJECT
+
+type Query {
+  me: String @onlyObject
+}

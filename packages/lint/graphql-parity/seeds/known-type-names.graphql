@@ -1,0 +1,34 @@
+# case: valid every type is defined
+type Query {
+  user(id: ID!): User
+}
+
+type User {
+  id: ID!
+}
+# case: invalid unknown field type
+type Query {
+  user: Usr
+}
+# case: invalid unknown argument type and interface
+type Query {
+  users(filter: UserFilter): [User]
+}
+
+type User implements Node {
+  id: ID!
+}
+# case: invalid unknown union member and input field type
+type Query {
+  search(input: SearchInput): Result
+}
+
+input SearchInput {
+  term: Term
+}
+
+type User {
+  id: ID!
+}
+
+union Result = User | Missing

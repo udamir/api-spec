@@ -1,0 +1,18 @@
+# case: valid required argument given
+directive @auth(role: String!) on FIELD_DEFINITION
+
+type Query {
+  me: String @auth(role: "user")
+}
+# case: valid required argument with a default
+directive @auth(role: String! = "user") on FIELD_DEFINITION
+
+type Query {
+  me: String @auth
+}
+# case: invalid required argument missing
+directive @auth(role: String!) on FIELD_DEFINITION
+
+type Query {
+  me: String @auth
+}
