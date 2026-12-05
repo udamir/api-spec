@@ -42,10 +42,10 @@ export interface LintOptions {
    */
   readonly sourceDocuments?: ReadonlyMap<string, unknown>
   /**
-   * The engine of native rules (design chapter 16 §16.6.1): `"model"` (default) crawls the model with every rule's v1
-   * `check`; `"tree"` runs every rule on the tree engine's walk (its tree-rule port, else `check` through the v1
-   * adapter); `"auto"` routes per rule: on the tree engine, except rules whose `route` is `"model"`, which keep the
-   * model crawl (the model is crawled only when such a rule is active).
+   * The engine of native rules (design chapter 16 §16.6.1): `"auto"` (default) routes per rule: on the tree engine's
+   * walk (a rule's tree-rule port, else its v1 `check` through the v1 adapter), except rules whose `route` is
+   * `"model"`, which keep the model crawl (crawled only when such a rule is active); `"model"` crawls the model with
+   * every rule's v1 `check` (the escape hatch); `"tree"` runs every rule on the tree engine.
    */
   readonly engine?: "model" | "tree" | "auto"
 }

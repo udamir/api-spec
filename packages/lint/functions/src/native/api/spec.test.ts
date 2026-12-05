@@ -109,6 +109,17 @@ describe("spec rules", () => {
     `)
   })
 
+  it("spec-no-invalid-encoding-combinations checks a shared media type once", () => {
+    const media = { encoding: {}, prefixEncoding: [] }
+    const item = { post: { requestBody: { content: { "multipart/mixed": media } } } }
+    const doc = openapi("3.2.0", { paths: { "/a": item, "/b": { get: { callbacks: { c: { "{$x}": item } } } } } })
+    expect(runNative(rule("spec-no-invalid-encoding-combinations"), doc)).toMatchInlineSnapshot(`
+      [
+        "/paths//a/post/requestBody/content/multipart/mixed/encoding@key "encoding" is not allowed together with "prefixEncoding" or "itemEncoding"",
+      ]
+    `)
+  })
+
   it("spec-no-invalid-encoding-combinations", () => {
     const doc = openapi("3.2.0", {
       paths: {

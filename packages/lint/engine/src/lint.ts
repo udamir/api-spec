@@ -121,7 +121,7 @@ const runCompat = (run: Run): void => {
 type TreeRoute = typeof TreeRouteModule
 
 const treeRoute = async (run: Run): Promise<TreeRoute | undefined> =>
-  routesOf(run.plan.native, run.options.engine ?? "model").tree.length > 0 ? import("./tree-route.ts") : undefined
+  routesOf(run.plan.native, run.options.engine ?? "auto").tree.length > 0 ? import("./tree-route.ts") : undefined
 
 const runModels = (run: Run, route: TreeRoute | undefined): void => {
   const { native } = run.plan
@@ -139,7 +139,7 @@ const runModels = (run: Run, route: TreeRoute | undefined): void => {
   }
   const modelOptions = run.options.model ?? {}
   const crawl = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void => {
-    const routes = routesOf(rules, run.options.engine ?? "model")
+    const routes = routesOf(rules, run.options.engine ?? "auto")
     // the tree route is loaded whenever the plan has a rule on the tree engine
     /* v8 ignore next */
     if (routes.tree.length > 0) route?.runNativeOnTree(routes.tree, { ...env, tree, root: data, formats, modelOptions })

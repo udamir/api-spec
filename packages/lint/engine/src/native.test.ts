@@ -19,11 +19,12 @@ const document = {
   components: { responses: { Ok: { description: "" } } },
 }
 
+/** The model engine's dispatch (`engine: "model"`; the tree route has its own tests). */
 const run = async (rules: NativeRule[], stats?: LintStats) =>
   lint(
     await memoryBundle(memoryDocument(SOURCE, document)),
     ruleset(rules, { formats: [oas3] }),
-    stats === undefined ? {} : { stats },
+    stats === undefined ? { engine: "model" } : { stats, engine: "model" },
   )
 
 const description = (needs: "raw" | "resolved") =>

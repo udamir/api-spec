@@ -43,6 +43,12 @@ describe("documentView", () => {
     expect(documentView(unordered).trapAccess(info)).toBe(info)
   })
 
+  it("orders the keys of an object the data holds twice as at its first place", () => {
+    const shared = { b: 1, a: 2 }
+    const view = documentView(memoryDocument("/a.json", { x: shared, y: [shared] }))
+    expect(Object.keys(view.trapAccess(shared))).toEqual(["a", "b"])
+  })
+
   it("keeps array length and symbol keys", () => {
     const list = [{ b: 1 }]
     const view = documentView(memoryDocument("/a.json", { list }))

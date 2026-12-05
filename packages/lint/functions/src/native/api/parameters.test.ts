@@ -169,6 +169,14 @@ describe("shared objects", () => {
         "/paths//a/parameters/0 Parameter in "querystring" has no "content"",
       ]
     `)
+    const both = { name: "q", in: "query", schema: {}, content: {} }
+    const shared = { get: { parameters: [both] } }
+    const twice = openapi("3.1.0", { paths: { "/a": shared, "/b": { get: { callbacks: { c: { "{$x}": shared } } } } } })
+    expect(runNative(rule("spec-no-invalid-parameter-combinations"), twice)).toMatchInlineSnapshot(`
+      [
+        "/paths//a/get/parameters/0/schema@key Parameter has both "schema" and "content"",
+      ]
+    `)
   })
 })
 

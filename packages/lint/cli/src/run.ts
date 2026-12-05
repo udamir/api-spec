@@ -150,7 +150,7 @@ const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome | und
     ...(cache === undefined ? {} : { cache }),
     workers: settings.workers,
     compat: settings.compat,
-    ...(settings.engine === "model" ? {} : { engine: settings.engine }),
+    ...(settings.engine === "auto" ? {} : { engine: settings.engine }),
     ...ignoreOptions(settings),
   })
   const hasRuleset = await loadBase(linter, settings, io)

@@ -1,6 +1,7 @@
-// `engine` (design chapter 16 §16.6.1): which engine runs native rules. `model` (the default) crawls the model with
-// every rule's v1 `check`; `tree` runs every rule on the tree engine's walk (its tree-rule port, else `check` through the
-// v1 adapter); `auto` routes per rule: the tree engine, except rules that keep the model crawl (`route: "model"`).
+// `engine` (design chapter 16 §16.6.1): which engine runs native rules. `auto` (the default since stage T1) routes per
+// rule: the tree engine's walk (a rule's tree-rule port, else its v1 `check` through the adapter), except rules that keep
+// the model crawl (`route: "model"`); `model` crawls the model with every rule's v1 `check` (the escape hatch); `tree`
+// runs every rule on the tree engine.
 
 import { AspecLintError } from "@aspec/lint-core"
 

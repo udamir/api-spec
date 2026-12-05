@@ -47,7 +47,7 @@ describe("commandOf", () => {
       quiet: false,
       cache: true,
       cacheDir: undefined,
-      engine: "model",
+      engine: "auto",
       workers: "auto",
       defaultFormat: true,
       maxProblems: 100,

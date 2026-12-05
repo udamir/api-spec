@@ -149,7 +149,7 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     quiet: flag(values, "quiet"),
     cache: values.get("cache") !== false,
     cacheDir: text(values, "cache-dir") ?? text(values, "cache-location"),
-    engine: choice(values, "engine", isEngine, "model"),
+    engine: choice(values, "engine", isEngine, "auto"),
     workers: workersOf(text(values, "workers")),
     generateIgnoreFile: flag(values, "generate-ignore-file"),
     reportUnusedSuppressions: flag(values, "report-unused-suppressions"),

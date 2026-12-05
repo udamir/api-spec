@@ -47,13 +47,14 @@ describe("environment and options", () => {
       { defaults: false },
       { compat: "redocly" as const },
       { engine: "tree" as const },
+      { engine: "model" as const },
       { loader: { allowRemote: true } },
       { loader: { ignoreRuleProperties: ["x"] } },
     ].map(optionsKey)
     expect(new Set(keys).size).toBe(keys.length)
     expect(optionsKey({ signal: new AbortController().signal, workers: 2 })).toBe(optionsKey({}))
     expect(optionsKey({ compat: "auto" })).toBe(optionsKey({}))
-    expect(optionsKey({ engine: "model" })).toBe(optionsKey({}))
+    expect(optionsKey({ engine: "auto" })).toBe(optionsKey({}))
   })
 })
 
