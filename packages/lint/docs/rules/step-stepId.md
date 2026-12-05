@@ -35,6 +35,21 @@ stepId follows ^[A-Za-z0-9_\-]+$.
 
 Presets not listed leave the rule off.
 
+## Options
+
+| Option | Value | Default |
+|---|---|---|
+| `pattern` | a string | `"^[A-Za-z0-9_\\-]+$"` |
+
+In `fast-lint.yaml`:
+
+```yaml
+rules:
+  step-stepId:
+    severity: warn
+    options: {"pattern":"^[A-Za-z0-9_\\-]+$"}
+```
+
 ## Origins and vendor profiles
 
 Comes from Spectral, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.

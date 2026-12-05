@@ -54,34 +54,8 @@ describe("native wording of Spectral-only rules", () => {
   })
 
   it("rewords the functions' texts", () => {
-    const { error: parameters } = NATIVE_WORDING["asyncapi-channel-parameters"] ?? {}
-    const { error: discriminator } = NATIVE_WORDING["oas2-discriminator"] ?? {}
-    expect(
-      [
-        `Not all channel's parameters are described with "parameters" object. Missed: a.`,
-        `Not all channel's parameters are described with "parameters" object. Missed: a, b.`,
-        `Channel's "parameters" object has redundant defined "c" parameter.`,
-        "Something else.",
-      ].map((text) => parameters?.(text, CLAUSE)),
-    ).toEqual([
-      'Channel parameter "a" is not defined in "parameters"',
-      'Channel parameters "a" and "b" are not defined in "parameters"',
-      'Channel parameter "c" is not used in the address',
-      "Something else",
-    ])
-    expect(
-      [
-        "The discriminator property must be defined in this schema.",
-        "The discriminator property must be in the required property list.",
-        "Other.",
-      ].map((text) => discriminator?.(text, CLAUSE)),
-    ).toEqual([
-      'Discriminator property is not defined in the schema\'s "properties"',
-      'Discriminator property is not in the schema\'s "required" list',
-      "Other",
-    ])
     expect(oneClause(" One. Two sentences. ")).toBe("One; two sentences")
-    expect(NATIVE_WORDING["contact-properties"]?.error?.("x", CLAUSE)).toBe('Contact has no "email"')
+    expect(NATIVE_WORDING["oas2-schema"]?.error?.("must have property. More.", CLAUSE)).toBe("Must have property; more")
   })
 
   it("keeps a rule without wording, and the functions' validator and memo key", async () => {

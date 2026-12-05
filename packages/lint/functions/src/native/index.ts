@@ -8,6 +8,7 @@ import { asyncApiRules } from "./asyncapi/registry.ts"
 import { metaRules } from "./meta/registry.ts"
 import { schemaRules } from "./schema/registry.ts"
 import { securityRules } from "./security/registry.ts"
+import { spectralRules } from "./spectral/registry.ts"
 import type { NativeRuleImplementation } from "./types.ts"
 import { checkNames, checkTypes } from "./options.ts"
 import { restrictToVendorFacet } from "./vendor-facet.ts"
@@ -16,17 +17,19 @@ type Registry = Readonly<Record<string, NativeRuleImplementation>>
 
 /**
  * The registries of each group: info, docs, tags, servers and security; API structure; schemas and examples; AsyncAPI;
- * the security pack; Arazzo.
+ * the security pack; Arazzo; the ports of Spectral's and parser-js's rules on the resolved tree.
  */
-export const NATIVE_GROUPS: Readonly<Record<"meta" | "api" | "schema" | "asyncapi" | "security" | "arazzo", Registry>> =
-  {
-    meta: metaRules,
-    api: API_RULES,
-    schema: schemaRules,
-    asyncapi: asyncApiRules,
-    security: securityRules,
-    arazzo: arazzoRules,
-  }
+export const NATIVE_GROUPS: Readonly<
+  Record<"meta" | "api" | "schema" | "asyncapi" | "security" | "arazzo" | "spectral", Registry>
+> = {
+  meta: metaRules,
+  api: API_RULES,
+  schema: schemaRules,
+  asyncapi: asyncApiRules,
+  security: securityRules,
+  arazzo: arazzoRules,
+  spectral: spectralRules,
+}
 
 /**
  * An implementation whose options are checked against its declared ones first (options.ts), and whose

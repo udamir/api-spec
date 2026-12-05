@@ -36,6 +36,21 @@ The document uses the latest AsyncAPI version.
 
 Presets not listed leave the rule off.
 
+## Options
+
+| Option | Value | Default |
+|---|---|---|
+| `latest` | a version | `"3.1.0"` |
+
+In `fast-lint.yaml`:
+
+```yaml
+rules:
+  latest-version:
+    severity: info
+    options: {"latest":"3.1.0"}
+```
+
 ## Examples
 
 ### Failing

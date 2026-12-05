@@ -1,0 +1,42 @@
+---- asyncapi.yaml
+asyncapi: 3.0.0
+info:
+  $ref: '#/components/x-info'
+servers:
+  s:
+    host: 'h{}ost'
+    pathname: '/p{}'
+    protocol: ws
+channels:
+  one:
+    address: 'a/{}?b#c'
+    servers:
+      - $ref: '#/servers/s'
+      - $ref: '#/components/servers/other'
+      - $ref: 3
+    messages:
+      m:
+        $ref: '#/components/messages/M'
+      n:
+        headers: {type: array}
+        payload:
+          schemaFormat: application/vnd.aai.asyncapi+json;version=3.0.0
+          schema: {type: string}
+  two: 'just {} a string'
+  three:
+    $ref: '#/components/channels/Three'
+components:
+  x-info: {title: t, version: '1', tags: []}
+  servers:
+    other: {host: x, protocol: ws}
+  channels:
+    Three:
+      address: 'x?'
+      parameters:
+        p: {}
+  messages:
+    M:
+      headers: {notType: 1}
+      traits:
+        - headers: {type: object}
+      payload: 'a string payload'

@@ -1,0 +1,7 @@
+---- swagger.yaml
+swagger: '2.0'
+info: null
+paths: {}
+schemes: []
+host: {$ref: '#/x-host'}
+x-host: example.com

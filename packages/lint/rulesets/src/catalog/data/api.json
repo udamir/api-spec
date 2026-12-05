@@ -49,7 +49,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -75,7 +75,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -96,7 +96,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -188,7 +188,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1252,7 +1252,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1273,7 +1273,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1294,7 +1294,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1314,7 +1314,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1588,7 +1588,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1609,7 +1609,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1630,7 +1630,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1651,7 +1651,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1671,7 +1671,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1691,7 +1691,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -1711,7 +1711,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -2279,7 +2279,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -2303,7 +2303,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -2365,7 +2365,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -2389,7 +2389,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -2411,7 +2411,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -2433,7 +2433,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -2454,7 +2454,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -2513,7 +2513,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -3280,7 +3280,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -3301,7 +3301,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -3322,7 +3322,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -3343,7 +3343,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -3365,7 +3365,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {
@@ -3386,7 +3386,7 @@
    },
    "implementations": {
     "spectral": true,
-    "native": "none"
+    "native": "write"
    }
   },
   {

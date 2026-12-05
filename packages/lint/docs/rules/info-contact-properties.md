@@ -37,6 +37,21 @@ Contact has name, url and email.
 
 Presets not listed leave the rule off.
 
+## Options
+
+| Option | Value | Default |
+|---|---|---|
+| `properties` | an array of strings | `["name","url","email"]` |
+
+In `fast-lint.yaml`:
+
+```yaml
+rules:
+  info-contact-properties:
+    severity: warn
+    options: {"properties":["name","url","email"]}
+```
+
 ## Examples
 
 ### Failing

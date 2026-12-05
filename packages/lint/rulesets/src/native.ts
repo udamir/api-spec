@@ -53,6 +53,16 @@ export const nativeImplementation =
     return implementations?.flatMap((implementation) => implemented(implementation, request)) ?? []
   }
 
+/**
+ * parser-js's rules serve the native profile of a rule only while it has no native port (`api-id-uri`,
+ * `default-content-type` and `message-messageId` have one, performance step S3); a setting written as a parser-js id
+ * keeps parser-js's rule.
+ */
+export const unlessPorted =
+  (registry: Readonly<Record<string, unknown>>, provider: ImplementationProvider): ImplementationProvider =>
+  (request) =>
+    request.setting.profile === "native" && Object.hasOwn(registry, request.rule.id) ? [] : provider(request)
+
 let loading: Promise<readonly ImplementationProvider[]> | undefined
 
 /**
@@ -63,7 +73,7 @@ let loading: Promise<readonly ImplementationProvider[]> | undefined
 export const loadNativeImplementations = (): Promise<readonly ImplementationProvider[]> => {
   loading ??= import("@fast-lint/functions/native").then(({ nativeRules }) => [
     nativeImplementation(nativeRules),
-    asyncApiParserImplementation(),
+    unlessPorted(nativeRules, asyncApiParserImplementation()),
   ])
   return loading
 }

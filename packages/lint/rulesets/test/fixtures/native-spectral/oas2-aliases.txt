@@ -1,0 +1,12 @@
+---- swagger.yaml
+swagger: '2.0'
+info: {title: t, version: '1', description: d}
+host: h
+schemes: [https]
+paths: {}
+definitions:
+  A: &shared
+    anyOf: [{type: string}]
+  B: *shared
+  C:
+    items: *shared

@@ -1,0 +1,6 @@
+---- asyncapi.yaml
+asyncapi: 2.0.0
+info: {title: t, version: '1', description: d, contact: {name: n, url: u, email: e}}
+tags: [{name: a}]
+channels: 'not/{}/an?object'
+servers: [a, b]

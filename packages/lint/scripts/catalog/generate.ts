@@ -255,6 +255,8 @@ const NATIVE_WORK: [RegExp, string][] = [
   [/^native: after 1\.0/, "after-1.0"],
   [/^native: productize PoC/, "poc"],
   [/^native: write/, "write"],
+  // a Spectral rule fast-lint ported natively (performance step S3): its native profile is the port
+  [/^native: written/, "write"],
   [/^existing$/, "existing"],
 ]
 
