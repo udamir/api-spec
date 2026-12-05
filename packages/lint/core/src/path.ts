@@ -11,6 +11,19 @@ export const escapePointerToken = (token: string): string =>
 export const unescapePointerToken = (token: string): string =>
   token.includes("~") ? token.replace(/~1/g, "/").replace(/~0/g, "~") : token
 
+/**
+ * A name as a path-tree key segment (design chapter 16 §16.4.1): JSON-pointer escaped (`~` → `~0`, `/` → `~1`) and
+ * `*` → `~2`, so the key of a name can never read as a wildcard (`*`, `**`) or a prefix (`x-*`).
+ */
+export const escapePathKey = (name: string): string =>
+  name.includes("~") || name.includes("/") || name.includes("*")
+    ? name.replace(/~/g, "~0").replace(/\//g, "~1").replace(/\*/g, "~2")
+    : name
+
+/** The name of a path-tree key segment: `~1` → `/`, `~2` → `*`, `~0` → `~` (the inverse of `escapePathKey`). */
+export const unescapePathKey = (segment: string): string =>
+  segment.includes("~") ? segment.replace(/~1/g, "/").replace(/~2/g, "*").replace(/~0/g, "~") : segment
+
 /** Plain JSON Pointer (`/a/b~1c`), empty string for the root. */
 export const toPointer = (path: JsonPath): string => {
   let out = ""

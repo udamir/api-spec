@@ -48,7 +48,21 @@ describe("compact patterns", () => {
       },
       { kind: "names", names: [{ name: "d/e~", prefix: false }] },
     ])
-    expect(() => parsePattern("/a}", ["p"])).toThrow(AssertionDefinitionError)
+    expect(() => parsePattern("/a*b", ["p"])).toThrow(AssertionDefinitionError)
+    // `~2` is a literal `*`; braces inside a name are literal, only a wholly braced segment is an alternation
+    expect(parsePattern("/~1pets~1{id}/a~2/{x~2*}/{")).toEqual([
+      { kind: "names", names: [{ name: "/pets/{id}", prefix: false }] },
+      { kind: "names", names: [{ name: "a*", prefix: false }] },
+      { kind: "names", names: [{ name: "x*", prefix: true }] },
+      { kind: "names", names: [{ name: "{", prefix: false }] },
+    ])
+  })
+
+  it("expands names to escaped path-tree keys", () => {
+    const tree = patternTree(parsePattern("/~1pets~1{id}/a~2/x~0*"), {})
+    expect(keysOf(tree)).toEqual(["/~1pets~1{id}"])
+    expect(keysOf(tree["/~1pets~1{id}"])).toEqual(["/a~2"])
+    expect(keysOf(tree["/~1pets~1{id}"]?.["/a~2"])).toEqual(["/x~0*"])
   })
 
   it("matches data in document order, ** with zero or more segments, each place once", () => {
@@ -124,11 +138,11 @@ describe("place assertions on model nodes", () => {
   it("rejects invalid values", () => {
     for (const check of [
       { definedAt: "" },
-      { definedAt: "/a}" },
+      { definedAt: "/a*b" },
       { count: { path: "a" } },
       { count: { path: "a", min: -1 } },
       { count: { path: "a", min: 1, other: 1 } },
-      { count: { path: "/a}", min: 1 } },
+      { count: { path: "/a*b", min: 1 } },
       { unique: 3 },
       { not: { unique: "Api" } },
     ])

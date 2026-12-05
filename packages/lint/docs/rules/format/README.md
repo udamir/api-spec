@@ -40,10 +40,10 @@ A rule with `on`/`kinds` only is a kind rule (the model engine runs it too, `--e
 
 | Segment | Matches |
 |---|---|
-| `name` | the member `name` (or the array index `0`, `1`, …); `~1` is `/`, `~0` is `~` |
+| `name` | the member `name` (or the array index `0`, `1`, …), escaped: `~1` is `/`, `~0` is `~`, `~2` is a literal `*` (`/paths/~1pets~1{id}` is the path `/pets/{id}`; braces inside a name are literal) |
 | `*` | any member or index |
 | `prefix*` | any member whose name starts with `prefix` (`x-*`, `4*`) |
-| `{a,b,c}` | one of the names or prefixes (`{get,put,post}`, `{4*,5*}`) |
+| `{a,b,c}` | one of the names or prefixes, when the whole segment is braced (`{get,put,post}`, `{4*,5*}`) |
 | `**` | any number of segments, none included (`/**/description` is every `description` member at any depth, the root's own included) |
 
 `/` alone is the root. A position holds `when`, `then` and `kinds` (only nodes of these kinds or labels at the position, e.g. `kinds: oas:Schema` below `/**/properties/*`), and further positions below it as nested keys:

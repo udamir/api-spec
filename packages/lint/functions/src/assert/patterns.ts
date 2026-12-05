@@ -1,9 +1,18 @@
 // Compact path patterns of declarative rules (design chapter 16 §16.4.6): a JSON pointer whose segments may be `*` (any
 // key or index), `**` (any number of segments, none included), `prefix*` (a string key with that prefix) or `{a,b,c}`
-// (one of several names or prefixes): `/paths/*/{get,put,post}/responses`. Patterns expand to json-crawl path trees
-// (`paths` positions) and match plain data (`definedAt`, `count`).
+// (one of several names or prefixes, when the whole segment is braced): `/paths/*/{get,put,post}/responses`. Names are
+// escaped as path-tree keys are (§16.4.1): `~0` is `~`, `~1` is `/`, `~2` is a literal `*`; braces inside a name are
+// literal (`/paths/~1pets~1{id}`). Patterns expand to path trees with escaped keys (`paths` positions) and match plain
+// data (`definedAt`, `count`).
 
-import { isObjectLike, type JsonPath, type PathTree, type Segment } from "@aspec/lint-core"
+import {
+  escapePathKey,
+  isObjectLike,
+  unescapePathKey,
+  type JsonPath,
+  type PathTree,
+  type Segment,
+} from "@aspec/lint-core"
 import { AssertionDefinitionError } from "./types.ts"
 
 /** One alternative of a segment: a name, or a prefix of string keys. */
@@ -23,20 +32,17 @@ export type Pattern = readonly PatternSegment[]
 const ANY: PatternSegment = { kind: "any" }
 const DEEP: PatternSegment = { kind: "deep" }
 
-const unescape = (token: string): string => token.replaceAll("~1", "/").replaceAll("~0", "~")
-
 const alternative = (text: string): Alternative => {
   const prefix = text.endsWith("*")
-  const name = unescape(prefix ? text.slice(0, -1) : text)
-  if (name.includes("*")) throw new Error(`"*" is allowed only at the end of a name`)
-  return { name, prefix }
+  const body = prefix ? text.slice(0, -1) : text
+  if (body.includes("*")) throw new Error(`"*" is allowed only at the end of a name (a literal "*" is "~2")`)
+  return { name: unescapePathKey(body), prefix }
 }
 
 const segmentOf = (token: string): PatternSegment => {
   if (token === "*") return ANY
   if (token === "**") return DEEP
-  const braced = token.startsWith("{") && token.endsWith("}")
-  if (!braced && (token.includes("{") || token.includes("}"))) throw new Error(`unbalanced braces in "${token}"`)
+  const braced = token.length > 1 && token.startsWith("{") && token.endsWith("}")
   const names = (braced ? token.slice(1, -1).split(",") : [token]).map(alternative)
   return { kind: "names", names }
 }
@@ -108,8 +114,8 @@ const keysOf = (segment: PatternSegment): readonly ChildKey[] => {
   if (segment.kind === "any") return ["/*"]
   /* v8 ignore next -- deep segments are expanded by `patternTree` */
   if (segment.kind === "deep") return ["/**"]
-  // the tree engine reads keys as written after the slash (`/a/b` is the key `a/b`)
-  return segment.names.map((alt): ChildKey => `/${alt.name}${alt.prefix ? "*" : ""}`)
+  // path-tree keys are escaped (`a/b` is the key `/a~1b`)
+  return segment.names.map((alt): ChildKey => `/${escapePathKey(alt.name)}${alt.prefix ? "*" : ""}`)
 }
 
 /**

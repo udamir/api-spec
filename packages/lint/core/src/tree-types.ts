@@ -232,7 +232,8 @@ export interface PathNode<S = unknown, O extends Options = Options> {
 /**
  * A path tree in json-crawl syntax: `"/name"` (key `name`), `"/x-*"` (a prefix, string keys only), `"/*"` (any key or
  * index), `"/**"` (any depth below), `"/0"` (an index). Precedence exact > longest prefix > `/*`, `/**` carried down;
- * every matching position runs (rule trees merge). Keys with `/` or `~` are written JSON-pointer-escaped.
+ * every matching position runs (rule trees merge). Names are escaped: `~1` is `/`, `~0` is `~`, `~2` a literal `*`
+ * (`"/~1pets"` is the key `/pets`, `"/x-~2"` the key `x-*`; a key ending in an unescaped `*` is a prefix).
  */
 export interface PathTree<S = unknown, O extends Options = Options> extends PathNode<S, O> {
   readonly [key: `/${string}`]: PathTree<S, O> | undefined

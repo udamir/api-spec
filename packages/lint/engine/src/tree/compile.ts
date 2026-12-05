@@ -5,7 +5,15 @@
 
 import type { TreeRule } from "@aspec/lint-core"
 import { childPosition, type KindNode, type KindTree } from "@aspec/lint-kinds"
-import { childPositions, namedKeys, NO_POSITIONS, positionsKey, writtenPosition, type Position } from "./paths.ts"
+import {
+  childPositions,
+  namedKeys,
+  namedPathKeys,
+  NO_POSITIONS,
+  positionsKey,
+  writtenPosition,
+  type Position,
+} from "./paths.ts"
 import { applies, isStable, kindTargets, targetNames, type Bound, type RuleRt } from "./rules.ts"
 import { deadPositions } from "./reach.ts"
 import { NO_BOUND, State, type StateHost } from "./state.ts"
@@ -327,7 +335,7 @@ const specialKeys = (state: State): NonNullable<State["special"]> => {
   const prefixes = new Set<string>()
   let indexes = false
   if (state.struct !== undefined) indexes = namedKeys(state.struct, keys, prefixes) || indexes
-  for (const p of state.positions) indexes = namedKeys(p.tree, keys, prefixes) || indexes
+  for (const p of state.positions) indexes = namedPathKeys(p.tree, keys, prefixes) || indexes
   return { keys, prefixes: [...prefixes], indexes, uniform: keys.size === 0 && prefixes.size === 0 }
 }
 

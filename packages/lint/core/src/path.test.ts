@@ -1,6 +1,7 @@
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
 import {
+  escapePathKey,
   escapePointerToken,
   fromPointer,
   getPath,
@@ -9,6 +10,7 @@ import {
   printDotPath,
   toFragmentPointer,
   toPointer,
+  unescapePathKey,
   unescapePointerToken,
 } from "./path.ts"
 
@@ -21,6 +23,14 @@ describe("pointers", () => {
     expect(escapePointerToken("plain")).toBe("plain")
     expect(unescapePointerToken("a~1b~0c")).toBe("a/b~c")
     expect(unescapePointerToken("plain")).toBe("plain")
+  })
+
+  it("escapes and unescapes path-tree key names (a literal star is ~2)", () => {
+    expect(escapePathKey("a/b~c*")).toBe("a~1b~0c~2")
+    expect(escapePathKey("plain")).toBe("plain")
+    expect(unescapePathKey("a~1b~0c~2")).toBe("a/b~c*")
+    expect(unescapePathKey("~02")).toBe("~2")
+    expect(unescapePathKey("plain")).toBe("plain")
   })
 
   it("converts paths and pointers", () => {

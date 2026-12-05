@@ -121,6 +121,34 @@ describe("path targets", () => {
     ])
   })
 
+  it("reads escaped names: ~1 a slash, ~0 a tilde, ~2 a literal star; braces inside a name are literal", async () => {
+    const config = `rules:
+  escaped:
+    paths:
+      openapi:
+        /paths/~1pets~1{id}/get:
+          then: { field: operationId, pattern: "^y" }
+        /paths/~1pets~1{id}/x-a~2:
+          then: { const: 2 }
+        /paths/~1pets~1{id}/x-a~0*:
+          then: { const: 3 }
+`
+    const api = `openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /pets/{id}:
+    x-a*: 1
+    x-a~b: 1
+    x-ab: 1
+    get: { operationId: x, responses: {} }
+`
+    expect(await lintAll(config, api)).toEqual([
+      "escaped paths//pets/{id}/x-a* 1 must be equal to 2",
+      "escaped paths//pets/{id}/x-a~b 1 must be equal to 3",
+      'escaped paths//pets/{id}/get/operationId "x" must match the pattern "^y"',
+    ])
+  })
+
   it("nests positions, inherits the rule's checks and runs every matching position", async () => {
     const config = `rules:
   nested:
@@ -239,7 +267,10 @@ describe("definition errors", () => {
     ["paths: { swagger: { /x: { then: { defined: true } } } }", /swagger/],
     ["on: Api\n    kinds: Api\n    then: { defined: true }", /"on" and "kinds" exclude each other/],
     ["paths: { openapi: { /x: {} } }", /a position needs "then" checks/],
-    ['paths: { openapi: { "/x{": { then: { defined: true } } } }', /invalid path pattern "\/x\{": unbalanced braces/],
+    [
+      'paths: { openapi: { "/x*y": { then: { defined: true } } } }',
+      /invalid path pattern "\/x\*y": "\*" is allowed only/,
+    ],
     ["paths: { openapi: { /a*b: { then: { defined: true } } } }", /"\*" is allowed only at the end of a name/],
     ["on: Api\n    then: { count: { path: x } }", /count/],
     ["on: Api\n    then: { not: { definedAt: /x } }", /"definedAt" is only allowed in a top-level "then" item/],

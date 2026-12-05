@@ -1,8 +1,10 @@
 // Path-tree positions of the compiled program (design chapter 16 §16.5.1): a position is a node of one rule's path tree,
 // or a `"/**"` subtree carried to every descendant. Child resolution within one tree follows json-crawl: the exact key,
-// else the longest prefix key (string keys only), else `"/*"`; every rule's positions are merged into one list.
+// else the longest prefix key (string keys only), else `"/*"`; every rule's positions are merged into one list. Keys
+// are escaped (§16.4.1): `"/~1pets"` is the key `/pets`, `"/a~2"` the key `a*` (`escapePathKey`); a key ending in an
+// unescaped `*` is a prefix.
 
-import type { PathTree } from "@aspec/lint-core"
+import { unescapePathKey, type PathTree } from "@aspec/lint-core"
 import type { RuleRt } from "./rules.ts"
 
 /** A position of a rule's path tree. */
@@ -33,19 +35,50 @@ export const positionsKey = (positions: readonly Position[]): string =>
     .sort()
     .join(",")
 
-const prefixCache = new WeakMap<object, readonly string[]>()
+/** The names a path tree gives children by: exact keys and prefixes (longest first), escapes undone, once per tree. */
+interface Names<C = PathTree> {
+  readonly exact: ReadonlyMap<string, C | undefined>
+  readonly prefixes: readonly (readonly [string, C | undefined])[]
+  /** An exact key is an array index. */
+  readonly indexes: boolean
+}
 
-/** The prefixes of a rule set's prefix keys (`/<prefix>*`, not `/*` or `/**`), longest first. */
-export const prefixKeys = (rules: object): readonly string[] => {
-  let list = prefixCache.get(rules)
-  if (list === undefined) {
-    list = Object.keys(rules)
-      .filter((key) => key.length > 2 && key.startsWith("/") && key.endsWith("*") && key !== "/**")
-      .map((key) => key.slice(1, -1))
-      .sort((a, b) => b.length - a.length)
-    prefixCache.set(rules, list)
+const pathNames = new WeakMap<object, Names>()
+const kindNames = new WeakMap<object, Names<unknown>>()
+
+const isChildKey = (key: string): key is `/${string}` => key.startsWith("/")
+
+const isPrefixKey = (key: string): boolean => key.length > 2 && key.endsWith("*") && key !== "/**"
+
+const asWrittenName = (segment: string): string => segment
+
+/**
+ * The names of a tree's keys (`/<name>`, `/<prefix>*`; not `/*` or `/**`), read by `name` (path trees: escapes undone;
+ * kind trees, which are internal: as written), once per tree.
+ */
+const namesOf = <C>(
+  tree: Readonly<Record<`/${string}`, C | undefined>>,
+  cache: WeakMap<object, Names<C>>,
+  name: (segment: string) => string,
+): Names<C> => {
+  const known = cache.get(tree)
+  if (known !== undefined) return known
+  const exact = new Map<string, C | undefined>()
+  const prefixes: [string, C | undefined][] = []
+  let indexes = false
+  for (const key of Object.keys(tree)) {
+    if (!isChildKey(key) || key === "/*" || key === "/**") continue
+    const child = tree[key]
+    if (isPrefixKey(key)) prefixes.push([name(key.slice(1, -1)), child])
+    else {
+      exact.set(name(key.slice(1)), child)
+      if (/^\/\d+$/.test(key)) indexes = true
+    }
   }
-  return list
+  prefixes.sort((left, right) => right[0].length - left[0].length)
+  const names: Names<C> = { exact, prefixes, indexes }
+  cache.set(tree, names)
+  return names
 }
 
 /** The subtree of a path tree at `/<name>`. */
@@ -53,9 +86,10 @@ const at = (tree: PathTree, name: string): PathTree | undefined => tree[`/${name
 
 /** json-crawl's child of one rule set: the exact key, else the longest prefix (string keys), else `/*`. */
 export const pathChild = (tree: PathTree, key: string | number): PathTree | undefined => {
-  if (Object.hasOwn(tree, `/${key}`)) return at(tree, String(key))
-  if (typeof key === "string")
-    for (const prefix of prefixKeys(tree)) if (key.startsWith(prefix)) return at(tree, `${prefix}*`)
+  const { exact, prefixes } = namesOf(tree, pathNames, unescapePathKey)
+  const name = String(key)
+  if (exact.has(name)) return exact.get(name)
+  if (typeof key === "string") for (const [prefix, child] of prefixes) if (key.startsWith(prefix)) return child
   return at(tree, "*")
 }
 
@@ -72,19 +106,22 @@ export const childPositions = (positions: readonly Position[], key: string | num
   return out
 }
 
-/** The exact keys and prefixes a rule set names (all other keys resolve alike). */
-export const namedKeys = (rules: object, keys: Set<string>, prefixes: Set<string>): boolean => {
-  let indexes = false
-  for (const key of Object.keys(rules)) {
-    if (!key.startsWith("/") || key === "/*" || key === "/**") continue
-    if (key.length > 2 && key.endsWith("*")) prefixes.add(key.slice(1, -1))
-    else {
-      keys.add(key.slice(1))
-      if (/^\/\d+$/.test(key)) indexes = true
-    }
-  }
-  return indexes
+const addNames = (names: Names<unknown>, keys: Set<string>, prefixes: Set<string>): boolean => {
+  for (const name of names.exact.keys()) keys.add(name)
+  for (const [prefix] of names.prefixes) prefixes.add(prefix)
+  return names.indexes
 }
+
+/** The exact keys and prefixes a path tree names, escapes undone (all other keys resolve alike); true for an index. */
+export const namedPathKeys = (tree: PathTree, keys: Set<string>, prefixes: Set<string>): boolean =>
+  addNames(namesOf(tree, pathNames, unescapePathKey), keys, prefixes)
+
+/** The exact keys and prefixes a kind-tree node names, as written (kind trees are internal, never escaped). */
+export const namedKeys = (
+  node: Readonly<Record<`/${string}`, unknown>>,
+  keys: Set<string>,
+  prefixes: Set<string>,
+): boolean => addNames(namesOf(node, kindNames, asWrittenName), keys, prefixes)
 
 const asWritten = new WeakMap<Position, Position>()
 

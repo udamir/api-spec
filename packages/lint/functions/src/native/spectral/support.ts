@@ -7,6 +7,7 @@
 import {
   AspecLintError,
   defineRule,
+  escapePathKey,
   getProp,
   isObjectLike,
   type Format,
@@ -116,13 +117,11 @@ const chainTree = (steps: readonly Step[], visit: Visitor<PortState>): PathTree<
   for (const step of steps.toReversed()) {
     const parent: Tree = {}
     for (const key of typeof step === "string" ? [step] : step)
-      parent[childKey(key === "*" || key === "**" ? key : escapeKey(key))] = tree
+      parent[childKey(key === "*" || key === "**" ? key : escapePathKey(key))] = tree
     tree = parent
   }
   return tree
 }
-
-const escapeKey = (key: string): string => key.replaceAll("~", "~0").replaceAll("/", "~1")
 
 /** The visitor of a position: the place where the walk meets it, checked with the document's run. */
 const positionVisit =

@@ -23,6 +23,7 @@ export {
 } from "./json.ts"
 export { codePointCompare, compareRanges, numericCollator, sign, textCollator, type Collator } from "./order.ts"
 export {
+  escapePathKey,
   escapePointerToken,
   fromPointer,
   getPath,
@@ -31,6 +32,7 @@ export {
   printDotPath,
   toFragmentPointer,
   toPointer,
+  unescapePathKey,
   unescapePointerToken,
 } from "./path.ts"
 export { EMPTY_RANGE, LineMap, lineStarts, range, type LineEndings } from "./range.ts"

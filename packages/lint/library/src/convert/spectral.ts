@@ -4,7 +4,7 @@
 // assertion of the declarative vocabulary, in the Spectral dialect (`dialect: spectral`: `field` and absent values as
 // Spectral's runner and core functions read them). What does not map stays a Spectral rule (the fallback route).
 
-import type { Format, SeverityOrOff, SpectralRule, ThenClause } from "@aspec/lint-core"
+import { escapePathKey, type Format, type SeverityOrOff, type SpectralRule, type ThenClause } from "@aspec/lint-core"
 import { FORMATS } from "@aspec/lint-functions/assert"
 import { familyOf } from "@aspec/lint-model"
 import type { Certified, Step } from "@aspec/lint-query"
@@ -30,12 +30,16 @@ const refuse = (reason: string): never => {
   throw new NotConvertible(reason)
 }
 
-/** A member name as a compact-pattern segment (names the pattern syntax would read otherwise are refused). */
-const segmentName = (name: string | number): string => {
+/**
+ * A member name as a compact-pattern segment, escaped as path-tree keys are (`~0`, `~1`, `~2` for `*`). Braces and
+ * commas are literal in a name unless it is wholly braced or one of an alternation (`{a,b}`): those are refused.
+ */
+const segmentName = (name: string | number, alternative: boolean): string => {
   const text = String(name)
-  // certified names never end with `*` (json-crawl's prefixes), so only braces and commas remain to refuse
-  if (/[{},]/.test(text)) refuse(`the member name ${JSON.stringify(text)} has no pattern form`)
-  return text.replaceAll("~", "~0").replaceAll("/", "~1")
+  const braced = text.length > 1 && text.startsWith("{") && text.endsWith("}")
+  if (braced || (alternative && /[{},]/.test(text)))
+    refuse(`the member name ${JSON.stringify(text)} has no pattern form`)
+  return escapePathKey(text)
 }
 
 /** A step as a pattern segment: `*` (a wildcard; a last filter's level, its test is the filter), a name, `{a,b}`. */
@@ -43,8 +47,9 @@ const stepSegment = (step: Step): string => {
   const deep = step.deep ? "**/" : ""
   const names = step.kind === "member" ? [step.name] : step.kind === "union" ? step.names : []
   if (names.length === 0) return `${deep}*`
-  const text = names.map(segmentName)
-  return `${deep}${text.length === 1 ? text.join("") : `{${text.join(",")}}`}`
+  const alternative = names.length > 1
+  const text = names.map((name) => segmentName(name, alternative))
+  return `${deep}${alternative ? `{${text.join(",")}}` : text.join("")}`
 }
 
 /** The compact pattern of a certified expression (`/` for the root). */

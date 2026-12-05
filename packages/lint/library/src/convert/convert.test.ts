@@ -93,6 +93,7 @@ const SPECTRAL = {
     disabled: rule("$.info", "{ field: title, function: truthy }", "    severity: off\n"),
     many: rule("$.info", "[{ field: title, function: truthy }, { field: version, function: truthy }]"),
     union: rule("$..['description','summary']", "{ function: truthy }"),
+    escapedName: rule("$.paths['/pets/'][*]", "{ field: operationId, function: truthy }"),
     notPattern: rule("$.info", '{ field: title, function: pattern, functionOptions: { notMatch: "^x" } }'),
   } as Record<string, string>,
   refused: {
@@ -101,7 +102,8 @@ const SPECTRAL = {
     keyField: rule("$.paths[*]~", "{ field: x, function: truthy }"),
     keyTruthy: rule("$.paths[*]~", "{ function: truthy }"),
     mixedKeys: `    given: ["$.paths[*]~", "$.info"]\n    then: { function: truthy }\n`,
-    braceName: rule("$['a{b']", "{ function: truthy }"),
+    braceName: rule("$['{b}']", "{ function: truthy }"),
+    braceUnion: rule("$['a{b','c']", "{ function: truthy }"),
     alphabetical: rule("$", "{ field: tags, function: alphabetical, functionOptions: { keyedBy: name } }"),
     schemaDialect: rule(
       "$.info",
@@ -132,6 +134,7 @@ describe("Spectral rules", () => {
     expect(Object.entries(converted).filter(([, text]) => !text.startsWith("tree exact"))).toEqual([])
     expect(run.text).toMatch(/import: \[\.spectral\.yaml\]/)
     expect(run.text).toMatch(/"\/paths\/\*\/\{get,put\}"/)
+    expect(run.text).toMatch(/"\/paths\/~1pets~1\/\*"/)
     expect(run.definitions["root"]).toMatchObject({
       follow: "written",
       message: "{{error}}!",
@@ -151,7 +154,8 @@ describe("Spectral rules", () => {
       keyField: "fallback not convertible: a key match (~) has no declarative form",
       keyTruthy: "fallback not convertible: a key match (~) has no declarative form",
       mixedKeys: "fallback not convertible: a key match (~) has no declarative form",
-      braceName: 'fallback not convertible: the member name "a{b" has no pattern form',
+      braceName: 'fallback not convertible: the member name "{b}" has no pattern form',
+      braceUnion: 'fallback not convertible: the member name "a{b" has no pattern form',
       alphabetical: "fallback not convertible: the function alphabetical has no assertion",
       schemaDialect: "fallback not convertible: schema options beyond the schema",
       arazzo: expect.stringMatching(/^fallback not convertible: the format Arazzo .* has no declarative name$/),
