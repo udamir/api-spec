@@ -330,6 +330,30 @@ Measured on the way (same method, pairs interleaved): one memo lookup per kind n
 
 **Gates of the stage.** `pnpm check:walk`: the tree walk meets the model crawl's (kind, labels, path, scope) nodes in the same order on 97 documents (60 OpenAPI, 19 AsyncAPI, the multi-file bundle, 15 Arazzo documents of the test corpus, 2 ProtoAPI documents; 475,087 nodes, 0 differences), with the engine's own kernel and with json-crawl 1.3 as the kernel (same counts). `scripts/engine-differential.ts`: every native rule through the v1 adapter on the tree engine gives the model engine's results on the corpus (`aspec:recommended` 20,624, `aspec:all` 132,359, Redocly `recommended` 14,761 and `all` 131,054, vacuum OWASP 106,932 results: 0 differences). **Budget**: `walk floor: tree engine` 83 ms (`bench/budget.json`, recorded scaled to the reference calibration: 101 ms × 37/45).
 
+## Tree engine stage T1 (2026-12-05)
+
+Stage T1 runs the native presets on the tree engine by default (`--engine auto`): ported rules as tree rules, the rest through the v1 adapter on the same walk. Baseline: the T0 build (`5438e6c`); stage: `8cd180d`; both built (`vp pack`) in clean worktrees, fresh processes interleaved with the order reversed every pair, load average 1.3–2.3 after a stray process was stopped.
+
+**Walk floor** (`bench/walk-floor.ts tree`, the engine's own kernel): 90 → 70 ms per corpus round (−22%; eight interleaved pairs of fresh processes, median of the per-process medians of 12 warm rounds; A/A spread about ±1% on that median, ±8% per process on a loaded machine). The steps: the path kept in a buffer with a depth counter instead of setting the array's length and pushing at every step (−12%); every child of a container whose state names no key resolved to one shared state, containers whose children have no state not read at all, and local `$ref`s resolved in one pass decoding only tokens with `%` or `~` (−11% together). Tried and dropped: reading `$ref` with a plain property load instead of an own-property check (−0.5 and −1.0%, within noise). Allocation 133 MB per round. Budget `walk floor: tree engine` re-recorded 83 → 67 ms (69 ms at calibration 38 ms).
+
+| Warm corpus round (79 documents, median of 3 processes × 3 rounds) | T0 | T1 | change |
+|---|---|---|---|
+| `aspec:recommended` | 1,728 ms | 1,691 ms | −2% |
+| `aspec:all` | 2,340 ms | 2,298 ms | −2% |
+| Redocly `recommended` | 1,673 ms | 1,664 ms | −1% |
+| Redocly `all` | 2,389 ms | 2,295 ms | −4% |
+| vacuum OWASP | 1,194 ms | 1,011 ms | −15% |
+
+| Cold corpus, `--no-cache` (median of 3) | T0 one worker | T1 one worker | T0 `auto` | T1 `auto` |
+|---|---|---|---|---|
+| `aspec:recommended` | 2.10 s | 2.11 s | 0.81 s | 0.83 s |
+| `aspec:all` | 2.92 s | 2.94 s | 1.36 s | 1.37 s |
+| Redocly `recommended` | 2.01 s | 2.03 s | 0.90 s | 0.91 s |
+| Redocly `all` | 2.95 s | 2.92 s | 1.55 s | 1.55 s |
+| vacuum OWASP | 1.54 s | 1.34 s | 0.79 s | 0.76 s |
+
+Where the time went (per-rule timers on `aspec:recommended`, same build, `--engine model` against `auto`, per warm round): outside the rules 1,079 → 950 ms (the model crawl replaced by the walk); the ported schema and markdown rules faster (`spec-discriminator-defaultMapping` 23.5 → 8.0 ms, `no-unsafe-markdown` 63.8 → 48.4, `duplicated-entry-in-enum` 21.2 → 15.3); `document-schema` 101 → 199 ms because its pattern facet asks the model's index at the root: on the tree route that is one more walk with a probe of every kind (96 ms per round against 173 ms for building the model, which T1's first build did: 278 ms); the example rules on the adapter +4 and +11 ms. CPU profiles of tree-engine runs attributed up to 19% of the samples to functions whose measured time was unchanged (the cut-reference search: 40 ms per round on either engine); the per-rule timers and phase timers were used instead. Startup unchanged (`bench:check` against the T0 build: 57.5/60.6/71.9 against 57.9/60.4/71.2 ms).
+
 ## Failures and what was not measured
 
 - Spectral on the Stripe split: killed after 31 minutes (one attempt). Spectral on the 82-document corpus with the Stripe split ran 34 CPU-minutes before it was stopped, so the corpus is 81 documents for every tool.
