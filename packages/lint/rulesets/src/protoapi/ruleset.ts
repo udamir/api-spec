@@ -40,7 +40,10 @@ const v1Check =
 
 /**
  * A buf rule as a native rule on the ProtoAPI document (design chapter 16 §16.6.5, stage T6): the tree engine runs its
- * port (`tree`) in the one walk of the kind tree, the model engine its function at the document root.
+ * port (`tree`) in the one walk of the kind tree, the model engine its function at the document root. `engine: "auto"`
+ * keeps the buf rules on the model route (`route: "model"`): there the functions share one index per document
+ * (`protoIndex`), which is faster than the ports on the tree engine (googleapis 653 against 821 ms); they move once the
+ * tree engine beats it (STATUS, stage T6).
  */
 const protoapiRule = (
   spec: BufRuleSpec,
@@ -67,6 +70,7 @@ const protoapiRule = (
     needs: "raw",
     options: selection.options,
     families: FAMILIES,
+    route: "model",
     check: v1Check(fn, ignore, selection.options),
     // every implemented buf rule has a port (`BUF_TREE_RULES`; the table test checks it)
     /* v8 ignore next */

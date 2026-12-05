@@ -124,6 +124,18 @@ const dispatchTable = (subscriptions: readonly Subscription[]): Map<string, Subs
   return table
 }
 
+/**
+ * The model's nodes for the rules: only the document node when every rule keeps the model route (`route: "model"`) and
+ * subscribes to the document's kind alone (the buf rules, which read the node's value: stage T6), else the crawl.
+ */
+const visitFor = (rules: readonly NativeRule[], model: Model, visitor: (node: ModelNode) => void): void => {
+  let root: ModelNode | undefined
+  if (rules.every((rule) => rule.route === "model")) model.visitRoot((node) => (root = node))
+  const kind = root?.kind
+  if (root !== undefined && rules.every((rule) => rule.on.every((on) => on === kind))) visitor(root)
+  else model.visit(visitor)
+}
+
 /** Crawls the model once for the rules, then runs their finalizers. */
 export const runNative = (rules: readonly NativeRule[], env: NativeEnv): void => {
   const subscriptions = rules.map((rule) => subscribe(rule, env))
@@ -133,7 +145,7 @@ export const runNative = (rules: readonly NativeRule[], env: NativeEnv): void =>
     })
   const table = dispatchTable(subscriptions)
   const stats = env.stats
-  env.model.visit((node) => {
+  visitFor(rules, env.model, (node) => {
     stats.modelNodes++
     checkAll(table.get(node.kind), node, env)
     for (const label of node.canonical) checkAll(table.get(label), node, env)

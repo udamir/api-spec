@@ -63,6 +63,8 @@ export class Crawler {
   private readonly store: ModelStore
   private readonly visitor: Visitor | undefined
   private readonly tagServices: boolean
+  /** Only the document node: the crawl does not descend. */
+  private readonly rootOnly: boolean
   private parent: Node | null = null
   private state = 0
   /** The next node takes `state` as is: it is the target of a reference that already applied its scope. */
@@ -72,10 +74,11 @@ export class Crawler {
   private baseDepth = 0
   private container: unknown = undefined
 
-  constructor(store: ModelStore, tagServices: boolean, visitor: Visitor | undefined) {
+  constructor(store: ModelStore, tagServices: boolean, visitor: Visitor | undefined, rootOnly = false) {
     this.store = store
     this.tagServices = tagServices
     this.visitor = visitor
+    this.rootOnly = rootOnly
   }
 
   run(): void {
@@ -126,6 +129,7 @@ export class Crawler {
     const existing = this.store.find(value, rule.kind, state)
     if (existing !== undefined) return existing
     const node = this.create(rule, value, key, state)
+    if (this.rootOnly) return node
     const { parent, baseNode, baseDepth } = this
     const savedState = this.state
     this.parent = node

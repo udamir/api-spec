@@ -32,6 +32,21 @@ const engines = async (rules: NativeRule[], engine: "model" | "tree" | "auto"): 
   return results.map((result) => `${result.code} ${result.message}`).toSorted()
 }
 
+/** A rule on the document kind that reports the kind and whether it saw the document's value. */
+const onDocument = (name: string, extra: Partial<NativeRule> = {}): NativeRule =>
+  nativeRule(name, ["oas:Document"], {
+    check: (node, context) => context.report({ message: `${node.kind} ${String(node.value === document)}` }),
+    ...extra,
+  })
+
+/** The results of a run and the model nodes it visited. */
+const crawled = async (rules: NativeRule[], engine: "model" | "auto"): Promise<[string[], number]> => {
+  const bundled = await memoryBundle(memoryDocument("/api/openapi.json", document))
+  const stats = { visited: 0, replayed: 0, calls: 0, memoHits: 0, modelNodes: 0, resolved: false }
+  const results = await lint(bundled, ruleset(rules, { formats: [oas3] }), { engine, stats })
+  return [results.map((result) => `${result.code} ${result.message}`), stats.modelNodes]
+}
+
 describe("engine routes", () => {
   it("run every rule on the model crawl (model), the tree engine (tree), or per rule (auto)", async () => {
     const rules = [ported("a"), ported("b", { route: "model" })]
@@ -40,6 +55,14 @@ describe("engine routes", () => {
     expect(await engines(rules, "auto")).toEqual(["a tree", "b model"])
     expect(await engines([ported("a")], "auto")).toEqual(["a tree"])
     expect(await engines([ported("b", { route: "model" })], "auto")).toEqual(["b model"])
+  })
+
+  it("run rules routed to the model on the document kind alone at the document node, without the crawl", async () => {
+    const report = ["a oas:Document true"]
+    expect(await crawled([onDocument("a", { route: "model" })], "auto")).toEqual([report, 1])
+    // a rule on another kind, or one not routed to the model, needs the crawl
+    expect((await crawled([onDocument("a", { route: "model" }), ported("b", { route: "model" })], "auto"))[1]).toBe(6)
+    expect(await crawled([onDocument("a")], "model")).toEqual([report, 6])
   })
 
   it("are the same lists for the same rule list", () => {

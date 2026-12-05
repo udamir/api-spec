@@ -239,7 +239,9 @@ declare module "./ruleset-types.ts" {
     readonly tree?: RuleDefinition
     /**
      * Where `engine: "auto"` runs the rule: `"model"` keeps it on the model crawl (a v1 rule that needs the model's
-     * crawl); by default it runs on the tree engine (its port, else `check` through the v1 adapter).
+     * crawl); by default it runs on the tree engine (its port, else `check` through the v1 adapter). When every rule on
+     * the model route has `route: "model"` and subscribes to the document kind alone, the model is not crawled: the
+     * rules run at the document node and read its value (the buf rules, stage T6).
      */
     readonly route?: "model"
   }

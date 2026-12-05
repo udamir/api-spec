@@ -24,6 +24,11 @@ export interface Model {
   readonly data: unknown
   /** Calls `visitor` for every node in crawl order (the crawl runs on the first call, later calls replay it). */
   visit(visitor: (node: ModelNode) => void): void
+  /**
+   * Calls `visitor` for the document node only, without crawling the document (the node of the crawl once it has run):
+   * the visit of rules that subscribe to the document kind alone. The index (`nodes`, `references`) still crawls.
+   */
+  visitRoot(visitor: (node: ModelNode) => void): void
   /** Every node of a format kind (`oas:Operation`) or canonical kind (`Operation`), in crawl order. */
   nodes(kind: string): readonly ModelNode[]
   /** The `$ref`s at model positions. */
@@ -57,6 +62,13 @@ class DocumentModel implements Model, NodeHost, PropertyContext {
       return
     }
     this.crawl(visitor)
+  }
+
+  visitRoot(visitor: (node: ModelNode) => void): void {
+    if (this.crawled) {
+      const root = this.store.nodes[0]
+      if (root !== undefined) visitor(root)
+    } else new Crawler(new ModelStore(this.data, this.store.tree, this), this.tagServices, visitor, true).run()
   }
 
   nodes(kind: string): readonly ModelNode[] {

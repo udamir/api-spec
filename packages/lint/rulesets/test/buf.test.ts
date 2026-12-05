@@ -121,9 +121,10 @@ const run = async (fixture: Fixture): Promise<Annotation[]> => {
       throw new Error("no parse")
     },
   })
+  // `auto` runs the buf rules on the model route (their functions)
   const results = await lint(bundled, ruleset)
-  // the engine differential: the functions on the model crawl give the tree ports' results
-  expect(await lint(bundled, ruleset, { engine: "model" })).toEqual(results)
+  // the engine differential: the tree ports give the functions' results
+  expect(await lint(bundled, ruleset, { engine: "tree" })).toEqual(results)
   return results.map((result) => annotation(result, aliases))
 }
 

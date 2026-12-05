@@ -37,7 +37,11 @@ describe("documents without a kind tree", () => {
       const seen: ModelNode[] = []
       model.visit((node) => seen.push(node))
       expect(seen).toEqual([])
+      model.visitRoot((node) => seen.push(node))
+      expect(seen).toEqual([])
       expect(model.root()).toBeUndefined()
+      model.visitRoot((node) => seen.push(node))
+      expect(seen).toEqual([])
       expect(model.nodes("Api")).toEqual([])
       expect(model.references().all).toEqual([])
     },
@@ -86,6 +90,18 @@ describe("the crawl", () => {
     "x-schema": { type: "object", properties: { deep: { type: "string" } } },
   }
   const model = buildModel(doc)
+
+  it("visits the document node alone without the crawl, and the crawl's document node after it", () => {
+    const fresh = buildModel(doc)
+    const roots: ModelNode[] = []
+    fresh.visitRoot((node) => roots.push(node))
+    expect(roots.map((node) => `${node.kind} ${node.path.join("/")}`)).toEqual(["oas:Document "])
+    expect(roots[0]?.value).toBe(doc)
+    // the index still crawls the whole document
+    expect(fresh.nodes("oas:Operation")).toHaveLength(1)
+    fresh.visitRoot((node) => roots.push(node))
+    expect(roots[1]).toBe(fresh.root())
+  })
 
   it("visits every node once in crawl order and replays the same order", () => {
     const first = listing(model)
