@@ -354,6 +354,26 @@ Stage T1 runs the native presets on the tree engine by default (`--engine auto`)
 
 Where the time went (per-rule timers on `aspec:recommended`, same build, `--engine model` against `auto`, per warm round): outside the rules 1,079 → 950 ms (the model crawl replaced by the walk); the ported schema and markdown rules faster (`spec-discriminator-defaultMapping` 23.5 → 8.0 ms, `no-unsafe-markdown` 63.8 → 48.4, `duplicated-entry-in-enum` 21.2 → 15.3); `document-schema` 101 → 199 ms because its pattern facet asks the model's index at the root: on the tree route that is one more walk with a probe of every kind (96 ms per round against 173 ms for building the model, which T1's first build did: 278 ms); the example rules on the adapter +4 and +11 ms. CPU profiles of tree-engine runs attributed up to 19% of the samples to functions whose measured time was unchanged (the cut-reference search: 40 ms per round on either engine); the per-rule timers and phase timers were used instead. Startup unchanged (`bench:check` against the T0 build: 57.5/60.6/71.9 against 57.9/60.4/71.2 ms).
 
+## Collectors stage T2 (2026-12-05)
+
+Stage T2 runs the collector (class X) rules as tree rules: `no-$ref-siblings`, `spec-strict-refs`, `no-unresolved-refs`, `no-unused-components`, `component-name-unique`, `operation-operationId-unique`, `operation-security-required`, Redocly's `no-duplicated-tag-names` and `document-schema` (its pattern facet a collector on the pattern kinds, its reference loops and the native `no-unused-components` one shared `"/**"` path walk instead of three private walks). No OpenAPI or AsyncAPI rule reads the model's index any more, so the presets no longer pay the index walk (96 ms per round in T1) unless a rule still on the v1 adapter asks for it. Baseline: the T1 build (`bd8937c`); stage: the T2 commits on it; both built (`vp pack`) in clean worktrees, fresh processes interleaved with the order reversed every pair; load average 1.9–4.1 from other sessions (it did not stay below 2), so pair ratios are given next to medians.
+
+| Warm corpus round (79 documents, median of 3 rounds per process, 5 interleaved pairs) | T1 | T2 | pair ratio (median) |
+|---|---|---|---|
+| `aspec:recommended` | 1,791 ms | 1,509 ms | −13% |
+| `aspec:all` | 2,468 ms | 2,143 ms | −14% |
+| Redocly `recommended` | 1,848 ms | 1,771 ms | −6% |
+| Redocly `all` | 2,352 ms | 2,149 ms | −9% |
+
+| Cold corpus, `--no-cache` (median of 5 interleaved pairs; A/A floor ±1–3%) | T1 one worker | T2 one worker | ratio | T1 `auto` | T2 `auto` | ratio |
+|---|---|---|---|---|---|---|
+| `aspec:recommended` | 2.11 s | 1.80 s | −14% | 0.82 s | 0.74 s | −10% |
+| `aspec:all` | 2.91 s | 2.60 s | −11% | 1.38 s | 1.26 s | −8% |
+| Redocly `recommended` | 1.99 s | 1.90 s | −4% | 0.92 s | 0.90 s | −2% |
+| Redocly `all` | 2.90 s | 2.75 s | −6% | 1.60 s | 1.54 s | −4% |
+
+The `"/**"` walk was measured as a step of its own (warm, against the T2 build with the loops and the native `no-unused-components` at the root as in v1): `aspec:recommended` 1,515–1,537 → 1,439–1,456 ms, `aspec:all` 1,988–2,032 → 1,947–1,978 ms (load 3–9, a direction rather than a number). Compiled states on the corpus (5 programs): 242 → 369 for the `aspec:*` presets (the `"/**"` positions), 242 for Redocly's. The Redocly presets gain less: `struct` (the type-tree walk, class V) and the example rules (TX) are unchanged. `pnpm bench:check` green against the T1 command line (startup 59.5/62.3/74.4 against 59.9/62.2/73.5 ms; sample rounds `aspec:recommended` 50 ms, `aspec:all` 61, Redocly 48 / 59, inside the chapter's after-T2 targets 52 / 66 / 50 / 62); budgets not re-recorded (no quiet machine).
+
 ## Failures and what was not measured
 
 - Spectral on the Stripe split: killed after 31 minutes (one attempt). Spectral on the 82-document corpus with the Stripe split ran 34 CPU-minutes before it was stopped, so the corpus is 81 documents for every tool.
