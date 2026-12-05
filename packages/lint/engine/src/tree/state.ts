@@ -1,0 +1,163 @@
+// A state of the compiled program (design chapter 16 §16.5.1): one kind-tree position times one set of path-tree
+// positions, created on first use and shared by every document. It precomputes what the walk needs at its nodes: the
+// kind, scope and reference handling of the position, the labels and visitor lists per label slot (value- and
+// scope-dependent labels), the visitors at a `$ref` site, and its children's states (filled in by the compiler).
+
+import type { DynamicLabels, KindMeta, KindNode, PropertyRule } from "@aspec/lint-kinds"
+import type { Position } from "./paths.ts"
+import type { Bound } from "./rules.ts"
+
+/** Scope operation codes (`@aspec/lint-kinds` `SCOPE_OP`). */
+export const SCOPE_CODES: Readonly<Record<string, number>> = {
+  inherit: 0,
+  input: 1,
+  output: 2,
+  none: 3,
+  invert: 4,
+  flip: 5,
+  action: 6,
+}
+
+const NO_PROPS: PropertyRule = { name: "none", type: "none", required: "none", deprecatable: false, pathKey: false }
+export const NO_BOUND: readonly Bound[] = []
+const NO_LABELS: readonly string[] = []
+
+/** The property sources of a position, every member set. */
+export const propertyRule = (node: KindNode | undefined): PropertyRule => {
+  if (node === undefined) return NO_PROPS
+  const props = node.props
+  return {
+    name: props?.name ?? "none",
+    type: props?.type ?? "none",
+    required: props?.required ?? "none",
+    deprecatable: props?.deprecated === true,
+    pathKey: node.pathKey === true,
+  }
+}
+
+/** What a state's lazily built members are computed by (the compiler). */
+export interface StateHost {
+  /** The labels and the kind and label visitors of a label slot. */
+  slot(state: State, slot: number): { labels: readonly string[]; visitors: readonly Bound[] }
+  /** The visitors at a `$ref` site of the state's position. */
+  siteVisitors(state: State): readonly Bound[]
+}
+
+export class State {
+  readonly struct: KindNode | undefined
+  readonly positions: readonly Position[]
+  readonly kind: string
+  readonly kindId: number
+  readonly refKind: string
+  readonly refKindId: number
+  readonly scopeOp: number
+  readonly scopeFree: boolean
+  readonly deref: boolean
+  readonly refSiblings: boolean
+  readonly primitive: boolean
+  readonly enumLike: boolean
+  readonly ioByScope: boolean
+  readonly tagService: boolean
+  readonly labels: readonly string[]
+  readonly refLabels: readonly string[]
+  readonly props: PropertyRule
+  /** `select` or `onArray`: the state of a value is settled first. */
+  readonly dynamic: boolean
+  /** No child can be a node or carry a visitor: the walk does not descend. */
+  readonly leaf: boolean
+  /** The path visitors at this position (one per rule and visitor). */
+  readonly pathVisitors: readonly Bound[]
+  readonly host: StateHost
+  /** Labels and visitors per label slot (enum, scope, tag service), built on first use. */
+  readonly slotLabels: (readonly string[] | undefined)[] = []
+  readonly slotVisitors: (readonly Bound[] | undefined)[] = []
+  #siteVisitors: readonly Bound[] | undefined = undefined
+  // children, built on first use by the compiler
+  readonly children = new Map<string, State | null>()
+  special:
+    | { readonly keys: ReadonlySet<string>; readonly prefixes: readonly string[]; readonly indexes: boolean }
+    | undefined = undefined
+  anyChild: State | null | undefined = undefined
+  itemChild: State | null | undefined = undefined
+  readonly selects = new Map<KindNode | undefined, State | null>()
+  arrayState: State | undefined = undefined
+  pathState: State | null | undefined = undefined
+  baseState: State | undefined = undefined
+
+  constructor(init: StateInit) {
+    const struct = init.struct
+    const meta: KindMeta = struct ?? NO_META
+    const dynamic = meta.dynamicLabels ?? NO_DYNAMIC
+    this.struct = struct
+    this.positions = init.positions
+    this.kind = meta.kind ?? ""
+    this.kindId = init.kindId
+    this.refKind = init.refKind
+    this.refKindId = init.refKindId
+    this.scopeOp = scopeCode(meta.scope)
+    this.scopeFree = meta.scopeFree === true
+    this.deref = meta.deref !== false
+    this.refSiblings = meta.refSiblings === true
+    this.primitive = meta.primitive === true
+    this.enumLike = dynamic.enumLike === true
+    this.ioByScope = dynamic.ioByScope === true
+    this.tagService = dynamic.tagService === true
+    this.labels = meta.labels ?? NO_LABELS
+    this.refLabels = meta.refLabels ?? NO_LABELS
+    this.props = propertyRule(struct)
+    this.dynamic = meta.select !== undefined || meta.onArray !== undefined
+    this.leaf = isLeaf(struct, init.positions, this.dynamic)
+    this.pathVisitors = init.pathVisitors
+    this.host = init.host
+  }
+
+  /** Labels of a node of this state in a label slot. */
+  labelsAt(slot: number): readonly string[] {
+    return this.slotLabels[slot] ?? this.#fill(slot).labels
+  }
+
+  /** Kind, label and path visitors of a node of this state in a label slot. */
+  visitorsAt(slot: number): readonly Bound[] {
+    return this.slotVisitors[slot] ?? this.#fill(slot).visitors
+  }
+
+  /** Visitors at a `$ref` site of this position. */
+  siteVisitors(): readonly Bound[] {
+    this.#siteVisitors ??= this.host.siteVisitors(this)
+    return this.#siteVisitors
+  }
+
+  #fill(slot: number): { labels: readonly string[]; visitors: readonly Bound[] } {
+    const filled = this.host.slot(this, slot)
+    this.slotLabels[slot] = filled.labels
+    this.slotVisitors[slot] = filled.visitors
+    return filled
+  }
+}
+
+export interface StateInit {
+  readonly struct: KindNode | undefined
+  readonly positions: readonly Position[]
+  readonly kindId: number
+  readonly refKind: string
+  readonly refKindId: number
+  readonly pathVisitors: readonly Bound[]
+  readonly host: StateHost
+}
+
+/** No child of a node can be a position or carry a visitor: no path positions, no path key, a fixed position. */
+const isLeaf = (struct: KindNode | undefined, positions: readonly Position[], dynamic: boolean): boolean =>
+  positions.length === 0 && struct !== undefined && !dynamic && !Object.keys(struct).some((key) => key.startsWith("/"))
+
+const NO_META: KindMeta = {}
+const NO_DYNAMIC: DynamicLabels = {}
+
+/** The code of a scope operation (`inherit` for none or an unknown one). */
+const scopeCode = (scope: string | undefined): number => SCOPE_CODES[scope ?? "inherit"] ?? 0
+
+/**
+ * The label slot of a node: whether it has an `enum` (enum-like positions), its scope (positions whose labels follow
+ * the scope) and whether tags are services.
+ */
+export const slotOf = (state: State, hasEnum: boolean, scope: number, tagServices: boolean): number =>
+  (hasEnum ? 1 : 0) + (state.ioByScope ? 2 * (scope % 3) : 0) + (state.tagService && tagServices ? 6 : 0)

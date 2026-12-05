@@ -5,14 +5,14 @@ import {
   isPathPrefix,
   type LintResult,
   type ParsedDocument,
-  type Rule,
+  type RuleBase,
   type SuppressionDirective,
 } from "@aspec/lint-core"
 
 /** Decides which rule results of a document are kept. */
 export interface ResultFilter {
   /** `inEntry`: the result's path is a path of the entry document (where the directives are written). */
-  keep(rule: Rule, result: LintResult, inEntry: boolean): boolean
+  keep(rule: RuleBase, result: LintResult, inEntry: boolean): boolean
 }
 
 const pathMatches = (directive: SuppressionDirective, result: LintResult): boolean =>
@@ -22,7 +22,7 @@ const pathMatches = (directive: SuppressionDirective, result: LintResult): boole
  * Names a directive can use for a result: the rule, its result code and canonical id (catalog rules), its aliases
  * (buf IDs); a `rule-error` only by that code.
  */
-const namesOf = (rule: Rule, result: LintResult): readonly string[] =>
+const namesOf = (rule: RuleBase, result: LintResult): readonly string[] =>
   result.code === "rule-error"
     ? ["rule-error"]
     : [rule.name, result.code, ...(rule.canonical === undefined ? [] : [rule.canonical]), ...(rule.aliases ?? [])]
@@ -30,7 +30,7 @@ const namesOf = (rule: Rule, result: LintResult): readonly string[] =>
 const ruleMatches = (directive: SuppressionDirective, names: readonly string[], error: boolean): boolean =>
   directive.rules.length === 0 ? !error : directive.rules.some((name) => names.includes(name))
 
-const suppressed = (directives: readonly SuppressionDirective[], rule: Rule, result: LintResult): boolean => {
+const suppressed = (directives: readonly SuppressionDirective[], rule: RuleBase, result: LintResult): boolean => {
   const error = result.code === "rule-error"
   const names = namesOf(rule, result)
   return directives.some((directive) => ruleMatches(directive, names, error) && pathMatches(directive, result))

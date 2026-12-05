@@ -1,0 +1,143 @@
+// The walk kernel (design chapter 16 §16.5.2, TR-04): an iterative pre-order walk in document key order with an
+// explicit stack, implementing the subset of json-crawl 1.3's hook protocol the engine uses: child rules resolved per
+// key (`resolveRules`), one reused context (the walker's cursor), `follow` (a node visited next at its written path,
+// before the current node's children) and `done`, plus `prune` (a child without a state gets no hook call at all).
+// No recursion, so document depth cannot overflow the stack.
+
+import { itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
+import type { Compiler } from "./compile.ts"
+import type { Frame } from "./frame.ts"
+import type { State } from "./state.ts"
+import type { FollowTarget, Walker } from "./walker.ts"
+
+/** One open container (or a pending follow target) of the walk. */
+class Level {
+  constructor(rules: State) {
+    this.rules = rules
+  }
+
+  container: object = {}
+  /** Object keys (null for an array). */
+  keys: readonly string[] | null = null
+  index = 0
+  length = 0
+  rules: State
+  parent: Frame | null = null
+  scope = 0
+  /** Path length of the children's container. */
+  depth = 0
+  /** A pending `$ref` target (the level has no children of its own). */
+  follow: FollowTarget | null = null
+  /** The path to restore when the level closes (it held a follow target's subtree). */
+  restore: Segment[] | null = null
+}
+
+export class Kernel {
+  readonly #walker: Walker
+  readonly #compiler: Compiler
+  readonly #levels: Level[] = []
+  #top = -1
+
+  constructor(walker: Walker, compiler: Compiler) {
+    this.#walker = walker
+    this.#compiler = compiler
+  }
+
+  /** Walks `root` from the program's root state. */
+  run(root: unknown, rules: State): void {
+    const walker = this.#walker
+    walker.segs = []
+    walker.value = root
+    walker.key = undefined
+    walker.container = undefined
+    walker.parent = null
+    walker.scope = 0
+    walker.keep = false
+    this.#after(walker.enter(rules))
+    while (this.#top >= 0) this.#step()
+  }
+
+  #step(): void {
+    const level = itemAt(this.#levels, this.#top)
+    if (level.follow !== null) return this.#visitFollow(level, level.follow)
+    if (level.index >= level.length) return this.#close(level)
+    const index = level.index++
+    const key: Segment = level.keys === null ? index : itemAt(level.keys, index)
+    const rules = this.#compiler.resolve(level.rules, key)
+    if (rules === null) return
+    const walker = this.#walker
+    const container = level.container
+    const value: unknown = Reflect.get(container, key)
+    walker.segs.length = level.depth
+    walker.segs.push(key)
+    walker.value = value
+    walker.key = key
+    walker.container = container
+    walker.parent = level.parent
+    walker.scope = level.scope
+    walker.keep = false
+    this.#after(walker.enter(rules))
+  }
+
+  /** After a node's step: its children's level, then its follow target on top (visited first). */
+  #after(descends: boolean): void {
+    const walker = this.#walker
+    const follow = walker.follow
+    if (descends) this.#open(walker.childContainer, walker.segs.length, walker.childRules)
+    if (follow !== null) this.#push(follow.rules).follow = follow
+  }
+
+  #push(rules: State): Level {
+    const index = ++this.#top
+    let level = this.#levels[index]
+    if (level === undefined) this.#levels.push((level = new Level(rules)))
+    level.rules = rules
+    level.follow = null
+    level.restore = null
+    return level
+  }
+
+  #open(container: object, depth: number, rules: State): void {
+    const walker = this.#walker
+    const level = this.#push(rules)
+    level.container = container
+    if (Array.isArray(container)) {
+      level.keys = null
+      level.length = container.length
+    } else {
+      const keys = Object.keys(container)
+      level.keys = keys
+      level.length = keys.length
+    }
+    level.index = 0
+    level.parent = walker.childParent
+    level.scope = walker.childScope
+    level.depth = depth
+  }
+
+  #close(level: Level): void {
+    this.#top--
+    if (level.restore !== null) this.#walker.segs = level.restore
+  }
+
+  /** Visits a `$ref` target at its written path; the level stays open to restore the path after its subtree. */
+  #visitFollow(level: Level, follow: FollowTarget): void {
+    const walker = this.#walker
+    level.follow = null
+    level.restore = walker.segs
+    level.index = 0
+    level.length = 0
+    walker.segs = pathCopy(follow.path)
+    walker.value = follow.value
+    walker.key = follow.key
+    walker.container = follow.container
+    walker.parent = follow.site
+    walker.scope = follow.site.state
+    walker.keep = true
+    const descends = walker.enter(follow.rules)
+    follow.site.target = walker.entered
+    this.#after(descends)
+  }
+}
+
+const pathCopy = (path: JsonPath): Segment[] => [...path]

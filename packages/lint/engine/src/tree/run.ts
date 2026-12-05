@@ -1,0 +1,189 @@
+// One run of tree rules on one document (design chapter 16 §16.5): the program of the rule list and the document's
+// kind tree (compiled once per process, states on first use), one context per rule, `create` in rule order, one walk,
+// `finalize` in rule order. Reports go to the sink of the existing result pipeline.
+
+import {
+  errorMessage,
+  type FormatFamily,
+  type JsonPath,
+  type PathTree,
+  type Profile,
+  type TreeRule,
+} from "@aspec/lint-core"
+import type { KindTree } from "@aspec/lint-kinds"
+import type { Sink, Tree } from "../sink.ts"
+import { Compiler, STATE_LIMIT } from "./compile.ts"
+import { RuleCtx, type ReportEnv } from "./context.ts"
+import type { FrameHost } from "./frame.ts"
+import { Kernel } from "./kernel.ts"
+import type { Bound, RuleRt } from "./rules.ts"
+import { View } from "./view.ts"
+import { resolveChain, Walker, type WalkerEnv } from "./walker.ts"
+
+/** What a tree run needs. */
+export interface TreeRunInput {
+  readonly rules: readonly TreeRule[]
+  /** The document's kind tree; undefined: no walk (only `create` and `finalize` run). */
+  readonly tree: KindTree | undefined
+  /** The data walked: the bundle, or the resolved tree. */
+  readonly root: unknown
+  readonly sink: Sink
+  /** The tree the reports' paths belong to. */
+  readonly sinkTree: Tree
+  /** OpenAPI tags are `Service`s. */
+  readonly tagServices?: boolean
+  /** The canonical `description` falls back to `summary`. */
+  readonly summaryFallback?: boolean
+  readonly profile?: Profile
+  readonly sourceDocuments?: ReadonlyMap<string, unknown>
+  /** The `$ref` as written in its file at a path of the bundle (for `node.ref().written`). */
+  readonly writtenRef?: (path: JsonPath) => string | undefined
+  /** Host data for rules on the v1 adapter (read by `v1.ts`). */
+  readonly v1?: unknown
+}
+
+const KNOWN: ReadonlySet<string> = new Set(["openapi", "asyncapi", "protoapi", "arazzo"])
+
+/** The family of a tree as the frames' `ModelNode.family` names it (`unknown` for GraphAPI and third-party formats). */
+const familyOf = (family: string): FormatFamily => (isKnown(family) ? family : "unknown")
+
+const isKnown = (family: string): family is FormatFamily => KNOWN.has(family)
+
+/** The tree of a document of no known API type: no position, so only `create` and `finalize` run. */
+const NO_TREE: KindTree = {
+  id: "none",
+  family: "unknown",
+  version: "",
+  prefix: "unknown",
+  root: {},
+  kinds: new Map(),
+  revision: 0,
+}
+
+const programs = new WeakMap<readonly TreeRule[], Map<KindTree, Compiler>>()
+
+/** The program of a rule list for a kind tree (compiled once per process; states grow on first use). */
+export const programFor = (rules: readonly TreeRule[], tree: KindTree): Compiler => {
+  let byTree = programs.get(rules)
+  if (byTree === undefined) programs.set(rules, (byTree = new Map<KindTree, Compiler>()))
+  let compiler = byTree.get(tree)
+  if (compiler === undefined) byTree.set(tree, (compiler = new Compiler(rules, tree)))
+  return compiler
+}
+
+/** A walk kernel: walks `root` from the program's root state, calling the walker at every node. */
+export type WalkKernel = (walker: Walker, compiler: Compiler, root: unknown) => void
+
+const ownKernel: WalkKernel = (walker, compiler, root) => new Kernel(walker, compiler).run(root, compiler.root)
+
+/** The run's state shared by the walker, the view and the contexts. */
+export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
+  readonly input: TreeRunInput
+  readonly compiler: Compiler
+  readonly sink: Sink
+  readonly tree: Tree
+  readonly view: View
+  readonly contexts: RuleCtx[]
+  readonly profile: Profile
+  readonly sourceDocuments: ReadonlyMap<string, unknown> | undefined
+  readonly root: unknown
+  readonly tagServices: boolean
+  readonly summaryFallback: boolean
+  readonly family: FormatFamily
+  readonly walker: Walker
+  walking = false
+
+  constructor(input: TreeRunInput, compiler: Compiler) {
+    this.input = input
+    this.compiler = compiler
+    this.sink = input.sink
+    this.tree = input.sinkTree
+    this.root = input.root
+    this.profile = input.profile ?? "native"
+    this.sourceDocuments = input.sourceDocuments
+    this.tagServices = input.tagServices === true
+    this.summaryFallback = input.summaryFallback === true
+    this.family = familyOf(compiler.tree.family)
+    this.walker = new Walker(this)
+    const writtenRef = input.writtenRef
+    this.view = new View(compiler.tree.family, compiler.tree.version, {
+      currentPath: () => this.walker.segs.slice(),
+      writtenRef: (path) => writtenRef?.(path),
+    })
+    this.contexts = compiler.rules.map((rule) => new RuleCtx(rule, this))
+  }
+
+  get v1(): unknown {
+    return this.input.v1
+  }
+
+  get frames(): FrameHost {
+    return this
+  }
+
+  resolveRef(ref: string): unknown {
+    return resolveChain(this.root, ref, false)?.value
+  }
+
+  failed(bound: Bound, stage: string, error: unknown): void {
+    this.fail(bound.rule, stage, error)
+  }
+
+  fail(rule: RuleRt, stage: string, error: unknown): void {
+    const path = this.walking ? this.view.path : []
+    this.sink.fail(rule.ir, this.tree, path, `Function "${stage}" threw an exception: ${errorMessage(error)}`)
+  }
+
+  /** `create` of every rule, the walk (by the engine's kernel unless another is given), `finalize` of every rule. */
+  run(walk: WalkKernel = ownKernel): void {
+    for (const ctx of this.contexts) this.#stage(ctx, "create")
+    this.walking = true
+    walk(this.walker, this.compiler, this.root)
+    this.walking = false
+    this.#guard()
+    for (const ctx of this.contexts) this.#stage(ctx, "finalize")
+  }
+
+  #stage(ctx: RuleCtx, stage: "create" | "finalize"): void {
+    const def = ctx.rule.def
+    try {
+      if (stage === "finalize") def.finalize?.(ctx)
+      else {
+        ctx.state = def.create?.(ctx.options)
+        ctx.rule.ir.start?.(ctx)
+      }
+    } catch (error) {
+      this.fail(ctx.rule, stage, error)
+    }
+  }
+
+  /** TR-26: a program above the state limit names the rules whose `"/**"` trees multiply its states. */
+  #guard(): void {
+    if (this.compiler.stateCount <= STATE_LIMIT) return
+    const family = this.compiler.tree.family
+    for (const rule of this.compiler.rules)
+      if (hasDeep(rule.def.paths?.[family]))
+        this.sink.fail(rule.ir, this.tree, [], `Its "/**" path trees make more than ${STATE_LIMIT} states`)
+  }
+}
+
+/** True when a path tree has a `"/**"` position. */
+export const hasDeep = (tree: PathTree | undefined): boolean => {
+  const seen = new Set<PathTree>()
+  const stack = tree === undefined ? [] : [tree]
+  for (let node = stack.pop(); node !== undefined; node = stack.pop()) {
+    if (seen.has(node)) continue
+    seen.add(node)
+    for (const key of Object.keys(node)) {
+      if (key === "/**") return true
+      const child = key.startsWith("/") ? node[`/${key.slice(1)}`] : undefined
+      if (child !== undefined) stack.push(child)
+    }
+  }
+  return false
+}
+
+/** Runs tree rules on one document. */
+export const runTree = (input: TreeRunInput): void => {
+  new TreeRun(input, programFor(input.rules, input.tree ?? NO_TREE)).run()
+}

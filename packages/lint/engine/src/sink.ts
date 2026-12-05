@@ -8,7 +8,7 @@ import {
   isObject,
   type FileLocation,
   type JsonPath,
-  type Rule,
+  type RuleBase,
   type Segment,
   type Suggestion,
   type Severity,
@@ -40,7 +40,7 @@ export interface RawExtras {
 }
 
 export interface RawResult {
-  readonly rule: Rule
+  readonly rule: RuleBase
   readonly path: JsonPath
   readonly message: string
   readonly tree: Tree
@@ -55,7 +55,7 @@ export class Sink {
   readonly promises: Promise<void>[] = []
   readonly #failed = new Set<string>()
 
-  add(rule: Rule, tree: Tree, path: JsonPath, message: string): void {
+  add(rule: RuleBase, tree: Tree, path: JsonPath, message: string): void {
     this.results.push({ rule, path, message, tree, error: false, extras: undefined })
   }
 
@@ -65,7 +65,7 @@ export class Sink {
   }
 
   /** Reports the first failure of a rule; later failures of the same rule are not repeated. */
-  fail(rule: Rule, tree: Tree, path: JsonPath, message: string): void {
+  fail(rule: RuleBase, tree: Tree, path: JsonPath, message: string): void {
     if (this.#failed.has(rule.name)) return
     this.#failed.add(rule.name)
     this.results.push({ rule, path, message: `Rule "${rule.name}": ${message}`, tree, error: true, extras: undefined })

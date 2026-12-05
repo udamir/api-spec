@@ -19,7 +19,7 @@ export interface LintOptions {
   readonly model?: { readonly tagServices?: boolean; readonly summaryFallback?: boolean }
   /** Replay `given` matches below subtrees shared in the resolved tree instead of walking them again (default true). */
   readonly replay?: boolean
-  /** Checked between stages: an aborted run rejects with `FastLintError("aborted")`. With a signal the run yields there. */
+  /** Checked between stages: an aborted run rejects with `AspecLintError("aborted")`. With a signal the run yields there. */
   readonly signal?: AbortSignal
   /** Counters of the run, filled in when given. */
   readonly stats?: LintStats
@@ -41,6 +41,12 @@ export interface LintOptions {
    * resolved): what native rules read through `NativeRuleContext.sourceDocument`. Absent: no source is loaded.
    */
   readonly sourceDocuments?: ReadonlyMap<string, unknown>
+  /**
+   * The engine of native rules (design chapter 16, stage T0): `"model"` (default) crawls the model; `"tree"` runs them
+   * through the v1 adapter on the tree engine's walk; `"auto"` picks the tree engine for tree rules and the model for
+   * v1 native rules (today: the model).
+   */
+  readonly engine?: "model" | "tree" | "auto"
 }
 
 /** Counters of one run (not part of the results, so the output stays deterministic). */

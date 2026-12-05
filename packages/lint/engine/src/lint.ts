@@ -2,7 +2,7 @@
 // Spectral's runner groups, kind subscriptions, then the results pipeline.
 
 import {
-  FastLintError,
+  AspecLintError,
   getProp,
   isObject,
   type DocumentView,
@@ -22,6 +22,7 @@ import { sourceIndex } from "./places.ts"
 import { planFor, type Formats, type RulePlan } from "./plan.ts"
 import { prepareResults } from "./prepare.ts"
 import { toResult, type ReportEnv } from "./report.ts"
+import type * as TreeRouteModule from "./tree-route.ts"
 import { appendAll, overflowed, tooDeep, untilOverflow } from "./too-deep.ts"
 import { sharedNodes } from "./shared.ts"
 import { Sink } from "./sink.ts"
@@ -77,7 +78,7 @@ const start = (bundle: Bundle, ruleset: Ruleset, options: LintOptions): Run => {
 const checkpoint = async (signal: AbortSignal | undefined): Promise<void> => {
   if (signal === undefined) return
   await new Promise((resolve) => setTimeout(resolve, 0))
-  if (signal.aborted) throw new FastLintError("aborted", "The lint was aborted", { cause: signal.reason })
+  if (signal.aborted) throw new AspecLintError("aborted", "The lint was aborted", { cause: signal.reason })
 }
 
 const FROZEN = (): boolean => true
@@ -115,7 +116,13 @@ const runCompat = (run: Run): void => {
   runGroup(plan.unresolved, { data: entry.data, tree: "unresolved", options: unresolvedOptions(run) }, env)
 }
 
-const runModels = (run: Run): void => {
+/** The tree route of native rules (`engine: "tree"`), loaded only when a run asks for it. */
+type TreeRoute = typeof TreeRouteModule
+
+const treeRoute = async (options: LintOptions): Promise<TreeRoute | undefined> =>
+  options.engine === "tree" ? import("./tree-route.ts") : undefined
+
+const runModels = (run: Run, route: TreeRoute | undefined): void => {
   const { native } = run.plan
   if (native.length === 0) return
   const raw = run.bundle.document.data
@@ -129,8 +136,11 @@ const runModels = (run: Run): void => {
     bundle: run.bundle,
     ...(sourceDocuments === undefined ? {} : { sourceDocuments }),
   }
-  const crawl = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void =>
-    runNative(rules, { ...env, tree, root: data, model: buildModel(data, formats, run.options.model ?? {}) })
+  const modelOptions = run.options.model ?? {}
+  const crawl = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void => {
+    if (route !== undefined) route.runNativeOnTree(rules, { ...env, tree, root: data, formats, modelOptions })
+    else runNative(rules, { ...env, tree, root: data, model: buildModel(data, formats, modelOptions) })
+  }
   if (resolved === raw) crawl(raw, "model-raw", native)
   else {
     crawl(
@@ -192,7 +202,8 @@ export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOption
   await checkpoint(options.signal)
   if (overflowed(() => runCompat(run))) results.push(tooDeep(run.entry, "spectral"))
   await checkpoint(options.signal)
-  if (overflowed(() => runModels(run))) results.push(tooDeep(run.entry, "native"))
+  const route = await treeRoute(options)
+  if (overflowed(() => runModels(run, route))) results.push(tooDeep(run.entry, "native"))
   if (run.sink.promises.length > 0) await Promise.all(run.sink.promises)
   await checkpoint(options.signal)
   run.stats.resolved = run.inventory.isResolved

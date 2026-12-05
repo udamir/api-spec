@@ -13,7 +13,7 @@ import {
   type LocationOverride,
   type ParsedDocument,
   type Range,
-  type Rule,
+  type RuleBase,
   type RuleLocations,
   type Segment,
   type SeverityOrOff,
@@ -53,7 +53,7 @@ const propertyOf = ({ path, missingPropertyPath }: Located): Segment => {
 
 /** Spectral's `Rule#getSeverityForSource`: the override with the deepest path prefix wins, the last one on ties. */
 export const severityAt = (
-  rule: Rule,
+  rule: RuleBase,
   source: string,
   path: JsonPath,
   overrides: readonly LocationOverride[],
@@ -89,7 +89,7 @@ const ruleError = (raw: RawResult, located: Located, location: Location | undefi
 const reads = (template: string | null, name: string): boolean =>
   template !== null && template.includes("{{") && (template.includes(name) || template.includes("#{{"))
 
-const messageOf = (rule: Rule, raw: RawResult, located: Located): string => {
+const messageOf = (rule: RuleBase, raw: RawResult, located: Located): string => {
   const { document, path } = located
   const wanted = (name: string): boolean => reads(raw.message, name) || reads(rule.message, name)
   const vars: MessageVars = {
@@ -155,13 +155,13 @@ const ruleResult = (
 }
 
 /** The report's documentation URL, else the rule's. */
-const documentationOf = (rule: Rule, extras: RawExtras | undefined): Pick<LintResult, "documentationUrl"> => {
+const documentationOf = (rule: RuleBase, extras: RawExtras | undefined): Pick<LintResult, "documentationUrl"> => {
   const url = extras?.documentationUrl ?? rule.documentationUrl
   return url === null ? {} : { documentationUrl: url }
 }
 
 /** `suggest` of a report that has some, and the canonical id of a catalog rule reported under another id. */
-const ruleFields = (rule: Rule, extras: RawExtras | undefined): Pick<LintResult, "suggest" | "canonical"> => ({
+const ruleFields = (rule: RuleBase, extras: RawExtras | undefined): Pick<LintResult, "suggest" | "canonical"> => ({
   ...(extras === undefined || extras.suggest.length === 0 ? {} : { suggest: extras.suggest }),
   ...(rule.canonical === undefined || rule.canonical === (rule.code ?? rule.name) ? {} : { canonical: rule.canonical }),
 })

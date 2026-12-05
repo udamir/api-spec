@@ -1,13 +1,13 @@
 // Exact-pointer suppressions (design 13 F8): an ignore-file entry suppresses the results of its rules at exactly its
 // source and path (with the missing member kept, F1), not below it as location overrides and cascading directives do.
 
-import type { ExactSuppression, JsonPath, LintResult, Rule } from "@aspec/lint-core"
+import type { ExactSuppression, JsonPath, LintResult, RuleBase } from "@aspec/lint-core"
 import { fingerprint } from "./prepare.ts"
 
 /** Counts and applies the exact suppressions of a run. */
 export interface ExactFilter {
   /** True when an entry suppresses the result; `rule` is undefined for diagnostics (parser, `invalid-ref`, ...). */
-  suppresses(rule: Rule | undefined, result: LintResult): boolean
+  suppresses(rule: RuleBase | undefined, result: LintResult): boolean
   /** Results suppressed so far (distinct as the de-duplication counts them: one per fingerprint). */
   readonly count: number
   /** The entries that suppressed at least one result, in the order they were first used. */
@@ -23,7 +23,7 @@ const anyKeyOf = (path: JsonPath): string => JSON.stringify(["*", path.map(Strin
  * Names an entry can use: a diagnostic's code; a rule's name, result code, canonical id and aliases; a `rule-error`
  * only by that code. An entry without rules names every result except rule errors.
  */
-const namesOf = (rule: Rule | undefined, result: LintResult): readonly string[] => {
+const namesOf = (rule: RuleBase | undefined, result: LintResult): readonly string[] => {
   if (rule === undefined || result.code === "rule-error") return [result.code]
   return [rule.name, result.code, ...(rule.canonical === undefined ? [] : [rule.canonical]), ...(rule.aliases ?? [])]
 }
