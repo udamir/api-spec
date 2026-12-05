@@ -164,14 +164,62 @@ const newWalker = (context: OriginContext, path: JsonPath): Walker => ({
   end: undefined,
 })
 
-/** Walks the segments of the walker's path, following references before each; false when the walk stops early. */
+/** The walker's state after some segments of a path (before the references there are followed). */
+interface Step {
+  readonly node: unknown
+  /** Its tokens: the first `length` of this array (the walk only appends to an array it did not replace). */
+  readonly tokens: Segment[]
+  readonly length: number
+  readonly inside: boolean
+}
+
+/**
+ * The segments of the last path walked on a resolution and the state after each: the next path continues after the
+ * prefix they share (results and memo hits come in walk order, so consecutive paths share most of their segments).
+ */
+interface Trail {
+  readonly path: Segment[]
+  readonly steps: Step[]
+}
+
+const trails = new WeakMap<GraphResolution, Trail>()
+
+/** The walker set to the state after the longest prefix of its path the last walk shares; the trail, cut there. */
+const resume = (context: OriginContext, resolution: GraphResolution, walker: Walker): Trail => {
+  let trail = trails.get(resolution)
+  if (trail === undefined) {
+    trail = { path: [], steps: [{ node: context.data, tokens: [], length: 0, inside: false }] }
+    trails.set(resolution, trail)
+  }
+  const path = walker.path
+  let common = 0
+  while (common < path.length && common < trail.path.length && trail.path[common] === path[common]) common++
+  trail.path.length = common
+  trail.steps.length = common + 1
+  const step = itemAt(trail.steps, common)
+  step.tokens.length = step.length
+  walker.node = step.node
+  walker.tokens = step.tokens
+  walker.inside = step.inside
+  return trail
+}
+
+/**
+ * Walks the segments of the walker's path, following references before each; false when the walk stops early. The
+ * walker's tokens are shared with the trail: a caller that keeps them copies them.
+ */
 const consume = (context: OriginContext, resolution: GraphResolution, walker: Walker): boolean => {
-  for (const segment of walker.path) {
+  const path = walker.path
+  const trail = resume(context, resolution, walker)
+  for (let i = trail.path.length; i < path.length; i++) {
+    const segment = itemAt(path, i)
     hop(context, resolution, walker)
     if (walker.end !== undefined || !isObjectLike(walker.node) || !hasOwn(walker.node, segment)) return false
     walker.inside ||= isRef(walker.node)
     walker.node = getProp(walker.node, segment)
     walker.tokens.push(segment)
+    trail.path.push(segment)
+    trail.steps.push({ node: walker.node, tokens: walker.tokens, length: walker.tokens.length, inside: walker.inside })
   }
   return true
 }
@@ -199,7 +247,7 @@ export const resolvedOrigin = (
   }
   if (context.entry.source === null) return null
   const walker = followReferences(context, resolution, path)
-  const origin = walker.end?.located ?? located(context, walker.tokens, false)
+  const origin = walker.end?.located ?? located(context, [...walker.tokens], false)
   const missing =
     walker.end?.early === true
       ? path.slice(origin.path.length)

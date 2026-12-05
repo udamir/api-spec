@@ -101,3 +101,39 @@ describe("Inventory#placeKey", () => {
     expect(handMadeKey({ a: { $ref: "#/b" } }, { a: { $ref: "#/b" } }, { a: 1 }, ["a", "b"])).toBeUndefined()
   })
 })
+
+describe("the origin walk's trail", () => {
+  it("maps paths and keys places alike in any order (each walk resumes after the prefix it shares with the last)", async () => {
+    const shared = await open(document())
+    const places: JsonPath[] = [
+      ["a1"],
+      ["nested", "p"],
+      ["c", "properties", "q"],
+      ["defs", "C", "properties", "q"],
+      ["withSibling"],
+      ["broken"],
+      [],
+    ]
+    const paths = places.flatMap((place) => RELATIVE.map((relative) => [...place, ...relative]))
+    // a fixed shuffle: forward, backward and interleaved orders share prefixes in different ways
+    const orders = [
+      paths,
+      paths.toReversed(),
+      paths.filter((_, i) => i % 2 === 0).concat(paths.filter((_, i) => i % 2)),
+    ]
+    for (const order of orders)
+      for (const path of order) {
+        const fresh = await open(document())
+        expect(origin(shared, path), path.join("/")).toEqual(origin(fresh, path))
+        expect(shared.placeKey(path)).toBe(fresh.placeKey(path))
+      }
+  })
+
+  it("hands out origin paths of their own", async () => {
+    const inventory = await open(document())
+    const first = inventory.origin(["a1", "properties", "x"], true)
+    // the next walk resumes on the same tokens, after `properties`
+    inventory.origin(["a1", "properties", "b", "enum"], true)
+    expect(first?.path).toEqual(["defs", "A", "properties", "x"])
+  })
+})
