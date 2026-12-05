@@ -1,10 +1,13 @@
 import { defineConfig } from "vite-plus"
 
+/** The private workspace packages under `packages/lint/` (bundled into `@aspec/lint`). */
+const PACKAGES = "{adapters,cli,compat,core,engine,functions,library,loader,model,query,reporters,resolver,rulesets}"
+
 /**
- * One config for the whole workspace: oxfmt, oxlint (type-aware, with type check) and vitest.
- * Quality gates: cyclomatic complexity <= 10 per function, nesting <= 4, functions <= 60 lines,
- * files <= 400 lines, no `any`, no non-null assertions, no floating promises, 100 % coverage of
- * `packages/<name>/src`. Each package builds itself with `vp pack` (its own `vite.config.ts`).
+ * One config for the linter (`@aspec/lint` and its private workspace packages): oxfmt, oxlint (type-aware, with type
+ * check), vitest and the one `vp pack` build. Quality gates: cyclomatic complexity <= 10 per function, nesting <= 4,
+ * functions <= 60 lines, files <= 400 lines, no `any`, no non-null assertions, no floating promises, 100 % coverage of
+ * `<package>/src` and of `src` (the facade's entries).
  */
 export default defineConfig({
   resolve: { conditions: ["source"] },
@@ -16,8 +19,8 @@ export default defineConfig({
       "**/dist/**",
       "coverage/**",
       "**/*.{md,json,yaml,yml,html,proto}",
-      "packages/*/test/fixtures/**",
-      "packages/rulesets/src/schemas/**",
+      `${PACKAGES}/test/fixtures/**`,
+      "rulesets/src/schemas/**",
       "bench/results/**",
     ],
   },
@@ -26,7 +29,7 @@ export default defineConfig({
       "**/node_modules/**",
       "**/dist/**",
       "coverage/**",
-      "packages/*/test/fixtures/**",
+      `${PACKAGES}/test/fixtures/**`,
       "bench/results/**",
     ],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
@@ -59,7 +62,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["**/*.test.ts", "packages/*/test/**", "test-support/**", "scripts/**", "bench/**"],
+        files: ["**/*.test.ts", `${PACKAGES}/test/**`, "test-support/**", "scripts/**", "bench/**"],
         rules: {
           "max-lines-per-function": "off",
           "max-lines": "off",
@@ -77,7 +80,7 @@ export default defineConfig({
         },
       },
       {
-        files: ["packages/cli/src/main.ts", "packages/cli/src/io.ts"],
+        files: ["cli/src/main.ts", "cli/src/io.ts"],
         rules: { "no-console": "off" },
       },
     ],
@@ -85,13 +88,41 @@ export default defineConfig({
   test: {
     pool: "forks",
     testTimeout: 120_000,
-    include: ["packages/*/src/**/*.test.ts", "packages/*/test/**/*.test.ts"],
+    include: [`${PACKAGES}/src/**/*.test.ts`, `${PACKAGES}/test/**/*.test.ts`, "src/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["packages/*/src/**/*.ts"],
-      exclude: ["packages/*/src/**/*.test.ts", "packages/*/src/**/types.ts", "packages/cli/src/main.ts"],
+      include: [`${PACKAGES}/src/**/*.ts`, "src/**/*.ts"],
+      exclude: ["**/src/**/*.test.ts", "**/src/**/types.ts", "cli/src/main.ts"],
       reporter: ["text-summary", "json-summary"],
       thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },
     },
+  },
+  // One build: the entries of `@aspec/lint` and the process entries its code starts (pool workers, protobuf chunk
+  // workers, the module hook's loader thread), each next to the chunks that load it; the private workspace packages
+  // are bundled, shared code split into chunks loaded on first use.
+  pack: {
+    entry: {
+      index: "src/index.ts",
+      embed: "src/embed.ts",
+      rule: "src/rule.ts",
+      kinds: "src/kinds.ts",
+      convert: "src/convert.ts",
+      compat: "src/compat.ts",
+      reporters: "src/reporters.ts",
+      "reporters-redocly": "src/reporters-redocly.ts",
+      cli: "src/cli.ts",
+      worker: "library/src/worker.ts",
+      "proto-chunk-worker": "adapters/src/proto/chunk-worker.ts",
+      "async-hooks": "compat/src/hook/async-hooks.ts",
+    },
+    format: ["esm"],
+    platform: "node",
+    target: "node22",
+    dts: true,
+    sourcemap: true,
+    clean: true,
+    fixedExtension: true,
+    deps: { alwaysBundle: [/^@aspec\/lint-/] },
+    inputOptions: { resolve: { conditionNames: ["source", "import", "default"] } },
   },
 })

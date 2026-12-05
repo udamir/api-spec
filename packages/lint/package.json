@@ -1,10 +1,91 @@
 {
-  "name": "fast-lint-workspace",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
-  "description": "fast-lint: a fast, Spectral-compatible linter for OpenAPI, AsyncAPI and Protocol Buffers",
+  "name": "@aspec/lint",
+  "version": "0.1.0",
+  "description": "aspec lint (formerly fast-lint): a fast linter for OpenAPI, AsyncAPI, Arazzo and Protocol Buffers with Spectral, Redocly, vacuum and buf parity",
+  "keywords": [
+    "arazzo",
+    "asyncapi",
+    "linter",
+    "openapi",
+    "protobuf",
+    "redocly",
+    "spectral"
+  ],
+  "homepage": "https://github.com/udamir/api-spec/tree/master/packages/lint#readme",
+  "bugs": {
+    "url": "https://github.com/udamir/api-spec/issues"
+  },
   "license": "MIT",
+  "author": "Damir Yusipov",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/udamir/api-spec.git",
+    "directory": "packages/lint"
+  },
+  "type": "module",
+  "files": [
+    "dist/*.mjs",
+    "dist/*.d.mts",
+    "README.md",
+    "LICENSE",
+    "LICENSE-APACHE-2.0",
+    "NOTICE"
+  ],
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./embed": {
+      "source": "./src/embed.ts",
+      "types": "./dist/embed.d.mts",
+      "default": "./dist/embed.mjs"
+    },
+    "./rule": {
+      "source": "./src/rule.ts",
+      "types": "./dist/rule.d.mts",
+      "default": "./dist/rule.mjs"
+    },
+    "./kinds": {
+      "source": "./src/kinds.ts",
+      "types": "./dist/kinds.d.mts",
+      "default": "./dist/kinds.mjs"
+    },
+    "./convert": {
+      "source": "./src/convert.ts",
+      "types": "./dist/convert.d.mts",
+      "default": "./dist/convert.mjs"
+    },
+    "./compat": {
+      "source": "./src/compat.ts",
+      "types": "./dist/compat.d.mts",
+      "default": "./dist/compat.mjs"
+    },
+    "./reporters": {
+      "source": "./src/reporters.ts",
+      "types": "./dist/reporters.d.mts",
+      "default": "./dist/reporters.mjs"
+    },
+    "./reporters/redocly": {
+      "source": "./src/reporters-redocly.ts",
+      "types": "./dist/reporters-redocly.d.mts",
+      "default": "./dist/reporters-redocly.mjs"
+    },
+    "./cli": {
+      "source": "./src/cli.ts",
+      "types": "./dist/cli.d.mts",
+      "default": "./dist/cli.mjs"
+    },
+    "./worker": {
+      "source": "./library/src/worker.ts",
+      "default": "./dist/worker.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "vp check",
@@ -13,13 +94,38 @@
     "catalog:generate": "node --conditions=source scripts/catalog/generate.ts",
     "docs:rules": "node --conditions=source scripts/catalog/docs.ts",
     "test": "vp test run",
+    "test:parity": "FAST_LINT_FULL=1 vp test run",
     "coverage": "vp test run --coverage",
-    "build": "pnpm -r --filter \"./packages/*\" run build",
+    "build": "vp pack",
     "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm coverage && pnpm build",
-    "fast-lint": "node --conditions=source packages/cli/src/main.ts",
-    "bench:check": "node bench/budget.ts"
+    "lint:dev": "node --conditions=source cli/src/main.ts",
+    "bench:check": "node bench/budget.ts",
+    "prepublishOnly": "pnpm verify"
+  },
+  "dependencies": {
+    "@asyncapi/specs": "6.11.1",
+    "@aspec/jv": "workspace:*",
+    "@stoplight/yaml-ast-parser": "0.0.50",
+    "api-ref-bundler": "1.1.0",
+    "protoapi": "0.1.0"
+  },
+  "optionalDependencies": {
+    "@bufbuild/protobuf": "2.17.0"
   },
   "devDependencies": {
+    "@aspec/lint-adapters": "workspace:*",
+    "@aspec/lint-cli": "workspace:*",
+    "@aspec/lint-compat": "workspace:*",
+    "@aspec/lint-core": "workspace:*",
+    "@aspec/lint-engine": "workspace:*",
+    "@aspec/lint-functions": "workspace:*",
+    "@aspec/lint-library": "workspace:*",
+    "@aspec/lint-loader": "workspace:*",
+    "@aspec/lint-model": "workspace:*",
+    "@aspec/lint-query": "workspace:*",
+    "@aspec/lint-reporters": "workspace:*",
+    "@aspec/lint-resolver": "workspace:*",
+    "@aspec/lint-rulesets": "workspace:*",
     "@asyncapi/specs": "6.11.1",
     "@stoplight/better-ajv-errors": "1.0.3",
     "@stoplight/json": "3.21.7",
@@ -53,6 +159,5 @@
   },
   "engines": {
     "node": ">=22.18"
-  },
-  "packageManager": "pnpm@12.23.0"
+  }
 }
