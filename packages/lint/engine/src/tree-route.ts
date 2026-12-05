@@ -4,7 +4,7 @@
 // document's kind tree is the one the model would crawl (same tree key); a v1 rule that reads the model's index
 // (`NativeRuleContext.nodes`) gets it from one more walk of the tree (`tree/nodes.ts`), so no model is built.
 
-import type { Format, JsonPath, NativeRule } from "@aspec/lint-core"
+import type { BundleFacts, Format, JsonPath, NativeRule } from "@aspec/lint-core"
 import { builtinTree } from "@aspec/lint-kinds"
 import { treeKey } from "@aspec/lint-model"
 import type { NativeEnv } from "./native.ts"
@@ -16,6 +16,15 @@ export interface TreeRouteEnv extends Omit<NativeEnv, "model"> {
   readonly formats: ReadonlySet<Format>
   readonly modelOptions: NonNullable<LintOptions["model"]>
 }
+
+/** What the bundle knows of the document (`RuleContext.bundle`), for the walk of the bundle. */
+const factsOf = (env: TreeRouteEnv): BundleFacts => ({
+  source: env.document.source,
+  data: env.document.data,
+  bundled: env.bundle.bundled,
+  writtenRef: (path) => env.bundle.writtenRef(path),
+  unresolved: () => env.bundle.unresolved,
+})
 
 /** Runs native rules on the tree engine (one walk of `env.root`). */
 export const runNativeOnTree = (rules: readonly NativeRule[], env: TreeRouteEnv): void => {
@@ -39,8 +48,10 @@ export const runNativeOnTree = (rules: readonly NativeRule[], env: TreeRouteEnv)
     tagServices,
     summaryFallback,
     ...(env.sourceDocuments === undefined ? {} : { sourceDocuments: env.sourceDocuments }),
-    // `node.ref()` of tree rules: the `$ref` as written in its file (only in the walk of the bundle)
-    ...(env.tree === "model-raw" ? { writtenRef: (path: JsonPath) => bundle.writtenRef(path) } : {}),
+    // `node.ref()` of tree rules and the bundle's facts: the `$ref` as written in its file (the walk of the bundle only)
+    ...(env.tree === "model-raw"
+      ? { writtenRef: (path: JsonPath) => bundle.writtenRef(path), bundle: factsOf(env) }
+      : {}),
     v1: host,
   })
 }

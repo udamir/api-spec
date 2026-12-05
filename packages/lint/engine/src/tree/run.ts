@@ -5,6 +5,7 @@
 import type { ExampleValidator, SchemaPosition } from "@aspec/jv/examples"
 import {
   errorMessage,
+  type BundleFacts,
   type ExamplesOptions,
   type FormatFamily,
   type JsonPath,
@@ -46,6 +47,8 @@ export interface TreeRunInput {
   readonly writtenRef?: (path: JsonPath) => WrittenReference | undefined
   /** Host data for rules on the v1 adapter (read by `v1.ts`). */
   readonly v1?: unknown
+  /** The bundle's facts of the document (`RuleContext.bundle`, built-in rules; the walk of the bundle only). */
+  readonly bundle?: BundleFacts
 }
 
 const KNOWN: ReadonlySet<string> = new Set(["openapi", "asyncapi", "protoapi", "arazzo"])
@@ -122,6 +125,10 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
 
   get v1(): unknown {
     return this.input.v1
+  }
+
+  get bundle(): BundleFacts | undefined {
+    return this.input.bundle
   }
 
   get frames(): FrameHost {

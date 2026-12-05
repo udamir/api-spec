@@ -5,7 +5,7 @@
 // and options type is still a `RuleDefinition` (the engine holds rules of many state types in one list).
 
 import type { ExampleValidator, ExampleVersion, Semantics } from "@aspec/jv/examples"
-import type { FileLocation, RuleLocations } from "./location-types.ts"
+import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
 import type { RuleBase, Scope } from "./ruleset-types.ts"
 import type { JsonPath, Segment, Suggestion } from "./types.ts"
 
@@ -125,6 +125,26 @@ export interface ExamplesOptions {
   readonly version?: ExampleVersion
 }
 
+/**
+ * @internal What the bundler knows of a run's document beyond its data (the v1 API's `document`, `writtenRef` and
+ * `unresolvedReferences`), for the built-in rules ported from the v1 API (stage T2): not part of the public rule API.
+ */
+export interface BundleFacts {
+  /** The entry file (null for a document given as data). */
+  readonly source: string | null
+  /** The entry as written (the bundle may hold more: definitions hoisted from other files). */
+  readonly data: unknown
+  /**
+   * The bundle holds content of other files. When false, the bundle is the entry itself and a `$ref` is written exactly
+   * where the bundle holds one (`writtenRef` answers only there).
+   */
+  readonly bundled: boolean
+  /** The `$ref` as written in its file at a path of the bundle; undefined where none is written. */
+  writtenRef(path: JsonPath): WrittenReference | undefined
+  /** Every `$ref` site of the bundle that does not resolve. */
+  unresolved(): readonly UnresolvedReference[]
+}
+
 /** The rule's view of one run: one object per (rule, document), created before the walk. */
 export interface RuleContext<S = unknown, O extends Options = Options> {
   readonly options: O
@@ -142,6 +162,8 @@ export interface RuleContext<S = unknown, O extends Options = Options> {
    * The tree engine provides it on every run; optional so that contexts which wrap another need not forward it.
    */
   examples?(options: ExamplesOptions): ExampleValidator
+  /** @internal The bundle's facts of the document (built-in rules only; absent on the resolved tree). */
+  readonly bundle?: BundleFacts | undefined
 }
 
 /** A visitor (bivariant in its parameters). */

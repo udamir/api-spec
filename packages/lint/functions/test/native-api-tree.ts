@@ -2,7 +2,7 @@
 // rule carries (`NativeRule.tree`) on the tree engine's walk of a document and lists its reports in the format of
 // `native-api-support.ts`, so every rule test checks the port against the v1 rule.
 
-import type { JsonPath, NativeRule, WrittenReference } from "@aspec/lint-core"
+import type { JsonPath, NativeRule, UnresolvedReference, WrittenReference } from "@aspec/lint-core"
 import { Sink, adaptNative, runTree } from "@aspec/lint-engine/tree"
 import { builtinTree } from "@aspec/lint-kinds"
 import { detectFormats, treeKey } from "@aspec/lint-model"
@@ -10,12 +10,17 @@ import { detectFormats, treeKey } from "@aspec/lint-model"
 const pointer = (path: JsonPath): string => path.map((segment) => `/${String(segment)}`).join("")
 
 /** The reports of a rule's port on `data` as `[file#]pointer[@key] message[ from pointer][ !forced severity]` lines. */
-export const runPort = (
-  rule: NativeRule,
-  data: unknown,
-  written: Readonly<Record<string, WrittenReference>> | undefined,
-): string[] => {
+/** What the bundler knows besides the data: the entry as written, its file and the unresolved `$ref` sites. */
+export interface PortBundle {
+  readonly written?: Readonly<Record<string, WrittenReference>> | undefined
+  readonly source?: string | undefined
+  readonly entry?: unknown
+  readonly unresolved?: readonly UnresolvedReference[] | undefined
+}
+
+export const runPort = (rule: NativeRule, data: unknown, bundle: PortBundle = {}): string[] => {
   const sink = new Sink()
+  const written = bundle.written
   runTree({
     rules: [adaptNative(rule)],
     tree: builtinTree(treeKey(detectFormats(data))),
@@ -23,6 +28,14 @@ export const runPort = (
     sink,
     sinkTree: "model-raw",
     writtenRef: (path) => written?.[pointer(path)],
+    bundle: {
+      source: bundle.source ?? null,
+      data: bundle.entry ?? data,
+      // a test that names written references stands for a bundle of several files
+      bundled: written !== undefined,
+      writtenRef: (path) => written?.[pointer(path)],
+      unresolved: () => bundle.unresolved ?? [],
+    },
   })
   return sink.results.map(({ path, message, extras }) => {
     const location = extras?.location

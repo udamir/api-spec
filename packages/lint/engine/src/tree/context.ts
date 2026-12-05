@@ -5,6 +5,7 @@
 import type { ExampleValidator } from "@aspec/jv/examples"
 import {
   SEVERITY,
+  type BundleFacts,
   type ExamplesOptions,
   type JsonPath,
   type Options,
@@ -32,6 +33,8 @@ export interface ReportEnv {
   readonly root: unknown
   /** Host data of the v1 adapter (`V1Host`), opaque here. */
   readonly v1: unknown
+  /** The bundle's facts of the document (`RuleContext.bundle`; the walk of the bundle only). */
+  readonly bundle: BundleFacts | undefined
   /** The document's example validator for the options (`RuleContext.examples`). */
   examples(options: ExamplesOptions): ExampleValidator
 }
@@ -136,6 +139,10 @@ export class RuleCtx implements RuleContext {
 
   sourceDocument(url: string): unknown {
     return this.env.sourceDocuments?.get(url)
+  }
+
+  get bundle(): BundleFacts | undefined {
+    return this.env.bundle
   }
 
   examples(options: ExamplesOptions): ExampleValidator {

@@ -55,7 +55,7 @@ export const runNative = (
   const request = requestOf(options)
   const rule = implementation.create(request)
   if (rule.tree === undefined) return runModel(rule, data, options)
-  const port = runPort(rule, data, options.written)
+  const port = runPort(rule, data, options)
   let model: string[]
   try {
     model = runModel(rule, data, options)
