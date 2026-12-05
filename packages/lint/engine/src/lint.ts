@@ -28,7 +28,7 @@ import { prepareResults } from "./prepare.ts"
 import { toResult, type ReportEnv } from "./report.ts"
 import type * as TreeRouteModule from "./tree-route.ts"
 import { appendAll, overflowed, tooDeep, untilOverflow } from "./too-deep.ts"
-import { sharedNodes } from "./shared.ts"
+import { sharedNodes, targetNodes } from "./shared.ts"
 import { Sink } from "./sink.ts"
 import { byNeeds, routesOf } from "./routes.ts"
 import { resultFilter } from "./suppress.ts"
@@ -113,7 +113,9 @@ const runCompat = (run: Run): void => {
   if (routes.fallbackResolved.expressions.length > 0) {
     const data = run.resolvedTree()
     const replay = run.options.replay !== false && data !== entry.data
-    const shared = replay ? sharedNodes(data) : undefined
+    const sites = replay ? run.inventory.referenceSites() : undefined
+    // a bundle of one file: its targets from the reference graph's sites, without a walk of the tree
+    const shared = !replay ? undefined : sites === undefined ? sharedNodes(data) : targetNodes(data, sites)
     // json-ref-resolver's dereference returns a frozen tree, so nimma walks it without traversal zones
     const base = { circular: true, frozen: FROZEN }
     const options = shared === undefined ? base : { ...base, shared: (node: object) => shared.has(node) }
