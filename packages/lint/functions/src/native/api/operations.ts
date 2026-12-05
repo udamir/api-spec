@@ -50,19 +50,19 @@ const isRootPathItemOperation = (node: ModelNode): boolean => {
   return item !== undefined && nearest(item, "oas:Operation") === undefined
 }
 
+/** Redocly's messages of a missing and an empty `operationId`. */
+export const OPERATION_ID = {
+  missing: "Operation object should contain `operationId` field.",
+  empty: "Operation object `operationId` must be non-empty string.",
+}
+
 /** Redocly's `validateDefinedAndNonEmpty` for `operationId` of an operation at an absolute path. */
 const definedAndNonEmpty = (node: ModelNode, context: NativeRuleContext, operation: unknown, path: JsonPath): void => {
   if (!isObject(operation)) return
   const value = operation["operationId"]
   const at = [...path, "operationId"]
-  if (value === undefined)
-    reportAt(context, node, { message: "Operation object should contain `operationId` field.", path: at, onKey: true })
-  else if (!value)
-    reportAt(context, node, {
-      message: "Operation object `operationId` must be non-empty string.",
-      path: at,
-      onKey: true,
-    })
+  if (value === undefined) reportAt(context, node, { message: OPERATION_ID.missing, path: at, onKey: true })
+  else if (!value) reportAt(context, node, { message: OPERATION_ID.empty, path: at, onKey: true })
 }
 
 /** The operations of `components.callbacks`: Redocly's `Root > PathItem` also activates on their path items. */
@@ -142,7 +142,12 @@ const uniqueBody = (redocly: boolean): RuleBody<UniqueState> => ({
 })
 
 // oxlint-disable-next-line no-useless-escape -- Redocly's expression, as written
-const URL_SAFE = /^[A-Za-z0-9-._~:/?#\[\]@!\$&'()*+,;=]*$/
+export const URL_SAFE = /^[A-Za-z0-9-._~:/?#\[\]@!\$&'()*+,;=]*$/
+
+export const urlUnsafe = (redocly: boolean, id: unknown): string =>
+  redocly
+    ? "Operation `operationId` should not have URL invalid characters."
+    : `Operation ID ${quote(id)} contains characters that are not valid in a URL`
 
 const urlSafeBody = (redocly: boolean): RuleBody<ReturnType<typeof seenSet>> => ({
   on: ["oas:Operation"],
@@ -151,12 +156,7 @@ const urlSafeBody = (redocly: boolean): RuleBody<ReturnType<typeof seenSet>> => 
     if (!checkedOperation(node, context, redocly) || !seen.first(node.value)) return
     const id = getProp(node.value, "operationId")
     if (!id || URL_SAFE.test(printed(id))) return
-    context.report({
-      message: redocly
-        ? "Operation `operationId` should not have URL invalid characters."
-        : `Operation ID ${quote(id)} contains characters that are not valid in a URL`,
-      path: ["operationId"],
-    })
+    context.report({ message: urlUnsafe(redocly, id), path: ["operationId"] })
   },
 })
 

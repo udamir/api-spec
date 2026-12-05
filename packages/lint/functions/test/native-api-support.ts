@@ -2,18 +2,21 @@
 // and runs it over the model crawl as the engine does (each node once per rule, `check` with the rule's state,
 // `finalize` after the crawl), listing the reports as `[file#]pointer[@key] message[ from pointer][ !forced severity]` lines.
 
-import type {
-  JsonPath,
-  ModelNode,
-  NativePlace,
-  NativeReport,
-  NativeRuleContext,
-  UnresolvedReference,
-  WrittenReference,
+import {
+  errorMessage,
+  type JsonPath,
+  type ModelNode,
+  type NativePlace,
+  type NativeRule,
+  type NativeReport,
+  type NativeRuleContext,
+  type UnresolvedReference,
+  type WrittenReference,
 } from "@aspec/lint-core"
 import { buildModel, detectFormats } from "@aspec/lint-model"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../src/native/api/types.ts"
 import { assertNativeStyle } from "./message-style.ts"
+import { runPort } from "./native-api-tree.ts"
 
 const pointer = (path: JsonPath): string => path.map((segment) => `/${String(segment)}`).join("")
 
@@ -39,19 +42,45 @@ export interface RunOptions extends Partial<NativeRuleRequest> {
   readonly entry?: unknown
 }
 
-/** The reports of an implementation's rule on `data` (default request: the native profile, no options). */
+/**
+ * The reports of an implementation's rule on `data` (default request: the native profile, no options). A rule with a
+ * tree port (stage T1) runs on the tree engine too and must report the same (as a multiset); a `check` that throws must
+ * give the port's rule error.
+ */
 export const runNative = (
   implementation: NativeRuleImplementation,
   data: unknown,
   options: RunOptions = {},
 ): string[] => {
-  const request: NativeRuleRequest = {
-    profile: options.profile ?? "native",
-    options: options.options ?? {},
-    facets: options.facets ?? [null],
-    alias: options.alias ?? null,
-  }
+  const request = requestOf(options)
   const rule = implementation.create(request)
+  if (rule.tree === undefined) return runModel(rule, data, options)
+  const port = runPort(rule, data, options.written)
+  let model: string[]
+  try {
+    model = runModel(rule, data, options)
+  } catch (error) {
+    const thrown = `threw an exception: ${errorMessage(error)}`
+    if (!port.some((item) => item.includes(thrown))) throw new Error(`port: ${port.join("\n")}`, { cause: error })
+    throw error
+  }
+  if (JSON.stringify(port.toSorted()) !== JSON.stringify(model.toSorted()))
+    throw new Error(
+      `port and v1 rule differ:\n  v1:   ${model.toSorted().join("\n        ")}\n  port: ${port.toSorted().join("\n        ")}`,
+    )
+  return model
+}
+
+const requestOf = (options: RunOptions): NativeRuleRequest => ({
+  profile: options.profile ?? "native",
+  options: options.options ?? {},
+  facets: options.facets ?? [null],
+  alias: options.alias ?? null,
+})
+
+/** The reports of the v1 rule on the model crawl. */
+const runModel = (rule: NativeRule, data: unknown, options: RunOptions): string[] => {
+  const request = requestOf(options)
   const formats = detectFormats(data)
   const model = buildModel(data, formats)
   const reports: string[] = []

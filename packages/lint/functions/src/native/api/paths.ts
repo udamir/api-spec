@@ -23,15 +23,15 @@ import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { nearest, seenSet } from "./walk.ts"
 
 /** A check of one path key; `at` is the node the key belongs to (the report is on its key). */
-type KeyCheck = (key: string, report: (message: string) => void) => void
+export type KeyCheck = (key: string, report: (message: string) => void) => void
 
 /** Where Redocly reports a key problem: the resolved path item (`location`) or the referencing site (`rawLocation`). */
-type KeyPlace = "location" | "rawLocation"
+export type KeyPlace = "location" | "rawLocation"
 
 /** Redocly visits only the path items of `paths` (`Paths > PathItem`), or every path item. */
-type KeyScope = "paths" | "all"
+export type KeyScope = "paths" | "all"
 
-interface KeyRule {
+export interface KeyRule {
   readonly check: (request: NativeRuleRequest) => KeyCheck
   readonly place: KeyPlace
   readonly scope: KeyScope
@@ -74,7 +74,7 @@ const keyRule = (id: string, docs: string, rule: KeyRule, defaults: Readonly<Rec
     defaults,
   )
 
-const declarations: KeyRule = {
+export const declarations: KeyRule = {
   place: "location",
   scope: "all",
   check: (request) => (key, report) => {
@@ -89,7 +89,7 @@ const declarations: KeyRule = {
   },
 }
 
-const trailingSlash: KeyRule = {
+export const trailingSlash: KeyRule = {
   place: "rawLocation",
   scope: "all",
   check: (request) => (key, report) => {
@@ -98,7 +98,7 @@ const trailingSlash: KeyRule = {
   },
 }
 
-const query: KeyRule = {
+export const query: KeyRule = {
   place: "location",
   scope: "paths",
   check: (request) => (key, report) => {
@@ -113,7 +113,7 @@ const query: KeyRule = {
   },
 }
 
-const kebab: KeyRule = {
+export const kebab: KeyRule = {
   place: "location",
   scope: "all",
   check: (request) => (key, report) => {
@@ -143,7 +143,7 @@ const words = (text: string): Set<string> => {
 
 const HTTP_METHODS = ["get", "head", "post", "put", "patch", "delete", "options", "trace"]
 
-const verbs: KeyRule = {
+export const verbs: KeyRule = {
   place: "location",
   scope: "all",
   check: (request) => {
@@ -168,7 +168,7 @@ const verbs: KeyRule = {
   },
 }
 
-const plural: KeyRule = {
+export const plural: KeyRule = {
   place: "location",
   scope: "all",
   check: (request) => {
@@ -192,55 +192,77 @@ const plural: KeyRule = {
   },
 }
 
-/** Redocly's `no-identical-paths`: paths equal up to the names of their parameters. */
+/** Redocly's `no-identical-paths`: the keys of a `paths` object equal to an earlier one up to parameter names. */
+export const identicalPaths = (
+  request: NativeRuleRequest,
+  paths: unknown,
+  report: (key: string, message: string) => void,
+): void => {
+  const seen = new Map<string, string>()
+  for (const key of keysOf(paths)) {
+    const id = key.replace(/{.+?}/g, "{VARIABLE}")
+    const existing = seen.get(id)
+    if (existing === undefined) seen.set(id, key)
+    else
+      report(
+        key,
+        worded(
+          request,
+          `The path already exists which differs only by path parameter name(s): \`${existing}\` and \`${key}\`.`,
+          `Path ${quote(key)} is identical to path ${quote(existing)} up to parameter names`,
+        ),
+      )
+  }
+}
+
 const identicalBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:Paths"],
-  check: (node, context) => {
-    const seen = new Map<string, string>()
-    for (const key of keysOf(node.value)) {
-      const id = key.replace(/{.+?}/g, "{VARIABLE}")
-      const existing = seen.get(id)
-      if (existing === undefined) seen.set(id, key)
-      else
-        context.report({
-          message: worded(
-            request,
-            `The path already exists which differs only by path parameter name(s): \`${existing}\` and \`${key}\`.`,
-            `Path ${quote(key)} is identical to path ${quote(existing)} up to parameter names`,
-          ),
-          path: [key],
-          onKey: true,
-        })
-    }
-  },
+  check: (node, context) =>
+    identicalPaths(request, node.value, (key, message) => context.report({ message, path: [key], onKey: true })),
 })
 
-const DEFAULT_ORDER = ["get", "head", "post", "put", "patch", "delete", "options", "query", "trace"]
+export const DEFAULT_ORDER = ["get", "head", "post", "put", "patch", "delete", "options", "query", "trace"]
 
-const verbsOrderBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
+/** The `order` option (Redocly's error for one that is no array, as an invalid configuration: no rule is built). */
+export const verbsOrder = (request: NativeRuleRequest): readonly unknown[] => {
   const order = option(request, "order") ?? DEFAULT_ORDER
-  // Redocly's message, as an invalid configuration (the rule is not built)
   if (!Array.isArray(order))
     throw new AspecLintError("ruleset-invalid", "path-http-verbs-order `order` option must be an array")
+  return order
+}
+
+/** The methods of a path item that come before a method `order` puts earlier. */
+export const misordered = (
+  request: NativeRuleRequest,
+  order: readonly unknown[],
+  item: unknown,
+  report: (method: string, message: string) => void,
+): void => {
+  const methods = keysOf(item).filter((key) => order.includes(key))
+  methods.slice(1).forEach((next, i) => {
+    const previous = methods.at(i)
+    if (order.indexOf(next) < order.indexOf(previous))
+      report(
+        next,
+        worded(
+          request,
+          "Operation http verbs must be ordered.",
+          `Operations are not in the expected order: ${quote(next)} comes before ${quote(previous)}`,
+        ),
+      )
+  })
+}
+
+const verbsOrderBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
+  const order = verbsOrder(request)
   return {
     on: ["oas:PathItem"],
     create: seenSet,
     check: (node: ModelNode, context: NativeRuleContext, seen) => {
-      if (!seen.first(node.value)) return
-      const methods = keysOf(node.value).filter((key) => order.includes(key))
-      methods.slice(1).forEach((next, i) => {
-        const previous = methods.at(i)
-        if (order.indexOf(next) < order.indexOf(previous))
-          context.report({
-            message: worded(
-              request,
-              "Operation http verbs must be ordered.",
-              `Operations are not in the expected order: ${quote(next)} comes before ${quote(previous)}`,
-            ),
-            path: [next],
-            onKey: true,
-          })
-      })
+      if (seen.first(node.value))
+        misordered(request, order, node.value, (method, message) =>
+          context.report({ message, path: [method], onKey: true }),
+        )
     },
   }
 }

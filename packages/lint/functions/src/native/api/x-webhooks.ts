@@ -47,7 +47,7 @@ export const documentPath = (path: JsonPath): JsonPath =>
   path[0] === "webhooks" ? ["x-webhooks", ...path.slice(1)] : path
 
 /** The node is reached from the webhooks (components reached only from `components` are not). */
-const inWebhooks = (node: ModelNode): boolean => {
+export const inWebhooks = (node: ModelNode): boolean => {
   for (let current: ModelNode | undefined = node; current !== undefined; current = current.parent())
     if (current.path[0] === "webhooks") return true
   return false

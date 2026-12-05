@@ -6,6 +6,7 @@
 
 import type { JsonPath, ModelNode, NativeReport, NativeRule, NativeRuleContext } from "@aspec/lint-core"
 import type { NativeRuleRequest } from "./types.ts"
+import { portBelow } from "./vendor-facet-tree.ts"
 
 const FACET = "x-webhooks"
 
@@ -33,6 +34,7 @@ export const restrictToVendorFacet = (request: NativeRuleRequest, rule: NativeRu
   if (!onlyVendorFacet(request)) return rule
   return {
     ...rule,
+    ...(rule.tree === undefined ? {} : { tree: portBelow(rule.tree) }),
     ...(rule.check === undefined
       ? {}
       : { check: (node, context, state) => rule.check?.(node, below(context, node), state) }),

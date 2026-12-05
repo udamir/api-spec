@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
 import { openapi, runBoth, runNative } from "../../../test/native-api-support.ts"
-import { RESPONSE_4XX_RULES } from "./responses-4xx.ts"
-import { AMBIGUOUS_PATH_RULES } from "./ambiguous-paths.ts"
+import { API_RULES } from "./registry.ts"
 
-const rule = RESPONSE_4XX_RULES["operation-4xx-response"]
+const apiRule = (id: string) => {
+  const found = API_RULES[id]
+  if (found === undefined) throw new Error(id)
+  return found
+}
+
+const rule = apiRule("operation-4xx-response")
 
 describe("operation-4xx-response", () => {
   const document = openapi("3.1.0", {
@@ -52,7 +57,7 @@ describe("no-ambiguous-paths", () => {
     const paths = Object.fromEntries(
       ["/a/{id}", "/a/b", "/{x}/b", "/a/{id}/c", "/a/{other}", "/b/{id}"].map((key) => [key, {}]),
     )
-    const both = runBoth(AMBIGUOUS_PATH_RULES["no-ambiguous-paths"], openapi("3.0.3", { paths }))
+    const both = runBoth(apiRule("no-ambiguous-paths"), openapi("3.0.3", { paths }))
     expect(both.native).toEqual([
       '/paths//{x}/b@key Path "/{x}/b" is ambiguous with path "/a/{id}"',
       '/paths//a/{other}@key Path "/a/{other}" is ambiguous with path "/a/{id}"',

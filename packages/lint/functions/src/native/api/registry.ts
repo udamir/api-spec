@@ -14,9 +14,29 @@ import { REFERENCE_RULES } from "./references.ts"
 import { RESPONSE_4XX_RULES } from "./responses-4xx.ts"
 import { RESPONSE_RULES } from "./responses.ts"
 import { SPEC_RULES } from "./spec.ts"
+import { OPERATION_PORTS } from "./tree/operations.ts"
+import { PATH_PORTS } from "./tree/paths.ts"
+import { ported, type Port } from "./tree/port.ts"
 import type { NativeRuleImplementation } from "./types.ts"
 
-export const API_RULES: Readonly<Record<string, NativeRuleImplementation>> = {
+/** The tree ports of the rules (stage T1), by canonical id. */
+const PORTS: Readonly<Record<string, Port>> = {
+  ...OPERATION_PORTS,
+  ...PATH_PORTS,
+}
+
+/** The implementations, each with its port when it has one. */
+const withPorts = (
+  rules: Readonly<Record<string, NativeRuleImplementation>>,
+): Readonly<Record<string, NativeRuleImplementation>> =>
+  Object.fromEntries(
+    Object.entries(rules).map(([id, rule]) => {
+      const port = Object.hasOwn(PORTS, id) ? PORTS[id] : undefined
+      return [id, port === undefined ? rule : ported(rule, port)]
+    }),
+  )
+
+export const API_RULES: Readonly<Record<string, NativeRuleImplementation>> = withPorts({
   ...OPERATION_RULES,
   ...OPERATION_CHECK_RULES,
   ...RESPONSE_RULES,
@@ -30,6 +50,6 @@ export const API_RULES: Readonly<Record<string, NativeRuleImplementation>> = {
   ...REFERENCE_RULES,
   ...COMPONENT_RULES,
   ...NAME_UNIQUE_RULES,
-}
+})
 
 export type { NativeProfile, NativeRuleImplementation, NativeRuleRequest } from "./types.ts"

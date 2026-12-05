@@ -30,24 +30,27 @@ const message = (request: NativeRuleRequest, other: string, key: string): string
     ? `Paths should resolve unambiguously. Found two ambiguous paths: \`${other}\` and \`${key}\`.`
     : `Path ${quote(key)} is ambiguous with path ${quote(other)}`
 
+/** The keys of a `paths` object ambiguous with an earlier one. */
+export const ambiguousPaths = (
+  request: NativeRuleRequest,
+  paths: unknown,
+  report: (key: string, message: string) => void,
+): void => {
+  const groups = new Map<string, ParsedPath[]>()
+  for (const key of keysOf(paths)) {
+    const parsed = parse(key)
+    const group = groups.get(groupOf(parsed)) ?? []
+    groups.set(groupOf(parsed), group)
+    const other = group.find((path) => ambiguous(path, parsed))
+    if (other !== undefined) report(key, message(request, other.path, key))
+    group.push(parsed)
+  }
+}
+
 const body = (request: NativeRuleRequest): RuleBody => ({
   on: ["oas:Paths"],
-  check: (node, context) => {
-    const groups = new Map<string, ParsedPath[]>()
-    for (const key of keysOf(node.value)) {
-      const parsed = parse(key)
-      const group = groups.get(groupOf(parsed)) ?? []
-      groups.set(groupOf(parsed), group)
-      const other = group.find((path) => ambiguous(path, parsed))
-      if (other !== undefined)
-        context.report({
-          message: message(request, other.path, key),
-          path: [key],
-          onKey: true,
-        })
-      group.push(parsed)
-    }
-  },
+  check: (node, context) =>
+    ambiguousPaths(request, node.value, (key, text) => context.report({ message: text, path: [key], onKey: true })),
 })
 
 export const AMBIGUOUS_PATH_RULES = {
