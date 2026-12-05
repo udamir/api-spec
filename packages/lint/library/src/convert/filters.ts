@@ -1,11 +1,11 @@
 // Certified Spectral filters (a last-step `[?(…)]` reading `@` and `@property`, design chapter 16 §16.6.2) as
-// declarative positions (§16.7.3): conjunctions (`&&`) of member tests on `@` become a `when` with a JSON Schema of the
-// node (`@.a.b` truthy, `@.a.b === literal`, and one member deep `!@.a`, `@.a !== literal`), and `@property === 'name'`
-// names the position's last segment instead of `*`. JavaScript's member reads are kept exactly: a member of a value
-// that is no object is undefined (`type: object`, which excludes arrays), a member of `null` throws (the filter is
-// false), falsy values are `false`, `0`, `""` and `null` (JSON has no `NaN`), `===` is the schema's `const` on a
-// present member. Names JavaScript reads from prototypes (`length`,
-// `toString`, …), array indexes and anything else stay with the fallback route.
+// declarative positions (§16.7.3): conjunctions (`&&`) of tests on `@` become a `when` with a JSON Schema of the node
+// (`@` and `@.a.b` truthy, `!@`, `@.a.b === literal`, and one member deep `!@.a`, `@.a !== literal`), and
+// `@property === 'name'` names the position's last segment instead of `*`. JavaScript's member reads are kept exactly:
+// a member of a value that is no object is undefined (`type: object`, which excludes arrays), a member of `null` throws
+// (the filter is false), falsy values are `false`, `0`, `""` and `null` (JSON has no `NaN`), `===` is the schema's
+// `const` on a present member. Names JavaScript reads from prototypes (`length`, `toString`, …), array indexes, loose
+// equality and anything else stay with the fallback route.
 
 /** A filter as a position: the name its last segment takes (`@property === 'name'`), the `when` schema of `@`. */
 export interface FilterPosition {
@@ -83,6 +83,9 @@ const comparison = (text: string): Test | undefined => {
 }
 
 const testOf = (text: string): Test | undefined => {
+  // `@` alone: the node itself truthy (a guard before member tests), `!@` falsy; nothing is read, nothing throws
+  if (text === "@") return { schema: { not: { enum: FALSY } } }
+  if (text === "!@") return { schema: { enum: FALSY } }
   const negated = text.startsWith("!") && !text.startsWith("!=")
   const names = memberPath(negated ? text.slice(1).trim() : text)
   if (names !== undefined) {

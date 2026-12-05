@@ -38,6 +38,16 @@ describe("certified filters as positions", () => {
     })
   })
 
+  it("reads @ alone as the node's truthiness", () => {
+    expect(filterPosition("@ && @.type === 'string'")?.schema).toEqual({
+      allOf: [
+        { not: { enum: [false, 0, "", null] } },
+        { type: "object", required: ["type"], properties: { type: { const: "string" } } },
+      ],
+    })
+    expect(filterPosition("!@")?.schema).toEqual({ enum: [false, 0, "", null] })
+  })
+
   it("names the position by @property", () => {
     expect(filterPosition("@property === 'get'")).toEqual({ name: "get", schema: undefined })
     expect(filterPosition("@property === 'get' && @.tags")?.name).toBe("get")
@@ -48,7 +58,6 @@ describe("certified filters as positions", () => {
       "@.length",
       "@.toString",
       "@[0]",
-      "@",
       "@.a == 1",
       "@.a > 1",
       "@.a || @.b",
@@ -66,6 +75,7 @@ describe("certified filters as positions", () => {
       "@.a.b !== 1",
       "a",
       "x === 1",
+      "@ === 1",
     ])
       expect(filterPosition(source), source).toBeUndefined()
   })
