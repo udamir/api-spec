@@ -265,8 +265,12 @@ describe("rules that go back to the fallback route", () => {
     rules: new Map(),
   })
 
-  it("keeps the approximate rules that differ; an exact rule that differs stays converted", () => {
-    expect([...unproven(conversion, verified(["a", "e"])).keys()]).toEqual(["a"])
+  it("keeps the rules that differ, every rule in the last round", () => {
+    expect([...unproven(conversion, verified(["a", "e"])).entries()]).toEqual([
+      ["a", "approximate, and the verification found differences"],
+      ["e", "exact, and the verification found differences"],
+    ])
+    expect([...unproven(conversion, verified(["a"]), true).keys()]).toEqual(["a", "b", "e"])
   })
 
   it("keeps every converted rule when a difference names no converted rule", () => {

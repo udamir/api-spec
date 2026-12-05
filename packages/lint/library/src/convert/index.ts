@@ -51,25 +51,24 @@ const verifyResult = async (result: ConvertResult, options: VerifyOptions): Prom
 }
 
 /**
- * Converted rules that go back to the fallback route: every one when differences remain that no converted rule's code
- * names (merged with native rules, the imported vendor file runs some of its own rules differently, or a document's
- * diagnostics or registered formats change: only the import alone keeps its results), else the approximate ones the
- * verification found differences for. An exact rule that differs stays: its difference is the converter's error.
+ * Converted rules that go back to the fallback route after a verification: those the verification found differences
+ * for, or every one when differences remain that no converted rule's code names (merged with native rules, the
+ * imported vendor file runs some of its rules differently, or a document's diagnostics or registered formats change:
+ * only the import alone keeps its results). `all`: every converted rule (the last round).
  */
-export const unproven = (result: ConvertResult, verification: Verification): Map<string, string> => {
+export const unproven = (result: ConvertResult, verification: Verification, all = false): Map<string, string> => {
   const converted = result.rules.filter((rule) => rule.route === "tree")
   const names = new Set(converted.map((rule) => rule.rule))
   const codes = new Set(verification.differences.map((difference) => difference.result.code))
   const unattributed = [...codes].filter((code) => !names.has(code))
-  if (unattributed.length > 0) {
-    const reason = `merged with native rules, the import gives other results (${unattributed.join(", ")})`
+  if (all || unattributed.length > 0) {
+    const reason = `merged with native rules, the import gives other results (${[...codes].join(", ")})`
     return new Map(converted.map((rule) => [rule.rule, reason]))
   }
-  const reason = "approximate, and the verification found differences"
   return new Map(
     converted
-      .filter((rule) => rule.fidelity === "approximate" && codes.has(rule.rule))
-      .map((rule) => [rule.rule, reason]),
+      .filter((rule) => codes.has(rule.rule))
+      .map((rule) => [rule.rule, `${rule.fidelity}, and the verification found differences`]),
   )
 }
 
@@ -80,18 +79,23 @@ const withVerification = (rules: readonly RuleConversion[], verification: Verifi
   })
 
 /**
- * Converts a configuration and, with documents, verifies it: approximate rules that differ go back to the fallback
- * route and the conversion is verified again. ESLint configurations are not verified (aspec lint does not run ESLint).
+ * Converts a configuration and, with documents, verifies it: rules that differ go back to the fallback route and the
+ * conversion is verified again (at most twice: the second time every converted rule goes back, which leaves the import
+ * alone). Differences that remain fail the conversion. ESLint configurations are not verified (aspec lint does not run
+ * ESLint).
  */
 export const convertAndVerify = async (options: ConvertOptions & Partial<VerifyOptions> = {}): Promise<ConvertRun> => {
-  const result = await convert(options)
+  let result = await convert(options)
   const { documents = [] } = options
   if (documents.length === 0 || result.sources.some((source) => source.dialect === "eslint")) return result
   const verifyOptions: VerifyOptions = { ...options, documents }
-  const first = await verifyResult(result, verifyOptions)
-  const keep = unproven(result, first)
-  if (keep.size === 0) return { ...result, rules: withVerification(result.rules, first), verification: first }
-  const again = await convert({ ...options, keep })
-  const second = await verifyResult(again, verifyOptions)
-  return { ...again, rules: withVerification(again.rules, second), verification: second }
+  let verification = await verifyResult(result, verifyOptions)
+  // the rules that differ go back to the import; if differences remain, every converted rule does (the import alone)
+  for (const all of [false, true]) {
+    const keep = unproven(result, verification, all)
+    if (verification.differences.length === 0 || keep.size === 0) break
+    result = await convert({ ...options, keep: new Map([...(options.keep ?? []), ...keep]) })
+    verification = await verifyResult(result, verifyOptions)
+  }
+  return { ...result, rules: withVerification(result.rules, verification), verification }
 }
