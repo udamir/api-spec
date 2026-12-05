@@ -7,7 +7,8 @@ import { createRequire } from "node:module"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { escapePointerToken, getProp, isObject, type Segment } from "../src/base.ts"
-import { DocumentValidator, type SchemaResult, type Scope } from "../src/index.ts"
+import { oasExampleResults } from "../src/examples.ts"
+import { DocumentValidator, SchemaValidator, type SchemaResult, type Scope } from "../src/index.ts"
 
 const require = createRequire(import.meta.url)
 const CORPUS =
@@ -193,6 +194,7 @@ describe.skipIf(documents().length === 0)("OpenAPI example checks on the corpus"
         nullableMessage: !v31,
       })
       fastLintMs += performance.now() - started
+      const inventory = new SchemaValidator()
       const context = { document: { formats: fmts, data: resolved }, documentInventory: {}, rule: { resolved: true } }
       for (const site of sites(resolved, version)) {
         const schemaPath = site.type === "media" ? [...site.path, "schema"] : site.path
@@ -209,6 +211,20 @@ describe.skipIf(documents().length === 0)("OpenAPI example checks on the corpus"
         const actual =
           node === undefined ? [] : list.flatMap((item) => validator.results(node, item.value, item.path, { scope }))
         fastLintMs += performance.now() - started
+        // the example engine's oasExample kernel, as the linter calls it
+        const kernel = oasExampleResults({
+          target: site.target,
+          options,
+          path: site.path,
+          plan: { dialect: v31 ? "draft2020-12" : "draft4", nullable: !v31, oas2: version === 2 },
+          raw,
+          resolved,
+          oas2: version === 2,
+          resolvedRule: true,
+          host: { validator: inventory, resolved: true, invalidOptions: (fn) => new TypeError(fn) },
+        })
+        if (normalize(expected) !== normalize(kernel))
+          diffs.push(`${file} ${site.path.join("/")} (kernel)\n  spectral=${normalize(expected).slice(0, 400)}`)
         calls++
         values += list.length
         if (actual.length > 0) invalid++
