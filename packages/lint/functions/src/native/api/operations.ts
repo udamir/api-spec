@@ -17,7 +17,8 @@ import {
   rawNode,
 } from "./support.ts"
 import type { NativeRuleImplementation, RuleBody } from "./types.ts"
-import { compareOrder, nearest, seenSet, walkOrder, walkPath } from "./walk.ts"
+import { compareOrder, seenSet, walkOrder } from "./walk.ts"
+import { nearest, walkPath } from "./tree/nav.ts"
 
 /** The operations of Spectral's `#OperationObject`: the eight methods of the path items of `paths`. */
 const SPECTRAL_METHODS: ReadonlySet<string> = new Set([

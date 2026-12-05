@@ -9,7 +9,7 @@ import { quote } from "../messages.ts"
 import { isPathsOperation } from "./operations.ts"
 import { facetOn, implementation, isRedocly, keysOf, option, printed, resolved, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
-import { underPaths, underWebhooks } from "./walk.ts"
+import { underPaths, underWebhooks } from "./tree/nav.ts"
 
 /** A parameter that repeats the `name` and `in` of an earlier one. */
 const duplicate = (param: unknown): string =>

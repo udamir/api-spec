@@ -8,7 +8,7 @@ import { getProp, type ModelNode } from "@aspec/lint-core"
 import { quote, quoteList } from "../messages.ts"
 import { implementation, isRedocly, keysOf, oasVersion, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
-import { nearest, underPaths, underWebhooks } from "./walk.ts"
+import { nearest, underPaths, underWebhooks } from "./tree/nav.ts"
 
 export type Direction = "consumes" | "produces"
 

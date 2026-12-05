@@ -1,6 +1,6 @@
-// Navigation of the tree ports of the native API rules (design chapter 16 §16.8.3, stage T1): what the v1 rules ask of
-// model nodes (`../walk.ts`, `../support.ts`), asked of the node view and its parents (`parent(kind)`), whose chain
-// passes through `$ref` sites as the model's does. The node view and its parents are both `Place`s.
+// Navigation of the native API rules (design chapter 16 §16.8.3, stages T1 and T2): Redocly's walk contexts and places
+// asked of a node and its parents (`parent(kind)`), whose chain passes through `$ref` sites; the node view, its parents
+// and the v1 rules' model nodes are all `Place`s (the v1 rules' copies of these helpers retired in stage T2).
 
 import { getString, isPathPrefix, type JsonPath, type Segment } from "@aspec/lint-core"
 
@@ -20,8 +20,18 @@ export const rootOf = (node: Place): unknown => {
   return top.value
 }
 
+/** A node with the chain of kind nodes above it (a node view, a parent view, a model node). */
+export interface Chained<P> {
+  readonly kind: string
+  parent(kind?: string): P | undefined
+}
+
 /** The nearest ancestor of `kind`; undefined when none, or when an ancestor of a `stop` kind comes first. */
-export const nearest = (node: Place, kind: string, stop: readonly string[] = []): Place | undefined => {
+export const nearest = <P extends Chained<P>>(
+  node: Chained<P>,
+  kind: string,
+  stop: readonly string[] = [],
+): P | undefined => {
   for (let parent = node.parent(); parent !== undefined; parent = parent.parent()) {
     if (parent.kind === kind) return parent
     if (stop.includes(parent.kind)) return undefined
@@ -46,6 +56,14 @@ export const referencedFrom = (node: Place): Place | undefined => {
   const parent = node.parent()
   if (parent === undefined || getString(parent.value, "$ref") === undefined) return undefined
   return isPathPrefix(parent.path, node.path) ? undefined : parent
+}
+
+/** Where Redocly's walk meets a node: the referencing site of each node reached through `$ref` (`../walk.ts`). */
+export const walkPath = (node: Place): JsonPath => {
+  const site = referencedFrom(node)
+  if (site !== undefined) return walkPath(site)
+  const parent = node.parent()
+  return parent === undefined ? node.path : [...walkPath(parent), ...node.path.slice(parent.path.length)]
 }
 
 /** Redocly's `rawLocation`: the referencing site of a node reached through `$ref`, else the node. */

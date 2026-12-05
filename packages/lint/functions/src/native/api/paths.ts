@@ -20,7 +20,8 @@ import {
   worded,
 } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
-import { nearest, seenSet } from "./walk.ts"
+import { seenSet } from "./walk.ts"
+import { nearest } from "./tree/nav.ts"
 
 /** A check of one path key; `at` is the node the key belongs to (the report is on its key). */
 export type KeyCheck = (key: string, report: (message: string) => void) => void

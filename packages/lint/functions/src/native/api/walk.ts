@@ -1,33 +1,9 @@
-// Redocly's walk on the model (design 13 §13.5): a top-level visitor sees each object once per node type (its first
-// visit wins), a nested visitor `P: { X }` sees the X nodes of the first X level below an active P. The model visits
-// a shared object once per scope with the parent of its first referencing site; these helpers answer the same
-// questions from a node's ancestors.
+// Redocly's walk (design 13 §13.5): a top-level visitor sees each object once per node type (its first visit wins),
+// and its visiting order (the members its type tree declares first). The walk contexts and places asked of a node's
+// ancestors (`nearest`, `underPaths`, `walkPath`, …) are `./tree/nav.ts`', shared by the v1 rules and their ports.
 
-import { getProp, isObjectLike, type JsonPath, type ModelNode } from "@aspec/lint-core"
-import { keysOf, referencedFrom, resolved } from "./support.ts"
-
-/** The nearest ancestor of `kind`; undefined when none, or when an ancestor of a `stop` kind comes first. */
-export const nearest = (node: ModelNode, kind: string, stop: readonly string[] = []): ModelNode | undefined => {
-  for (let parent = node.parent(); parent !== undefined; parent = parent.parent()) {
-    if (parent.kind === kind) return parent
-    if (stop.includes(parent.kind)) return undefined
-  }
-  return undefined
-}
-
-/** Some ancestor (or the node) satisfies the test. */
-export const within = (node: ModelNode, test: (ancestor: ModelNode) => boolean): boolean => {
-  for (let current: ModelNode | undefined = node; current !== undefined; current = current.parent())
-    if (test(current)) return true
-  return false
-}
-
-/** Below `paths` (Redocly's `Paths` visitor context). */
-export const underPaths = (node: ModelNode): boolean => within(node, (ancestor) => ancestor.kind === "oas:Paths")
-
-/** Below `webhooks` (3.1+) or Redocly's 3.0 `x-webhooks` (Redocly's `WebhooksMap` visitor context). */
-export const underWebhooks = (node: ModelNode): boolean =>
-  within(node, (ancestor) => ancestor.path[0] === "webhooks" || ancestor.path[0] === "x-webhooks")
+import { getProp, isObjectLike, type JsonPath } from "@aspec/lint-core"
+import { keysOf, resolved } from "./support.ts"
 
 /** Objects a top-level visitor has seen: `first` is true on the first visit of an object (identity). */
 export const seenSet = (): { first(value: unknown): boolean } => {
@@ -39,14 +15,6 @@ export const seenSet = (): { first(value: unknown): boolean } => {
       return true
     },
   }
-}
-
-/** Where Redocly's walk meets a node: the referencing site of each node reached through `$ref`. */
-export const walkPath = (node: ModelNode): JsonPath => {
-  const site = referencedFrom(node)
-  if (site !== undefined) return walkPath(site)
-  const parent = node.parent()
-  return parent === undefined ? node.path : [...walkPath(parent), ...node.path.slice(parent.path.length)]
 }
 
 /** Redocly walks the members its type tree declares first, in the tree's order: the root's and a path item's. */

@@ -6,7 +6,7 @@
 import { getProp, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { implementation, isRedocly, keysOf, option, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
-import { nearest, underPaths, underWebhooks } from "./walk.ts"
+import { nearest, underPaths, underWebhooks } from "./tree/nav.ts"
 
 export const REDOCLY = "Operation must have at least one `4XX` response."
 export const NATIVE = "Operation has no 4XX response"

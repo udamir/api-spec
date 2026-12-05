@@ -9,7 +9,8 @@ import { missing, notAllowed, quote, quoteList } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
 import { implementation, isRedocly, oasVersion, printed, resolved, resolveRef, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
-import { nearest, seenSet } from "./walk.ts"
+import { seenSet } from "./walk.ts"
+import { nearest } from "./tree/nav.ts"
 
 const prefixesText = (prefixes: readonly string[]): string => {
   const wrapped = prefixes.map((prefix) => `\`${prefix}\``)
