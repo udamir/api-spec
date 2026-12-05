@@ -188,7 +188,14 @@ export const protoapi: Format = define(
   { family: "protoapi", version: "0" },
 )
 
-/** Every known format, most specific last within a family (Spectral's export order, then ProtoAPI). */
+/** GraphAPI 1.0 (gqlapi 0.6 documents): a plain object whose `graphapi` member is a string. */
+export const graphapi: Format = define(
+  "GraphAPI 1.x",
+  (document) => isSpectralPlainObject(document) && typeof document["graphapi"] === "string",
+  { family: "graphapi", version: "1.0" },
+)
+
+/** Every known format, most specific last within a family (Spectral's export order, then ProtoAPI and GraphAPI). */
 export const ALL_FORMATS: readonly Format[] = [
   oas2,
   oas3,
@@ -215,6 +222,7 @@ export const ALL_FORMATS: readonly Format[] = [
   jsonSchemaDraft2020_12,
   arazzo1_0,
   protoapi,
+  graphapi,
 ]
 
 /** The formats of `formats` (default: every known format) that match the document, in the order given. */
@@ -228,9 +236,12 @@ export const detectFormats = (
   return found
 }
 
-const FAMILY_ORDER: readonly FormatFamily[] = ["protoapi", "openapi", "asyncapi", "arazzo", "json-schema"]
+const FAMILY_ORDER: readonly FormatFamily[] = ["protoapi", "graphapi", "openapi", "asyncapi", "arazzo", "json-schema"]
 
-/** The API family of detected formats: ProtoAPI, OpenAPI, AsyncAPI, Arazzo, JSON Schema in that priority, else `unknown`. */
+/**
+ * The API family of detected formats: ProtoAPI, GraphAPI, OpenAPI, AsyncAPI, Arazzo, JSON Schema in that priority,
+ * else `unknown`.
+ */
 export const familyOf = (formats: Iterable<Format>): FormatFamily => {
   const families = new Set<FormatFamily>()
   for (const format of formats) {

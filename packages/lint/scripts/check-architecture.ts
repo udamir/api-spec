@@ -2,8 +2,8 @@
 //
 // 1. Every workspace import in `src` is declared in the package's dependencies, and the package graph is acyclic.
 // 2. The module import graph inside each package is acyclic.
-// 3. Startup-path rules (design P7): no Spectral, nimma or lodash import in any `src` file, and Ajv, protoapi and
-//    `@bufbuild/protobuf` and `@aspec/lint-functions/native` only through dynamic `import()`.
+// 3. Startup-path rules (design P7): no Spectral, nimma or lodash import in any `src` file, and Ajv, protoapi,
+//    `@bufbuild/protobuf`, graphql, gqlapi and `@aspec/lint-functions/native` only through dynamic `import()`.
 // 4. Browser rule: no module the `@aspec/lint/embed` entry loads (static or dynamic imports, workspace packages
 //    followed, `@aspec/jv/examples` and `@aspec/lint-engine/tree` included, type-only imports skipped) imports a Node
 //    built-in (`scripts/browser-embed.ts` runs it in Chromium).
@@ -64,7 +64,21 @@ const dynamicImports = (text: string): string[] => [...text.matchAll(DYNAMIC)].m
 const FORBIDDEN = [/^@stoplight\/spectral-/, /^nimma/, /^lodash/, /^@stoplight\/json/, /^ajv/]
 // the native rule ports (C4) load only when a configuration selects a Redocly- or native-profile cell; the Redocly
 // formats (C6) only when one is written
-const LAZY_ONLY = [/^protoapi/, /^@bufbuild\//, /^@aspec\/lint-functions\/native/, /^@aspec\/lint-reporters\/redocly/]
+const LAZY_ONLY = [
+  /^protoapi/,
+  /^@bufbuild\//,
+  /^graphql(?:\/|$)/,
+  /^gqlapi/,
+  /^@aspec\/lint-functions\/native/,
+  /^@aspec\/lint-reporters\/redocly/,
+]
+
+/** True when every static import of `spec` in the text is type-only (`import type { … } from "spec"`). */
+const isTypeOnly = (text: string, spec: string): boolean => {
+  const quoted = spec.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")
+  const all = new RegExp(`(?:^|\\n)\\s*(?:import|export)(\\s+type)?\\s[^"';]*?from\\s*["']${quoted}["']`, "g")
+  return [...text.matchAll(all)].every((match) => match[1] !== undefined)
+}
 
 const packageOf = (specifier: string, names: Set<string>): string | undefined => {
   const parts = specifier.split("/")
@@ -78,11 +92,7 @@ const checkImports = (pkg: Pkg, file: string, names: Set<string>, graph: Map<str
   for (const spec of staticImports(text)) {
     if (FORBIDDEN.some((re) => re.test(spec))) errors.push(`${where}: forbidden import ${spec}`)
     // the facade's entries are separate load paths: `@aspec/lint/reporters/redocly` is the Redocly formats' own entry
-    if (
-      pkg.dir !== ROOT &&
-      LAZY_ONLY.some((re) => re.test(spec)) &&
-      !/^import type /m.test(text.slice(text.indexOf(spec) - 200, text.indexOf(spec)))
-    )
+    if (pkg.dir !== ROOT && LAZY_ONLY.some((re) => re.test(spec)) && !isTypeOnly(text, spec))
       errors.push(`${where}: ${spec} must be imported lazily with import()`)
     const target = packageOf(spec, names)
     if (target === undefined || target === pkg.name) continue

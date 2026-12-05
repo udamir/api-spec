@@ -1,7 +1,9 @@
-// Public API: text → ParsedDocument for JSON and YAML (Spectral-identical), `.proto` modules and buf images.
+// Public API: text → ParsedDocument for JSON and YAML (Spectral-identical), GraphQL SDL (as GraphAPI), `.proto` modules
+// and buf images.
 
 export type * from "./types.ts"
 export { parseDocument, spectralParserFor, type ParseDocumentOptions } from "./document.ts"
+export { isGraphqlSource, looksLikeSdl, parseGraphql, type GraphqlDocument } from "./graphql/document.ts"
 export { parseJson } from "./json.ts"
 export { parseYaml } from "./yaml.ts"
 export { redoclyLocator, type LineCol, type RedoclyLocate } from "./redocly-locate.ts"

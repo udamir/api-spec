@@ -201,6 +201,12 @@ importers:
       api-ref-bundler:
         specifier: 1.1.0
         version: 1.1.0
+      gqlapi:
+        specifier: 0.6.0
+        version: 0.6.0(graphql@16.15.0)
+      graphql:
+        specifier: 16.15.0
+        version: 16.15.0
       json-crawl:
         specifier: 1.3.0
         version: 1.3.0
@@ -350,6 +356,12 @@ importers:
       '@stoplight/yaml-ast-parser':
         specifier: 0.0.50
         version: 0.0.50
+      gqlapi:
+        specifier: 0.6.0
+        version: 0.6.0(graphql@16.15.0)
+      graphql:
+        specifier: 16.15.0
+        version: 16.15.0
       protoapi:
         specifier: 0.1.0
         version: 0.1.0(@bufbuild/protobuf@2.17.0)

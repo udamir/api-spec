@@ -16,6 +16,8 @@
   "dependencies": {
     "@aspec/lint-core": "workspace:*",
     "@stoplight/yaml-ast-parser": "0.0.50",
+    "gqlapi": "0.6.0",
+    "graphql": "16.15.0",
     "protoapi": "0.1.0"
   },
   "engines": {

@@ -1,11 +1,12 @@
-// What `lint` reads: a JSON or YAML document (one unit), `.proto` files, a `buf.yaml` or a directory (one unit per
-// protobuf module), text, or a document parsed by the host.
+// What `lint` reads: a JSON or YAML document (one unit), a GraphQL schema (`.graphql`, `.gql`, `.graphqls`, or SDL
+// text: one GraphAPI unit), `.proto` files, a `buf.yaml` or a directory (one unit per protobuf module), text, or a
+// document parsed by the host.
 
 import { readFile, stat } from "node:fs/promises"
 import { availableParallelism } from "node:os"
 import { basename, dirname, extname, resolve } from "node:path"
 import { errorMessage, AspecLintError, type ParsedDocument } from "@aspec/lint-core"
-import { loadProtoModules, type ProtoDocument } from "@aspec/lint-adapters"
+import { isGraphqlSource, loadProtoModules, looksLikeSdl, parseGraphql, type ProtoDocument } from "@aspec/lint-adapters"
 import { parseText } from "./inline-ignore.ts"
 import type { LintInput, LintOptions } from "./types.ts"
 
@@ -71,8 +72,20 @@ const readPath = async (path: string, options: LintOptions): Promise<Unit[]> => 
     throw unreadable(error)
   }
   if (directory || isProtoPath(file)) return protoUnits([file], options)
-  return [unitOf(parseText(await readText(file, options.encoding), file))]
+  const text = await readText(file, options.encoding)
+  return [unitOf(isGraphqlSource(file) ? await parseGraphql(text, file) : parseText(text, file))]
 }
+
+const JSON_OR_YAML = /\.(?:json|ya?ml)$/i
+
+/**
+ * Text as a unit: GraphQL SDL (by its source name, or by its first definition when the source is not named as JSON or
+ * YAML), else a JSON or YAML document.
+ */
+const textUnits = async (text: string, source: string | null): Promise<Unit[]> =>
+  isGraphqlSource(source) || (!JSON_OR_YAML.test(source ?? "") && looksLikeSdl(text))
+    ? [unitOf(await parseGraphql(text, source))]
+    : [unitOf(parseText(text, source))]
 
 /** The absolute path of an input named by its path (`"file"`, `{ file }`); undefined for any other input. */
 export const inputPath = (input: LintInput, options: LintOptions): string | undefined => {
@@ -83,7 +96,7 @@ export const inputPath = (input: LintInput, options: LintOptions): string | unde
 /** The absolute path of an input whose results can be cached: a JSON or YAML document named by its path. */
 export const cachedPath = (input: LintInput, options: LintOptions): string | undefined => {
   const file = inputPath(input, options)
-  return file === undefined || isProtoPath(file) ? undefined : file
+  return file === undefined || isProtoPath(file) || isGraphqlSource(file) ? undefined : file
 }
 
 /** The units of an input, in order. */
@@ -95,6 +108,6 @@ export const readInput = (input: LintInput, options: LintOptions): Promise<Unit[
       input.proto.map((path) => resolve(options.cwd ?? process.cwd(), path)),
       options,
     )
-  if ("text" in input) return Promise.resolve([unitOf(parseText(input.text, input.source ?? null))])
+  if ("text" in input) return textUnits(input.text, input.source ?? null)
   return Promise.resolve([unitOf(input.document)])
 }

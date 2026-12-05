@@ -12,6 +12,7 @@ import {
   type BufModuleRuleset,
   type LoadedRuleset,
 } from "@aspec/lint-loader"
+import { graphapi } from "@aspec/lint-model"
 import type { CompatMode } from "@aspec/lint-rulesets"
 import {
   asLoaded,
@@ -97,11 +98,30 @@ const protoRuleset = async (selection: Selection, unit: Unit, proto: NonNullable
   return fromChoice(selection.given ?? PROTOAPI, unit, [])
 }
 
-/** The ruleset of one unit; `referenced` are the other documents its bundle read (location overrides need them). */
-export const rulesetFor = async (selection: Selection, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
-  if (unit.proto !== undefined) return protoRuleset(selection, unit, unit.proto)
+const withGraphapi = new WeakMap<Ruleset, Ruleset>()
+
+/**
+ * The ruleset for a GraphAPI document (a GraphQL schema): its rules, with the GraphAPI format registered, so the
+ * document is recognized and the rules without formats (declarative rules on canonical kinds, universal native rules)
+ * run on its kind tree; the rules of the other formats do not apply.
+ */
+export const forGraphapi = (ruleset: Ruleset): Ruleset => {
+  if (ruleset.formats.includes(graphapi)) return ruleset
+  let found = withGraphapi.get(ruleset)
+  if (found === undefined) withGraphapi.set(ruleset, (found = { ...ruleset, formats: [...ruleset.formats, graphapi] }))
+  return found
+}
+
+const choose = async (selection: Selection, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
   const choice = selection.given ?? selection.discovered
   if (choice !== undefined) return fromChoice(choice, unit, referenced)
   if (selection.defaults) return defaultRuleset(unit.document.data, selection.compat)
   throw new AspecLintError("ruleset-not-found", "No ruleset has been found")
+}
+
+/** The ruleset of one unit; `referenced` are the other documents its bundle read (location overrides need them). */
+export const rulesetFor = async (selection: Selection, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
+  if (unit.proto !== undefined) return protoRuleset(selection, unit, unit.proto)
+  const ruleset = await choose(selection, unit, referenced)
+  return graphapi(unit.document.data, unit.document.source) ? forGraphapi(ruleset) : ruleset
 }

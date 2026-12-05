@@ -68,12 +68,16 @@ const toTree = (entry: BuiltinTree): KindTree => {
 
 /** The built-in kind tree of a tree key (`openapi 3.1`, `asyncapi 2.6`, `protoapi 0`), built once per process. */
 export const builtinTree = (key: string): KindTree | undefined => {
+  if (key === GRAPHAPI_KEY) return graphapiKinds()
   const entry = BUILTIN_TREES.get(key)
   if (entry === undefined) return undefined
   let tree = trees.get(entry)
   if (tree === undefined) trees.set(entry, (tree = toTree(entry)))
   return tree
 }
+
+/** The tree key of GraphAPI documents (`graphapi 1.0`): the hand-written tree. */
+const GRAPHAPI_KEY = "graphapi 1.0"
 
 let graphapi: KindTree | undefined
 

@@ -282,7 +282,9 @@ export class FileLinter implements Linter {
     { used, tally, trace }: { used: RuleInfo[]; tally: Tally; trace?: Trace },
   ): Promise<Result[]> {
     const document = unit.document
-    const reading = unit.proto === undefined ? bundleOptions(this.options, trace) : closedBundle
+    // a protobuf module and a GraphQL schema read no other file
+    const reading =
+      unit.proto === undefined && !("graphql" in document) ? bundleOptions(this.options, trace) : closedBundle
     const bundled = await bundle(document, reading)
     if (trace !== undefined) for (const id of bundled.missing) trace.set(id, trace.get(id))
     const referenced = [...bundled.sources.keys()].filter((source) => source !== document.source)

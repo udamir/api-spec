@@ -19,7 +19,7 @@ import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
 import { exactFilter, type ExactFilter } from "./exact.ts"
 import { runNative } from "./native.ts"
 import { sourceIndex } from "./places.ts"
-import { planFor, type Formats, type RulePlan } from "./plan.ts"
+import { COLLECTED_REFERENCES, planFor, type Formats, type RulePlan } from "./plan.ts"
 import { prepareResults } from "./prepare.ts"
 import { toResult, type ReportEnv } from "./report.ts"
 import type * as TreeRouteModule from "./tree-route.ts"
@@ -64,7 +64,7 @@ const start = (bundle: Bundle, ruleset: Ruleset, options: LintOptions): Run => {
   const base = { ruleset, entry, options }
   let formats = detect(entry.data, base)
   let plan = planFor(ruleset, formats)
-  const dereferenced = plan.family !== "protoapi"
+  const dereferenced = !COLLECTED_REFERENCES.has(plan.family)
   if (dereferenced && (plan.needsResolved || rootIsRef(entry.data))) {
     formats = detect(inventory.resolved, base)
     plan = planFor(ruleset, formats)

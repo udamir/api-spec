@@ -73,12 +73,15 @@ const AGGREGATED = new Set<RedoclyFormatName>(["checkstyle", "junit"])
 const totalsOf = (lib: typeof Redocly, results: readonly LintResult[], ignored: number): Redocly.RedoclyTotals =>
   lib.redoclyTotals(results, ignored)
 
-/** Redocly's positions from the sources' YAML ASTs (JSON and YAML documents; a protobuf source keeps its ranges). */
+/** Sources that are not JSON or YAML text: protobuf files and GraphQL schemas keep their own ranges. */
+const NOT_YAML = /\.(?:proto|graphql|graphqls|gql)$/i
+
+/** Redocly's positions from the sources' YAML ASTs (JSON and YAML documents; other sources keep their ranges). */
 const locatorOf = (run: RedoclyRun): NonNullable<Redocly.RedoclyFormatOptions["locate"]> => {
   const locators = new Map<string, RedoclyLocate | undefined>()
   return (source, path, onKey) => {
     if (!locators.has(source)) {
-      const text = /\.proto$/i.test(source) ? undefined : run.texts.get(source)
+      const text = NOT_YAML.test(source) ? undefined : run.texts.get(source)
       locators.set(source, text === undefined ? undefined : redoclyLocator(text))
     }
     return locators.get(source)?.(path, onKey)

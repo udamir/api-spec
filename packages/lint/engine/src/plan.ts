@@ -121,6 +121,9 @@ const addCompat = (builder: Builder, rule: SpectralRule, formats: Formats): void
   }
 }
 
+/** The families whose references are collected, never followed: their documents are never dereferenced. */
+export const COLLECTED_REFERENCES: ReadonlySet<FormatFamily> = new Set(["protoapi", "graphapi"])
+
 const nativeApplies = (rule: NativeRule, family: FormatFamily): boolean =>
   rule.families === null || rule.families.includes(family)
 
@@ -133,7 +136,7 @@ const buildPlan = (ruleset: Ruleset, formats: Formats): RulePlan => {
     else if (nativeApplies(rule, family)) builder.native.push(rule)
   }
   const needsResolved =
-    family !== "protoapi" &&
+    !COLLECTED_REFERENCES.has(family) &&
     (builder.resolved.expressions.length > 0 || builder.native.some((rule) => rule.needs === "resolved"))
   return { family, ...builder, needsResolved }
 }

@@ -34,6 +34,7 @@ export {
   oas3_0,
   oas3_1,
   oas3_2,
+  graphapi,
   protoapi,
   versionOf,
 } from "./formats.ts"

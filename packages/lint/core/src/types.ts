@@ -77,7 +77,7 @@ export interface RelatedLocation {
 export type Format = ((document: unknown, source?: string | null) => boolean) & { readonly displayName: string }
 
 /** The API style a format belongs to. */
-export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "json-schema" | "arazzo" | "unknown"
+export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "graphapi" | "json-schema" | "arazzo" | "unknown"
 
 /** What parsing found besides the data, so later stages do not walk the document again (design P5). */
 export interface DocumentIndex {
