@@ -374,3 +374,27 @@ describe("programs", () => {
     expect(hasDeep({ visit: () => {}, "/a": {} })).toBe(false)
   })
 })
+
+describe("the entry", () => {
+  it("exposes the tree engine", async () => {
+    const entry = await import("./index.ts")
+    expect(entry.runTree).toBe(runTree)
+    expect(Object.keys(entry).sort()).toEqual(
+      [
+        "Compiler",
+        "Frame",
+        "Kernel",
+        "STATE_LIMIT",
+        "Sink",
+        "TreeRun",
+        "V1Host",
+        "Walker",
+        "adaptNative",
+        "adaptNatives",
+        "programFor",
+        "runTree",
+        "treeRule",
+      ].sort(),
+    )
+  })
+})

@@ -3,8 +3,8 @@
 // program runs on json-crawl. A `$ref` to the document root (`#`) cannot be a json-crawl `follow` (it has no parent):
 // such targets are not visited in this variant and are counted.
 
-import type { Frame, TreeRunInput, Walker, WalkKernel } from "@aspec/lint-engine"
-import { programFor, TreeRun } from "@aspec/lint-engine"
+import type { Frame, TreeRunInput, Walker, WalkKernel } from "@aspec/lint-engine/tree"
+import { programFor, TreeRun } from "@aspec/lint-engine/tree"
 
 interface CrawlState {
   readonly parent: Frame | null
