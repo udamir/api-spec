@@ -179,6 +179,16 @@ export interface RuleDefinition<S = unknown, O extends Options = Options> {
   readonly locations?: RuleLocations
 }
 
+// A v1 native rule may carry its port to the tree-rule API (design chapter 16 §16.8.3, stage T1): the tree engine runs
+// the port, the model engine keeps running `check` (the oracle of the engine differential) until T7 removes the v1 API.
+// Declared here, next to `RuleDefinition`, so the two type modules do not import each other.
+declare module "./ruleset-types.ts" {
+  interface NativeRule<S> {
+    /** The rule as a tree rule: the tree engine runs it instead of adapting `check`. */
+    readonly tree?: RuleDefinition
+  }
+}
+
 /** The internal IR of a tree rule: the ruleset fields of every rule plus the definition. */
 export interface TreeRule extends RuleBase {
   readonly type: "tree"

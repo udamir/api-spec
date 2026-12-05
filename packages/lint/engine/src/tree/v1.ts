@@ -133,9 +133,14 @@ const finalize = (ctx: RuleContext): void => {
 
 const adapted = new WeakMap<NativeRule, TreeRule>()
 
-/** A v1 native rule as a tree rule (one per rule object): its kinds, every (value, kind, scope) node visited. */
+/**
+ * A v1 native rule as a tree rule (one per rule object): its port when it carries one (`NativeRule.tree`), else its
+ * kinds with every (value, kind, scope) node visited.
+ */
 export const adaptNative = (rule: NativeRule): TreeRule => {
   let tree = adapted.get(rule)
+  if (tree === undefined && rule.tree !== undefined)
+    tree = { ...rule, type: "tree", rule: rule.tree, versions: rule.tree.versions ?? null }
   if (tree === undefined) {
     tree = {
       ...rule,

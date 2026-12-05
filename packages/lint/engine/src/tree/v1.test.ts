@@ -131,6 +131,9 @@ describe("v1 native rules on the tree engine", () => {
   })
 })
 
+const messages = (results: LintResult[] | undefined): string[] =>
+  (results ?? []).filter((result) => result.code === "op").map((result) => result.message)
+
 describe("the adapter", () => {
   it("adapts a rule and a list once", () => {
     const rule = nativeRule("a", ["Api"])
@@ -138,6 +141,25 @@ describe("the adapter", () => {
     expect(adaptNative(rule)).toMatchObject({ type: "tree", name: "a", versions: null, families: null })
     const list = [rule]
     expect(adaptNatives(list)).toBe(adaptNatives(list))
+  })
+
+  it("runs a rule's port to the tree-rule API instead of adapting `check`", async () => {
+    const port = defineRule({
+      id: "op",
+      severity: "warn",
+      kinds: ["oas:Operation"],
+      visit: (node, ctx) => ctx.report({ message: `tree ${String(node.key)}` }),
+    })
+    const rule = nativeRule("op", ["oas:Operation"], {
+      check: (node, context) => context.report({ message: `model ${String(node.key)}` }),
+      tree: port,
+    })
+    expect(adaptNative(rule)).toMatchObject({ type: "tree", name: "op", rule: port, versions: null })
+    const [model, tree] = await both([rule])
+    expect(messages(model)).toEqual(["model get"])
+    expect(messages(tree)).toEqual(["tree get"])
+    const versioned = nativeRule("v", ["Api"], { tree: { ...port, versions: ["oas3_0"] } })
+    expect(adaptNative(versioned).versions).toEqual(["oas3_0"])
   })
 
   it("does nothing outside a tree run", () => {
