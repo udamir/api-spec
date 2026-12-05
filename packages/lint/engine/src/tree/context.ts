@@ -44,7 +44,7 @@ const NO_PLACES: readonly RawPlace[] = []
 
 /** The place a report or a related place names: `at` (default: the visited node) and `path` below it. */
 const pathOf = (place: ReportPlace, env: ReportEnv): JsonPath => {
-  const base = place.at ?? (env.walking ? env.view.path : EMPTY)
+  const base = place.at ?? (env.walking ? env.view.writtenPath : EMPTY)
   return place.path === undefined || place.path.length === 0 ? base : [...base, ...place.path]
 }
 

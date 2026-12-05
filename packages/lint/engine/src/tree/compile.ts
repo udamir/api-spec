@@ -5,7 +5,7 @@
 
 import type { TreeRule } from "@aspec/lint-core"
 import { childPosition, type KindNode, type KindTree } from "@aspec/lint-kinds"
-import { childPositions, namedKeys, NO_POSITIONS, positionsKey, type Position } from "./paths.ts"
+import { childPositions, namedKeys, NO_POSITIONS, positionsKey, writtenPosition, type Position } from "./paths.ts"
 import { applies, kindTargets, targetNames, type Bound, type RuleRt } from "./rules.ts"
 import { NO_BOUND, State, type StateHost } from "./state.ts"
 
@@ -70,7 +70,9 @@ export class Compiler implements StateHost {
       runs.push(rule)
       this.#index(rule)
       const paths = def.paths?.[tree.family]
-      if (paths !== undefined) roots.push({ tree: paths, deep: false, rule })
+      const follow = def.follow === "resolved"
+      if (paths !== undefined) roots.push({ tree: paths, deep: false, rule, follow })
+      for (const root of ir.roots?.[tree.family] ?? []) roots.push({ tree: root, deep: false, rule, follow })
     }
     this.rules = runs
     this.root = this.state(tree.root, roots)
@@ -220,6 +222,35 @@ export class Compiler implements StateHost {
     if (state.pathState === undefined)
       state.pathState = state.positions.length === 0 ? null : this.state(undefined, state.positions)
     return state.pathState
+  }
+
+  /** The state without its `follow` positions (what sees a `$ref` object as written); null when nothing is left. */
+  writtenPart(state: State): State | null {
+    if (state.writtenState === undefined)
+      state.writtenState = this.#part(
+        state.struct,
+        state.positions.filter((p) => !p.follow),
+      )
+    return state.writtenState
+  }
+
+  /** The `follow` positions of a state alone (what continues into the target of a `$ref`). */
+  followPart(state: State): State {
+    state.followState ??= this.state(
+      undefined,
+      state.positions.filter((p) => p.follow),
+    )
+    return state.followState
+  }
+
+  /** The state with its `follow` positions as written ones (raw data of the resolved tree below). */
+  asWritten(state: State): State {
+    state.rawState ??= this.state(state.struct, state.positions.map(writtenPosition))
+    return state.rawState
+  }
+
+  #part(struct: KindNode | undefined, positions: readonly Position[]): State | null {
+    return struct === undefined && positions.length === 0 ? null : this.state(struct, positions)
   }
 
   /** The state of a reference target outside every known position: the base position, no path positions. */

@@ -24,6 +24,10 @@ export interface SiteRef {
 export interface ViewHost {
   /** The path of the node being visited (a fresh array). */
   currentPath(): JsonPath
+  /** Where the node being visited is written (a fresh array; differs below a followed `$ref`). */
+  writtenPath(): JsonPath
+  /** The node is below a followed `$ref` target of `follow: "resolved"` positions. */
+  followed(): boolean
   /** The `$ref` as written in its file at a path of the bundle; undefined when the host knows none there. */
   writtenRef(path: JsonPath): WrittenReference | undefined
 }
@@ -63,11 +67,11 @@ export class View implements NodeView {
   }
 
   get writtenPath(): JsonPath {
-    return this.host.currentPath()
+    return this.host.writtenPath()
   }
 
   get followed(): boolean {
-    return throughReference(this.above)
+    return throughReference(this.above) || this.host.followed()
   }
 
   parent(kind?: string): ParentView | undefined {

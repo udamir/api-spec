@@ -6,6 +6,7 @@
 
 import { itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
 import type { Compiler } from "./compile.ts"
+import { isResolvedFollow, type ResolvedFollow } from "./follow-walk.ts"
 import type { Frame } from "./frame.ts"
 import type { State } from "./state.ts"
 import type { FollowTarget, Walker } from "./walker.ts"
@@ -28,12 +29,21 @@ class Level {
   scope = 0
   /** Path length of the children's container. */
   depth = 0
-  /** A pending `$ref` target (the level has no children of its own). */
-  follow: FollowTarget | null = null
+  /** A pending `$ref` target, or a target of `follow` positions (the level has no children of its own). */
+  follow: FollowTarget | ResolvedFollow | null = null
   /** The path (and its length) to restore when the level closes (it held a follow target's subtree). */
   restore: Segment[] | null = null
   restoreDepth = 0
+  /** The target of `follow` positions whose subtree the level holds: its walk state is restored when it closes. */
+  closing: ResolvedFollow | null = null
+  /** It recorded the target's calls. */
+  recording = false
+  restoreBase: JsonPath | null = null
+  restoreBaseDepth = 0
 }
+
+/** A level holding a target has no container of its own (`isOpen`). */
+const NONE: object = Object.freeze({})
 
 export class Kernel {
   readonly #walker: Walker
@@ -46,6 +56,13 @@ export class Kernel {
   constructor(walker: Walker, compiler: Compiler) {
     this.#walker = walker
     this.#compiler = compiler
+    walker.followWalk?.drivenBy(this)
+  }
+
+  /** True when the object is the container of an open level: its dereference is in progress. */
+  isOpen(value: object): boolean {
+    for (let i = 0; i <= this.#top; i++) if (this.#levels[i]?.container === value) return true
+    return false
   }
 
   /** Walks `root` from the program's root state. */
@@ -90,12 +107,21 @@ export class Kernel {
     this.#after(walker.enter(rules))
   }
 
-  /** After a node's step: its children's level, then its follow target on top (visited first). */
+  /**
+   * After a node's step: its children's level, then its follow target on top, the target of its `follow` positions
+   * above (each visited before the children).
+   */
   #after(descends: boolean): void {
     const walker = this.#walker
     const follow = walker.follow
     if (descends) this.#open(walker.childContainer, walker.depth, walker.childRules)
     if (follow !== null) this.#push(follow.rules).follow = follow
+    if (walker.resolved !== null) this.#pushResolved(walker.resolved)
+  }
+
+  #pushResolved(target: ResolvedFollow): void {
+    this.#walker.resolved = null
+    this.#push(target.rules).follow = target
   }
 
   #push(rules: State): Level {
@@ -142,16 +168,58 @@ export class Kernel {
       this.#walker.segs = level.restore
       this.#walker.depth = level.restoreDepth
     }
+    if (level.closing !== null) this.#closeResolved(level)
+  }
+
+  /** Visits the target of `follow` positions at its site's path (or replays what was recorded below it). */
+  #visitResolved(level: Level, target: ResolvedFollow): void {
+    const walker = this.#walker
+    const walk = walker.followWalk
+    /* v8 ignore next -- a walker answers a target only when it follows references */
+    if (walk === null) return
+    level.closing = target
+    level.recording = false
+    level.restoreBase = walk.base
+    level.restoreBaseDepth = walk.baseDepth
+    walk.base = target.written
+    walk.baseDepth = target.depth
+    const recorded = walk.recorded(target.value, target.rules)
+    if (recorded !== undefined) {
+      walker.replay(recorded, target.depth)
+      walk.nest(recorded, target.depth, walker.segs)
+      return
+    }
+    level.recording = walk.start(target.value, target.rules, target.depth)
+    walker.depth = target.depth
+    walker.value = target.value
+    walker.key = target.key
+    walker.container = target.container
+    walker.parent = target.parent
+    walker.scope = target.scope
+    walker.keep = false
+    this.#after(walker.enter(target.rules))
+  }
+
+  #closeResolved(level: Level): void {
+    level.closing = null
+    const walk = this.#walker.followWalk
+    /* v8 ignore next -- only a walk that follows references opens such a level */
+    if (walk === null) return
+    if (level.recording) walk.end(this.#walker.segs)
+    walk.base = level.restoreBase
+    walk.baseDepth = level.restoreBaseDepth
   }
 
   /** Visits a `$ref` target at its written path; the level stays open to restore the path after its subtree. */
-  #visitFollow(level: Level, follow: FollowTarget): void {
+  #visitFollow(level: Level, follow: FollowTarget | ResolvedFollow): void {
     const walker = this.#walker
     level.follow = null
-    level.restore = walker.segs
-    level.restoreDepth = walker.depth
+    level.container = NONE
     level.index = 0
     level.length = 0
+    if (isResolvedFollow(follow)) return this.#visitResolved(level, follow)
+    level.restore = walker.segs
+    level.restoreDepth = walker.depth
     walker.segs = pathCopy(follow.path)
     walker.depth = follow.path.length
     walker.value = follow.value

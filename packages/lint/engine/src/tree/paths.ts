@@ -11,6 +11,8 @@ export interface Position {
   /** A `"/**"` subtree: active at every descendant. */
   readonly deep: boolean
   readonly rule: RuleRt
+  /** `follow: "resolved"`: the position continues into the target of a `$ref` instead of seeing the `$ref` object. */
+  readonly follow: boolean
 }
 
 export const NO_POSITIONS: readonly Position[] = []
@@ -27,7 +29,7 @@ const treeId = (tree: PathTree): number => {
 /** An identity of a position set (the order of positions does not matter). */
 export const positionsKey = (positions: readonly Position[]): string =>
   positions
-    .map((p) => `${p.rule.index}${p.deep ? "d" : ":"}${treeId(p.tree)}`)
+    .map((p) => `${p.rule.index}${p.deep ? "d" : ":"}${p.follow ? "f" : ""}${treeId(p.tree)}`)
     .sort()
     .join(",")
 
@@ -63,9 +65,9 @@ export const childPositions = (positions: readonly Position[], key: string | num
   for (const p of positions) {
     if (p.deep) (out ??= []).push(p)
     const child = pathChild(p.tree, key)
-    if (child !== undefined) (out ??= []).push({ tree: child, deep: false, rule: p.rule })
+    if (child !== undefined) (out ??= []).push({ tree: child, deep: false, rule: p.rule, follow: p.follow })
     const deep = at(p.tree, "**")
-    if (deep !== undefined) (out ??= []).push({ tree: deep, deep: true, rule: p.rule })
+    if (deep !== undefined) (out ??= []).push({ tree: deep, deep: true, rule: p.rule, follow: p.follow })
   }
   return out
 }
@@ -82,4 +84,14 @@ export const namedKeys = (rules: object, keys: Set<string>, prefixes: Set<string
     }
   }
   return indexes
+}
+
+const asWritten = new WeakMap<Position, Position>()
+
+/** A `follow` position as a written one (below a `$ref` the dereference keeps as written); others unchanged. */
+export const writtenPosition = (p: Position): Position => {
+  if (!p.follow) return p
+  let written = asWritten.get(p)
+  if (written === undefined) asWritten.set(p, (written = { tree: p.tree, deep: p.deep, rule: p.rule, follow: false }))
+  return written
 }

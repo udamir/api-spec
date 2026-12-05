@@ -15,7 +15,10 @@ import {
 } from "@aspec/lint-core"
 import type { Compiler } from "./compile.ts"
 import type { RuleCtx } from "./context.ts"
+import type { FollowWalk, ResolvedFollow } from "./follow-walk.ts"
+import { isRefNode } from "./followed.ts"
 import { Frame, type FrameHost } from "./frame.ts"
+import { isNested, type Entry } from "./record.ts"
 import type { Bound } from "./rules.ts"
 import { slotOf, type State } from "./state.ts"
 import { place, type View } from "./view.ts"
@@ -103,23 +106,28 @@ export class Walker {
   follow: FollowTarget | null = null
   /** The frame the node is (or was memoized as): a followed target's frame for its site. */
   entered: Frame | null = null
+  /** The target `follow` positions continue into at the node (a `$ref` object), visited next at the node's path. */
+  resolved: ResolvedFollow | null = null
+  /** How the walk follows references; null: `follow` positions see every `$ref` object as written. */
+  readonly followWalk: FollowWalk | null
   readonly #memo = new Map<object, Frame>()
   #head: Frame | undefined = undefined
   readonly #resolved = new Map<string, Resolved | null>()
   readonly #resolvedSiblings = new Map<string, Resolved | null>()
   readonly #positional = new Map<Resolved, State | null>()
 
-  constructor(env: WalkerEnv) {
+  constructor(env: WalkerEnv, followWalk: FollowWalk | null = null) {
     this.env = env
     this.host = env.frames
     this.childRules = env.compiler.root
+    this.followWalk = followWalk
   }
 
   /** The step at the cursor's node: true when the walk descends into its children (`childRules`, …). */
   enter(state: State): boolean {
     this.follow = null
     this.entered = null
-    const settled = state.dynamic ? this.env.compiler.settle(state, this.value, this.container) : state
+    const settled = state.dynamic ? this.#settle(state) : state
     if (settled === null) return false
     const value = this.value
     if (!isObjectLike(value)) return this.#primitive(settled)
@@ -128,6 +136,86 @@ export class Walker {
     if (Array.isArray(value)) return this.#pathOnly(settled, null, true)
     const ref = settled.deref ? refOf(value, settled.refSiblings) : undefined
     return ref === undefined ? this.#object(settled, value) : this.#site(settled, value, ref)
+  }
+
+  /**
+   * The state of a node at a value-dependent position (`select`, `onArray`), and where `follow` positions see what the
+   * resolved tree has: a member the bundle hoisted is not there, a `$ref` object splits the state.
+   */
+  #settle(state: State): State | null {
+    const settled = this.env.compiler.settle(state, this.value, this.container)
+    const walk = this.followWalk
+    if (settled === null || !settled.follows || walk === null) return settled
+    if (walk.hoisted(this.container, this.key)) return this.env.compiler.writtenPart(settled)
+    const value = this.value
+    return isRefNode(value) ? this.#split(settled, walk, value) : settled
+  }
+
+  /**
+   * At a `$ref` object: the `follow` positions continue into the target (visited next, at this path), the others stay;
+   * where the dereference keeps the `$ref` object, every position sees it as written, and its content raw.
+   */
+  #split(state: State, walk: FollowWalk, value: { readonly $ref: string }): State | null {
+    const compiler = this.env.compiler
+    const refs = walk.refs
+    const followed = refs.follow(value, walk.writtenPath(this.segs, this.depth))
+    if (followed === null) return compiler.asWritten(state)
+    const part = compiler.followPart(state)
+    this.resolved = {
+      value: followed.value,
+      written: followed.written,
+      rules: followed.raw ? compiler.asWritten(part) : part,
+      key: this.key,
+      container: this.container,
+      parent: this.parent,
+      scope: this.scope,
+      depth: this.depth,
+    }
+    return compiler.writtenPart(state)
+  }
+
+  /** The node's path as written (below a followed target: the target's written path and the members below it). */
+  writtenPath(): JsonPath {
+    const walk = this.followWalk
+    return walk === null ? this.segs.slice(0, this.depth) : walk.writtenPath(this.segs, this.depth)
+  }
+
+  /** True below a followed target. */
+  get inFollowed(): boolean {
+    return this.followWalk !== null && (this.followWalk.base !== null || this.followWalk.replayWritten !== null)
+  }
+
+  /** Replays the calls recorded below a followed target, under the path of the site (its first `depth` segments). */
+  replay(entries: readonly Entry[], depth: number): void {
+    const walk = this.followWalk
+    /* v8 ignore next -- replay happens only in a walk that follows references */
+    if (walk === null) return
+    walk.replaying++
+    try {
+      this.#replayAll(walk, entries, depth)
+    } finally {
+      walk.replaying--
+      walk.replayWritten = null
+      this.depth = depth
+    }
+  }
+
+  #replayAll(walk: FollowWalk, entries: readonly Entry[], depth: number): void {
+    for (const entry of entries) {
+      const at = depth + entry.rel.length
+      for (let i = 0; i < entry.rel.length; i++) this.segs[depth + i] = itemAt(entry.rel, i)
+      if (isNested(entry)) {
+        this.#replayAll(walk, entry.sub, at)
+        continue
+      }
+      this.depth = at
+      this.value = entry.value
+      this.key = entry.key
+      this.container = entry.container
+      this.scope = entry.scope
+      walk.replayWritten = entry.written
+      this.#dispatch(entry.list, null)
+    }
   }
 
   #stateFor(state: State): number {
@@ -248,6 +336,8 @@ export class Walker {
   }
 
   #dispatch(list: readonly Bound[], frame: Frame | null): void {
+    const walk = this.followWalk
+    if (walk !== null) walk.record(list, this)
     const view = this.env.view
     view.value = this.value
     view.key = this.key
@@ -260,15 +350,20 @@ export class Walker {
       const ctx = contexts[b.rule.index]
       /* v8 ignore next -- every rule of the program has a context */
       if (ctx === undefined) continue
-      let stage = "when"
-      try {
-        if (b.when === undefined || b.when(view, ctx)) {
-          stage = b.call
-          b.visit(view, ctx)
-        }
-      } catch (error) {
-        this.env.failed(b, stage, error)
+      this.#call(b, view, ctx)
+    }
+  }
+
+  /** One visitor at the node: its filter, then the visitor; a throw is the rule's `rule-error`. */
+  #call(b: Bound, view: View, ctx: RuleCtx): void {
+    let stage = "when"
+    try {
+      if (b.when === undefined || b.when(view, ctx)) {
+        stage = b.call
+        b.visit(view, ctx)
       }
+    } catch (error) {
+      this.env.failed(b, stage, error)
     }
   }
 

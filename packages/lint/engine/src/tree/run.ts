@@ -21,6 +21,7 @@ import { Compiler, STATE_LIMIT } from "./compile.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"
 import { RunExamples, SCHEMA_POSITIONS } from "./examples.ts"
 import { kindIndex, type IndexInput } from "./nodes.ts"
+import { FollowWalk, type FollowOptions } from "./follow-walk.ts"
 import type { FrameHost } from "./frame.ts"
 import { Kernel } from "./kernel.ts"
 import { treeRule, type Bound, type RuleRt } from "./rules.ts"
@@ -49,6 +50,11 @@ export interface TreeRunInput {
   readonly v1?: unknown
   /** The bundle's facts of the document (`RuleContext.bundle`, built-in rules; the walk of the bundle only). */
   readonly bundle?: BundleFacts
+  /**
+   * `follow: "resolved"` positions continue into `$ref` targets as Spectral's resolved tree has them (design chapter 16
+   * §16.5.4); absent: they see every `$ref` object as written (a document that is never dereferenced).
+   */
+  readonly follow?: FollowOptions
 }
 
 const KNOWN: ReadonlySet<string> = new Set(["openapi", "asyncapi", "protoapi", "arazzo"])
@@ -114,10 +120,13 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
     this.tagServices = input.tagServices === true
     this.summaryFallback = input.summaryFallback === true
     this.family = familyOf(compiler.tree.family)
-    this.walker = new Walker(this)
+    const follow = input.follow
+    this.walker = new Walker(this, follow === undefined ? null : new FollowWalk(input.root, follow))
     const writtenRef = input.writtenRef
     this.view = new View(compiler.tree.family, compiler.tree.version, {
       currentPath: () => this.walker.segs.slice(0, this.walker.depth),
+      writtenPath: () => this.walker.writtenPath(),
+      followed: () => this.walker.inFollowed,
       writtenRef: (path) => writtenRef?.(path),
     })
     this.contexts = compiler.rules.map((rule) => new RuleCtx(rule, this))

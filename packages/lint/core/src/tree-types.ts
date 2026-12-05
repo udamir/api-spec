@@ -21,8 +21,14 @@ export type Options = Readonly<Record<string, unknown>>
 /** The profile whose messages a run uses (native wording, or a vendor's). */
 export type Profile = "native" | "redocly" | "spectral"
 
-/** `$ref` handling of path targets: as written (the `$ref` object and its member; the target is not entered). */
-export type Follow = "written"
+/**
+ * `$ref` handling of path targets: `"written"` (default) sees the `$ref` object and its member and does not enter the
+ * target; `"resolved"` sees Spectral's resolved tree (`resolved: true`): at a local `$ref` the path continues into the
+ * target (its siblings ignored, the `$ref` object itself not visited), `node.path` is the resolved path (the site's path
+ * and the members below it) and `node.writtenPath` where the value is written; a `$ref` on a cycle is kept as written,
+ * as the dereference keeps it, and members the bundle hoisted from other files are not part of the tree.
+ */
+export type Follow = "written" | "resolved"
 
 /** The `$ref` a node is written as: at a reference site, or where bundling inlined a `$ref` to another file. */
 export interface RefView {
@@ -69,9 +75,9 @@ export interface NodeView {
   /** The catalog version (`oas3_1`, `async2`, `arazzo1`, `graphapi`, `protoapi`). */
   readonly version: string
   readonly scope: Scope
-  /** The path of this visit (fresh array per read). */
+  /** The path of this visit (fresh array per read): the resolved path for `follow: "resolved"` targets. */
   readonly path: JsonPath
-  /** Where the value is written in the bundle (fresh array per read). */
+  /** Where the value is written in the bundle (fresh array per read); differs from `path` below a followed `$ref`. */
   readonly writtenPath: JsonPath
   /** Reached through a `$ref` (a followed target, or a node below one). */
   readonly followed: boolean
@@ -258,4 +264,9 @@ export interface TreeRule extends RuleBase {
   readonly versions: readonly string[] | null
   /** Called with the rule's context right after its `create` (the v1 adapter reports its `create` failure there). */
   readonly start?: (ctx: RuleContext) => void
+  /**
+   * More path trees per API type, each a position of its own (not merged with the others, so an exact key of one does
+   * not hide the `"/*"` of another): converted Spectral rules, one tree per `given` expression.
+   */
+  readonly roots?: Readonly<Record<string, readonly PathTree[]>>
 }

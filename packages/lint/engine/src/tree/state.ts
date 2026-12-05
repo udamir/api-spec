@@ -61,10 +61,12 @@ export class State {
   readonly labels: readonly string[]
   readonly refLabels: readonly string[]
   readonly props: PropertyRule
-  /** `select` or `onArray`: the state of a value is settled first. */
+  /** `select`, `onArray` or `follow` positions: the state of a value is settled first. */
   readonly dynamic: boolean
   /** No child can be a node or carry a visitor: the walk does not descend. */
   readonly leaf: boolean
+  /** Some position follows `$ref`s (`follow: "resolved"`): the walk splits at a `$ref` object. */
+  readonly follows: boolean
   /** The path visitors at this position (one per rule and visitor). */
   readonly pathVisitors: readonly Bound[]
   readonly host: StateHost
@@ -89,6 +91,9 @@ export class State {
   arrayState: State | undefined = undefined
   pathState: State | null | undefined = undefined
   baseState: State | undefined = undefined
+  writtenState: State | null | undefined = undefined
+  followState: State | undefined = undefined
+  rawState: State | undefined = undefined
 
   constructor(init: StateInit) {
     const struct = init.struct
@@ -111,7 +116,8 @@ export class State {
     this.labels = meta.labels ?? NO_LABELS
     this.refLabels = meta.refLabels ?? NO_LABELS
     this.props = propertyRule(struct)
-    this.dynamic = meta.select !== undefined || meta.onArray !== undefined
+    this.follows = init.positions.some((p) => p.follow)
+    this.dynamic = meta.select !== undefined || meta.onArray !== undefined || this.follows
     this.leaf = isLeaf(struct, init.positions, this.dynamic)
     this.pathVisitors = init.pathVisitors
     this.host = init.host
