@@ -6,8 +6,8 @@ import type { RuleDefinition } from "@aspec/lint-core"
 import { hasVendorFacet, type NativeRuleImplementation, type NativeRuleRequest } from "../../types.ts"
 import { withXWebhooks } from "./x-webhooks.ts"
 
-/** The port of a rule for a request; undefined where the rule stays on the v1 adapter. */
-export type Port = (request: NativeRuleRequest) => RuleDefinition | undefined
+/** The port of a rule for a request. */
+export type Port = (request: NativeRuleRequest) => RuleDefinition
 
 /** The implementation with its port. */
 export const ported = (implementation: NativeRuleImplementation, port: Port): NativeRuleImplementation => ({
@@ -15,7 +15,6 @@ export const ported = (implementation: NativeRuleImplementation, port: Port): Na
   create: (request) => {
     const rule = implementation.create(request)
     const tree = port(request)
-    if (tree === undefined) return rule
     return { ...rule, tree: hasVendorFacet(request, "x-webhooks") ? withXWebhooks(tree) : tree }
   },
 })

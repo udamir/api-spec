@@ -132,7 +132,10 @@ describe("$ref sites", () => {
         }),
       ],
       doc,
-      { writtenRef: (path) => (path.includes("parameters") ? "./limit.yaml" : undefined) },
+      {
+        writtenRef: (path) =>
+          path.includes("parameters") ? { source: "/api/openapi.yaml", path, ref: "./limit.yaml" } : undefined,
+      },
     )
     expect(log).toEqual([
       "site oas:Reference /paths/~1pets/get/parameters/0/schema request",
@@ -151,6 +154,36 @@ describe("$ref sites", () => {
       doc,
     )
     expect(refs).toEqual([undefined])
+  })
+
+  it("names the `$ref` bundling inlined at a kind node, not at path positions", () => {
+    const refs: unknown[] = []
+    const inlined = { openapi: "3.1.0", info: { title: "t", version: "1" }, paths: { "/a": { get: {} } } }
+    runRules(
+      [
+        defineRule({ id: "p", severity: "warn", kinds: ["oas:PathItem"], visit: (node) => void refs.push(node.ref()) }),
+        defineRule({
+          id: "q",
+          severity: "warn",
+          paths: { openapi: { "/info": { "/title": { visit: (node) => void refs.push(node.ref()) } } } },
+        }),
+      ],
+      inlined,
+      {
+        writtenRef: (path) =>
+          path[0] === "paths" ? { source: null, path, ref: "./a.yaml" } : { source: "/a.yaml", path, ref: "x.yaml" },
+      },
+    )
+    expect(refs).toEqual([
+      undefined,
+      {
+        written: "./a.yaml",
+        source: undefined,
+        inlined: true,
+        targetKind: "oas:PathItem",
+        targetPath: ["paths", "/a"],
+      },
+    ])
   })
 })
 

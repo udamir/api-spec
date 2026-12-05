@@ -1,7 +1,16 @@
 // The node view (design chapter 16 §16.4.3): one object per run, updated in place by the walk before each dispatch, so
 // a visit allocates nothing. Its accessors are on the class, so every run's view has one hidden class.
 
-import type { Family, JsonPath, NodeView, ParentView, RefView, Scope, Segment } from "@aspec/lint-core"
+import type {
+  Family,
+  JsonPath,
+  NodeView,
+  ParentView,
+  RefView,
+  Scope,
+  Segment,
+  WrittenReference,
+} from "@aspec/lint-core"
 import { scopeOf, throughReference, type Frame } from "./frame.ts"
 
 /** The `$ref` of the site being visited. */
@@ -15,8 +24,8 @@ export interface SiteRef {
 export interface ViewHost {
   /** The path of the node being visited (a fresh array). */
   currentPath(): JsonPath
-  /** The `$ref` as written in its file at a path of the bundle; undefined when the host does not know it. */
-  writtenRef(path: JsonPath): string | undefined
+  /** The `$ref` as written in its file at a path of the bundle; undefined when the host knows none there. */
+  writtenRef(path: JsonPath): WrittenReference | undefined
 }
 
 const NO_LABELS: readonly string[] = []
@@ -70,15 +79,23 @@ export class View implements NodeView {
 
   ref(): RefView | undefined {
     const site = this.site
-    if (site === undefined) return undefined
-    const written = this.host.writtenRef(this.host.currentPath()) ?? site.ref
-    return { written, targetKind: site.targetKind, targetPath: site.targetPath }
+    const path = this.host.currentPath()
+    const written = this.host.writtenRef(path)
+    if (site !== undefined) {
+      const { targetKind, targetPath } = site
+      return { written: written?.ref ?? site.ref, source: sourceOf(written), inlined: false, targetKind, targetPath }
+    }
+    // a node the bundle holds in place of a `$ref` to another file
+    if (written === undefined || this.frame === null) return undefined
+    return { written: written.ref, source: sourceOf(written), inlined: true, targetKind: this.kind, targetPath: path }
   }
 
   prop(name: string): unknown {
     return this.frame === null ? undefined : this.frame.get(name)
   }
 }
+
+const sourceOf = (written: WrittenReference | undefined): string | undefined => written?.source ?? undefined
 
 /** Sets the node a dispatch is about to visit. */
 export const place = (view: View, frame: Frame | null, above: Frame | null): void => {

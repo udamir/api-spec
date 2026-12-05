@@ -40,7 +40,7 @@ export const runPort = (
     root: data,
     sink,
     sinkTree: "model-raw",
-    ...(written === undefined ? {} : { writtenRef: (path: JsonPath) => written(path)?.ref }),
+    ...(written === undefined ? {} : { writtenRef: (path: JsonPath) => written(path) }),
   })
   const reports = sink.results.map((result) => {
     if (!result.error && profile !== "redocly") assertNativeStyle(result.message)

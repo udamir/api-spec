@@ -56,7 +56,7 @@ export const runTreeRule = (rule: NativeRule, data: unknown, options: RunOptions
     root: data,
     sink,
     sinkTree: "model-raw",
-    writtenRef: (path) => options.writtenRef?.(path)?.ref,
+    writtenRef: (path) => options.writtenRef?.(path),
   })
   const lines = sink.results.map((result) => {
     const extras = result.extras

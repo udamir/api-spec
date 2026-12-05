@@ -24,10 +24,14 @@ export type Profile = "native" | "redocly" | "spectral"
 /** `$ref` handling of path targets: as written (the `$ref` object and its member; the target is not entered). */
 export type Follow = "written"
 
-/** The `$ref` at a reference site. */
+/** The `$ref` a node is written as: at a reference site, or where bundling inlined a `$ref` to another file. */
 export interface RefView {
   /** The `$ref` as written in its file (in the bundle when the host does not know the written text). */
   readonly written: string
+  /** The file the `$ref` is written in (undefined when the host does not know it). */
+  readonly source: string | undefined
+  /** The bundle holds the target in place of the `$ref` (a reference to another file): the node is the target. */
+  readonly inlined: boolean
   /** The kind the target is visited with; undefined when the target does not resolve to an object. */
   readonly targetKind: string | undefined
   /** Where the target is written; undefined when the reference does not resolve. */
@@ -73,7 +77,10 @@ export interface NodeView {
   readonly followed: boolean
   /** The nearest kind node above, through `$ref` sites, optionally of a format kind or label. */
   parent(kind?: string): ParentView | undefined
-  /** At a `$ref` site: the reference; undefined elsewhere. */
+  /**
+   * The `$ref` the node is written as: at a `$ref` site, or at a node bundling inlined from another file (`inlined`,
+   * the node is the target; only in the walk of the bundle); undefined elsewhere.
+   */
   ref(): RefView | undefined
   /** A canonical property (`name`, `description`, `deprecated`, `required`, `type`, `path`, `method`, …). */
   prop(name: string): unknown

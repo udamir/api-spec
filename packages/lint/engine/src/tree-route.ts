@@ -1,7 +1,7 @@
-// The tree route of the native rules (`LintOptions.engine: "tree"`, design chapter 16 §16.8.3 T0; loaded only by such a
-// run): the v1 native rules of a plan run through the v1 adapter on the tree engine's walk instead of the model crawl
-// (`"model"` and `"auto"` crawl the model: `auto` picks the tree engine for tree rules, and v1 rules stay on the model).
-// The document's kind tree is the one the model would crawl (same tree key); the model itself is built only if a rule
+// The tree route of the native rules (`LintOptions.engine: "tree"`, and `"auto"` for every rule not routed to the model,
+// design chapter 16 §16.6.1; loaded only by such a run): the native rules of a plan run on the tree engine's walk instead
+// of the model crawl, each as its tree-rule port (`NativeRule.tree`), else its v1 `check` through the v1 adapter. The
+// document's kind tree is the one the model would crawl (same tree key); the model itself is built only if a v1 rule
 // reads its index (`NativeRuleContext.nodes`).
 
 import type { Format, JsonPath, NativeRule } from "@aspec/lint-core"
@@ -36,8 +36,8 @@ export const runNativeOnTree = (rules: readonly NativeRule[], env: TreeRouteEnv)
     tagServices: modelOptions.tagServices === true,
     summaryFallback: modelOptions.summaryFallback === true,
     ...(env.sourceDocuments === undefined ? {} : { sourceDocuments: env.sourceDocuments }),
-    // `node.ref().written` of tree rules: the `$ref` as written in its file (only in the walk of the bundle)
-    ...(env.tree === "model-raw" ? { writtenRef: (path: JsonPath) => bundle.writtenRef(path)?.ref } : {}),
+    // `node.ref()` of tree rules: the `$ref` as written in its file (only in the walk of the bundle)
+    ...(env.tree === "model-raw" ? { writtenRef: (path: JsonPath) => bundle.writtenRef(path) } : {}),
     v1: host,
   })
 }

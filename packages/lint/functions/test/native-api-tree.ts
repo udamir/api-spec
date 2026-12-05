@@ -22,7 +22,7 @@ export const runPort = (
     root: data,
     sink,
     sinkTree: "model-raw",
-    writtenRef: (path) => written?.[pointer(path)]?.ref,
+    writtenRef: (path) => written?.[pointer(path)],
   })
   return sink.results.map(({ path, message, extras }) => {
     const location = extras?.location

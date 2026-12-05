@@ -11,6 +11,7 @@ import {
   type PathTree,
   type Profile,
   type TreeRule,
+  type WrittenReference,
 } from "@aspec/lint-core"
 import type { KindTree } from "@aspec/lint-kinds"
 import { Sink, type Tree } from "../sink.ts"
@@ -39,8 +40,8 @@ export interface TreeRunInput {
   readonly summaryFallback?: boolean
   readonly profile?: Profile
   readonly sourceDocuments?: ReadonlyMap<string, unknown>
-  /** The `$ref` as written in its file at a path of the bundle (for `node.ref().written`). */
-  readonly writtenRef?: (path: JsonPath) => string | undefined
+  /** The `$ref` as written in its file at a path of the bundle (for `node.ref()`). */
+  readonly writtenRef?: (path: JsonPath) => WrittenReference | undefined
   /** Host data for rules on the v1 adapter (read by `v1.ts`). */
   readonly v1?: unknown
 }

@@ -131,6 +131,13 @@ describe("path key rules", () => {
     expect(
       runNative(rule("path-segment-plural"), inlined, { profile: "redocly", written, source: "/api/openapi.yaml" }),
     ).toEqual(["/api/paths/a.yaml#@key path segment `a` should be plural."])
+    const unknown = { "/paths//a": { source: null, path: ["paths", "/a"], ref: "./paths/a.yaml" } }
+    expect(runNative(rule("path-segment-plural"), inlined, { profile: "redocly", written: unknown }))
+      .toMatchInlineSnapshot(`
+      [
+        "paths/a.yaml#@key path segment \`a\` should be plural.",
+      ]
+    `)
   })
 })
 
