@@ -3,11 +3,12 @@
 // info-license common to every vendor, on OpenAPI and AsyncAPI; license-url Redocly's predicate (no report without a
 // license, `identifier` accepted in 3.1+).
 
-import { getProp, isObject, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
+import { getProp, isObject } from "@aspec/lint-core"
+import type { Problem } from "./operations.ts"
 import {
   API,
   BOOLEAN,
-  definedAndNonEmpty,
+  definedAndNonEmptyIn,
   documentNode,
   emptyField,
   implementation,
@@ -16,11 +17,25 @@ import {
   resolveOptions,
   versionOf,
   nativeRule,
+  type SpecVersion,
 } from "./support.ts"
 import type { NativeRuleImplementation, NativeRuleRequest } from "./types.ts"
 import { empty, missing } from "../messages.ts"
 
 const INFO = ["oas:Info", "asyncapi:Info"]
+
+/** The message and place of a missing Info member: Redocly reports a missing license on the Info key. */
+export const infoMemberReport = (
+  request: NativeRuleRequest,
+  member: string,
+  redoclyKey: boolean,
+): { readonly message: string; readonly path: string[] } => {
+  const redocly = request.profile === "redocly"
+  return {
+    message: redocly ? `Info object should contain \`${member}\` field.` : missing("Info", member),
+    path: redocly && !redoclyKey ? [] : [member],
+  }
+}
 
 /** A member of the Info object that must be present (Redocly reports it on the member's key). */
 const infoMember = (name: string, member: string, redoclyKey: boolean): NativeRuleImplementation =>
@@ -28,9 +43,7 @@ const infoMember = (name: string, member: string, redoclyKey: boolean): NativeRu
     create: (request) => {
       resolveOptions(request, {}, {})
       const redocly = request.profile === "redocly"
-      const message = redocly ? `Info object should contain \`${member}\` field.` : missing("Info", member)
-      // Redocly reports a missing license on the Info key, a missing contact on the member
-      const path = redocly && !redoclyKey ? [] : [member]
+      const { message, path } = infoMemberReport(request, member, redoclyKey)
       return nativeRule(name, {
         on: INFO,
         families: redocly && member === "license" ? OPENAPI : API,
@@ -51,19 +64,21 @@ export const infoLicense = infoMember("info-license", "license", false)
 
 const LICENSE = ["oas:License", "asyncapi:License"]
 
-interface LicenseOptions {
+export interface LicenseOptions {
   readonly acceptIdentifier: boolean
   readonly reportMissingLicense: boolean
 }
 
 const LICENSE_DEFAULTS = { acceptIdentifier: true, reportMissingLicense: false }
 
+/** A report of the license checks. */
+type LicenseReport = (problem: Problem) => void
+
 /** Redocly's `validateOneOfDefinedAndNonEmpty` for `url` and `identifier` (OpenAPI 3.1 and 3.2). */
-const oneOfUrlOrIdentifier = (node: ModelNode, context: NativeRuleContext, redocly: boolean): void => {
-  const value = node.value
+const oneOfUrlOrIdentifier = (value: unknown, report: LicenseReport, redocly: boolean): void => {
   const fields = ["url", "identifier"]
   if (!fields.some((field) => getProp(value, field) !== undefined))
-    context.report({
+    report({
       message: redocly
         ? "License object should contain one of the fields: `url`, `identifier`."
         : 'License has neither "url" nor "identifier"',
@@ -71,62 +86,68 @@ const oneOfUrlOrIdentifier = (node: ModelNode, context: NativeRuleContext, redoc
     })
   for (const field of fields)
     if (getProp(value, field) !== undefined && !getProp(value, field))
-      context.report({
-        message: redocly ? emptyField("License", field) : empty("License", field),
-        path: [field],
-        onKey: true,
-      })
+      report({ message: redocly ? emptyField("License", field) : empty("License", field), path: [field], onKey: true })
 }
 
-const checkUrl = (node: ModelNode, context: NativeRuleContext): void => {
-  const url = getProp(node.value, "url")
-  if (url === undefined) context.report({ message: missing("License", "url"), path: ["url"], onKey: true })
-  else if (!url) context.report({ message: empty("License", "url"), path: ["url"], onKey: true })
+const checkUrl = (value: unknown, report: LicenseReport): void => {
+  const url = getProp(value, "url")
+  if (url === undefined) report({ message: missing("License", "url"), path: ["url"], onKey: true })
+  else if (!url) report({ message: empty("License", "url"), path: ["url"], onKey: true })
 }
 
 /** OpenAPI 3.1 and 3.2 licenses may name an SPDX `identifier` instead of a `url`. */
-const hasIdentifier = (node: ModelNode): boolean => ["oas3_1", "oas3_2"].includes(String(versionOf(node)))
+const hasIdentifier = (version: SpecVersion): boolean => version === "oas3_1" || version === "oas3_2"
 
-const redoclyLicense = (node: ModelNode, context: NativeRuleContext): void => {
-  if (hasIdentifier(node)) oneOfUrlOrIdentifier(node, context, true)
-  else definedAndNonEmpty(context, node, "License", "url")
+/** Redocly's `info-license-strict` of a License object in a document of `version`. */
+export const redoclyLicense = (value: unknown, version: SpecVersion, report: LicenseReport): void => {
+  if (hasIdentifier(version)) oneOfUrlOrIdentifier(value, report, true)
+  else definedAndNonEmptyIn(value, "License", "url", report)
 }
 
-const nativeLicense = (options: LicenseOptions) => (node: ModelNode, context: NativeRuleContext) => {
-  if (options.acceptIdentifier && hasIdentifier(node)) oneOfUrlOrIdentifier(node, context, false)
-  else checkUrl(node, context)
-}
+/** The native check of a License object in a document of `version`. */
+export const nativeLicense =
+  (options: LicenseOptions) =>
+  (value: unknown, version: SpecVersion, report: LicenseReport): void => {
+    if (options.acceptIdentifier && hasIdentifier(version)) oneOfUrlOrIdentifier(value, report, false)
+    else checkUrl(value, report)
+  }
 
 /** A document whose Info has no license (Spectral's `license-url` reports it, pinned by `reportMissingLicense`). */
-const missingLicense = (node: ModelNode, context: NativeRuleContext): void => {
-  const info = getProp(documentNode(node).value, "info")
+export const missingLicense = (root: unknown, report: LicenseReport): void => {
+  const info = getProp(root, "info")
   if (isObject(info) && !getProp(info, "license"))
-    context.report({ message: missing("Info", "license"), path: ["info", "license"], onKey: true })
+    report({ message: missing("Info", "license"), path: ["info", "license"], onKey: true })
 }
 
-const createLicenseUrl = (request: NativeRuleRequest) => {
+/** The options of `license-url` (checked). */
+export const licenseOptions = (request: NativeRuleRequest): LicenseOptions => {
   const resolved = resolveOptions(request, LICENSE_DEFAULTS, {
     acceptIdentifier: BOOLEAN,
     reportMissingLicense: BOOLEAN,
   })
-  const options: LicenseOptions = {
+  return {
     acceptIdentifier: resolved["acceptIdentifier"] === true,
     reportMissingLicense: resolved["reportMissingLicense"] === true,
   }
+}
+
+const createLicenseUrl = (request: NativeRuleRequest) => {
+  const options = licenseOptions(request)
   if (request.profile === "redocly")
     return nativeRule("license-url", {
       on: LICENSE,
       families: API,
       documentationUrl: `${REDOCLY_DOCS}/oas/info-license-strict`,
-      check: redoclyLicense,
+      check: (node, context) => redoclyLicense(node.value, versionOf(node), (problem) => context.report(problem)),
     })
   const license = nativeLicense(options)
   return nativeRule("license-url", {
     on: options.reportMissingLicense ? [...LICENSE, "oas:Document", "asyncapi:Document"] : LICENSE,
     families: API,
     check: (node, context) => {
-      if (node.kind.endsWith(":Document")) missingLicense(node, context)
-      else license(node, context)
+      const report = (problem: Problem): void => context.report(problem)
+      if (node.kind.endsWith(":Document")) missingLicense(documentNode(node).value, report)
+      else license(node.value, versionOf(node), report)
     },
   })
 }

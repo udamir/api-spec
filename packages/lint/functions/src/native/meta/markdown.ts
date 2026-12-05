@@ -3,14 +3,7 @@
 // event handlers and `javascript:` URLs), on every object of the API the model knows. Redocly's profile: its three
 // checks on `description` of every object of its type trees, `x-webhooks` of OpenAPI 3.0 under its vendor facet.
 
-import {
-  getProp,
-  isObject,
-  type JsonPath,
-  type ModelNode,
-  type NativeRule,
-  type NativeRuleContext,
-} from "@aspec/lint-core"
+import { getProp, isObject, type JsonPath, type NativeRule } from "@aspec/lint-core"
 import {
   API,
   implementation,
@@ -79,6 +72,9 @@ const ASYNCAPI_KINDS = [
   "Bindings",
 ].map((kind) => `asyncapi:${kind}`)
 
+/** The kinds whose members the rule checks, with the documents. */
+export const MARKDOWN_KINDS = [...OAS_KINDS, ...ASYNCAPI_KINDS, "oas:Document", "asyncapi:Document"]
+
 interface Facet {
   readonly name: string
   readonly pattern: RegExp
@@ -111,14 +107,14 @@ const FACETS: readonly Facet[] = [
 /** Redocly's script check: `<script` as a whole word. */
 const REDOCLY_SCRIPT = /<script\b/i
 
-type Report = (message: string, path: JsonPath) => void
+export type Report = (message: string, path: JsonPath) => void
 
-interface Markdown {
+export interface Markdown {
   readonly members: readonly string[]
   readonly checks: readonly { readonly pattern: RegExp; readonly message: (member: string) => string }[]
 }
 
-const checkObject = (value: unknown, markdown: Markdown, report: Report): void => {
+export const checkObject = (value: unknown, markdown: Markdown, report: Report): void => {
   for (const member of markdown.members) {
     const text = getProp(value, member)
     if (typeof text !== "string") continue
@@ -137,15 +133,16 @@ const walk = (value: unknown, path: JsonPath, visit: (value: unknown, path: Json
   for (const [key, child] of Object.entries(value)) if (!FREE_FORM.has(key)) walk(child, [...path, key], visit)
 }
 
-const checkXWebhooks = (node: ModelNode, context: NativeRuleContext, markdown: Markdown): void => {
-  const hooks = getProp(node.value, "x-webhooks")
-  if (!String(getProp(node.value, "openapi")).startsWith("3.0")) return
+/** The objects of an OpenAPI 3.0 document's `x-webhooks` checked as Redocly does. */
+export const checkXWebhooks = (root: unknown, markdown: Markdown, report: Report): void => {
+  const hooks = getProp(root, "x-webhooks")
+  if (!String(getProp(root, "openapi")).startsWith("3.0")) return
   walk(hooks, ["x-webhooks"], (value, path) =>
-    checkObject(value, markdown, (message, member) => context.report({ message, path: [...path, ...member] })),
+    checkObject(value, markdown, (message, member) => report(message, [...path, ...member])),
   )
 }
 
-const markdownOf = (request: NativeRuleRequest): Markdown => {
+export const markdownOf = (request: NativeRuleRequest): Markdown => {
   const redocly = isRedocly(request)
   const checks = FACETS.flatMap((facet) => {
     const message = redocly ? facet.redocly : facet.native
@@ -162,12 +159,13 @@ export const noUnsafeMarkdown = implementation({
     const markdown = markdownOf(request)
     const xWebhooks = lintsXWebhooks(request)
     return nativeRule("no-unsafe-markdown", {
-      on: [...OAS_KINDS, ...ASYNCAPI_KINDS, "oas:Document", "asyncapi:Document"],
+      on: MARKDOWN_KINDS,
       families: API,
       documentationUrl: isRedocly(request) ? `${REDOCLY_DOCS}/common/no-unsafe-markdown` : null,
       check: (node, context) => {
-        checkObject(node.value, markdown, (message, path) => context.report({ message, path }))
-        if (xWebhooks && node.kind === "oas:Document") checkXWebhooks(node, context, markdown)
+        const report: Report = (message, path) => context.report({ message, path })
+        checkObject(node.value, markdown, report)
+        if (xWebhooks && node.kind === "oas:Document") checkXWebhooks(node.value, markdown, report)
       },
     })
   },

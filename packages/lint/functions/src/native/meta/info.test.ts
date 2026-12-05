@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vite-plus/test"
-import { async2, async3, oas2, oas3, redocly, run } from "../../../test/native-meta-support.ts"
-import { infoContact, infoLicense, licenseUrl } from "./info.ts"
+import {
+  async2,
+  async3,
+  infoContact,
+  infoLicense,
+  licenseUrl,
+  oas2,
+  oas3,
+  redocly,
+  run,
+} from "../../../test/native-meta-tree.ts"
 
 const info = (value: unknown) => ({ info: value })
 

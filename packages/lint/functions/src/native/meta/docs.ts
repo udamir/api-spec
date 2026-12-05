@@ -19,7 +19,7 @@ import type { NativeRuleRequest } from "./types.ts"
 import { empty, missing, quote } from "../messages.ts"
 
 /** Redocly's `validateDefinedAndNonEmpty` on an object of a Redocly type. */
-const redoclyMember =
+export const redoclyMember =
   (type: string, field: string): ObjectCheck =>
   (value, report) => {
     const member = getProp(value, field)
@@ -28,7 +28,7 @@ const redoclyMember =
   }
 
 /** A truthy member, with the native messages. */
-const nativeMember =
+export const nativeMember =
   (subject: (value: unknown) => string, field: string): ObjectCheck =>
   (value, report) => {
     const member = getProp(value, field)
@@ -63,14 +63,14 @@ export const operationSummary = operationDocs("operation-summary", "summary", "o
 // ---------------------------------------------------------------------------------------------------------------
 
 /** Redocly: no `description` member at the parameter's key, a falsy one at the member. */
-const redoclyParameter: ObjectCheck = (value, report) => {
+export const redoclyParameter: ObjectCheck = (value, report) => {
   const description = getProp(value, "description")
   if (description === undefined) report({ message: "Parameter object description must be present.", onKey: true })
   else if (!description)
     report({ message: "Parameter object description must be non-empty string.", path: ["description"] })
 }
 
-const parameterName = (value: unknown): string => {
+export const parameterName = (value: unknown): string => {
   const name = getString(value, "name")
   return name === undefined ? "Parameter" : `Parameter ${quote(name)}`
 }

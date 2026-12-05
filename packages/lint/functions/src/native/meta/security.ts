@@ -24,7 +24,7 @@ import type { NativeRuleRequest } from "./types.ts"
 import { notDefined, quote } from "../messages.ts"
 import { suggestionsFor } from "../suggest.ts"
 
-const REQUIREMENT = ["oas:SecurityRequirement", "asyncapi:SecurityRequirement"]
+export const REQUIREMENT = ["oas:SecurityRequirement", "asyncapi:SecurityRequirement"]
 
 interface Messages {
   readonly undefinedScheme: (name: string) => string
@@ -45,7 +45,7 @@ const REDOCLY_MESSAGES: Messages = {
 }
 
 /** What one rule checks on a requirement list. */
-interface Checks extends Async3Checks {
+export interface Checks extends Async3Checks {
   readonly messages: Messages
 }
 
@@ -78,7 +78,7 @@ const checkScopes = ({ root, name, scopes }: Requirement, checks: Checks, report
 }
 
 /** The checks of one requirement object (OpenAPI, AsyncAPI 2): `{ <scheme name>: [<scope>, ...] }`. */
-const checkRequirement = (value: unknown, root: unknown, checks: Checks, report: (p: Problem) => void): void => {
+export const checkRequirement = (value: unknown, root: unknown, checks: Checks, report: (p: Problem) => void): void => {
   if (!isObject(value)) return
   for (const [name, scopes] of Object.entries(value)) {
     if (checks.scheme && isUndefinedScheme(root, name))
@@ -88,10 +88,10 @@ const checkRequirement = (value: unknown, root: unknown, checks: Checks, report:
 }
 
 /** The lists a rule owns: the servers' (`server-security-defined`) or every other one. */
-type Lists = "operations" | "servers"
+export type Lists = "operations" | "servers"
 
 /** The checks for a list: Redocly's scopes rule covers every list, servers included. */
-const checksFor = (checks: Checks, own: boolean, scopesEverywhere: boolean): Checks | undefined => {
+export const checksFor = (checks: Checks, own: boolean, scopesEverywhere: boolean): Checks | undefined => {
   if (own) return checks
   return scopesEverywhere ? { ...checks, scheme: false } : undefined
 }
@@ -104,7 +104,7 @@ const checkXWebhooks = (node: ModelNode, context: NativeRuleContext, checks: Che
     checkRequirement(value, context.root, checks, (problem) => context.report(below(path, problem)))
 }
 
-interface RuleSpec {
+export interface RuleSpec {
   readonly name: string
   readonly lists: Lists
   readonly checks: Checks
@@ -133,7 +133,7 @@ const securityRule = (spec: RuleSpec): NativeRule =>
     },
   })
 
-const checksOf = (request: NativeRuleRequest, scheme: string): Checks => {
+export const checksOf = (request: NativeRuleRequest, scheme: string): Checks => {
   const options = resolveOptions(request, { requireScopes: false }, { requireScopes: BOOLEAN })
   const redocly = isRedocly(request)
   return {
@@ -145,31 +145,37 @@ const checksOf = (request: NativeRuleRequest, scheme: string): Checks => {
   }
 }
 
+/** What `operation-security-defined` checks for a request (options checked). */
+export const operationSpec = (request: NativeRuleRequest): RuleSpec => {
+  const checks = checksOf(request, "scheme")
+  return {
+    name: "operation-security-defined",
+    lists: "operations",
+    checks,
+    scopesEverywhere: checks.redocly && checks.scopes,
+    xWebhooks: lintsXWebhooks(request),
+  }
+}
+
+/** What `server-security-defined` checks for a request (options checked). */
+export const serverSpec = (request: NativeRuleRequest): RuleSpec => {
+  const checks = checksOf(request, "server")
+  return {
+    name: "server-security-defined",
+    lists: "servers",
+    // Spectral's `asyncApiSecurity` checks the scopes of server requirements; Redocly's scopes rule is
+    // operation-security-defined's `scopes` facet, which covers server lists too
+    checks: { ...checks, scopes: !checks.redocly, requireScopes: false },
+    scopesEverywhere: false,
+    xWebhooks: false,
+  }
+}
+
 export const operationSecurityDefined = implementation({
   defaults: { requireScopes: false },
-  create: (request: NativeRuleRequest): NativeRule => {
-    const checks = checksOf(request, "scheme")
-    return securityRule({
-      name: "operation-security-defined",
-      lists: "operations",
-      checks,
-      scopesEverywhere: checks.redocly && checks.scopes,
-      xWebhooks: lintsXWebhooks(request),
-    })
-  },
+  create: (request: NativeRuleRequest): NativeRule => securityRule(operationSpec(request)),
 })
 
 export const serverSecurityDefined = implementation({
-  create: (request: NativeRuleRequest): NativeRule => {
-    const checks = checksOf(request, "server")
-    return securityRule({
-      name: "server-security-defined",
-      lists: "servers",
-      // Spectral's `asyncApiSecurity` checks the scopes of server requirements; Redocly's scopes rule is
-      // operation-security-defined's `scopes` facet, which covers server lists too
-      checks: { ...checks, scopes: !checks.redocly, requireScopes: false },
-      scopesEverywhere: false,
-      xWebhooks: false,
-    })
-  },
+  create: (request: NativeRuleRequest): NativeRule => securityRule(serverSpec(request)),
 })

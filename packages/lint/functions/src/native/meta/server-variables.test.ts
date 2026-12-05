@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { async3, oas3, redocly, run } from "../../../test/native-meta-support.ts"
-import { serverVariables } from "./server-variables.ts"
+import { async3, oas3, redocly, run, serverVariables } from "../../../test/native-meta-tree.ts"
 
 const document = oas3({
   servers: [

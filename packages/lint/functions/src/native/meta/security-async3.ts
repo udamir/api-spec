@@ -32,10 +32,10 @@ export const SCOPES_REFERENCE = { documentationUrl: `${REDOCLY_DOCS}/common/secu
 
 type Extra = Pick<NativeReport, "suggest" | "documentationUrl">
 
-type Report = (message: string, path: JsonPath, onKey?: boolean, extra?: Extra) => void
+export type SchemeReport = (message: string, path: JsonPath, onKey?: boolean, extra?: Extra) => void
 
 /** Redocly's check of a `$ref` item: where it points (when local or into components) and that it resolves. */
-const checkReference = (use: SchemeUse, written: string, checks: Async3Checks, report: Report): void => {
+export const checkReference = (use: SchemeUse, written: string, checks: Async3Checks, report: SchemeReport): void => {
   const hash = written.indexOf("#")
   const pointer = hash < 0 ? written : written.slice(hash)
   const checked = written.startsWith("#") || pointer.startsWith("#/components/")
@@ -50,7 +50,7 @@ const checkReference = (use: SchemeUse, written: string, checks: Async3Checks, r
     report(`There is no \`${pointer.slice(pointer.lastIndexOf("/") + 1)}\` security scheme defined.`, use.path, true)
 }
 
-const checkScopes = (use: SchemeUse, root: unknown, checks: Async3Checks, report: Report): void => {
+export const checkSchemeScopes = (use: SchemeUse, root: unknown, checks: Async3Checks, report: SchemeReport): void => {
   const scheme = use.scheme
   if (getProp(scheme, "type") !== "oauth2") return
   const scopes = getProp(scheme, "scopes")
@@ -79,11 +79,11 @@ const checkScopes = (use: SchemeUse, root: unknown, checks: Async3Checks, report
 export const checkSchemeList = (node: ModelNode, context: NativeRuleContext, checks: Async3Checks): void => {
   const root = context.root
   const at = documentNode(node)
-  const report: Report = (message, path, onKey, extra) =>
+  const report: SchemeReport = (message, path, onKey, extra) =>
     context.report({ message, at, path, ...(onKey ? { onKey } : {}), ...extra })
   for (const use of schemeUses(node, root)) {
     if (checks.scheme && use.ref !== undefined)
       checkReference(use, context.writtenRef?.(use.path)?.ref ?? use.ref, checks, report)
-    if (checks.scopes) checkScopes(use, root, checks, report)
+    if (checks.scopes) checkSchemeScopes(use, root, checks, report)
   }
 }

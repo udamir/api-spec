@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
-import { async2, async3, oas3, redocly, run } from "../../../test/native-meta-support.ts"
-import { operationDescription, operationSummary, parameterDescription } from "./docs.ts"
+import {
+  async2,
+  async3,
+  oas3,
+  operationDescription,
+  operationSummary,
+  parameterDescription,
+  redocly,
+  run,
+} from "../../../test/native-meta-tree.ts"
 
 const document = oas3({
   paths: {

@@ -14,12 +14,13 @@ import {
   nativeRule,
   oneOf,
   REDOCLY_DOCS,
-  resolveLocal,
+  followLocal,
   resolveOptions,
   type SpecVersion,
   versionOf,
 } from "./support.ts"
 import { empty, missing, notUnique, quote } from "../messages.ts"
+import type { Problem } from "./operations.ts"
 import type { NativeRuleRequest } from "./types.ts"
 
 const TAG = ["oas:Tag", "asyncapi:Tag"]
@@ -36,19 +37,27 @@ const isRootTag = (node: ModelNode): boolean => {
 // tag-description
 // ---------------------------------------------------------------------------------------------------------------
 
-const describedTag = (node: ModelNode, context: NativeRuleContext): void => {
-  const description = getProp(node.value, "description")
+/** A report of the tag checks. */
+export type TagReport = (problem: Problem) => void
+
+/** The native check of a Tag object's description. */
+export const describedTag = (value: unknown, report: TagReport): void => {
+  const description = getProp(value, "description")
   if (description) return
-  const subject = `Tag ${quote(getString(node.value, "name") ?? "")}`
+  const subject = `Tag ${quote(getString(value, "name") ?? "")}`
   const message = description === "" ? empty(subject, "description") : missing(subject, "description")
-  context.report({ message, path: ["description"], onKey: true })
+  report({ message, path: ["description"], onKey: true })
 }
+
+/** The `scope` of `tag-description` (checked). */
+export const tagScope = (request: NativeRuleRequest): unknown =>
+  resolveOptions(request, { scope: "all" }, SCOPE)["scope"]
 
 export const tagDescription = implementation({
   defaults: { scope: "all" },
   pins: { spectral: { scope: "root" }, redocly: { scope: "all" }, vacuum: { scope: "root" } },
   create: (request) => {
-    const { scope } = resolveOptions(request, { scope: "all" }, SCOPE)
+    const scope = tagScope(request)
     if (isRedocly(request))
       return nativeRule("tag-description", {
         on: TAG,
@@ -60,7 +69,7 @@ export const tagDescription = implementation({
       on: TAG,
       families: API,
       check: (node, context) => {
-        if (scope === "all" || isRootTag(node)) describedTag(node, context)
+        if (scope === "all" || isRootTag(node)) describedTag(node.value, (problem) => context.report(problem))
       },
     })
   },
@@ -70,7 +79,7 @@ export const tagDescription = implementation({
 // tags-alphabetical
 // ---------------------------------------------------------------------------------------------------------------
 
-const ROOT_LISTS = ["oas:Document", "asyncapi:Document", "asyncapi:Info"]
+export const ROOT_LISTS = ["oas:Document", "asyncapi:Document", "asyncapi:Info"]
 
 /** The index of the first tag whose name sorts after the next one's, or -1. */
 const firstUnsorted = (names: readonly (string | undefined)[]): number =>
@@ -79,41 +88,59 @@ const firstUnsorted = (names: readonly (string | undefined)[]): number =>
     return name !== undefined && next !== undefined && name > next
   })
 
-const alphabeticalNative = (ignoreCase: boolean) => (node: ModelNode, context: NativeRuleContext) => {
-  const list = rootTags(node, context)
-  if (list === undefined) return
-  const names = list.tags.map((tag) => tagName(tag, ignoreCase))
-  const i = firstUnsorted(names)
-  if (i < 0) return
-  const [name, next] = [list.tags[i], list.tags[i + 1]].map((tag) => quote(getString(tag, "name")))
-  context.report({
-    message: `Tags are not in alphabetical order: ${String(next)} comes before ${String(name)}`,
-    path: ["tags", i],
-  })
-}
+/** The native check of the root tag list an object holds: one result at the first tag out of order. */
+export const alphabeticalNative =
+  (ignoreCase: boolean) =>
+  (list: { tags: unknown[] } | undefined, report: TagReport): void => {
+    if (list === undefined) return
+    const names = list.tags.map((tag) => tagName(tag, ignoreCase))
+    const i = firstUnsorted(names)
+    if (i < 0) return
+    const [name, next] = [list.tags[i], list.tags[i + 1]].map((tag) => quote(getString(tag, "name")))
+    report({
+      message: `Tags are not in alphabetical order: ${String(next)} comes before ${String(name)}`,
+      path: ["tags", i],
+    })
+  }
 
 /** Redocly: the document's `tags` only (not AsyncAPI 3's `info.tags`), one result per tag before a smaller one. */
-const alphabeticalRedocly = (ignoreCase: boolean) => (node: ModelNode, context: NativeRuleContext) => {
-  const tags = node.kind.endsWith(":Document") ? getProp(node.value, "tags") : undefined
-  if (!Array.isArray(tags)) return
-  const names = tags.map((tag: unknown) => tagName(tag, ignoreCase))
-  for (let i = 0; i < tags.length - 1; i++) {
-    const [name, next] = [names[i], names[i + 1]]
-    if (name !== undefined && next !== undefined && name > next)
-      context.report({ message: "The `tags` array should be in alphabetical order.", path: ["tags", i] })
+export const alphabeticalRedocly =
+  (ignoreCase: boolean) =>
+  (kind: string, value: unknown, report: TagReport): void => {
+    const tags = kind.endsWith(":Document") ? getProp(value, "tags") : undefined
+    if (!Array.isArray(tags)) return
+    const names = tags.map((tag: unknown) => tagName(tag, ignoreCase))
+    for (let i = 0; i < tags.length - 1; i++) {
+      const [name, next] = [names[i], names[i + 1]]
+      if (name !== undefined && next !== undefined && name > next)
+        report({ message: "The `tags` array should be in alphabetical order.", path: ["tags", i] })
+    }
+  }
+
+/** The `ignoreCase` option (checked). */
+export const ignoreCaseOf = (request: NativeRuleRequest): boolean =>
+  resolveOptions(request, { ignoreCase: false }, { ignoreCase: BOOLEAN })["ignoreCase"] === true
+
+const alphabeticalCheck = (redocly: boolean, ignoreCase: boolean) => {
+  const native = alphabeticalNative(ignoreCase)
+  const vendor = alphabeticalRedocly(ignoreCase)
+  return (node: ModelNode, context: NativeRuleContext): void => {
+    const report = (problem: Problem): void => context.report(problem)
+    if (redocly) vendor(node.kind, node.value, report)
+    else native(rootTags(node, context), report)
   }
 }
 
 export const tagsAlphabetical = implementation({
   defaults: { ignoreCase: false },
   create: (request) => {
-    const { ignoreCase } = resolveOptions(request, { ignoreCase: false }, { ignoreCase: BOOLEAN })
+    const ignoreCase = ignoreCaseOf(request)
     const redocly = isRedocly(request)
     return nativeRule("tags-alphabetical", {
       on: ROOT_LISTS,
       families: API,
       documentationUrl: redocly ? `${REDOCLY_DOCS}/oas/tags-alphabetical` : null,
-      check: (redocly ? alphabeticalRedocly : alphabeticalNative)(ignoreCase === true),
+      check: alphabeticalCheck(redocly, ignoreCase),
     })
   },
 })
@@ -123,14 +150,14 @@ export const tagsAlphabetical = implementation({
 // ---------------------------------------------------------------------------------------------------------------
 
 /** Native: a name repeated within one tag list (every list, or the root list only). */
-const duplicatesInList = (node: ModelNode, context: NativeRuleContext, options: { ignoreCase: boolean }): void => {
-  const tags = getProp(node.value, "tags")
+export const duplicatesInList = (value: unknown, root: unknown, ignoreCase: boolean, report: TagReport): void => {
+  const tags = getProp(value, "tags")
   if (!Array.isArray(tags)) return
   const seen = new Set<string>()
   tags.forEach((tag: unknown, i) => {
-    const name = tagName(resolveLocal(context, tag), options.ignoreCase)
+    const name = tagName(followLocal(root, tag).value, ignoreCase)
     if (name === undefined) return
-    if (seen.has(name)) context.report({ message: notUnique("Tag name", name), path: ["tags", i] })
+    if (seen.has(name)) report({ message: notUnique("Tag name", name), path: ["tags", i] })
     seen.add(name)
   })
 }
@@ -149,16 +176,21 @@ const LISTS = [
 
 const ROOT_OWNERS = new Set(["oas:Document", "asyncapi:Document", "asyncapi:Info"])
 
-const duplicatesNative = (request: NativeRuleRequest) => {
+/** The native `no-duplicated-tag-names`' kinds and `ignoreCase` (options checked). */
+export const duplicatesOptions = (request: NativeRuleRequest): { kinds: readonly string[]; ignoreCase: boolean } => {
   const options = resolveOptions(request, { ignoreCase: false, scope: "all" }, { ignoreCase: BOOLEAN, ...SCOPE })
-  const ignoreCase = options["ignoreCase"] === true
+  return { kinds: options["scope"] === "root" ? [...ROOT_OWNERS] : LISTS, ignoreCase: options["ignoreCase"] === true }
+}
+
+const duplicatesNative = (request: NativeRuleRequest) => {
+  const { kinds, ignoreCase } = duplicatesOptions(request)
   return nativeRule("no-duplicated-tag-names", {
-    on: options["scope"] === "root" ? [...ROOT_OWNERS] : LISTS,
+    on: kinds,
     families: API,
     check: (node, context) => {
       // AsyncAPI 3 has no root tag list: its `info.tags` is the root list
       if (node.kind === "asyncapi:Document" && versionOf(node) === "async3") return
-      duplicatesInList(node, context, { ignoreCase })
+      duplicatesInList(node.value, context.root, ignoreCase, (problem) => context.report(problem))
     },
   })
 }
@@ -181,7 +213,7 @@ interface DuplicateState {
 
 /** Redocly: one set of names for the whole document; every later tag of a seen name is reported at the tag. */
 const duplicatesRedocly = (request: NativeRuleRequest) => {
-  const ignoreCase = resolveOptions(request, { ignoreCase: false }, { ignoreCase: BOOLEAN })["ignoreCase"] === true
+  const ignoreCase = ignoreCaseOf(request)
   return nativeRule<DuplicateState>("no-duplicated-tag-names", {
     on: TAG,
     families: API,

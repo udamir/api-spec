@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test"
-import { oas2, oas3, redocly, run } from "../../../test/native-meta-support.ts"
-import { operationSingularTag, operationTagDefined, operationTags } from "./operation-tags.ts"
+import {
+  oas2,
+  oas3,
+  operationSingularTag,
+  operationTagDefined,
+  operationTags,
+  redocly,
+  run,
+} from "../../../test/native-meta-tree.ts"
 
 const document = (version = "3.0.3") =>
   oas3(

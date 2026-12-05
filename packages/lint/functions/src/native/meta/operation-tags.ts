@@ -12,7 +12,7 @@ import { notDefined } from "../messages.ts"
 const OPERATION = ["oas:Operation"]
 const TAG_DEFINED_DOCS = `${REDOCLY_DOCS}/oas/operation-tag-defined`
 
-const nativeTags: ObjectCheck = (operation, report) => {
+export const nativeTags: ObjectCheck = (operation, report) => {
   const tags = getProp(operation, "tags")
   if (!Array.isArray(tags) || tags.length === 0)
     report({
@@ -23,7 +23,7 @@ const nativeTags: ObjectCheck = (operation, report) => {
 }
 
 /** Redocly: falsy `tags` (an empty array passes). */
-const redoclyTags: ObjectCheck = (operation, report) => {
+export const redoclyTags: ObjectCheck = (operation, report) => {
   if (!getProp(operation, "tags")) report({ message: "Operation tags should be defined", onKey: true })
 }
 
@@ -56,7 +56,7 @@ export const declaredTags = (root: unknown): ReadonlySet<unknown> => {
   return names
 }
 
-const undeclared =
+export const undeclared =
   (redocly: boolean): ObjectCheck =>
   (operation, report, root) => {
     const tags = getProp(operation, "tags")
@@ -86,7 +86,7 @@ export const operationTagDefined = implementation({
   },
 })
 
-const singular =
+export const singular =
   (redocly: boolean): ObjectCheck =>
   (operation, report) => {
     const tags = getProp(operation, "tags")

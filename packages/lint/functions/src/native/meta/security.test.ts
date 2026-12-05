@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
-import { async2, async3, oas2, oas3, redocly, run } from "../../../test/native-meta-support.ts"
-import { operationSecurityDefined, serverSecurityDefined } from "./security.ts"
+import {
+  async2,
+  async3,
+  oas2,
+  oas3,
+  operationSecurityDefined,
+  redocly,
+  run,
+  serverSecurityDefined,
+} from "../../../test/native-meta-tree.ts"
 
 const oauth = {
   type: "oauth2",
@@ -91,6 +99,14 @@ describe("operation-security-defined", () => {
     ])
     expect(redocly(serverSecurityDefined, document, { facets: ["server"] })).toEqual([
       "/servers/s/security/0/nope^ There is no `nope` security scheme defined.",
+    ])
+    // a requirement written as a `$ref` is checked where its target is written
+    const referenced = async2({
+      channels: { c: { publish: { security: [{ $ref: "#/components/x-requirement" }] } } },
+      components: { "x-requirement": { gone: [] } },
+    })
+    expect(run(operationSecurityDefined, referenced)).toEqual([
+      '/components/x-requirement/gone^ Security scheme "gone" is not defined',
     ])
     const valueless = async2({
       servers: { s: { url: "u", protocol: "p", security: [{ empty: [] }] } },

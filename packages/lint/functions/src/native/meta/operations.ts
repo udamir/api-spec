@@ -41,7 +41,7 @@ export interface ObjectRule {
   readonly xWebhooks?: XWebhookObjects
 }
 
-export const below = (path: JsonPath, problem: Problem): NativeReport => ({
+export const below = (path: JsonPath, problem: Problem): Problem => ({
   ...problem,
   path: [...path, ...(problem.path ?? [])],
   ...(problem.from === undefined ? {} : { from: { path: [...path, ...problem.from.path] } }),

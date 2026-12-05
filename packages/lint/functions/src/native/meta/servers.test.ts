@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vite-plus/test"
-import { async2, async3, oas2, oas3, redocly, run } from "../../../test/native-meta-support.ts"
-import { noEmptyServers, noServerExampleCom, noServerTrailingSlash } from "./servers.ts"
+import {
+  async2,
+  async3,
+  noEmptyServers,
+  noServerExampleCom,
+  noServerTrailingSlash,
+  oas2,
+  oas3,
+  redocly,
+  run,
+} from "../../../test/native-meta-tree.ts"
 
 describe("no-empty-servers", () => {
   it("natively: OpenAPI 3 and AsyncAPI", () => {

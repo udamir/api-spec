@@ -61,9 +61,11 @@ export interface SchemeUse {
 export const schemeUses = (node: ModelNode, root: unknown): SchemeUse[] => {
   const list = getProp(node.value, "security")
   if (!Array.isArray(list)) return []
-  return list.map((item: unknown, i) => {
-    const path = [...node.path, "security", i]
-    const target = followLocal(root, item)
-    return { path, ref: getString(item, "$ref"), scheme: target.value, schemePath: target.path ?? path }
-  })
+  return list.map((item: unknown, i) => schemeUse(item, [...node.path, "security", i], root))
+}
+
+/** An AsyncAPI 3 security list item written at `path`. */
+export const schemeUse = (item: unknown, path: JsonPath, root: unknown): SchemeUse => {
+  const target = followLocal(root, item)
+  return { path, ref: getString(item, "$ref"), scheme: target.value, schemePath: target.path ?? path }
 }

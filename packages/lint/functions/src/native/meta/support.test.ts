@@ -1,14 +1,21 @@
 import type { ModelNode } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
-import { async2, async3, oas3, redocly, run } from "../../../test/native-meta-support.ts"
-import { operationSecurityDefined } from "./security.ts"
-import { operationSecurityRequired, pathItemKey } from "./security-required.ts"
+import {
+  async2,
+  async3,
+  noDuplicatedTagNames,
+  oas3,
+  operationSecurityDefined,
+  operationSecurityRequired,
+  parameterDescription,
+  redocly,
+  run,
+  serverVariables,
+} from "../../../test/native-meta-tree.ts"
+import { pathItemKey } from "./security-required.ts"
 import { declaredTags } from "./operation-tags.ts"
-import { parameterDescription } from "./docs.ts"
 import { isServerSecurity } from "./security-schemes.ts"
-import { serverVariables } from "./server-variables.ts"
 import { specVersion } from "./support.ts"
-import { noDuplicatedTagNames } from "./tags.ts"
 
 const node = (kind: string, key: string | undefined, parent?: ModelNode): ModelNode =>
   ({ kind, key, parent: () => parent }) as unknown as ModelNode

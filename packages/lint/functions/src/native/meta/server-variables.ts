@@ -31,14 +31,14 @@ const templates = (server: unknown): { member: string; url: string }[] =>
     return typeof url === "string" ? [{ member, url }] : []
   })
 
-interface Facets {
+export interface Facets {
   readonly undefined: boolean
   readonly unused: boolean
   readonly defaultNotInEnum: boolean
   readonly emptyEnum: boolean
 }
 
-const checkUsage = (server: unknown, facets: Facets, report: (problem: Problem) => void): void => {
+export const checkUsage = (server: unknown, facets: Facets, report: (problem: Problem) => void): void => {
   const urls = templates(server)
   const used = new Set(urls.flatMap(({ url }) => urlVariables(url)))
   const variables = getProp(server, "variables")
@@ -58,7 +58,7 @@ const checkUsage = (server: unknown, facets: Facets, report: (problem: Problem) 
       })
 }
 
-const checkEnums = (server: unknown, facets: Facets, report: (problem: Problem) => void): void => {
+export const checkEnums = (server: unknown, facets: Facets, report: (problem: Problem) => void): void => {
   const variables = getProp(server, "variables")
   if (!isObject(variables)) return
   for (const [name, variable] of Object.entries(variables)) {
@@ -75,13 +75,16 @@ const checkEnums = (server: unknown, facets: Facets, report: (problem: Problem) 
   }
 }
 
+/** The facets a request selects. */
+export const facetsOf = (request: NativeRuleRequest): Facets => ({
+  undefined: selects(request, "undefined"),
+  unused: selects(request, "unused"),
+  defaultNotInEnum: selects(request, "default-not-in-enum"),
+  emptyEnum: selects(request, "empty-enum"),
+})
+
 const nativeVariables = (request: NativeRuleRequest): NativeRule => {
-  const facets: Facets = {
-    undefined: selects(request, "undefined"),
-    unused: selects(request, "unused"),
-    defaultNotInEnum: selects(request, "default-not-in-enum"),
-    emptyEnum: selects(request, "empty-enum"),
-  }
+  const facets = facetsOf(request)
   return nativeRule("server-variables", {
     on: SERVER,
     families: API,
@@ -98,7 +101,7 @@ const nativeVariables = (request: NativeRuleRequest): NativeRule => {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** Redocly's `no-undefined-server-variable`. */
-const undefinedServerVariable: ObjectCheck = (server, report) => {
+export const undefinedServerVariable: ObjectCheck = (server, report) => {
   const url = getProp(server, "url")
   if (!url || typeof url !== "string") return
   const used = urlVariables(url)
@@ -142,17 +145,20 @@ const ENUM_MESSAGES: Readonly<Record<EnumError, string>> = {
 }
 
 /** Redocly's `no-server-variables-empty-enum`: the root servers, every problem at `servers`. */
+/** Redocly's `no-server-variables-empty-enum` of a document's root servers, every problem at `servers`. */
+export const checkRootEnums = (root: unknown, report: (problem: Problem) => void): void => {
+  const servers = getProp(root, "servers")
+  if (!servers || (Array.isArray(servers) && servers.length === 0)) return
+  const errors = Array.isArray(servers) ? servers.flatMap(enumErrors) : enumErrors(servers)
+  for (const error of errors) report({ message: ENUM_MESSAGES[error], path: ["servers"], onKey: true })
+}
+
 const emptyEnum = (): CheckedRule =>
   nativeRule("server-variables", {
     on: ["oas:Document"],
     families: OPENAPI,
     documentationUrl: `${REDOCLY_DOCS}/oas/no-server-variables-empty-enum`,
-    check: (node, context) => {
-      const servers = getProp(node.value, "servers")
-      if (!servers || (Array.isArray(servers) && servers.length === 0)) return
-      const errors = Array.isArray(servers) ? servers.flatMap(enumErrors) : enumErrors(servers)
-      for (const error of errors) context.report({ message: ENUM_MESSAGES[error], path: ["servers"], onKey: true })
-    },
+    check: (node, context) => checkRootEnums(node.value, (problem) => context.report(problem)),
   })
 
 /** Both Redocly rules as one IR rule (a canonical id under `--compat redocly`). */

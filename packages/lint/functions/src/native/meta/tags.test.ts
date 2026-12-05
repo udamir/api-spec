@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
-import { async2, async3, oas3, redocly, run } from "../../../test/native-meta-support.ts"
-import { noDuplicatedTagNames, tagDescription, tagsAlphabetical } from "./tags.ts"
+import {
+  async2,
+  async3,
+  noDuplicatedTagNames,
+  oas3,
+  redocly,
+  run,
+  tagDescription,
+  tagsAlphabetical,
+} from "../../../test/native-meta-tree.ts"
 
 const async3Tags = async3({
   info: { title: "T", version: "1", tags: [{ name: "b", description: "B" }, { $ref: "#/components/tags/a" }] },

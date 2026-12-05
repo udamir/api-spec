@@ -183,10 +183,19 @@ export const emptyField = (type: string, field: string): string =>
  * Redocly's `validateDefinedAndNonEmpty`: a missing or falsy member of a plain object, reported at the member's key
  * with the message of the node's Redocly type.
  */
-export const definedAndNonEmpty = (context: NativeRuleContext, node: ModelNode, type: string, field: string): void => {
-  const value = getProp(node.value, field)
-  if (value === undefined) context.report({ message: missingField(type, field), path: [field], onKey: true })
-  else if (!value) context.report({ message: emptyField(type, field), path: [field], onKey: true })
+export const definedAndNonEmpty = (context: NativeRuleContext, node: ModelNode, type: string, field: string): void =>
+  definedAndNonEmptyIn(node.value, type, field, (report) => context.report(report))
+
+/** `definedAndNonEmpty` of an object's value, reporting through `report`. */
+export const definedAndNonEmptyIn = (
+  object: unknown,
+  type: string,
+  field: string,
+  report: (report: { message: string; path: JsonPath; onKey: true }) => void,
+): void => {
+  const value = getProp(object, field)
+  if (value === undefined) report({ message: missingField(type, field), path: [field], onKey: true })
+  else if (!value) report({ message: emptyField(type, field), path: [field], onKey: true })
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -202,10 +211,6 @@ export const followLocal = (root: unknown, value: unknown): { value: unknown; pa
   const path = fromPointer(ref)
   return { value: getPath(root, path), path }
 }
-
-/** A value with a `$ref` of the bundle replaced by its target (undefined when it does not resolve). */
-export const resolveLocal = (context: NativeRuleContext, value: unknown): unknown =>
-  followLocal(context.root, value).value
 
 /** An object written under `x-webhooks`: its value and path below the document. */
 export interface XWebhookObject {

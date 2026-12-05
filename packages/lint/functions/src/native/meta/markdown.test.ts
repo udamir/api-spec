@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { async3, oas3, redocly, run } from "../../../test/native-meta-support.ts"
-import { noUnsafeMarkdown } from "./markdown.ts"
+import { async3, noUnsafeMarkdown, oas3, redocly, run } from "../../../test/native-meta-tree.ts"
 
 const document = oas3({
   info: { title: "<SCRIPTS>", version: "1", description: "eval(x)" },
