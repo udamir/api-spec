@@ -11,9 +11,9 @@ import {
   SEVERITY,
   type JsonPath,
   type ModelNode,
-  type NativeReport,
   type NativeRuleContext,
-  type Severity,
+  type SeverityLabel,
+  type WrittenReference,
 } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
 import {
@@ -71,7 +71,7 @@ const nameOf = (place: Place): string => {
   return /\.(ya?ml|json)$/.test(last) ? last.slice(0, last.lastIndexOf(".")) : last
 }
 
-interface State {
+export interface State {
   readonly components: Map<string, Map<string, Place>>
   /** Schemas without a title under `strategy: title`, by absolute location. */
   readonly untitled: Map<string, Place>
@@ -99,29 +99,42 @@ const titleName = (value: unknown): { title: string; name: string } => {
 
 const titleStrategy = (request: NativeRuleRequest): boolean => option(request, "strategy") === "title"
 
-const titled = (request: NativeRuleRequest, node: ModelNode): boolean =>
-  titleStrategy(request) && node.kind === "oas:Schema"
+/** What the rule reads of the run besides the nodes: the bundle, the entry as written and its file, written `$ref`s. */
+export interface Facts {
+  readonly root: unknown
+  readonly source: string | null
+  readonly data: unknown
+  writtenRef(path: JsonPath): WrittenReference | undefined
+}
+
+/** The facts of a v1 run. */
+const factsOf = (context: NativeRuleContext): Facts => ({
+  root: context.root,
+  source: context.document.source,
+  data: context.document.data,
+  writtenRef: (path) => context.writtenRef?.(path),
+})
 
 /** The place a node of the bundle is defined at: through the `$ref` written at its site, or the bundle path. */
-const placeOf = (context: NativeRuleContext, path: JsonPath, bundleValue: unknown): Place => {
-  const written = context.writtenRef?.(path)
+const placeOf = (facts: Facts, path: JsonPath, bundleValue: unknown): Place => {
+  const written = facts.writtenRef(path)
   if (written !== undefined) return target(written.source ?? "", written.ref)
-  const source = context.document.source ?? ""
-  const local = getString(bundleValue, "$ref") === undefined ? undefined : resolveRef(context.root, bundleValue)
+  const source = facts.source ?? ""
+  const local = getString(bundleValue, "$ref") === undefined ? undefined : resolveRef(facts.root, bundleValue)
   return { source, pointer: pointerOf(local?.path ?? path) }
 }
 
 const enabled = (request: NativeRuleRequest, map: string): boolean => option(request, map) !== "off"
 
 /** The components written in the entry (`document.data`: hoisted bundle definitions are not components). */
-const register = (request: NativeRuleRequest, context: NativeRuleContext, state: State): void => {
-  const components = getProp(context.document.data, "components")
-  const root = context.document.source ?? ""
+export const register = (request: NativeRuleRequest, facts: Facts, state: State): void => {
+  const components = getProp(facts.data, "components")
+  const root = facts.source ?? ""
   for (const [kind, map] of Object.entries(TYPES)) {
     if (!enabled(request, map)) continue
     for (const name of keysOf(getProp(components, map))) {
       const path = ["components", map, name]
-      const place = placeOf(context, path, getProp(getProp(components, map), name))
+      const place = placeOf(facts, path, getProp(getProp(components, map), name))
       // under the title strategy a schema from another file is named by its component key, at the key
       if (titleStrategy(request) && kind === "oas:Schema" && place.source !== root) {
         const site = { source: root, pointer: pointerOf(path) }
@@ -132,69 +145,105 @@ const register = (request: NativeRuleRequest, context: NativeRuleContext, state:
 }
 
 /** A reference to a schema under the title strategy: its target named by its title (or listed as untitled). */
-const addTitled = (state: State, node: ModelNode, place: Place): void => {
-  const { title, name } = titleName(node.value)
+const addTitled = (state: State, kind: string, value: unknown, place: Place): void => {
+  const { title, name } = titleName(value)
   if (title === "") {
     state.untitled.set(absolute(place), place)
-    add(state, node.kind, place)
+    add(state, kind, place)
   } else
-    add(state, node.kind, place, {
+    add(state, kind, place, {
       name,
       report: { ...place, pointer: `${place.pointer === "#/" ? "#" : place.pointer}/title` },
     })
 }
 
+/** A definition reached through a `$ref`: the node's kind and value, its site's place and the `$ref` written there. */
+export interface Definition {
+  readonly kind: string
+  readonly value: unknown
+  readonly sitePath: JsonPath
+  readonly siteValue: unknown
+  readonly written: WrittenReference | undefined
+}
+
 /** A definition reached through a `$ref` (Redocly's `ref` visitor): by its target, or its title. */
+export const define = (request: NativeRuleRequest, facts: Facts, state: State, definition: Definition): void => {
+  const { kind, value, written } = definition
+  if (!enabled(request, String(TYPES[kind]))) return
+  const place = placeOf(facts, definition.sitePath, definition.siteValue)
+  const root = facts.source ?? ""
+  const away = place.source !== root || (written?.source ?? root) !== root
+  if (titleStrategy(request) && kind === "oas:Schema" && away) addTitled(state, kind, value, place)
+  else add(state, kind, place)
+}
+
+/** A node of a component kind, as the v1 rule visits it. */
 const reference = (request: NativeRuleRequest, node: ModelNode, context: NativeRuleContext, state: State): void => {
   const site = rawNode(node)
   const written = context.writtenRef?.(site)
   if (site === node && written === undefined) return
-  const place = placeOf(context, site.path, site.value)
-  const root = context.document.source ?? ""
-  const away = place.source !== root || (written?.source ?? root) !== root
-  if (titled(request, node) && away) addTitled(state, node, place)
-  else add(state, node.kind, place)
+  const definition = { kind: node.kind, value: node.value, sitePath: site.path, siteValue: site.value, written }
+  define(request, factsOf(context), state, definition)
 }
 
-const SEVERITIES: ReadonlyMap<string, Severity> = new Map(Object.entries(SEVERITY))
+const isSeverityName = (value: unknown): value is SeverityLabel =>
+  typeof value === "string" && Object.hasOwn(SEVERITY, value)
 
 /**
  * Redocly's per-type `forceSeverity`: a type's option set to a severity name (`error`, `warn`, `info`, `hint`) gives
  * the type's results that severity instead of the rule's.
  */
-const forced = (request: NativeRuleRequest, map: string): Pick<NativeReport, "severity"> => {
+const forced = (request: NativeRuleRequest, map: string): { readonly severity?: SeverityLabel } => {
   const value = option(request, map)
-  const severity = typeof value === "string" ? SEVERITIES.get(value) : undefined
-  return severity === undefined ? {} : { severity }
+  return isSeverityName(value) ? { severity: value } : {}
 }
 
+/** A report of a place in a file of the bundle. */
+export interface PlacedReport {
+  readonly message: string
+  readonly location: { readonly source: string; readonly path: JsonPath }
+  readonly severity?: SeverityLabel
+}
+
+/** The names defined at several places, and the untitled schemas, after the walk. */
+export const notUnique = (request: NativeRuleRequest, state: State, report: (problem: PlacedReport) => void): void => {
+  for (const [key, entry] of state.components) {
+    if (entry.size < 2) continue
+    const [kind = "", name = ""] = key.split(/\/(.*)/s)
+    for (const [location, place] of entry) {
+      const others = [...entry.keys()].filter((item) => item !== location)
+      report({
+        message: notUniqueMessage(isRedocly(request), kind, name, others),
+        location: { source: place.source, path: placePath(place) },
+        ...forced(request, String(TYPES[kind])),
+      })
+    }
+  }
+  for (const place of state.untitled.values())
+    report({
+      message: isRedocly(request) ? UNTITLED.redocly : UNTITLED.native,
+      location: { source: place.source, path: placePath(place) },
+      ...forced(request, "schemas"),
+    })
+}
+
+/** The kinds of components the rule collects. */
+export const COMPONENT_KINDS = Object.keys(TYPES)
+
+/** A fresh state. */
+export const uniqueState = (): State => ({ components: new Map(), untitled: new Map() })
+
 const body = (request: NativeRuleRequest): RuleBody<State> => ({
-  on: ["oas:Document", ...Object.keys(TYPES)],
-  create: () => ({ components: new Map(), untitled: new Map() }),
+  on: ["oas:Document", ...COMPONENT_KINDS],
+  create: uniqueState,
   check: (node, context, state) => {
-    if (node.kind === "oas:Document") register(request, context, state)
+    if (node.kind === "oas:Document") register(request, factsOf(context), state)
     else if (enabled(request, String(TYPES[node.kind]))) reference(request, node, context, state)
   },
-  finalize: (state, context) => {
-    for (const [key, entry] of state.components) {
-      if (entry.size < 2) continue
-      const [kind = "", name = ""] = key.split(/\/(.*)/s)
-      for (const [location, place] of entry) {
-        const others = [...entry.keys()].filter((item) => item !== location)
-        context.report({
-          message: notUniqueMessage(isRedocly(request), kind, name, others),
-          location: { source: place.source, path: placePath(place) },
-          ...forced(request, String(TYPES[kind])),
-        })
-      }
-    }
-    for (const place of state.untitled.values())
-      context.report({
-        message: isRedocly(request) ? UNTITLED.redocly : UNTITLED.native,
-        location: { source: place.source, path: placePath(place) },
-        ...forced(request, "schemas"),
-      })
-  },
+  finalize: (state, context) =>
+    notUnique(request, state, ({ severity, ...problem }) =>
+      context.report({ ...problem, ...(severity === undefined ? {} : { severity: SEVERITY[severity] }) }),
+    ),
 })
 
 export const NAME_UNIQUE_RULES = {

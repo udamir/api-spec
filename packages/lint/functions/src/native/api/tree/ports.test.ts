@@ -1,4 +1,7 @@
 // Places the rule tests of the v1 rules do not reach, checked port against v1 rule by the harness.
+import { Sink, adaptNative, runTree } from "@aspec/lint-engine/tree"
+import { builtinTree } from "@aspec/lint-kinds"
+import { detectFormats, treeKey } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { openapi, runBoth, runNative } from "../../../../test/native-api-support.ts"
 import { API_RULES } from "../registry.ts"
@@ -59,5 +62,57 @@ describe("the tree ports", () => {
     expect(runNative(rule("operation-4xx-problem-details-rfc7807"), doc)).toEqual([
       '/components/responses/R@key Response "404" has no "application/problem+json" content',
     ])
+  })
+})
+
+describe("the collector ports (stage T2)", () => {
+  it("exist for every rule of the group under both profiles", () => {
+    for (const [id, implementation] of Object.entries(API_RULES))
+      for (const profile of ["native", "redocly"] as const)
+        expect(implementation.create({ profile, options: {}, facets: [null], alias: null }).tree, id).toBeDefined()
+  })
+
+  it("run without the bundle's facts (the walk of a resolved tree has none)", () => {
+    const doc = openapi("3.0.3", {
+      paths: { "/a": { get: { parameters: [{ $ref: "#/components/parameters/P" }], responses: {} } } },
+      components: {
+        parameters: { P: { name: "p", in: "query", description: "d" } },
+        schemas: { A: { discriminator: { propertyName: "k", mapping: { x: "X" } } } },
+      },
+    })
+    const lines = (id: string): string[] => {
+      const sink = new Sink()
+      const created = rule(id).create({ profile: "redocly", options: {}, facets: [null], alias: null })
+      runTree({
+        rules: [adaptNative(created)],
+        tree: builtinTree(treeKey(detectFormats(doc))),
+        root: doc,
+        sink,
+        sinkTree: "model-raw",
+      })
+      return sink.results.map((result) => `${result.path.join("/")} ${result.message}`)
+    }
+    expect(lines("component-name-unique")).toEqual([])
+    expect(lines("no-unresolved-refs")).toEqual([
+      "components/schemas/A/discriminator/mapping/x Discriminator mapping value 'X' does not point to an existing schema component.",
+    ])
+    expect(lines("spec-strict-refs")).toEqual([])
+    expect(lines("no-$ref-siblings")).toEqual([])
+  })
+
+  it("leave a `$ref` in an extension whose target is no object to the other checks", () => {
+    const doc = openapi("3.0.3", { info: { title: "t", version: "1", "x-a": { $ref: "#/info/title" } } })
+    expect(runNative(rule("spec-strict-refs"), doc)).toEqual([])
+  })
+
+  it("collect the operations of Redocly's `x-webhooks` once, those with an id", () => {
+    const shared = { operationId: "a", responses: {} }
+    const doc = openapi("3.0.3", {
+      paths: { "/a": { get: shared } },
+      "x-webhooks": { hook: { post: shared, put: { responses: {} } }, other: { get: { operationId: "a" } } },
+    })
+    expect(
+      runNative(rule("operation-operationId-unique"), doc, { profile: "redocly", facets: [null, "x-webhooks"] }),
+    ).toEqual(["/x-webhooks/other/get/a Every operation must have a unique `operationId`."])
   })
 })

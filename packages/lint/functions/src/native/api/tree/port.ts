@@ -9,12 +9,19 @@ import { withXWebhooks } from "./x-webhooks.ts"
 /** The port of a rule for a request. */
 export type Port = (request: NativeRuleRequest) => RuleDefinition
 
-/** The implementation with its port. */
-export const ported = (implementation: NativeRuleImplementation, port: Port): NativeRuleImplementation => ({
+/**
+ * The implementation with its port. A port that `ownsFacet` handles Redocly's `x-webhooks` itself (a collector, whose
+ * state the generic replay would replace).
+ */
+export const ported = (
+  implementation: NativeRuleImplementation,
+  port: Port,
+  ownsFacet = false,
+): NativeRuleImplementation => ({
   ...implementation,
   create: (request) => {
     const rule = implementation.create(request)
     const tree = port(request)
-    return { ...rule, tree: hasVendorFacet(request, "x-webhooks") ? withXWebhooks(tree) : tree }
+    return { ...rule, tree: !ownsFacet && hasVendorFacet(request, "x-webhooks") ? withXWebhooks(tree) : tree }
   },
 })

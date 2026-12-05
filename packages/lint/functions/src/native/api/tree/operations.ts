@@ -1,13 +1,18 @@
 // Tree ports of the operation identifier rules (`../operations.ts`; stage T1): `operation-operationId` (natively
 // Spectral's scope: the operations of `paths` and AsyncAPI 2's; Redocly's `Root > PathItem > Operation` and the path
 // items of `components.callbacks`) and `operation-operationId-valid-in-url` (every OpenAPI operation once).
-// `operation-operationId-unique` is a collector and stays on the v1 adapter (stage T2).
+// `operation-operationId-unique` is a collector (stage T2): each checked operation with an id once, sorted in `finalize`
+// by Redocly's walk order under its profile; with Redocly's `x-webhooks` facet the operations of the 3.0 `x-webhooks`
+// model are collected in `finalize` first, as the v1 rule's replay does (the port owns the facet: no generic replay).
 
-import { defineRule, getProp, isObject, type JsonPath, type RuleContext } from "@aspec/lint-core"
-import { missing } from "../../messages.ts"
+import { defineRule, getProp, isObject, type JsonPath, type ModelNode, type RuleContext } from "@aspec/lint-core"
+import { missing, notUnique } from "../../messages.ts"
 import { OPERATION_ID, URL_SAFE, urlUnsafe } from "../operations.ts"
 import { asyncApiMajor, isRedocly, keysOf, located, oasVersion, pathItemOperations, printed } from "../support.ts"
-import { isPathsOperation, nearest, rootOf, type Place } from "./nav.ts"
+import { compareOrder, walkOrder } from "../walk.ts"
+import { documentPath, inWebhooks, xWebhooksModel } from "../x-webhooks.ts"
+import { hasVendorFacet } from "../../types.ts"
+import { isPathsOperation, nearest, rootOf, walkPath, type Place } from "./nav.ts"
 import type { Port } from "./port.ts"
 
 /** An AsyncAPI 2 operation (`channels.*.publish`, `subscribe`): Spectral's AsyncAPI scope. */
@@ -80,7 +85,77 @@ const validInUrl: Port = (request) =>
     },
   })
 
+/** An operation with an id, where it is reported and its rank in Redocly's walk. */
+interface Identified {
+  readonly path: JsonPath
+  readonly id: unknown
+  readonly order: readonly number[]
+}
+
+interface UniqueState {
+  root: unknown
+  readonly seen: WeakSet<object>
+  readonly operations: Identified[]
+}
+
+/** The operations a uniqueness check sees: every OpenAPI operation once, and AsyncAPI 2's natively. */
+const checked = (kind: string, root: unknown, redocly: boolean): boolean =>
+  kind === "oas:Operation"
+    ? oasVersion(root) !== undefined
+    : !redocly && kind === "asyncapi:Operation" && asyncApiMajor(root, "2.")
+
+const first = (state: UniqueState, value: unknown): boolean => {
+  if (typeof value !== "object" || value === null || state.seen.has(value)) return false
+  state.seen.add(value)
+  return true
+}
+
+/** The operations of Redocly's 3.0 `x-webhooks` (the model of the webhooks alone), at the document's paths. */
+const xWebhookOperations = (state: UniqueState): void => {
+  const shim = xWebhooksModel(state.root)
+  if (shim === undefined) return
+  shim.visit((node: ModelNode) => {
+    if (node.kind !== "oas:Operation" || !inWebhooks(node) || !first(state, node.value)) return
+    const id = getProp(node.value, "operationId")
+    if (id) state.operations.push({ path: documentPath(node.path), id, order: walkOrder(shim.data, walkPath(node)) })
+  })
+}
+
+const uniquePort: Port = (request) => {
+  const redocly = isRedocly(request)
+  const webhooks = hasVendorFacet(request, "x-webhooks")
+  return defineRule<UniqueState>({
+    id: "operation-operationId-unique",
+    severity: "warn",
+    families: ["openapi", "asyncapi"],
+    once: false,
+    kinds: ["Api", "oas:Operation", "asyncapi:Operation"],
+    create: () => ({ root: undefined, seen: new WeakSet(), operations: [] }),
+    visit: (node, ctx) => {
+      const state = ctx.state
+      if (node.parent() === undefined) state.root = node.value
+      if (!checked(node.kind, state.root, redocly) || !first(state, node.value)) return
+      const id = getProp(node.value, "operationId")
+      if (id)
+        state.operations.push({ path: node.path, id, order: redocly ? walkOrder(state.root, walkPath(node)) : [] })
+    },
+    finalize: (ctx) => {
+      const state = ctx.state
+      if (webhooks) xWebhookOperations(state)
+      const ids = new Set<unknown>()
+      for (const { path, id } of state.operations.toSorted((a, b) => compareOrder(a.order, b.order))) {
+        if (!ids.has(id)) ids.add(id)
+        // Redocly reports at `location.child([operationId])`: the member named by the id's value
+        else if (redocly)
+          ctx.report({ message: "Every operation must have a unique `operationId`.", at: [...path, printed(id)] })
+        else ctx.report({ message: notUnique("Operation ID", id), at: [...path, "operationId"] })
+      }
+    },
+  })
+}
+
 export const OPERATION_PORTS: Readonly<Record<string, Port>> = {
+  "operation-operationId-unique": uniquePort,
   "operation-operationId": operationId,
   "operation-operationId-valid-in-url": validInUrl,
 }

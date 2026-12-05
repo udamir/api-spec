@@ -12,8 +12,6 @@ import {
   isObject,
   isObjectLike,
   type JsonPath,
-  type ModelNode,
-  type NativeRuleContext,
 } from "@aspec/lint-core"
 import { unused } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
@@ -45,7 +43,7 @@ interface RedoclyComponent {
   readonly exempt: boolean
 }
 
-interface RedoclyState {
+export interface RedoclyState {
   readonly used: Set<string>
   readonly schemes: Set<string>
 }
@@ -76,8 +74,15 @@ const redoclyComponents = (root: unknown): RedoclyComponent[] => {
   )
 }
 
+/** A node a collector reads: its value, key and place. */
+export interface Member {
+  readonly value: unknown
+  readonly key: string | number | undefined
+  readonly path: JsonPath
+}
+
 /** A schema's or parameter's `example`, a schema's `default` or an enum value: data, not a Reference Object. */
-const isData = (node: ModelNode): boolean => {
+const isData = (node: Member): boolean => {
   const container = node.path.at(-2)
   return (
     node.key === "example" ||
@@ -87,60 +92,70 @@ const isData = (node: ModelNode): boolean => {
 }
 
 /** Marks the final target of a `$ref` written at a node (a Reference node, a 3.1 schema with siblings). */
-const markReference = (node: ModelNode, context: NativeRuleContext, used: Set<string>): void => {
+export const markReference = (node: Member, root: unknown, used: Set<string>): void => {
   // `example`, `default` and enum values are data, not Reference Objects
   if (getString(node.value, "$ref") === undefined || isData(node)) return
-  const target = resolveRef(context.root, node.value)
+  const target = resolveRef(root, node.value)
   if (target !== undefined) used.add(pathKey(target.path))
 }
 
-const markMapping = (node: ModelNode, context: NativeRuleContext, used: Set<string>): void => {
-  const mapping = getProp(node.value, "mapping")
+/** Marks the schemas a discriminator's mapping names. */
+export const markMapping = (discriminator: unknown, root: unknown, used: Set<string>): void => {
+  const mapping = getProp(discriminator, "mapping")
   for (const name of keysOf(mapping)) {
     const value = getProp(mapping, name)
     const target =
-      typeof value === "string" && refTarget(context.root, value) !== undefined
-        ? resolveRef(context.root, { $ref: value })
-        : undefined
+      typeof value === "string" && refTarget(root, value) !== undefined ? resolveRef(root, { $ref: value }) : undefined
     if (target !== undefined) used.add(pathKey(target.path))
   }
 }
 
+/** A component report below the document's root. */
+export interface ComponentReport {
+  readonly message: string
+  readonly path: JsonPath
+  readonly onKey: true
+}
+
+/** Redocly's components no reference, mapping or requirement uses, after the walk. */
+export const redoclyUnused = (root: unknown, state: RedoclyState, report: (problem: ComponentReport) => void): void => {
+  if (oasVersion(root) === undefined || oasVersion(root) === "oas2") return
+  // Redocly walks OpenAPI 3.0 `x-webhooks` (a vendor behaviour): references there use components too
+  const shim = xWebhooksModel(root)
+  shim?.visit((node) => markReference(node, shim.data, state.used))
+  const reported = new Map<string, RedoclyComponent>()
+  for (const component of redoclyComponents(root)) reported.set(pathKey(component.path), component)
+  for (const [key, component] of reported)
+    if (!state.used.has(key) && !component.exempt)
+      report({ message: UNUSED(component.name), path: component.path, onKey: true })
+  for (const name of keysOf(getProp(getProp(root, "components"), "securitySchemes")))
+    if (!state.schemes.has(name))
+      report({ message: UNUSED_SCHEME(name), path: ["components", "securitySchemes", name], onKey: true })
+}
+
+/** The kinds Redocly's collector reads. */
+export const REDOCLY_KINDS = [
+  "oas:Reference",
+  "oas:Schema",
+  "oas:Parameter",
+  "oas:Response",
+  "oas:Example",
+  "oas:RequestBody",
+  "oas:Header",
+  "oas:MediaType",
+  "oas:Discriminator",
+  "oas:SecurityRequirement",
+]
+
 const redoclyBody = (): RuleBody<RedoclyState> => ({
-  on: [
-    "oas:Reference",
-    "oas:Schema",
-    "oas:Parameter",
-    "oas:Response",
-    "oas:Example",
-    "oas:RequestBody",
-    "oas:Header",
-    "oas:MediaType",
-    "oas:Discriminator",
-    "oas:SecurityRequirement",
-  ],
+  on: REDOCLY_KINDS,
   create: () => ({ used: new Set(), schemes: new Set() }),
   check: (node, context, state) => {
-    if (node.kind === "oas:Discriminator") markMapping(node, context, state.used)
+    if (node.kind === "oas:Discriminator") markMapping(node.value, context.root, state.used)
     else if (node.kind === "oas:SecurityRequirement") keysOf(node.value).forEach((name) => state.schemes.add(name))
-    else markReference(node, context, state.used)
+    else markReference(node, context.root, state.used)
   },
-  finalize: (state, context) => {
-    const root = context.root
-    if (oasVersion(root) === undefined || oasVersion(root) === "oas2") return
-    // Redocly walks OpenAPI 3.0 `x-webhooks` (a vendor behaviour): references there use components too
-    xWebhooksModel(root)?.visit((node) =>
-      markReference(node, { ...context, root: xWebhooksModel(root)?.data }, state.used),
-    )
-    const reported = new Map<string, RedoclyComponent>()
-    for (const component of redoclyComponents(root)) reported.set(pathKey(component.path), component)
-    for (const [key, component] of reported)
-      if (!state.used.has(key) && !component.exempt)
-        context.report({ message: UNUSED(component.name), path: component.path, onKey: true })
-    for (const name of keysOf(getProp(getProp(root, "components"), "securitySchemes")))
-      if (!state.schemes.has(name))
-        context.report({ message: UNUSED_SCHEME(name), path: ["components", "securitySchemes", name], onKey: true })
-  },
+  finalize: (state, context) => redoclyUnused(context.root, state, (problem) => context.report(problem)),
 })
 
 // ---------------------------------------------------------------- native
@@ -220,27 +235,29 @@ const nativeMaps = (root: unknown): ComponentMap[] => {
 const isUsed = (path: JsonPath, used: ReadonlySet<string>): boolean =>
   used.has(path.reduce<string>((key, segment) => tokenKey(key, segment), ""))
 
+/** Natively: every component map's members no `$ref` (as a prefix), mapping or security requirement uses. */
+export const nativeUnused = (
+  request: NativeRuleRequest,
+  root: unknown,
+  report: (problem: ComponentReport) => void,
+): void => {
+  const used = usedPrefixes(referenced(root))
+  const requirements = requirementNames(root)
+  const async3 = asyncApiMajor(root, "3.")
+  for (const map of nativeMaps(root).filter((item) => facetOn(request, item.facet))) {
+    const scheme = map.facet === "securitySchemes"
+    for (const name of keysOf(getPath(root, map.path))) {
+      const path = [...map.path, name]
+      if (isUsed(path, used) || (scheme && !async3 && requirements.has(name))) continue
+      report({ message: unused(scheme ? "Security scheme" : "Component", name), path, onKey: true })
+    }
+  }
+}
+
 const nativeBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["Api"],
   families: ["openapi", "asyncapi"],
-  check: (node, context) => {
-    const root = context.root
-    const used = usedPrefixes(referenced(root))
-    const requirements = requirementNames(root)
-    const async3 = asyncApiMajor(root, "3.")
-    for (const map of nativeMaps(root).filter((item) => facetOn(request, item.facet))) {
-      const scheme = map.facet === "securitySchemes"
-      for (const name of keysOf(getPath(root, map.path))) {
-        const path = [...map.path, name]
-        if (isUsed(path, used) || (scheme && !async3 && requirements.has(name))) continue
-        reportAt(context, node, {
-          message: unused(scheme ? "Security scheme" : "Component", name),
-          path,
-          onKey: true,
-        })
-      }
-    }
-  },
+  check: (node, context) => nativeUnused(request, context.root, (problem) => reportAt(context, node, problem)),
 })
 
 export const COMPONENT_RULES = {

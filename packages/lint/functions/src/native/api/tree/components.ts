@@ -1,0 +1,142 @@
+// Tree ports of the component rules (`../components.ts`, `../name-unique.ts`; stage T2, class X): collectors whose
+// state the walk fills and whose reports `finalize` makes. `no-unused-components` natively reads the whole document
+// at its root, as the v1 rule; under the Redocly profile it collects the `$ref`s, discriminator mappings and security
+// requirements of the kinds Redocly's walk visits. `component-name-unique` registers the entry's components at the
+// document and each definition reached through a `$ref` (or inlined by bundling); a node written in the bundle as it
+// is needs no lookup of a written `$ref` unless the bundle holds content of other files.
+
+import {
+  defineRule,
+  getString,
+  type BundleFacts,
+  type JsonPath,
+  type NodeView,
+  type RuleContext,
+  type RuleDefinition,
+  type WrittenReference,
+} from "@aspec/lint-core"
+import {
+  markMapping,
+  markReference,
+  nativeUnused,
+  REDOCLY_KINDS,
+  redoclyUnused,
+  type RedoclyState,
+} from "../components.ts"
+import { COMPONENT_KINDS, define, notUnique, register, uniqueState, type Facts, type State } from "../name-unique.ts"
+import { isRedocly, keysOf } from "../support.ts"
+import type { NativeRuleRequest } from "../types.ts"
+import { referencedFrom } from "./nav.ts"
+import type { Port } from "./port.ts"
+
+// ---------------------------------------------------------------- no-unused-components
+
+interface UnusedState extends RedoclyState {
+  root: unknown
+}
+
+const redoclyVisit = (node: NodeView, ctx: RuleContext<UnusedState>): void => {
+  const state = ctx.state
+  if (node.kind === "oas:Discriminator") markMapping(node.value, state.root, state.used)
+  else if (node.kind === "oas:SecurityRequirement") for (const name of keysOf(node.value)) state.schemes.add(name)
+  else markReference(node, state.root, state.used)
+}
+
+const redoclyUnusedPort = (): RuleDefinition =>
+  defineRule<UnusedState>({
+    id: "no-unused-components",
+    severity: "warn",
+    families: ["openapi"],
+    once: false,
+    kinds: {
+      "oas:Document": (node, ctx) => {
+        ctx.state.root = node.value
+      },
+      ...Object.fromEntries(REDOCLY_KINDS.map((kind) => [kind, redoclyVisit])),
+    },
+    create: () => ({ root: undefined, used: new Set(), schemes: new Set() }),
+    finalize: (ctx) => redoclyUnused(ctx.state.root, ctx.state, (problem) => ctx.report(problem)),
+  })
+
+const unusedPort = (request: NativeRuleRequest): RuleDefinition =>
+  isRedocly(request)
+    ? redoclyUnusedPort()
+    : defineRule({
+        id: "no-unused-components",
+        severity: "warn",
+        families: ["openapi", "asyncapi"],
+        kinds: ["Api"],
+        once: false,
+        visit: (node, ctx) =>
+          nativeUnused(request, node.value, ({ path, ...problem }) => ctx.report({ ...problem, at: path })),
+      })
+
+// ---------------------------------------------------------------- component-name-unique
+
+interface UniqueState {
+  facts: Facts | undefined
+  readonly names: State
+}
+
+const NO_WRITTEN = (): undefined => undefined
+
+/** The facts of a run: the document (its root), the entry and its file, written `$ref`s (from `ctx.bundle`). */
+const factsOf = (root: unknown, bundle: BundleFacts | undefined): Facts => ({
+  root,
+  source: bundle?.source ?? null,
+  data: bundle === undefined ? root : bundle.data,
+  writtenRef: bundle === undefined ? NO_WRITTEN : (path) => bundle.writtenRef(path),
+})
+
+/** The `$ref` written where a node the walk reached as written is: only at a `$ref` of its own, in one file. */
+const writtenAtNode = (node: NodeView, bundle: BundleFacts | undefined): WrittenReference | undefined => {
+  if (bundle === undefined || (!bundle.bundled && getString(node.value, "$ref") === undefined)) return undefined
+  return bundle.writtenRef(node.path)
+}
+
+const sitePath = (node: NodeView, site: { readonly path: JsonPath } | undefined): JsonPath =>
+  site === undefined ? node.path : site.path
+
+const uniquePort = (request: NativeRuleRequest): RuleDefinition =>
+  defineRule<UniqueState>({
+    id: "component-name-unique",
+    severity: "warn",
+    families: ["openapi"],
+    once: false,
+    kinds: {
+      "oas:Document": (node, ctx) => {
+        const facts = factsOf(node.value, ctx.bundle)
+        ctx.state.facts = facts
+        register(request, facts, ctx.state.names)
+      },
+      ...Object.fromEntries(
+        COMPONENT_KINDS.map((kind) => [
+          kind,
+          (node: NodeView, ctx: RuleContext<UniqueState>) => {
+            const facts = ctx.state.facts
+            /* v8 ignore next -- the document is visited first */
+            if (facts === undefined) return
+            const site = referencedFrom(node)
+            const written = site === undefined ? writtenAtNode(node, ctx.bundle) : facts.writtenRef(site.path)
+            if (site === undefined && written === undefined) return
+            const siteValue = site === undefined ? node.value : site.value
+            const definition = {
+              kind: node.kind,
+              value: node.value,
+              sitePath: sitePath(node, site),
+              siteValue,
+              written,
+            }
+            define(request, facts, ctx.state.names, definition)
+          },
+        ]),
+      ),
+    },
+    create: () => ({ facts: undefined, names: uniqueState() }),
+    finalize: (ctx) => notUnique(request, ctx.state.names, (problem) => ctx.report(problem)),
+  })
+
+export const COMPONENT_PORTS: Readonly<Record<string, Port>> = {
+  "no-unused-components": unusedPort,
+  "component-name-unique": uniquePort,
+}

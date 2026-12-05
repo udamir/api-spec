@@ -11,7 +11,7 @@ import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { seenSet } from "./walk.ts"
 
 /** Redocly's `isMappingRef`: a mapping value written as a reference, not a schema name. */
-const isMappingRef = (value: string): boolean =>
+export const isMappingRef = (value: string): boolean =>
   value.startsWith("#") ||
   /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ||
   value.startsWith("./") ||
@@ -20,7 +20,7 @@ const isMappingRef = (value: string): boolean =>
   /\.(ya?ml|json)$/i.test(value)
 
 /** Redocly's wording of a file that cannot be read (Node's error message without `, open`). */
-const redoclyMessage = (ref: string, message: string): string =>
+export const redoclyMessage = (ref: string, message: string): string =>
   ref.startsWith("#")
     ? "Can't resolve $ref"
     : `Can't resolve $ref: ${message.replace(/^(ENOENT: no such file or directory), open (.*)$/s, "$1 $2")}`
@@ -29,13 +29,13 @@ const redoclyMessage = (ref: string, message: string): string =>
  * Redocly does not walk into specification extensions (but types OpenAPI 3.0 `x-webhooks`); a `$ref` that is an
  * extension's whole value is a site it visits.
  */
-const inExtension = (path: JsonPath): boolean =>
+export const inExtension = (path: JsonPath): boolean =>
   path.some(
     (segment, i) => String(segment).startsWith("x-") && i < path.length - 1 && !(i === 0 && segment === "x-webhooks"),
   )
 
 /** Redocly does not resolve a `$ref` written in an example value (`example`, an Example Object's `value`). */
-const inExample = (path: JsonPath): boolean =>
+export const inExample = (path: JsonPath): boolean =>
   path.some(
     (segment, i) =>
       (segment === "example" && path[i - 1] !== "properties") || (segment === "value" && path[i - 2] === "examples"),
@@ -89,7 +89,7 @@ interface SiblingsState {
 }
 
 /** A member next to a `$ref`. */
-const sibling = (redocly: boolean, member: string): string =>
+export const sibling = (redocly: boolean, member: string): string =>
   redocly
     ? `Property \`${member}\` is not expected here because it is defined alongside \`$ref\`.`
     : notAllowed(`${quote(member)} next to "$ref"`)
@@ -131,7 +131,7 @@ const extensionSiblings = (node: ModelNode, context: NativeRuleContext, redocly:
 }
 
 /** Map members Redocly types (`SchemaProperties`, `MediaTypesMap`, ...): a `$ref` there is a reference to a map. */
-const MAP_MEMBERS = new Set([
+export const MAP_MEMBERS = new Set([
   "properties",
   "patternProperties",
   "content",
@@ -208,7 +208,7 @@ const siblingsBody = (request: NativeRuleRequest): RuleBody<SiblingsState> => {
 }
 
 /** Every kind a Reference node can point to. */
-const TARGET_KINDS = [
+export const TARGET_KINDS = [
   "oas:Info",
   "oas:Contact",
   "oas:License",
@@ -265,7 +265,7 @@ const TARGET_KINDS = [
 ]
 
 /** Positions where OpenAPI allows a Reference Object (and a 3.2 `content` entry). */
-const REF_ALLOWED = new Set([
+export const REF_ALLOWED = new Set([
   "oas:Schema",
   "oas:Response",
   "oas:Parameter",
