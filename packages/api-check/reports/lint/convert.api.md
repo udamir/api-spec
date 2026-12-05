@@ -4,6 +4,141 @@
 
 ```ts
 
+// @public
+export const convert: (options?: ConvertOptions & Partial<VerifyOptions>) => Promise<ConvertRun>;
+
+// @public
+export type ConvertDialect = "spectral" | "redocly" | "vacuum" | "eslint" | "native" | "buf";
+
+// @public (undocumented)
+export interface ConvertOptions {
+    readonly acceptApproximate?: boolean;
+    // (undocumented)
+    readonly cwd?: string;
+    readonly file?: string;
+    readonly files?: readonly string[];
+    readonly from?: "auto" | "spectral" | "redocly" | "vacuum" | "eslint";
+    readonly native?: boolean;
+}
+
+// @public
+export interface ConvertResult {
+    readonly definitions: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+    readonly file: string;
+    // (undocumented)
+    readonly notes: readonly string[];
+    // (undocumented)
+    readonly rules: readonly RuleConversion[];
+    readonly sources: readonly {
+        readonly file: string;
+        readonly dialect: ConvertDialect;
+    }[];
+    readonly targets: readonly MutationTarget[];
+    // (undocumented)
+    readonly text: string;
+}
+
+// @public
+export interface ConvertRun extends ConvertResult {
+    // (undocumented)
+    readonly verification?: Verification;
+}
+
+// @public
+export interface Difference {
+    readonly mutation?: string;
+    // (undocumented)
+    readonly result: Result;
+    // (undocumented)
+    readonly side: "original" | "converted";
+}
+
+// @public
+export type Fidelity = "exact" | "exact with options" | "approximate" | "not convertible";
+
+// @public
+export interface MutationTarget {
+    // (undocumented)
+    readonly code: string;
+    readonly fields: readonly (string | undefined)[];
+    // (undocumented)
+    readonly patterns: readonly string[];
+}
+
+// Warning: (ae-forgotten-export) The symbol "LintResult" needs to be exported by the entry point convert.d.mts
+//
+// @public
+export interface Result extends LintResult {
+    readonly pointer: string;
+}
+
+// @public
+export type Route = "tree" | "catalog" | "fallback";
+
+// @public
+export interface RuleConversion {
+    // (undocumented)
+    readonly fidelity: Fidelity;
+    readonly output: string;
+    readonly reason?: string;
+    // (undocumented)
+    readonly route: Route;
+    readonly rule: string;
+    readonly source: string;
+    readonly verified?: RuleVerification;
+}
+
+// @public
+export interface RuleVerification {
+    // (undocumented)
+    readonly differences: readonly Difference[];
+    // (undocumented)
+    readonly documents: number;
+    readonly fired: number;
+    // (undocumented)
+    readonly mutations: number;
+    readonly results: number;
+}
+
+// @public
+export interface Side {
+    // (undocumented)
+    readonly ignoreFiles?: readonly string[];
+    // Warning: (ae-forgotten-export) The symbol "RulesetInput" needs to be exported by the entry point convert.d.mts
+    //
+    // (undocumented)
+    readonly ruleset: RulesetInput;
+}
+
+// @public
+export interface Verification {
+    // (undocumented)
+    readonly converted: number;
+    // (undocumented)
+    readonly differences: readonly Difference[];
+    // (undocumented)
+    readonly documents: number;
+    // (undocumented)
+    readonly mutations: number;
+    readonly original: number;
+    readonly rules: ReadonlyMap<string, RuleVerification>;
+}
+
+// @public
+export const verify: (original: Side, converted: Side, options: VerifyOptions & {
+    readonly targets?: readonly MutationTarget[];
+    readonly codes?: readonly string[];
+}) => Promise<Verification>;
+
+// @public (undocumented)
+export interface VerifyOptions {
+    // (undocumented)
+    readonly cwd?: string;
+    readonly documents: readonly string[];
+    readonly ignoreFiles?: readonly string[];
+    readonly mutations?: boolean;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```
