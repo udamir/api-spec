@@ -19,6 +19,8 @@ class Level {
   container: object = {}
   /** Object keys (null for an array). */
   keys: readonly string[] | null = null
+  /** The state of every child (no key of the container's state is special), once known; undefined: per key. */
+  uniform: State | null | undefined = undefined
   index = 0
   length = 0
   rules: State
@@ -28,8 +30,9 @@ class Level {
   depth = 0
   /** A pending `$ref` target (the level has no children of its own). */
   follow: FollowTarget | null = null
-  /** The path to restore when the level closes (it held a follow target's subtree). */
+  /** The path (and its length) to restore when the level closes (it held a follow target's subtree). */
   restore: Segment[] | null = null
+  restoreDepth = 0
 }
 
 export class Kernel {
@@ -37,6 +40,8 @@ export class Kernel {
   readonly #compiler: Compiler
   readonly #levels: Level[] = []
   #top = -1
+  /** The level at `#top`. */
+  #level: Level | null = null
 
   constructor(walker: Walker, compiler: Compiler) {
     this.#walker = walker
@@ -47,6 +52,7 @@ export class Kernel {
   run(root: unknown, rules: State): void {
     const walker = this.#walker
     walker.segs = []
+    walker.depth = 0
     walker.value = root
     walker.key = undefined
     walker.container = undefined
@@ -58,18 +64,23 @@ export class Kernel {
   }
 
   #step(): void {
-    const level = itemAt(this.#levels, this.#top)
+    const level = this.#level
+    /* v8 ignore next -- the loop runs while a level is open */
+    if (level === null) return
     if (level.follow !== null) return this.#visitFollow(level, level.follow)
     if (level.index >= level.length) return this.#close(level)
     const index = level.index++
-    const key: Segment = level.keys === null ? index : itemAt(level.keys, index)
-    const rules = this.#compiler.resolve(level.rules, key)
+    const keys = level.keys
+    /* v8 ignore next -- the index is below the key count */
+    const key: Segment = keys === null ? index : (keys[index] ?? "")
+    const rules = level.uniform === undefined ? this.#compiler.resolve(level.rules, key) : level.uniform
     if (rules === null) return
     const walker = this.#walker
     const container = level.container
     const value: unknown = Reflect.get(container, key)
-    walker.segs.length = level.depth
-    walker.segs.push(key)
+    const depth = level.depth
+    walker.segs[depth] = key
+    walker.depth = depth + 1
     walker.value = value
     walker.key = key
     walker.container = container
@@ -83,7 +94,7 @@ export class Kernel {
   #after(descends: boolean): void {
     const walker = this.#walker
     const follow = walker.follow
-    if (descends) this.#open(walker.childContainer, walker.segs.length, walker.childRules)
+    if (descends) this.#open(walker.childContainer, walker.depth, walker.childRules)
     if (follow !== null) this.#push(follow.rules).follow = follow
   }
 
@@ -91,7 +102,9 @@ export class Kernel {
     const index = ++this.#top
     let level = this.#levels[index]
     if (level === undefined) this.#levels.push((level = new Level(rules)))
+    this.#level = level
     level.rules = rules
+    level.uniform = undefined
     level.follow = null
     level.restore = null
     return level
@@ -101,7 +114,14 @@ export class Kernel {
     const walker = this.#walker
     const level = this.#push(rules)
     level.container = container
-    if (Array.isArray(container)) {
+    const array = Array.isArray(container)
+    const uniform = this.#compiler.uniform(rules, array)
+    level.uniform = uniform
+    if (uniform === null) {
+      // no child has a state (prune): the container's keys are not read
+      level.keys = null
+      level.length = 0
+    } else if (array) {
       level.keys = null
       level.length = container.length
     } else {
@@ -116,8 +136,12 @@ export class Kernel {
   }
 
   #close(level: Level): void {
-    this.#top--
-    if (level.restore !== null) this.#walker.segs = level.restore
+    const top = --this.#top
+    this.#level = top < 0 ? null : itemAt(this.#levels, top)
+    if (level.restore !== null) {
+      this.#walker.segs = level.restore
+      this.#walker.depth = level.restoreDepth
+    }
   }
 
   /** Visits a `$ref` target at its written path; the level stays open to restore the path after its subtree. */
@@ -125,9 +149,11 @@ export class Kernel {
     const walker = this.#walker
     level.follow = null
     level.restore = walker.segs
+    level.restoreDepth = walker.depth
     level.index = 0
     level.length = 0
     walker.segs = pathCopy(follow.path)
+    walker.depth = follow.path.length
     walker.value = follow.value
     walker.key = follow.key
     walker.container = follow.container

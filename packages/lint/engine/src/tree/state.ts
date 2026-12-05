@@ -75,7 +75,13 @@ export class State {
   // children, built on first use by the compiler
   readonly children = new Map<string, State | null>()
   special:
-    | { readonly keys: ReadonlySet<string>; readonly prefixes: readonly string[]; readonly indexes: boolean }
+    | {
+        readonly keys: ReadonlySet<string>
+        readonly prefixes: readonly string[]
+        readonly indexes: boolean
+        /** No exact or prefix key: every string key resolves to `anyChild`. */
+        readonly uniform: boolean
+      }
     | undefined = undefined
   anyChild: State | null | undefined = undefined
   itemChild: State | null | undefined = undefined

@@ -168,6 +168,49 @@ describe("the tree walk meets the model's nodes", () => {
     ])
   })
 
+  it("on references through escaped, percent-encoded and malformed pointers", () => {
+    expectSameNodes({
+      openapi: "3.1.0",
+      info: { title: "t", version: "1" },
+      components: {
+        schemas: {
+          "a/b c": { type: "string" },
+          "t~x": { type: "integer" },
+          "%E0%A4%A": { type: "boolean" },
+          Escaped: { $ref: "#/components/schemas/a~1b%20c" },
+          Tilde: { $ref: "#/components/schemas/t~0x" },
+          Malformed: { $ref: "#/components/schemas/%E0%A4%A" },
+          Through: { $ref: "#/info/title/x" },
+          Undefined: { $ref: "#/x-undefined" },
+          NoSlash: { $ref: "#info" },
+        },
+      },
+      "x-undefined": undefined,
+    })
+  })
+
+  it("skips containers whose children have no state (prune), with the same visits", () => {
+    let visits = 0
+    const rule = {
+      id: "lists",
+      severity: "hint" as const,
+      paths: {
+        openapi: {
+          "/x-lists": {
+            "/*": {
+              visit: () => {
+                visits++
+              },
+            },
+          },
+        },
+      },
+    }
+    const doc = { openapi: "3.1.0", info: { title: "t", version: "1" }, "x-lists": [[1, 2], [3], { a: 1 }, { b: 2 }] }
+    runRules([rule], doc)
+    expect(visits).toBe(4)
+  })
+
   it("walks deep documents without recursion", () => {
     let deep: Record<string, unknown> = { type: "string" }
     for (let i = 0; i < 20_000; i++) deep = { type: "object", properties: { p: deep } }

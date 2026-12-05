@@ -161,10 +161,19 @@ export class Compiler implements StateHost {
   resolve(parent: State, key: string | number): State | null {
     const special = (parent.special ??= specialKeys(parent))
     if (typeof key === "number") return special.indexes ? this.#named(parent, `#${key}`, key) : this.#item(parent, key)
-    if (special.keys.has(key) || special.prefixes.some((prefix) => key.startsWith(prefix)))
-      return this.#named(parent, key, key)
+    if (special.keys.has(key) || hasPrefix(special.prefixes, key)) return this.#named(parent, key, key)
     if (parent.anyChild === undefined) parent.anyChild = this.child(parent, key)
     return parent.anyChild
+  }
+
+  /**
+   * The state of every child of a container (an array when `array`) of `parent`, when no key of it is special and the
+   * shared child is known (resolved once with `resolve`); undefined otherwise: the walk resolves each key.
+   */
+  uniform(parent: State, array: boolean): State | null | undefined {
+    const special = (parent.special ??= specialKeys(parent))
+    if (array) return special.indexes ? undefined : parent.itemChild
+    return special.uniform ? parent.anyChild : undefined
   }
 
   #item(parent: State, key: number): State | null {
@@ -245,5 +254,10 @@ const specialKeys = (state: State): NonNullable<State["special"]> => {
   let indexes = false
   if (state.struct !== undefined) indexes = namedKeys(state.struct, keys, prefixes) || indexes
   for (const p of state.positions) indexes = namedKeys(p.tree, keys, prefixes) || indexes
-  return { keys, prefixes: [...prefixes], indexes }
+  return { keys, prefixes: [...prefixes], indexes, uniform: keys.size === 0 && prefixes.size === 0 }
+}
+
+const hasPrefix = (prefixes: readonly string[], key: string): boolean => {
+  for (const prefix of prefixes) if (key.startsWith(prefix)) return true
+  return false
 }

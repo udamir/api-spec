@@ -35,8 +35,9 @@ export interface FrameSource {
   readonly parent: Frame | null
   /** A followed target: its path does not continue its parent's. */
   readonly keep: boolean
-  /** The node's path. */
+  /** The node's path: the first `depth` segments. */
   readonly segs: readonly Segment[]
+  readonly depth: number
 }
 
 export class Frame implements ModelNode, ParentView, PropertyNode {
@@ -73,6 +74,7 @@ export class Frame implements ModelNode, ParentView, PropertyNode {
   constructor(at: FrameSource, state: State, scope: number, labels: readonly string[] | null) {
     const parent = at.parent
     const segs = at.segs
+    const depth = at.depth
     const base = at.keep || parent === null ? null : parent
     this.host = at.host
     this.value = at.value
@@ -85,14 +87,14 @@ export class Frame implements ModelNode, ParentView, PropertyNode {
     this.parentNode = parent
     this.reference = labels === null
     this.base = base
-    this.depth = segs.length
+    this.depth = depth
     const from = base === null ? 0 : base.depth
-    const length = segs.length - from
+    const length = depth - from
     const short = base !== null && length <= 2
     this.short = short
     this.s0 = short ? itemAt(segs, from) : ""
     this.s1 = short && length === 2 ? itemAt(segs, from + 1) : undefined
-    this.tail = short ? NO_TAIL : segs.slice(from)
+    this.tail = short ? NO_TAIL : segs.slice(from, depth)
   }
 
   get family(): FormatFamily {

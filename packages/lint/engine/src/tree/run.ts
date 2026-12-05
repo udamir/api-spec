@@ -107,7 +107,7 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
     this.walker = new Walker(this)
     const writtenRef = input.writtenRef
     this.view = new View(compiler.tree.family, compiler.tree.version, {
-      currentPath: () => this.walker.segs.slice(),
+      currentPath: () => this.walker.segs.slice(0, this.walker.depth),
       writtenRef: (path) => writtenRef?.(path),
     })
     this.contexts = compiler.rules.map((rule) => new RuleCtx(rule, this))

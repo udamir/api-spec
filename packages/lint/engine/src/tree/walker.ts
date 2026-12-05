@@ -4,8 +4,6 @@
 // state's visitors and answers whether to descend (and with what), and which `$ref` target to visit next.
 
 import {
-  fromPointer,
-  getPath,
   getProp,
   hasOwn,
   isObject,
@@ -13,6 +11,7 @@ import {
   itemAt,
   type JsonPath,
   type Segment,
+  unescapePointerToken,
 } from "@aspec/lint-core"
 import type { Compiler } from "./compile.ts"
 import type { RuleCtx } from "./context.ts"
@@ -93,8 +92,9 @@ export class Walker {
   scope = 0
   /** The node is a followed target: it takes `scope` as is (its site applied it). */
   keep = false
-  /** The path of the node (the kernel's segments). */
+  /** The path of the node: the first `depth` segments (the kernel overwrites the ones above, never shrinks it). */
   segs: Segment[] = []
+  depth = 0
   // the answer of `enter`: the node's object and the state, parent and scope of its children
   childContainer: object = {}
   childRules: State
@@ -316,11 +316,43 @@ export class Walker {
 export const resolveChain = (root: unknown, ref: string, siblings: boolean): Resolved | null => {
   let current: string | undefined = ref
   for (let step = 0; step < MAX_CHAIN && current?.startsWith("#"); step++) {
-    const path: JsonPath = fromPointer(current)
-    const value = getPath(root, path)
+    const path = fragmentPath(current)
+    // the container is the root for the root itself (`#`)
+    let container: unknown = root
+    let value: unknown = root
+    for (const segment of path) {
+      if (!isObjectLike(value) || !hasOwn(value, segment)) return null
+      container = value
+      value = Reflect.get(value, segment)
+    }
     if (value === undefined) return null
     current = isObjectLike(value) ? refOf(value, siblings) : undefined
-    if (current === undefined) return { value, path, container: getPath(root, path.slice(0, -1)) }
+    if (current === undefined) return { value, path, container }
   }
   return null
+}
+
+/**
+ * The path of a `#`-fragment pointer, as core's `fromPointer`: each token `%`-decoded (kept as written when malformed),
+ * then unescaped (`~1`, `~0`); tokens with neither `%` nor `~` (almost all) are kept as they are.
+ */
+const fragmentPath = (pointer: string): string[] => {
+  const body = pointer.slice(1)
+  if (body === "") return []
+  const tokens = body.slice(body.startsWith("/") ? 1 : 0).split("/")
+  for (let i = 0; i < tokens.length; i++) {
+    /* v8 ignore next -- the index is below the token count */
+    const token = tokens[i] ?? ""
+    if (token.includes("%")) tokens[i] = unescapePointerToken(safeDecode(token))
+    else if (token.includes("~")) tokens[i] = unescapePointerToken(token)
+  }
+  return tokens
+}
+
+const safeDecode = (token: string): string => {
+  try {
+    return decodeURIComponent(token)
+  } catch {
+    return token
+  }
 }

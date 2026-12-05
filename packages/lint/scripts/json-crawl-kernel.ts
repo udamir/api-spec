@@ -36,6 +36,7 @@ const hookOf =
     if (rules === undefined) return DONE
     const state = ctx.state
     walker.segs = [...ctx.path]
+    walker.depth = ctx.path.length
     walker.value = ctx.value
     walker.key = ctx.key
     walker.container = ctx.parent
