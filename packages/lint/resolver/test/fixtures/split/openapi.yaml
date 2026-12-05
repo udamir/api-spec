@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Split fixture
+  version: 1.0.0
+paths:
+  /pets:
+    $ref: paths/pets.yaml
+  /pets/{id}:
+    get:
+      parameters:
+        - $ref: common/parameters.yaml#/PetId
+      responses:
+        '200':
+          description: A pet
+          content:
+            application/json:
+              schema:
+                $ref: schemas/pet.yaml
+              example:
+                $ref: examples/pet.json
+        default:
+          $ref: '#/components/responses/Error'
+  /owners:
+    get:
+      responses:
+        '200':
+          description: Owners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: schemas/owner.yaml
+        '404':
+          description: Missing file
+          content:
+            application/json:
+              schema:
+                $ref: schemas/missing.yaml
+        '410':
+          description: Missing pointer
+          content:
+            application/json:
+              schema:
+                $ref: schemas/pet.yaml#/nothing
+components:
+  schemas:
+    Pet:
+      $ref: schemas/pet.yaml
+    Local:
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/Local'
+        broken:
+          $ref: '#/components/schemas/Nope'
+    Unused:
+      type: string
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: common/errors.yaml#/Error

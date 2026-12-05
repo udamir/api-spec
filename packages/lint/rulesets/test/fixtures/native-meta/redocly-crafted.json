@@ -1,0 +1,803 @@
+{
+ "redocly": "2.87.0",
+ "rules": [
+  "info-contact",
+  "info-license",
+  "info-license-strict",
+  "tag-description",
+  "tags-alphabetical",
+  "no-duplicated-tag-names",
+  "operation-tag-defined",
+  "operation-singular-tag",
+  "operation-description",
+  "operation-summary",
+  "parameter-description",
+  "no-unsafe-markdown",
+  "no-empty-servers",
+  "no-server-example.com",
+  "no-server-trailing-slash",
+  "no-undefined-server-variable",
+  "no-server-variables-empty-enum",
+  "security-defined",
+  "security-scopes-defined"
+ ],
+ "failures": {},
+ "documents": {
+  "async2.yaml": [
+   {
+    "ruleId": "info-contact",
+    "severity": "error",
+    "message": "Info object should contain `contact` field.",
+    "pointer": "#/info/contact",
+    "source": "async2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/servers/prod/tags/0/description",
+    "source": "async2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/servers/prod/tags/1/description",
+    "source": "async2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/tags/0/description",
+    "source": "async2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/tags/1/description",
+    "source": "async2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tags-alphabetical",
+    "severity": "error",
+    "message": "The `tags` array should be in alphabetical order.",
+    "pointer": "#/tags/0",
+    "source": "async2.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-duplicated-tag-names",
+    "severity": "error",
+    "message": "Duplicate tag name found: 's'.",
+    "pointer": "#/servers/prod/tags/1",
+    "source": "async2.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-unsafe-markdown",
+    "severity": "error",
+    "message": "Markdown descriptions must not contain HTML event handler attributes.",
+    "pointer": "#/info/description",
+    "source": "async2.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "There is no `undefinedServerScheme` security scheme defined.",
+    "pointer": "#/servers/prod/security/1/undefinedServerScheme",
+    "source": "async2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "There is no `nope` security scheme defined.",
+    "pointer": "#/channels/users~1{id}/subscribe/security/1/nope",
+    "source": "async2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "Every operation should have security defined on it.",
+    "pointer": "#/channels/plain/publish",
+    "source": "async2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-scopes-defined",
+    "severity": "error",
+    "message": "The \"missing.scope\" scope is not defined in the \"oauth\" security scheme.",
+    "pointer": "#/channels/users~1{id}/subscribe/security/0/oauth/0",
+    "source": "async2.yaml",
+    "reportOnKey": false
+   }
+  ],
+  "async3.yaml": [
+   {
+    "ruleId": "info-contact",
+    "severity": "error",
+    "message": "Info object should contain `contact` field.",
+    "pointer": "#/info/contact",
+    "source": "async3.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/info/tags/0/description",
+    "source": "async3.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/components/tags/alpha/description",
+    "source": "async3.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/servers/prod/tags/0/description",
+    "source": "async3.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/channels/users/messages/user/tags/0/description",
+    "source": "async3.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/operations/onUser/tags/0/description",
+    "source": "async3.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "no-duplicated-tag-names",
+    "severity": "error",
+    "message": "Duplicate tag name found: 'zeta'.",
+    "pointer": "#/channels/users/messages/user/tags/0",
+    "source": "async3.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-duplicated-tag-names",
+    "severity": "error",
+    "message": "Duplicate tag name found: 'zeta'.",
+    "pointer": "#/operations/onUser/tags/0",
+    "source": "async3.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "Security scheme `$ref` must point to `#/components/securitySchemes`.",
+    "pointer": "#/servers/prod/security/1",
+    "source": "async3.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "There is no `missing` security scheme defined.",
+    "pointer": "#/operations/onUser/security/1",
+    "source": "async3.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-scopes-defined",
+    "severity": "error",
+    "message": "The \"write\" scope is not defined in the available scopes of the security scheme flows.",
+    "pointer": "#/components/securitySchemes/oauth/scopes/1",
+    "source": "async3.yaml",
+    "reportOnKey": false
+   }
+  ],
+  "oas2.yaml": [
+   {
+    "ruleId": "info-contact",
+    "severity": "error",
+    "message": "Info object should contain `contact` field.",
+    "pointer": "#/info/contact",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "info-license-strict",
+    "severity": "error",
+    "message": "License object should contain `url` field.",
+    "pointer": "#/info/license/url",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/tags/0/description",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/tags/1/description",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/tags/2/description",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tags-alphabetical",
+    "severity": "error",
+    "message": "The `tags` array should be in alphabetical order.",
+    "pointer": "#/tags/0",
+    "source": "oas2.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-duplicated-tag-names",
+    "severity": "error",
+    "message": "Duplicate tag name found: 'a'.",
+    "pointer": "#/tags/2",
+    "source": "oas2.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "operation-tag-defined",
+    "severity": "error",
+    "message": "Operation tags should be defined in global tags.",
+    "pointer": "#/paths/~1x/get/tags/1",
+    "source": "oas2.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "operation-tag-defined",
+    "severity": "error",
+    "message": "Operation tags should be defined",
+    "pointer": "#/paths/~1x/put",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-singular-tag",
+    "severity": "error",
+    "message": "Operation `tags` object should have only one tag.",
+    "pointer": "#/paths/~1x/get/tags",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-description",
+    "severity": "error",
+    "message": "Operation object should contain `description` field.",
+    "pointer": "#/paths/~1x/get/description",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-description",
+    "severity": "error",
+    "message": "Operation object should contain `description` field.",
+    "pointer": "#/paths/~1x/put/description",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-summary",
+    "severity": "error",
+    "message": "Operation object should contain `summary` field.",
+    "pointer": "#/paths/~1x/get/summary",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-summary",
+    "severity": "error",
+    "message": "Operation object should contain `summary` field.",
+    "pointer": "#/paths/~1x/put/summary",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "parameter-description",
+    "severity": "error",
+    "message": "Parameter object description must be present.",
+    "pointer": "#/paths/~1x/get/parameters/0",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "There is no `none` security scheme defined.",
+    "pointer": "#/paths/~1x/get/security/1/none",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "Every operation should have security defined on it or on the root level.",
+    "pointer": "#/paths/~1x/put",
+    "source": "oas2.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-scopes-defined",
+    "severity": "error",
+    "message": "The \"write\" scope is not defined in the \"oauth\" security scheme.",
+    "pointer": "#/paths/~1x/get/security/0/oauth/1",
+    "source": "oas2.yaml",
+    "reportOnKey": false
+   }
+  ],
+  "oas30-webhooks.yaml": [
+   {
+    "ruleId": "info-contact",
+    "severity": "error",
+    "message": "Info object should contain `contact` field.",
+    "pointer": "#/info/contact",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "info-license-strict",
+    "severity": "error",
+    "message": "License object should contain `url` field.",
+    "pointer": "#/info/license/url",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tag-description",
+    "severity": "error",
+    "message": "Tag object should contain `description` field.",
+    "pointer": "#/tags/1/description",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "tags-alphabetical",
+    "severity": "error",
+    "message": "The `tags` array should be in alphabetical order.",
+    "pointer": "#/tags/0",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "operation-tag-defined",
+    "severity": "error",
+    "message": "Operation tags should be defined in global tags.",
+    "pointer": "#/paths/~1items~1/get/tags/1",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "operation-tag-defined",
+    "severity": "error",
+    "message": "Operation tags should be defined",
+    "pointer": "#/paths/~1items~1/post",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-tag-defined",
+    "severity": "error",
+    "message": "Operation tags should be defined",
+    "pointer": "#/x-webhooks/itemCreated/post",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-singular-tag",
+    "severity": "error",
+    "message": "Operation `tags` object should have only one tag.",
+    "pointer": "#/paths/~1items~1/get/tags",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-description",
+    "severity": "error",
+    "message": "Operation object should contain `description` field.",
+    "pointer": "#/paths/~1items~1/get/description",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-description",
+    "severity": "error",
+    "message": "Operation object `description` must be non-empty string.",
+    "pointer": "#/x-webhooks/itemCreated/post/description",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-summary",
+    "severity": "error",
+    "message": "Operation object `summary` must be non-empty string.",
+    "pointer": "#/paths/~1items~1/get/summary",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-summary",
+    "severity": "error",
+    "message": "Operation object should contain `summary` field.",
+    "pointer": "#/paths/~1items~1/post/summary",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-summary",
+    "severity": "error",
+    "message": "Operation object should contain `summary` field.",
+    "pointer": "#/x-webhooks/itemCreated/post/summary",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "parameter-description",
+    "severity": "error",
+    "message": "Parameter object description must be present.",
+    "pointer": "#/paths/~1items~1/get/parameters/0",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "parameter-description",
+    "severity": "error",
+    "message": "Parameter object description must be present.",
+    "pointer": "#/components/parameters/Limit",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "parameter-description",
+    "severity": "error",
+    "message": "Parameter object description must be present.",
+    "pointer": "#/x-webhooks/itemCreated/parameters/0",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "parameter-description",
+    "severity": "error",
+    "message": "Parameter object description must be non-empty string.",
+    "pointer": "#/x-webhooks/itemCreated/post/parameters/0/description",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-unsafe-markdown",
+    "severity": "error",
+    "message": "Markdown descriptions must not contain '<script>' tags.",
+    "pointer": "#/tags/0/description",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-unsafe-markdown",
+    "severity": "error",
+    "message": "Markdown descriptions must not contain 'javascript:' URLs.",
+    "pointer": "#/paths/~1items~1/description",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-unsafe-markdown",
+    "severity": "error",
+    "message": "Markdown descriptions must not contain HTML event handler attributes.",
+    "pointer": "#/paths/~1items~1/get/responses/200/description",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-unsafe-markdown",
+    "severity": "error",
+    "message": "Markdown descriptions must not contain '<script>' tags.",
+    "pointer": "#/x-webhooks/itemCreated/post/responses/200/description",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-server-example.com",
+    "severity": "error",
+    "message": "Server `url` should not point to example.com or localhost.",
+    "pointer": "#/servers/0/url",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-server-example.com",
+    "severity": "error",
+    "message": "Server `url` should not point to example.com or localhost.",
+    "pointer": "#/servers/1/url",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-server-example.com",
+    "severity": "error",
+    "message": "Server `url` should not point to example.com or localhost.",
+    "pointer": "#/paths/~1items~1/servers/0/url",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-server-example.com",
+    "severity": "error",
+    "message": "Server `url` should not point to example.com or localhost.",
+    "pointer": "#/paths/~1items~1/get/responses/200/links/next/server/url",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-server-example.com",
+    "severity": "error",
+    "message": "Server `url` should not point to example.com or localhost.",
+    "pointer": "#/x-webhooks/itemCreated/post/servers/0/url",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-server-trailing-slash",
+    "severity": "error",
+    "message": "Server `url` should not have a trailing slash.",
+    "pointer": "#/servers/0/url",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-server-trailing-slash",
+    "severity": "error",
+    "message": "Server `url` should not have a trailing slash.",
+    "pointer": "#/paths/~1items~1/servers/0/url",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-server-trailing-slash",
+    "severity": "error",
+    "message": "Server `url` should not have a trailing slash.",
+    "pointer": "#/paths/~1items~1/get/responses/200/links/next/server/url",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-server-trailing-slash",
+    "severity": "error",
+    "message": "Server `url` should not have a trailing slash.",
+    "pointer": "#/x-webhooks/itemCreated/post/servers/0/url",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "no-undefined-server-variable",
+    "severity": "error",
+    "message": "The `unused` variable is not used in the server's `url` field.",
+    "pointer": "#/servers/0/variables/unused",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true,
+    "from": {
+     "pointer": "#/servers/0/url",
+     "source": "oas30-webhooks.yaml"
+    }
+   },
+   {
+    "ruleId": "no-server-variables-empty-enum",
+    "severity": "error",
+    "message": "Server variable with `enum` must be a non-empty array.",
+    "pointer": "#/servers",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "no-server-variables-empty-enum",
+    "severity": "error",
+    "message": "Server variable define `enum` and `default`. `enum` must include default value",
+    "pointer": "#/servers",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "no-server-variables-empty-enum",
+    "severity": "error",
+    "message": "Server variable define `enum` and `default`. `enum` must include default value",
+    "pointer": "#/servers",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "There is no `missing` security scheme defined.",
+    "pointer": "#/paths/~1items~1/get/security/0/missing",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "There is no `nothere` security scheme defined.",
+    "pointer": "#/x-webhooks/itemCreated/post/security/0/nothere",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-scopes-defined",
+    "severity": "error",
+    "message": "The \"admin\" scope is not defined in the \"oauth\" security scheme.",
+    "pointer": "#/security/0/oauth/1",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   },
+   {
+    "ruleId": "security-scopes-defined",
+    "severity": "error",
+    "message": "The \"write\" scope is not defined in the \"oauth\" security scheme.",
+    "pointer": "#/paths/~1items~1/get/security/1/oauth/0",
+    "source": "oas30-webhooks.yaml",
+    "reportOnKey": false
+   }
+  ],
+  "oas31.yaml": [
+   {
+    "ruleId": "info-license-strict",
+    "severity": "error",
+    "message": "License object should contain one of the fields: `url`, `identifier`.",
+    "pointer": "#/info/license",
+    "source": "oas31.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-tag-defined",
+    "severity": "error",
+    "message": "Operation tags should be defined",
+    "pointer": "#/webhooks/ping/post",
+    "source": "oas31.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-description",
+    "severity": "error",
+    "message": "Operation object should contain `description` field.",
+    "pointer": "#/paths/~1a/get/description",
+    "source": "oas31.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-description",
+    "severity": "error",
+    "message": "Operation object should contain `description` field.",
+    "pointer": "#/webhooks/ping/post/description",
+    "source": "oas31.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-summary",
+    "severity": "error",
+    "message": "Operation object should contain `summary` field.",
+    "pointer": "#/paths/~1a/get/summary",
+    "source": "oas31.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-summary",
+    "severity": "error",
+    "message": "Operation object should contain `summary` field.",
+    "pointer": "#/webhooks/ping/post/summary",
+    "source": "oas31.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "no-empty-servers",
+    "severity": "error",
+    "message": "Servers must be present.",
+    "pointer": "#/openapi",
+    "source": "oas31.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "Every operation should have security defined on it or on the root level.",
+    "pointer": "#/paths/~1a/get",
+    "source": "oas31.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "Every operation should have security defined on it or on the root level.",
+    "pointer": "#/webhooks/ping/post",
+    "source": "oas31.yaml",
+    "reportOnKey": true
+   }
+  ],
+  "oas32.yaml": [
+   {
+    "ruleId": "info-contact",
+    "severity": "error",
+    "message": "Info object should contain `contact` field.",
+    "pointer": "#/info/contact",
+    "source": "oas32.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "info-license-strict",
+    "severity": "error",
+    "message": "License object `url` must be non-empty string.",
+    "pointer": "#/info/license/url",
+    "source": "oas32.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-tag-defined",
+    "severity": "error",
+    "message": "Operation tags should be defined",
+    "pointer": "#/paths/~1a/get",
+    "source": "oas32.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-description",
+    "severity": "error",
+    "message": "Operation object should contain `description` field.",
+    "pointer": "#/paths/~1a/get/description",
+    "source": "oas32.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "operation-summary",
+    "severity": "error",
+    "message": "Operation object should contain `summary` field.",
+    "pointer": "#/paths/~1a/get/summary",
+    "source": "oas32.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "no-empty-servers",
+    "severity": "error",
+    "message": "Servers must be a non-empty array.",
+    "pointer": "#/servers",
+    "source": "oas32.yaml",
+    "reportOnKey": true
+   },
+   {
+    "ruleId": "security-defined",
+    "severity": "error",
+    "message": "There is no `undefinedName` security scheme defined.",
+    "pointer": "#/security/1/undefinedName",
+    "source": "oas32.yaml",
+    "reportOnKey": true
+   }
+  ]
+ }
+}

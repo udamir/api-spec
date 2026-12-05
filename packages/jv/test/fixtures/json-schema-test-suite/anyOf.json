@@ -1,0 +1,365 @@
+[
+ {
+  "id": "json-schema-test-suite/anyOf.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anyOf.json"
+  },
+  "type": "validate",
+  "description": "anyOf",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "anyOf": [
+    {
+     "type": "integer"
+    },
+    {
+     "minimum": 2
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "first anyOf valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "second anyOf valid",
+    "data": 2.5,
+    "valid": true
+   },
+   {
+    "description": "both anyOf valid",
+    "data": 3,
+    "valid": true
+   },
+   {
+    "description": "neither anyOf valid",
+    "data": 1.5,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anyOf.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anyOf.json"
+  },
+  "type": "validate",
+  "description": "anyOf with base schema",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "string",
+   "anyOf": [
+    {
+     "maxLength": 2
+    },
+    {
+     "minLength": 4
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "mismatch base schema",
+    "data": 3,
+    "valid": false
+   },
+   {
+    "description": "one anyOf valid",
+    "data": "foobar",
+    "valid": true
+   },
+   {
+    "description": "both anyOf invalid",
+    "data": "foo",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anyOf.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anyOf.json"
+  },
+  "type": "validate",
+  "description": "anyOf with boolean schemas, all true",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "anyOf": [
+    true,
+    true
+   ]
+  },
+  "cases": [
+   {
+    "description": "any value is valid",
+    "data": "foo",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anyOf.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anyOf.json"
+  },
+  "type": "validate",
+  "description": "anyOf with boolean schemas, some true",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "anyOf": [
+    true,
+    false
+   ]
+  },
+  "cases": [
+   {
+    "description": "any value is valid",
+    "data": "foo",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anyOf.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anyOf.json"
+  },
+  "type": "validate",
+  "description": "anyOf with boolean schemas, all false",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "anyOf": [
+    false,
+    false
+   ]
+  },
+  "cases": [
+   {
+    "description": "any value is invalid",
+    "data": "foo",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anyOf.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anyOf.json"
+  },
+  "type": "validate",
+  "description": "anyOf complex types",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "anyOf": [
+    {
+     "properties": {
+      "bar": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "bar"
+     ]
+    },
+    {
+     "properties": {
+      "foo": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "foo"
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "first anyOf valid (complex)",
+    "data": {
+     "bar": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "second anyOf valid (complex)",
+    "data": {
+     "foo": "baz"
+    },
+    "valid": true
+   },
+   {
+    "description": "both anyOf valid (complex)",
+    "data": {
+     "foo": "baz",
+     "bar": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "neither anyOf valid (complex)",
+    "data": {
+     "foo": 2,
+     "bar": "quux"
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anyOf.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anyOf.json"
+  },
+  "type": "validate",
+  "description": "anyOf with one empty schema",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "anyOf": [
+    {
+     "type": "number"
+    },
+    {}
+   ]
+  },
+  "cases": [
+   {
+    "description": "string is valid",
+    "data": "foo",
+    "valid": true
+   },
+   {
+    "description": "number is valid",
+    "data": 123,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anyOf.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anyOf.json"
+  },
+  "type": "validate",
+  "description": "nested anyOf, to check validation semantics",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "anyOf": [
+    {
+     "anyOf": [
+      {
+       "type": "null"
+      }
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "null is valid",
+    "data": null,
+    "valid": true
+   },
+   {
+    "description": "anything non-null is invalid",
+    "data": 123,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

@@ -1,0 +1,15 @@
+get:
+  summary: List pets
+  responses:
+    '200':
+      description: Pets
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../schemas/pet.yaml
+          example:
+            $ref: ../examples/pets.yaml#/list
+post:
+  $ref: ../common/operations.yaml#/createPet

@@ -1,0 +1,197 @@
+[
+ {
+  "id": "spectral-rulesets/oas/oas3-parameter-description#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-parameter-description.test.ts",
+   "case": "shared parameter without a description"
+  },
+  "type": "lint",
+  "rule": "oas3-parameter-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-parameter-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"parameters\":{\"address\":{\"in\":\"body\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-parameter-description"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Parameter objects must have \"description\".",
+     "path": [
+      "components",
+      "parameters",
+      "address"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-parameter-description",
+     "message": "Parameter objects must have \"description\".",
+     "path": [
+      "components",
+      "parameters",
+      "address"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 57
+      },
+      "end": {
+       "line": 0,
+       "character": 69
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-parameter-description#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-parameter-description.test.ts",
+   "case": "shared link without a description"
+  },
+  "type": "lint",
+  "rule": "oas3-parameter-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-parameter-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"links\":{\"address\":{\"operationId\":\"getUserAddressByUUID\",\"parameters\":{\"param\":{\"value\":\"value\",\"in\":\"header\"}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-parameter-description"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-parameter-description#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-parameter-description.test.ts",
+   "case": "links without descriptions in a response"
+  },
+  "type": "lint",
+  "rule": "oas3-parameter-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-parameter-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"paths\":{\"/pets\":{\"get\":{\"responses\":{\"200\":{\"links\":{\"abc\":{\"parameters\":{\"param\":{\"in\":\"body\",\"val\":2}}}}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-parameter-description"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "unrecognized-format",
+     "message": "The provided document does not match any of the registered formats [AsyncAPI 2.0.x, AsyncAPI 2.1.x, AsyncAPI 2.2.x, AsyncAPI 2.3.x, AsyncAPI 2.4.x, AsyncAPI 2.5.x, AsyncAPI 2.6.x, AsyncAPI 3.0.x, AsyncAPI 3.1.x, AsyncAPI 2.x, AsyncAPI 3.x, OpenAPI 2.0 (Swagger), OpenAPI 3.x, OpenAPI 3.0.x, OpenAPI 3.1.x, OpenAPI 3.2.x, Arazzo 1.0.x]",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 104
+      }
+     }
+    }
+   ]
+  }
+ }
+]

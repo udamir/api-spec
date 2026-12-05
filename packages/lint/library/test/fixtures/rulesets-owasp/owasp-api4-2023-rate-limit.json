@@ -1,0 +1,182 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-rate-limit#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-rate-limit.test.ts",
+      "case": "valid use of IETF Draft HTTP RateLimit-* Headers"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-rate-limit":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{\"get\":{\"responses\":{\"201\":{\"description\":\"ok\",\"headers\":{\"RateLimit-Limit\":{\"schema\":{\"type\":\"string\"}},\"RateLimit-Reset\":{\"schema\":{\"type\":\"string\"}}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {"match":"exact","filter":{"code":"owasp:api4:2023-rate-limit"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-rate-limit#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-rate-limit.test.ts",
+      "case": "valid use of IETF Draft HTTP RateLimit Headers"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-rate-limit":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{\"get\":{\"responses\":{\"201\":{\"description\":\"ok\",\"headers\":{\"RateLimit\":{\"schema\":{\"type\":\"string\"}}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {"match":"exact","filter":{"code":"owasp:api4:2023-rate-limit"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-rate-limit#2",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-rate-limit.test.ts",
+      "case": "valid use of Twitter-style Rate Limit Headers"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-rate-limit":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{\"get\":{\"responses\":{\"201\":{\"description\":\"ok\",\"headers\":{\"X-Rate-Limit-Limit\":{\"schema\":{\"type\":\"string\"}}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {"match":"exact","filter":{"code":"owasp:api4:2023-rate-limit"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-rate-limit#3",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-rate-limit.test.ts",
+      "case": "valid use of GitHub-style Rate Limit Headers"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-rate-limit":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{\"get\":{\"responses\":{\"201\":{\"description\":\"ok\",\"headers\":{\"X-RateLimit-Limit\":{\"schema\":{\"type\":\"string\"}}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {"match":"exact","filter":{"code":"owasp:api4:2023-rate-limit"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-rate-limit#4",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-rate-limit.test.ts",
+      "case": "invalid case: no limit headers set"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-rate-limit":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{\"get\":{\"description\":\"get\",\"responses\":{\"201\":{\"description\":\"ok\"}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api4:2023-rate-limit"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "All 2XX and 4XX responses should define rate limiting headers.",
+          "path": ["paths","/","get","responses","201"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api4:2023-rate-limit",
+          "message": "All 2XX and 4XX responses should define rate limiting headers.",
+          "path": ["paths","/","get","responses","201"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":104},"end":{"line":0,"character":123}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-rate-limit#5",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-rate-limit.test.ts",
+      "case": "invalid case: no rate limit headers set"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-rate-limit":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{\"get\":{\"description\":\"get\",\"responses\":{\"201\":{\"description\":\"ok\",\"headers\":{\"SomethingElse\":{\"schema\":{\"type\":\"string\"}}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api4:2023-rate-limit"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "All 2XX and 4XX responses should define rate limiting headers.",
+          "path": ["paths","/","get","responses","201","headers"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api4:2023-rate-limit",
+          "message": "All 2XX and 4XX responses should define rate limiting headers.",
+          "path": ["paths","/","get","responses","201","headers"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":134},"end":{"line":0,"character":177}}
+        }
+      ]
+    }
+  }
+]

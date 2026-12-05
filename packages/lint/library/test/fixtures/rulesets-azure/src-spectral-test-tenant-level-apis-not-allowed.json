@@ -1,0 +1,191 @@
+[
+  {
+    "id": "azure-openapi-validator/tenant-level-apis-not-allowed/TenantLevelAPIsNotAllowed should find no errors for non tenant level api paths and operations api-path",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/tenant-level-apis-not-allowed.test.ts",
+      "case": "TenantLevelAPIsNotAllowed should find no errors for non tenant level api paths and operations api-path"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"TenantLevelAPIsNotAllowed":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/providers/Microsoft.Music/operations": {"put":{"parameters":{},"responses":{"200":{}}}},
+            "/subscriptions/{subscriptionId}/providers/Microsoft.Music/songs/{songName}": {"put":{"parameters":{},"responses":{"200":{}}}},
+            "/subscriptions/{subscriptionId}/resourcegroups/{resourceGroupName}/providers/Microsoft..Music/songs/{songName}": {"get":{"parameters":{},"responses":{"200":{}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/tenant-level-apis-not-allowed/TenantLevelAPIsNotAllowed should find no errors for extension resources",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/tenant-level-apis-not-allowed.test.ts",
+      "case": "TenantLevelAPIsNotAllowed should find no errors for extension resources"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"TenantLevelAPIsNotAllowed":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/{resourceUri}/providers/Microsoft.Music/songs": {"put":{"parameters":{},"responses":{"200":{}}}},
+            "/subscriptions/{subscription1}/resourceGroups/{resourceGroup1}/providers/Microsoft.Foo/resourceType/{resourceType1}/providers/Microsoft.Music/songs": {"put":{"parameters":{},"responses":{"200":{}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/tenant-level-apis-not-allowed/TenantLevelAPIsNotAllowed should find no errors for non put teant-level api paths",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/tenant-level-apis-not-allowed.test.ts",
+      "case": "TenantLevelAPIsNotAllowed should find no errors for non put teant-level api paths"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"TenantLevelAPIsNotAllowed":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {"/providers/Microsoft.Music/songs":{"post":{"parameters":{},"responses":{"200":{}}}}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/tenant-level-apis-not-allowed/TenantLevelAPIsNotAllowed should find errors for tenant level api path for put operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/tenant-level-apis-not-allowed.test.ts",
+      "case": "TenantLevelAPIsNotAllowed should find errors for tenant level api path for put operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"TenantLevelAPIsNotAllowed":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {"/providers/Microsoft.Music/songs":{"put":{"parameters":{},"responses":{"200":{}}}}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./providers/Microsoft.Music/songs"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "is a tenant level api. Tenant level APIs are strongly discouraged and subscription or resource group level APIs are preferred instead. Please note that these APIs require a review from the security RBAC team during manifest check-in. For details, refer to the Manifest security review process: https://eng.ms/docs/microsoft-security/identity/auth-authz/access-control-managed-identityacmi/policy-administration-service/pas-wiki/livesite/security/manifest"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "TenantLevelAPIsNotAllowed",
+          "message": "/providers/Microsoft.Music/songs is a tenant level api. Tenant level APIs are strongly discouraged and subscription or resource group level APIs are preferred instead. Please note that these APIs require a review from the security RBAC team during manifest check-in. For details, refer to the Manifest security review process: https://eng.ms/docs/microsoft-security/identity/auth-authz/access-control-managed-identityacmi/policy-administration-service/pas-wiki/livesite/security/manifest",
+          "path": ["paths","/providers/Microsoft.Music/songs"],
+          "severity": 0,
+          "range": {"start":{"line":3,"character":39},"end":{"line":7,"character":19}}
+        }
+      ]
+    }
+  }
+]

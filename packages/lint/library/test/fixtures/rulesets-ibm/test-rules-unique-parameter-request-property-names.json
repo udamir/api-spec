@@ -1,0 +1,1380 @@
+[
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Path-level params - no collisions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Path-level params - no collisions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "name": "volume",
+                "in": "query",
+                "description": "The volume of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Operation-level params - no collisions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Operation-level params - no collisions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/parameters",
+            "value": [
+              {
+                "name": "color",
+                "in": "query",
+                "description": "The color of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Path and Operation-level params - no collisions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Path and Operation-level params - no collisions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/parameters",
+            "value": [
+              {
+                "name": "color",
+                "in": "query",
+                "description": "The color of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "name": "volume",
+                "in": "query",
+                "description": "The volume of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › requestBody schema is an array",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › requestBody schema is an array"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/description"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/oneOf"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/discriminator"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/example"},
+          {"op":"replace","path":"/components/schemas/DrinkPrototype/type","value":"array"},
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkPrototype/items",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Readonly property collision",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Readonly property collision"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              },
+              {
+                "name": "fruit",
+                "in": "query",
+                "description": "The type of fruit used in the drink.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type.","type":"string","readOnly":true},
+                "fruit": {"description":"The type of fruit added to the drink.","type":"string","readOnly":true}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Readonly property collision w/oneOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should not yield errors › Readonly property collision w/oneOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/type"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/discriminator"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/example"},
+          {"op":"replace","path":"/components/schemas/DrinkPrototype/description","value":"Fruit juice"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/oneOf/0/$ref"},
+          {"op":"add","path":"/components/schemas/DrinkPrototype/oneOf/0/type","value":"object"},
+          {"op":"add","path":"/components/schemas/DrinkPrototype/oneOf/0/required","value":["type","fruit"]},
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkPrototype/oneOf/0/properties",
+            "value": {
+              "type": {
+                "description": "The drink type - should be \"juice\".",
+                "type": "string",
+                "enum": ["juice"],
+                "readOnly": true
+              },
+              "fruit": {"$ref":"#/components/schemas/NormalString"}
+            }
+          },
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/oneOf/1/$ref"},
+          {"op":"add","path":"/components/schemas/DrinkPrototype/oneOf/1/type","value":"object"},
+          {"op":"add","path":"/components/schemas/DrinkPrototype/oneOf/1/required","value":["type","fruit"]},
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkPrototype/oneOf/1/properties",
+            "value": {
+              "type": {
+                "description": "The drink type - should be \"juice\".",
+                "type": "string",
+                "enum": ["juice"],
+                "readOnly": true
+              },
+              "fruit": {"$ref":"#/components/schemas/NormalString"},
+              "volume": {"type":"integer"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Path-level param collisions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Path-level param collisions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              },
+              {
+                "name": "fruit",
+                "in": "query",
+                "description": "The type of fruit used in the drink.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: type"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: fruit"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: type",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":71,"character":63}}
+        },
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: fruit",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":71,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Operation-level param collisions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Operation-level param collisions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              },
+              {
+                "name": "fruit",
+                "in": "query",
+                "description": "The type of fruit used in the drink.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: type"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: fruit"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: type",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":93,"character":30}}
+        },
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: fruit",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":93,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Path and Operation-level param collisions",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Path and Operation-level param collisions"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/parameters",
+            "value": [
+              {
+                "name": "fruit",
+                "in": "query",
+                "description": "The type of fruit used in the drink.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: type"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: fruit"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: type",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":84,"character":30}}
+        },
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: fruit",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":84,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Param collisions w/allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Param collisions w/allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/parameters",
+            "value": [
+              {
+                "name": "fruit",
+                "in": "query",
+                "description": "The type of fruit used in the drink.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "allOf": [
+                {
+                  "properties": {"type":{"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]}}
+                },
+                {"properties":{"fruit":{"$ref":"#/components/schemas/NormalString"}}}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: type"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: fruit"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: type",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":84,"character":30}}
+        },
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: fruit",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":84,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Param collisions w/oneOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Param collisions w/oneOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/type"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/discriminator"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/example"},
+          {"op":"replace","path":"/components/schemas/DrinkPrototype/description","value":"Fruit juice"},
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/oneOf/0/$ref"},
+          {"op":"add","path":"/components/schemas/DrinkPrototype/oneOf/0/type","value":"object"},
+          {"op":"add","path":"/components/schemas/DrinkPrototype/oneOf/0/required","value":["type","fruit"]},
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkPrototype/oneOf/0/properties",
+            "value": {
+              "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+              "fruit": {"$ref":"#/components/schemas/NormalString"}
+            }
+          },
+          {"op":"remove","path":"/components/schemas/DrinkPrototype/oneOf/1/$ref"},
+          {"op":"add","path":"/components/schemas/DrinkPrototype/oneOf/1/type","value":"object"},
+          {"op":"add","path":"/components/schemas/DrinkPrototype/oneOf/1/required","value":["type","fruit"]},
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkPrototype/oneOf/1/properties",
+            "value": {
+              "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+              "fruit": {"$ref":"#/components/schemas/NormalString"},
+              "volume": {"type":"integer"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: type"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: type",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":84,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Param collisions w/additionalProperties",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Param collisions w/additionalProperties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              },
+              "additionalProperties": true
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: type"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: type",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":71,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Param collisions w/multiple content types",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › Param collisions w/multiple content types"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/text~1plain",
+            "value": {"schema":{"type":"string"}}
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              },
+              "additionalProperties": true
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: type"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: type",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":76,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/unique-parameter-request-property-names/Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › requestBody schema has a discriminator",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/unique-parameter-request-property-names.test.js",
+      "case": "Spectral rule: ibm-unique-parameter-request-property-names › Should yield errors › requestBody schema has a discriminator"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-unique-parameter-request-property-names": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "uniqueParameterRequestPropertyNames",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/parameters",
+            "value": [
+              {
+                "name": "type",
+                "in": "query",
+                "description": "The type of drink to create.",
+                "required": false,
+                "schema": {"type":"string"}
+              }
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkPrototype",
+            "value": {
+              "description": "Fruit juice",
+              "type": "object",
+              "required": ["type","fruit"],
+              "properties": {
+                "type": {"description":"The drink type - should be \"juice\".","type":"string","enum":["juice"]},
+                "fruit": {"$ref":"#/components/schemas/NormalString"}
+              },
+              "discriminator": {"propertyName":"type"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-unique-parameter-request-property-names"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Name collision detected between operation parameter and requestBody property: type"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-unique-parameter-request-property-names",
+          "message": "Name collision detected between operation parameter and requestBody property: type",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":84,"character":30}}
+        }
+      ]
+    }
+  }
+]

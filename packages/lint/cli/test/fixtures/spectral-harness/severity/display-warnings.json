@@ -1,0 +1,28 @@
+{
+ "id": "spectral-harness/severity/display-warnings",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/severity/display-warnings.scenario",
+  "case": "Fail severity is set to error but only warnings exist,\nso status should be success and output should show warnings"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint {document} --ruleset \"{asset:ruleset.json}\" --fail-severity=error",
+ "assets": {
+  "ruleset.json": "{\n  \"rules\": {\n    \"api-servers\": {\n      \"description\": \"\\\"servers\\\" must be present and non-empty array.\",\n      \"recommended\": true,\n      \"given\": \"$\",\n      \"severity\": \"error\"\n      \"then\": {\n        \"field\": \"servers\",\n        \"function\": \"schema\",\n        \"functionOptions\": {\n          \"dialect\": \"draft7\",\n          \"schema\": {\n            \"items\": {\n              \"type\": \"object\",\n            },\n            \"minItems\": 1,\n            \"type\": \"array\"\n          }\n        }\n      }\n    },\n    \"info-contact\": {\n      \"description\": \"Info object must have a \\\"contact\\\" object.\",\n      \"recommended\": true,\n      \"type\": \"style\",\n      \"given\": \"$\",\n      \"then\": {\n        \"field\": \"info.contact\",\n        \"function\": \"truthy\",\n      }\n    }\n  }\n}",
+  "document": "servers:\n  - host: localhost"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": "{document}\n 1:1  warning  info-contact  Info object must have a \"contact\" object.\n\n✖ 1 problem (0 errors, 1 warning, 0 infos, 0 hints)",
+  "stderr": null,
+  "status": 0
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "{document}\n 1:1  warning  info-contact  Info object must have a \"contact\" object.\n\n✖ 1 problem (0 errors, 1 warning, 0 infos, 0 hints)",
+  "stderr": "",
+  "status": 0
+ }
+}

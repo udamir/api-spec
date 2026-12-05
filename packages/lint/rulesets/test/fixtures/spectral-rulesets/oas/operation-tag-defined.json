@@ -1,0 +1,301 @@
+[
+ {
+  "id": "spectral-rulesets/oas/operation-tag-defined#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-tag-defined.test.ts",
+   "case": "validate a correct object"
+  },
+  "type": "lint",
+  "rule": "operation-tag-defined",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-tag-defined": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"tags\":[{\"name\":\"tag1\"},{\"name\":\"tag2\"}],\"paths\":{\"/path1\":{\"get\":{\"tags\":[\"tag1\"]}},\"/path2\":{\"get\":{\"tags\":[\"tag2\"]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-tag-defined"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/operation-tag-defined#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-tag-defined.test.ts",
+   "case": "return errors on undefined tag"
+  },
+  "type": "lint",
+  "rule": "operation-tag-defined",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-tag-defined": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"tags\":[{\"name\":\"tag1\"}],\"paths\":{\"/path1\":{\"get\":{\"tags\":[\"tag2\"]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-tag-defined"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Operation tags must be defined in global tags.",
+     "path": [
+      "paths",
+      "/path1",
+      "get",
+      "tags",
+      "0"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "operation-tag-defined",
+     "message": "Operation tags must be defined in global tags.",
+     "path": [
+      "paths",
+      "/path1",
+      "get",
+      "tags",
+      "0"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 78
+      },
+      "end": {
+       "line": 0,
+       "character": 84
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/operation-tag-defined#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-tag-defined.test.ts",
+   "case": "return errors on undefined tags among defined tags"
+  },
+  "type": "lint",
+  "rule": "operation-tag-defined",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-tag-defined": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"tags\":[{\"name\":\"tag1\"},{\"name\":\"tag3\"}],\"paths\":{\"/path1\":{\"get\":{\"tags\":[\"tag1\",\"tag2\",\"tag3\",\"tag4\"]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-tag-defined"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Operation tags must be defined in global tags.",
+     "path": [
+      "paths",
+      "/path1",
+      "get",
+      "tags",
+      "1"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Operation tags must be defined in global tags.",
+     "path": [
+      "paths",
+      "/path1",
+      "get",
+      "tags",
+      "3"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "operation-tag-defined",
+     "message": "Operation tags must be defined in global tags.",
+     "path": [
+      "paths",
+      "/path1",
+      "get",
+      "tags",
+      "1"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 101
+      },
+      "end": {
+       "line": 0,
+       "character": 107
+      }
+     }
+    },
+    {
+     "code": "operation-tag-defined",
+     "message": "Operation tags must be defined in global tags.",
+     "path": [
+      "paths",
+      "/path1",
+      "get",
+      "tags",
+      "3"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 115
+      },
+      "end": {
+       "line": 0,
+       "character": 121
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/operation-tag-defined#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-tag-defined.test.ts",
+   "case": "resilient to no global tags or operation tags"
+  },
+  "type": "lint",
+  "rule": "operation-tag-defined",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-tag-defined": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"paths\":{\"/path1\":{\"get\":{\"operationId\":\"id1\"}},\"/path2\":{\"get\":{\"operationId\":\"id2\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-tag-defined"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ }
+]

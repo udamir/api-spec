@@ -1,0 +1,258 @@
+[
+  {
+    "id": "baloise-spectral-ruleset/136-MUST-use-normalized-paths-without-empty-path-segments-and-trailing-slashes/MUST use normalized paths without empty path segments and trailing slashes [136] › Detect empty path segment",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/136-MUST-use-normalized-paths-without-empty-path-segments-and-trailing-slashes.test.ts",
+      "case": "MUST use normalized paths without empty path segments and trailing slashes [136] › Detect empty path segment"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1some~1~1example",
+            "value": {
+              "get": {
+                "description": "get an example",
+                "operationId": "get-example",
+                "tags": ["foo"],
+                "parameters": [
+                  {"in":"query","name":"test","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/QueryParamComponent"},
+                  {"in":"header","name":"My-Header","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/HeaderParamComponent"},
+                  {"$ref":"#/components/parameters/HeaderB3TraceId"},
+                  {"$ref":"#/components/parameters/HeaderB3SpanId"}
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Example"}}}
+                  },
+                  "404": {
+                    "description": "not found",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              },
+              "patch": {
+                "description": "update an example",
+                "operationId": "update-example",
+                "tags": ["foo"],
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "name": {"type":"string"},
+                          "rule169": {"type":"string","format":"date-time","example":"2015-05-28T14:07:17Z"}
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {"name":{"type":"string"},"content":{"type":"array","items":{"properties":{"foo":{}}}}}
+                        }
+                      }
+                    }
+                  },
+                  "500": {
+                    "description": "server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-use-normalized-paths-without-empty-path-segments",
+                  "message": "Empty path segments are not allowed",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-use-normalized-paths-without-empty-path-segments",
+          "message": "Empty path segments are not allowed",
+          "path": ["paths","/some//example"],
+          "severity": 0,
+          "range": {"start":{"line":173,"character":21},"end":{"line":307,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/136-MUST-use-normalized-paths-without-empty-path-segments-and-trailing-slashes/MUST use normalized paths without empty path segments and trailing slashes [136] › Detect path with trailing slash",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/136-MUST-use-normalized-paths-without-empty-path-segments-and-trailing-slashes.test.ts",
+      "case": "MUST use normalized paths without empty path segments and trailing slashes [136] › Detect path with trailing slash"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1foo~1",
+            "value": {
+              "get": {
+                "description": "get an example",
+                "operationId": "get-example",
+                "tags": ["foo"],
+                "parameters": [
+                  {"in":"query","name":"test","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/QueryParamComponent"},
+                  {"in":"header","name":"My-Header","schema":{"type":"integer","format":"int32"}},
+                  {"$ref":"#/components/parameters/HeaderParamComponent"},
+                  {"$ref":"#/components/parameters/HeaderB3TraceId"},
+                  {"$ref":"#/components/parameters/HeaderB3SpanId"}
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Example"}}}
+                  },
+                  "404": {
+                    "description": "not found",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              },
+              "patch": {
+                "description": "update an example",
+                "operationId": "update-example",
+                "tags": ["foo"],
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "name": {"type":"string"},
+                          "rule169": {"type":"string","format":"date-time","example":"2015-05-28T14:07:17Z"}
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "ok",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {"name":{"type":"string"},"content":{"type":"array","items":{"properties":{"foo":{}}}}}
+                        }
+                      }
+                    }
+                  },
+                  "500": {
+                    "description": "server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  },
+                  "default": {
+                    "description": "unknown server error",
+                    "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-use-normalized-paths-without-trailing-slash",
+                  "message": "Path with trailing slash is not allowed",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-use-normalized-paths-without-trailing-slash",
+          "message": "Path with trailing slash is not allowed",
+          "path": ["paths","/foo/"],
+          "severity": 0,
+          "range": {"start":{"line":173,"character":12},"end":{"line":307,"character":56}}
+        }
+      ]
+    }
+  }
+]

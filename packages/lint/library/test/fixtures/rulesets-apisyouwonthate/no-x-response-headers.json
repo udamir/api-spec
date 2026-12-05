@@ -1,0 +1,69 @@
+[
+  {
+    "id": "apisyouwonthate-style-guide/no-x-response-headers#0",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/no-x-response-headers.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"no-x-response-headers":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\",\"contact\":{}},\"paths\":{\"/foo\":{\"get\":{\"parameters\":[{\"name\":\"X-Doesnt-Matter\",\"in\":\"header\",\"description\":\"Because OAS has two totally different ways of doing headers for request or response, this will be picked up by another rule.\",\"required\":true,\"schema\":{\"type\":\"string\"}}],\"responses\":{\"200\":{\"description\":\"ok\",\"headers\":{\"Retry-After\":{\"description\":\"How long the user agent should wait before making a follow-up request.\",\"schema\":{\"oneOf\":[{\"type\":\"string\",\"format\":\"date-time\",\"examples\":[\"Wed, 21 Oct 2015 07:28:00 GMT\"]},{\"type\":\"integer\",\"examples\":[60]}]}}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {"match":"exact","filter":{"code":"no-x-response-headers"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "apisyouwonthate-style-guide/no-x-response-headers#1",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/no-x-response-headers.test.ts",
+      "case": "invalid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"no-x-response-headers":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\",\"contact\":{}},\"paths\":{\"/foo\":{\"get\":{\"parameters\":[{\"name\":\"X-Doesnt-Matter\",\"in\":\"header\",\"description\":\"Because OAS has two totally different ways of doing headers for request or response, this will be picked up by another rule.\",\"required\":true,\"schema\":{\"type\":\"string\"}}],\"responses\":{\"200\":{\"description\":\"ok\",\"headers\":{\"X-Expires-After\":{\"description\":\"Some custom made header that could will confuse everyone and probably has a standard HTTP header already.\",\"schema\":{\"type\":\"string\"}}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"no-x-response-headers"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Header `X-Expires-After` should not start with \"X-\".",
+          "path": ["paths","/foo","get","responses","200","headers","X-Expires-After"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "no-x-response-headers",
+          "message": "Header `X-Expires-After` should not start with \"X-\".",
+          "path": ["paths","/foo","get","responses","200","headers","X-Expires-After"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":389},"end":{"line":0,"character":537}}
+        }
+      ]
+    }
+  }
+]

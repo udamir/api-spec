@@ -1,0 +1,69 @@
+[
+  {
+    "id": "apisyouwonthate-style-guide/request-GET-no-body-oas3#0",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/request-GET-no-body-oas3.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"request-GET-no-body-oas3":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{\"get\":{}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {"match":"exact","filter":{"code":"request-GET-no-body-oas3"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "apisyouwonthate-style-guide/request-GET-no-body-oas3#1",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/request-GET-no-body-oas3.test.ts",
+      "case": "invalid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"request-GET-no-body-oas3":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{\"get\":{\"requestBody\":{\"description\":\"Get is a question but this looks like an answer\",\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\"}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"request-GET-no-body-oas3"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "A `GET` request MUST NOT accept a request body.",
+          "path": ["paths","/","get","requestBody"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "request-GET-no-body-oas3",
+          "message": "A `GET` request MUST NOT accept a request body.",
+          "path": ["paths","/","get","requestBody"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":79},"end":{"line":0,"character":200}}
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,128 @@
+[
+ {
+  "id": "json-schema-test-suite/optional/format-assertion.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/format-assertion.json"
+  },
+  "type": "validate",
+  "description": "schema that uses custom metaschema with format-assertion: false",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "$id": "https://schema/using/format-assertion/false",
+   "$schema": "http://localhost:1234/draft2020-12/format-assertion-false.json",
+   "format": "ipv4"
+  },
+  "externalSchemas": {
+   "http://localhost:1234/draft2020-12/format-assertion-false.json": {
+    "$id": "http://localhost:1234/draft2020-12/format-assertion-false.json",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$vocabulary": {
+     "https://json-schema.org/draft/2020-12/vocab/core": true,
+     "https://json-schema.org/draft/2020-12/vocab/format-assertion": false
+    },
+    "$dynamicAnchor": "meta",
+    "allOf": [
+     {
+      "$ref": "https://json-schema.org/draft/2020-12/meta/core"
+     },
+     {
+      "$ref": "https://json-schema.org/draft/2020-12/meta/format-assertion"
+     }
+    ]
+   }
+  },
+  "cases": [
+   {
+    "description": "format-assertion: false: valid string",
+    "data": "127.0.0.1",
+    "valid": true,
+    "spectral": {
+     "draft2020-12": {
+      "error": "can't resolve reference https://json-schema.org/draft/2020-12/meta/format-assertion from id http://localhost:1234/draft2020-12/format-assertion-false.json"
+     }
+    }
+   },
+   {
+    "description": "format-assertion: false: invalid string",
+    "data": "not-an-ipv4",
+    "valid": false,
+    "spectral": {
+     "draft2020-12": {
+      "error": "can't resolve reference https://json-schema.org/draft/2020-12/meta/format-assertion from id http://localhost:1234/draft2020-12/format-assertion-false.json"
+     }
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/optional/format-assertion.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/optional/format-assertion.json"
+  },
+  "type": "validate",
+  "description": "schema that uses custom metaschema with format-assertion: true",
+  "dialects": [
+   "draft2020-12"
+  ],
+  "schema": {
+   "$id": "https://schema/using/format-assertion/true",
+   "$schema": "http://localhost:1234/draft2020-12/format-assertion-true.json",
+   "format": "ipv4"
+  },
+  "externalSchemas": {
+   "http://localhost:1234/draft2020-12/format-assertion-true.json": {
+    "$id": "http://localhost:1234/draft2020-12/format-assertion-true.json",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$vocabulary": {
+     "https://json-schema.org/draft/2020-12/vocab/core": true,
+     "https://json-schema.org/draft/2020-12/vocab/format-assertion": true
+    },
+    "$dynamicAnchor": "meta",
+    "allOf": [
+     {
+      "$ref": "https://json-schema.org/draft/2020-12/meta/core"
+     },
+     {
+      "$ref": "https://json-schema.org/draft/2020-12/meta/format-assertion"
+     }
+    ]
+   }
+  },
+  "cases": [
+   {
+    "description": "format-assertion: true: valid string",
+    "data": "127.0.0.1",
+    "valid": true,
+    "spectral": {
+     "draft2020-12": {
+      "error": "can't resolve reference https://json-schema.org/draft/2020-12/meta/format-assertion from id http://localhost:1234/draft2020-12/format-assertion-true.json"
+     }
+    }
+   },
+   {
+    "description": "format-assertion: true: invalid string",
+    "data": "not-an-ipv4",
+    "valid": false,
+    "spectral": {
+     "draft2020-12": {
+      "error": "can't resolve reference https://json-schema.org/draft/2020-12/meta/format-assertion from id http://localhost:1234/draft2020-12/format-assertion-true.json"
+     }
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

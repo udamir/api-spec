@@ -1,0 +1,1157 @@
+[
+ {
+  "id": "spectral-functions/xor#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > given no properties, should return an error message"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "yada-yada",
+        "whatever"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"version\":\"1.0.0\",\"title\":\"Swagger Petstore\",\"termsOfService\":\"http://swagger.io/terms/\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "At least one of \"yada-yada\" or \"whatever\" must be defined",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "At least one of \"yada-yada\" or \"whatever\" must be defined",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 89
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/xor#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > given multiple properties that do not match, should return an error message"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "yada-yada",
+        "whatever",
+        "foo"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"version\":\"1.0.0\",\"title\":\"Swagger Petstore\",\"termsOfService\":\"http://swagger.io/terms/\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "At least one of \"yada-yada\" or \"whatever\" or \"foo\" must be defined",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "At least one of \"yada-yada\" or \"whatever\" or \"foo\" must be defined",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 89
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/xor#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > given both properties, should return an error message"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "version",
+        "title"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"version\":\"1.0.0\",\"title\":\"Swagger Petstore\",\"termsOfService\":\"http://swagger.io/terms/\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Just one of \"version\" and \"title\" must be defined",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Just one of \"version\" and \"title\" must be defined",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 89
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/xor#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > given invalid input, should show no error message"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "version",
+        "title"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "null"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/xor#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > given only one of the properties, should return no error message"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "something",
+        "title"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"version\":\"1.0.0\",\"title\":\"Swagger Petstore\",\"termsOfService\":\"http://swagger.io/terms/\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/xor#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > given multiple of 5 properties, should return an error message"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "version",
+        "title",
+        "termsOfService",
+        "bar",
+        "five"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"version\":\"1.0.0\",\"title\":\"Swagger Petstore\",\"termsOfService\":\"http://swagger.io/terms/\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "Just one of \"version\" and \"title\" and \"termsOfService\" must be defined",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "Just one of \"version\" and \"title\" and \"termsOfService\" must be defined",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 89
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/xor#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > given none of 5 properties, should return an error message"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "yada-yada",
+        "foo",
+        "bar",
+        "four",
+        "five"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"version\":\"1.0.0\",\"title\":\"Swagger Petstore\",\"termsOfService\":\"http://swagger.io/terms/\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": [
+      {
+       "message": "At least one of \"yada-yada\" or \"foo\" or \"bar\" or 2 other properties must be defined",
+       "path": []
+      }
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "At least one of \"yada-yada\" or \"foo\" or \"bar\" or 2 other properties must be defined",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 89
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/xor#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > given only one of 4 properties, should return no error message"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "title",
+        "foo",
+        "bar",
+        "four"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{\"version\":\"1.0.0\",\"title\":\"Swagger Petstore\",\"termsOfService\":\"http://swagger.io/terms/\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/xor#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > validation > given valid {\"properties\":[\"foo\",\"bar\"]} options, should not throw"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "foo",
+        "bar"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/xor#9",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > validation > given valid {\"properties\":[\"foo\",\"bar\",\"three\"]} options, should not throw"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "foo",
+        "bar",
+        "three"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "[]"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/xor#10",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > validation > given invalid null options, should throw"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": null
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"xor\" function has invalid options specified. Example valid options: { \"properties\": [\"country\", \"street\"] }, { \"properties\": [\"one\", \"two\", \"three\"] }, etc.",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"xor\" function has invalid options specified. Example valid options: { \"properties\": [\"country\", \"street\"] }, { \"properties\": [\"one\", \"two\", \"three\"] }, etc.",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/xor#11",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > validation > given invalid 2 options, should throw"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": 2
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"xor\" function has invalid options specified. Example valid options: { \"properties\": [\"country\", \"street\"] }, { \"properties\": [\"one\", \"two\", \"three\"] }, etc.",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"xor\" function has invalid options specified. Example valid options: { \"properties\": [\"country\", \"street\"] }, { \"properties\": [\"one\", \"two\", \"three\"] }, etc.",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/xor#12",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > validation > given invalid {\"properties\":[\"foo\",\"bar\"],\"foo\":true} options, should throw"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "foo",
+        "bar"
+       ],
+       "foo": true
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"xor\" function does not support \"foo\" option",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "foo"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"xor\" function does not support \"foo\" option",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "foo"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/xor#13",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > validation > given invalid {\"properties\":[\"foo\",{}]} options, should throw"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "foo",
+        {}
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"xor\" requires at least two enumerated \"properties\", i.e. [\"country\", \"street\"], [\"one\", \"two\", \"three\"], etc.",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "properties"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"xor\" requires at least two enumerated \"properties\", i.e. [\"country\", \"street\"], [\"one\", \"two\", \"three\"], etc.",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "properties"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/xor#14",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > validation > given invalid {\"properties\":[\"foo\"]} options, should throw"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": [
+        "foo"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"xor\" requires at least two enumerated \"properties\", i.e. [\"country\", \"street\"], [\"one\", \"two\", \"three\"], etc.",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "properties"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"xor\" requires at least two enumerated \"properties\", i.e. [\"country\", \"street\"], [\"one\", \"two\", \"three\"], etc.",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "properties"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/xor#15",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/xor.test.ts",
+   "case": "Core Functions / Xor > validation > given invalid {\"properties\":[]} options, should throw"
+  },
+  "type": "lint",
+  "function": "xor",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "xor",
+      "functionOptions": {
+       "properties": []
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "{}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"xor\" requires at least two enumerated \"properties\", i.e. [\"country\", \"street\"], [\"one\", \"two\", \"three\"], etc.",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "properties"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"xor\" requires at least two enumerated \"properties\", i.e. [\"country\", \"street\"], [\"one\", \"two\", \"three\"], etc.",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "properties"
+      ]
+     }
+    ]
+   }
+  }
+ }
+]

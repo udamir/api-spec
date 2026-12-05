@@ -1,0 +1,88 @@
+[
+ {
+  "id": "json-schema-test-suite/minLength.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/minLength.json"
+  },
+  "type": "validate",
+  "description": "minLength validation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "minLength": 2
+  },
+  "cases": [
+   {
+    "description": "longer is valid",
+    "data": "foo",
+    "valid": true
+   },
+   {
+    "description": "exact length is valid",
+    "data": "fo",
+    "valid": true
+   },
+   {
+    "description": "too short is invalid",
+    "data": "f",
+    "valid": false
+   },
+   {
+    "description": "ignores non-strings",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "one grapheme is not long enough",
+    "data": "💩",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/minLength.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/minLength.json"
+  },
+  "type": "validate",
+  "description": "minLength validation with a decimal",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "minLength": 2
+  },
+  "cases": [
+   {
+    "description": "longer is valid",
+    "data": "foo",
+    "valid": true
+   },
+   {
+    "description": "too short is invalid",
+    "data": "f",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

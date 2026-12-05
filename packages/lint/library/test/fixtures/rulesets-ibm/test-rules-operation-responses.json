@@ -1,0 +1,98 @@
+[
+  {
+    "id": "ibm-openapi-validator/operation-responses/Spectral rule: ibm-operation-responses › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/operation-responses.test.js",
+      "case": "Spectral rule: ibm-operation-responses › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-operation-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "operationResponses",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/operation-responses/Spectral rule: ibm-operation-responses › Should yield errors › No responses",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/operation-responses.test.js",
+      "case": "Spectral rule: ibm-operation-responses › Should yield errors › No responses"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-operation-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "operationResponses",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/responses"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-operation-responses"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations MUST have a \"responses\" field"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-responses",
+          "message": "Operations MUST have a \"responses\" field",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 0,
+          "range": {"start":{"line":30,"character":13},"end":{"line":50,"character":61}}
+        }
+      ]
+    }
+  }
+]

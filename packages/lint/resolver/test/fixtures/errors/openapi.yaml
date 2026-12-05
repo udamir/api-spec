@@ -1,0 +1,38 @@
+openapi: 3.0.3
+info:
+  title: Reference errors
+  version: 1.0.0
+paths:
+  /a:
+    get:
+      responses:
+        '200':
+          description: Invalid pointers
+          content:
+            application/json:
+              schema:
+                properties:
+                  noSlash:
+                    $ref: '#foo'
+                  badEscape:
+                    $ref: '#/components/schemas/a%ZZ'
+                  missing:
+                    $ref: '#/components/schemas/Missing'
+                  throughFailed:
+                    $ref: '#/components/schemas/Policy/Known'
+                  throughFailedMissing:
+                    $ref: '#/components/schemas/Policy/Unknown'
+                  toFailed:
+                    $ref: '#/components/schemas/Policy'
+                  external:
+                    $ref: 'other.yaml#/Thing'
+                  externalMissing:
+                    $ref: 'other.yaml#/Nothing'
+components:
+  schemas:
+    Policy:
+      $ref: ./missing-policy.yaml
+      Known:
+        type: string
+      Hidden:
+        $ref: '#/components/schemas/NotThere'

@@ -1,0 +1,129 @@
+[
+ {
+  "id": "spectral-rulesets/oas/tag-description#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/tag-description.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "tag-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "tag-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{},\"tags\":[{\"name\":\"tag\",\"description\":\"some-description\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "tag-description"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/tag-description#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/tag-description.test.ts",
+   "case": "tag has no description"
+  },
+  "type": "lint",
+  "rule": "tag-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "tag-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{},\"tags\":[{\"name\":\"tag\"}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "tag-description"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Tag object must have \"description\".",
+     "path": [
+      "tags",
+      "0"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "tag-description",
+     "message": "Tag object must have \"description\".",
+     "path": [
+      "tags",
+      "0"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 36
+      },
+      "end": {
+       "line": 0,
+       "character": 49
+      }
+     }
+    }
+   ]
+  }
+ }
+]

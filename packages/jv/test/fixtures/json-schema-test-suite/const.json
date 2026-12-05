@@ -1,0 +1,759 @@
+[
+ {
+  "id": "json-schema-test-suite/const.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const validation",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": 2
+  },
+  "cases": [
+   {
+    "description": "same value is valid",
+    "data": 2,
+    "valid": true
+   },
+   {
+    "description": "another value is invalid",
+    "data": 5,
+    "valid": false
+   },
+   {
+    "description": "another type is invalid",
+    "data": "a",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with object",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": {
+    "foo": "bar",
+    "baz": "bax"
+   }
+  },
+  "cases": [
+   {
+    "description": "same object is valid",
+    "data": {
+     "foo": "bar",
+     "baz": "bax"
+    },
+    "valid": true
+   },
+   {
+    "description": "same object with different property order is valid",
+    "data": {
+     "baz": "bax",
+     "foo": "bar"
+    },
+    "valid": true
+   },
+   {
+    "description": "another object is invalid",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": false
+   },
+   {
+    "description": "another type is invalid",
+    "data": [
+     1,
+     2
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with array",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": [
+    {
+     "foo": "bar"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "same array is valid",
+    "data": [
+     {
+      "foo": "bar"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "description": "another array item is invalid",
+    "data": [
+     2
+    ],
+    "valid": false
+   },
+   {
+    "description": "array with additional items is invalid",
+    "data": [
+     1,
+     2,
+     3
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with null",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": null
+  },
+  "cases": [
+   {
+    "description": "null is valid",
+    "data": null,
+    "valid": true
+   },
+   {
+    "description": "not null is invalid",
+    "data": 0,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with false does not match 0",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": false
+  },
+  "cases": [
+   {
+    "description": "false is valid",
+    "data": false,
+    "valid": true
+   },
+   {
+    "description": "integer zero is invalid",
+    "data": 0,
+    "valid": false
+   },
+   {
+    "description": "float zero is invalid",
+    "data": 0,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with true does not match 1",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": true
+  },
+  "cases": [
+   {
+    "description": "true is valid",
+    "data": true,
+    "valid": true
+   },
+   {
+    "description": "integer one is invalid",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "float one is invalid",
+    "data": 1,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with [false] does not match [0]",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": [
+    false
+   ]
+  },
+  "cases": [
+   {
+    "description": "[false] is valid",
+    "data": [
+     false
+    ],
+    "valid": true
+   },
+   {
+    "description": "[0] is invalid",
+    "data": [
+     0
+    ],
+    "valid": false
+   },
+   {
+    "description": "[0.0] is invalid",
+    "data": [
+     0
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with [true] does not match [1]",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": [
+    true
+   ]
+  },
+  "cases": [
+   {
+    "description": "[true] is valid",
+    "data": [
+     true
+    ],
+    "valid": true
+   },
+   {
+    "description": "[1] is invalid",
+    "data": [
+     1
+    ],
+    "valid": false
+   },
+   {
+    "description": "[1.0] is invalid",
+    "data": [
+     1
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#8",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with {\"a\": false} does not match {\"a\": 0}",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": {
+    "a": false
+   }
+  },
+  "cases": [
+   {
+    "description": "{\"a\": false} is valid",
+    "data": {
+     "a": false
+    },
+    "valid": true
+   },
+   {
+    "description": "{\"a\": 0} is invalid",
+    "data": {
+     "a": 0
+    },
+    "valid": false
+   },
+   {
+    "description": "{\"a\": 0.0} is invalid",
+    "data": {
+     "a": 0
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#9",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with {\"a\": true} does not match {\"a\": 1}",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": {
+    "a": true
+   }
+  },
+  "cases": [
+   {
+    "description": "{\"a\": true} is valid",
+    "data": {
+     "a": true
+    },
+    "valid": true
+   },
+   {
+    "description": "{\"a\": 1} is invalid",
+    "data": {
+     "a": 1
+    },
+    "valid": false
+   },
+   {
+    "description": "{\"a\": 1.0} is invalid",
+    "data": {
+     "a": 1
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#10",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with 0 does not match other zero-like types",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": 0
+  },
+  "cases": [
+   {
+    "description": "false is invalid",
+    "data": false,
+    "valid": false
+   },
+   {
+    "description": "integer zero is valid",
+    "data": 0,
+    "valid": true
+   },
+   {
+    "description": "float zero is valid",
+    "data": 0,
+    "valid": true
+   },
+   {
+    "description": "empty object is invalid",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "empty array is invalid",
+    "data": [],
+    "valid": false
+   },
+   {
+    "description": "empty string is invalid",
+    "data": "",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#11",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with 1 does not match true",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": 1
+  },
+  "cases": [
+   {
+    "description": "true is invalid",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "integer one is valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "float one is valid",
+    "data": 1,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#12",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "const with -2.0 matches integer and float types",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": -2
+  },
+  "cases": [
+   {
+    "description": "integer -2 is valid",
+    "data": -2,
+    "valid": true
+   },
+   {
+    "description": "integer 2 is invalid",
+    "data": 2,
+    "valid": false
+   },
+   {
+    "description": "float -2.0 is valid",
+    "data": -2,
+    "valid": true
+   },
+   {
+    "description": "float 2.0 is invalid",
+    "data": 2,
+    "valid": false
+   },
+   {
+    "description": "float -2.00001 is invalid",
+    "data": -2.00001,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#13",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "float and integers are equal up to 64-bit representation limits",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": 9007199254740992
+  },
+  "cases": [
+   {
+    "description": "integer is valid",
+    "data": 9007199254740992,
+    "valid": true
+   },
+   {
+    "description": "integer minus one is invalid",
+    "data": 9007199254740991,
+    "valid": false
+   },
+   {
+    "description": "float is valid",
+    "data": 9007199254740992,
+    "valid": true
+   },
+   {
+    "description": "float minus one is invalid",
+    "data": 9007199254740991,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#14",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "nul characters in strings",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": "hello\u0000there"
+  },
+  "cases": [
+   {
+    "description": "match string with nul",
+    "data": "hello\u0000there",
+    "valid": true
+   },
+   {
+    "description": "do not match string lacking nul",
+    "data": "hellothere",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#15",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "characters with the same visual representation but different codepoint",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": "μ",
+   "$comment": "U+03BC"
+  },
+  "cases": [
+   {
+    "description": "character uses the same codepoint",
+    "data": "μ",
+    "valid": true
+   },
+   {
+    "description": "character looks the same but uses a different codepoint",
+    "data": "µ",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/const.json#16",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/const.json"
+  },
+  "type": "validate",
+  "description": "characters with the same visual representation, but different number of codepoints",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "const": "ä",
+   "$comment": "U+00E4"
+  },
+  "cases": [
+   {
+    "description": "character uses the same codepoint",
+    "data": "ä",
+    "valid": true
+   },
+   {
+    "description": "character looks the same but uses combining marks",
+    "data": "ä",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

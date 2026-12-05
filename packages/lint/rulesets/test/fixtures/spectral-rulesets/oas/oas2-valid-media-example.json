@@ -1,0 +1,182 @@
+[
+ {
+  "id": "spectral-rulesets/oas/oas2-valid-media-example#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-valid-media-example.test.ts",
+   "case": "valid examples in responses"
+  },
+  "type": "lint",
+  "rule": "oas2-valid-media-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-valid-media-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"responses\":{\"200\":{\"schema\":{\"type\":\"string\"},\"examples\":{\"application/json\":\"test\",\"application/yaml\":\"\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-valid-media-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas2-valid-media-example#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-valid-media-example.test.ts",
+   "case": "invalid example in responses"
+  },
+  "type": "lint",
+  "rule": "oas2-valid-media-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-valid-media-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"responses\":{\"200\":{\"schema\":{\"type\":\"string\"},\"examples\":{\"application/json\":\"test\",\"application/yaml\":2}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-valid-media-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"application/yaml\" property type must be string",
+     "path": [
+      "responses",
+      "200",
+      "examples",
+      "application/yaml"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas2-valid-media-example",
+     "message": "\"application/yaml\" property type must be string",
+     "path": [
+      "responses",
+      "200",
+      "examples",
+      "application/yaml"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 121
+      },
+      "end": {
+       "line": 0,
+       "character": 122
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas2-valid-media-example#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-valid-media-example.test.ts",
+   "case": "Ignore required writeOnly parameters on responses"
+  },
+  "type": "lint",
+  "rule": "oas2-valid-media-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-valid-media-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/\":{\"post\":{\"responses\":{\"200\":{\"schema\":{\"required\":[\"ro\",\"wo\"],\"properties\":{\"ro\":{\"type\":\"string\",\"readOnly\":true},\"wo\":{\"type\":\"string\",\"writeOnly\":true},\"other\":{\"type\":\"string\"}}},\"examples\":{\"application/json\":{\"other\":\"foobar\",\"ro\":\"some\"}}}}}}},\"responses\":{\"foo\":{\"schema\":{\"required\":[\"ro\",\"wo\",\"other\"],\"properties\":{\"ro\":{\"type\":\"string\",\"readOnly\":true},\"wo\":{\"type\":\"string\",\"writeOnly\":true},\"other\":{\"type\":\"string\"}}},\"examples\":{\"application/json\":{\"other\":\"foo\",\"ro\":\"some\"}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-valid-media-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ }
+]

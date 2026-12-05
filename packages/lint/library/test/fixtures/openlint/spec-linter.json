@@ -1,0 +1,126 @@
+[
+  {
+    "id": "openlint-spec/linter/accept-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/linter/accept-valid/test.json",
+      "case": "linter/accept-valid"
+    },
+    "type": "lint",
+    "for": ["/req/linter/reject-invalid","/req/linter/accept-valid"],
+    "purpose": "A valid ruleset is loaded and linting produces its results.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"acme-operation-summary"},{"code":"acme-operation-summary"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":9,"character":25}}
+        },
+        {
+          "code": "acme-operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","post"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":10,"character":9},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/linter/reject-invalid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/linter/reject-invalid/test.json",
+      "case": "linter/reject-invalid"
+    },
+    "type": "lint",
+    "for": ["/req/linter/reject-invalid"],
+    "purpose": "Given an invalid ruleset, the linter rejects it and produces no results.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      responses:\n        \"200\":\n          description: OK\n    post:\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "- rules: {}\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"validity","rejected":true},
+    "spectral": {"rejected":true,"error":"Invalid ruleset provided"}
+  },
+  {
+    "id": "openlint-spec/linter/walkthrough",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/linter/walkthrough/test.json",
+      "case": "linter/walkthrough"
+    },
+    "type": "lint",
+    "for": [
+      "/req/extends/load",
+      "/req/overrides/scope",
+      "/req/shorthands/true",
+      "/req/formats/ruleset-default",
+      "/req/given/alias-expansion",
+      "/req/result/severity"
+    ],
+    "purpose": "The running example of the Linting chapter: a ruleset that extends a base, enables a rule by shorthand, declares an alias, and overrides a severity for legacy documents, linting one legacy document.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/acme-base.yaml": "rules:\n  operation-summary:\n    description: Every operation needs a summary.\n    severity: warn\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n  operation-id-camel-case:\n    description: operationId is written in camelCase.\n    recommended: false\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace'].operationId\n    then:\n      function: casing\n      functionOptions:\n        type: camel\n",
+      "/legacy/petstore.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths:\n  /pets:\n    get:\n      operationId: list_pets\n      responses:\n        \"200\":\n          description: OK\n    post:\n      summary: Add a pet\n      operationId: addPet\n      tags: [pets]\n      responses:\n        \"201\":\n          description: Created\n",
+      "/ruleset.yaml": "extends: ./acme-base.yaml\nformats: [oas3]\naliases:\n  Operation:\n    - \"$.paths[*]['get','put','post','delete']\"\nrules:\n  operation-id-camel-case: true\n  operation-has-tags:\n    description: Every operation is tagged.\n    severity: hint\n    given: \"#Operation\"\n    then:\n      field: tags\n      function: defined\noverrides:\n  - files: [\"legacy/**\"]\n    rules:\n      operation-summary: error\n"
+    },
+    "entry": "/legacy/petstore.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [
+        {"code":"operation-summary","path":["paths","/pets","get"],"severity":0},
+        {"code":"operation-has-tags","path":["paths","/pets","get"],"severity":3},
+        {"code":"operation-id-camel-case","path":["paths","/pets","get","operationId"],"severity":1}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "operation-has-tags",
+          "message": "Every operation is tagged.",
+          "path": ["paths","/pets","get"],
+          "severity": 3,
+          "source": "/legacy/petstore.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":10,"character":25}}
+        },
+        {
+          "code": "operation-summary",
+          "message": "Every operation needs a summary.",
+          "path": ["paths","/pets","get"],
+          "severity": 0,
+          "source": "/legacy/petstore.yaml",
+          "range": {"start":{"line":6,"character":8},"end":{"line":10,"character":25}}
+        },
+        {
+          "code": "operation-id-camel-case",
+          "message": "operationId is written in camelCase.",
+          "path": ["paths","/pets","get","operationId"],
+          "severity": 1,
+          "source": "/legacy/petstore.yaml",
+          "range": {"start":{"line":7,"character":19},"end":{"line":7,"character":28}}
+        }
+      ]
+    }
+  }
+]

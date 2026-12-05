@@ -1,0 +1,401 @@
+[
+  {
+    "id": "ibm-openapi-validator/ref-sibling-duplicate-description/Spectral rule: ibm-no-duplication-description-with-ref-sibling › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/ref-sibling-duplicate-description.test.js",
+      "case": "Spectral rule: ibm-no-duplication-description-with-ref-sibling › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-duplication-description-with-ref-sibling": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "refSiblingDuplicateDescription",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/ref-sibling-duplicate-description/Spectral rule: ibm-no-duplication-description-with-ref-sibling › Should not yield errors › Duplicate description overridden",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/ref-sibling-duplicate-description.test.js",
+      "case": "Spectral rule: ibm-no-duplication-description-with-ref-sibling › Should not yield errors › Duplicate description overridden"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-duplication-description-with-ref-sibling": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "refSiblingDuplicateDescription",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/TokenPaginationBase/properties/last/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/PageLink"},
+              {"description":"Contains a link to a page of paginated results"},
+              {"description":"Not a duplicate"}
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/ref-sibling-duplicate-description/Spectral rule: ibm-no-duplication-description-with-ref-sibling › Should yield errors › Duplicate description inside allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/ref-sibling-duplicate-description.test.js",
+      "case": "Spectral rule: ibm-no-duplication-description-with-ref-sibling › Should yield errors › Duplicate description inside allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-duplication-description-with-ref-sibling": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "refSiblingDuplicateDescription",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/TokenPaginationBase/properties/last/allOf/1/description",
+            "value": "Contains a link to a page of paginated results"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-no-duplication-description-with-ref-sibling"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Duplicate ref-sibling description is unnecessary"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.0.properties.last"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-duplication-description-with-ref-sibling",
+          "message": "Duplicate ref-sibling description is unnecessary",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "0",
+            "properties",
+            "last"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-no-duplication-description-with-ref-sibling",
+          "message": "Duplicate ref-sibling description is unnecessary",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "0",
+            "properties",
+            "last"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/ref-sibling-duplicate-description/Spectral rule: ibm-no-duplication-description-with-ref-sibling › Should yield errors › Duplicate description inside allOf multiple",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/ref-sibling-duplicate-description.test.js",
+      "case": "Spectral rule: ibm-no-duplication-description-with-ref-sibling › Should yield errors › Duplicate description inside allOf multiple"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-duplication-description-with-ref-sibling": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "refSiblingDuplicateDescription",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/TokenPaginationBase/properties/last/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/PageLink"},
+              {"description":"foo"},
+              {"description":"Contains a link to a page of paginated results"}
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-no-duplication-description-with-ref-sibling"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Duplicate ref-sibling description is unnecessary"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.0.properties.last"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-duplication-description-with-ref-sibling",
+          "message": "Duplicate ref-sibling description is unnecessary",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "0",
+            "properties",
+            "last"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-no-duplication-description-with-ref-sibling",
+          "message": "Duplicate ref-sibling description is unnecessary",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "0",
+            "properties",
+            "last"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/ref-sibling-duplicate-description/Spectral rule: ibm-no-duplication-description-with-ref-sibling › Should yield errors › Duplicate description outside allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/ref-sibling-duplicate-description.test.js",
+      "case": "Spectral rule: ibm-no-duplication-description-with-ref-sibling › Should yield errors › Duplicate description outside allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-duplication-description-with-ref-sibling": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "refSiblingDuplicateDescription",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/TokenPaginationBase/properties/last/allOf",
+            "value": [{"$ref":"#/components/schemas/PageLink"}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/TokenPaginationBase/properties/last/description",
+            "value": "Contains a link to a page of paginated results"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-no-duplication-description-with-ref-sibling"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Duplicate ref-sibling description is unnecessary"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.0.properties.last"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-duplication-description-with-ref-sibling",
+          "message": "Duplicate ref-sibling description is unnecessary",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "0",
+            "properties",
+            "last"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-no-duplication-description-with-ref-sibling",
+          "message": "Duplicate ref-sibling description is unnecessary",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "0",
+            "properties",
+            "last"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]

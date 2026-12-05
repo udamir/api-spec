@@ -1,0 +1,781 @@
+[
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-operation-operationId-uniqueness#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-operation-operationId-uniqueness.test.ts",
+   "case": "validate a correct object"
+  },
+  "type": "lint",
+  "rule": "asyncapi-operation-operationId-uniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-operation-operationId-uniqueness": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"someChannel1\":{\"subscribe\":{\"operationId\":\"id1\"}},\"someChannel2\":{\"subscribe\":{\"operationId\":\"id2\"},\"publish\":{\"operationId\":\"id3\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-operation-operationId-uniqueness"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-operation-operationId-uniqueness#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-operation-operationId-uniqueness.test.ts",
+   "case": "validate a correct object (using traits)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-operation-operationId-uniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-operation-operationId-uniqueness": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"someChannel1\":{\"subscribe\":{\"operationId\":\"id1\"}},\"someChannel2\":{\"subscribe\":{\"operationId\":\"id2\"},\"publish\":{\"operationId\":\"id1\",\"traits\":[{\"operationId\":\"id2\"},{\"operationId\":\"id3\"}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-operation-operationId-uniqueness"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-operation-operationId-uniqueness#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-operation-operationId-uniqueness.test.ts",
+   "case": "return errors on different operations same id"
+  },
+  "type": "lint",
+  "rule": "asyncapi-operation-operationId-uniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-operation-operationId-uniqueness": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"someChannel1\":{\"subscribe\":{\"operationId\":\"id1\"}},\"someChannel2\":{\"subscribe\":{\"operationId\":\"id2\"},\"publish\":{\"operationId\":\"id1\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-operation-operationId-uniqueness"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "operationId"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-operation-operationId-uniqueness",
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 158
+      },
+      "end": {
+       "line": 0,
+       "character": 163
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-operation-operationId-uniqueness#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-operation-operationId-uniqueness.test.ts",
+   "case": "return errors on same path operations same id"
+  },
+  "type": "lint",
+  "rule": "asyncapi-operation-operationId-uniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-operation-operationId-uniqueness": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"someChannel1\":{\"subscribe\":{\"operationId\":\"id1\"}},\"someChannel2\":{\"subscribe\":{\"operationId\":\"id2\"},\"publish\":{\"operationId\":\"id2\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-operation-operationId-uniqueness"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "operationId"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-operation-operationId-uniqueness",
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 158
+      },
+      "end": {
+       "line": 0,
+       "character": 163
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-operation-operationId-uniqueness#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-operation-operationId-uniqueness.test.ts",
+   "case": "return errors on different operations (using traits) same id"
+  },
+  "type": "lint",
+  "rule": "asyncapi-operation-operationId-uniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-operation-operationId-uniqueness": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"someChannel1\":{\"subscribe\":{\"operationId\":\"id3\",\"traits\":[{\"operationId\":\"id4\"},{\"operationId\":\"id1\"}]}},\"someChannel2\":{\"subscribe\":{\"operationId\":\"id2\"},\"publish\":{\"operationId\":\"id1\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-operation-operationId-uniqueness"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "operationId"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-operation-operationId-uniqueness",
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 213
+      },
+      "end": {
+       "line": 0,
+       "character": 218
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-operation-operationId-uniqueness#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-operation-operationId-uniqueness.test.ts",
+   "case": "return errors on same path operations (using traits) same id"
+  },
+  "type": "lint",
+  "rule": "asyncapi-operation-operationId-uniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-operation-operationId-uniqueness": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"someChannel1\":{\"subscribe\":{\"operationId\":\"id1\"}},\"someChannel2\":{\"subscribe\":{\"operationId\":\"id2\"},\"publish\":{\"operationId\":\"id3\",\"traits\":[{\"operationId\":\"id4\"},{\"operationId\":\"id2\"}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-operation-operationId-uniqueness"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "traits",
+      "1",
+      "operationId"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-operation-operationId-uniqueness",
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "traits",
+      "1",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 211
+      },
+      "end": {
+       "line": 0,
+       "character": 216
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-operation-operationId-uniqueness#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-operation-operationId-uniqueness.test.ts",
+   "case": "return errors on different operations same id (more than two operations)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-operation-operationId-uniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-operation-operationId-uniqueness": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"someChannel1\":{\"subscribe\":{\"operationId\":\"id1\"}},\"someChannel2\":{\"subscribe\":{\"operationId\":\"id2\"},\"publish\":{\"operationId\":\"id1\"}},\"someChannel3\":{\"subscribe\":{\"operationId\":\"id1\"},\"publish\":{\"operationId\":\"id1\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-operation-operationId-uniqueness"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "operationId"
+     ],
+     "severity": 0
+    },
+    {
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel3",
+      "subscribe",
+      "operationId"
+     ],
+     "severity": 0
+    },
+    {
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel3",
+      "publish",
+      "operationId"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-operation-operationId-uniqueness",
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 158
+      },
+      "end": {
+       "line": 0,
+       "character": 163
+      }
+     }
+    },
+    {
+     "code": "asyncapi-operation-operationId-uniqueness",
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel3",
+      "subscribe",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 209
+      },
+      "end": {
+       "line": 0,
+       "character": 214
+      }
+     }
+    },
+    {
+     "code": "asyncapi-operation-operationId-uniqueness",
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel3",
+      "publish",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 241
+      },
+      "end": {
+       "line": 0,
+       "character": 246
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-operation-operationId-uniqueness#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-operation-operationId-uniqueness.test.ts",
+   "case": "return errors on different operations same id (more than two operations and using traits)"
+  },
+  "type": "lint",
+  "rule": "asyncapi-operation-operationId-uniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-operation-operationId-uniqueness": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"someChannel1\":{\"subscribe\":{\"operationId\":\"id1\"}},\"someChannel2\":{\"subscribe\":{\"operationId\":\"id2\"},\"publish\":{\"operationId\":\"id3\",\"traits\":[{\"operationId\":\"id4\"},{\"operationId\":\"id1\"}]}},\"someChannel3\":{\"subscribe\":{\"operationId\":\"id1\",\"traits\":[{\"operationId\":\"id5\"},{\"operationId\":\"id2\"}]},\"publish\":{\"operationId\":\"id2\",\"traits\":[{\"operationId\":\"id1\"}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-operation-operationId-uniqueness"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "traits",
+      "1",
+      "operationId"
+     ],
+     "severity": 0
+    },
+    {
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel3",
+      "subscribe",
+      "traits",
+      "1",
+      "operationId"
+     ],
+     "severity": 0
+    },
+    {
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel3",
+      "publish",
+      "traits",
+      "0",
+      "operationId"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-operation-operationId-uniqueness",
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel2",
+      "publish",
+      "traits",
+      "1",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 211
+      },
+      "end": {
+       "line": 0,
+       "character": 216
+      }
+     }
+    },
+    {
+     "code": "asyncapi-operation-operationId-uniqueness",
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel3",
+      "subscribe",
+      "traits",
+      "1",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 317
+      },
+      "end": {
+       "line": 0,
+       "character": 322
+      }
+     }
+    },
+    {
+     "code": "asyncapi-operation-operationId-uniqueness",
+     "message": "\"operationId\" must be unique across all the operations.",
+     "path": [
+      "channels",
+      "someChannel3",
+      "publish",
+      "traits",
+      "0",
+      "operationId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 382
+      },
+      "end": {
+       "line": 0,
+       "character": 387
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-operation-operationId-uniqueness#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-operation-operationId-uniqueness.test.ts",
+   "case": "do not check operationId in the components"
+  },
+  "type": "lint",
+  "rule": "asyncapi-operation-operationId-uniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-operation-operationId-uniqueness": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.3.0\",\"channels\":{\"someChannel1\":{\"subscribe\":{\"operationId\":\"id1\"}},\"someChannel2\":{\"subscribe\":{\"operationId\":\"id2\"},\"publish\":{\"operationId\":\"id3\"}}},\"components\":{\"channels\":{\"someChannel1\":{\"subscribe\":{\"operationId\":\"id1\"}},\"someChannel2\":{\"subscribe\":{\"operationId\":\"id2\"},\"publish\":{\"operationId\":\"id1\"}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-operation-operationId-uniqueness"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ }
+]

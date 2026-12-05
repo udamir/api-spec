@@ -1,0 +1,15 @@
+openapi: 3.2.0
+info:
+  title: URIs
+  version: '1'
+  license:
+    name: MIT
+    url: ''
+servers: []
+security:
+  - https://example.test/schemes/a: []
+  - undefinedName: []
+paths:
+  /a:
+    get:
+      responses: {}

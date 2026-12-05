@@ -1,0 +1,26 @@
+openapi: 3.1.0
+info:
+  title: External
+  version: 1.0.0
+  x-flag: false
+  x-ext:
+    enabled: false
+paths:
+  /a:
+    $ref: ./paths/a.yaml
+components:
+  schemas:
+    Closed:
+      type: object
+      additionalProperties: false
+      x-bool: true
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        weird:
+          x-flag: false
+        implicit:
+          authorizationUrl: https://example.com
+          scopes: {}
+          x-flag: false

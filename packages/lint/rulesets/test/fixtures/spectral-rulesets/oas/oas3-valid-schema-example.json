@@ -1,0 +1,2558 @@
+[
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "components containing a valid simple example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"type\":\"string\",\"example\":\"doggie\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "components containing a valid default example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"type\":\"string\",\"example\":\"doggie\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "components containing a valid default example with booleanish exclusiveMinimum & exclusiveMaximum"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"type\":\"number\",\"minimum\":1,\"maximum\":3,\"exclusiveMinimum\":true,\"exclusiveMaximum\":true,\"example\":2}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "invalid simple example in components"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"type\":\"string\",\"example\":123}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property type must be string",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property type must be string",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 78
+      },
+      "end": {
+       "line": 0,
+       "character": 81
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "components containing an invalid default example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"type\":\"string\",\"default\":2}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"default\" property type must be string",
+     "severity": 0,
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "default"
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"default\" property type must be string",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "default"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 78
+      },
+      "end": {
+       "line": 0,
+       "character": 79
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "components containing valid parents examples which contain invalid child examples"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"post\":{\"schema\":{\"type\":\"object\",\"example\":{\"a\":{\"b\":{\"c\":\"foo\"}}},\"properties\":{\"a\":{\"type\":\"object\",\"example\":{\"b\":{\"c\":\"foo\"}},\"properties\":{\"b\":{\"type\":\"object\",\"properties\":{\"c\":{\"type\":\"string\",\"example\":12345}}}}}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property type must be string",
+     "path": [
+      "components",
+      "schemas",
+      "post",
+      "schema",
+      "properties",
+      "a",
+      "properties",
+      "b",
+      "properties",
+      "c",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property type must be string",
+     "path": [
+      "components",
+      "schemas",
+      "post",
+      "schema",
+      "properties",
+      "a",
+      "properties",
+      "b",
+      "properties",
+      "c",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 255
+      },
+      "end": {
+       "line": 0,
+       "character": 260
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "components containing a falsy  value"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"enum\":[\"a\",\"b\"],\"example\":\"\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 79
+      },
+      "end": {
+       "line": 0,
+       "character": 81
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "components containing a falsy null value"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"enum\":[\"a\",\"b\"],\"example\":null}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 79
+      },
+      "end": {
+       "line": 0,
+       "character": 83
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "components containing a falsy 0 value"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"enum\":[\"a\",\"b\"],\"example\":0}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 79
+      },
+      "end": {
+       "line": 0,
+       "character": 80
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#9",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "components containing a falsy false value"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"enum\":[\"a\",\"b\"],\"example\":false}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 79
+      },
+      "end": {
+       "line": 0,
+       "character": 84
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#10",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "components containing a valid complex example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"}},\"required\":[\"url\"],\"example\":{\"url\":\"images/38.png\",\"width\":100,\"height\":100}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#11",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "invalid complex example in components"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"type\":\"number\",\"example\":4},\"abc\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"format\":\"int64\"},\"name\":{\"type\":\"string\"},\"abc\":{\"type\":\"number\",\"example\":\"5\"}},\"required\":[\"name\"],\"example\":{\"name\":\"Puma\",\"id\":1}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property type must be number",
+     "severity": 0,
+     "path": [
+      "components",
+      "schemas",
+      "abc",
+      "properties",
+      "abc",
+      "example"
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property type must be number",
+     "path": [
+      "components",
+      "schemas",
+      "abc",
+      "properties",
+      "abc",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 217
+      },
+      "end": {
+       "line": 0,
+       "character": 220
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#12",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "will error with totally invalid input"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"xoxo\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"}},\"required\":[\"url\"],\"example\":{\"url2\":\"images/38.png\",\"width\":\"coffee\",\"height\":false}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must have required property \"url\"",
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must have required property \"url\"",
+     "path": [
+      "components",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 191
+      },
+      "end": {
+       "line": 0,
+       "character": 246
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#13",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "unknown AJV formats"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"xoxo\":{\"schema\":{\"type\":\"object\",\"properties\":{\"ip_address\":{\"type\":\"integer\",\"format\":\"foo\",\"example\":2886989840}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#14",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "headers containing a valid simple example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"type\":\"string\",\"example\":\"doggie\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#15",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "headers containing a valid default example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"type\":\"string\",\"example\":\"doggie\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#16",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "headers containing a valid default example with booleanish exclusiveMinimum & exclusiveMaximum"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"type\":\"number\",\"minimum\":1,\"maximum\":3,\"exclusiveMinimum\":true,\"exclusiveMaximum\":true,\"example\":2}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#17",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "invalid simple example in headers"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"type\":\"string\",\"example\":123}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property type must be string",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property type must be string",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 75
+      },
+      "end": {
+       "line": 0,
+       "character": 78
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#18",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "headers containing an invalid default example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"type\":\"string\",\"default\":2}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"default\" property type must be string",
+     "severity": 0,
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "default"
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"default\" property type must be string",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "default"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 75
+      },
+      "end": {
+       "line": 0,
+       "character": 76
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#19",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "headers containing valid parents examples which contain invalid child examples"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"post\":{\"schema\":{\"type\":\"object\",\"example\":{\"a\":{\"b\":{\"c\":\"foo\"}}},\"properties\":{\"a\":{\"type\":\"object\",\"example\":{\"b\":{\"c\":\"foo\"}},\"properties\":{\"b\":{\"type\":\"object\",\"properties\":{\"c\":{\"type\":\"string\",\"example\":12345}}}}}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property type must be string",
+     "path": [
+      "headers",
+      "schemas",
+      "post",
+      "schema",
+      "properties",
+      "a",
+      "properties",
+      "b",
+      "properties",
+      "c",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property type must be string",
+     "path": [
+      "headers",
+      "schemas",
+      "post",
+      "schema",
+      "properties",
+      "a",
+      "properties",
+      "b",
+      "properties",
+      "c",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 252
+      },
+      "end": {
+       "line": 0,
+       "character": 257
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#20",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "headers containing a falsy  value"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"enum\":[\"a\",\"b\"],\"example\":\"\"}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 76
+      },
+      "end": {
+       "line": 0,
+       "character": 78
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#21",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "headers containing a falsy null value"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"enum\":[\"a\",\"b\"],\"example\":null}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 76
+      },
+      "end": {
+       "line": 0,
+       "character": 80
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#22",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "headers containing a falsy 0 value"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"enum\":[\"a\",\"b\"],\"example\":0}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 76
+      },
+      "end": {
+       "line": 0,
+       "character": 77
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#23",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "headers containing a falsy false value"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"enum\":[\"a\",\"b\"],\"example\":false}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must be equal to one of the allowed values: \"a\", \"b\"",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 76
+      },
+      "end": {
+       "line": 0,
+       "character": 81
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#24",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "headers containing a valid complex example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"}},\"required\":[\"url\"],\"example\":{\"url\":\"images/38.png\",\"width\":100,\"height\":100}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#25",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "invalid complex example in headers"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"type\":\"number\",\"example\":4},\"abc\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"format\":\"int64\"},\"name\":{\"type\":\"string\"},\"abc\":{\"type\":\"number\",\"example\":\"5\"}},\"required\":[\"name\"],\"example\":{\"name\":\"Puma\",\"id\":1}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property type must be number",
+     "severity": 0,
+     "path": [
+      "headers",
+      "schemas",
+      "abc",
+      "properties",
+      "abc",
+      "example"
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property type must be number",
+     "path": [
+      "headers",
+      "schemas",
+      "abc",
+      "properties",
+      "abc",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 214
+      },
+      "end": {
+       "line": 0,
+       "character": 217
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#26",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "will error with totally invalid input"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"schemas\":{\"xoxo\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"}},\"required\":[\"url\"],\"example\":{\"url2\":\"images/38.png\",\"width\":\"coffee\",\"height\":false}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must have required property \"url\"",
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must have required property \"url\"",
+     "path": [
+      "headers",
+      "schemas",
+      "xoxo",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 188
+      },
+      "end": {
+       "line": 0,
+       "character": 243
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#27",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "unknown AJV formats"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"headers\":{\"xoxo\":{\"schema\":{\"type\":\"object\",\"properties\":{\"ip_address\":{\"type\":\"integer\",\"format\":\"foo\",\"example\":2886989840}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#28",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "parameter containing a valid simple example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"paths\":{\"/pet\":{\"post\":{\"parameters\":[{\"schema\":{\"type\":\"string\",\"example\":\"doggie\"}}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#29",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "parameter containing valid parents examples which contain invalid child examples"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"paths\":{\"/pet\":{\"post\":{\"parameters\":[{\"in\":\"body\",\"name\":\"body\",\"required\":true,\"schema\":{\"type\":\"object\",\"example\":{\"a\":{\"b\":{\"c\":\"foo\"}}},\"properties\":{\"a\":{\"type\":\"object\",\"example\":{\"b\":{\"c\":\"foo\"}},\"properties\":{\"b\":{\"type\":\"object\",\"properties\":{\"c\":{\"type\":\"string\",\"example\":12345}}}}}}}}],\"responses\":{\"200\":{\"description\":\"OK\"}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property type must be string",
+     "path": [
+      "paths",
+      "/pet",
+      "post",
+      "parameters",
+      "0",
+      "schema",
+      "properties",
+      "a",
+      "properties",
+      "b",
+      "properties",
+      "c",
+      "example"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property type must be string",
+     "path": [
+      "paths",
+      "/pet",
+      "post",
+      "parameters",
+      "0",
+      "schema",
+      "properties",
+      "a",
+      "properties",
+      "b",
+      "properties",
+      "c",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 304
+      },
+      "end": {
+       "line": 0,
+       "character": 309
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#30",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "parameter containing an actual property is called example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"paths\":{\"/pet\":{\"post\":{\"parameters\":[{\"in\":\"body\",\"type\":\"object\",\"properties\":{\"example\":{\"description\":\"an actual field called example...\",\"type\":\"string\"}},\"example\":{\"example\":\"what is gonna happen\"}}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#31",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "parameter containing an actual property is called example and there is also type/format property"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"paths\":{\"/pet\":{\"post\":{\"parameters\":[{\"type\":\"object\",\"properties\":{\"example\":{\"type\":\"string\",\"example\":\"abc\"},\"type\":{\"type\":\"number\",\"example\":123},\"format\":\"plain text\"}}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#32",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "parameter containing invalid simple example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"paths\":{\"/pet\":{\"post\":{\"parameters\":[{\"schema\":{\"type\":\"string\",\"example\":123}}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "severity": 0,
+     "message": "\"example\" property type must be string",
+     "path": [
+      "paths",
+      "/pet",
+      "post",
+      "parameters",
+      "0",
+      "schema",
+      "example"
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property type must be string",
+     "path": [
+      "paths",
+      "/pet",
+      "post",
+      "parameters",
+      "0",
+      "schema",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 95
+      },
+      "end": {
+       "line": 0,
+       "character": 98
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#33",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "parameter containing valid complex example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"paths\":{\"/pet\":{\"post\":{\"parameters\":[{\"schema\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"}},\"required\":[\"url\"],\"example\":{\"url\":\"images/38.png\",\"width\":100,\"height\":100}}}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#34",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "parameter containing invalid complex example"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"paths\":{\"/pet\":{\"post\":{\"parameters\":[{\"schema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"format\":\"int64\"},\"name\":{\"type\":\"string\"},\"abc\":{\"type\":\"number\",\"example\":\"5\"}},\"required\":[\"name\"],\"example\":{\"name\":\"Puma\",\"id\":1}}}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property type must be number",
+     "severity": 0,
+     "path": [
+      "paths",
+      "/pet",
+      "post",
+      "parameters",
+      "0",
+      "schema",
+      "properties",
+      "abc",
+      "example"
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property type must be number",
+     "path": [
+      "paths",
+      "/pet",
+      "post",
+      "parameters",
+      "0",
+      "schema",
+      "properties",
+      "abc",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 198
+      },
+      "end": {
+       "line": 0,
+       "character": 201
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas3-valid-schema-example#35",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3-valid-schema-example.test.ts",
+   "case": "parameter containing totally invalid input"
+  },
+  "type": "lint",
+  "rule": "oas3-valid-schema-example",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3-valid-schema-example": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"paths\":{\"/pet\":{\"post\":{\"parameters\":[{\"schema\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"}},\"required\":[\"url\"],\"example\":{\"url2\":\"images/38.png\",\"width\":\"coffee\",\"height\":false}}}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3-valid-schema-example"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"example\" property must have required property \"url\"",
+     "severity": 0,
+     "path": [
+      "paths",
+      "/pet",
+      "post",
+      "parameters",
+      "0",
+      "schema",
+      "example"
+     ]
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3-valid-schema-example",
+     "message": "\"example\" property must have required property \"url\"",
+     "path": [
+      "paths",
+      "/pet",
+      "post",
+      "parameters",
+      "0",
+      "schema",
+      "example"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 208
+      },
+      "end": {
+       "line": 0,
+       "character": 263
+      }
+     }
+    }
+   ]
+  }
+ }
+]

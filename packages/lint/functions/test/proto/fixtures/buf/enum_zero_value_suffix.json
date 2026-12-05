@@ -1,0 +1,915 @@
+{
+ "id": "buf/lint/enum_zero_value_suffix",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunEnumZeroValueSuffix",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/enum_zero_value_suffix"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "ENUM_ZERO_VALUE_SUFFIX"
+   ],
+   "allowCommentIgnores": false
+  },
+  "rules": [
+   "ENUM_ZERO_VALUE_SUFFIX"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a.proto": "syntax = \"proto3\";\n\npackage a;\n\nenum Success {\n  SUCCESS_UNSPECIFIED = 0;\n}\n\nenum SuccessTwo {\n  SUCCESS_TWO_UNSPECIFIED = 0;\n}\n\nenum Fail {\n  FAILUNSPECIFIED = 0;\n}\n\nenum FailTwo {\n  FAIL_TWO_UNSPECIFIEd = 0;\n}\n\nenum FailThree {\n  FAIL_THREE_OTHER = 0;\n}\n\nmessage Foo {\n  message Bar {\n    enum Success {\n      SUCCESS_UNSPECIFIED = 0;\n    }\n\n    enum SuccessTwo {\n      SUCCESS_TWO_UNSPECIFIED = 0;\n    }\n\n    enum Fail {\n      FAILUNSPECIFIED = 0;\n    }\n\n    enum FailTwo {\n      FAIL_TWO_UNSPECIFIEd = 0;\n    }\n\n    enum FailThree {\n      FAIL_THREE_OTHER = 0;\n    }\n  }\n  enum Success {\n    SUCCESS_UNSPECIFIED = 0;\n  }\n\n  enum SuccessTwo {\n    SUCCESS_TWO_UNSPECIFIED = 0;\n  }\n\n  enum Fail {\n    FAILUNSPECIFIED = 0;\n  }\n\n  enum FailTwo {\n    FAIL_TWO_UNSPECIFIEd = 0;\n  }\n\n  enum FailThree {\n    FAIL_THREE_OTHER = 0;\n  }\n}\n\nenum SuccessThree {\n  SUCCESS_THREE_UNSPECIFIED = 0;\n  SUCCESS_THREE_ONE = 1;\n}\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a"
+    }
+   },
+   "components": {
+    "messages": {
+     "a.Foo": {
+      "title": "Foo",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.Foo.Bar": {
+      "title": "Bar",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     }
+    },
+    "enums": {
+     "a.Success": {
+      "title": "Success",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "SUCCESS_UNSPECIFIED": {
+        "number": 0
+       }
+      }
+     },
+     "a.SuccessTwo": {
+      "title": "SuccessTwo",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "SUCCESS_TWO_UNSPECIFIED": {
+        "number": 0
+       }
+      }
+     },
+     "a.Fail": {
+      "title": "Fail",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "FAILUNSPECIFIED": {
+        "number": 0
+       }
+      }
+     },
+     "a.FailTwo": {
+      "title": "FailTwo",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "FAIL_TWO_UNSPECIFIEd": {
+        "number": 0
+       }
+      }
+     },
+     "a.FailThree": {
+      "title": "FailThree",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "FAIL_THREE_OTHER": {
+        "number": 0
+       }
+      }
+     },
+     "a.SuccessThree": {
+      "title": "SuccessThree",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "SUCCESS_THREE_UNSPECIFIED": {
+        "number": 0
+       },
+       "SUCCESS_THREE_ONE": {
+        "number": 1
+       }
+      }
+     },
+     "a.Foo.Success": {
+      "title": "Success",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "SUCCESS_UNSPECIFIED": {
+        "number": 0
+       }
+      }
+     },
+     "a.Foo.SuccessTwo": {
+      "title": "SuccessTwo",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "SUCCESS_TWO_UNSPECIFIED": {
+        "number": 0
+       }
+      }
+     },
+     "a.Foo.Fail": {
+      "title": "Fail",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "FAILUNSPECIFIED": {
+        "number": 0
+       }
+      }
+     },
+     "a.Foo.FailTwo": {
+      "title": "FailTwo",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "FAIL_TWO_UNSPECIFIEd": {
+        "number": 0
+       }
+      }
+     },
+     "a.Foo.FailThree": {
+      "title": "FailThree",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "FAIL_THREE_OTHER": {
+        "number": 0
+       }
+      }
+     },
+     "a.Foo.Bar.Success": {
+      "title": "Success",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "SUCCESS_UNSPECIFIED": {
+        "number": 0
+       }
+      }
+     },
+     "a.Foo.Bar.SuccessTwo": {
+      "title": "SuccessTwo",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "SUCCESS_TWO_UNSPECIFIED": {
+        "number": 0
+       }
+      }
+     },
+     "a.Foo.Bar.Fail": {
+      "title": "Fail",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "FAILUNSPECIFIED": {
+        "number": 0
+       }
+      }
+     },
+     "a.Foo.Bar.FailTwo": {
+      "title": "FailTwo",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "FAIL_TWO_UNSPECIFIEd": {
+        "number": 0
+       }
+      }
+     },
+     "a.Foo.Bar.FailThree": {
+      "title": "FailThree",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "FAIL_THREE_OTHER": {
+        "number": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  "sourceMap": {
+   "#/components/messages/a.Foo": {
+    "file": "a.proto",
+    "start": {
+     "line": 24,
+     "column": 0
+    },
+    "end": {
+     "line": 65,
+     "column": 1
+    }
+   },
+   "#/components/messages/a.Foo.Bar": {
+    "file": "a.proto",
+    "start": {
+     "line": 25,
+     "column": 2
+    },
+    "end": {
+     "line": 45,
+     "column": 3
+    }
+   },
+   "#/components/enums/a.Success/values/SUCCESS_UNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 5,
+     "column": 2
+    },
+    "end": {
+     "line": 5,
+     "column": 26
+    }
+   },
+   "#/components/enums/a.Success/values/SUCCESS_UNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 5,
+     "column": 24
+    },
+    "end": {
+     "line": 5,
+     "column": 25
+    }
+   },
+   "#/components/enums/a.Success": {
+    "file": "a.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 6,
+     "column": 1
+    }
+   },
+   "#/components/enums/a.SuccessTwo/values/SUCCESS_TWO_UNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 2
+    },
+    "end": {
+     "line": 9,
+     "column": 30
+    }
+   },
+   "#/components/enums/a.SuccessTwo/values/SUCCESS_TWO_UNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 28
+    },
+    "end": {
+     "line": 9,
+     "column": 29
+    }
+   },
+   "#/components/enums/a.SuccessTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 0
+    },
+    "end": {
+     "line": 10,
+     "column": 1
+    }
+   },
+   "#/components/enums/a.Fail/values/FAILUNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 13,
+     "column": 2
+    },
+    "end": {
+     "line": 13,
+     "column": 22
+    }
+   },
+   "#/components/enums/a.Fail/values/FAILUNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 13,
+     "column": 20
+    },
+    "end": {
+     "line": 13,
+     "column": 21
+    }
+   },
+   "#/components/enums/a.Fail": {
+    "file": "a.proto",
+    "start": {
+     "line": 12,
+     "column": 0
+    },
+    "end": {
+     "line": 14,
+     "column": 1
+    }
+   },
+   "#/components/enums/a.FailTwo/values/FAIL_TWO_UNSPECIFIEd": {
+    "file": "a.proto",
+    "start": {
+     "line": 17,
+     "column": 2
+    },
+    "end": {
+     "line": 17,
+     "column": 27
+    }
+   },
+   "#/components/enums/a.FailTwo/values/FAIL_TWO_UNSPECIFIEd/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 17,
+     "column": 25
+    },
+    "end": {
+     "line": 17,
+     "column": 26
+    }
+   },
+   "#/components/enums/a.FailTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 16,
+     "column": 0
+    },
+    "end": {
+     "line": 18,
+     "column": 1
+    }
+   },
+   "#/components/enums/a.FailThree/values/FAIL_THREE_OTHER": {
+    "file": "a.proto",
+    "start": {
+     "line": 21,
+     "column": 2
+    },
+    "end": {
+     "line": 21,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.FailThree/values/FAIL_THREE_OTHER/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 21,
+     "column": 21
+    },
+    "end": {
+     "line": 21,
+     "column": 22
+    }
+   },
+   "#/components/enums/a.FailThree": {
+    "file": "a.proto",
+    "start": {
+     "line": 20,
+     "column": 0
+    },
+    "end": {
+     "line": 22,
+     "column": 1
+    }
+   },
+   "#/components/enums/a.SuccessThree/values/SUCCESS_THREE_UNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 68,
+     "column": 2
+    },
+    "end": {
+     "line": 68,
+     "column": 32
+    }
+   },
+   "#/components/enums/a.SuccessThree/values/SUCCESS_THREE_UNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 68,
+     "column": 30
+    },
+    "end": {
+     "line": 68,
+     "column": 31
+    }
+   },
+   "#/components/enums/a.SuccessThree/values/SUCCESS_THREE_ONE": {
+    "file": "a.proto",
+    "start": {
+     "line": 69,
+     "column": 2
+    },
+    "end": {
+     "line": 69,
+     "column": 24
+    }
+   },
+   "#/components/enums/a.SuccessThree/values/SUCCESS_THREE_ONE/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 69,
+     "column": 22
+    },
+    "end": {
+     "line": 69,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.SuccessThree": {
+    "file": "a.proto",
+    "start": {
+     "line": 67,
+     "column": 0
+    },
+    "end": {
+     "line": 70,
+     "column": 1
+    }
+   },
+   "#/components/enums/a.Foo.Success/values/SUCCESS_UNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 47,
+     "column": 4
+    },
+    "end": {
+     "line": 47,
+     "column": 28
+    }
+   },
+   "#/components/enums/a.Foo.Success/values/SUCCESS_UNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 47,
+     "column": 26
+    },
+    "end": {
+     "line": 47,
+     "column": 27
+    }
+   },
+   "#/components/enums/a.Foo.Success": {
+    "file": "a.proto",
+    "start": {
+     "line": 46,
+     "column": 2
+    },
+    "end": {
+     "line": 48,
+     "column": 3
+    }
+   },
+   "#/components/enums/a.Foo.SuccessTwo/values/SUCCESS_TWO_UNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 51,
+     "column": 4
+    },
+    "end": {
+     "line": 51,
+     "column": 32
+    }
+   },
+   "#/components/enums/a.Foo.SuccessTwo/values/SUCCESS_TWO_UNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 51,
+     "column": 30
+    },
+    "end": {
+     "line": 51,
+     "column": 31
+    }
+   },
+   "#/components/enums/a.Foo.SuccessTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 50,
+     "column": 2
+    },
+    "end": {
+     "line": 52,
+     "column": 3
+    }
+   },
+   "#/components/enums/a.Foo.Fail/values/FAILUNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 55,
+     "column": 4
+    },
+    "end": {
+     "line": 55,
+     "column": 24
+    }
+   },
+   "#/components/enums/a.Foo.Fail/values/FAILUNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 55,
+     "column": 22
+    },
+    "end": {
+     "line": 55,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.Foo.Fail": {
+    "file": "a.proto",
+    "start": {
+     "line": 54,
+     "column": 2
+    },
+    "end": {
+     "line": 56,
+     "column": 3
+    }
+   },
+   "#/components/enums/a.Foo.FailTwo/values/FAIL_TWO_UNSPECIFIEd": {
+    "file": "a.proto",
+    "start": {
+     "line": 59,
+     "column": 4
+    },
+    "end": {
+     "line": 59,
+     "column": 29
+    }
+   },
+   "#/components/enums/a.Foo.FailTwo/values/FAIL_TWO_UNSPECIFIEd/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 59,
+     "column": 27
+    },
+    "end": {
+     "line": 59,
+     "column": 28
+    }
+   },
+   "#/components/enums/a.Foo.FailTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 58,
+     "column": 2
+    },
+    "end": {
+     "line": 60,
+     "column": 3
+    }
+   },
+   "#/components/enums/a.Foo.FailThree/values/FAIL_THREE_OTHER": {
+    "file": "a.proto",
+    "start": {
+     "line": 63,
+     "column": 4
+    },
+    "end": {
+     "line": 63,
+     "column": 25
+    }
+   },
+   "#/components/enums/a.Foo.FailThree/values/FAIL_THREE_OTHER/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 63,
+     "column": 23
+    },
+    "end": {
+     "line": 63,
+     "column": 24
+    }
+   },
+   "#/components/enums/a.Foo.FailThree": {
+    "file": "a.proto",
+    "start": {
+     "line": 62,
+     "column": 2
+    },
+    "end": {
+     "line": 64,
+     "column": 3
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Success/values/SUCCESS_UNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 27,
+     "column": 6
+    },
+    "end": {
+     "line": 27,
+     "column": 30
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Success/values/SUCCESS_UNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 27,
+     "column": 28
+    },
+    "end": {
+     "line": 27,
+     "column": 29
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Success": {
+    "file": "a.proto",
+    "start": {
+     "line": 26,
+     "column": 4
+    },
+    "end": {
+     "line": 28,
+     "column": 5
+    }
+   },
+   "#/components/enums/a.Foo.Bar.SuccessTwo/values/SUCCESS_TWO_UNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 31,
+     "column": 6
+    },
+    "end": {
+     "line": 31,
+     "column": 34
+    }
+   },
+   "#/components/enums/a.Foo.Bar.SuccessTwo/values/SUCCESS_TWO_UNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 31,
+     "column": 32
+    },
+    "end": {
+     "line": 31,
+     "column": 33
+    }
+   },
+   "#/components/enums/a.Foo.Bar.SuccessTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 30,
+     "column": 4
+    },
+    "end": {
+     "line": 32,
+     "column": 5
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Fail/values/FAILUNSPECIFIED": {
+    "file": "a.proto",
+    "start": {
+     "line": 35,
+     "column": 6
+    },
+    "end": {
+     "line": 35,
+     "column": 26
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Fail/values/FAILUNSPECIFIED/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 35,
+     "column": 24
+    },
+    "end": {
+     "line": 35,
+     "column": 25
+    }
+   },
+   "#/components/enums/a.Foo.Bar.Fail": {
+    "file": "a.proto",
+    "start": {
+     "line": 34,
+     "column": 4
+    },
+    "end": {
+     "line": 36,
+     "column": 5
+    }
+   },
+   "#/components/enums/a.Foo.Bar.FailTwo/values/FAIL_TWO_UNSPECIFIEd": {
+    "file": "a.proto",
+    "start": {
+     "line": 39,
+     "column": 6
+    },
+    "end": {
+     "line": 39,
+     "column": 31
+    }
+   },
+   "#/components/enums/a.Foo.Bar.FailTwo/values/FAIL_TWO_UNSPECIFIEd/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 39,
+     "column": 29
+    },
+    "end": {
+     "line": 39,
+     "column": 30
+    }
+   },
+   "#/components/enums/a.Foo.Bar.FailTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 38,
+     "column": 4
+    },
+    "end": {
+     "line": 40,
+     "column": 5
+    }
+   },
+   "#/components/enums/a.Foo.Bar.FailThree/values/FAIL_THREE_OTHER": {
+    "file": "a.proto",
+    "start": {
+     "line": 43,
+     "column": 6
+    },
+    "end": {
+     "line": 43,
+     "column": 27
+    }
+   },
+   "#/components/enums/a.Foo.Bar.FailThree/values/FAIL_THREE_OTHER/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 43,
+     "column": 25
+    },
+    "end": {
+     "line": 43,
+     "column": 26
+    }
+   },
+   "#/components/enums/a.Foo.Bar.FailThree": {
+    "file": "a.proto",
+    "start": {
+     "line": 42,
+     "column": 4
+    },
+    "end": {
+     "line": 44,
+     "column": 5
+    }
+   },
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 70,
+     "column": 1
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   }
+  },
+  "ownFiles": [
+   "a.proto"
+  ],
+  "lintedFiles": [
+   "a.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 14,
+    "startColumn": 3,
+    "endLine": 14,
+    "endColumn": 18
+   },
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 18,
+    "startColumn": 3,
+    "endLine": 18,
+    "endColumn": 23
+   },
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 22,
+    "startColumn": 3,
+    "endLine": 22,
+    "endColumn": 19
+   },
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 36,
+    "startColumn": 7,
+    "endLine": 36,
+    "endColumn": 22
+   },
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 40,
+    "startColumn": 7,
+    "endLine": 40,
+    "endColumn": 27
+   },
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 44,
+    "startColumn": 7,
+    "endLine": 44,
+    "endColumn": 23
+   },
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 56,
+    "startColumn": 5,
+    "endLine": 56,
+    "endColumn": 20
+   },
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 60,
+    "startColumn": 5,
+    "endLine": 60,
+    "endColumn": 25
+   },
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 64,
+    "startColumn": 5,
+    "endLine": 64,
+    "endColumn": 21
+   }
+  ]
+ }
+}

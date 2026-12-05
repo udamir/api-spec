@@ -1,0 +1,133 @@
+[
+ {
+  "id": "spectral-rulesets/oas/operation-singular-tag#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-singular-tag.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "operation-singular-tag",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-singular-tag": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/todos\":{\"get\":{\"tags\":[\"todos\"]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-singular-tag"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/operation-singular-tag#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-singular-tag.test.ts",
+   "case": "tags has more than 1"
+  },
+  "type": "lint",
+  "rule": "operation-singular-tag",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-singular-tag": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/todos\":{\"get\":{\"tags\":[\"todos\",\"private\"]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-singular-tag"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Operation must not have more than a single tag.",
+     "path": [
+      "paths",
+      "/todos",
+      "get",
+      "tags"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "operation-singular-tag",
+     "message": "Operation must not have more than a single tag.",
+     "path": [
+      "paths",
+      "/todos",
+      "get",
+      "tags"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 50
+      },
+      "end": {
+       "line": 0,
+       "character": 68
+      }
+     }
+    }
+   ]
+  }
+ }
+]

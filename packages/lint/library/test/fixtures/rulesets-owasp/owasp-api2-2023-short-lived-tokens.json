@@ -1,0 +1,74 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api2:2023-short-lived-access-tokens#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api2-2023-short-lived-tokens.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api2:2023-short-lived-access-tokens":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"securitySchemes\":{\"oauth2\":{\"type\":\"oauth2\",\"flows\":{\"authorizationCode\":{\"authorizationUrl\":\"https://example.com/oauth/authorize\",\"tokenUrl\":\"https://example.com/oauth/token\",\"scopes\":{\"read_scope\":\"Read access to the protected resource\",\"write_scope\":\"Write access to the protected resource\"},\"refreshUrl\":\"https://example.com/oauth/refresh\"}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api2:2023-short-lived-access-tokens"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api2:2023-short-lived-access-tokens#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api2-2023-short-lived-tokens.test.ts",
+      "case": "invalid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api2:2023-short-lived-access-tokens":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"securitySchemes\":{\"oauth2\":{\"type\":\"oauth2\",\"flows\":{\"authorizationCode\":{\"authorizationUrl\":\"https://example.com/oauth/authorize\",\"tokenUrl\":\"https://example.com/oauth/token\",\"scopes\":{\"read_scope\":\"Read access to the protected resource\",\"write_scope\":\"Write access to the protected resource\"}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api2:2023-short-lived-access-tokens"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Authentication scheme does not appear to support refresh tokens, meaning access tokens likely do not expire.",
+          "path": ["components","securitySchemes","oauth2","flows","authorizationCode"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api2:2023-short-lived-access-tokens",
+          "message": "Authentication scheme does not appear to support refresh tokens, meaning access tokens likely do not expire.",
+          "path": ["components","securitySchemes","oauth2","flows","authorizationCode"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":132},"end":{"line":0,"character":352}}
+        }
+      ]
+    }
+  }
+]

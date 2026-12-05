@@ -1,0 +1,322 @@
+[
+  {
+    "id": "baloise-spectral-ruleset/171-MUST-define-a-format-for-number-and-integer-types/MUST define a format for number and integer types [171] › Assert number format wrong",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/171-MUST-define-a-format-for-number-and-integer-types.test.ts",
+      "case": "MUST define a format for number and integer types [171] › Assert number format wrong"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/Example/properties/foo/properties/bar/format",
+            "value": "not-valid"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-define-a-format-for-number-types",
+                  "message": "Numeric properties must have valid format specified",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-define-a-format-for-number-types",
+          "message": "Numeric properties must have valid format specified",
+          "path": [
+            "paths",
+            "/example",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "foo",
+            "properties",
+            "bar",
+            "format"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/171-MUST-define-a-format-for-number-and-integer-types/MUST define a format for number and integer types [171] › Assert integer format wrong",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/171-MUST-define-a-format-for-number-and-integer-types.test.ts",
+      "case": "MUST define a format for number and integer types [171] › Assert integer format wrong"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/Example/properties/foo/properties/bar/type",
+            "value": "integer"
+          },
+          {
+            "op": "replace",
+            "path": "/components/schemas/Example/properties/foo/properties/bar/format",
+            "value": "not-valid"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-define-a-format-for-integer-types",
+                  "message": "Numeric properties must have valid format specified",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-define-a-format-for-integer-types",
+          "message": "Numeric properties must have valid format specified",
+          "path": [
+            "paths",
+            "/example",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "foo",
+            "properties",
+            "bar",
+            "format"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/171-MUST-define-a-format-for-number-and-integer-types/MUST define a format for number and integer types [171] › Assert number format missing",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/171-MUST-define-a-format-for-number-and-integer-types.test.ts",
+      "case": "MUST define a format for number and integer types [171] › Assert number format missing"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [{"op":"remove","path":"/components/schemas/Example/properties/foo/properties/bar/format"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-define-a-format-for-number-types",
+                  "message": "Numeric properties must have valid format specified",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-define-a-format-for-number-types",
+          "message": "Numeric properties must have valid format specified",
+          "path": [
+            "paths",
+            "/example",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "foo",
+            "properties",
+            "bar"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/171-MUST-define-a-format-for-number-and-integer-types/MUST define a format for number and integer types [171] › Assert integer format missing",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/171-MUST-define-a-format-for-number-and-integer-types.test.ts",
+      "case": "MUST define a format for number and integer types [171] › Assert integer format missing"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {
+      "/document.json": {
+        "base": "base-openapi",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Example/properties/foo/properties/bar/format"},
+          {
+            "op": "replace",
+            "path": "/components/schemas/Example/properties/foo/properties/bar/type",
+            "value": "integer"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {
+          "actual": "$0",
+          "matcher": "toEqual",
+          "expected": [
+            [
+              {
+                "$asymmetric": "ObjectContaining",
+                "sample": {
+                  "code": "must-define-a-format-for-integer-types",
+                  "message": "Numeric properties must have valid format specified",
+                  "severity": 0
+                }
+              }
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "must-define-a-format-for-integer-types",
+          "message": "Numeric properties must have valid format specified",
+          "path": [
+            "paths",
+            "/example",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "foo",
+            "properties",
+            "bar"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "baloise-spectral-ruleset/171-MUST-define-a-format-for-number-and-integer-types/MUST define a format for number and integer types [171] › Assert number format valid",
+    "source": {
+      "suite": "baloise-spectral-ruleset",
+      "repository": "https://github.com/baloise-incubator/spectral-ruleset",
+      "commit": "e1ad7a01cd0ce4aec68b04d02c3f3c20c82016c7",
+      "file": "tests/171-MUST-define-a-format-for-number-and-integer-types.test.ts",
+      "case": "MUST define a format for number and integer types [171] › Assert number format valid"
+    },
+    "type": "lint",
+    "ruleset": {"corpus":"baloise-spectral-ruleset/zalando.yml"},
+    "documents": {"/document.json":{"base":"base-openapi","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "baloise-spectral-ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toEqual","expected":[[]],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

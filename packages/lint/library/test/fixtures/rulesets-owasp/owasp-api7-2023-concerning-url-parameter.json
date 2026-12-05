@@ -1,0 +1,128 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api7:2023-concerning-url-parameter#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api7-2023-concerning-url-parameter.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api7:2023-concerning-url-parameter":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"/foo\":{\"get\":{\"description\":\"get\",\"parameters\":{\"name\":\"not-a-redirect\",\"in\":\"query\"}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api7:2023-concerning-url-parameter"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api7:2023-concerning-url-parameter#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api7-2023-concerning-url-parameter.test.ts",
+      "case": "invalid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api7:2023-concerning-url-parameter":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/foo\":{\"get\":{\"description\":\"get\",\"parameters\":[{\"name\":\"callback\",\"in\":\"query\"},{\"name\":\"callbackUrl\",\"in\":\"query\"},{\"name\":\"callback_url\",\"in\":\"query\"},{\"name\":\"redirect\",\"in\":\"query\"},{\"name\":\"redirectUrl\",\"in\":\"query\"},{\"name\":\"redirect_url\",\"in\":\"query\"}]}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api7:2023-concerning-url-parameter"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "severity": 2
+        },
+        {
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "severity": 2
+        },
+        {
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "severity": 2
+        },
+        {
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "severity": 2
+        },
+        {
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "severity": 2
+        },
+        {
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "severity": 2
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api7:2023-concerning-url-parameter",
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "path": ["paths","/foo","get","parameters","0","name"],
+          "severity": 2,
+          "range": {"start":{"line":0,"character":110},"end":{"line":0,"character":120}}
+        },
+        {
+          "code": "owasp:api7:2023-concerning-url-parameter",
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "path": ["paths","/foo","get","parameters","1","name"],
+          "severity": 2,
+          "range": {"start":{"line":0,"character":143},"end":{"line":0,"character":156}}
+        },
+        {
+          "code": "owasp:api7:2023-concerning-url-parameter",
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "path": ["paths","/foo","get","parameters","2","name"],
+          "severity": 2,
+          "range": {"start":{"line":0,"character":179},"end":{"line":0,"character":193}}
+        },
+        {
+          "code": "owasp:api7:2023-concerning-url-parameter",
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "path": ["paths","/foo","get","parameters","3","name"],
+          "severity": 2,
+          "range": {"start":{"line":0,"character":216},"end":{"line":0,"character":226}}
+        },
+        {
+          "code": "owasp:api7:2023-concerning-url-parameter",
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "path": ["paths","/foo","get","parameters","4","name"],
+          "severity": 2,
+          "range": {"start":{"line":0,"character":249},"end":{"line":0,"character":262}}
+        },
+        {
+          "code": "owasp:api7:2023-concerning-url-parameter",
+          "message": "Make sure to review the way this URL is handled to protect against Server Side Request Forgery.",
+          "path": ["paths","/foo","get","parameters","5","name"],
+          "severity": 2,
+          "range": {"start":{"line":0,"character":285},"end":{"line":0,"character":299}}
+        }
+      ]
+    }
+  }
+]

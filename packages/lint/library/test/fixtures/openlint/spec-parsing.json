@@ -1,0 +1,74 @@
+[
+  {
+    "id": "openlint-spec/parsing/several-documents",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/parsing/several-documents/test.json",
+      "case": "parsing/several-documents"
+    },
+    "type": "lint",
+    "for": ["/req/parsing/several-documents"],
+    "purpose": "A YAML file with two documents gets a `parser` error, and the rules run on the first document.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "a: 1\n---\nb: 2\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      function: falsy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"parser","severity":0},{"code":"r","path":[]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "parser",
+          "message": "Expected a single document in the stream, but found more",
+          "path": [],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":0},"end":{"line":0,"character":0}}
+        },
+        {
+          "code": "r",
+          "message": "The document must be falsy",
+          "path": [],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":0},"end":{"line":0,"character":4}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/parsing/syntax-error",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/parsing/syntax-error/test.json",
+      "case": "parsing/syntax-error"
+    },
+    "type": "lint",
+    "for": ["/req/parsing/syntax-error"],
+    "purpose": "A YAML document with an unclosed flow sequence is reported as a `parser` error.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "a: [unclosed\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.nothing\n    then:\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"parser","severity":0}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "parser",
+          "message": "Unexpected end of the stream within a flow collection",
+          "path": [],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":0},"end":{"line":1,"character":0}}
+        }
+      ]
+    }
+  }
+]

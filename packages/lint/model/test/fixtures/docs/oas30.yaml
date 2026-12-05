@@ -1,0 +1,106 @@
+openapi: 3.0.3
+info:
+  title: Pets
+  version: 1.0.0
+  contact: { name: me }
+  license: { name: MIT }
+servers:
+  - url: "https://{host}/v1"
+    variables: { host: { default: api.example.com, enum: [api.example.com] } }
+tags: [{ name: pets }]
+paths:
+  x-ext: { get: { operationId: notAnOperation } }
+  /pets:
+    summary: Pets
+    parameters:
+      - { name: limit, in: query, schema: { type: integer } }
+    get:
+      operationId: listPets
+      tags: [pets]
+      summary: List pets
+      parameters:
+        - $ref: "#/components/parameters/limit"
+        - name: filter
+          in: query
+          content:
+            application/json: { schema: { type: object, properties: { q: { type: string } } } }
+      responses:
+        "200":
+          description: ok
+          headers:
+            X-Next: { $ref: "#/components/headers/next" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PetList" }
+              examples: { one: { $ref: "#/components/examples/one" } }
+          links:
+            self: { $ref: "#/components/links/self" }
+        "4XX": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createPet
+      requestBody: { $ref: "#/components/requestBodies/Pet" }
+      responses:
+        "201": { description: created }
+      callbacks:
+        created: { $ref: "#/components/callbacks/created" }
+      security: [{ oauth: [write] }]
+      servers: [{ url: "https://upload.example.com" }]
+    trace: { operationId: tracePets, responses: { default: { description: x } } }
+    query: { operationId: notAnOperationIn30 }
+webhooks:
+  ignored: { post: { operationId: notAWebhookIn30 } }
+components:
+  schemas:
+    Pet:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, description: The name., example: Rex }
+        kind: { $ref: "#/components/schemas/Kind" }
+        tag: { $ref: "#/components/schemas/Tag", description: ignored sibling }
+        photo: { type: string, format: binary, nullable: true, deprecated: true }
+        owner: { oneOf: [{ $ref: "#/components/schemas/Pet" }, { type: string }], discriminator: { propertyName: x } }
+        meta: { anyOf: [{ type: object }], not: { type: integer }, additionalProperties: { type: string } }
+        list: { type: array, items: { type: string } }
+      xml: { name: pet }
+      externalDocs: { url: "https://example.com" }
+    Kind: { type: string, enum: [dog, cat], default: dog }
+    Tag: { type: string }
+    PetList: { type: array, items: { $ref: "#/components/schemas/Pet" } }
+  parameters:
+    limit: { name: limit, in: query, required: true, deprecated: true, schema: { $ref: "#/components/schemas/Tag" }, example: 10, examples: { ten: { value: 10 } } }
+  responses:
+    Error:
+      description: error
+      content: { application/json: { schema: { type: object, properties: { message: { type: string } } } } }
+  requestBodies:
+    Pet:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Pet" }
+        multipart/form-data:
+          schema: { type: object, properties: { file: { type: string, format: binary } } }
+          encoding: { file: { headers: { X-Part: { schema: { type: string } } } } }
+  headers:
+    next: { description: next page, required: true, schema: { type: string } }
+  examples:
+    one: { summary: one, value: [{ name: Rex }] }
+  links:
+    self: { operationId: listPets, server: { url: "https://example.com" } }
+  callbacks:
+    created:
+      "{$request.body#/callbackUrl}":
+        post:
+          operationId: petCreated
+          requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Pet" } } } }
+          responses:
+            "200":
+              description: ok
+              headers: { X-Ack: { schema: { type: string } } }
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows: { implicit: { authorizationUrl: "https://example.com", scopes: { write: w } } }
+security: [{ oauth: [] }]
+externalDocs: { url: "https://example.com" }

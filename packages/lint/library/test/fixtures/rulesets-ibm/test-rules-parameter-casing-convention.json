@@ -1,0 +1,1986 @@
+[
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Query parameter with correct case",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Query parameter with correct case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "name": "movie_rating",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Query parameter with \".\" in name",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Query parameter with \".\" in name"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "name": "movie_rating.value",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Path parameter with correct case",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Path parameter with correct case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/parameters",
+            "value": [
+              {
+                "description": "An optional movie rating to filter on.",
+                "name": "movie_rating",
+                "required": false,
+                "in": "path",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Header parameter with correct case",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Header parameter with correct case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "name": "X-Movie-Rating",
+                "required": false,
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"Content-Type\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"Content-Type\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "Some standard header",
+                "name": "Content-Type",
+                "required": false,
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"Accept\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"Accept\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "Some standard header",
+                "name": "Accept",
+                "required": false,
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"WWW-Authenticate\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"WWW-Authenticate\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "Some standard header",
+                "name": "WWW-Authenticate",
+                "required": false,
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"ETag\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"ETag\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "Some standard header",
+                "name": "ETag",
+                "required": false,
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"TE\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"TE\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "Some standard header",
+                "name": "TE",
+                "required": false,
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"X-Request-ID\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"X-Request-ID\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "Some standard header",
+                "name": "X-Request-ID",
+                "required": false,
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"X-RateLimit-Limit\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Standard header parameter: \"X-RateLimit-Limit\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "Some standard header",
+                "name": "X-RateLimit-Limit",
+                "required": false,
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Deprecated query parameter with incorrect case",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Deprecated query parameter with incorrect case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "name": "movieRating",
+                "required": false,
+                "in": "query",
+                "deprecated": true,
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Deprecated path parameter with incorrect case",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Deprecated path parameter with incorrect case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "name": "movieRating",
+                "required": false,
+                "in": "path",
+                "deprecated": true,
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Deprecated header parameter with incorrect case",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should not yield errors › Deprecated header parameter with incorrect case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "name": "movie_rating",
+                "required": false,
+                "in": "header",
+                "deprecated": true,
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should yield errors › Parameter with no name",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should yield errors › Parameter with no name"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/parameters/DrinkIdParam/name"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-casing-convention"],"pass":true},
+        {"actual":"$0[0].message","matcher":"toBe","expected":["Parameters must have a name"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-casing-convention",
+          "message": "Parameters must have a name",
+          "path": ["paths","/v1/drinks/{drink_id}","parameters","0"],
+          "severity": 0,
+          "range": {"start":{"line":146,"character":8},"end":{"line":147,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should yield errors › Parameter with no \"in\" value",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should yield errors › Parameter with no \"in\" value"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/parameters/DrinkIdParam/in"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Parameters must have a valid 'in' value"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-casing-convention",
+          "message": "Parameters must have a valid 'in' value",
+          "path": ["paths","/v1/drinks/{drink_id}","parameters","0"],
+          "severity": 0,
+          "range": {"start":{"line":146,"character":8},"end":{"line":147,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should yield errors › Query parameter with incorrect case",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should yield errors › Query parameter with incorrect case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "required": false,
+                "name": "moveRating",
+                "in": "query",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Query parameter names must be snake case"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.get.parameters.3"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-casing-convention",
+          "message": "Query parameter names must be snake case",
+          "path": ["paths","/v1/movies","get","parameters","3"],
+          "severity": 0,
+          "range": {"start":{"line":377,"character":10},"end":{"line":383,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should yield errors › Path parameter with incorrect case",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should yield errors › Path parameter with incorrect case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"replace","path":"/components/parameters/DrinkIdParam/name","value":"drinkId"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Path parameter names must be snake case"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-casing-convention",
+          "message": "Path parameter names must be snake case",
+          "path": ["paths","/v1/drinks/{drink_id}","parameters","0"],
+          "severity": 0,
+          "range": {"start":{"line":146,"character":8},"end":{"line":147,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should yield errors › Path parameter with \".\" in name",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should yield errors › Path parameter with \".\" in name"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"replace","path":"/components/parameters/DrinkIdParam/name","value":"drinkId.value"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Path parameter names must be snake case"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-casing-convention",
+          "message": "Path parameter names must be snake case",
+          "path": ["paths","/v1/drinks/{drink_id}","parameters","0"],
+          "severity": 0,
+          "range": {"start":{"line":146,"character":8},"end":{"line":147,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should yield errors › Header parameter with incorrect case: \"movieRating\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should yield errors › Header parameter with incorrect case: \"movieRating\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "required": false,
+                "name": "movieRating",
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Header parameter names must be kebab-separated pascal case"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.get.parameters.3"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-casing-convention",
+          "message": "Header parameter names must be kebab-separated pascal case",
+          "path": ["paths","/v1/movies","get","parameters","3"],
+          "severity": 0,
+          "range": {"start":{"line":377,"character":10},"end":{"line":383,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should yield errors › Header parameter with incorrect case: \"movierating\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should yield errors › Header parameter with incorrect case: \"movierating\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "required": false,
+                "name": "movierating",
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Header parameter names must be kebab-separated pascal case"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.get.parameters.3"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-casing-convention",
+          "message": "Header parameter names must be kebab-separated pascal case",
+          "path": ["paths","/v1/movies","get","parameters","3"],
+          "severity": 0,
+          "range": {"start":{"line":377,"character":10},"end":{"line":383,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should yield errors › Header parameter with incorrect case: \"X-Movie-rating\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should yield errors › Header parameter with incorrect case: \"X-Movie-rating\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "required": false,
+                "name": "X-Movie-rating",
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Header parameter names must be kebab-separated pascal case"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.get.parameters.3"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-casing-convention",
+          "message": "Header parameter names must be kebab-separated pascal case",
+          "path": ["paths","/v1/movies","get","parameters","3"],
+          "severity": 0,
+          "range": {"start":{"line":377,"character":10},"end":{"line":383,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/parameter-casing-convention/Spectral rule: ibm-parameter-casing-convention › Should yield errors › Header parameter with incorrect case: \"x-moVie-Rating\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/parameter-casing-convention.test.js",
+      "case": "Spectral rule: ibm-parameter-casing-convention › Should yield errors › Header parameter with incorrect case: \"x-moVie-Rating\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-parameter-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "parameterCasingConvention",
+          "state": {
+            "severity": "error",
+            "functionOptions": [
+              {
+                "query": {"type":"snake","separator":{"char":"."}},
+                "path": {"type":"snake"},
+                "header": {"match":"/^[A-Z]+[a-z0-9]*-*([A-Z]+[a-z0-9]*-*)*$/"},
+                "headerMessage": "Header parameter names must be kebab-separated pascal case"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/parameters",
+            "value": [
+              {
+                "description": "An optional genre to filter on.",
+                "name": "genre",
+                "required": false,
+                "in": "query",
+                "schema": {"type":"string","enum":["comedy","drama","action","musical","documentary"]}
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "description": "A token which indicates the first item to return.",
+                "required": false,
+                "schema": {"type":"string","pattern":"^[a-zA-Z0-9 ]+$","minLength":1,"maxLength":128}
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "description": "The number of items to return per page.",
+                "required": false,
+                "schema": {"type":"integer","format":"int32","minimum":1,"maximum":100,"default":10}
+              },
+              {
+                "description": "An optional movie rating to filter on.",
+                "required": false,
+                "name": "x-moVie-Rating",
+                "in": "header",
+                "schema": {"type":"string"}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-parameter-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Header parameter names must be kebab-separated pascal case"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.get.parameters.3"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-parameter-casing-convention",
+          "message": "Header parameter names must be kebab-separated pascal case",
+          "path": ["paths","/v1/movies","get","parameters","3"],
+          "severity": 0,
+          "range": {"start":{"line":377,"character":10},"end":{"line":383,"character":30}}
+        }
+      ]
+    }
+  }
+]

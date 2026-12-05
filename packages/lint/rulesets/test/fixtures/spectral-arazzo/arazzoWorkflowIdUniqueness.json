@@ -1,0 +1,107 @@
+[
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-workflowId-unique#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowIdUniqueness.test.ts",
+   "case": "arazzoWorkflowIdUniqueness > should not report any errors for unique workflowIds"
+  },
+  "type": "lint",
+  "rule": "arazzo-workflowId-unique",
+  "function": "arazzoWorkflowIdUniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-workflowId-unique": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[]},{\"workflowId\":\"workflow2\",\"steps\":[]}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/arazzo/arazzo-workflowId-unique#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoWorkflowIdUniqueness.test.ts",
+   "case": "arazzoWorkflowIdUniqueness > should report an error for duplicate workflowIds"
+  },
+  "type": "lint",
+  "rule": "arazzo-workflowId-unique",
+  "function": "arazzoWorkflowIdUniqueness",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "arazzo-workflowId-unique": true
+   }
+  },
+  "documents": {
+   "document": "{\"arazzo\":\"1.0.0\",\"workflows\":[{\"workflowId\":\"workflow1\",\"steps\":[]},{\"workflowId\":\"workflow1\",\"steps\":[]}]}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "arazzo-workflowId-unique",
+     "message": "\"workflowId\" must be unique across all workflows. \"workflow1\" is duplicated.",
+     "path": [
+      "workflows",
+      "1",
+      "workflowId"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 83
+      },
+      "end": {
+       "line": 0,
+       "character": 94
+      }
+     }
+    }
+   ]
+  }
+ }
+]

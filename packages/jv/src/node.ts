@@ -1,0 +1,231 @@
+// Prepared schema nodes. Every class assigns all its fields in declaration order, so all instances of a class share
+// one hidden class and the interpreter's property accesses stay monomorphic (design 06 P10). Keyword data is split
+// into one object per Ajv keyword group (any, number, string, array, object); a group is `null` when the schema has
+// none of its keywords.
+
+import type { Segment } from "@fast-lint/core"
+import type { CompileIssue } from "./types.ts"
+import type { FormatChecker, FormatLimit } from "./formats.ts"
+import type { ErrorMessageKw } from "./error-message.ts"
+
+/** A raw JSON object as read from a schema. */
+export type Raw = Readonly<Record<string, unknown>>
+
+const NO_NODES: readonly SNode[] = []
+const NO_STRINGS: readonly string[] = []
+const NO_STEPS: readonly Step[] = []
+const NO_RAW: Raw = {}
+
+/**
+ * How a subschema is reached: the schema path segments after the parent (`properties/foo`, `allOf/0`, `items`) and
+ * the data key (`null` when the subschema applies to the same value). Steps with a per-value key (items,
+ * additionalProperties, ...) are shared and their `key` is set right before the error pass descends.
+ */
+export class Step {
+  readonly seg: string
+  key: Segment | null
+  /** False for keywords json-schema-traverse does not visit, so oasExample's readOnly/writeOnly relaxing stops. */
+  readonly scoped: boolean
+  /** The data key is a run-time value in Ajv's code (a shared step), not a constant (`properties`, tuple items). */
+  readonly dynamic: boolean
+  constructor(seg: string, key: Segment | null, scoped = true, dynamic = false) {
+    this.seg = seg
+    this.key = key
+    this.scoped = scoped
+    this.dynamic = dynamic
+  }
+}
+
+/** `$dynamicRef`/`$recursiveRef`: the anchor name and whether Ajv knows the anchor when it compiles the reference. */
+export class DynamicRef {
+  readonly keyword: string
+  readonly anchor: string
+  readonly known: boolean
+  constructor(keyword: string, anchor: string, known: boolean) {
+    this.keyword = keyword
+    this.anchor = anchor
+    this.known = known
+  }
+}
+
+/** A `dependencies`/`dependentSchemas` entry: when `prop` is present, the object must match `node`. */
+export class DependentSchema {
+  readonly prop: string
+  readonly node: SNode
+  readonly step: Step
+  constructor(prop: string, node: SNode, step: Step) {
+    this.prop = prop
+    this.node = node
+    this.step = step
+  }
+}
+
+/** Shared step of keywords whose data key changes per item; `key` is set before each use. */
+export const ITEMS_STEP = new Step("items", 0, true, true)
+
+export class AnyKw {
+  hasConst = false
+  constVal: unknown = undefined
+  enumVals: readonly unknown[] | null = null
+  not: SNode | null = null
+  anyOf: readonly SNode[] | null = null
+  oneOf: readonly SNode[] | null = null
+  allOf: readonly SNode[] | null = null
+  anyOfSteps: readonly Step[] = NO_STEPS
+  oneOfSteps: readonly Step[] = NO_STEPS
+  allOfSteps: readonly Step[] = NO_STEPS
+  ifS: SNode | null = null
+  thenS: SNode | null = null
+  elseS: SNode | null = null
+  /** `$dynamicAnchor` names (`""` for `$recursiveAnchor: true`), registered when the node is validated. */
+  anchors: readonly string[] | null = null
+  dynRefs: readonly DynamicRef[] | null = null
+  /** A `$ref` applied next to sibling keywords (Ajv's semantics for standalone schemas). */
+  ref: SNode | null = null
+  /** Ajv skips `anyOf` when a branch is always valid (draft 4/7 only). */
+  anyOfSkip = false
+  /** From 2019-09 Ajv runs every `anyOf` branch (it merges the evaluated properties of each passing one). */
+  anyOfAll = false
+  /** A discriminator selects the `anyOf`/`oneOf` branch (Ajv's `discriminator` option): the keywords do not run. */
+  discriminated = false
+}
+
+export class NumKw {
+  maximum: number | undefined = undefined
+  minimum: number | undefined = undefined
+  exclMax: number | undefined = undefined
+  exclMin: number | undefined = undefined
+  /** Draft 4: boolean `exclusiveMaximum`/`exclusiveMinimum` modify `maximum`/`minimum`. */
+  d4ExclMax = false
+  d4ExclMin = false
+  multipleOf: number | undefined = undefined
+  format: FormatChecker<number> | null = null
+}
+
+export class StrKw {
+  maxLength: number | undefined = undefined
+  minLength: number | undefined = undefined
+  pattern: RegExp | null = null
+  patternSrc = ""
+  format: FormatChecker | null = null
+  limits: readonly FormatLimit[] | null = null
+}
+
+export class ArrKw {
+  maxItems: number | undefined = undefined
+  minItems: number | undefined = undefined
+  /** `items: [...]` (draft 4-2019) or `prefixItems` (2020). */
+  tuple: readonly SNode[] | null = null
+  tupleSteps: readonly Step[] = NO_STEPS
+  /** Index of the first tuple schema that is not always valid (-1: none), see kw-array.ts `afterTuple`. */
+  tupleFirst = -1
+  /** `additionalItems` (draft 4-2019) or `items` after `prefixItems` (2020). */
+  addItems: SNode | null = null
+  /** `additionalItems` (draft 4-2019) or `items` (2020): the keyword of `addItems` errors and paths. */
+  addItemsStep: Step = ITEMS_STEP
+  /** Draft 4-2019 check `additionalItems` before the `items` tuple; 2020 checks `prefixItems` first. */
+  addItemsFirst = true
+  items: SNode | null = null
+  contains: SNode | null = null
+  minContains = 1
+  maxContains: number | undefined = undefined
+  unique = false
+  /** Item types for Ajv's indexed `uniqueItems` loop (primitive item types only); 0 = deep-equal loop. */
+  uniqueTypes = 0
+  uniqueTypeCount = 0
+  unevaluated: SNode | null = null
+}
+
+/** A prepared `discriminator`: the tag property, the composite keyword and the branch index of each tag value. */
+export interface Discriminator {
+  readonly tagName: string
+  readonly keyword: "anyOf" | "oneOf"
+  readonly mapping: ReadonlyMap<string, number>
+  readonly branches: readonly SNode[]
+  readonly steps: readonly Step[]
+}
+
+export class ObjKw {
+  maxProps: number | undefined = undefined
+  minProps: number | undefined = undefined
+  required: readonly string[] | null = null
+  /** `required` without readOnly (request) or writeOnly (response) properties, computed on first use. */
+  reqRequest: readonly string[] | null = null
+  reqResponse: readonly string[] | null = null
+  propertyNames: SNode | null = null
+  addProps: SNode | null = null
+  propKeys: readonly string[] = NO_STRINGS
+  propNodes: readonly SNode[] = NO_NODES
+  propSteps: readonly Step[] = NO_STEPS
+  propsRaw: Raw | null = null
+  /**
+   * Index of each `properties` name, when there are many and none is an `Object.prototype` member: the present ones
+   * are then found from the object's own keys instead of one lookup per name (same results for plain objects).
+   */
+  propIndex: ReadonlyMap<string, number> | null = null
+  patterns: readonly RegExp[] = []
+  patternSrcs: readonly string[] = NO_STRINGS
+  patternNodes: readonly SNode[] = NO_NODES
+  patternSteps: readonly Step[] = NO_STEPS
+  /** From 2019-09 without additionalProperties, Ajv validates every matching key before stopping. */
+  patternsNoBreak = false
+  depsProp: readonly (readonly [string, readonly string[]])[] | null = null
+  depsSchema: readonly DependentSchema[] | null = null
+  depReq: readonly (readonly [string, readonly string[]])[] | null = null
+  depSchemas: readonly DependentSchema[] | null = null
+  unevaluated: SNode | null = null
+  /** `discriminator` (Ajv's option): the branch of `anyOf`/`oneOf` its tag value selects. */
+  discr: Discriminator | null = null
+}
+
+/** A prepared schema node. */
+export class SNode {
+  readonly kind: number
+  readonly raw: unknown
+  /** Allowed JSON types (bits), including `null` added by `nullable: true`. */
+  types = 0
+  /** `type` as written, for the message and params of a type error. */
+  typeRaw: unknown = undefined
+  /** Ajv checks the type before the keywords; otherwise `deferred` names the one group whose else branch does. */
+  upfront = false
+  deferred = 0
+  nullable = false
+  /** `K_REF`: the `$ref` string and the raw object holding it; the target is resolved on first use. */
+  ref = ""
+  refRaw: Raw = NO_RAW
+  /** The compiler that resolves this reference (nodes of meta-schemas belong to the meta-schema compilers). */
+  source: NodeSource | null = null
+  target: SNode | null = null
+  /** `K_REF`: Ajv inlines the target (no references inside it), so error schema paths start at the `$ref` string. */
+  inline = false
+  any: AnyKw | null = null
+  num: NumKw | null = null
+  str: StrKw | null = null
+  arr: ArrKw | null = null
+  obj: ObjKw | null = null
+  /** Number of JSON types (`nullable` included); Ajv's type checks depend on it. */
+  typeCount = 0
+  /** What Ajv throws when it compiles a keyword of this node (keyword → issue), `null` when nothing. */
+  issues: Map<string, CompileIssue> | null = null
+  /** Memo of `compileIssue`: `undefined` = not computed. */
+  issue: CompileIssue | null | undefined = undefined
+  /** The node has `errorMessage` (ajv-errors). */
+  errorMessage = false
+  /** The prepared `errorMessage` on an instance with ajv-errors, `null` when absent or left to the Ajv fallback. */
+  em: ErrorMessageKw | null = null
+  constructor(kind: number, raw: unknown) {
+    this.kind = kind
+    this.raw = raw
+  }
+}
+
+/** What validation needs from the compiler: lazy `$ref` targets. */
+export interface NodeSource {
+  target(node: SNode): SNode
+}
+
+/** Records what Ajv would throw when compiling `keyword` of `node` (the first issue per keyword is kept). */
+export const addIssue = (node: SNode, keyword: string, issue: CompileIssue): void => {
+  node.issues ??= new Map()
+  if (!node.issues.has(keyword)) node.issues.set(keyword, issue)
+}

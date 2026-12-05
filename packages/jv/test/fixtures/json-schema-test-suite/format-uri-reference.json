@@ -1,0 +1,279 @@
+[
+ {
+  "id": "json-schema-test-suite/format-uri-reference.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-uri-reference.json"
+  },
+  "type": "validate",
+  "description": "validation of non-string uri-reference values",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "uri-reference"
+  },
+  "cases": [
+   {
+    "description": "all string formats ignore integers",
+    "data": 12,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore floats",
+    "data": 13.7,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore objects",
+    "data": {},
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore arrays",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore booleans",
+    "data": false,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore nulls",
+    "data": null,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/format-uri-reference.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-uri-reference.json"
+  },
+  "type": "validate",
+  "description": "uri-reference format annotation",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "uri-reference"
+  },
+  "cases": [
+   {
+    "description": "invalid uri-reference string is only an annotation by default",
+    "data": "\\\\WINDOWS\\fileshare",
+    "valid": true,
+    "spectral": {
+     "draft6": false,
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/format-uri-reference.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-uri-reference.json"
+  },
+  "type": "validate",
+  "description": "validation of URI References",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "uri-reference"
+  },
+  "cases": [
+   {
+    "description": "a valid URI",
+    "data": "http://foo.bar/?baz=qux#quux",
+    "valid": true
+   },
+   {
+    "description": "a valid protocol-relative URI Reference",
+    "data": "//foo.bar/?baz=qux#quux",
+    "valid": true
+   },
+   {
+    "description": "a valid relative URI Reference",
+    "data": "/abc",
+    "valid": true
+   },
+   {
+    "description": "an invalid URI Reference",
+    "data": "\\\\WINDOWS\\fileshare",
+    "valid": false
+   },
+   {
+    "description": "a valid URI Reference",
+    "data": "abc",
+    "valid": true
+   },
+   {
+    "description": "a valid URI fragment",
+    "data": "#fragment",
+    "valid": true
+   },
+   {
+    "description": "an invalid URI fragment",
+    "data": "#frag\\ment",
+    "valid": false
+   },
+   {
+    "description": "unescaped non US-ASCII characters",
+    "data": "/foobar®.txt",
+    "valid": false
+   },
+   {
+    "description": "invalid backslash character",
+    "data": "https://example.org/foobar\\.txt",
+    "valid": false
+   },
+   {
+    "description": "URI with leading-zero IPv4 is structurally valid as a reg-name",
+    "data": "http://087.10.0.1/",
+    "valid": true
+   },
+   {
+    "description": "URI with out-of-bounds IPv4 is structurally valid as a reg-name",
+    "data": "http://999.999.999.999/",
+    "valid": true
+   },
+   {
+    "description": "an empty URI reference",
+    "data": "",
+    "valid": true
+   },
+   {
+    "description": "a query-only reference",
+    "data": "?query=1",
+    "valid": true
+   },
+   {
+    "description": "a network-path reference with an empty authority",
+    "data": "//",
+    "valid": true
+   },
+   {
+    "description": "an incomplete percent-encoding",
+    "data": "/%zz",
+    "valid": false
+   },
+   {
+    "description": "incomplete percent-encoding triplet",
+    "data": "/%A",
+    "valid": false
+   },
+   {
+    "description": "lone percent sign is invalid",
+    "data": "/%",
+    "valid": false
+   },
+   {
+    "description": "a double quote in a path",
+    "data": "/a\"b",
+    "valid": false,
+    "spectral": {
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "square brackets outside an authority",
+    "data": "/[::1]",
+    "valid": false,
+    "spectral": {
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a non-numeric port in a network-path reference",
+    "data": "//example.com:abc/p",
+    "valid": false,
+    "spectral": {
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "more than one at-sign in the authority",
+    "data": "//a@b@example.com/",
+    "valid": false,
+    "spectral": {
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a leading zero in the IPv4 part of an IPv6 literal",
+    "data": "//[::ffff:192.168.0.01]/p",
+    "valid": false,
+    "spectral": {
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a colon in the first segment of a relative-path reference",
+    "data": "1:b",
+    "valid": false,
+    "spectral": {
+     "draft6": true,
+     "draft7": true,
+     "draft2019-09": true,
+     "draft2020-12": true
+    }
+   },
+   {
+    "description": "a colon in the first segment preceded by a dot-segment",
+    "data": "./this:that",
+    "valid": true
+   },
+   {
+    "description": "a trailing line feed",
+    "data": "/p\n",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

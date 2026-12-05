@@ -1,0 +1,134 @@
+[
+  {
+    "id": "openlint-spec/rule/all-properties",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/rule/all-properties/test.json",
+      "case": "rule/all-properties"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule using every property with its documented type is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    message: \"{{description}}\"\n    severity: error\n    formats: [oas3]\n    documentationUrl: https://engineering.acme.com/api/governance#summary\n    recommended: true\n    resolved: true\n    tags: [style, docs]\n    type: style\n    extensions:\n      owner: platform-team\n    x-jira: GOV-142\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/rule/recommended-not-boolean",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/rule/recommended-not-boolean/test.json",
+      "case": "rule/recommended-not-boolean"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule whose `recommended` is a string is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    recommended: \"yes\"\n    given: $\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must be boolean"}
+  },
+  {
+    "id": "openlint-spec/rule/then-present",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/rule/then-present/test.json",
+      "case": "rule/then-present"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule with `then` and `given` is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/rule/then-required",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/rule/then-required/test.json",
+      "case": "rule/then-required"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule with `given` but no `then` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"the rule must have at least \"given\" and \"then\" properties"}
+  },
+  {
+    "id": "openlint-spec/rule/type-unknown",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/rule/type-unknown/test.json",
+      "case": "rule/type-unknown"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule whose `type` is neither `style` nor `validation` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    type: lint\n    given: $\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"allowed types are \"style\" and \"validation\""}
+  },
+  {
+    "id": "openlint-spec/rule/unknown-property",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/rule/unknown-property/test.json",
+      "case": "rule/unknown-property"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule with the unknown property `severty` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    severty: error\n    given: $\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must NOT have additional properties"}
+  }
+]

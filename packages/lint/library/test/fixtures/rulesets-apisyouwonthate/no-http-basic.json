@@ -1,0 +1,69 @@
+[
+  {
+    "id": "apisyouwonthate-style-guide/no-http-basic#0",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/no-http-basic.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"no-http-basic":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"securitySchemes\":{\"anything-else\":{\"type\":\"http\",\"scheme\":\"bearer\"}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {"match":"exact","filter":{"code":"no-http-basic"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "apisyouwonthate-style-guide/no-http-basic#1",
+    "source": {
+      "suite": "apisyouwonthate-style-guide",
+      "repository": "https://github.com/apisyouwonthate/style-guide",
+      "commit": "8e433187d6c3e83449b65517a03339144da26671",
+      "file": "__tests__/no-http-basic.test.ts",
+      "case": "invalid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"apisyouwonthate-style-guide/src/ruleset.ts"},"off"]],
+      "rules": {"no-http-basic":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"securitySchemes\":{\"please-hack-me\":{\"type\":\"http\",\"scheme\":\"basic\"}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "apisyouwonthate-style-guide",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"no-http-basic"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Please consider a more secure alternative to HTTP Basic.",
+          "path": ["components","securitySchemes","please-hack-me","scheme"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "no-http-basic",
+          "message": "Please consider a more secure alternative to HTTP Basic.",
+          "path": ["components","securitySchemes","please-hack-me","scheme"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":118},"end":{"line":0,"character":125}}
+        }
+      ]
+    }
+  }
+]

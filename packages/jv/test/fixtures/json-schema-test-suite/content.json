@@ -1,0 +1,197 @@
+[
+ {
+  "id": "json-schema-test-suite/content.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/content.json"
+  },
+  "type": "validate",
+  "description": "validation of string-encoded content based on media type",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "contentMediaType": "application/json"
+  },
+  "cases": [
+   {
+    "description": "a valid JSON document",
+    "data": "{\"foo\": \"bar\"}",
+    "valid": true
+   },
+   {
+    "description": "an invalid JSON document; validates true",
+    "data": "{:}",
+    "valid": true
+   },
+   {
+    "description": "ignores non-strings",
+    "data": 100,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/content.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/content.json"
+  },
+  "type": "validate",
+  "description": "validation of binary string-encoding",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "contentEncoding": "base64"
+  },
+  "cases": [
+   {
+    "description": "a valid base64 string",
+    "data": "eyJmb28iOiAiYmFyIn0K",
+    "valid": true
+   },
+   {
+    "description": "an invalid base64 string (% is not a valid character); validates true",
+    "data": "eyJmb28iOi%iYmFyIn0K",
+    "valid": true
+   },
+   {
+    "description": "ignores non-strings",
+    "data": 100,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/content.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/content.json"
+  },
+  "type": "validate",
+  "description": "validation of binary-encoded media type documents",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "contentMediaType": "application/json",
+   "contentEncoding": "base64"
+  },
+  "cases": [
+   {
+    "description": "a valid base64-encoded JSON document",
+    "data": "eyJmb28iOiAiYmFyIn0K",
+    "valid": true
+   },
+   {
+    "description": "a validly-encoded invalid JSON document; validates true",
+    "data": "ezp9Cg==",
+    "valid": true
+   },
+   {
+    "description": "an invalid base64 string that is valid JSON; validates true",
+    "data": "{}",
+    "valid": true
+   },
+   {
+    "description": "ignores non-strings",
+    "data": 100,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/content.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/content.json"
+  },
+  "type": "validate",
+  "description": "validation of binary-encoded media type documents with schema",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "contentMediaType": "application/json",
+   "contentEncoding": "base64",
+   "contentSchema": {
+    "type": "object",
+    "required": [
+     "foo"
+    ],
+    "properties": {
+     "foo": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "a valid base64-encoded JSON document",
+    "data": "eyJmb28iOiAiYmFyIn0K",
+    "valid": true
+   },
+   {
+    "description": "another valid base64-encoded JSON document",
+    "data": "eyJib28iOiAyMCwgImZvbyI6ICJiYXoifQ==",
+    "valid": true
+   },
+   {
+    "description": "an invalid base64-encoded JSON document; validates true",
+    "data": "eyJib28iOiAyMH0=",
+    "valid": true
+   },
+   {
+    "description": "an empty object as a base64-encoded JSON document; validates true",
+    "data": "e30=",
+    "valid": true
+   },
+   {
+    "description": "an empty array as a base64-encoded JSON document",
+    "data": "W10=",
+    "valid": true
+   },
+   {
+    "description": "a validly-encoded invalid JSON document; validates true",
+    "data": "ezp9Cg==",
+    "valid": true
+   },
+   {
+    "description": "an invalid base64 string that is valid JSON; validates true",
+    "data": "{}",
+    "valid": true
+   },
+   {
+    "description": "ignores non-strings",
+    "data": 100,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

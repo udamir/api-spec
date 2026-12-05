@@ -1,0 +1,210 @@
+[
+  {
+    "id": "openlint-spec/parser-options/duplicate-keys-default",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/parser-options/duplicate-keys-default/test.json",
+      "case": "parser-options/duplicate-keys-default"
+    },
+    "type": "lint",
+    "for": ["/req/parser-options/duplicate-keys"],
+    "purpose": "A duplicate key is reported as an error by default.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: One\n  title: Two\n",
+      "/ruleset.yaml": "rules:\n  quiet:\n    given: $.nothing\n    then:\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"parser","severity":0}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "parser",
+          "message": "Duplicate key: title",
+          "path": ["info","title"],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":2},"end":{"line":2,"character":7}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/parser-options/duplicate-keys-off",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/parser-options/duplicate-keys-off/test.json",
+      "case": "parser-options/duplicate-keys-off"
+    },
+    "type": "lint",
+    "for": ["/req/parser-options/duplicate-keys"],
+    "purpose": "With `duplicateKeys: off`, a duplicate key is not reported.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: One\n  title: Two\n",
+      "/ruleset.yaml": "rules:\n  quiet:\n    given: $.nothing\n    then:\n      function: truthy\nparserOptions:\n  duplicateKeys: off\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/parser-options/duplicate-keys-warn",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/parser-options/duplicate-keys-warn/test.json",
+      "case": "parser-options/duplicate-keys-warn"
+    },
+    "type": "lint",
+    "for": ["/req/parser-options/duplicate-keys"],
+    "purpose": "With `duplicateKeys: warn`, a duplicate key is reported as a warning.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: One\n  title: Two\n",
+      "/ruleset.yaml": "rules:\n  quiet:\n    given: $.nothing\n    then:\n      function: truthy\nparserOptions:\n  duplicateKeys: warn\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"parser","severity":1}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "parser",
+          "message": "Duplicate key: title",
+          "path": ["info","title"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":2},"end":{"line":2,"character":7}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/parser-options/incompatible-values",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/parser-options/incompatible-values/test.json",
+      "case": "parser-options/incompatible-values"
+    },
+    "type": "lint",
+    "for": ["/req/parser-options/incompatible-values"],
+    "purpose": "A YAML mapping key that is a number, not a string, has no JSON representation and is reported as an error by default.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "1: x\n",
+      "/ruleset.yaml": "rules:\n  quiet:\n    given: $.nothing\n    then:\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"parser","severity":0}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "parser",
+          "message": "Mapping key must be a string scalar rather than number",
+          "path": ["1"],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":0},"end":{"line":0,"character":1}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/parser-options/shape-extension-property",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/parser-options/shape-extension-property/test.json",
+      "case": "parser-options/shape-extension-property"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema","/per/extension-properties/anywhere"],
+    "purpose": "An extension property inside `parserOptions` is invalid: the permission covers the root and rules only, and `parserOptions` admits no other properties.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      function: truthy\nparserOptions:\n  x-note: not permitted here\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must NOT have additional properties"}
+  },
+  {
+    "id": "openlint-spec/parser-options/shape-unknown-option",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/parser-options/shape-unknown-option/test.json",
+      "case": "parser-options/shape-unknown-option"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "An unknown parser option is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  quiet:\n    given: $.nothing\n    then:\n      function: truthy\nparserOptions:\n  trailingCommas: error\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must NOT have additional properties"}
+  },
+  {
+    "id": "openlint-spec/parser-options/shape-unknown-severity",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/parser-options/shape-unknown-severity/test.json",
+      "case": "parser-options/shape-unknown-severity"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "`duplicateKeys: critical` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  quiet:\n    given: $.nothing\n    then:\n      function: truthy\nparserOptions:\n  duplicateKeys: critical\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {
+      "rejected": true,
+      "error": "the value has to be one of: 0, 1, 2, 3 or \"error\", \"warn\", \"info\", \"hint\", \"off\""
+    }
+  },
+  {
+    "id": "openlint-spec/parser-options/shape-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/parser-options/shape-valid/test.json",
+      "case": "parser-options/shape-valid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "Both parser options with severity values are valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\nparserOptions:\n  duplicateKeys: warn\n  incompatibleValues: hint\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  }
+]

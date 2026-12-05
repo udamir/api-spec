@@ -1,0 +1,552 @@
+[
+  {
+    "id": "openlint-spec/then/apply-each",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/apply-each/test.json",
+      "case": "then/apply-each"
+    },
+    "type": "lint",
+    "for": ["/req/then/apply-each"],
+    "purpose": "Two invocations that both fail on the same node produce two results.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: \"\"\n",
+      "/ruleset.yaml": "rules:\n  title-checks:\n    given: $.info.title\n    then:\n      - function: truthy\n      - function: length\n        functionOptions:\n          min: 1\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"title-checks"},{"code":"title-checks"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "title-checks",
+          "message": "\"title\" property must be truthy",
+          "path": ["info","title"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":9},"end":{"line":1,"character":11}}
+        },
+        {
+          "code": "title-checks",
+          "message": "\"title\" property must be longer than 1",
+          "path": ["info","title"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":9},"end":{"line":1,"character":11}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/then/apply-each-problem",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/apply-each-problem/test.json",
+      "case": "then/apply-each-problem"
+    },
+    "type": "lint",
+    "for": ["/req/then/apply-each"],
+    "purpose": "One invocation whose function returns two problems produces two results.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "o: {}\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.o\n    then:\n      function: schema\n      functionOptions:\n        allErrors: true\n        schema:\n          type: object\n          required: [a, b]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r"},{"code":"r"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"o\" property must have required property \"a\"",
+          "path": ["o"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":2},"end":{"line":0,"character":5}}
+        },
+        {
+          "code": "r",
+          "message": "\"o\" property must have required property \"b\"",
+          "path": ["o"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":2},"end":{"line":0,"character":5}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/then/field",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/field/test.json",
+      "case": "then/field"
+    },
+    "type": "lint",
+    "for": ["/req/then/field"],
+    "purpose": "With `field`, the function sees the named property of the matched node.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: \"\"\n  version: 1.0.0\n",
+      "/ruleset.yaml": "rules:\n  info-title:\n    given: $.info\n    then:\n      field: title\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"info-title","path":["info","title"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "info-title",
+          "message": "\"title\" property must be truthy",
+          "path": ["info","title"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":9},"end":{"line":1,"character":11}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/then/field-jsonpath",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/field-jsonpath/test.json",
+      "case": "then/field-jsonpath"
+    },
+    "type": "lint",
+    "for": ["/req/then/field"],
+    "purpose": "A `field` that is a JSONPath expression applies the function to every value it selects.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "items:\n  - name: \"\"\n  - name: ok\n  - name: \"\"\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      field: \"$.items[*].name\"\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r"},{"code":"r"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"name\" property must be truthy",
+          "path": ["items","0","name"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":10},"end":{"line":1,"character":12}}
+        },
+        {
+          "code": "r",
+          "message": "\"name\" property must be truthy",
+          "path": ["items","2","name"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":3,"character":10},"end":{"line":3,"character":12}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/then/field-key",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/field-key/test.json",
+      "case": "then/field-key"
+    },
+    "type": "lint",
+    "for": ["/req/then/field-key"],
+    "purpose": "With `field: \"@key\"` on a matched object, the function sees each of its property keys; the key that does not match the pattern is reported.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "paths:\n  /pets: {}\n  /Pets_old: {}\n",
+      "/ruleset.yaml": "rules:\n  path-kebab:\n    given: $.paths\n    then:\n      field: \"@key\"\n      function: pattern\n      functionOptions:\n        match: \"^/[a-z-]+$\"\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"path-kebab","path":["paths","/Pets_old"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "path-kebab",
+          "message": "Object{} must match the pattern \"^/[a-z-]+$\"",
+          "path": ["paths","/Pets_old"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":12},"end":{"line":2,"character":15}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/then/field-missing",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/field-missing/test.json",
+      "case": "then/field-missing"
+    },
+    "type": "lint",
+    "for": ["/req/then/field"],
+    "purpose": "With `field` naming a property the node lacks, the function sees no value, so `defined` fails.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n",
+      "/ruleset.yaml": "rules:\n  info-description:\n    given: $.info\n    then:\n      field: description\n      function: defined\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"info-description","path":["info"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "info-description",
+          "message": "\"info.description\" property must be defined",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":5},"end":{"line":1,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/then/field-path",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/field-path/test.json",
+      "case": "then/field-path"
+    },
+    "type": "lint",
+    "for": ["/req/then/field"],
+    "purpose": "A `field` that is a path of property names reaches a nested value.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  contact:\n    email: \"\"\n",
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      field: info.contact.email\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["info","contact","email"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"email\" property must be truthy",
+          "path": ["info","contact","email"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":11},"end":{"line":2,"character":13}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/then/function-core",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/function-core/test.json",
+      "case": "then/function-core"
+    },
+    "type": "lint",
+    "for": ["/req/then/function-known"],
+    "purpose": "A rule naming a core function is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  acme-operation-summary:\n    description: Every operation needs a summary.\n    given: $.paths[*]['get','put','post','delete','options','head','patch','trace']\n    then:\n      field: summary\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/then/function-missing",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/function-missing/test.json",
+      "case": "then/function-missing"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "An invocation without `function` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      field: title\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"Function is not defined"}
+  },
+  {
+    "id": "openlint-spec/then/function-options",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/function-options/test.json",
+      "case": "then/function-options"
+    },
+    "type": "lint",
+    "for": ["/req/then/function-options"],
+    "purpose": "The `max` option reaches the `length` function.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n",
+      "/ruleset.yaml": "rules:\n  short-title:\n    given: $.info.title\n    then:\n      function: length\n      functionOptions:\n        max: 3\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"short-title","path":["info","title"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "short-title",
+          "message": "\"title\" property must be shorter than 3",
+          "path": ["info","title"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":9},"end":{"line":1,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/then/function-unknown",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/function-unknown/test.json",
+      "case": "then/function-unknown"
+    },
+    "type": "lint",
+    "for": ["/req/then/function-known"],
+    "purpose": "A rule naming a function that is neither core nor declared is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      function: nonexistent\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"Function is not defined"}
+  },
+  {
+    "id": "openlint-spec/then/invocation-form-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/invocation-form-valid/test.json",
+      "case": "then/invocation-form-valid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "An invocation with `function`, `field`, and `functionOptions` of the right types is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.info\n    then:\n      field: title\n      function: length\n      functionOptions:\n        max: 120\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/then/options-not-object",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/options-not-object/test.json",
+      "case": "then/options-not-object"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "An invocation whose `functionOptions` is a string is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then:\n      function: pattern\n      functionOptions: \"^a\"\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {
+      "rejected": true,
+      "error": "\"pattern\" function has invalid options specified. Example valid options: { \"match\": \"^Stoplight\" }, { \"notMatch\": \"Swagger\" }, { \"match\": \"Stoplight\", \"notMatch\": \"Swagger\" }"
+    }
+  },
+  {
+    "id": "openlint-spec/then/options-on-no-option-function",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/options-on-no-option-function/test.json",
+      "case": "then/options-on-no-option-function"
+    },
+    "type": "lint",
+    "for": ["/req/then/function-options-valid"],
+    "purpose": "`truthy` with options is invalid, because it takes none.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.name\n    then:\n      function: truthy\n      functionOptions:\n        strict: true\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"\"truthy\" function does not accept any options"}
+  },
+  {
+    "id": "openlint-spec/then/options-required-missing",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/options-required-missing/test.json",
+      "case": "then/options-required-missing"
+    },
+    "type": "lint",
+    "for": ["/req/then/function-options-valid"],
+    "purpose": "`length` with empty options is invalid, because it needs `min` or `max`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.name\n    then:\n      function: length\n      functionOptions: {}\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must NOT have fewer than 1 properties"}
+  },
+  {
+    "id": "openlint-spec/then/options-unknown-value",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/options-unknown-value/test.json",
+      "case": "then/options-unknown-value"
+    },
+    "type": "lint",
+    "for": ["/req/then/function-options-valid"],
+    "purpose": "`casing` with `type: lower`, which is not a case the function knows, is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $.name\n    then:\n      function: casing\n      functionOptions:\n        type: lower\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {
+      "rejected": true,
+      "error": "\"casing\" function and its \"type\" option accept the following values: flat, camel, pascal, kebab, cobol, snake, macro"
+    }
+  },
+  {
+    "id": "openlint-spec/then/options-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/options-valid/test.json",
+      "case": "then/options-valid"
+    },
+    "type": "lint",
+    "for": ["/req/then/function-options-valid"],
+    "purpose": "Core functions with options that match their tables are valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  a:\n    given: $.name\n    then:\n      function: casing\n      functionOptions:\n        type: camel\n        disallowDigits: true\n  b:\n    given: $.tags\n    then:\n      function: alphabetical\n  c:\n    given: $.name\n    then:\n      function: length\n      functionOptions:\n        min: 1\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/then/shape-empty-array",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/shape-empty-array/test.json",
+      "case": "then/shape-empty-array"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule with `then: []` is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then: []\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/then/shape-string",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/shape-string/test.json",
+      "case": "then/shape-string"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A rule whose `then` is a string is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  r:\n    given: $\n    then: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must be object"}
+  },
+  {
+    "id": "openlint-spec/then/shape-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/then/shape-valid/test.json",
+      "case": "then/shape-valid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "`then` as a single invocation and as an array of them are both valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "rules:\n  one:\n    given: $.info\n    then:\n      function: truthy\n  many:\n    given: $.info\n    then:\n      - function: truthy\n      - field: title\n        function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  }
+]

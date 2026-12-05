@@ -1,0 +1,465 @@
+[
+ {
+  "id": "spectral-rulesets/oas/oas2-parameter-description#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-parameter-description.test.ts",
+   "case": "valid shared level parameters"
+  },
+  "type": "lint",
+  "rule": "oas2-parameter-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-parameter-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"parameters\":{\"limit\":{\"name\":\"limit\",\"in\":\"query\",\"description\":\"This is how it works.\",\"type\":\"integer\"}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-parameter-description"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas2-parameter-description#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-parameter-description.test.ts",
+   "case": "valid top level path parameters"
+  },
+  "type": "lint",
+  "rule": "oas2-parameter-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-parameter-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/todos\":{\"parameters\":[{\"name\":\"limit\",\"in\":\"query\",\"description\":\"This is how it works.\",\"type\":\"integer\"}]}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-parameter-description"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas2-parameter-description#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-parameter-description.test.ts",
+   "case": "valid operation level parameters"
+  },
+  "type": "lint",
+  "rule": "oas2-parameter-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-parameter-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/todos\":{\"get\":{\"parameters\":[{\"name\":\"limit\",\"in\":\"query\",\"description\":\"This is how it works.\",\"type\":\"integer\"}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-parameter-description"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas2-parameter-description#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-parameter-description.test.ts",
+   "case": "top level path parameter description is missing"
+  },
+  "type": "lint",
+  "rule": "oas2-parameter-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-parameter-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/todos\":{\"parameters\":[{\"name\":\"limit\",\"in\":\"query\",\"type\":\"integer\"}]}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-parameter-description"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Parameter objects must have \"description\".",
+     "path": [
+      "paths",
+      "/todos",
+      "parameters",
+      "0"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas2-parameter-description",
+     "message": "Parameter objects must have \"description\".",
+     "path": [
+      "paths",
+      "/todos",
+      "parameters",
+      "0"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 50
+      },
+      "end": {
+       "line": 0,
+       "character": 95
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas2-parameter-description#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-parameter-description.test.ts",
+   "case": "operation level parameter description is missing"
+  },
+  "type": "lint",
+  "rule": "oas2-parameter-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-parameter-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/todos\":{\"get\":{\"parameters\":[{\"name\":\"limit\",\"in\":\"query\",\"type\":\"integer\"}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-parameter-description"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Parameter objects must have \"description\".",
+     "path": [
+      "paths",
+      "/todos",
+      "get",
+      "parameters",
+      "0"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas2-parameter-description",
+     "message": "Parameter objects must have \"description\".",
+     "path": [
+      "paths",
+      "/todos",
+      "get",
+      "parameters",
+      "0"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 57
+      },
+      "end": {
+       "line": 0,
+       "character": 102
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas2-parameter-description#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-parameter-description.test.ts",
+   "case": "does not throw on refs"
+  },
+  "type": "lint",
+  "rule": "oas2-parameter-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-parameter-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/todos\":{\"parameters\":[{\"$ref\":\"#/parameters/limit\"}]}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-parameter-description"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "invalid-ref",
+     "message": "'#/parameters/limit' does not exist",
+     "path": [
+      "paths",
+      "/todos",
+      "parameters",
+      "0",
+      "$ref"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 58
+      },
+      "end": {
+       "line": 0,
+       "character": 78
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/oas2-parameter-description#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-parameter-description.test.ts",
+   "case": "shared level parameter description is missing"
+  },
+  "type": "lint",
+  "rule": "oas2-parameter-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-parameter-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"parameters\":{\"limit\":{\"name\":\"limit\",\"in\":\"query\",\"type\":\"integer\"}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-parameter-description"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Parameter objects must have \"description\".",
+     "path": [
+      "parameters",
+      "limit"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas2-parameter-description",
+     "message": "Parameter objects must have \"description\".",
+     "path": [
+      "parameters",
+      "limit"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 39
+      },
+      "end": {
+       "line": 0,
+       "character": 84
+      }
+     }
+    }
+   ]
+  }
+ }
+]

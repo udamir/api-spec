@@ -1,0 +1,646 @@
+{
+ "scenario": "proto",
+ "runs": 5,
+ "date": "2026-12-04T00:44:46.739Z",
+ "cases": [
+  {
+   "id": "fast-lint modules",
+   "tool": "fast-lint",
+   "ruleset": "each module's buf.yaml",
+   "input": "buf lint testdata (63 modules), one process per module",
+   "processes": 63,
+   "warmup": {
+    "wall": 5626.000579000001,
+    "cpu": 5850,
+    "rss": 118751232,
+    "exits": [
+     1,
+     0
+    ],
+    "results": 718,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 5946.425457000002,
+     "cpu": 6150,
+     "rss": 119816192,
+     "exits": [
+      1,
+      0
+     ],
+     "results": 718,
+     "failures": []
+    },
+    {
+     "wall": 5806.195369000001,
+     "cpu": 6020,
+     "rss": 118718464,
+     "exits": [
+      1,
+      0
+     ],
+     "results": 718,
+     "failures": []
+    },
+    {
+     "wall": 5718.193911,
+     "cpu": 6000,
+     "rss": 118915072,
+     "exits": [
+      1,
+      0
+     ],
+     "results": 718,
+     "failures": []
+    },
+    {
+     "wall": 5709.567253000002,
+     "cpu": 5990,
+     "rss": 119013376,
+     "exits": [
+      1,
+      0
+     ],
+     "results": 718,
+     "failures": []
+    },
+    {
+     "wall": 5770.357665999998,
+     "cpu": 6050,
+     "rss": 118980608,
+     "exits": [
+      1,
+      0
+     ],
+     "results": 718,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "fast-lint modules one process",
+   "tool": "fast-lint",
+   "ruleset": "each module's buf.yaml",
+   "input": "buf lint testdata (63 modules), one process",
+   "processes": 1,
+   "warmup": {
+    "wall": 286.10825,
+    "cpu": 430,
+    "rss": 137248768,
+    "exits": [
+     1
+    ],
+    "results": 718,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 287.085291,
+     "cpu": 430,
+     "rss": 137183232,
+     "exits": [
+      1
+     ],
+     "results": 718,
+     "failures": []
+    },
+    {
+     "wall": 280.592541,
+     "cpu": 420,
+     "rss": 137740288,
+     "exits": [
+      1
+     ],
+     "results": 718,
+     "failures": []
+    },
+    {
+     "wall": 279.443417,
+     "cpu": 420,
+     "rss": 144392192,
+     "exits": [
+      1
+     ],
+     "results": 718,
+     "failures": []
+    },
+    {
+     "wall": 277.348583,
+     "cpu": 420,
+     "rss": 127762432,
+     "exits": [
+      1
+     ],
+     "results": 718,
+     "failures": []
+    },
+    {
+     "wall": 275.121333,
+     "cpu": 410.00000000000006,
+     "rss": 136740864,
+     "exits": [
+      1
+     ],
+     "results": 718,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "buf modules",
+   "tool": "buf",
+   "ruleset": "each module's buf.yaml",
+   "input": "buf lint testdata (63 modules), one process per module",
+   "processes": 63,
+   "warmup": {
+    "wall": 4475.902793,
+    "cpu": 4300,
+    "rss": 103268352,
+    "exits": [
+     100,
+     0
+    ],
+    "results": 896,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 4318.488545000002,
+     "cpu": 4220,
+     "rss": 99385344,
+     "exits": [
+      100,
+      0
+     ],
+     "results": 896,
+     "failures": []
+    },
+    {
+     "wall": 4331.394377000001,
+     "cpu": 4270,
+     "rss": 101875712,
+     "exits": [
+      100,
+      0
+     ],
+     "results": 896,
+     "failures": []
+    },
+    {
+     "wall": 4062.0588330000014,
+     "cpu": 3830,
+     "rss": 102350848,
+     "exits": [
+      100,
+      0
+     ],
+     "results": 896,
+     "failures": []
+    },
+    {
+     "wall": 4113.991959,
+     "cpu": 3940,
+     "rss": 103579648,
+     "exits": [
+      100,
+      0
+     ],
+     "results": 896,
+     "failures": []
+    },
+    {
+     "wall": 4069.287249999999,
+     "cpu": 3800,
+     "rss": 97026048,
+     "exits": [
+      100,
+      0
+     ],
+     "results": 896,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "protolint modules",
+   "tool": "protolint",
+   "ruleset": "protolint default",
+   "input": "buf lint testdata (63 modules), one process per module",
+   "processes": 63,
+   "warmup": {
+    "wall": 938.2119620000003,
+    "cpu": 960,
+    "rss": 31768576,
+    "exits": [
+     1,
+     0
+    ],
+    "results": 2323,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 950.3388739999998,
+     "cpu": 970,
+     "rss": 31621120,
+     "exits": [
+      1,
+      0
+     ],
+     "results": 2323,
+     "failures": []
+    },
+    {
+     "wall": 1041.657332,
+     "cpu": 1010,
+     "rss": 31539200,
+     "exits": [
+      1,
+      0
+     ],
+     "results": 2323,
+     "failures": []
+    },
+    {
+     "wall": 955.5960000000001,
+     "cpu": 970,
+     "rss": 31113216,
+     "exits": [
+      1,
+      0
+     ],
+     "results": 2323,
+     "failures": []
+    },
+    {
+     "wall": 1024.9081699999997,
+     "cpu": 990,
+     "rss": 30588928,
+     "exits": [
+      1,
+      0
+     ],
+     "results": 2323,
+     "failures": []
+    },
+    {
+     "wall": 954.4906239999999,
+     "cpu": 960,
+     "rss": 31244288,
+     "exits": [
+      1,
+      0
+     ],
+     "results": 2323,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "fast-lint googleapis",
+   "tool": "fast-lint",
+   "ruleset": "buf.yaml STANDARD",
+   "input": "googleapis (7,466 files)",
+   "processes": 1,
+   "warmup": {
+    "wall": 3284.167083,
+    "cpu": 17050,
+    "rss": 3005825024,
+    "exits": [
+     1
+    ],
+    "results": 89537,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 3187.125125,
+     "cpu": 16650,
+     "rss": 3012280320,
+     "exits": [
+      1
+     ],
+     "results": 89537,
+     "failures": []
+    },
+    {
+     "wall": 3279.155083,
+     "cpu": 17220,
+     "rss": 2955034624,
+     "exits": [
+      1
+     ],
+     "results": 89537,
+     "failures": []
+    },
+    {
+     "wall": 3154.569542,
+     "cpu": 16850,
+     "rss": 3046539264,
+     "exits": [
+      1
+     ],
+     "results": 89537,
+     "failures": []
+    },
+    {
+     "wall": 3346.106792,
+     "cpu": 17490.000000000004,
+     "rss": 2975498240,
+     "exits": [
+      1
+     ],
+     "results": 89537,
+     "failures": []
+    },
+    {
+     "wall": 3209.969083,
+     "cpu": 16720,
+     "rss": 2961620992,
+     "exits": [
+      1
+     ],
+     "results": 89537,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "buf googleapis",
+   "tool": "buf",
+   "ruleset": "buf.yaml STANDARD",
+   "input": "googleapis (7,466 files)",
+   "processes": 1,
+   "warmup": {
+    "wall": 4235.556375,
+    "cpu": 17040,
+    "rss": 5234589696,
+    "exits": [
+     100
+    ],
+    "results": 89529,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 4141.705083,
+     "cpu": 16960,
+     "rss": 5304811520,
+     "exits": [
+      100
+     ],
+     "results": 89529,
+     "failures": []
+    },
+    {
+     "wall": 4226.553875,
+     "cpu": 16780,
+     "rss": 5463965696,
+     "exits": [
+      100
+     ],
+     "results": 89529,
+     "failures": []
+    },
+    {
+     "wall": 4064.544959,
+     "cpu": 16810,
+     "rss": 5172330496,
+     "exits": [
+      100
+     ],
+     "results": 89529,
+     "failures": []
+    },
+    {
+     "wall": 4261.189666,
+     "cpu": 16950,
+     "rss": 5423054848,
+     "exits": [
+      100
+     ],
+     "results": 89529,
+     "failures": []
+    },
+    {
+     "wall": 4093.734416,
+     "cpu": 17140,
+     "rss": 5062541312,
+     "exits": [
+      100
+     ],
+     "results": 89529,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "fast-lint googleapis-nocompute",
+   "tool": "fast-lint",
+   "ruleset": "buf.yaml STANDARD",
+   "input": "googleapis without compute.proto v1, v1beta (7,464 files)",
+   "processes": 1,
+   "warmup": {
+    "wall": 3244.294667,
+    "cpu": 16440,
+    "rss": 3011051520,
+    "exits": [
+     1
+    ],
+    "results": 77064,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 3067.946834,
+     "cpu": 16480,
+     "rss": 3014541312,
+     "exits": [
+      1
+     ],
+     "results": 77064,
+     "failures": []
+    },
+    {
+     "wall": 3054.513792,
+     "cpu": 16509.999999999996,
+     "rss": 3061596160,
+     "exits": [
+      1
+     ],
+     "results": 77064,
+     "failures": []
+    },
+    {
+     "wall": 3124.238125,
+     "cpu": 16610,
+     "rss": 3067363328,
+     "exits": [
+      1
+     ],
+     "results": 77064,
+     "failures": []
+    },
+    {
+     "wall": 3095.716125,
+     "cpu": 16580.000000000004,
+     "rss": 3022438400,
+     "exits": [
+      1
+     ],
+     "results": 77064,
+     "failures": []
+    },
+    {
+     "wall": 3013.434542,
+     "cpu": 16189.999999999998,
+     "rss": 3092676608,
+     "exits": [
+      1
+     ],
+     "results": 77064,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "buf googleapis-nocompute",
+   "tool": "buf",
+   "ruleset": "buf.yaml STANDARD",
+   "input": "googleapis without compute.proto v1, v1beta (7,464 files)",
+   "processes": 1,
+   "warmup": {
+    "wall": 3776.242833,
+    "cpu": 15680,
+    "rss": 4473438208,
+    "exits": [
+     100
+    ],
+    "results": 77060,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 3792.173792,
+     "cpu": 15350,
+     "rss": 4732583936,
+     "exits": [
+      100
+     ],
+     "results": 77060,
+     "failures": []
+    },
+    {
+     "wall": 3838.409167,
+     "cpu": 15930,
+     "rss": 4462084096,
+     "exits": [
+      100
+     ],
+     "results": 77060,
+     "failures": []
+    },
+    {
+     "wall": 3775.468417,
+     "cpu": 15780.000000000002,
+     "rss": 4433543168,
+     "exits": [
+      100
+     ],
+     "results": 77060,
+     "failures": []
+    },
+    {
+     "wall": 3795.038875,
+     "cpu": 15270,
+     "rss": 4736188416,
+     "exits": [
+      100
+     ],
+     "results": 77060,
+     "failures": []
+    },
+    {
+     "wall": 3685.868084,
+     "cpu": 15770,
+     "rss": 4426088448,
+     "exits": [
+      100
+     ],
+     "results": 77060,
+     "failures": []
+    }
+   ]
+  },
+  {
+   "id": "protolint googleapis-nocompute",
+   "tool": "protolint",
+   "ruleset": "protolint default",
+   "input": "googleapis without compute.proto v1, v1beta (7,464 files)",
+   "processes": 1,
+   "warmup": {
+    "wall": 33894.797375,
+    "cpu": 99640,
+    "rss": 1021526016,
+    "exits": [
+     1
+    ],
+    "results": 93826,
+    "failures": []
+   },
+   "samples": [
+    {
+     "wall": 34242.993875,
+     "cpu": 99850,
+     "rss": 973815808,
+     "exits": [
+      1
+     ],
+     "results": 93826,
+     "failures": []
+    },
+    {
+     "wall": 33998.690083,
+     "cpu": 99440,
+     "rss": 999817216,
+     "exits": [
+      1
+     ],
+     "results": 93826,
+     "failures": []
+    },
+    {
+     "wall": 34070.758667,
+     "cpu": 100020,
+     "rss": 1057865728,
+     "exits": [
+      1
+     ],
+     "results": 93826,
+     "failures": []
+    },
+    {
+     "wall": 34123.429291,
+     "cpu": 99930,
+     "rss": 977993728,
+     "exits": [
+      1
+     ],
+     "results": 93826,
+     "failures": []
+    },
+    {
+     "wall": 34141.194667,
+     "cpu": 100310,
+     "rss": 1033551872,
+     "exits": [
+      1
+     ],
+     "results": 93826,
+     "failures": []
+    }
+   ]
+  }
+ ]
+}

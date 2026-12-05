@@ -1,0 +1,31 @@
+{
+ "id": "spectral-harness/aliases",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/aliases.scenario",
+  "case": "Path Aliases can be used"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint {document} --ruleset \"{asset:ruleset}\"",
+ "assets": {
+  "ruleset": "const { truthy, falsy } = require('@stoplight/spectral-functions');\n\nmodule.exports = {\n  aliases: {\n    Info: ['$..info'],\n    InfoDescription: ['#Info.description'],\n    InfoContact: ['#Info.contact'],\n    InfoContactName: ['#InfoContact.name'],\n  },\n  rules: {\n    'valid-info': {\n      given: '#Info',\n      then: {\n        function: truthy,\n      },\n    },\n    'valid-name-and-description': {\n      given: ['#InfoContactName', '#InfoDescription'],\n      then: {\n        function: truthy,\n      },\n    },\n    'valid-contact': {\n      given: '#InfoContact',\n      then: {\n        function: falsy,\n      },\n    },\n  }\n}",
+  "document": "- info:\n    description:\n    contact:\n      name:\n- info:"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": "{document}\n 2:17  warning  valid-name-and-description  \"description\" property must be truthy  [0].info.description\n 3:13  warning  valid-contact               \"contact\" property must be falsy       [0].info.contact\n 4:12  warning  valid-name-and-description  \"name\" property must be truthy         [0].info.contact.name\n  5:8  warning  valid-info                  \"info\" property must be truthy         [1].info\n\n✖ 4 problems (0 errors, 4 warnings, 0 infos, 0 hints)",
+  "stderr": null,
+  "status": null
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "{document}\n 2:17  warning  valid-name-and-description  \"description\" property must be truthy  [0].info.description\n 3:13  warning  valid-contact               \"contact\" property must be falsy       [0].info.contact\n 4:12  warning  valid-name-and-description  \"name\" property must be truthy         [0].info.contact.name\n  5:8  warning  valid-info                  \"info\" property must be truthy         [1].info\n\n✖ 4 problems (0 errors, 4 warnings, 0 infos, 0 hints)",
+  "stderr": "",
+  "status": 0
+ },
+ "features": [
+  "js-ruleset"
+ ]
+}

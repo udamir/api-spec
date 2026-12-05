@@ -1,0 +1,89 @@
+openapi: 3.1.0
+info:
+  title: Crafted
+  version: 1.0.0
+tags:
+  - name: b
+  - name: a
+  - name: c
+webhooks:
+  newPet:
+    post:
+      responses:
+        '200':
+          description: ok
+paths:
+  /pets:
+    get:
+      summary: List every pet here
+      responses:
+        '404':
+          description: none
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '200':
+          description: ok
+          content:
+            $ref: ./content.yaml
+      callbacks:
+        onEvent:
+          '{$request.body#/url}':
+            post:
+              responses:
+                '200':
+                  description: ok
+        other:
+          'http://x':
+            post:
+              responses:
+                '200':
+                  description: ok
+    delete:
+      summary: Deletes every pet
+      responses:
+        '204':
+          description: gone
+    put:
+      operationId: put
+      summary: Puts
+      parameters:
+        - name: q
+          in: query
+          example: 1
+          examples:
+            a: { value: 2 }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  extra: { type: string }
+components:
+  schemas:
+    Error:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string }
+      patternProperties:
+        x-: { type: string }
+        '^y': { type: string }
+    Inline:
+      $ref: ./schema.yaml
+  pathItems:
+    other: {}
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        implicit:
+          authorizationUrl: http://example.com
+          scopes: {}
+          x-usePkce:
+            useAuthorizationCodeFlow: false

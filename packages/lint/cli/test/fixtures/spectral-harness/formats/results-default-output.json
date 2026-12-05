@@ -1,0 +1,33 @@
+{
+ "id": "spectral-harness/formats/results-default-output",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/formats/results-default-output.scenario",
+  "case": "Invalid document --output to a file, will show all the contents when the file is read"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint {document} --ruleset \"{asset:ruleset.json}\" --format=text --output={asset:output.txt} > /dev/null; cat {asset:output.txt}",
+ "commandWindows": "{fast-lint} lint {document} --ruleset \"{asset:ruleset.json}\" --format=text --output={asset:output.txt} | Out-Null; cat {asset:output.txt}",
+ "assets": {
+  "ruleset.json": "{\n  \"rules\": {\n    \"api-servers\": {\n      \"description\": \"\\\"servers\\\" must be present and non-empty array.\",\n      \"recommended\": true,\n      \"given\": \"$\",\n      \"then\": {\n        \"field\": \"servers\",\n        \"function\": \"schema\",\n        \"functionOptions\": {\n          \"dialect\": \"draft7\",\n          \"schema\": {\n            \"items\": {\n              \"type\": \"object\",\n            },\n            \"minItems\": 1,\n            \"type\": \"array\"\n          }\n        }\n      }\n    },\n    \"info-contact\": {\n      \"description\": \"Info object must have a \\\"contact\\\" object.\",\n      \"recommended\": true,\n      \"type\": \"style\",\n      \"given\": \"$\",\n      \"then\": {\n        \"field\": \"info.contact\",\n        \"function\": \"truthy\",\n      }\n    },\n    \"info-description\": {\n      \"description\": \"Info \\\"description\\\" must be present and non-empty string.\",\n      \"recommended\": true,\n      \"type\": \"style\",\n      \"given\": \"$\",\n      \"then\": {\n        \"field\": \"info.description\",\n        \"function\": \"truthy\"\n      }\n    }\n  }\n}",
+  "output.txt": "",
+  "document": "---\ninfo:\n  version: 1.0.0\n  title: Stoplight"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": "{document}:1:1 warning api-servers \"\"servers\" must be present and non-empty array.\"\n{document}:2:6 warning info-contact \"Info object must have a \"contact\" object.\"\n{document}:2:6 warning info-description \"Info \"description\" must be present and non-empty string.\"",
+  "stderr": null,
+  "status": null
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "{document}:1:1 warning api-servers \"\"servers\" must be present and non-empty array.\"\n{document}:2:6 warning info-contact \"Info object must have a \"contact\" object.\"\n{document}:2:6 warning info-description \"Info \"description\" must be present and non-empty string.\"",
+  "stderr": "",
+  "status": 0
+ },
+ "features": [
+  "output-file"
+ ]
+}

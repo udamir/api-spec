@@ -1,0 +1,450 @@
+{
+ "id": "buf/lint/file_lower_snake_case",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunFileLowerSnakeCase",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/file_lower_snake_case"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "FILE_LOWER_SNAKE_CASE"
+   ],
+   "allowCommentIgnores": false
+  },
+  "rules": [
+   "FILE_LOWER_SNAKE_CASE"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "1.proto": "syntax = \"proto3\";\n\npackage a;\n",
+  "B.proto": "syntax = \"proto3\";\n\npackage a.b;\n",
+  "Foo.proto": "syntax = \"proto3\";\n\npackage a.b;\n",
+  "a.proto": "syntax = \"proto3\";\n\npackage a.b;\n",
+  "aBc.proto": "syntax = \"proto3\";\n\npackage a.b;\n",
+  "ab.proto": "syntax = \"proto3\";\n\npackage a.b;\n",
+  "ab_c.proto": "syntax = \"proto3\";\n\npackage a.b;\n",
+  "ab_c_.proto": "syntax = \"proto3\";\n\npackage a.b;\n",
+  "fooBar.proto": "syntax = \"proto3\";\n\npackage a.b;\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "1.proto": {
+     "syntax": "proto3",
+     "package": "a"
+    },
+    "B.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    },
+    "Foo.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    },
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    },
+    "aBc.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    },
+    "ab.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    },
+    "ab_c.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    },
+    "ab_c_.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    },
+    "fooBar.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    }
+   }
+  },
+  "sourceMap": {
+   "#/files/1.proto": {
+    "file": "1.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   },
+   "#/files/1.proto/syntax": {
+    "file": "1.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/1.proto/package": {
+    "file": "1.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   },
+   "#/files/B.proto": {
+    "file": "B.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/B.proto/syntax": {
+    "file": "B.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/B.proto/package": {
+    "file": "B.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/Foo.proto": {
+    "file": "Foo.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/Foo.proto/syntax": {
+    "file": "Foo.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/Foo.proto/package": {
+    "file": "Foo.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/aBc.proto": {
+    "file": "aBc.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/aBc.proto/syntax": {
+    "file": "aBc.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/aBc.proto/package": {
+    "file": "aBc.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/ab.proto": {
+    "file": "ab.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/ab.proto/syntax": {
+    "file": "ab.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/ab.proto/package": {
+    "file": "ab.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/ab_c.proto": {
+    "file": "ab_c.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/ab_c.proto/syntax": {
+    "file": "ab_c.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/ab_c.proto/package": {
+    "file": "ab_c.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/ab_c_.proto": {
+    "file": "ab_c_.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/ab_c_.proto/syntax": {
+    "file": "ab_c_.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/ab_c_.proto/package": {
+    "file": "ab_c_.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/fooBar.proto": {
+    "file": "fooBar.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/fooBar.proto/syntax": {
+    "file": "fooBar.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/fooBar.proto/package": {
+    "file": "fooBar.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   }
+  },
+  "ownFiles": [
+   "1.proto",
+   "B.proto",
+   "Foo.proto",
+   "a.proto",
+   "aBc.proto",
+   "ab.proto",
+   "ab_c.proto",
+   "ab_c_.proto",
+   "fooBar.proto"
+  ],
+  "lintedFiles": [
+   "1.proto",
+   "B.proto",
+   "Foo.proto",
+   "a.proto",
+   "aBc.proto",
+   "ab.proto",
+   "ab_c.proto",
+   "ab_c_.proto",
+   "fooBar.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "FILE_LOWER_SNAKE_CASE",
+    "file": "B.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   },
+   {
+    "code": "FILE_LOWER_SNAKE_CASE",
+    "file": "Foo.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   },
+   {
+    "code": "FILE_LOWER_SNAKE_CASE",
+    "file": "aBc.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   },
+   {
+    "code": "FILE_LOWER_SNAKE_CASE",
+    "file": "ab_c_.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   },
+   {
+    "code": "FILE_LOWER_SNAKE_CASE",
+    "file": "fooBar.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   }
+  ]
+ }
+}

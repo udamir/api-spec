@@ -1,0 +1,31 @@
+{
+ "id": "spectral-harness/oas2-valid-media-example.oas2",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/oas2-valid-media-example.oas2.scenario",
+  "case": "Response Examples - are validated to comply with schema"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint {document} --ruleset \"{asset:ruleset}\"",
+ "assets": {
+  "ruleset": "const { oas } = require('@stoplight/spectral-rulesets');\n\nmodule.exports = {\n  'extends': [[oas, 'off']],\n  rules: {\n    'oas2-valid-media-example': 'error'\n  }\n}",
+  "document": "swagger: \"2.0\"\npaths:\n  /pets:\n    get:\n      responses:\n        '200':\n          description: abc\n          schema:\n            type: boolean\n          examples:\n            application/json: 2\n      post:\n        responses:\n          '200':\n            description: abc\n            schema:\n              type: object\n              properties:\n                user:\n                  type: string\n              required:\n                - user\n            examples:\n              application/json:\n                user: Joe\n              application/yaml:\n                _user: Kate"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": "{document}\n 11:31  error  oas2-valid-media-example  \"application/json\" property type must be boolean                paths./pets.get.responses[200].examples.application/json\n 26:32  error  oas2-valid-media-example  \"application/yaml\" property must have required property \"user\"  paths./pets.get.post.responses[200].examples.application/yaml\n\n✖ 2 problems (2 errors, 0 warnings, 0 infos, 0 hints)",
+  "stderr": null,
+  "status": null
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "{document}\n 11:31  error  oas2-valid-media-example  \"application/json\" property type must be boolean                paths./pets.get.responses[200].examples.application/json\n 26:32  error  oas2-valid-media-example  \"application/yaml\" property must have required property \"user\"  paths./pets.get.post.responses[200].examples.application/yaml\n\n✖ 2 problems (2 errors, 0 warnings, 0 infos, 0 hints)",
+  "stderr": "",
+  "status": 1
+ },
+ "features": [
+  "js-ruleset"
+ ]
+}

@@ -1,0 +1,140 @@
+[
+  {
+    "id": "ibm-openapi-validator/operation-summary-length/Spectral rule: ibm-operation-summary › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/operation-summary-length.test.js",
+      "case": "Spectral rule: ibm-operation-summary › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-operation-summary": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "operationSummaryLength",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/operation-summary-length/Spectral rule: ibm-operation-summary › Should not yield errors › Operation has no summary - handled by separate rule",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/operation-summary-length.test.js",
+      "case": "Spectral rule: ibm-operation-summary › Should not yield errors › Operation has no summary - handled by separate rule"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-operation-summary": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "operationSummaryLength",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/summary"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/operation-summary-length/Spectral rule: ibm-operation-summary › Should yield errors › Operation summary is greater than 80 characters",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/operation-summary-length.test.js",
+      "case": "Spectral rule: ibm-operation-summary › Should yield errors › Operation summary is greater than 80 characters"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-operation-summary": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "operationSummaryLength",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/summary",
+            "value": "This operation summary for the operation to create a new drink is simply too long"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-operation-summary"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operation summaries must be 80 characters or less in length"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.summary"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-operation-summary",
+          "message": "Operation summaries must be 80 characters or less in length",
+          "path": ["paths","/v1/drinks","post","summary"],
+          "severity": 0,
+          "range": {"start":{"line":32,"character":19},"end":{"line":32,"character":102}}
+        }
+      ]
+    }
+  }
+]

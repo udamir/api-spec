@@ -1,0 +1,31 @@
+{
+ "id": "spectral-harness/runtime-errors",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/runtime-errors.scenario",
+  "case": "Logs all runtime errors thrown during the linting process"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint {document} -r \"{asset:ruleset.js}\"",
+ "assets": {
+  "ruleset.js": "const { truthy } = require(\"@stoplight/spectral-functions\");\n\nfunction validAddress(input) {\n  throw new TypeError(`Cannot read properties of null (reading 'test')`);\n}\n\nfunction upperCase() {\n  return String(input).toLowerCase() === String(input).toUpperCase();\n}\n\nmodule.exports = {\n   \"rules\": {\n      \"valid-user-properties\": {\n         \"severity\": \"error\",\n         \"given\": [\n            \"$.schemas.user.properties.name\",\n            \"$.schemas.user.properties.occupation\"\n         ],\n         \"then\": {\n            \"field\": \"type\",\n            \"function\": upperCase,\n         }\n      },\n      \"valid-address\": {\n        \"given\": [\n          \"$..addresses[*]\",\n        ],\n        \"then\": {\n          \"function\": validAddress\n        }\n      },\n      \"require-user-and-address\": {\n         \"severity\": \"error\",\n         \"given\": [\n            \"$.schemas.user\",\n         ],\n         \"then\": {\n            \"function\": truthy\n         }\n      }\n   }\n}",
+  "document": "schemas:\n  user:\n    type: object\n    properties:\n      name:\n        type: number\n      age:\n        type: number\n      occupation:\n        type: boolean\n  addresses:\n    -"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": null,
+  "stderr": "Error running Spectral!\nUse --verbose flag to print the error stack.\nError #1: Function \"upperCase\" threw an exception: input is not defined\nError #2: Function \"upperCase\" threw an exception: input is not defined\nError #3: Function \"validAddress\" threw an exception: Cannot read properties of null (reading 'test')",
+  "status": 2
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "",
+  "stderr": "Error running Spectral!\nUse --verbose flag to print the error stack.\nError #1: Function \"upperCase\" threw an exception: input is not defined\nError #2: Function \"upperCase\" threw an exception: input is not defined\nError #3: Function \"validAddress\" threw an exception: Cannot read properties of null (reading 'test')",
+  "status": 2
+ },
+ "features": [
+  "js-ruleset"
+ ]
+}

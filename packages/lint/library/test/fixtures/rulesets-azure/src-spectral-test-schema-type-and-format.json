@@ -1,0 +1,372 @@
+[
+  {
+    "id": "azure-openapi-validator/schema-type-and-format/az-schema-type-and-format should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/schema-type-and-format.test.ts",
+      "case": "az-schema-type-and-format should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"SchemaTypeAndFormat":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/test1": {
+              "post": {
+                "parameters": [
+                  {
+                    "name": "version",
+                    "in": "body",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "prop1": {"type":"integer","format":"int52"},
+                        "prop2": {"type":"object","properties":{"prop3":{"type":"string","format":"special"}}},
+                        "prop3": {"type":"boolean","format":"yes-or-no"},
+                        "prop4": {"type":"number"}
+                      },
+                      "allOf": [{"properties":{"prop5":{"type":"string","format":"email"}}}]
+                    }
+                  }
+                ],
+                "responses": {"200":{"description":"Success","schema":{"$ref":"#/definitions/Model1"}}}
+              }
+            }
+          },
+          "definitions": {
+            "Model1": {
+              "type": "object",
+              "properties": {
+                "propW": {"type":"number","format":"exponential"},
+                "propX": {"type":"object","properties":{"propY":{"type":"string","format":"secret"}}},
+                "propZ": {"type":"integer"},
+                "propZZ": {"$ref":"#/definitions/PropZZ"}
+              },
+              "allOf": [{"$ref":"#/definitions/ModelA"}]
+            },
+            "PropZZ": {"type":"string","format":"ZZTop"},
+            "ModelA": {"type":"object","properties":{"id":{"type":"string","format":"guid"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[10],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.post.parameters.0.schema.allOf.0.properties.prop5.format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema with type: string has unrecognized format: email"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.post.parameters.0.schema.properties.prop1.format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema with type: integer has unrecognized format: int52"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.post.parameters.0.schema.properties.prop2.properties.prop3.format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Schema with type: string has unrecognized format: special"],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.post.parameters.0.schema.properties.prop3.format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Schema with type: boolean should not specify format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[4].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.post.parameters.0.schema.properties.prop4"],
+          "pass": true
+        },
+        {
+          "actual": "$0[4].message",
+          "matcher": "toBe",
+          "expected": ["Schema with type: number should specify format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[5].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.post.responses.200.schema.allOf.0.properties.id.format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[5].message",
+          "matcher": "toBe",
+          "expected": ["Schema with type: string has unrecognized format: guid"],
+          "pass": true
+        },
+        {
+          "actual": "$0[6].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.post.responses.200.schema.properties.propW.format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[6].message",
+          "matcher": "toBe",
+          "expected": ["Schema with type: number has unrecognized format: exponential"],
+          "pass": true
+        },
+        {
+          "actual": "$0[7].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.post.responses.200.schema.properties.propX.properties.propY.format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[7].message",
+          "matcher": "toBe",
+          "expected": ["Schema with type: string has unrecognized format: secret"],
+          "pass": true
+        },
+        {
+          "actual": "$0[8].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.post.responses.200.schema.properties.propZ"],
+          "pass": true
+        },
+        {
+          "actual": "$0[8].message",
+          "matcher": "toBe",
+          "expected": ["Schema with type: integer should specify format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[9].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.post.responses.200.schema.properties.propZZ.format"],
+          "pass": true
+        },
+        {
+          "actual": "$0[9].message",
+          "matcher": "toBe",
+          "expected": ["Schema with type: string has unrecognized format: ZZTop"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: string has unrecognized format: guid",
+          "path": ["paths","/test1","post","responses","200","schema","allOf","0","properties","id","format"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: number has unrecognized format: exponential",
+          "path": ["paths","/test1","post","responses","200","schema","properties","propW","format"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: string has unrecognized format: secret",
+          "path": [
+            "paths",
+            "/test1",
+            "post",
+            "responses",
+            "200",
+            "schema",
+            "properties",
+            "propX",
+            "properties",
+            "propY",
+            "format"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: integer should specify format",
+          "path": ["paths","/test1","post","responses","200","schema","properties","propZ"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: string has unrecognized format: ZZTop",
+          "path": ["paths","/test1","post","responses","200","schema","properties","propZZ","format"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: integer has unrecognized format: int52",
+          "path": ["paths","/test1","post","parameters","0","schema","properties","prop1","format"],
+          "severity": 0,
+          "range": {"start":{"line":14,"character":28},"end":{"line":14,"character":35}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: string has unrecognized format: special",
+          "path": [
+            "paths",
+            "/test1",
+            "post",
+            "parameters",
+            "0",
+            "schema",
+            "properties",
+            "prop2",
+            "properties",
+            "prop3",
+            "format"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":21,"character":32},"end":{"line":21,"character":41}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: boolean should not specify format",
+          "path": ["paths","/test1","post","parameters","0","schema","properties","prop3","format"],
+          "severity": 0,
+          "range": {"start":{"line":27,"character":28},"end":{"line":27,"character":39}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: number should specify format",
+          "path": ["paths","/test1","post","parameters","0","schema","properties","prop4"],
+          "severity": 0,
+          "range": {"start":{"line":29,"character":24},"end":{"line":30,"character":34}}
+        },
+        {
+          "code": "SchemaTypeAndFormat",
+          "message": "Schema with type: string has unrecognized format: email",
+          "path": ["paths","/test1","post","parameters","0","schema","allOf","0","properties","prop5","format"],
+          "severity": 0,
+          "range": {"start":{"line":38,"character":32},"end":{"line":38,"character":39}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/schema-type-and-format/az-schema-type-and-format should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/schema-type-and-format.test.ts",
+      "case": "az-schema-type-and-format should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"SchemaTypeAndFormat":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/test1": {
+              "post": {
+                "parameters": [
+                  {
+                    "name": "version",
+                    "in": "body",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "prop1": {"type":"integer","format":"int64"},
+                        "prop2": {"type":"object","properties":{"prop3":{"type":"string","format":"byte"}}},
+                        "prop3": {"type":"boolean"},
+                        "prop4": {"type":"number","format":"float"}
+                      },
+                      "allOf": [{"properties":{"prop5":{"type":"string"}}}]
+                    }
+                  }
+                ],
+                "responses": {"200":{"description":"Success","schema":{"$ref":"#/definitions/Model1"}}}
+              }
+            }
+          },
+          "definitions": {
+            "Model1": {
+              "type": "object",
+              "properties": {
+                "propW": {"type":"number","format":"double"},
+                "propX": {"type":"object","properties":{"propY":{"type":"string","format":"duration"}}},
+                "propZ": {"type":"integer","format":"int32"},
+                "propZZ": {"$ref":"#/definitions/PropZZ"},
+                "allOf": [{"$ref":"#/definitions/ModelA"}]
+              }
+            },
+            "PropZZ": {"type":"string","format":"url"},
+            "PropZZ2": {"type":"string","format":"uri"},
+            "ModelA": {"type":"object","properties":{"id":{"type":"string","format":"uuid"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

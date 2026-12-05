@@ -1,0 +1,166 @@
+[
+  {
+    "id": "ibm-openapi-validator/property-casing-convention/Spectral rule: ibm-property-casing-convention › should not error with a clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-casing-convention.test.js",
+      "case": "Spectral rule: ibm-property-casing-convention › should not error with a clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-casing-convention/Spectral rule: ibm-property-casing-convention › should not error if non-snake case property is deprecated",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-casing-convention.test.js",
+      "case": "Spectral rule: ibm-property-casing-convention › should not error if non-snake case property is deprecated"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/description",
+            "value": "alternate movie schema"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/properties",
+            "value": {"plotSummary":{"type":"string","description":"Synopsis of the movie","deprecated":true}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-casing-convention/Spectral rule: ibm-property-casing-convention › should error if schema property name is not snake case",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-casing-convention.test.js",
+      "case": "Spectral rule: ibm-property-casing-convention › should error if schema property name is not snake case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyCasingConvention",
+          "state": {"severity":"error","functionOptions":[{"type":"snake"}]}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/description",
+            "value": "alternate movie schema"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/properties",
+            "value": {"plotSummary":{"type":"string","description":"Synopsis of the movie"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Property names must be snake case: plotSummary"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.requestBody.content.application/json.schema.properties"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-casing-convention",
+          "message": "Property names must be snake case: plotSummary",
+          "path": ["paths","/v1/movies","post","requestBody","content","application/json","schema","properties"],
+          "severity": 0,
+          "range": {"start":{"line":295,"character":29},"end":{"line":298,"character":58}}
+        }
+      ]
+    }
+  }
+]

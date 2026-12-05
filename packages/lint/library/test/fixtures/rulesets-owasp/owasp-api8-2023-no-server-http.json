@@ -1,0 +1,92 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api8:2023-no-server-http#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api8-2023-no-server-http.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api8:2023-no-server-http":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{}},\"servers\":[{\"url\":\"https://api.example.com/\"}]}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {"match":"exact","filter":{"code":"owasp:api8:2023-no-server-http"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api8:2023-no-server-http#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api8-2023-no-server-http.test.ts",
+      "case": "an invalid server.url using http"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api8:2023-no-server-http":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{}},\"servers\":[{\"url\":\"http://api.example.com/\"}]}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api8:2023-no-server-http"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Server URLs must not use http://. Use https:// or wss:// instead.",
+          "path": ["servers","0","url"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api8:2023-no-server-http",
+          "message": "Server URLs must not use http://. Use https:// or wss:// instead.",
+          "path": ["servers","0","url"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":79},"end":{"line":0,"character":104}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api8:2023-no-server-http#2",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api8-2023-no-server-http.test.ts",
+      "case": "valid case: using a relative path is permitted, deal with the HTTPS yourself"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api8:2023-no-server-http":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{}},\"servers\":[{\"url\":\"/\"}]}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {"match":"exact","filter":{"code":"owasp:api8:2023-no-server-http"},"fields":"listed","results":[]},
+    "spectral": {"results":[]}
+  }
+]

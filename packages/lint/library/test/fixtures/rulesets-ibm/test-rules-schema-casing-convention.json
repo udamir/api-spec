@@ -1,0 +1,281 @@
+[
+  {
+    "id": "ibm-openapi-validator/schema-casing-convention/Spectral rule: ibm-schema-casing-convention › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-casing-convention.test.js",
+      "case": "Spectral rule: ibm-schema-casing-convention › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-casing-convention/Spectral rule: ibm-schema-casing-convention › Should not yield errors › No components",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-casing-convention.test.js",
+      "case": "Spectral rule: ibm-schema-casing-convention › Should not yield errors › No components"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
+        }
+      }
+    },
+    "documents": {"/document.json":{"json":{"openapi":"3.0","paths":{"/v1/things":{"post":{}}}}}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-casing-convention/Spectral rule: ibm-schema-casing-convention › Should not yield errors › No schemas",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-casing-convention.test.js",
+      "case": "Spectral rule: ibm-schema-casing-convention › Should not yield errors › No schemas"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "openapi": "3.0",
+          "paths": {"/v1/things":{"post":{"requestBody":{"$ref":"#/components/requestBodies/CreateThingRequest"}}}},
+          "components": {"requestBodies":{"CreateThingRequest":{}}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-casing-convention/Spectral rule: ibm-schema-casing-convention › Should not yield errors › Upper camel case schema name with capitalized acronym",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-casing-convention.test.js",
+      "case": "Spectral rule: ibm-schema-casing-convention › Should not yield errors › Upper camel case schema name with capitalized acronym"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"add","path":"/components/schemas/IAMCredentialsSecret","value":{}}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-casing-convention/Spectral rule: ibm-schema-casing-convention › Should yield errors › Lower camel case schema name",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-casing-convention.test.js",
+      "case": "Spectral rule: ibm-schema-casing-convention › Should yield errors › Lower camel case schema name"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"add","path":"/components/schemas/movieCollection","value":{}}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema names must be upper camel case"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.movieCollection"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-casing-convention",
+          "message": "Schema names must be upper camel case",
+          "path": ["components","schemas","movieCollection"],
+          "severity": 1,
+          "range": {"start":{"line":1191,"character":24},"end":{"line":1191,"character":27}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-casing-convention/Spectral rule: ibm-schema-casing-convention › Should yield errors › Multiple schema names with incorrect casing",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-casing-convention.test.js",
+      "case": "Spectral rule: ibm-schema-casing-convention › Should yield errors › Multiple schema names with incorrect casing"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-casing-convention": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaCasingConvention",
+          "state": {"severity":"warn","functionOptions":[{"match":"/^[A-Z]+[a-z0-9]+([A-Z]+[a-z0-9]*)*$/"}]}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"add","path":"/components/schemas/movieCollection","value":{}},
+          {"op":"add","path":"/components/schemas/Drink-Collection","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-casing-convention"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schema names must be upper camel case"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.movieCollection"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-schema-casing-convention"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Schema names must be upper camel case"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.schemas.Drink-Collection"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-casing-convention",
+          "message": "Schema names must be upper camel case",
+          "path": ["components","schemas","movieCollection"],
+          "severity": 1,
+          "range": {"start":{"line":1191,"character":24},"end":{"line":1191,"character":27}}
+        },
+        {
+          "code": "ibm-schema-casing-convention",
+          "message": "Schema names must be upper camel case",
+          "path": ["components","schemas","Drink-Collection"],
+          "severity": 1,
+          "range": {"start":{"line":1192,"character":25},"end":{"line":1192,"character":28}}
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,174 @@
+[
+ {
+  "id": "json-schema-test-suite/format-regex.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-regex.json"
+  },
+  "type": "validate",
+  "description": "validation of non-string regex values",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "regex"
+  },
+  "cases": [
+   {
+    "description": "all string formats ignore integers",
+    "data": 12,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore floats",
+    "data": 13.7,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore objects",
+    "data": {},
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore arrays",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore booleans",
+    "data": false,
+    "valid": true
+   },
+   {
+    "description": "all string formats ignore nulls",
+    "data": null,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/format-regex.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-regex.json"
+  },
+  "type": "validate",
+  "description": "regex format",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "regex"
+  },
+  "cases": [
+   {
+    "description": "invalid regex string is only an annotation by default",
+    "data": "^(abc]",
+    "valid": true,
+    "spectral": {
+     "draft7": false,
+     "draft2019-09": false,
+     "draft2020-12": false
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/format-regex.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/format-regex.json"
+  },
+  "type": "validate",
+  "description": "validation of regular expressions",
+  "dialects": [
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "format": "regex"
+  },
+  "cases": [
+   {
+    "description": "a valid regular expression",
+    "data": "([abc])+\\s+$",
+    "valid": true
+   },
+   {
+    "description": "a regular expression with unclosed parens is invalid",
+    "data": "^(abc]",
+    "valid": false
+   },
+   {
+    "description": "a quantifier with nothing to repeat is invalid",
+    "data": "*a",
+    "valid": false
+   },
+   {
+    "description": "a character class range in reverse order is invalid",
+    "data": "[z-a]",
+    "valid": false
+   },
+   {
+    "description": "a trailing backslash is invalid",
+    "data": "\\",
+    "valid": false
+   },
+   {
+    "description": "an unmatched closing parenthesis is invalid",
+    "data": "a)",
+    "valid": false
+   },
+   {
+    "description": "an unterminated character class is invalid",
+    "data": "[abc",
+    "valid": false
+   },
+   {
+    "description": "an empty regular expression is valid",
+    "data": "",
+    "valid": true
+   },
+   {
+    "description": "alternation is valid",
+    "data": "a|b",
+    "valid": true
+   },
+   {
+    "description": "a bounded quantifier is valid",
+    "data": "a{2,3}",
+    "valid": true
+   },
+   {
+    "description": "a negated range character class is valid",
+    "data": "[^a-z]",
+    "valid": true
+   },
+   {
+    "description": "a lazy quantifier is valid",
+    "data": "a+?",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

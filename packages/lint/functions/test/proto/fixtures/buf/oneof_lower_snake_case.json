@@ -1,0 +1,1543 @@
+{
+ "id": "buf/lint/oneof_lower_snake_case",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunOneofLowerSnakeCase",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/oneof_lower_snake_case"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "ONEOF_LOWER_SNAKE_CASE"
+   ],
+   "allowCommentIgnores": false
+  },
+  "rules": [
+   "ONEOF_LOWER_SNAKE_CASE"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a.proto": "syntax = \"proto3\";\n\npackage a;\n\nmessage One {\n  oneof success {\n    int32 one = 1;\n  }\n  oneof success_two {\n    int32 two = 2;\n  }\n  oneof Fail {\n    int32 three = 3;\n  }\n  oneof FailTwo {\n    int32 four = 4;\n  }\n  oneof failThree {\n    int32 five = 5;\n  }\n  oneof fail_four_ {\n    int32 six = 6;\n  }\n  oneof _fail_five {\n    int32 seven = 7;\n  }\n}\n\nmessage Two {\n  message Three {\n    message Four {\n      oneof success {\n        int32 one = 1;\n      }\n      oneof success_two {\n        int32 two = 2;\n      }\n      oneof Fail {\n        int32 three = 3;\n      }\n      oneof FailTwo {\n        int32 four = 4;\n      }\n      oneof failThree {\n        int32 five = 5;\n      }\n      oneof fail_four_ {\n        int32 six = 6;\n      }\n      oneof _fail_five {\n        int32 seven = 7;\n      }\n    }\n    oneof success {\n      int32 one = 1;\n    }\n    oneof success_two {\n      int32 two = 2;\n    }\n    oneof Fail {\n      int32 three = 3;\n    }\n    oneof FailTwo {\n      int32 four = 4;\n    }\n    oneof failThree {\n      int32 five = 5;\n    }\n    oneof fail_four_ {\n      int32 six = 6;\n    }\n    oneof _fail_five {\n      int32 seven = 7;\n    }\n  }\n}\n\n// checking to see if the implicit oneof triggers the linter, which it should not\nmessage Three {\n  message Four {\n    message Five {\n      optional string one = 1;\n    }\n    optional string one = 1;\n  }\n  optional string one = 1;\n}\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a"
+    }
+   },
+   "components": {
+    "messages": {
+     "a.One": {
+      "title": "One",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {
+       "one": {
+        "number": 1,
+        "type": "int32",
+        "oneof": "success"
+       },
+       "two": {
+        "number": 2,
+        "type": "int32",
+        "oneof": "success_two"
+       },
+       "three": {
+        "number": 3,
+        "type": "int32",
+        "oneof": "Fail"
+       },
+       "four": {
+        "number": 4,
+        "type": "int32",
+        "oneof": "FailTwo"
+       },
+       "five": {
+        "number": 5,
+        "type": "int32",
+        "oneof": "failThree"
+       },
+       "six": {
+        "number": 6,
+        "type": "int32",
+        "oneof": "fail_four_"
+       },
+       "seven": {
+        "number": 7,
+        "type": "int32",
+        "oneof": "_fail_five"
+       }
+      },
+      "oneofs": {
+       "success": {},
+       "success_two": {},
+       "Fail": {},
+       "FailTwo": {},
+       "failThree": {},
+       "fail_four_": {},
+       "_fail_five": {}
+      }
+     },
+     "a.Two": {
+      "title": "Two",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.Two.Three": {
+      "title": "Three",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {
+       "one": {
+        "number": 1,
+        "type": "int32",
+        "oneof": "success"
+       },
+       "two": {
+        "number": 2,
+        "type": "int32",
+        "oneof": "success_two"
+       },
+       "three": {
+        "number": 3,
+        "type": "int32",
+        "oneof": "Fail"
+       },
+       "four": {
+        "number": 4,
+        "type": "int32",
+        "oneof": "FailTwo"
+       },
+       "five": {
+        "number": 5,
+        "type": "int32",
+        "oneof": "failThree"
+       },
+       "six": {
+        "number": 6,
+        "type": "int32",
+        "oneof": "fail_four_"
+       },
+       "seven": {
+        "number": 7,
+        "type": "int32",
+        "oneof": "_fail_five"
+       }
+      },
+      "oneofs": {
+       "success": {},
+       "success_two": {},
+       "Fail": {},
+       "FailTwo": {},
+       "failThree": {},
+       "fail_four_": {},
+       "_fail_five": {}
+      }
+     },
+     "a.Two.Three.Four": {
+      "title": "Four",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {
+       "one": {
+        "number": 1,
+        "type": "int32",
+        "oneof": "success"
+       },
+       "two": {
+        "number": 2,
+        "type": "int32",
+        "oneof": "success_two"
+       },
+       "three": {
+        "number": 3,
+        "type": "int32",
+        "oneof": "Fail"
+       },
+       "four": {
+        "number": 4,
+        "type": "int32",
+        "oneof": "FailTwo"
+       },
+       "five": {
+        "number": 5,
+        "type": "int32",
+        "oneof": "failThree"
+       },
+       "six": {
+        "number": 6,
+        "type": "int32",
+        "oneof": "fail_four_"
+       },
+       "seven": {
+        "number": 7,
+        "type": "int32",
+        "oneof": "_fail_five"
+       }
+      },
+      "oneofs": {
+       "success": {},
+       "success_two": {},
+       "Fail": {},
+       "FailTwo": {},
+       "failThree": {},
+       "fail_four_": {},
+       "_fail_five": {}
+      }
+     },
+     "a.Three": {
+      "title": "Three",
+      "file": "a.proto",
+      "description": "checking to see if the implicit oneof triggers the linter, which it should not",
+      "type": "object",
+      "properties": {
+       "one": {
+        "number": 1,
+        "type": "string",
+        "presence": "explicit"
+       }
+      }
+     },
+     "a.Three.Four": {
+      "title": "Four",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {
+       "one": {
+        "number": 1,
+        "type": "string",
+        "presence": "explicit"
+       }
+      }
+     },
+     "a.Three.Four.Five": {
+      "title": "Five",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {
+       "one": {
+        "number": 1,
+        "type": "string",
+        "presence": "explicit"
+       }
+      }
+     }
+    }
+   }
+  },
+  "sourceMap": {
+   "#/components/messages/a.One/properties/one": {
+    "file": "a.proto",
+    "start": {
+     "line": 6,
+     "column": 4
+    },
+    "end": {
+     "line": 6,
+     "column": 18
+    }
+   },
+   "#/components/messages/a.One/properties/one/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 6,
+     "column": 16
+    },
+    "end": {
+     "line": 6,
+     "column": 17
+    }
+   },
+   "#/components/messages/a.One/properties/one/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 6,
+     "column": 4
+    },
+    "end": {
+     "line": 6,
+     "column": 9
+    }
+   },
+   "#/components/messages/a.One/properties/two": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 4
+    },
+    "end": {
+     "line": 9,
+     "column": 18
+    }
+   },
+   "#/components/messages/a.One/properties/two/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 16
+    },
+    "end": {
+     "line": 9,
+     "column": 17
+    }
+   },
+   "#/components/messages/a.One/properties/two/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 4
+    },
+    "end": {
+     "line": 9,
+     "column": 9
+    }
+   },
+   "#/components/messages/a.One/properties/three": {
+    "file": "a.proto",
+    "start": {
+     "line": 12,
+     "column": 4
+    },
+    "end": {
+     "line": 12,
+     "column": 20
+    }
+   },
+   "#/components/messages/a.One/properties/three/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 12,
+     "column": 18
+    },
+    "end": {
+     "line": 12,
+     "column": 19
+    }
+   },
+   "#/components/messages/a.One/properties/three/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 12,
+     "column": 4
+    },
+    "end": {
+     "line": 12,
+     "column": 9
+    }
+   },
+   "#/components/messages/a.One/properties/four": {
+    "file": "a.proto",
+    "start": {
+     "line": 15,
+     "column": 4
+    },
+    "end": {
+     "line": 15,
+     "column": 19
+    }
+   },
+   "#/components/messages/a.One/properties/four/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 15,
+     "column": 17
+    },
+    "end": {
+     "line": 15,
+     "column": 18
+    }
+   },
+   "#/components/messages/a.One/properties/four/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 15,
+     "column": 4
+    },
+    "end": {
+     "line": 15,
+     "column": 9
+    }
+   },
+   "#/components/messages/a.One/properties/five": {
+    "file": "a.proto",
+    "start": {
+     "line": 18,
+     "column": 4
+    },
+    "end": {
+     "line": 18,
+     "column": 19
+    }
+   },
+   "#/components/messages/a.One/properties/five/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 18,
+     "column": 17
+    },
+    "end": {
+     "line": 18,
+     "column": 18
+    }
+   },
+   "#/components/messages/a.One/properties/five/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 18,
+     "column": 4
+    },
+    "end": {
+     "line": 18,
+     "column": 9
+    }
+   },
+   "#/components/messages/a.One/properties/six": {
+    "file": "a.proto",
+    "start": {
+     "line": 21,
+     "column": 4
+    },
+    "end": {
+     "line": 21,
+     "column": 18
+    }
+   },
+   "#/components/messages/a.One/properties/six/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 21,
+     "column": 16
+    },
+    "end": {
+     "line": 21,
+     "column": 17
+    }
+   },
+   "#/components/messages/a.One/properties/six/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 21,
+     "column": 4
+    },
+    "end": {
+     "line": 21,
+     "column": 9
+    }
+   },
+   "#/components/messages/a.One/properties/seven": {
+    "file": "a.proto",
+    "start": {
+     "line": 24,
+     "column": 4
+    },
+    "end": {
+     "line": 24,
+     "column": 20
+    }
+   },
+   "#/components/messages/a.One/properties/seven/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 24,
+     "column": 18
+    },
+    "end": {
+     "line": 24,
+     "column": 19
+    }
+   },
+   "#/components/messages/a.One/properties/seven/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 24,
+     "column": 4
+    },
+    "end": {
+     "line": 24,
+     "column": 9
+    }
+   },
+   "#/components/messages/a.One/oneofs/success": {
+    "file": "a.proto",
+    "start": {
+     "line": 5,
+     "column": 2
+    },
+    "end": {
+     "line": 7,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.One/oneofs/success_two": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 2
+    },
+    "end": {
+     "line": 10,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.One/oneofs/Fail": {
+    "file": "a.proto",
+    "start": {
+     "line": 11,
+     "column": 2
+    },
+    "end": {
+     "line": 13,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.One/oneofs/FailTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 14,
+     "column": 2
+    },
+    "end": {
+     "line": 16,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.One/oneofs/failThree": {
+    "file": "a.proto",
+    "start": {
+     "line": 17,
+     "column": 2
+    },
+    "end": {
+     "line": 19,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.One/oneofs/fail_four_": {
+    "file": "a.proto",
+    "start": {
+     "line": 20,
+     "column": 2
+    },
+    "end": {
+     "line": 22,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.One/oneofs/_fail_five": {
+    "file": "a.proto",
+    "start": {
+     "line": 23,
+     "column": 2
+    },
+    "end": {
+     "line": 25,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.One": {
+    "file": "a.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 26,
+     "column": 1
+    }
+   },
+   "#/components/messages/a.Two": {
+    "file": "a.proto",
+    "start": {
+     "line": 28,
+     "column": 0
+    },
+    "end": {
+     "line": 75,
+     "column": 1
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/one": {
+    "file": "a.proto",
+    "start": {
+     "line": 54,
+     "column": 6
+    },
+    "end": {
+     "line": 54,
+     "column": 20
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/one/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 54,
+     "column": 18
+    },
+    "end": {
+     "line": 54,
+     "column": 19
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/one/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 54,
+     "column": 6
+    },
+    "end": {
+     "line": 54,
+     "column": 11
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/two": {
+    "file": "a.proto",
+    "start": {
+     "line": 57,
+     "column": 6
+    },
+    "end": {
+     "line": 57,
+     "column": 20
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/two/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 57,
+     "column": 18
+    },
+    "end": {
+     "line": 57,
+     "column": 19
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/two/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 57,
+     "column": 6
+    },
+    "end": {
+     "line": 57,
+     "column": 11
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/three": {
+    "file": "a.proto",
+    "start": {
+     "line": 60,
+     "column": 6
+    },
+    "end": {
+     "line": 60,
+     "column": 22
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/three/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 60,
+     "column": 20
+    },
+    "end": {
+     "line": 60,
+     "column": 21
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/three/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 60,
+     "column": 6
+    },
+    "end": {
+     "line": 60,
+     "column": 11
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/four": {
+    "file": "a.proto",
+    "start": {
+     "line": 63,
+     "column": 6
+    },
+    "end": {
+     "line": 63,
+     "column": 21
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/four/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 63,
+     "column": 19
+    },
+    "end": {
+     "line": 63,
+     "column": 20
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/four/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 63,
+     "column": 6
+    },
+    "end": {
+     "line": 63,
+     "column": 11
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/five": {
+    "file": "a.proto",
+    "start": {
+     "line": 66,
+     "column": 6
+    },
+    "end": {
+     "line": 66,
+     "column": 21
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/five/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 66,
+     "column": 19
+    },
+    "end": {
+     "line": 66,
+     "column": 20
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/five/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 66,
+     "column": 6
+    },
+    "end": {
+     "line": 66,
+     "column": 11
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/six": {
+    "file": "a.proto",
+    "start": {
+     "line": 69,
+     "column": 6
+    },
+    "end": {
+     "line": 69,
+     "column": 20
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/six/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 69,
+     "column": 18
+    },
+    "end": {
+     "line": 69,
+     "column": 19
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/six/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 69,
+     "column": 6
+    },
+    "end": {
+     "line": 69,
+     "column": 11
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/seven": {
+    "file": "a.proto",
+    "start": {
+     "line": 72,
+     "column": 6
+    },
+    "end": {
+     "line": 72,
+     "column": 22
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/seven/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 72,
+     "column": 20
+    },
+    "end": {
+     "line": 72,
+     "column": 21
+    }
+   },
+   "#/components/messages/a.Two.Three/properties/seven/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 72,
+     "column": 6
+    },
+    "end": {
+     "line": 72,
+     "column": 11
+    }
+   },
+   "#/components/messages/a.Two.Three/oneofs/success": {
+    "file": "a.proto",
+    "start": {
+     "line": 53,
+     "column": 4
+    },
+    "end": {
+     "line": 55,
+     "column": 5
+    }
+   },
+   "#/components/messages/a.Two.Three/oneofs/success_two": {
+    "file": "a.proto",
+    "start": {
+     "line": 56,
+     "column": 4
+    },
+    "end": {
+     "line": 58,
+     "column": 5
+    }
+   },
+   "#/components/messages/a.Two.Three/oneofs/Fail": {
+    "file": "a.proto",
+    "start": {
+     "line": 59,
+     "column": 4
+    },
+    "end": {
+     "line": 61,
+     "column": 5
+    }
+   },
+   "#/components/messages/a.Two.Three/oneofs/FailTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 62,
+     "column": 4
+    },
+    "end": {
+     "line": 64,
+     "column": 5
+    }
+   },
+   "#/components/messages/a.Two.Three/oneofs/failThree": {
+    "file": "a.proto",
+    "start": {
+     "line": 65,
+     "column": 4
+    },
+    "end": {
+     "line": 67,
+     "column": 5
+    }
+   },
+   "#/components/messages/a.Two.Three/oneofs/fail_four_": {
+    "file": "a.proto",
+    "start": {
+     "line": 68,
+     "column": 4
+    },
+    "end": {
+     "line": 70,
+     "column": 5
+    }
+   },
+   "#/components/messages/a.Two.Three/oneofs/_fail_five": {
+    "file": "a.proto",
+    "start": {
+     "line": 71,
+     "column": 4
+    },
+    "end": {
+     "line": 73,
+     "column": 5
+    }
+   },
+   "#/components/messages/a.Two.Three": {
+    "file": "a.proto",
+    "start": {
+     "line": 29,
+     "column": 2
+    },
+    "end": {
+     "line": 74,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/one": {
+    "file": "a.proto",
+    "start": {
+     "line": 32,
+     "column": 8
+    },
+    "end": {
+     "line": 32,
+     "column": 22
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/one/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 32,
+     "column": 20
+    },
+    "end": {
+     "line": 32,
+     "column": 21
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/one/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 32,
+     "column": 8
+    },
+    "end": {
+     "line": 32,
+     "column": 13
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/two": {
+    "file": "a.proto",
+    "start": {
+     "line": 35,
+     "column": 8
+    },
+    "end": {
+     "line": 35,
+     "column": 22
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/two/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 35,
+     "column": 20
+    },
+    "end": {
+     "line": 35,
+     "column": 21
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/two/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 35,
+     "column": 8
+    },
+    "end": {
+     "line": 35,
+     "column": 13
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/three": {
+    "file": "a.proto",
+    "start": {
+     "line": 38,
+     "column": 8
+    },
+    "end": {
+     "line": 38,
+     "column": 24
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/three/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 38,
+     "column": 22
+    },
+    "end": {
+     "line": 38,
+     "column": 23
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/three/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 38,
+     "column": 8
+    },
+    "end": {
+     "line": 38,
+     "column": 13
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/four": {
+    "file": "a.proto",
+    "start": {
+     "line": 41,
+     "column": 8
+    },
+    "end": {
+     "line": 41,
+     "column": 23
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/four/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 41,
+     "column": 21
+    },
+    "end": {
+     "line": 41,
+     "column": 22
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/four/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 41,
+     "column": 8
+    },
+    "end": {
+     "line": 41,
+     "column": 13
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/five": {
+    "file": "a.proto",
+    "start": {
+     "line": 44,
+     "column": 8
+    },
+    "end": {
+     "line": 44,
+     "column": 23
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/five/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 44,
+     "column": 21
+    },
+    "end": {
+     "line": 44,
+     "column": 22
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/five/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 44,
+     "column": 8
+    },
+    "end": {
+     "line": 44,
+     "column": 13
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/six": {
+    "file": "a.proto",
+    "start": {
+     "line": 47,
+     "column": 8
+    },
+    "end": {
+     "line": 47,
+     "column": 22
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/six/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 47,
+     "column": 20
+    },
+    "end": {
+     "line": 47,
+     "column": 21
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/six/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 47,
+     "column": 8
+    },
+    "end": {
+     "line": 47,
+     "column": 13
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/seven": {
+    "file": "a.proto",
+    "start": {
+     "line": 50,
+     "column": 8
+    },
+    "end": {
+     "line": 50,
+     "column": 24
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/seven/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 50,
+     "column": 22
+    },
+    "end": {
+     "line": 50,
+     "column": 23
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/properties/seven/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 50,
+     "column": 8
+    },
+    "end": {
+     "line": 50,
+     "column": 13
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/oneofs/success": {
+    "file": "a.proto",
+    "start": {
+     "line": 31,
+     "column": 6
+    },
+    "end": {
+     "line": 33,
+     "column": 7
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/oneofs/success_two": {
+    "file": "a.proto",
+    "start": {
+     "line": 34,
+     "column": 6
+    },
+    "end": {
+     "line": 36,
+     "column": 7
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/oneofs/Fail": {
+    "file": "a.proto",
+    "start": {
+     "line": 37,
+     "column": 6
+    },
+    "end": {
+     "line": 39,
+     "column": 7
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/oneofs/FailTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 40,
+     "column": 6
+    },
+    "end": {
+     "line": 42,
+     "column": 7
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/oneofs/failThree": {
+    "file": "a.proto",
+    "start": {
+     "line": 43,
+     "column": 6
+    },
+    "end": {
+     "line": 45,
+     "column": 7
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/oneofs/fail_four_": {
+    "file": "a.proto",
+    "start": {
+     "line": 46,
+     "column": 6
+    },
+    "end": {
+     "line": 48,
+     "column": 7
+    }
+   },
+   "#/components/messages/a.Two.Three.Four/oneofs/_fail_five": {
+    "file": "a.proto",
+    "start": {
+     "line": 49,
+     "column": 6
+    },
+    "end": {
+     "line": 51,
+     "column": 7
+    }
+   },
+   "#/components/messages/a.Two.Three.Four": {
+    "file": "a.proto",
+    "start": {
+     "line": 30,
+     "column": 4
+    },
+    "end": {
+     "line": 52,
+     "column": 5
+    }
+   },
+   "#/components/messages/a.Three/properties/one": {
+    "file": "a.proto",
+    "start": {
+     "line": 85,
+     "column": 2
+    },
+    "end": {
+     "line": 85,
+     "column": 26
+    }
+   },
+   "#/components/messages/a.Three/properties/one/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 85,
+     "column": 24
+    },
+    "end": {
+     "line": 85,
+     "column": 25
+    }
+   },
+   "#/components/messages/a.Three/properties/one/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 85,
+     "column": 11
+    },
+    "end": {
+     "line": 85,
+     "column": 17
+    }
+   },
+   "#/components/messages/a.Three/properties/one/presence": {
+    "file": "a.proto",
+    "start": {
+     "line": 85,
+     "column": 2
+    },
+    "end": {
+     "line": 85,
+     "column": 10
+    }
+   },
+   "#/components/messages/a.Three": {
+    "file": "a.proto",
+    "start": {
+     "line": 78,
+     "column": 0
+    },
+    "end": {
+     "line": 86,
+     "column": 1
+    }
+   },
+   "#/components/messages/a.Three.Four/properties/one": {
+    "file": "a.proto",
+    "start": {
+     "line": 83,
+     "column": 4
+    },
+    "end": {
+     "line": 83,
+     "column": 28
+    }
+   },
+   "#/components/messages/a.Three.Four/properties/one/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 83,
+     "column": 26
+    },
+    "end": {
+     "line": 83,
+     "column": 27
+    }
+   },
+   "#/components/messages/a.Three.Four/properties/one/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 83,
+     "column": 13
+    },
+    "end": {
+     "line": 83,
+     "column": 19
+    }
+   },
+   "#/components/messages/a.Three.Four/properties/one/presence": {
+    "file": "a.proto",
+    "start": {
+     "line": 83,
+     "column": 4
+    },
+    "end": {
+     "line": 83,
+     "column": 12
+    }
+   },
+   "#/components/messages/a.Three.Four": {
+    "file": "a.proto",
+    "start": {
+     "line": 79,
+     "column": 2
+    },
+    "end": {
+     "line": 84,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.Three.Four.Five/properties/one": {
+    "file": "a.proto",
+    "start": {
+     "line": 81,
+     "column": 6
+    },
+    "end": {
+     "line": 81,
+     "column": 30
+    }
+   },
+   "#/components/messages/a.Three.Four.Five/properties/one/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 81,
+     "column": 28
+    },
+    "end": {
+     "line": 81,
+     "column": 29
+    }
+   },
+   "#/components/messages/a.Three.Four.Five/properties/one/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 81,
+     "column": 15
+    },
+    "end": {
+     "line": 81,
+     "column": 21
+    }
+   },
+   "#/components/messages/a.Three.Four.Five/properties/one/presence": {
+    "file": "a.proto",
+    "start": {
+     "line": 81,
+     "column": 6
+    },
+    "end": {
+     "line": 81,
+     "column": 14
+    }
+   },
+   "#/components/messages/a.Three.Four.Five": {
+    "file": "a.proto",
+    "start": {
+     "line": 80,
+     "column": 4
+    },
+    "end": {
+     "line": 82,
+     "column": 5
+    }
+   },
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 86,
+     "column": 1
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   }
+  },
+  "ownFiles": [
+   "a.proto"
+  ],
+  "lintedFiles": [
+   "a.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 12,
+    "startColumn": 9,
+    "endLine": 12,
+    "endColumn": 13
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 15,
+    "startColumn": 9,
+    "endLine": 15,
+    "endColumn": 16
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 18,
+    "startColumn": 9,
+    "endLine": 18,
+    "endColumn": 18
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 21,
+    "startColumn": 9,
+    "endLine": 21,
+    "endColumn": 19
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 24,
+    "startColumn": 9,
+    "endLine": 24,
+    "endColumn": 19
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 38,
+    "startColumn": 13,
+    "endLine": 38,
+    "endColumn": 17
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 41,
+    "startColumn": 13,
+    "endLine": 41,
+    "endColumn": 20
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 44,
+    "startColumn": 13,
+    "endLine": 44,
+    "endColumn": 22
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 47,
+    "startColumn": 13,
+    "endLine": 47,
+    "endColumn": 23
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 50,
+    "startColumn": 13,
+    "endLine": 50,
+    "endColumn": 23
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 60,
+    "startColumn": 11,
+    "endLine": 60,
+    "endColumn": 15
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 63,
+    "startColumn": 11,
+    "endLine": 63,
+    "endColumn": 18
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 66,
+    "startColumn": 11,
+    "endLine": 66,
+    "endColumn": 20
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 69,
+    "startColumn": 11,
+    "endLine": 69,
+    "endColumn": 21
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 72,
+    "startColumn": 11,
+    "endLine": 72,
+    "endColumn": 21
+   }
+  ]
+ }
+}

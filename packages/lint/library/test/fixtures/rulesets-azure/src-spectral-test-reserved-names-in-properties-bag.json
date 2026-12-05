@@ -1,0 +1,962 @@
+[
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should find no errors when no reserved name is present in the properties bag",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should find no errors when no reserved name is present in the properties bag"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {"properties":{"properties":{"type":"object","properties":{"provisioningState":{"type":"string"}}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should find errors when a reserved name references a model definition",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should find errors when a reserved name references a model definition"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {
+              "properties": {"properties":{"type":"object","properties":{"billingData":{"$ref":"#/definitions/BillingData"}}}}
+            },
+            "BillingData": {"type":"object","properties":{"amount":{"type":"number"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resource.properties.properties.properties.billingData"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'billingData' is not allowed in the resource properties bag."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'billingData' is not allowed in the resource properties bag.",
+          "path": ["definitions","Resource","properties","properties","properties","billingData"],
+          "severity": 0,
+          "range": {"start":{"line":9,"character":26},"end":{"line":10,"character":49}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should find errors when a reserved name is a primitive type",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should find errors when a reserved name is a primitive type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {"properties":{"properties":{"type":"object","properties":{"billingData":{"type":"string"}}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resource.properties.properties.properties.billingData"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'billingData' is not allowed in the resource properties bag."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'billingData' is not allowed in the resource properties bag.",
+          "path": ["definitions","Resource","properties","properties","properties","billingData"],
+          "severity": 0,
+          "range": {"start":{"line":9,"character":26},"end":{"line":10,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should find errors when a reserved name is an inline model",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should find errors when a reserved name is an inline model"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {"billingData":{"type":"object","properties":{"amount":{"type":"number"}}}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resource.properties.properties.properties.billingData"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'billingData' is not allowed in the resource properties bag."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'billingData' is not allowed in the resource properties bag.",
+          "path": ["definitions","Resource","properties","properties","properties","billingData"],
+          "severity": 0,
+          "range": {"start":{"line":9,"character":26},"end":{"line":13,"character":34}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should be case-insensitive when matching a reserved name",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should be case-insensitive when matching a reserved name"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {
+              "properties": {
+                "properties": {"type":"object","properties":{"BillingData":{"type":"string"},"BILLINGDATA":{"type":"string"}}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resource.properties.properties.properties.BillingData"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resource.properties.properties.properties.BILLINGDATA"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'BillingData' is not allowed in the resource properties bag."],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'BILLINGDATA' is not allowed in the resource properties bag."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'BillingData' is not allowed in the resource properties bag.",
+          "path": ["definitions","Resource","properties","properties","properties","BillingData"],
+          "severity": 0,
+          "range": {"start":{"line":9,"character":26},"end":{"line":10,"character":30}}
+        },
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'BILLINGDATA' is not allowed in the resource properties bag.",
+          "path": ["definitions","Resource","properties","properties","properties","BILLINGDATA"],
+          "severity": 0,
+          "range": {"start":{"line":12,"character":26},"end":{"line":13,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should not flag properties that only contain a reserved name as a substring",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should not flag properties that only contain a reserved name as a substring"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {"properties":{"properties":{"type":"object","properties":{"billingDataId":{"type":"string"}}}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should find errors when a reserved name is in a referenced properties definition",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should find errors when a reserved name is in a referenced properties definition"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {"properties":{"properties":{"$ref":"#/definitions/ResourceProperties"}}},
+            "ResourceProperties": {"type":"object","properties":{"billingData":{"type":"string"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resource.properties.properties.properties.billingData"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'billingData' is not allowed in the resource properties bag."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'billingData' is not allowed in the resource properties bag.",
+          "path": ["definitions","Resource","properties","properties","properties","billingData"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should find errors when a reserved name is nested inside another property definition",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should find errors when a reserved name is nested inside another property definition"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {"nested":{"type":"object","properties":{"billingData":{"type":"string"}}}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resource.properties.properties.properties.nested.properties.billingData"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'billingData' is not allowed in the resource properties bag."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'billingData' is not allowed in the resource properties bag.",
+          "path": [
+            "definitions",
+            "Resource",
+            "properties",
+            "properties",
+            "properties",
+            "nested",
+            "properties",
+            "billingData"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":12,"character":30},"end":{"line":13,"character":34}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should not flag a reserved name defined as a top-level property outside the properties bag",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should not flag a reserved name defined as a top-level property outside the properties bag"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {
+              "properties": {
+                "properties": {"type":"object","properties":{"provisioningState":{"type":"string"}}},
+                "billingData": {"type":"string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should not flag reserved names that appear inside non-structural schema metadata",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should not flag reserved names that appear inside non-structural schema metadata"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "config": {
+                      "type": "object",
+                      "default": {"billingData":"someDefaultValue"},
+                      "enum": [{"billingData":1}],
+                      "x-ms-metadata": {"billingData":true}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should find errors when a reserved name is defined via allOf composition",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should find errors when a reserved name is defined via allOf composition"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {
+              "properties": {"properties":{"allOf":[{"type":"object","properties":{"billingData":{"type":"string"}}}]}}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resource.properties.properties.allOf.0.properties.billingData"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'billingData' is not allowed in the resource properties bag."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'billingData' is not allowed in the resource properties bag.",
+          "path": ["definitions","Resource","properties","properties","allOf","0","properties","billingData"],
+          "severity": 0,
+          "range": {"start":{"line":11,"character":30},"end":{"line":12,"character":34}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should find errors when a reserved name is defined in array items",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should find errors when a reserved name is defined in array items"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {"list":{"type":"array","items":{"type":"object","properties":{"billingData":{"type":"string"}}}}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resource.properties.properties.properties.list.items.properties.billingData"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'billingData' is not allowed in the resource properties bag."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'billingData' is not allowed in the resource properties bag.",
+          "path": [
+            "definitions",
+            "Resource",
+            "properties",
+            "properties",
+            "properties",
+            "list",
+            "items",
+            "properties",
+            "billingData"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":14,"character":32},"end":{"line":15,"character":36}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should find errors when a reserved name is defined in tuple-style array items",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should find errors when a reserved name is defined in tuple-style array items"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "tuple": {"type":"array","items":[{"type":"object","properties":{"billingData":{"type":"string"}}}]}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["definitions.Resource.properties.properties.properties.tuple.items.0.properties.billingData"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'billingData' is not allowed in the resource properties bag."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'billingData' is not allowed in the resource properties bag.",
+          "path": [
+            "definitions",
+            "Resource",
+            "properties",
+            "properties",
+            "properties",
+            "tuple",
+            "items",
+            "0",
+            "properties",
+            "billingData"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":15,"character":34},"end":{"line":16,"character":38}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/reserved-names-in-properties-bag/ReservedNamesInPropertiesBag should find errors when a reserved name is defined in additionalProperties",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/reserved-names-in-properties-bag.test.ts",
+      "case": "ReservedNamesInPropertiesBag should find errors when a reserved name is defined in additionalProperties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ReservedNamesInPropertiesBag":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {},
+          "definitions": {
+            "Resource": {
+              "properties": {
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "map": {
+                      "type": "object",
+                      "additionalProperties": {"type":"object","properties":{"billingData":{"type":"string"}}}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "definitions.Resource.properties.properties.properties.map.additionalProperties.properties.billingData"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Reserved property name 'billingData' is not allowed in the resource properties bag."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ReservedNamesInPropertiesBag",
+          "message": "Reserved property name 'billingData' is not allowed in the resource properties bag.",
+          "path": [
+            "definitions",
+            "Resource",
+            "properties",
+            "properties",
+            "properties",
+            "map",
+            "additionalProperties",
+            "properties",
+            "billingData"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":14,"character":32},"end":{"line":15,"character":36}}
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,66 @@
+asyncapi: 3.0.0
+info:
+  title: Async three
+  version: '1'
+  tags:
+    - name: zeta
+    - $ref: '#/components/tags/alpha'
+servers:
+  prod:
+    host: broker.example.com/
+    pathname: /v1/
+    protocol: mqtt
+    security:
+      - $ref: '#/components/securitySchemes/oauth'
+      - $ref: '#/components/schemas/NotAScheme'
+    tags:
+      - name: s
+  open:
+    host: localhost:{port}
+    protocol: mqtt
+channels:
+  users:
+    address: users
+    servers:
+      - $ref: '#/servers/open'
+    messages:
+      user:
+        payload: {type: string}
+        tags:
+          - name: zeta
+operations:
+  onUser:
+    action: receive
+    channel:
+      $ref: '#/channels/users'
+    security:
+      - $ref: '#/components/securitySchemes/oauth'
+      - $ref: '#/components/securitySchemes/missing'
+    tags:
+      - name: zeta
+  secured:
+    action: send
+    channel:
+      $ref: '#/channels/users'
+    traits:
+      - security:
+          - $ref: '#/components/securitySchemes/key'
+components:
+  tags:
+    alpha:
+      name: alpha
+  schemas:
+    NotAScheme: {type: string}
+  securitySchemes:
+    key:
+      type: httpApiKey
+      name: k
+      in: header
+    oauth:
+      type: oauth2
+      scopes: [read, write]
+      flows:
+        implicit:
+          authorizationUrl: https://a.test
+          availableScopes:
+            read: read

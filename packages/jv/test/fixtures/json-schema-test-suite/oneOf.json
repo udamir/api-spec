@@ -1,0 +1,547 @@
+[
+ {
+  "id": "json-schema-test-suite/oneOf.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "oneOf",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "oneOf": [
+    {
+     "type": "integer"
+    },
+    {
+     "minimum": 2
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "first oneOf valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "second oneOf valid",
+    "data": 2.5,
+    "valid": true
+   },
+   {
+    "description": "both oneOf valid",
+    "data": 3,
+    "valid": false
+   },
+   {
+    "description": "neither oneOf valid",
+    "data": 1.5,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/oneOf.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "oneOf with base schema",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "string",
+   "oneOf": [
+    {
+     "minLength": 2
+    },
+    {
+     "maxLength": 4
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "mismatch base schema",
+    "data": 3,
+    "valid": false
+   },
+   {
+    "description": "one oneOf valid",
+    "data": "foobar",
+    "valid": true
+   },
+   {
+    "description": "both oneOf valid",
+    "data": "foo",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/oneOf.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "oneOf with boolean schemas, all true",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "oneOf": [
+    true,
+    true,
+    true
+   ]
+  },
+  "cases": [
+   {
+    "description": "any value is invalid",
+    "data": "foo",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/oneOf.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "oneOf with boolean schemas, one true",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "oneOf": [
+    true,
+    false,
+    false
+   ]
+  },
+  "cases": [
+   {
+    "description": "any value is valid",
+    "data": "foo",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/oneOf.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "oneOf with boolean schemas, more than one true",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "oneOf": [
+    true,
+    true,
+    false
+   ]
+  },
+  "cases": [
+   {
+    "description": "any value is invalid",
+    "data": "foo",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/oneOf.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "oneOf with boolean schemas, all false",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "oneOf": [
+    false,
+    false,
+    false
+   ]
+  },
+  "cases": [
+   {
+    "description": "any value is invalid",
+    "data": "foo",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/oneOf.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "oneOf complex types",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "oneOf": [
+    {
+     "properties": {
+      "bar": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "bar"
+     ]
+    },
+    {
+     "properties": {
+      "foo": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "foo"
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "first oneOf valid (complex)",
+    "data": {
+     "bar": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "second oneOf valid (complex)",
+    "data": {
+     "foo": "baz"
+    },
+    "valid": true
+   },
+   {
+    "description": "both oneOf valid (complex)",
+    "data": {
+     "foo": "baz",
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "neither oneOf valid (complex)",
+    "data": {
+     "foo": 2,
+     "bar": "quux"
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/oneOf.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "oneOf with empty schema",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "oneOf": [
+    {
+     "type": "number"
+    },
+    {}
+   ]
+  },
+  "cases": [
+   {
+    "description": "one valid - valid",
+    "data": "foo",
+    "valid": true
+   },
+   {
+    "description": "both valid - invalid",
+    "data": 123,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/oneOf.json#8",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "oneOf with required",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "object",
+   "oneOf": [
+    {
+     "required": [
+      "foo",
+      "bar"
+     ]
+    },
+    {
+     "required": [
+      "foo",
+      "baz"
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "both invalid - invalid",
+    "data": {
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "first valid - valid",
+    "data": {
+     "foo": 1,
+     "bar": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "second valid - valid",
+    "data": {
+     "foo": 1,
+     "baz": 3
+    },
+    "valid": true
+   },
+   {
+    "description": "both valid - invalid",
+    "data": {
+     "foo": 1,
+     "bar": 2,
+     "baz": 3
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/oneOf.json#9",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "oneOf with missing optional property",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "oneOf": [
+    {
+     "properties": {
+      "bar": {},
+      "baz": {}
+     },
+     "required": [
+      "bar"
+     ]
+    },
+    {
+     "properties": {
+      "foo": {}
+     },
+     "required": [
+      "foo"
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "first oneOf valid",
+    "data": {
+     "bar": 8
+    },
+    "valid": true
+   },
+   {
+    "description": "second oneOf valid",
+    "data": {
+     "foo": "foo"
+    },
+    "valid": true
+   },
+   {
+    "description": "both oneOf valid",
+    "data": {
+     "foo": "foo",
+     "bar": 8
+    },
+    "valid": false
+   },
+   {
+    "description": "neither oneOf valid",
+    "data": {
+     "baz": "quux"
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/oneOf.json#10",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/oneOf.json"
+  },
+  "type": "validate",
+  "description": "nested oneOf, to check validation semantics",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "oneOf": [
+    {
+     "oneOf": [
+      {
+       "type": "null"
+      }
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "null is valid",
+    "data": null,
+    "valid": true
+   },
+   {
+    "description": "anything non-null is invalid",
+    "data": 123,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

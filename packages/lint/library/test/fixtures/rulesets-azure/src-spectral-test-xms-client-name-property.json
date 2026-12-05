@@ -1,0 +1,101 @@
+[
+  {
+    "id": "azure-openapi-validator/xms-client-name-property/XmsClientNameProperty should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/xms-client-name-property.test.ts",
+      "case": "XmsClientNameProperty should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"XmsClientNameProperty":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "definitions": {
+            "item1": {
+              "properties": {"prop1":{"x-ms-client-name":"prop1","type":"string","format":"base64url","description":"name."}}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true}]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "XmsClientNameProperty",
+          "message": "Value of `x-ms-client-name` cannot be the same as Property/Model.",
+          "path": ["definitions","item1","properties","prop1","x-ms-client-name"],
+          "severity": 0,
+          "range": {"start":{"line":6,"character":30},"end":{"line":6,"character":37}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/xms-client-name-property/XmsClientNameProperty should pass check",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/xms-client-name-property.test.ts",
+      "case": "XmsClientNameProperty should pass check"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"XmsClientNameProperty":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "definitions": {
+            "item1": {
+              "properties": {
+                "prop1": {"x-ms-client-name":"prop","type":"string","format":"base64url","description":"name."},
+                "prop2": {"type":"string","format":"base64url","description":"name."}
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

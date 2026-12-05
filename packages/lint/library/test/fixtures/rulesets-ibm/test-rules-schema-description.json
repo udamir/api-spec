@@ -1,0 +1,428 @@
+[
+  {
+    "id": "ibm-openapi-validator/schema-description/Spectral rule: ibm-schema-description › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-description.test.js",
+      "case": "Spectral rule: ibm-schema-description › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-description/Spectral rule: ibm-schema-description › Should not yield errors › OneOf child schema with no description",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-description.test.js",
+      "case": "Spectral rule: ibm-schema-description › Should not yield errors › OneOf child schema with no description"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"remove","path":"/components/schemas/Soda/description"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-description/Spectral rule: ibm-schema-description › Should not yield errors › Schema with description in oneOf schemas",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-description.test.js",
+      "case": "Spectral rule: ibm-schema-description › Should not yield errors › Schema with description in oneOf schemas"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Drink/type"},
+          {"op":"remove","path":"/components/schemas/Drink/description"},
+          {"op":"remove","path":"/components/schemas/Drink/properties"},
+          {"op":"remove","path":"/components/schemas/Drink/discriminator"},
+          {"op":"remove","path":"/components/schemas/Drink/example"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-description/Spectral rule: ibm-schema-description › Should not yield errors › Schema with description in anyOf schemas",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-description.test.js",
+      "case": "Spectral rule: ibm-schema-description › Should not yield errors › Schema with description in anyOf schemas"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Drink/type"},
+          {"op":"remove","path":"/components/schemas/Drink/description"},
+          {"op":"remove","path":"/components/schemas/Drink/properties"},
+          {"op":"remove","path":"/components/schemas/Drink/oneOf"},
+          {"op":"remove","path":"/components/schemas/Drink/discriminator"},
+          {"op":"remove","path":"/components/schemas/Drink/example"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Drink/anyOf",
+            "value": [{"$ref":"#/components/schemas/Juice"},{"$ref":"#/components/schemas/Soda"}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-description/Spectral rule: ibm-schema-description › Should not yield errors › Array items schema with no description",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-description.test.js",
+      "case": "Spectral rule: ibm-schema-description › Should not yield errors › Array items schema with no description"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/get/responses/200/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/MovieNameList"
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/MovieNameList",
+            "value": {
+              "description": "A list response.",
+              "type": "object",
+              "properties": {"movieNames":{"description":"List of movie names.","type":"array","items":{"type":"string"}}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/schema-description/Spectral rule: ibm-schema-description › Should yield errors › Request body schema with no description",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-description.test.js",
+      "case": "Spectral rule: ibm-schema-description › Should yield errors › Request body schema with no description"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/requestBody/content/application~1json"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/requestBody/content/text~1html",
+            "value": {"schema":{"type":"string"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schemas should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.requestBody.content.text/html.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-description",
+          "message": "Schemas should have a non-empty description",
+          "path": ["paths","/v1/drinks","post","requestBody","content","text/html","schema"],
+          "severity": 1,
+          "range": {"start":{"line":49,"character":23},"end":{"line":50,"character":32}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-description/Spectral rule: ibm-schema-description › Should yield errors › Response schema with only spaces in the description",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-description.test.js",
+      "case": "Spectral rule: ibm-schema-description › Should yield errors › Response schema with only spaces in the description"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "remove",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/$ref"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/description",
+            "value": "      "
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/type",
+            "value": "object"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/400/content/application~1json/schema/properties",
+            "value": {
+              "errors": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 100,
+                "description": "The array of error entries associated with the error response",
+                "items": {"$ref":"#/components/schemas/Error"}
+              },
+              "trace": {"description":"The error trace information.","type":"string","format":"uuid"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schemas should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.400.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-description",
+          "message": "Schemas should have a non-empty description",
+          "path": ["paths","/v1/movies","post","responses","400","content","application/json","schema"],
+          "severity": 1,
+          "range": {"start":{"line":313,"character":25},"end":{"line":329,"character":38}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/schema-description/Spectral rule: ibm-schema-description › Should yield errors › Re-used oneOf child schema with no description",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/schema-description.test.js",
+      "case": "Spectral rule: ibm-schema-description › Should yield errors › Re-used oneOf child schema with no description"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-schema-description": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "schemaDescriptionExists",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Soda"
+          },
+          {"op":"remove","path":"/components/schemas/Soda/description"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-schema-description"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Schemas should have a non-empty description"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-schema-description",
+          "message": "Schemas should have a non-empty description",
+          "path": ["paths","/v1/drinks","post","responses","201","content","application/json","schema"],
+          "severity": 1,
+          "range": {"start":{"line":60,"character":25},"end":{"line":61,"character":53}}
+        }
+      ]
+    }
+  }
+]

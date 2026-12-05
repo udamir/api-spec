@@ -1,0 +1,31 @@
+swagger: '2.0'
+info:
+  title: Two
+  version: '1'
+  license: {name: MIT}
+host: api.example.com/
+tags:
+  - name: b
+  - name: a
+  - name: a
+securityDefinitions:
+  oauth:
+    type: oauth2
+    flow: implicit
+    authorizationUrl: https://a.test
+    scopes:
+      read: read
+paths:
+  /x:
+    get:
+      tags: [a, c]
+      security:
+        - oauth: [read, write]
+        - none: []
+      parameters:
+        - name: a
+          in: query
+          type: string
+      responses: {}
+    put:
+      responses: {}

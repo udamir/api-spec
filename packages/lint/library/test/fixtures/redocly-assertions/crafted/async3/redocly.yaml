@@ -1,0 +1,34 @@
+apis:
+  main:
+    root: ./asyncapi.yaml
+rules:
+  rule/channels:
+    subject: { type: NamedChannels }
+    assertions: { casing: camelCase }
+  rule/operations:
+    subject: { type: NamedOperations }
+    assertions: { pattern: "^(send|receive)" }
+  rule/reply:
+    subject: { type: OperationReply }
+    assertions: { required: [address] }
+  rule/servers:
+    subject: { type: ServerList }
+    assertions: { maxLength: 1 }
+  rule/messages:
+    subject: { type: MessageList }
+    where:
+      - subject: { type: Operation, property: action }
+        assertions: { const: send }
+    assertions: { minLength: 2 }
+  rule/payload:
+    subject: { type: MultiFormatSchema, property: type }
+    assertions: { const: object }
+  rule/info-tags:
+    subject: { type: TagList }
+    where:
+      - subject: { type: Info }
+        assertions: { defined: true }
+    assertions: { minLength: 2 }
+  rule/address:
+    subject: { type: Channel, property: address }
+    assertions: { notPattern: "\\{" }

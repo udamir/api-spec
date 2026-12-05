@@ -1,0 +1,692 @@
+{
+ "id": "buf/lint/package_same_option_value",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunPackageSameOptionValue",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/package_same_option_value"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "PACKAGE_SAME_CSHARP_NAMESPACE",
+    "PACKAGE_SAME_GO_PACKAGE",
+    "PACKAGE_SAME_JAVA_MULTIPLE_FILES",
+    "PACKAGE_SAME_JAVA_PACKAGE",
+    "PACKAGE_SAME_PHP_NAMESPACE",
+    "PACKAGE_SAME_RUBY_PACKAGE",
+    "PACKAGE_SAME_SWIFT_PREFIX"
+   ],
+   "allowCommentIgnores": false
+  },
+  "rules": [
+   "PACKAGE_SAME_CSHARP_NAMESPACE",
+   "PACKAGE_SAME_GO_PACKAGE",
+   "PACKAGE_SAME_JAVA_MULTIPLE_FILES",
+   "PACKAGE_SAME_JAVA_PACKAGE",
+   "PACKAGE_SAME_PHP_NAMESPACE",
+   "PACKAGE_SAME_RUBY_PACKAGE",
+   "PACKAGE_SAME_SWIFT_PREFIX"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a.proto": "syntax = \"proto3\";\n\npackage a;\n\noption csharp_namespace = \"foo\";\noption java_multiple_files = true;\noption java_package = \"foo\";\noption go_package = \"foo\";\noption php_namespace = \"foo\";\noption ruby_package = \"foo\";\noption swift_prefix = \"foo\";\n",
+  "b.proto": "syntax = \"proto3\";\n\npackage a;\n\noption csharp_namespace = \"bar\";\noption java_multiple_files = false;\noption java_package = \"bar\";\noption go_package = \"bar\";\noption php_namespace = \"bar\";\noption ruby_package = \"bar\";\noption swift_prefix = \"bar\";\n",
+  "sub/a.proto": "syntax = \"proto3\";\n\npackage a.b;\n\n// comment\noption csharp_namespace = \"foo\";\noption java_multiple_files = true;\noption java_package = \"foo\";\noption go_package = \"foo\";\noption php_namespace = \"foo\";\noption ruby_package = \"foo\";\noption swift_prefix = \"foo\";\n",
+  "sub/b.proto": "syntax = \"proto3\";\n\npackage a.b;\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a",
+     "options": {
+      "java_package": "foo",
+      "java_multiple_files": true,
+      "go_package": "foo",
+      "csharp_namespace": "foo",
+      "swift_prefix": "foo",
+      "php_namespace": "foo",
+      "ruby_package": "foo"
+     }
+    },
+    "b.proto": {
+     "syntax": "proto3",
+     "package": "a",
+     "options": {
+      "java_package": "bar",
+      "go_package": "bar",
+      "csharp_namespace": "bar",
+      "swift_prefix": "bar",
+      "php_namespace": "bar",
+      "ruby_package": "bar"
+     }
+    },
+    "sub/a.proto": {
+     "syntax": "proto3",
+     "package": "a.b",
+     "options": {
+      "java_package": "foo",
+      "java_multiple_files": true,
+      "go_package": "foo",
+      "csharp_namespace": "foo",
+      "swift_prefix": "foo",
+      "php_namespace": "foo",
+      "ruby_package": "foo"
+     }
+    },
+    "sub/b.proto": {
+     "syntax": "proto3",
+     "package": "a.b"
+    }
+   }
+  },
+  "sourceMap": {
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 10,
+     "column": 28
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   },
+   "#/files/a.proto/options/java_package": {
+    "file": "a.proto",
+    "start": {
+     "line": 6,
+     "column": 0
+    },
+    "end": {
+     "line": 6,
+     "column": 28
+    }
+   },
+   "#/files/a.proto/options/java_multiple_files": {
+    "file": "a.proto",
+    "start": {
+     "line": 5,
+     "column": 0
+    },
+    "end": {
+     "line": 5,
+     "column": 34
+    }
+   },
+   "#/files/a.proto/options/go_package": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 0
+    },
+    "end": {
+     "line": 7,
+     "column": 26
+    }
+   },
+   "#/files/a.proto/options/csharp_namespace": {
+    "file": "a.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 32
+    }
+   },
+   "#/files/a.proto/options/swift_prefix": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 0
+    },
+    "end": {
+     "line": 10,
+     "column": 28
+    }
+   },
+   "#/files/a.proto/options/php_namespace": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 0
+    },
+    "end": {
+     "line": 8,
+     "column": 29
+    }
+   },
+   "#/files/a.proto/options/ruby_package": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 0
+    },
+    "end": {
+     "line": 9,
+     "column": 28
+    }
+   },
+   "#/files/b.proto": {
+    "file": "b.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 10,
+     "column": 28
+    }
+   },
+   "#/files/b.proto/syntax": {
+    "file": "b.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/b.proto/package": {
+    "file": "b.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   },
+   "#/files/b.proto/options/java_package": {
+    "file": "b.proto",
+    "start": {
+     "line": 6,
+     "column": 0
+    },
+    "end": {
+     "line": 6,
+     "column": 28
+    }
+   },
+   "#/files/b.proto/options/go_package": {
+    "file": "b.proto",
+    "start": {
+     "line": 7,
+     "column": 0
+    },
+    "end": {
+     "line": 7,
+     "column": 26
+    }
+   },
+   "#/files/b.proto/options/csharp_namespace": {
+    "file": "b.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 32
+    }
+   },
+   "#/files/b.proto/options/swift_prefix": {
+    "file": "b.proto",
+    "start": {
+     "line": 10,
+     "column": 0
+    },
+    "end": {
+     "line": 10,
+     "column": 28
+    }
+   },
+   "#/files/b.proto/options/php_namespace": {
+    "file": "b.proto",
+    "start": {
+     "line": 8,
+     "column": 0
+    },
+    "end": {
+     "line": 8,
+     "column": 29
+    }
+   },
+   "#/files/b.proto/options/ruby_package": {
+    "file": "b.proto",
+    "start": {
+     "line": 9,
+     "column": 0
+    },
+    "end": {
+     "line": 9,
+     "column": 28
+    }
+   },
+   "#/files/sub~1a.proto": {
+    "file": "sub/a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 11,
+     "column": 28
+    }
+   },
+   "#/files/sub~1a.proto/syntax": {
+    "file": "sub/a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/sub~1a.proto/package": {
+    "file": "sub/a.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/sub~1a.proto/options/java_package": {
+    "file": "sub/a.proto",
+    "start": {
+     "line": 7,
+     "column": 0
+    },
+    "end": {
+     "line": 7,
+     "column": 28
+    }
+   },
+   "#/files/sub~1a.proto/options/java_multiple_files": {
+    "file": "sub/a.proto",
+    "start": {
+     "line": 6,
+     "column": 0
+    },
+    "end": {
+     "line": 6,
+     "column": 34
+    }
+   },
+   "#/files/sub~1a.proto/options/go_package": {
+    "file": "sub/a.proto",
+    "start": {
+     "line": 8,
+     "column": 0
+    },
+    "end": {
+     "line": 8,
+     "column": 26
+    }
+   },
+   "#/files/sub~1a.proto/options/csharp_namespace": {
+    "file": "sub/a.proto",
+    "start": {
+     "line": 5,
+     "column": 0
+    },
+    "end": {
+     "line": 5,
+     "column": 32
+    }
+   },
+   "#/files/sub~1a.proto/options/swift_prefix": {
+    "file": "sub/a.proto",
+    "start": {
+     "line": 11,
+     "column": 0
+    },
+    "end": {
+     "line": 11,
+     "column": 28
+    }
+   },
+   "#/files/sub~1a.proto/options/php_namespace": {
+    "file": "sub/a.proto",
+    "start": {
+     "line": 9,
+     "column": 0
+    },
+    "end": {
+     "line": 9,
+     "column": 29
+    }
+   },
+   "#/files/sub~1a.proto/options/ruby_package": {
+    "file": "sub/a.proto",
+    "start": {
+     "line": 10,
+     "column": 0
+    },
+    "end": {
+     "line": 10,
+     "column": 28
+    }
+   },
+   "#/files/sub~1b.proto": {
+    "file": "sub/b.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/sub~1b.proto/syntax": {
+    "file": "sub/b.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/sub~1b.proto/package": {
+    "file": "sub/b.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   }
+  },
+  "ownFiles": [
+   "a.proto",
+   "b.proto",
+   "sub/a.proto",
+   "sub/b.proto"
+  ],
+  "lintedFiles": [
+   "a.proto",
+   "b.proto",
+   "sub/a.proto",
+   "sub/b.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "PACKAGE_SAME_CSHARP_NAMESPACE",
+    "file": "a.proto",
+    "startLine": 5,
+    "startColumn": 1,
+    "endLine": 5,
+    "endColumn": 33
+   },
+   {
+    "code": "PACKAGE_SAME_JAVA_MULTIPLE_FILES",
+    "file": "a.proto",
+    "startLine": 6,
+    "startColumn": 1,
+    "endLine": 6,
+    "endColumn": 35
+   },
+   {
+    "code": "PACKAGE_SAME_JAVA_PACKAGE",
+    "file": "a.proto",
+    "startLine": 7,
+    "startColumn": 1,
+    "endLine": 7,
+    "endColumn": 29
+   },
+   {
+    "code": "PACKAGE_SAME_GO_PACKAGE",
+    "file": "a.proto",
+    "startLine": 8,
+    "startColumn": 1,
+    "endLine": 8,
+    "endColumn": 27
+   },
+   {
+    "code": "PACKAGE_SAME_PHP_NAMESPACE",
+    "file": "a.proto",
+    "startLine": 9,
+    "startColumn": 1,
+    "endLine": 9,
+    "endColumn": 30
+   },
+   {
+    "code": "PACKAGE_SAME_RUBY_PACKAGE",
+    "file": "a.proto",
+    "startLine": 10,
+    "startColumn": 1,
+    "endLine": 10,
+    "endColumn": 29
+   },
+   {
+    "code": "PACKAGE_SAME_SWIFT_PREFIX",
+    "file": "a.proto",
+    "startLine": 11,
+    "startColumn": 1,
+    "endLine": 11,
+    "endColumn": 29
+   },
+   {
+    "code": "PACKAGE_SAME_CSHARP_NAMESPACE",
+    "file": "b.proto",
+    "startLine": 5,
+    "startColumn": 1,
+    "endLine": 5,
+    "endColumn": 33
+   },
+   {
+    "code": "PACKAGE_SAME_JAVA_MULTIPLE_FILES",
+    "file": "b.proto",
+    "startLine": 6,
+    "startColumn": 1,
+    "endLine": 6,
+    "endColumn": 36
+   },
+   {
+    "code": "PACKAGE_SAME_JAVA_PACKAGE",
+    "file": "b.proto",
+    "startLine": 7,
+    "startColumn": 1,
+    "endLine": 7,
+    "endColumn": 29
+   },
+   {
+    "code": "PACKAGE_SAME_GO_PACKAGE",
+    "file": "b.proto",
+    "startLine": 8,
+    "startColumn": 1,
+    "endLine": 8,
+    "endColumn": 27
+   },
+   {
+    "code": "PACKAGE_SAME_PHP_NAMESPACE",
+    "file": "b.proto",
+    "startLine": 9,
+    "startColumn": 1,
+    "endLine": 9,
+    "endColumn": 30
+   },
+   {
+    "code": "PACKAGE_SAME_RUBY_PACKAGE",
+    "file": "b.proto",
+    "startLine": 10,
+    "startColumn": 1,
+    "endLine": 10,
+    "endColumn": 29
+   },
+   {
+    "code": "PACKAGE_SAME_SWIFT_PREFIX",
+    "file": "b.proto",
+    "startLine": 11,
+    "startColumn": 1,
+    "endLine": 11,
+    "endColumn": 29
+   },
+   {
+    "code": "PACKAGE_SAME_CSHARP_NAMESPACE",
+    "file": "sub/a.proto",
+    "startLine": 6,
+    "startColumn": 1,
+    "endLine": 6,
+    "endColumn": 33
+   },
+   {
+    "code": "PACKAGE_SAME_JAVA_MULTIPLE_FILES",
+    "file": "sub/a.proto",
+    "startLine": 7,
+    "startColumn": 1,
+    "endLine": 7,
+    "endColumn": 35
+   },
+   {
+    "code": "PACKAGE_SAME_JAVA_PACKAGE",
+    "file": "sub/a.proto",
+    "startLine": 8,
+    "startColumn": 1,
+    "endLine": 8,
+    "endColumn": 29
+   },
+   {
+    "code": "PACKAGE_SAME_GO_PACKAGE",
+    "file": "sub/a.proto",
+    "startLine": 9,
+    "startColumn": 1,
+    "endLine": 9,
+    "endColumn": 27
+   },
+   {
+    "code": "PACKAGE_SAME_PHP_NAMESPACE",
+    "file": "sub/a.proto",
+    "startLine": 10,
+    "startColumn": 1,
+    "endLine": 10,
+    "endColumn": 30
+   },
+   {
+    "code": "PACKAGE_SAME_RUBY_PACKAGE",
+    "file": "sub/a.proto",
+    "startLine": 11,
+    "startColumn": 1,
+    "endLine": 11,
+    "endColumn": 29
+   },
+   {
+    "code": "PACKAGE_SAME_SWIFT_PREFIX",
+    "file": "sub/a.proto",
+    "startLine": 12,
+    "startColumn": 1,
+    "endLine": 12,
+    "endColumn": 29
+   },
+   {
+    "code": "PACKAGE_SAME_CSHARP_NAMESPACE",
+    "file": "sub/b.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   },
+   {
+    "code": "PACKAGE_SAME_GO_PACKAGE",
+    "file": "sub/b.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   },
+   {
+    "code": "PACKAGE_SAME_JAVA_MULTIPLE_FILES",
+    "file": "sub/b.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   },
+   {
+    "code": "PACKAGE_SAME_JAVA_PACKAGE",
+    "file": "sub/b.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   },
+   {
+    "code": "PACKAGE_SAME_PHP_NAMESPACE",
+    "file": "sub/b.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   },
+   {
+    "code": "PACKAGE_SAME_RUBY_PACKAGE",
+    "file": "sub/b.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   },
+   {
+    "code": "PACKAGE_SAME_SWIFT_PREFIX",
+    "file": "sub/b.proto",
+    "startLine": null,
+    "startColumn": null,
+    "endLine": null,
+    "endColumn": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,244 @@
+[
+ {
+  "id": "parser-js/asyncapi2-unused-securityScheme#0",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-unused-securityScheme.spec.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-unused-securityScheme",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi2-unused-securityScheme": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"servers\": {\n    \"someServer\": {\n      \"security\": [\n        {\n          \"someScheme1\": []\n        }\n      ]\n    }\n  },\n  \"channels\": {\n    \"someChannel\": {\n      \"publish\": {\n        \"security\": [\n          {\n            \"someScheme2\": []\n          }\n        ]\n      }\n    }\n  },\n  \"components\": {\n    \"securitySchemes\": {\n      \"someScheme1\": {},\n      \"someScheme2\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-unused-securityScheme",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "subset",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-unused-securityScheme#1",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-unused-securityScheme.spec.ts",
+   "case": "possible scheme is unused (server case)"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-unused-securityScheme",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi2-unused-securityScheme": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"servers\": {\n    \"someServer\": {\n      \"security\": [\n        {\n          \"someSchema\": []\n        }\n      ]\n    }\n  },\n  \"components\": {\n    \"securitySchemes\": {\n      \"someSchema\": {},\n      \"unusedSchema\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-unused-securityScheme",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-unused-securityScheme",
+     "message": "Potentially unused security scheme has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "securitySchemes",
+      "unusedSchema"
+     ],
+     "severity": 2
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-unused-securityScheme",
+     "message": "Potentially unused security scheme has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "securitySchemes",
+      "unusedSchema"
+     ],
+     "severity": 2
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-unused-securityScheme#2",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-unused-securityScheme.spec.ts",
+   "case": "possible scheme is unused (operation case)"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-unused-securityScheme",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi2-unused-securityScheme": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"channels\": {\n    \"someChannel\": {\n      \"publish\": {\n        \"security\": [\n          {\n            \"someSchema\": []\n          }\n        ]\n      }\n    }\n  },\n  \"components\": {\n    \"securitySchemes\": {\n      \"someSchema\": {},\n      \"unusedSchema\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-unused-securityScheme",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-unused-securityScheme",
+     "message": "Potentially unused security scheme has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "securitySchemes",
+      "unusedSchema"
+     ],
+     "severity": 2
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-unused-securityScheme",
+     "message": "Potentially unused security scheme has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "securitySchemes",
+      "unusedSchema"
+     ],
+     "severity": 2
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi2-unused-securityScheme#3",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v2/asyncapi2-unused-securityScheme.spec.ts",
+   "case": "possible scheme is unused (both cases)"
+  },
+  "type": "lint",
+  "rule": "asyncapi2-unused-securityScheme",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi2-unused-securityScheme": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"2.0.0\",\n  \"servers\": {\n    \"someServer\": {\n      \"security\": [\n        {\n          \"someScheme1\": []\n        }\n      ]\n    }\n  },\n  \"channels\": {\n    \"someChannel\": {\n      \"publish\": {\n        \"security\": [\n          {\n            \"someSchema\": []\n          }\n        ]\n      }\n    }\n  },\n  \"components\": {\n    \"securitySchemes\": {\n      \"someSchema\": {},\n      \"unusedSchema1\": {},\n      \"unusedSchema2\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi2-unused-securityScheme",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-unused-securityScheme",
+     "message": "Potentially unused security scheme has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "securitySchemes",
+      "unusedSchema1"
+     ],
+     "severity": 2
+    },
+    {
+     "code": "asyncapi2-unused-securityScheme",
+     "message": "Potentially unused security scheme has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "securitySchemes",
+      "unusedSchema2"
+     ],
+     "severity": 2
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi2-unused-securityScheme",
+     "message": "Potentially unused security scheme has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "securitySchemes",
+      "unusedSchema1"
+     ],
+     "severity": 2
+    },
+    {
+     "code": "asyncapi2-unused-securityScheme",
+     "message": "Potentially unused security scheme has been detected in AsyncAPI document.",
+     "path": [
+      "components",
+      "securitySchemes",
+      "unusedSchema2"
+     ],
+     "severity": 2
+    }
+   ]
+  }
+ }
+]

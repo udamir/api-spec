@@ -1,0 +1,1311 @@
+[
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should not yield errors › Integer schema is in a not",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should not yield errors › Integer schema is in a not"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"filter","in":"query","schema":{"type":"string","not":{"type":"integer"}}}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should not yield errors › Integer schema specifies minimum in oneOf schemas",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should not yield errors › Integer schema specifies minimum in oneOf schemas"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"ruleTester","in":"query","schema":{"$ref":"#/components/schemas/RuleTester"}}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RuleTester",
+            "value": {
+              "description": "Tests minimum field within oneOf",
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10,
+              "oneOf": [{"minimum":0},{"minimum":1},{"minimum":2}],
+              "example": 7
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should not yield errors › Integer schema specifies fields in allOf schemas",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should not yield errors › Integer schema specifies fields in allOf schemas"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {"name":"ruleTester1","in":"query","schema":{"$ref":"#/components/schemas/RuleTester1"}},
+              {"name":"ruleTester2","in":"query","schema":{"$ref":"#/components/schemas/RuleTester2"}}
+            ]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RuleTester1",
+            "value": {
+              "description": "Tests integer fields within allOf",
+              "type": "integer",
+              "allOf": [{"minimum":0},{"maximum":99},{"format":"int32"}],
+              "example": 98
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RuleTester2",
+            "value": {
+              "description": "Tests integer fields within allOf",
+              "type": ["integer"],
+              "format": "int32",
+              "allOf": [{"minimum":1},{"maximum":38}],
+              "example": 38
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema is missing a `maximum` field",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema is missing a `maximum` field"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"max_movie_length","in":"query","schema":{"type":"integer","format":"int32","minimum":1}}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'maximum'",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":327,"character":26}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema is missing a `minimum` field",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema is missing a `minimum` field"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {"name":"max_movie_length","in":"query","schema":{"type":"integer","format":"int64","maximum":720}}
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'minimum'",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":327,"character":28}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema has invalid format",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema has invalid format"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {
+                "name": "max_movie_length",
+                "in": "query",
+                "schema": {"type":"integer","format":"int128","minimum":0,"maximum":720}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should specify format as one of int32, int64",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":328,"character":28}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema is missing a `minimum` field (allOf)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema is missing a `minimum` field (allOf)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {
+                "name": "max_movie_length",
+                "in": "query",
+                "schema": {"type":"integer","format":"int32","allOf":[{"maximum":10},{"maximum":25}]}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'minimum'",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":332,"character":31}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema is missing a `maximum` field (nested oneOf)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema is missing a `maximum` field (nested oneOf)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {
+                "name": "max_movie_length",
+                "in": "query",
+                "schema": {"type":"integer","format":"int32","allOf":[{"oneOf":[{"minimum":0},{"minimum":3}]},{"minimum":2}]}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'maximum'",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":339,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema w/invalid format (nested anyOf)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema w/invalid format (nested anyOf)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {
+                "name": "max_movie_length",
+                "in": "query",
+                "schema": {
+                  "type": "integer",
+                  "maximum": 38,
+                  "minimum": 0,
+                  "allOf": [{"anyOf":[{"format":"int8"},{"format":"int16"}]},{"format":"int99"}]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should specify format as one of int32, int64",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":340,"character":35}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema w/minimum > maximum",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema w/minimum > maximum"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {
+                "name": "max_movie_length",
+                "in": "query",
+                "schema": {"type":"integer","format":"int64","allOf":[{"minimum":10},{"maximum":9}]}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'minimum' cannot be greater than 'maximum'"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "'minimum' cannot be greater than 'maximum'",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":332,"character":30}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Invalid integer schema defined at path level",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Invalid integer schema defined at path level"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/parameters",
+            "value": [
+              {
+                "name": "integer_param",
+                "in": "query",
+                "schema": {"type":["integer"],"format":"int32","minimum":16,"maximum":15}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'minimum' cannot be greater than 'maximum'"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "'minimum' cannot be greater than 'maximum'",
+          "path": ["paths","/v1/movies","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":415,"character":19},"end":{"line":421,"character":25}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema specifies maximum in only SOME oneOf schemas",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema specifies maximum in only SOME oneOf schemas"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"ruleTester","in":"query","schema":{"$ref":"#/components/schemas/RuleTester"}}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RuleTester",
+            "value": {
+              "description": "Tests maximum field within oneOf",
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "oneOf": [{"maximum":38},{"maximum":42},{"description":"No maximum field in this schema"}],
+              "example": 36
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Integer schemas should define property 'maximum'"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'maximum'",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":325,"character":55}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Response body integer schema has no keywords",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Response body integer schema has no keywords"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies~1{movie_id}/get/responses/200/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies~1{movie_id}/get/responses/200/content",
+            "value": {
+              "application/json": {"schema":{"properties":{"size":{"type":"integer","format":"int32","description":"no validation"}}}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Integer schemas should define property 'minimum'"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.size"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Integer schemas should define property 'maximum'"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.size"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'minimum'",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "size"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":438,"character":27},"end":{"line":441,"character":52}}
+        },
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'maximum'",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "size"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":438,"character":27},"end":{"line":441,"character":52}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Response header integer schema has no keywords",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Response header integer schema has no keywords"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/responses/MovieWithETag/headers/X-IBM-Something",
+            "value": {"schema":{"type":"integer","format":"int32","description":"no validation"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Integer schemas should define property 'minimum'"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.get.responses.200.headers.X-IBM-Something.schema"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Integer schemas should define property 'maximum'"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.get.responses.200.headers.X-IBM-Something.schema"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Integer schemas should define property 'minimum'"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.put.responses.200.headers.X-IBM-Something.schema"],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Integer schemas should define property 'maximum'"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.put.responses.200.headers.X-IBM-Something.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'minimum'",
+          "path": ["paths","/v1/movies/{movie_id}","get","responses","200","headers","X-IBM-Something","schema"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'maximum'",
+          "path": ["paths","/v1/movies/{movie_id}","get","responses","200","headers","X-IBM-Something","schema"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'minimum'",
+          "path": ["paths","/v1/movies/{movie_id}","put","responses","200","headers","X-IBM-Something","schema"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should define property 'maximum'",
+          "path": ["paths","/v1/movies/{movie_id}","put","responses","200","headers","X-IBM-Something","schema"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema int32 minimum is out of safe range",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema int32 minimum is out of safe range"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {
+                "name": "max_movie_length",
+                "in": "query",
+                "schema": {"type":"integer","format":"int32","minimum":-9007199254740991,"maximum":2147483649}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'minimum' value is out of safe range"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'maximum' value is out of safe range"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "'minimum' value is out of safe range",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":328,"character":35}}
+        },
+        {
+          "code": "ibm-integer-attributes",
+          "message": "'maximum' value is out of safe range",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":328,"character":35}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema int64 minimum is out of safe range",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema int64 minimum is out of safe range"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {
+                "name": "max_movie_length",
+                "in": "query",
+                "schema": {"type":"integer","format":"int64","minimum":-9007199254740992,"maximum":9007199254740992}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'minimum' value is out of safe range"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'maximum' value is out of safe range"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "'minimum' value is out of safe range",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":328,"character":41}}
+        },
+        {
+          "code": "ibm-integer-attributes",
+          "message": "'maximum' value is out of safe range",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":328,"character":41}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/integer-attributes/Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema doesnt have format defined",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/integer-attributes.test.js",
+      "case": "Spectral rule: ibm-integer-attributes › Should yield errors › Integer schema doesnt have format defined"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-integer-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "integerAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"max_movie_length","in":"query","schema":{"type":"integer","minimum":2,"maximum":3}}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-integer-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["Integer schemas should specify format as one of"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-integer-attributes",
+          "message": "Integer schemas should specify format as one of int32, int64",
+          "path": ["paths","/v1/movies","post","parameters","0","schema"],
+          "severity": 0,
+          "range": {"start":{"line":324,"character":21},"end":{"line":327,"character":26}}
+        }
+      ]
+    }
+  }
+]

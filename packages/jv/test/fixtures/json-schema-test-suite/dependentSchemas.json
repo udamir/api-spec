@@ -1,0 +1,558 @@
+[
+ {
+  "id": "json-schema-test-suite/dependentSchemas.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/dependentSchemas.json"
+  },
+  "type": "validate",
+  "description": "single dependency",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "dependentSchemas": {
+    "bar": {
+     "properties": {
+      "foo": {
+       "type": "integer"
+      },
+      "bar": {
+       "type": "integer"
+      }
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "valid",
+    "data": {
+     "foo": 1,
+     "bar": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "no dependency",
+    "data": {
+     "foo": "quux"
+    },
+    "valid": true
+   },
+   {
+    "description": "wrong type",
+    "data": {
+     "foo": "quux",
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "wrong type other",
+    "data": {
+     "foo": 2,
+     "bar": "quux"
+    },
+    "valid": false
+   },
+   {
+    "description": "wrong type both",
+    "data": {
+     "foo": "quux",
+     "bar": "quux"
+    },
+    "valid": false
+   },
+   {
+    "description": "ignores arrays",
+    "data": [
+     "bar"
+    ],
+    "valid": true
+   },
+   {
+    "description": "ignores strings",
+    "data": "foobar",
+    "valid": true
+   },
+   {
+    "description": "ignores other non-objects",
+    "data": 12,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/dependentSchemas.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/dependentSchemas.json"
+  },
+  "type": "validate",
+  "description": "single dependency (dependencies)",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "dependencies": {
+    "bar": {
+     "properties": {
+      "foo": {
+       "type": "integer"
+      },
+      "bar": {
+       "type": "integer"
+      }
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "valid",
+    "data": {
+     "foo": 1,
+     "bar": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "no dependency",
+    "data": {
+     "foo": "quux"
+    },
+    "valid": true
+   },
+   {
+    "description": "wrong type",
+    "data": {
+     "foo": "quux",
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "wrong type other",
+    "data": {
+     "foo": 2,
+     "bar": "quux"
+    },
+    "valid": false
+   },
+   {
+    "description": "wrong type both",
+    "data": {
+     "foo": "quux",
+     "bar": "quux"
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/dependentSchemas.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/dependentSchemas.json"
+  },
+  "type": "validate",
+  "description": "boolean subschemas",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "dependentSchemas": {
+    "foo": true,
+    "bar": false
+   }
+  },
+  "cases": [
+   {
+    "description": "object with property having schema true is valid",
+    "data": {
+     "foo": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "object with property having schema false is invalid",
+    "data": {
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "object with both properties is invalid",
+    "data": {
+     "foo": 1,
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "empty object is valid",
+    "data": {},
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/dependentSchemas.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/dependentSchemas.json"
+  },
+  "type": "validate",
+  "description": "boolean subschemas (dependencies)",
+  "dialects": [
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "dependencies": {
+    "foo": true,
+    "bar": false
+   }
+  },
+  "cases": [
+   {
+    "description": "object with property having schema true is valid",
+    "data": {
+     "foo": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "object with property having schema false is invalid",
+    "data": {
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "object with both properties is invalid",
+    "data": {
+     "foo": 1,
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "empty object is valid",
+    "data": {},
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/dependentSchemas.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/dependentSchemas.json"
+  },
+  "type": "validate",
+  "description": "dependents with escaped characters",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "dependentSchemas": {
+    "foo\tbar": {
+     "minProperties": 4
+    },
+    "foo'bar": {
+     "required": [
+      "foo\"bar"
+     ]
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "quoted tab",
+    "data": {
+     "foo\tbar": 1,
+     "a": 2,
+     "b": 3,
+     "c": 4
+    },
+    "valid": true
+   },
+   {
+    "description": "quoted quote",
+    "data": {
+     "foo'bar": {
+      "foo\"bar": 1
+     }
+    },
+    "valid": false
+   },
+   {
+    "description": "quoted tab invalid under dependent schema",
+    "data": {
+     "foo\tbar": 1,
+     "a": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "quoted quote invalid under dependent schema",
+    "data": {
+     "foo'bar": 1
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/dependentSchemas.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/dependentSchemas.json"
+  },
+  "type": "validate",
+  "description": "dependents with escaped characters (dependencies)",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "dependencies": {
+    "foo\nbar": [
+     "foo\rbar"
+    ],
+    "foo\tbar": {
+     "minProperties": 4
+    },
+    "foo'bar": {
+     "required": [
+      "foo\"bar"
+     ]
+    },
+    "foo\"bar": [
+     "foo'bar"
+    ]
+   }
+  },
+  "cases": [
+   {
+    "description": "valid object 1",
+    "data": {
+     "foo\nbar": 1,
+     "foo\rbar": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "valid object 2",
+    "data": {
+     "foo\tbar": 1,
+     "a": 2,
+     "b": 3,
+     "c": 4
+    },
+    "valid": true
+   },
+   {
+    "description": "valid object 3",
+    "data": {
+     "foo'bar": 1,
+     "foo\"bar": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "invalid object 1",
+    "data": {
+     "foo\nbar": 1,
+     "foo": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "invalid object 2",
+    "data": {
+     "foo\tbar": 1,
+     "a": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "invalid object 3",
+    "data": {
+     "foo'bar": 1
+    },
+    "valid": false
+   },
+   {
+    "description": "invalid object 4",
+    "data": {
+     "foo\"bar": 2
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/dependentSchemas.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/dependentSchemas.json"
+  },
+  "type": "validate",
+  "description": "dependent subschema incompatible with root",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "properties": {
+    "foo": {}
+   },
+   "dependentSchemas": {
+    "foo": {
+     "properties": {
+      "bar": {}
+     },
+     "additionalProperties": false
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "matches root",
+    "data": {
+     "foo": 1
+    },
+    "valid": false
+   },
+   {
+    "description": "matches dependency",
+    "data": {
+     "bar": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "matches both",
+    "data": {
+     "foo": 1,
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "no dependency",
+    "data": {
+     "baz": 1
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/dependentSchemas.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/dependentSchemas.json"
+  },
+  "type": "validate",
+  "description": "dependent subschema incompatible with root (dependencies)",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "properties": {
+    "foo": {}
+   },
+   "dependencies": {
+    "foo": {
+     "properties": {
+      "bar": {}
+     },
+     "additionalProperties": false
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "matches root",
+    "data": {
+     "foo": 1
+    },
+    "valid": false
+   },
+   {
+    "description": "matches dependency",
+    "data": {
+     "bar": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "matches both",
+    "data": {
+     "foo": 1,
+     "bar": 2
+    },
+    "valid": false
+   },
+   {
+    "description": "no dependency",
+    "data": {
+     "baz": 1
+    },
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

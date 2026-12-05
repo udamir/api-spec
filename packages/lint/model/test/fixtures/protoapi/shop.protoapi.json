@@ -1,0 +1,265 @@
+{
+  "protoapi": "0.1",
+  "files": {
+    "shop/v1/shop.proto": {
+      "syntax": "proto3",
+      "package": "shop.v1",
+      "imports": [
+        "google/api/annotations.proto",
+        "google/protobuf/descriptor.proto"
+      ]
+    }
+  },
+  "services": {
+    "shop.v1.PetService": {
+      "title": "PetService",
+      "file": "shop/v1/shop.proto",
+      "description": "Pets.",
+      "methods": {
+        "GetPet": {
+          "description": "Gets a pet.",
+          "request": {
+            "schema": {
+              "$ref": "#/components/messages/shop.v1.GetPetRequest"
+            }
+          },
+          "response": {
+            "schema": {
+              "$ref": "#/components/messages/shop.v1.Pet"
+            }
+          },
+          "http": {
+            "method": "GET",
+            "path": "/v1/pets/{id}"
+          }
+        },
+        "ListPets": {
+          "request": {
+            "schema": {
+              "$ref": "#/components/messages/shop.v1.ListPetsRequest"
+            }
+          },
+          "response": {
+            "schema": {
+              "$ref": "#/components/messages/shop.v1.ListPetsResponse"
+            }
+          }
+        },
+        "WatchPets": {
+          "deprecation": {},
+          "request": {
+            "schema": {
+              "$ref": "#/components/messages/shop.v1.GetPetRequest"
+            },
+            "stream": true
+          },
+          "response": {
+            "schema": {
+              "$ref": "#/components/messages/shop.v1.Pet"
+            },
+            "stream": true
+          }
+        },
+        "Upload": {
+          "request": {
+            "schema": {
+              "$ref": "#/components/messages/shop.v1.Pet"
+            },
+            "stream": true
+          },
+          "response": {
+            "schema": {
+              "$ref": "#/components/messages/shop.v1.Shop"
+            }
+          }
+        },
+        "Feed": {
+          "request": {
+            "schema": {
+              "$ref": "#/components/messages/shop.v1.GetPetRequest"
+            }
+          },
+          "response": {
+            "schema": {
+              "$ref": "#/components/messages/shop.v1.Pet"
+            },
+            "stream": true
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "messages": {
+      "shop.v1.Pet": {
+        "title": "Pet",
+        "file": "shop/v1/shop.proto",
+        "description": "A pet.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique id.",
+            "number": 1,
+            "type": "int64",
+            "required": true
+          },
+          "nickname": {
+            "number": 2,
+            "type": "string",
+            "presence": "explicit"
+          },
+          "tags": {
+            "number": 3,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "toys": {
+            "number": 4,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/messages/shop.v1.Pet.Toy"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "number": 5,
+            "$ref": "#/components/enums/shop.v1.Kind"
+          },
+          "photo": {
+            "deprecation": {},
+            "number": 6,
+            "type": "bytes"
+          },
+          "person": {
+            "number": 7,
+            "type": "string",
+            "oneof": "owner"
+          },
+          "shop": {
+            "number": 8,
+            "$ref": "#/components/messages/shop.v1.Shop",
+            "oneof": "owner"
+          }
+        },
+        "oneofs": {
+          "owner": {}
+        }
+      },
+      "shop.v1.Pet.Toy": {
+        "title": "Toy",
+        "file": "shop/v1/shop.proto",
+        "description": "A toy.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "number": 1,
+            "type": "string"
+          }
+        }
+      },
+      "shop.v1.Shop": {
+        "title": "Shop",
+        "file": "shop/v1/shop.proto",
+        "type": "object",
+        "properties": {
+          "name": {
+            "number": 1,
+            "type": "string"
+          }
+        }
+      },
+      "shop.v1.Orphan": {
+        "title": "Orphan",
+        "file": "shop/v1/shop.proto",
+        "description": "Unused message.",
+        "type": "object",
+        "properties": {
+          "toys": {
+            "number": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/messages/shop.v1.Pet.Toy"
+            }
+          }
+        }
+      },
+      "shop.v1.GetPetRequest": {
+        "title": "GetPetRequest",
+        "file": "shop/v1/shop.proto",
+        "type": "object",
+        "properties": {
+          "id": {
+            "number": 1,
+            "type": "int64"
+          }
+        }
+      },
+      "shop.v1.ListPetsRequest": {
+        "title": "ListPetsRequest",
+        "file": "shop/v1/shop.proto",
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "number": 1,
+            "type": "int32"
+          },
+          "page_token": {
+            "number": 2,
+            "type": "string"
+          }
+        }
+      },
+      "shop.v1.ListPetsResponse": {
+        "title": "ListPetsResponse",
+        "file": "shop/v1/shop.proto",
+        "type": "object",
+        "properties": {
+          "pets": {
+            "number": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/messages/shop.v1.Pet"
+            }
+          },
+          "next_page_token": {
+            "number": 2,
+            "type": "string"
+          }
+        }
+      }
+    },
+    "enums": {
+      "shop.v1.Kind": {
+        "title": "Kind",
+        "file": "shop/v1/shop.proto",
+        "type": "string",
+        "values": {
+          "KIND_UNSPECIFIED": {
+            "number": 0
+          },
+          "KIND_DOG": {
+            "number": 1
+          },
+          "KIND_CAT": {
+            "deprecation": {},
+            "number": 2
+          }
+        }
+      }
+    },
+    "extensions": {
+      "shop.v1.audit": {
+        "title": "audit",
+        "file": "shop/v1/shop.proto",
+        "extendee": "google.protobuf.FieldOptions",
+        "number": 50001,
+        "type": "string",
+        "presence": "explicit"
+      }
+    }
+  }
+}

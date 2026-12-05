@@ -1,0 +1,305 @@
+{
+ "id": "buf/lint/import_no_public",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunImportNoPublic",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/import_no_public"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "IMPORT_NO_PUBLIC"
+   ],
+   "allowCommentIgnores": false
+  },
+  "rules": [
+   "IMPORT_NO_PUBLIC"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a.proto": "syntax = \"proto3\";\n\npackage a;\n\nimport \"sub/sub1.proto\";\nimport public \"sub/sub2.proto\";\nimport public \"one/one.proto\";\n",
+  "one/one.proto": "syntax = \"proto3\";\n\npackage one;\n\nimport \"sub/sub1.proto\";\nimport public \"sub/sub2.proto\";\n",
+  "sub/sub1.proto": "syntax = \"proto3\";\n\npackage sub;\n",
+  "sub/sub2.proto": "syntax = \"proto3\";\n\npackage sub;\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "sub/sub1.proto": {
+     "syntax": "proto3",
+     "package": "sub"
+    },
+    "sub/sub2.proto": {
+     "syntax": "proto3",
+     "package": "sub"
+    },
+    "one/one.proto": {
+     "syntax": "proto3",
+     "package": "one",
+     "imports": [
+      "sub/sub1.proto",
+      "sub/sub2.proto"
+     ],
+     "importFlags": {
+      "sub/sub2.proto": "public"
+     }
+    },
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a",
+     "imports": [
+      "sub/sub1.proto",
+      "sub/sub2.proto",
+      "one/one.proto"
+     ],
+     "importFlags": {
+      "sub/sub2.proto": "public",
+      "one/one.proto": "public"
+     }
+    }
+   }
+  },
+  "sourceMap": {
+   "#/files/sub~1sub1.proto": {
+    "file": "sub/sub1.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/sub~1sub1.proto/syntax": {
+    "file": "sub/sub1.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/sub~1sub1.proto/package": {
+    "file": "sub/sub1.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/sub~1sub2.proto": {
+    "file": "sub/sub2.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/sub~1sub2.proto/syntax": {
+    "file": "sub/sub2.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/sub~1sub2.proto/package": {
+    "file": "sub/sub2.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/one~1one.proto": {
+    "file": "one/one.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 5,
+     "column": 31
+    }
+   },
+   "#/files/one~1one.proto/syntax": {
+    "file": "one/one.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/one~1one.proto/package": {
+    "file": "one/one.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 12
+    }
+   },
+   "#/files/one~1one.proto/imports/0": {
+    "file": "one/one.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 24
+    }
+   },
+   "#/files/one~1one.proto/imports/1": {
+    "file": "one/one.proto",
+    "start": {
+     "line": 5,
+     "column": 0
+    },
+    "end": {
+     "line": 5,
+     "column": 31
+    }
+   },
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 6,
+     "column": 30
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   },
+   "#/files/a.proto/imports/0": {
+    "file": "a.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 24
+    }
+   },
+   "#/files/a.proto/imports/1": {
+    "file": "a.proto",
+    "start": {
+     "line": 5,
+     "column": 0
+    },
+    "end": {
+     "line": 5,
+     "column": 31
+    }
+   },
+   "#/files/a.proto/imports/2": {
+    "file": "a.proto",
+    "start": {
+     "line": 6,
+     "column": 0
+    },
+    "end": {
+     "line": 6,
+     "column": 30
+    }
+   }
+  },
+  "ownFiles": [
+   "a.proto",
+   "one/one.proto",
+   "sub/sub1.proto",
+   "sub/sub2.proto"
+  ],
+  "lintedFiles": [
+   "a.proto",
+   "one/one.proto",
+   "sub/sub1.proto",
+   "sub/sub2.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "IMPORT_NO_PUBLIC",
+    "file": "a.proto",
+    "startLine": 6,
+    "startColumn": 1,
+    "endLine": 6,
+    "endColumn": 32
+   },
+   {
+    "code": "IMPORT_NO_PUBLIC",
+    "file": "a.proto",
+    "startLine": 7,
+    "startColumn": 1,
+    "endLine": 7,
+    "endColumn": 31
+   },
+   {
+    "code": "IMPORT_NO_PUBLIC",
+    "file": "one/one.proto",
+    "startLine": 6,
+    "startColumn": 1,
+    "endLine": 6,
+    "endColumn": 32
+   }
+  ]
+ }
+}

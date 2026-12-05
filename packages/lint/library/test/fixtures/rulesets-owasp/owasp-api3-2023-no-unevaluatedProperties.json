@@ -1,0 +1,130 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api3:2023-no-unevaluatedProperties#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api3-2023-no-unevaluatedProperties.test.ts",
+      "case": "valid case: oas3_1"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api3:2023-no-unevaluatedProperties":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"object\",\"unevaluatedProperties\":false}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api3:2023-no-unevaluatedProperties"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api3:2023-no-unevaluatedProperties#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api3-2023-no-unevaluatedProperties.test.ts",
+      "case": "valid case: no unevaluatedProperties defined (oas3_1)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api3:2023-no-unevaluatedProperties":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"object\"}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api3:2023-no-unevaluatedProperties"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api3:2023-no-unevaluatedProperties#2",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api3-2023-no-unevaluatedProperties.test.ts",
+      "case": "valid case: unevaluatedProperties set to false (oas3_1)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api3:2023-no-unevaluatedProperties":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"object\",\"unevaluatedProperties\":false}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api3:2023-no-unevaluatedProperties"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api3:2023-no-unevaluatedProperties#3",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api3-2023-no-unevaluatedProperties.test.ts",
+      "case": "invalid case: unevaluatedProperties set to true (oas3_1)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api3:2023-no-unevaluatedProperties":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"object\",\"unevaluatedProperties\":true}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api3:2023-no-unevaluatedProperties"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "If the unevaluatedProperties keyword is used it must be set to false.",
+          "path": ["components","schemas","Foo","unevaluatedProperties"],
+          "severity": 1
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api3:2023-no-unevaluatedProperties",
+          "message": "If the unevaluatedProperties keyword is used it must be set to false.",
+          "path": ["components","schemas","Foo","unevaluatedProperties"],
+          "severity": 1,
+          "range": {"start":{"line":0,"character":116},"end":{"line":0,"character":120}}
+        }
+      ]
+    }
+  }
+]

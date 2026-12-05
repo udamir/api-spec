@@ -1,0 +1,222 @@
+[
+  {
+    "id": "azure-openapi-validator/version-policy/VersionPolicy should find version in basePath",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/version-policy.test.ts",
+      "case": "VersionPolicy should find version in basePath"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"VersionPolicy":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "basePath": "/v3/api",
+          "paths": {"/test1":{"get":{"responses":{"default":{"description":"default"}}}}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["basePath"],"pass":true},
+        {"actual":"$0[1].path.join(\".\")","matcher":"toBe","expected":["paths./test1.get"],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "VersionPolicy",
+          "message": "Version segment \"v3\" in basePath violates Azure versioning policy.",
+          "path": ["basePath"],
+          "severity": 0,
+          "range": {"start":{"line":2,"character":14},"end":{"line":2,"character":23}}
+        },
+        {
+          "code": "VersionPolicy",
+          "message": "Operation does not define an \"api-version\" query parameter.",
+          "path": ["paths","/test1","get"],
+          "severity": 0,
+          "range": {"start":{"line":5,"character":12},"end":{"line":8,"character":36}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/version-policy/VersionPolicy should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/version-policy.test.ts",
+      "case": "VersionPolicy should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"VersionPolicy":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/v1/test1": {"get":{"responses":{"default":{"description":"default"}}}},
+            "/test2": {"get":{"responses":{"default":{"description":"default"}}}},
+            "/test3": {
+              "get": {
+                "parameters": [{"name":"p1","in":"query","type":"string"}],
+                "responses": {"default":{"description":"default"}}
+              }
+            },
+            "/test4": {
+              "get": {
+                "parameters": [{"name":"api-version","in":"query","type":"string"}],
+                "responses": {"default":{"description":"default"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[5],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./v1/test1"],"pass":true},
+        {"actual":"$0[1].path.join(\".\")","matcher":"toBe","expected":["paths./v1/test1.get"],"pass":true},
+        {"actual":"$0[2].path.join(\".\")","matcher":"toBe","expected":["paths./test2.get"],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test3.get.parameters"],
+          "pass": true
+        },
+        {
+          "actual": "$0[4].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test4.get.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "VersionPolicy",
+          "message": "Version segment \"v1\" in path violates Azure versioning policy.",
+          "path": ["paths","/v1/test1"],
+          "severity": 0,
+          "range": {"start":{"line":3,"character":16},"end":{"line":7,"character":36}}
+        },
+        {
+          "code": "VersionPolicy",
+          "message": "Operation does not define an \"api-version\" query parameter.",
+          "path": ["paths","/v1/test1","get"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":7,"character":36}}
+        },
+        {
+          "code": "VersionPolicy",
+          "message": "Operation does not define an \"api-version\" query parameter.",
+          "path": ["paths","/test2","get"],
+          "severity": 0,
+          "range": {"start":{"line":13,"character":12},"end":{"line":16,"character":36}}
+        },
+        {
+          "code": "VersionPolicy",
+          "message": "Operation does not define an \"api-version\" query parameter.",
+          "path": ["paths","/test3","get","parameters"],
+          "severity": 0,
+          "range": {"start":{"line":23,"character":21},"end":{"line":27,"character":28}}
+        },
+        {
+          "code": "VersionPolicy",
+          "message": "\"api-version\" should be a required parameter",
+          "path": ["paths","/test4","get","parameters","0"],
+          "severity": 0,
+          "range": {"start":{"line":40,"character":10},"end":{"line":43,"character":28}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/version-policy/VersionPolicy should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/version-policy.test.ts",
+      "case": "VersionPolicy should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"VersionPolicy":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/test1": {
+              "get": {
+                "parameters": [{"name":"api-version","in":"query","type":"string","required":true}],
+                "responses": {"default":{"description":"default"}}
+              }
+            },
+            "/test2": {
+              "parameters": [{"name":"api-version","in":"query","type":"string","required":true}],
+              "get": {"responses":{"default":{"description":"default"}}}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

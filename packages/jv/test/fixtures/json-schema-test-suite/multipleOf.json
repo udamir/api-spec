@@ -1,0 +1,225 @@
+[
+ {
+  "id": "json-schema-test-suite/multipleOf.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/multipleOf.json"
+  },
+  "type": "validate",
+  "description": "multipleOf int",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "multipleOf": 2
+  },
+  "cases": [
+   {
+    "description": "int by int",
+    "data": 10,
+    "valid": true
+   },
+   {
+    "description": "int by int fail",
+    "data": 7,
+    "valid": false
+   },
+   {
+    "description": "ignores non-numbers",
+    "data": "foo",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/multipleOf.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/multipleOf.json"
+  },
+  "type": "validate",
+  "description": "multipleOf number",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "multipleOf": 1.5
+  },
+  "cases": [
+   {
+    "description": "zero is multiple of anything",
+    "data": 0,
+    "valid": true
+   },
+   {
+    "description": "4.5 is multiple of 1.5",
+    "data": 4.5,
+    "valid": true
+   },
+   {
+    "description": "-4.5 is multiple of 1.5",
+    "data": -4.5,
+    "valid": true
+   },
+   {
+    "description": "35 is not multiple of 1.5",
+    "data": 35,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/multipleOf.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/multipleOf.json"
+  },
+  "type": "validate",
+  "description": "multipleOf small number",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "multipleOf": 0.0001
+  },
+  "cases": [
+   {
+    "description": "0.0075 is multiple of 0.0001",
+    "data": 0.0075,
+    "valid": true
+   },
+   {
+    "description": "0.00751 is not multiple of 0.0001",
+    "data": 0.00751,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/multipleOf.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/multipleOf.json"
+  },
+  "type": "validate",
+  "description": "multipleOf very small number",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "multipleOf": 1e-8
+  },
+  "cases": [
+   {
+    "description": "4e-8 is multiple of 1e-8",
+    "data": 4e-8,
+    "valid": true
+   },
+   {
+    "description": "1.5e-8 is not multiple of 1e-8",
+    "data": 1.5e-8,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/multipleOf.json#8",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/multipleOf.json"
+  },
+  "type": "validate",
+  "description": "multipleOf when float division = inf",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "integer",
+   "multipleOf": 0.123456789
+  },
+  "cases": [
+   {
+    "description": "invalid, but naive implementations may raise an overflow error",
+    "data": 1e+308,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/multipleOf.json#10",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/multipleOf.json"
+  },
+  "type": "validate",
+  "description": "small multiple of large integer",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "integer",
+   "multipleOf": 1e-8
+  },
+  "cases": [
+   {
+    "description": "any integer is a multiple of 1e-8",
+    "data": 12391239123,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

@@ -1,0 +1,71 @@
+---- asyncapi.yaml
+asyncapi: 2.6.0
+id: ''
+info:
+  title: t
+  version: '1'
+  contact: null
+tags: []
+servers:
+  prod:
+    url: 'mqtt://{}/x'
+    protocol: mqtt
+  ref:
+    $ref: '#/components/servers/Dev'
+channels:
+  'users/{}/signup?x=1':
+    servers: [prod, missing]
+    subscribe:
+      message:
+        $ref: '#/components/messages/Shared'
+  'users/{userId}/{other}':
+    parameters:
+      userId: {schema: {type: string}}
+      extra: {schema: {type: string}}
+    publish:
+      message:
+        oneOf:
+          - $ref: '#/components/messages/Shared'
+          - messageId: second
+            traits:
+              - $ref: '#/components/messageTraits/Id'
+            headers:
+              type: string
+          - messageId: second
+  'refd':
+    $ref: '#/components/channels/Refd'
+components:
+  servers:
+    Dev: {url: 'ws://{}', protocol: ws}
+  channels:
+    Refd:
+      address: 'a/{b}'
+      parameters:
+        $ref: '#/x-params'
+      subscribe:
+        message:
+          schemaFormat: application/vnd.aai.asyncapi;version=2.6.0
+          headers:
+            $ref: '#/x-headers'
+  messages:
+    Shared:
+      messageId: shared
+      headers: {type: object}
+      schemaFormat: null
+    NoId:
+      traits:
+        - messageId: null
+    Merged:
+      messageId: ''
+      traits:
+        - $ref: '#/components/messageTraits/Id'
+  messageTraits:
+    Id:
+      messageId: traitId
+      headers: [not, an, object]
+x-params:
+  b: {schema: {type: string}}
+  c: {schema: {type: string}}
+x-headers:
+  type: {$ref: '#/x-object'}
+x-object: object

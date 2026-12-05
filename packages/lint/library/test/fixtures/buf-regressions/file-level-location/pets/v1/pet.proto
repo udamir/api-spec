@@ -1,0 +1,11 @@
+// A header comment, as licence headers are: the file's first statement is not on line 1.
+//
+// Results that buf gives no location are at line 1, column 1.
+
+syntax = "proto3";
+
+package pets.v1;
+
+option java_package = "com.example.pets.v1";
+
+message Pet {}

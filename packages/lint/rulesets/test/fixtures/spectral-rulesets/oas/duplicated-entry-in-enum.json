@@ -1,0 +1,720 @@
+[
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas2: empty object"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\"}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas2: valid mode"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"definitions\":{\"Test\":{\"type\":\"integer\",\"enum\":[1,2,3]}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas2: enum with duplicated entries"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"definitions\":{\"Test\":{\"type\":\"integer\",\"enum\":[1,2,3,4,5,2]}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"enum\" property must not have duplicate items (items ## 1 and 5 are identical)",
+     "path": [
+      "definitions",
+      "Test",
+      "enum"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "duplicated-entry-in-enum",
+     "message": "\"enum\" property must not have duplicate items (items ## 1 and 5 are identical)",
+     "path": [
+      "definitions",
+      "Test",
+      "enum"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 64
+      },
+      "end": {
+       "line": 0,
+       "character": 76
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas3: enum is a property"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"schema\":{\"type\":\"object\",\"properties\":{\"enum\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas3: valid model"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"schemas\":{\"Test\":{\"type\":\"integer\",\"enum\":[1,2,3]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas3: enum with duplicated entries"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.0\",\"components\":{\"schemas\":{\"Test\":{\"type\":\"integer\",\"enum\":[1,2,3,4,5,2]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"enum\" property must not have duplicate items (items ## 1 and 5 are identical)",
+     "path": [
+      "components",
+      "schemas",
+      "Test",
+      "enum"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "duplicated-entry-in-enum",
+     "message": "\"enum\" property must not have duplicate items (items ## 1 and 5 are identical)",
+     "path": [
+      "components",
+      "schemas",
+      "Test",
+      "enum"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 76
+      },
+      "end": {
+       "line": 0,
+       "character": 88
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas3: enum as discriminator mapping key"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"components\":{\"schemas\":{\"Pet\":{\"type\":\"object\",\"discriminator\":{\"propertyName\":\"petType\",\"mapping\":{\"enum\":\"#/components/schemas/Cat\"}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas3: enum as example value property"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"paths\":{\"/test\":{\"get\":{\"responses\":{\"200\":{\"description\":\"ok\",\"content\":{\"application/json\":{\"examples\":{\"sample\":{\"value\":{\"foo\":{\"enum\":\"someString\"}}}}}}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas3.1: valid model"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.1.0\",\"components\":{\"schemas\":{\"Test\":{\"type\":\"integer\",\"enum\":[1,2,3,null]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#9",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas3.1: enum with duplicated entries"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.1.0\",\"components\":{\"schemas\":{\"Test\":{\"type\":\"integer\",\"enum\":[1,2,3,4,5,2]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"enum\" property must not have duplicate items (items ## 1 and 5 are identical)",
+     "path": [
+      "components",
+      "schemas",
+      "Test",
+      "enum"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "duplicated-entry-in-enum",
+     "message": "\"enum\" property must not have duplicate items (items ## 1 and 5 are identical)",
+     "path": [
+      "components",
+      "schemas",
+      "Test",
+      "enum"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 76
+      },
+      "end": {
+       "line": 0,
+       "character": 88
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#10",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas3.1: enum with duplicated null entries"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.1.0\",\"components\":{\"schemas\":{\"Test\":{\"type\":\"integer\",\"enum\":[null,1,3,4,5,2,null]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"enum\" property must not have duplicate items (items ## 0 and 6 are identical)",
+     "path": [
+      "components",
+      "schemas",
+      "Test",
+      "enum"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "duplicated-entry-in-enum",
+     "message": "\"enum\" property must not have duplicate items (items ## 0 and 6 are identical)",
+     "path": [
+      "components",
+      "schemas",
+      "Test",
+      "enum"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 76
+      },
+      "end": {
+       "line": 0,
+       "character": 96
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/duplicated-entry-in-enum#11",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/duplicated-entry-in-enum.test.ts",
+   "case": "oas3: null nodes in example values do not crash (regression #2959)"
+  },
+  "type": "lint",
+  "rule": "duplicated-entry-in-enum",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "duplicated-entry-in-enum": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.0.2\",\"info\":{\"title\":\"Test\",\"version\":\"1.0\"},\"paths\":{},\"components\":{\"examples\":{\"test\":{\"value\":{\"foo\":null}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "duplicated-entry-in-enum"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ }
+]

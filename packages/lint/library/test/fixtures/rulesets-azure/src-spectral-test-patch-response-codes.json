@@ -1,0 +1,831 @@
+[
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find errors for sync patch with only 200",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find errors for sync patch with only 200"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"description":"accepted","schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.patch"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Synchronous PATCH operations must have responses with 200 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PatchResponseCodes",
+          "message": "Synchronous PATCH operations must have responses with 200 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":23,"character":49}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find errors for sync patch with extra response code",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find errors for sync patch with extra response code"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"accepted","schema":{"$ref":"#/definitions/FooResource"}},
+                  "201": {"description":"created","schema":{"$ref":"#/definitions/FooResource"}},
+                  "default": {"description":"Error","schema":{}}
+                }
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.patch"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Synchronous PATCH operations must have responses with 200 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PatchResponseCodes",
+          "message": "Synchronous PATCH operations must have responses with 200 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":34,"character":24}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find errors for patch with no responses defined",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find errors for patch with no responses defined"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}]
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.patch"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["PATCH operation response codes must be non-empty."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PatchResponseCodes",
+          "message": "PATCH operation response codes must be non-empty. It must have response codes 200 and default if it is sync or 200, 202 and default if it is long running.",
+          "path": ["paths","/foo","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":15,"character":54}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find errors for patch with no responses specified",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find errors for patch with no responses specified"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {}
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.patch"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["PATCH operation response codes must be non-empty."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PatchResponseCodes",
+          "message": "PATCH operation response codes must be non-empty. It must have response codes 200 and default if it is sync or 200, 202 and default if it is long running.",
+          "path": ["paths","/foo","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":19,"character":23}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find no errors for sync patch",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find no errors for sync patch"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}},
+                  "default": {"description":"Error","schema":{}}
+                }
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find errors for lro patch with only 200",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find errors for lro patch with only 200"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"description":"success","schema":{"$ref":"#/definitions/FooResource"}}},
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.patch"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Long-running PATCH operations must have responses with 200, 202 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PatchResponseCodes",
+          "message": "Long-running PATCH operations must have responses with 200, 202 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":27,"character":43}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find errors for lro patch with only 202",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find errors for lro patch with only 202"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"202":{"description":"accepted","schema":{"$ref":"#/definitions/FooResource"}}},
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.patch"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Long-running PATCH operations must have responses with 200, 202 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].path.join(\".\")","matcher":"toBe","expected":["paths./foo.patch"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toContain",
+          "expected": ["202 response for a LRO PATCH operation must not have a response schema specified."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PatchResponseCodes",
+          "message": "Long-running PATCH operations must have responses with 200, 202 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":27,"character":43}}
+        },
+        {
+          "code": "PatchResponseCodes",
+          "message": "202 response for a LRO PATCH operation must not have a response schema specified.",
+          "path": ["paths","/foo","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":27,"character":43}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find errors for lro patch without default response code",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find errors for lro patch without default response code"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}},
+                  "202": {"description":"accepted"}
+                },
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.patch"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Long-running PATCH operations must have responses with 200, 202 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PatchResponseCodes",
+          "message": "Long-running PATCH operations must have responses with 200, 202 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":30,"character":43}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find errors for lro patch with extra response code",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find errors for lro patch with extra response code"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}},
+                  "201": {"description":"created","schema":{"$ref":"#/definitions/FooRequestParams"}},
+                  "default": {"description":"Error","schema":{}}
+                },
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.patch"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Long-running PATCH operations must have responses with 200, 202 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PatchResponseCodes",
+          "message": "Long-running PATCH operations must have responses with 200, 202 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":37,"character":43}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find no errors for lro patch",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find no errors for lro patch"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}},
+                  "202": {"description":"accepted"},
+                  "default": {"description":"Error","schema":{}}
+                },
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/patch-response-codes/PatchResponseCodes should find errors for async patch without x-ms-long-running-operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/patch-response-codes.test.ts",
+      "case": "PatchResponseCodes should find errors for async patch without x-ms-long-running-operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PatchResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "patch": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_patch","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}},
+                  "202": {"description":"accepted"},
+                  "default": {"description":"Error","schema":{}}
+                },
+                "x-ms-long-running-operation-options": {"final-state-via":"location"}
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.patch"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["An async PATCH operation must set '\"x-ms-long-running-operation\" : true'."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PatchResponseCodes",
+          "message": "An async PATCH operation must set '\"x-ms-long-running-operation\" : true'.",
+          "path": ["paths","/foo","patch"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":14},"end":{"line":35,"character":39}}
+        }
+      ]
+    }
+  }
+]

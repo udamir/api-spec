@@ -1,0 +1,1125 @@
+[
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should not yield errors › 202 create response does not need to match canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should not yield errors › 202 create response does not need to match canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/responses",
+            "value": {
+              "202": {
+                "description": "Asynchronous success!",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "description": "object containing status of creation operation",
+                      "properties": {
+                        "status": {"type":"string","description":"current state of resource","enum":["pending","failed","created"]}
+                      }
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "Error!",
+                "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ErrorContainer"}}}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should not yield errors › create operation defines no responses",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should not yield errors › create operation defines no responses"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"remove","path":"/paths/~1v1~1drinks/post/responses"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should not yield errors › create operation defines no success codes",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should not yield errors › create operation defines no success codes"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"remove","path":"/paths/~1v1~1drinks/post/responses/201"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should not yield errors › create operation defines no success response content",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should not yield errors › create operation defines no success response content"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"remove","path":"/paths/~1v1~1drinks/post/responses/201/content"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should not yield errors › create operation defines no JSON response content",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should not yield errors › create operation defines no JSON response content"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"remove","path":"/paths/~1v1~1drinks/post/responses/201/content/application~1json"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should not yield errors › create operation defines no schema for JSON response content",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should not yield errors › create operation defines no schema for JSON response content"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"remove","path":"/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should not yield errors › PUT request on generic, non-collection path returns canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should not yield errors › PUT request on generic, non-collection path returns canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{id}~1recipe",
+            "value": {
+              "put": {
+                "operationId": "replace_drink_recipe",
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Recipe"}}}}}
+              },
+              "get": {
+                "operationId": "get_drink_recipe",
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Recipe"}}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Recipe",
+            "value": {
+              "type": "object",
+              "description": "A recipe resource to bind to a drink resource",
+              "properties": {"ingredients":{"type":"array","items":{"type":"string"}}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should not yield errors › PUT request on collection path returns collection schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should not yield errors › PUT request on collection path returns collection schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1drinks/post"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/put",
+            "value": {
+              "operationId": "replace_drinks",
+              "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/DrinkCollection"}}}}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should yield errors › 200 create request that does not return canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should yield errors › 200 create request that does not return canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/responses",
+            "value": {
+              "200": {
+                "description": "Success!",
+                "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Car"}}}
+              },
+              "400": {
+                "description": "Error!",
+                "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ErrorContainer"}}}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations on a single resource instance should return the resource canonical schema: Drink"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.200.content.application/json"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Operations on a single resource instance should return the resource canonical schema: Drink",
+          "path": ["paths","/v1/drinks","post","responses","200","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":59,"character":33},"end":{"line":61,"character":52}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should yield errors › 201 create request that does not return canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should yield errors › 201 create request that does not return canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Car"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations on a single resource instance should return the resource canonical schema: Drink"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Operations on a single resource instance should return the resource canonical schema: Drink",
+          "path": ["paths","/v1/drinks","post","responses","201","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":59,"character":33},"end":{"line":61,"character":52}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should yield errors › warns for all JSON content schemas on create that do not match canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should yield errors › warns for all JSON content schemas on create that do not match canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Car"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/post/responses/201/content/application~1json; charset=utf-8",
+            "value": {"schema":{"$ref":"#/components/schemas/Car"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations on a single resource instance should return the resource canonical schema: Drink"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Operations on a single resource instance should return the resource canonical schema: Drink"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json; charset=utf-8"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Operations on a single resource instance should return the resource canonical schema: Drink",
+          "path": ["paths","/v1/drinks","post","responses","201","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":59,"character":33},"end":{"line":61,"character":52}}
+        },
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Operations on a single resource instance should return the resource canonical schema: Drink",
+          "path": ["paths","/v1/drinks","post","responses","201","content","application/json; charset=utf-8"],
+          "severity": 1,
+          "range": {"start":{"line":64,"character":48},"end":{"line":66,"character":52}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should yield errors › warns for both 200 and 201 responses on create that do not match the canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should yield errors › warns for both 200 and 201 responses on create that do not match the canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/post/responses",
+            "value": {
+              "200": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Car"}}}},
+              "201": {
+                "description": "Success!",
+                "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Car"}}}
+              },
+              "400": {
+                "description": "Error!",
+                "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ErrorContainer"}}}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations on a single resource instance should return the resource canonical schema: Drink"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.200.content.application/json"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Operations on a single resource instance should return the resource canonical schema: Drink"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.responses.201.content.application/json"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Operations on a single resource instance should return the resource canonical schema: Drink",
+          "path": ["paths","/v1/drinks","post","responses","200","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":58,"character":33},"end":{"line":60,"character":52}}
+        },
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Operations on a single resource instance should return the resource canonical schema: Drink",
+          "path": ["paths","/v1/drinks","post","responses","201","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":68,"character":33},"end":{"line":70,"character":52}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should yield errors › 200 PUT request that does not return canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should yield errors › 200 PUT request that does not return canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies~1{movie_id}/put/responses/200/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies~1{movie_id}/put/responses/200/content",
+            "value": {"application/json; charset=utf-8":{"schema":{"$ref":"#/components/schemas/Car"}}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations on a single resource instance should return the resource canonical schema: Movie"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.put.responses.200.content.application/json; charset=utf-8"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Operations on a single resource instance should return the resource canonical schema: Movie",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json; charset=utf-8"
+          ],
+          "severity": 1,
+          "range": {"start":{"line":481,"character":48},"end":{"line":483,"character":52}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should yield errors › 200 PATCH request that does not return canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should yield errors › 200 PATCH request that does not return canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses/200/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Movie"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations on a single resource instance should return the resource canonical schema: Car"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars/{car_id}.patch.responses.200.content.application/json"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Operations on a single resource instance should return the resource canonical schema: Car",
+          "path": ["paths","/v1/cars/{car_id}","patch","responses","200","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":600,"character":33},"end":{"line":606,"character":62}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should yield errors › Specific JSON content on GET request is found for comparison",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should yield errors › Specific JSON content on GET request is found for comparison"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1cars~1{car_id}/get/responses/200/content",
+            "value": {"application/json; charset=utf-8":{"schema":"#/components/schemas/Car"}}
+          },
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1cars~1{car_id}/patch/responses/200/content/application~1json/schema/$ref",
+            "value": "#/components/schemas/Movie"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations on a single resource instance should return the resource canonical schema: Car"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars/{car_id}.patch.responses.200.content.application/json"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Operations on a single resource instance should return the resource canonical schema: Car",
+          "path": ["paths","/v1/cars/{car_id}","patch","responses","200","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":605,"character":33},"end":{"line":611,"character":62}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should yield errors › PUT request on generic, non-collection path does not return canonical schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should yield errors › PUT request on generic, non-collection path does not return canonical schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{id}~1recipe",
+            "value": {
+              "put": {
+                "operationId": "replace_drink_recipe",
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Drink"}}}}}
+              },
+              "get": {
+                "operationId": "get_drink_recipe",
+                "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Recipe"}}}}}
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Recipe",
+            "value": {
+              "type": "object",
+              "description": "A recipe resource to bind to a drink resource",
+              "properties": {"ingredients":{"type":"array","items":{"type":"string"}}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations on a single resource instance should return the resource canonical schema: Recipe"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{id}/recipe.put.responses.200.content.application/json"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Operations on a single resource instance should return the resource canonical schema: Recipe",
+          "path": ["paths","/v1/drinks/{id}/recipe","put","responses","200","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":624,"character":33},"end":{"line":626,"character":54}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/resource-response-consistency/Spectral rule: ibm-resource-response-consistency › Should yield errors › PUT request on collection path does not return collection schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/resource-response-consistency.test.js",
+      "case": "Spectral rule: ibm-resource-response-consistency › Should yield errors › PUT request on collection path does not return collection schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-resource-response-consistency": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "resourceResponseConsistency",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/put",
+            "value": {
+              "operationId": "replace_drinks",
+              "responses": {"200":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Drink"}}}}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-resource-response-consistency"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Bulk resource operations should return the resource collection schema: DrinkCollection"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.put.responses.200.content.application/json"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-resource-response-consistency",
+          "message": "Bulk resource operations should return the resource collection schema: DrinkCollection",
+          "path": ["paths","/v1/drinks","put","responses","200","content","application/json"],
+          "severity": 1,
+          "range": {"start":{"line":148,"character":33},"end":{"line":150,"character":54}}
+        }
+      ]
+    }
+  }
+]

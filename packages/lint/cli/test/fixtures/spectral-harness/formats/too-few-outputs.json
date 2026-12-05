@@ -1,0 +1,32 @@
+{
+ "id": "spectral-harness/formats/too-few-outputs",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/formats/too-few-outputs.scenario",
+  "case": "Fails when too few --output options are provided"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint {document} --format junit --format html ---format json --output.json foo.json --ruleset \"{asset:ruleset.js}\"",
+ "assets": {
+  "ruleset.js": "export default { rules: {} };",
+  "document": "paths: {}"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": null,
+  "stderr": "spectral lint [documents..]\n\nlint JSON/YAML documents from files or URLs\n\nPositionals:\n  documents  Location of JSON/YAML documents. Can be either a file, a glob or fetchable resource(s) on the web.  [array] [default: []]\n\nOptions:\n      --version                  Show version number  [boolean]\n      --help                     Show help  [boolean]\n  -e, --encoding                 text encoding to use  [string] [choices: \"utf8\", \"ascii\", \"utf-8\", \"utf16le\", \"ucs2\", \"ucs-2\", \"base64\", \"latin1\"] [default: \"utf8\"]\n  -o, --output                   where to output results, can be a single file name, multiple \"output.<format>\" or missing to print to stdout  [string]\n      --stdin-filepath           path to a file to pretend that stdin comes from  [string]\n      --resolver                 path to custom json-ref-resolver instance  [string]\n  -r, --ruleset                  path/URL to a ruleset file  [string]\n  -F, --fail-severity            results of this level or above will trigger a failure exit code  [string] [choices: \"error\", \"warn\", \"info\", \"hint\"] [default: \"error\"]\n  -D, --display-only-failures    only output results equal to or greater than --fail-severity  [boolean] [default: false]\n      --ignore-unknown-format    do not warn about unmatched formats  [boolean] [default: false]\n      --fail-on-unmatched-globs  fail on unmatched glob patterns  [boolean] [default: false]\n      --show-documentation-url   show documentation url in output result  [boolean] [default: false]\n  -v, --verbose                  increase verbosity  [boolean]\n  -q, --quiet                    no logging - output only  [boolean]\n\nThe number of outputs must match the number of formats",
+  "status": 1
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "",
+  "stderr": "spectral lint [documents..]\n\nlint JSON/YAML documents from files or URLs\n\nPositionals:\n  documents  Location of JSON/YAML documents. Can be either a file, a glob or fetchable resource(s) on the web.  [array] [default: []]\n\nOptions:\n      --version                  Show version number  [boolean]\n      --help                     Show help  [boolean]\n  -e, --encoding                 text encoding to use  [string] [choices: \"utf8\", \"ascii\", \"utf-8\", \"utf16le\", \"ucs2\", \"ucs-2\", \"base64\", \"latin1\"] [default: \"utf8\"]\n  -o, --output                   where to output results, can be a single file name, multiple \"output.<format>\" or missing to print to stdout  [string]\n      --stdin-filepath           path to a file to pretend that stdin comes from  [string]\n      --resolver                 path to custom json-ref-resolver instance  [string]\n  -r, --ruleset                  path/URL to a ruleset file  [string]\n  -F, --fail-severity            results of this level or above will trigger a failure exit code  [string] [choices: \"error\", \"warn\", \"info\", \"hint\"] [default: \"error\"]\n  -D, --display-only-failures    only output results equal to or greater than --fail-severity  [boolean] [default: false]\n      --ignore-unknown-format    do not warn about unmatched formats  [boolean] [default: false]\n      --fail-on-unmatched-globs  fail on unmatched glob patterns  [boolean] [default: false]\n      --show-documentation-url   show documentation url in output result  [boolean] [default: false]\n  -v, --verbose                  increase verbosity  [boolean]\n  -q, --quiet                    no logging - output only  [boolean]\n\nThe number of outputs must match the number of formats",
+  "status": 1
+ },
+ "features": [
+  "js-ruleset",
+  "output-file"
+ ]
+}

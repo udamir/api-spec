@@ -1,0 +1,888 @@
+[
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should not report any errors for valid and unique success actions"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "name": "action1",
+         "type": "goto",
+         "stepId": "step1"
+        },
+        {
+         "name": "action2",
+         "type": "end"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should report an error for duplicate success actions within the same step"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "name": "action1",
+         "type": "goto",
+         "stepId": "step1"
+        },
+        {
+         "name": "action1",
+         "type": "end"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 2
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "\"action1\" must be unique within the combined success actions.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "onSuccess",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "\"action1\" must be unique within the combined success actions.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "onSuccess",
+      1
+     ]
+    },
+    {
+     "message": "Duplicate success action name: \"action1\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "onSuccess",
+      1
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should report an error for mutually exclusive workflowId and stepId"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "name": "action1",
+         "type": "goto",
+         "stepId": "step1",
+         "workflowId": "workflow1"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "\"workflowId\" and \"stepId\" are mutually exclusive and cannot be specified together.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "onSuccess",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "\"workflowId\" and \"stepId\" are mutually exclusive and cannot be specified together.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "onSuccess",
+      0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should override workflow level success action with step level success action"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "name": "action1",
+         "type": "goto",
+         "stepId": "step1"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "successActions": [
+      {
+       "name": "action1",
+       "type": "end"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should report an error for an invalid runtime expression in a reusable action reference"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "reference": "invalidExpression"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {
+     "completeWorkflow": {
+      "name": "finish",
+      "type": "end"
+     }
+    }
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Invalid runtime expression for reusable action reference: \"invalidExpression\".",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "onSuccess",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Invalid runtime expression for reusable action reference: \"invalidExpression\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "onSuccess",
+      0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should report an error for non-existing reusable action reference"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "reference": "$components.successActions.nonExistingAction"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {
+     "completeWorkflow": {
+      "name": "finish",
+      "type": "end"
+     }
+    }
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Invalid runtime expression for reusable action reference: \"$components.successActions.nonExistingAction\".",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "onSuccess",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Invalid runtime expression for reusable action reference: \"$components.successActions.nonExistingAction\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "onSuccess",
+      0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should report an error for missing condition in Criterion"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "name": "action1",
+         "type": "goto",
+         "stepId": "step1",
+         "criteria": [
+          {
+           "context": "$response.body",
+           "condition": ""
+          }
+         ]
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Missing or invalid \"condition\" in Criterion Object.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "onSuccess",
+       0,
+       "criteria",
+       0,
+       "condition"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Missing or invalid \"condition\" in Criterion Object.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "onSuccess",
+      0,
+      "criteria",
+      0,
+      "condition"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should report an error for invalid regex pattern in Criterion condition"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "name": "action1",
+         "type": "goto",
+         "stepId": "step1",
+         "criteria": [
+          {
+           "context": "$statusCode",
+           "condition": "^(200$",
+           "type": "regex"
+          }
+         ]
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "\"condition\" contains an invalid regex pattern.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "onSuccess",
+       0,
+       "criteria",
+       0,
+       "condition"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "\"condition\" contains an invalid regex pattern.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "onSuccess",
+      0,
+      "criteria",
+      0,
+      "condition"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should report an error for missing context when type is specified in Criterion"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "name": "action1",
+         "type": "goto",
+         "stepId": "step1",
+         "criteria": [
+          {
+           "condition": "$response.body",
+           "type": "jsonpath"
+          }
+         ]
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "A \"context\" must be specified for a Criterion Object with type \"jsonpath\".",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "onSuccess",
+       0,
+       "criteria",
+       0,
+       "context"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "A \"context\" must be specified for a Criterion Object with type \"jsonpath\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "onSuccess",
+      0,
+      "criteria",
+      0,
+      "context"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#9",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should report an error for a non-existing stepId in success action"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "name": "action1",
+         "type": "goto",
+         "stepId": "nonExistentStep"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "\"stepId\" \"nonExistentStep\" does not exist within the current workflow.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "onSuccess",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "\"stepId\" \"nonExistentStep\" does not exist within the current workflow.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "onSuccess",
+      0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#10",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should report an error for an invalid workflowId expression in success action"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "name": "action1",
+         "type": "goto",
+         "workflowId": "invalidWorkflowIdExpression"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "components": {
+    "successActions": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "\"workflowId\" \"invalidWorkflowIdExpression\" does not exist within the local Arazzo Document workflows.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "onSuccess",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "\"workflowId\" \"invalidWorkflowIdExpression\" does not exist within the local Arazzo Document workflows.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "onSuccess",
+      0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessActionsValidation#11",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessActionsValidation.test.ts",
+   "case": "validateSuccessActions > should not report an error for a valid workflowId expression in success action"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessActionsValidation",
+  "input": {
+   "workflows": [
+    {
+     "steps": [
+      {
+       "onSuccess": [
+        {
+         "name": "action1",
+         "type": "goto",
+         "workflowId": "$sourceDescriptions.pet-coupons.workflow1"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ],
+     "workflowId": "workflow1"
+    }
+   ],
+   "sourceDescriptions": [
+    {
+     "name": "pet-coupons",
+     "url": "some-url",
+     "type": "openapi"
+    }
+   ],
+   "components": {
+    "successActions": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ }
+]

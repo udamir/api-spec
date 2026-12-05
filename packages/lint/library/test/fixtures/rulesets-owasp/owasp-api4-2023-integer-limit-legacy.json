@@ -1,0 +1,234 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-integer-limit-legacy#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-integer-limit-legacy.test.ts",
+      "case": "valid case: oas2"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-integer-limit-legacy":true}
+    },
+    "documents": {
+      "/document.json": "{\"swagger\":\"2.0\",\"info\":{\"version\":\"1.0\"},\"definitions\":{\"Foo\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":99}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api4:2023-integer-limit-legacy"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-integer-limit-legacy#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-integer-limit-legacy.test.ts",
+      "case": "valid case: oas3.0"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-integer-limit-legacy":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.0.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":99}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api4:2023-integer-limit-legacy"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-integer-limit-legacy#2",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-integer-limit-legacy.test.ts",
+      "case": "invalid case: oas2 missing maximum"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-integer-limit-legacy":true}
+    },
+    "documents": {
+      "/document.json": "{\"swagger\":\"2.0\",\"info\":{\"version\":\"1.0\"},\"definitions\":{\"Foo\":{\"type\":\"integer\"}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api4:2023-integer-limit-legacy"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Schema of type integer must specify minimum and maximum.",
+          "path": ["definitions","Foo"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api4:2023-integer-limit-legacy",
+          "message": "Schema of type integer must specify minimum and maximum.",
+          "path": ["definitions","Foo"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":63},"end":{"line":0,"character":80}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-integer-limit-legacy#3",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-integer-limit-legacy.test.ts",
+      "case": "invalid case: oas3.0 missing maximum"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-integer-limit-legacy":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.0.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"integer\"}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api4:2023-integer-limit-legacy"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Schema of type integer must specify minimum and maximum.",
+          "path": ["components","schemas","Foo"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api4:2023-integer-limit-legacy",
+          "message": "Schema of type integer must specify minimum and maximum.",
+          "path": ["components","schemas","Foo"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":75},"end":{"line":0,"character":92}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-integer-limit-legacy#4",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-integer-limit-legacy.test.ts",
+      "case": "invalid case: oas2 has maximum but missing minimum"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-integer-limit-legacy":true}
+    },
+    "documents": {
+      "/document.json": "{\"swagger\":\"2.0\",\"info\":{\"version\":\"1.0\"},\"definitions\":{\"Foo\":{\"type\":\"integer\",\"maximum\":99}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api4:2023-integer-limit-legacy"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Schema of type integer must specify minimum and maximum.",
+          "path": ["definitions","Foo"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api4:2023-integer-limit-legacy",
+          "message": "Schema of type integer must specify minimum and maximum.",
+          "path": ["definitions","Foo"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":63},"end":{"line":0,"character":93}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-integer-limit-legacy#5",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-integer-limit-legacy.test.ts",
+      "case": "invalid case: oas3.0 has maximum but missing minimum"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-integer-limit-legacy":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.0.0\",\"info\":{\"version\":\"1.0\"},\"components\":{\"schemas\":{\"Foo\":{\"type\":\"integer\",\"maximum\":99}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api4:2023-integer-limit-legacy"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Schema of type integer must specify minimum and maximum.",
+          "path": ["components","schemas","Foo"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api4:2023-integer-limit-legacy",
+          "message": "Schema of type integer must specify minimum and maximum.",
+          "path": ["components","schemas","Foo"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":75},"end":{"line":0,"character":105}}
+        }
+      ]
+    }
+  }
+]

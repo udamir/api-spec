@@ -1,0 +1,29 @@
+{
+ "id": "spectral-harness/severity/fail-on-warn-no-warn",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/severity/fail-on-warn-no-warn.scenario",
+  "case": "Will fail and return 1 as exit code because warnings exist"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint {document} --ruleset \"{asset:ruleset.json}\" --fail-severity=warn",
+ "commandWindows": "{fast-lint} lint {document} --ruleset \"{asset:ruleset.json}\" --fail-severity warn",
+ "assets": {
+  "ruleset.json": "{\n  \"rules\": {\n    \"valid-type\": {\n      \"given\": \"$..type\",\n      \"severity\": \"hint\",\n      \"then\": {\n        \"function\": \"enumeration\",\n        \"functionOptions\": {\n          \"values\": [\"array\", \"string\"]\n        }\n      }\n    }\n  }\n}",
+  "document": "- type: string\n- type: array"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": "No results with a severity of 'warn' or higher found!",
+  "stderr": null,
+  "status": 0
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "No results with a severity of 'warn' or higher found!",
+  "stderr": "",
+  "status": 0
+ }
+}

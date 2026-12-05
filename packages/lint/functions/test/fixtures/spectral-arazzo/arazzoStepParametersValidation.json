@@ -1,0 +1,1541 @@
+[
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should not report any errors for valid and unique parameters"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "name": "param1",
+         "in": "query",
+         "value": "value1"
+        },
+        {
+         "name": "param2",
+         "in": "header",
+         "value": "value2"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should not report any errors for valid and unique parameters at step and workflow level"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "name": "param1",
+         "in": "query",
+         "value": "value1"
+        },
+        {
+         "name": "param2",
+         "in": "header",
+         "value": "value2"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {
+     "param1": {
+      "name": "param3",
+      "in": "cookie",
+      "value": "value3"
+     }
+    }
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should handle combined parameters from step and workflow without \"in\" when \"workflowId\" is specified"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "workflowId": "workflow1",
+       "parameters": [
+        {
+         "name": "param1",
+         "value": "value1"
+        }
+       ],
+       "stepId": "step1"
+      },
+      {
+       "workflowId": "workflow1",
+       "parameters": [
+        {
+         "name": "param2",
+         "value": "value2"
+        }
+       ],
+       "stepId": "step2"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should handle combined parameters from step and workflow with \"in\" when \"operationPath\" is specified"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "operationPath": "/path1",
+       "parameters": [
+        {
+         "name": "param1",
+         "in": "query",
+         "value": "value1"
+        }
+       ],
+       "stepId": "step1"
+      },
+      {
+       "operationPath": "/path2",
+       "parameters": [
+        {
+         "name": "param2",
+         "in": "header",
+         "value": "value2"
+        }
+       ],
+       "stepId": "step2"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should report an error for duplicate parameters within the same step"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "name": "param1",
+         "in": "query",
+         "value": "value1"
+        },
+        {
+         "name": "param1",
+         "in": "query",
+         "value": "value2"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 2
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "\"param1\" must be unique within the combined parameters.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "parameters",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "\"param1\" must be unique within the combined parameters.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters",
+      1
+     ]
+    },
+    {
+     "message": "Duplicate parameter: \"param1\" must be unique within the combined parameters.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters",
+      1
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should report an error for duplicate reusable parameters"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "reference": "$components.parameters.param1"
+        },
+        {
+         "reference": "$components.parameters.param1"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {
+     "param1": {
+      "name": "param1",
+      "in": "query",
+      "value": "value1"
+     }
+    }
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 2
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "\"param1\" must be unique within the combined parameters.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "parameters",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "\"param1\" must be unique within the combined parameters.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters",
+      1
+     ]
+    },
+    {
+     "message": "Duplicate parameter: \"param1\" must be unique within the combined parameters.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters",
+      1
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should handle combined duplicate parameters from step and workflow level (override scenario)"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "workflowId": "workflow1",
+       "parameters": [
+        {
+         "name": "param1",
+         "value": "value1"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should report an error for mixed \"in\" presence when \"workflowId\" is present"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "workflowId": "workflow1",
+       "parameters": [
+        {
+         "name": "param1",
+         "value": "value1"
+        },
+        {
+         "name": "param2",
+         "in": "query",
+         "value": "value2"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 2
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Parameters must not mix \"in\" field presence.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "parameters"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Parameters must not mix \"in\" field presence.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters"
+     ]
+    },
+    {
+     "message": "Step with \"workflowId\" must not have parameters with an \"in\" field.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should report an error for parameters containing \"in\" when \"workflowId\" is present"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "workflowId": "workflow1",
+       "parameters": [
+        {
+         "name": "param1",
+         "in": "header",
+         "value": "value1"
+        },
+        {
+         "name": "param2",
+         "in": "query",
+         "value": "value2"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Step with \"workflowId\" must not have parameters with an \"in\" field.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "parameters"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Step with \"workflowId\" must not have parameters with an \"in\" field.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#9",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should report an error for parameters missing \"in\" when \"operationId\" is present"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "operationId": "operation1",
+       "parameters": [
+        {
+         "name": "param1",
+         "value": "value1"
+        },
+        {
+         "name": "param2",
+         "value": "value2"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Step with \"operationId\" or \"operationPath\" must have parameters with an \"in\" field.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "parameters"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Step with \"operationId\" or \"operationPath\" must have parameters with an \"in\" field.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#10",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should handle combined duplicate parameters from step and workflow with \"in\" when \"operationId\" is specified (override scenario)"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "operationId": "operation1",
+       "parameters": [
+        {
+         "name": "param1",
+         "in": "query",
+         "value": "value1"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#11",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should handle combined parameters from step and workflow with \"in\" when \"operationId\" is specified"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "operationId": "operation1",
+       "parameters": [
+        {
+         "name": "param1",
+         "in": "query",
+         "value": "value1"
+        }
+       ],
+       "stepId": "step1"
+      },
+      {
+       "operationId": "operation2",
+       "parameters": [
+        {
+         "name": "param2",
+         "in": "header",
+         "value": "value2"
+        }
+       ],
+       "stepId": "step2"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#12",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should handle combined duplicate parameters from step and workflow with \"in\" when \"operationPath\" is specified (override scenario)"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "operationPath": "/path1",
+       "parameters": [
+        {
+         "name": "param1",
+         "in": "query",
+         "value": "value1"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {}
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#13",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should report an error for invalid $steps expression in parameter value"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "name": "foo",
+         "in": "query",
+         "value": "$steps.invalidStep.outputs.param"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Invalid runtime expression: \"$steps.invalidStep.outputs.param\" for parameter.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "parameters",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Invalid runtime expression: \"$steps.invalidStep.outputs.param\" for parameter.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters",
+      0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#14",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should not report errors for valid $steps expression in parameter name"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "name": "$steps.validStep.outputs.param",
+         "in": "query",
+         "value": "value1"
+        }
+       ],
+       "stepId": "step1"
+      },
+      {
+       "stepId": "validStep"
+      }
+     ]
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#15",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should report an error for invalid $workflows expression in parameter value"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "name": "foo",
+         "in": "query",
+         "value": "$workflows.invalidWorkflow.steps.step1.outputs.param"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    },
+    {
+     "workflowId": "validWorkflow",
+     "steps": [
+      {
+       "stepId": "step1",
+       "parameters": [
+        {
+         "name": "param",
+         "in": "query",
+         "value": "value2"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Invalid runtime expression: \"$workflows.invalidWorkflow.steps.step1.outputs.param\" for parameter.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "parameters",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Invalid runtime expression: \"$workflows.invalidWorkflow.steps.step1.outputs.param\" for parameter.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters",
+      0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#16",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should not report errors for valid $workflows expression in parameter name"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "name": "$workflows.validWorkflow.steps.step1.outputs.param",
+         "in": "query",
+         "value": "value1"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    },
+    {
+     "workflowId": "validWorkflow",
+     "steps": [
+      {
+       "stepId": "step1",
+       "parameters": [
+        {
+         "name": "param",
+         "in": "query",
+         "value": "value2"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#17",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should report an error for invalid $inputs expression in parameter value"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "name": "foo",
+         "in": "query",
+         "value": "$inputs.invalidInput"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    },
+    {
+     "workflowId": "workflow1",
+     "inputs": {
+      "validInput": "value2"
+     },
+     "steps": [
+      {
+       "stepId": "step1",
+       "parameters": [
+        {
+         "name": "param",
+         "in": "query",
+         "value": "value3"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Invalid runtime expression: \"$inputs.invalidInput\" for parameter.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "parameters",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Invalid runtime expression: \"$inputs.invalidInput\" for parameter.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters",
+      0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#18",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should not report errors for valid $inputs expression in parameter name"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "inputs": {
+      "type": "object",
+      "properties": {
+       "validInput": {
+        "type": "string"
+       }
+      }
+     },
+     "steps": [
+      {
+       "stepId": "step1",
+       "parameters": [
+        {
+         "name": "value1",
+         "in": "query",
+         "value": "$inputs.validInput"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#19",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should report an error for invalid $components.parameters expression in parameter reference"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "reference": "$components.parameters.invalidParam"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {
+     "validParam": {
+      "name": "param1",
+      "in": "query",
+      "value": "hello"
+     }
+    }
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Invalid runtime expression for reusable parameter reference: \"$components.parameters.invalidParam\".",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "parameters",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Invalid runtime expression for reusable parameter reference: \"$components.parameters.invalidParam\".",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters",
+      0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#20",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should not report errors for valid $components.parameters expression in parameter reference"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "parameters": [
+        {
+         "reference": "$components.parameters.validParam"
+        }
+       ],
+       "stepId": "step1"
+      }
+     ]
+    }
+   ],
+   "components": {
+    "parameters": {
+     "validParam": {
+      "name": "param1",
+      "in": "query",
+      "value": "value1"
+     }
+    }
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#21",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should not report errors for valid $ref in workflow inputs"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "inputs": {
+      "$ref": "#/components/inputs/myInputRef"
+     },
+     "steps": [
+      {
+       "stepId": "step1",
+       "parameters": [
+        {
+         "name": "foo",
+         "in": "query",
+         "value": "$inputs.validInput"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "components": {
+    "inputs": {
+     "myInputRef": {
+      "type": "object",
+      "properties": {
+       "validInput": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepParametersValidation#22",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepParametersValidation.test.ts",
+   "case": "arazzoStepParametersValidation > should report an error for invalid $ref in workflow inputs"
+  },
+  "type": "function",
+  "function": "arazzoStepParametersValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "inputs": {
+      "$ref": "#/components/inputs/myInputRef"
+     },
+     "steps": [
+      {
+       "stepId": "step1",
+       "parameters": [
+        {
+         "name": "foo",
+         "in": "query",
+         "value": "$inputs.invalidInput"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "components": {
+    "inputs": {
+     "myInputRef": {
+      "type": "object",
+      "properties": {
+       "validInput": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Invalid runtime expression: \"$inputs.invalidInput\" for parameter.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "parameters",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Invalid runtime expression: \"$inputs.invalidInput\" for parameter.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "parameters",
+      0
+     ]
+    }
+   ]
+  }
+ }
+]

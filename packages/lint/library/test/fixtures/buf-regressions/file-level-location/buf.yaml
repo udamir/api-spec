@@ -1,0 +1,5 @@
+version: v2
+lint:
+  use:
+    - PACKAGE_SAME_JAVA_PACKAGE
+    - FILE_LOWER_SNAKE_CASE

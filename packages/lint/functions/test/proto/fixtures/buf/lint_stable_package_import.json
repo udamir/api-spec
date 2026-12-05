@@ -1,0 +1,440 @@
+{
+ "id": "buf/lint/lint_stable_package_import",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunStablePackageNoImportUnstable",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/lint_stable_package_import"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v2",
+   "use": [
+    "STABLE_PACKAGE_NO_IMPORT_UNSTABLE"
+   ],
+   "allowCommentIgnores": true
+  },
+  "rules": [
+   "STABLE_PACKAGE_NO_IMPORT_UNSTABLE"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "api/baz/baz.proto": "syntax = \"proto3\";\n\npackage api.baz;\n\nmessage Baz {}\n",
+  "api/v1/foo.proto": "syntax = \"proto3\";\n\npackage api.v1;\n\nimport \"api/v1alpha/bar.proto\";\nimport \"api/baz/baz.proto\";\nimport \"api/v2/foo.proto\";\n\nmessage Foo {\n  api.v1alpha.Bar bar = 1;\n  api.baz.Baz baz = 2;\n  api.v2.Foo foo = 3;\n}\n",
+  "api/v1alpha/bar.proto": "syntax = \"proto3\";\n\npackage api.v1alpha;\n\nmessage Bar {}\n",
+  "api/v2/foo.proto": "syntax = \"proto3\";\n\npackage api.v2;\n\nmessage Foo {}\n\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "api/baz/baz.proto": {
+     "syntax": "proto3",
+     "package": "api.baz"
+    },
+    "api/v1alpha/bar.proto": {
+     "syntax": "proto3",
+     "package": "api.v1alpha"
+    },
+    "api/v2/foo.proto": {
+     "syntax": "proto3",
+     "package": "api.v2"
+    },
+    "api/v1/foo.proto": {
+     "syntax": "proto3",
+     "package": "api.v1",
+     "imports": [
+      "api/v1alpha/bar.proto",
+      "api/baz/baz.proto",
+      "api/v2/foo.proto"
+     ]
+    }
+   },
+   "components": {
+    "messages": {
+     "api.baz.Baz": {
+      "title": "Baz",
+      "file": "api/baz/baz.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "api.v1alpha.Bar": {
+      "title": "Bar",
+      "file": "api/v1alpha/bar.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "api.v2.Foo": {
+      "title": "Foo",
+      "file": "api/v2/foo.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "api.v1.Foo": {
+      "title": "Foo",
+      "file": "api/v1/foo.proto",
+      "type": "object",
+      "properties": {
+       "bar": {
+        "number": 1,
+        "$ref": "#/components/messages/api.v1alpha.Bar"
+       },
+       "baz": {
+        "number": 2,
+        "$ref": "#/components/messages/api.baz.Baz"
+       },
+       "foo": {
+        "number": 3,
+        "$ref": "#/components/messages/api.v2.Foo"
+       }
+      }
+     }
+    }
+   }
+  },
+  "sourceMap": {
+   "#/components/messages/api.baz.Baz": {
+    "file": "api/baz/baz.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 14
+    }
+   },
+   "#/components/messages/api.v1alpha.Bar": {
+    "file": "api/v1alpha/bar.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 14
+    }
+   },
+   "#/components/messages/api.v2.Foo": {
+    "file": "api/v2/foo.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 14
+    }
+   },
+   "#/components/messages/api.v1.Foo/properties/bar": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 9,
+     "column": 2
+    },
+    "end": {
+     "line": 9,
+     "column": 26
+    }
+   },
+   "#/components/messages/api.v1.Foo/properties/bar/number": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 9,
+     "column": 24
+    },
+    "end": {
+     "line": 9,
+     "column": 25
+    }
+   },
+   "#/components/messages/api.v1.Foo/properties/bar/type": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 9,
+     "column": 2
+    },
+    "end": {
+     "line": 9,
+     "column": 17
+    }
+   },
+   "#/components/messages/api.v1.Foo/properties/baz": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 10,
+     "column": 2
+    },
+    "end": {
+     "line": 10,
+     "column": 22
+    }
+   },
+   "#/components/messages/api.v1.Foo/properties/baz/number": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 10,
+     "column": 20
+    },
+    "end": {
+     "line": 10,
+     "column": 21
+    }
+   },
+   "#/components/messages/api.v1.Foo/properties/baz/type": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 10,
+     "column": 2
+    },
+    "end": {
+     "line": 10,
+     "column": 13
+    }
+   },
+   "#/components/messages/api.v1.Foo/properties/foo": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 11,
+     "column": 2
+    },
+    "end": {
+     "line": 11,
+     "column": 21
+    }
+   },
+   "#/components/messages/api.v1.Foo/properties/foo/number": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 11,
+     "column": 19
+    },
+    "end": {
+     "line": 11,
+     "column": 20
+    }
+   },
+   "#/components/messages/api.v1.Foo/properties/foo/type": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 11,
+     "column": 2
+    },
+    "end": {
+     "line": 11,
+     "column": 12
+    }
+   },
+   "#/components/messages/api.v1.Foo": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 8,
+     "column": 0
+    },
+    "end": {
+     "line": 12,
+     "column": 1
+    }
+   },
+   "#/files/api~1baz~1baz.proto": {
+    "file": "api/baz/baz.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 14
+    }
+   },
+   "#/files/api~1baz~1baz.proto/syntax": {
+    "file": "api/baz/baz.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/api~1baz~1baz.proto/package": {
+    "file": "api/baz/baz.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 16
+    }
+   },
+   "#/files/api~1v1alpha~1bar.proto": {
+    "file": "api/v1alpha/bar.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 14
+    }
+   },
+   "#/files/api~1v1alpha~1bar.proto/syntax": {
+    "file": "api/v1alpha/bar.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/api~1v1alpha~1bar.proto/package": {
+    "file": "api/v1alpha/bar.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 20
+    }
+   },
+   "#/files/api~1v2~1foo.proto": {
+    "file": "api/v2/foo.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 14
+    }
+   },
+   "#/files/api~1v2~1foo.proto/syntax": {
+    "file": "api/v2/foo.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/api~1v2~1foo.proto/package": {
+    "file": "api/v2/foo.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 15
+    }
+   },
+   "#/files/api~1v1~1foo.proto": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 12,
+     "column": 1
+    }
+   },
+   "#/files/api~1v1~1foo.proto/syntax": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/api~1v1~1foo.proto/package": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 15
+    }
+   },
+   "#/files/api~1v1~1foo.proto/imports/0": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 31
+    }
+   },
+   "#/files/api~1v1~1foo.proto/imports/1": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 5,
+     "column": 0
+    },
+    "end": {
+     "line": 5,
+     "column": 27
+    }
+   },
+   "#/files/api~1v1~1foo.proto/imports/2": {
+    "file": "api/v1/foo.proto",
+    "start": {
+     "line": 6,
+     "column": 0
+    },
+    "end": {
+     "line": 6,
+     "column": 26
+    }
+   }
+  },
+  "ownFiles": [
+   "api/baz/baz.proto",
+   "api/v1/foo.proto",
+   "api/v1alpha/bar.proto",
+   "api/v2/foo.proto"
+  ],
+  "lintedFiles": [
+   "api/baz/baz.proto",
+   "api/v1/foo.proto",
+   "api/v1alpha/bar.proto",
+   "api/v2/foo.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "STABLE_PACKAGE_NO_IMPORT_UNSTABLE",
+    "file": "api/v1/foo.proto",
+    "startLine": 5,
+    "startColumn": 1,
+    "endLine": 5,
+    "endColumn": 32
+   }
+  ]
+ }
+}

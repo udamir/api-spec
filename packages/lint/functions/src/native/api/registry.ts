@@ -1,0 +1,35 @@
+// The native implementations of the catalog's operations, responses, paths, parameters, spec, references and
+// components rules (roadmap stage C4b), by canonical id. The catalog's native provider creates each rule per setting.
+
+import { AMBIGUOUS_PATH_RULES } from "./ambiguous-paths.ts"
+import { COMPONENT_RULES } from "./components.ts"
+import { MIME_RULES } from "./mime.ts"
+import { NAME_UNIQUE_RULES } from "./name-unique.ts"
+import { OPERATION_CHECK_RULES } from "./operation-checks.ts"
+import { OPERATION_RULES } from "./operations.ts"
+import { PARAMETER_RULES } from "./parameters.ts"
+import { PATH_PARAMS_RULES } from "./path-params.ts"
+import { PATH_RULES } from "./paths.ts"
+import { REFERENCE_RULES } from "./references.ts"
+import { RESPONSE_4XX_RULES } from "./responses-4xx.ts"
+import { RESPONSE_RULES } from "./responses.ts"
+import { SPEC_RULES } from "./spec.ts"
+import type { NativeRuleImplementation } from "./types.ts"
+
+export const API_RULES: Readonly<Record<string, NativeRuleImplementation>> = {
+  ...OPERATION_RULES,
+  ...OPERATION_CHECK_RULES,
+  ...RESPONSE_RULES,
+  ...RESPONSE_4XX_RULES,
+  ...MIME_RULES,
+  ...PATH_RULES,
+  ...AMBIGUOUS_PATH_RULES,
+  ...PATH_PARAMS_RULES,
+  ...PARAMETER_RULES,
+  ...SPEC_RULES,
+  ...REFERENCE_RULES,
+  ...COMPONENT_RULES,
+  ...NAME_UNIQUE_RULES,
+}
+
+export type { NativeProfile, NativeRuleImplementation, NativeRuleRequest } from "./types.ts"

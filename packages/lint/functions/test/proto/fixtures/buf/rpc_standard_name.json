@@ -1,0 +1,604 @@
+{
+ "id": "buf/lint/rpc_standard_name",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestRunRPCStandardName",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/rpc_standard_name"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "RPC_REQUEST_STANDARD_NAME",
+    "RPC_RESPONSE_STANDARD_NAME"
+   ],
+   "allowCommentIgnores": false
+  },
+  "rules": [
+   "RPC_REQUEST_STANDARD_NAME",
+   "RPC_RESPONSE_STANDARD_NAME"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a.proto": "syntax = \"proto3\";\n\npackage a;\n\nimport \"google/protobuf/empty.proto\";\n\nservice Foo {\n  rpc Success(SuccessRequest) returns (SuccessResponse) {}\n  rpc AnotherSuccess(FooAnotherSuccessRequest) returns (FooAnotherSuccessResponse) {}\n  rpc FailRequest(Bar) returns (FailRequestResponse) {}\n  rpc FailResponse(FailResponseRequest) returns (Bar) {}\n  rpc NoAllowEmptyRequest(google.protobuf.Empty) returns (NoAllowEmptyRequestResponse) {}\n  rpc NoAllowEmptyResponse(NoAllowEmptyResponseRequest) returns (google.protobuf.Empty) {}\n}\n\nmessage SuccessRequest {}\nmessage SuccessResponse {}\nmessage FooAnotherSuccessRequest {}\nmessage FooAnotherSuccessResponse {}\nmessage FailRequestResponse {}\nmessage FailResponseRequest {}\nmessage NoAllowEmptyRequestResponse {}\nmessage NoAllowEmptyResponseRequest {}\nmessage Bar {}\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "google/protobuf/empty.proto": {
+     "syntax": "proto3",
+     "package": "google.protobuf",
+     "options": {
+      "java_package": "com.google.protobuf",
+      "java_outer_classname": "EmptyProto",
+      "java_multiple_files": true,
+      "go_package": "google.golang.org/protobuf/types/known/emptypb",
+      "objc_class_prefix": "GPB",
+      "csharp_namespace": "Google.Protobuf.WellKnownTypes"
+     },
+     "bundled": true
+    },
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a",
+     "imports": [
+      "google/protobuf/empty.proto"
+     ]
+    }
+   },
+   "services": {
+    "a.Foo": {
+     "title": "Foo",
+     "file": "a.proto",
+     "methods": {
+      "Success": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/a.SuccessRequest"
+        }
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/a.SuccessResponse"
+        }
+       }
+      },
+      "AnotherSuccess": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/a.FooAnotherSuccessRequest"
+        }
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/a.FooAnotherSuccessResponse"
+        }
+       }
+      },
+      "FailRequest": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/a.Bar"
+        }
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/a.FailRequestResponse"
+        }
+       }
+      },
+      "FailResponse": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/a.FailResponseRequest"
+        }
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/a.Bar"
+        }
+       }
+      },
+      "NoAllowEmptyRequest": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        }
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/a.NoAllowEmptyRequestResponse"
+        }
+       }
+      },
+      "NoAllowEmptyResponse": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/a.NoAllowEmptyResponseRequest"
+        }
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        }
+       }
+      }
+     }
+    }
+   },
+   "components": {
+    "messages": {
+     "google.protobuf.Empty": {
+      "title": "Empty",
+      "file": "google/protobuf/empty.proto",
+      "description": "A generic empty message that you can re-use to avoid defining duplicated\nempty messages in your APIs. A typical example is to use it as the request\nor the response type of an API method. For instance:\n\n service Foo {\n rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty);\n }",
+      "type": "object",
+      "properties": {}
+     },
+     "a.SuccessRequest": {
+      "title": "SuccessRequest",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.SuccessResponse": {
+      "title": "SuccessResponse",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.FooAnotherSuccessRequest": {
+      "title": "FooAnotherSuccessRequest",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.FooAnotherSuccessResponse": {
+      "title": "FooAnotherSuccessResponse",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.FailRequestResponse": {
+      "title": "FailRequestResponse",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.FailResponseRequest": {
+      "title": "FailResponseRequest",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.NoAllowEmptyRequestResponse": {
+      "title": "NoAllowEmptyRequestResponse",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.NoAllowEmptyResponseRequest": {
+      "title": "NoAllowEmptyResponseRequest",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     },
+     "a.Bar": {
+      "title": "Bar",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {}
+     }
+    }
+   }
+  },
+  "sourceMap": {
+   "#/components/messages/a.SuccessRequest": {
+    "file": "a.proto",
+    "start": {
+     "line": 15,
+     "column": 0
+    },
+    "end": {
+     "line": 15,
+     "column": 25
+    }
+   },
+   "#/components/messages/a.SuccessResponse": {
+    "file": "a.proto",
+    "start": {
+     "line": 16,
+     "column": 0
+    },
+    "end": {
+     "line": 16,
+     "column": 26
+    }
+   },
+   "#/components/messages/a.FooAnotherSuccessRequest": {
+    "file": "a.proto",
+    "start": {
+     "line": 17,
+     "column": 0
+    },
+    "end": {
+     "line": 17,
+     "column": 35
+    }
+   },
+   "#/components/messages/a.FooAnotherSuccessResponse": {
+    "file": "a.proto",
+    "start": {
+     "line": 18,
+     "column": 0
+    },
+    "end": {
+     "line": 18,
+     "column": 36
+    }
+   },
+   "#/components/messages/a.FailRequestResponse": {
+    "file": "a.proto",
+    "start": {
+     "line": 19,
+     "column": 0
+    },
+    "end": {
+     "line": 19,
+     "column": 30
+    }
+   },
+   "#/components/messages/a.FailResponseRequest": {
+    "file": "a.proto",
+    "start": {
+     "line": 20,
+     "column": 0
+    },
+    "end": {
+     "line": 20,
+     "column": 30
+    }
+   },
+   "#/components/messages/a.NoAllowEmptyRequestResponse": {
+    "file": "a.proto",
+    "start": {
+     "line": 21,
+     "column": 0
+    },
+    "end": {
+     "line": 21,
+     "column": 38
+    }
+   },
+   "#/components/messages/a.NoAllowEmptyResponseRequest": {
+    "file": "a.proto",
+    "start": {
+     "line": 22,
+     "column": 0
+    },
+    "end": {
+     "line": 22,
+     "column": 38
+    }
+   },
+   "#/components/messages/a.Bar": {
+    "file": "a.proto",
+    "start": {
+     "line": 23,
+     "column": 0
+    },
+    "end": {
+     "line": 23,
+     "column": 14
+    }
+   },
+   "#/services/a.Foo/methods/Success": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 2
+    },
+    "end": {
+     "line": 7,
+     "column": 58
+    }
+   },
+   "#/services/a.Foo/methods/Success/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 14
+    },
+    "end": {
+     "line": 7,
+     "column": 28
+    }
+   },
+   "#/services/a.Foo/methods/Success/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 39
+    },
+    "end": {
+     "line": 7,
+     "column": 54
+    }
+   },
+   "#/services/a.Foo/methods/AnotherSuccess": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 2
+    },
+    "end": {
+     "line": 8,
+     "column": 85
+    }
+   },
+   "#/services/a.Foo/methods/AnotherSuccess/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 21
+    },
+    "end": {
+     "line": 8,
+     "column": 45
+    }
+   },
+   "#/services/a.Foo/methods/AnotherSuccess/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 8,
+     "column": 56
+    },
+    "end": {
+     "line": 8,
+     "column": 81
+    }
+   },
+   "#/services/a.Foo/methods/FailRequest": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 2
+    },
+    "end": {
+     "line": 9,
+     "column": 55
+    }
+   },
+   "#/services/a.Foo/methods/FailRequest/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 18
+    },
+    "end": {
+     "line": 9,
+     "column": 21
+    }
+   },
+   "#/services/a.Foo/methods/FailRequest/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 9,
+     "column": 32
+    },
+    "end": {
+     "line": 9,
+     "column": 51
+    }
+   },
+   "#/services/a.Foo/methods/FailResponse": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 2
+    },
+    "end": {
+     "line": 10,
+     "column": 56
+    }
+   },
+   "#/services/a.Foo/methods/FailResponse/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 19
+    },
+    "end": {
+     "line": 10,
+     "column": 38
+    }
+   },
+   "#/services/a.Foo/methods/FailResponse/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 10,
+     "column": 49
+    },
+    "end": {
+     "line": 10,
+     "column": 52
+    }
+   },
+   "#/services/a.Foo/methods/NoAllowEmptyRequest": {
+    "file": "a.proto",
+    "start": {
+     "line": 11,
+     "column": 2
+    },
+    "end": {
+     "line": 11,
+     "column": 89
+    }
+   },
+   "#/services/a.Foo/methods/NoAllowEmptyRequest/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 11,
+     "column": 26
+    },
+    "end": {
+     "line": 11,
+     "column": 47
+    }
+   },
+   "#/services/a.Foo/methods/NoAllowEmptyRequest/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 11,
+     "column": 58
+    },
+    "end": {
+     "line": 11,
+     "column": 85
+    }
+   },
+   "#/services/a.Foo/methods/NoAllowEmptyResponse": {
+    "file": "a.proto",
+    "start": {
+     "line": 12,
+     "column": 2
+    },
+    "end": {
+     "line": 12,
+     "column": 90
+    }
+   },
+   "#/services/a.Foo/methods/NoAllowEmptyResponse/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 12,
+     "column": 27
+    },
+    "end": {
+     "line": 12,
+     "column": 54
+    }
+   },
+   "#/services/a.Foo/methods/NoAllowEmptyResponse/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 12,
+     "column": 65
+    },
+    "end": {
+     "line": 12,
+     "column": 86
+    }
+   },
+   "#/services/a.Foo": {
+    "file": "a.proto",
+    "start": {
+     "line": 6,
+     "column": 0
+    },
+    "end": {
+     "line": 13,
+     "column": 1
+    }
+   },
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 23,
+     "column": 14
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 2,
+     "column": 0
+    },
+    "end": {
+     "line": 2,
+     "column": 10
+    }
+   },
+   "#/files/a.proto/imports/0": {
+    "file": "a.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 37
+    }
+   }
+  },
+  "ownFiles": [
+   "a.proto"
+  ],
+  "lintedFiles": [
+   "a.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "RPC_REQUEST_STANDARD_NAME",
+    "file": "a.proto",
+    "startLine": 10,
+    "startColumn": 19,
+    "endLine": 10,
+    "endColumn": 22
+   },
+   {
+    "code": "RPC_RESPONSE_STANDARD_NAME",
+    "file": "a.proto",
+    "startLine": 11,
+    "startColumn": 50,
+    "endLine": 11,
+    "endColumn": 53
+   },
+   {
+    "code": "RPC_REQUEST_STANDARD_NAME",
+    "file": "a.proto",
+    "startLine": 12,
+    "startColumn": 27,
+    "endLine": 12,
+    "endColumn": 48
+   },
+   {
+    "code": "RPC_RESPONSE_STANDARD_NAME",
+    "file": "a.proto",
+    "startLine": 13,
+    "startColumn": 66,
+    "endLine": 13,
+    "endColumn": 87
+   }
+  ]
+ }
+}

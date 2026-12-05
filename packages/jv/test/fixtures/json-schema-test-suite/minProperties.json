@@ -1,0 +1,111 @@
+[
+ {
+  "id": "json-schema-test-suite/minProperties.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/minProperties.json"
+  },
+  "type": "validate",
+  "description": "minProperties validation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "minProperties": 1
+  },
+  "cases": [
+   {
+    "description": "longer is valid",
+    "data": {
+     "foo": 1,
+     "bar": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "exact length is valid",
+    "data": {
+     "foo": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "too short is invalid",
+    "data": {},
+    "valid": false
+   },
+   {
+    "description": "ignores arrays",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "ignores strings",
+    "data": "",
+    "valid": true
+   },
+   {
+    "description": "ignores other non-objects",
+    "data": 12,
+    "valid": true
+   },
+   {
+    "description": "ignores null",
+    "data": null,
+    "valid": true
+   },
+   {
+    "description": "ignores booleans",
+    "data": true,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/minProperties.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/minProperties.json"
+  },
+  "type": "validate",
+  "description": "minProperties validation with a decimal",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "minProperties": 1
+  },
+  "cases": [
+   {
+    "description": "longer is valid",
+    "data": {
+     "foo": 1,
+     "bar": 2
+    },
+    "valid": true
+   },
+   {
+    "description": "too short is invalid",
+    "data": {},
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

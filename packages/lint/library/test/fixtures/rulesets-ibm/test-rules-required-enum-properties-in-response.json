@@ -1,0 +1,1014 @@
+[
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should not yield errors › Optional enum property in a request schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should not yield errors › Optional enum property in a request schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkPrototype/properties",
+            "value": {"drink_category":{"type":"string","enum":["whiskey","chaser","beer","soda"]}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should not yield errors › Required enum property in allOf w/o required field",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should not yield errors › Required enum property in allOf w/o required field"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkCollection/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/TokenPaginationBase"},
+              {
+                "type": "object",
+                "required": ["drinks"],
+                "properties": {
+                  "drinks": {
+                    "description": "The set of Drink instances in this page of results.",
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 50,
+                    "items": {"$ref":"#/components/schemas/Drink"}
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "properties": {"drink_category":{"type":"string","enum":["whiskey","chaser","beer","soda"]}}
+              }
+            ]
+          },
+          {"op":"add","path":"/components/schemas/DrinkCollection/required","value":["drink_category"]}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should not yield errors › Required enum property in allOf w/required field",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should not yield errors › Required enum property in allOf w/required field"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkCollection/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/TokenPaginationBase"},
+              {
+                "type": "object",
+                "required": ["drinks"],
+                "properties": {
+                  "drinks": {
+                    "description": "The set of Drink instances in this page of results.",
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 50,
+                    "items": {"$ref":"#/components/schemas/Drink"}
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["drink_category"],
+                "properties": {"drink_category":{"type":"string","enum":["whiskey","chaser","beer","soda"]}}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should not yield errors › Required array property in nested allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should not yield errors › Required array property in nested allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkCollection/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/TokenPaginationBase"},
+              {
+                "type": "object",
+                "required": ["drinks"],
+                "properties": {
+                  "drinks": {
+                    "description": "The set of Drink instances in this page of results.",
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 50,
+                    "items": {"$ref":"#/components/schemas/Drink"}
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["drink_category"],
+                "allOf": [
+                  {
+                    "type": "object",
+                    "required": ["foo"],
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "allOf": [{"properties":{"drink_category":{"type":"string","enum":["whiskey","chaser","beer","soda"]}}}]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (top-level)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (top-level)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkCollection/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/TokenPaginationBase"},
+              {
+                "type": "object",
+                "required": ["drinks"],
+                "properties": {
+                  "drinks": {
+                    "description": "The set of Drink instances in this page of results.",
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 50,
+                    "items": {"$ref":"#/components/schemas/Drink"}
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["foo"],
+                "properties": {
+                  "drink_category": {"type":"string","enum":["whiskey","chaser","beer","soda"]},
+                  "foo": {"type":"string"}
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-required-enum-properties-in-response"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["In a response body, an enumeration field MUST be required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.2.properties.drink_category"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-required-enum-properties-in-response",
+          "message": "In a response body, an enumeration field MUST be required",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "2",
+            "properties",
+            "drink_category"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (nested object)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (nested object)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkCollection/allOf/1/properties/metadata",
+            "value": {"$ref":"#/components/schemas/Metadata"}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Metadata",
+            "value": {
+              "type": "object",
+              "properties": {"drink_category":{"type":"string","enum":["whiskey","chaser","beer","soda"]}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-required-enum-properties-in-response"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["In a response body, an enumeration field MUST be required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.1.properties.metadata.properties.drink_category"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-required-enum-properties-in-response",
+          "message": "In a response body, an enumeration field MUST be required",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "metadata",
+            "properties",
+            "drink_category"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (array items)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (array items)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkCollection/allOf/1/required",
+            "value": ["drinks","metadata"]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkCollection/allOf/1/properties/metadata",
+            "value": {"type":"array","items":{"$ref":"#/components/schemas/Metadata"}}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Metadata",
+            "value": {
+              "type": "object",
+              "properties": {"drink_category":{"type":"string","enum":["whiskey","chaser","beer","soda"]}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-required-enum-properties-in-response"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["In a response body, an enumeration field MUST be required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.1.properties.metadata.items.properties.drink_category"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-required-enum-properties-in-response",
+          "message": "In a response body, an enumeration field MUST be required",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "metadata",
+            "items",
+            "properties",
+            "drink_category"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (additionalProperties)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (additionalProperties)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/DrinkCollection/additionalProperties",
+            "value": {"$ref":"#/components/schemas/Metadata"}
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/Metadata",
+            "value": {
+              "type": "object",
+              "properties": {"drink_category":{"type":"string","enum":["whiskey","chaser","beer","soda"]}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-required-enum-properties-in-response"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["In a response body, an enumeration field MUST be required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.additionalProperties.properties.drink_category"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-required-enum-properties-in-response",
+          "message": "In a response body, an enumeration field MUST be required",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "additionalProperties",
+            "properties",
+            "drink_category"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (nested allOf)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (nested allOf)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkCollection/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/TokenPaginationBase"},
+              {
+                "type": "object",
+                "required": ["drinks"],
+                "properties": {
+                  "drinks": {
+                    "description": "The set of Drink instances in this page of results.",
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 50,
+                    "items": {"$ref":"#/components/schemas/Drink"}
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "drink_category": {"type":"string","enum":["whiskey","chaser","beer","soda"]},
+                      "foo": {"type":"string"}
+                    },
+                    "required": ["foo"]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-required-enum-properties-in-response"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["In a response body, an enumeration field MUST be required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.2.allOf.0.properties.drink_category"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-required-enum-properties-in-response",
+          "message": "In a response body, an enumeration field MUST be required",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "2",
+            "allOf",
+            "0",
+            "properties",
+            "drink_category"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (nested anyOf)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (nested anyOf)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkCollection/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/TokenPaginationBase"},
+              {
+                "type": "object",
+                "required": ["drinks"],
+                "properties": {
+                  "drinks": {
+                    "description": "The set of Drink instances in this page of results.",
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 50,
+                    "items": {"$ref":"#/components/schemas/Drink"}
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {"drink_category":{"type":"string","enum":["whiskey","chaser","beer","soda"]}}
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-required-enum-properties-in-response"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["In a response body, an enumeration field MUST be required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.2.anyOf.0.properties.drink_category"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-required-enum-properties-in-response",
+          "message": "In a response body, an enumeration field MUST be required",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "2",
+            "anyOf",
+            "0",
+            "properties",
+            "drink_category"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/required-enum-properties-in-response/Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (nested oneOf)",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/required-enum-properties-in-response.test.js",
+      "case": "Spectral rule: ibm-required-enum-properties-in-response › Should yield errors › Optional enum property in response (nested oneOf)"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-required-enum-properties-in-response": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requiredEnumPropertiesInResponse",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "replace",
+            "path": "/components/schemas/DrinkCollection/allOf",
+            "value": [
+              {"$ref":"#/components/schemas/TokenPaginationBase"},
+              {
+                "type": "object",
+                "required": ["drinks"],
+                "properties": {
+                  "drinks": {
+                    "description": "The set of Drink instances in this page of results.",
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 50,
+                    "items": {"$ref":"#/components/schemas/Drink"}
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {"drink_category":{"type":"string","enum":["whiskey","chaser","beer","soda"]}}
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].code",
+          "matcher": "toBe",
+          "expected": ["ibm-required-enum-properties-in-response"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["In a response body, an enumeration field MUST be required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.2.oneOf.0.properties.drink_category"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-required-enum-properties-in-response",
+          "message": "In a response body, an enumeration field MUST be required",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "2",
+            "oneOf",
+            "0",
+            "properties",
+            "drink_category"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]

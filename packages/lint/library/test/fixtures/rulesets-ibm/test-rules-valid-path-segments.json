@@ -1,0 +1,283 @@
+[
+  {
+    "id": "ibm-openapi-validator/valid-path-segments/Spectral rule: ibm-valid-path-segments › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-path-segments.test.js",
+      "case": "Spectral rule: ibm-valid-path-segments › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-path-segments": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validPathSegments",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/valid-path-segments/Spectral rule: ibm-valid-path-segments › Should yield errors › Multiple parameter references",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-path-segments.test.js",
+      "case": "Spectral rule: ibm-valid-path-segments › Should yield errors › Multiple parameter references"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-path-segments": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validPathSegments",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks~1{drink_id}"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}{swig_id}~1foo",
+            "value": {
+              "parameters": [{"$ref":"#/components/parameters/DrinkIdParam"}],
+              "get": {
+                "operationId": "get_drink",
+                "summary": "Have a drink",
+                "description": "Retrieve and consume a refreshing beverage.",
+                "tags": ["TestTag"],
+                "security": [{"DrinkScheme":[]}],
+                "parameters": [{"$ref":"#/components/parameters/VerboseParam"}],
+                "responses": {
+                  "200": {"$ref":"#/components/responses/ConsumedDrink"},
+                  "400": {"$ref":"#/components/responses/BarIsClosed"}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-path-segments"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}{swig_id}/foo"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Invalid path parameter reference within path segment: {drink_id}{swig_id}"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-path-segments",
+          "message": "Invalid path parameter reference within path segment: {drink_id}{swig_id}",
+          "path": ["paths","/v1/drinks/{drink_id}{swig_id}/foo"],
+          "severity": 0,
+          "range": {"start":{"line":585,"character":41},"end":{"line":613,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/valid-path-segments/Spectral rule: ibm-valid-path-segments › Should yield errors › Extra characters #1",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-path-segments.test.js",
+      "case": "Spectral rule: ibm-valid-path-segments › Should yield errors › Extra characters #1"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-path-segments": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validPathSegments",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks~1{drink_id}"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1_{drink_id}_~1foo",
+            "value": {
+              "parameters": [{"$ref":"#/components/parameters/DrinkIdParam"}],
+              "get": {
+                "operationId": "get_drink",
+                "summary": "Have a drink",
+                "description": "Retrieve and consume a refreshing beverage.",
+                "tags": ["TestTag"],
+                "security": [{"DrinkScheme":[]}],
+                "parameters": [{"$ref":"#/components/parameters/VerboseParam"}],
+                "responses": {
+                  "200": {"$ref":"#/components/responses/ConsumedDrink"},
+                  "400": {"$ref":"#/components/responses/BarIsClosed"}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-path-segments"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/_{drink_id}_/foo"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Invalid path parameter reference within path segment: _{drink_id}_"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-path-segments",
+          "message": "Invalid path parameter reference within path segment: _{drink_id}_",
+          "path": ["paths","/v1/drinks/_{drink_id}_/foo"],
+          "severity": 0,
+          "range": {"start":{"line":585,"character":34},"end":{"line":613,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/valid-path-segments/Spectral rule: ibm-valid-path-segments › Should yield errors › Extra characters #2",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/valid-path-segments.test.js",
+      "case": "Spectral rule: ibm-valid-path-segments › Should yield errors › Extra characters #2"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-valid-path-segments": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "validPathSegments",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks~1{drink_id}"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks~1{drink_id}:{swig_id}~1foo",
+            "value": {
+              "parameters": [{"$ref":"#/components/parameters/DrinkIdParam"}],
+              "get": {
+                "operationId": "get_drink",
+                "summary": "Have a drink",
+                "description": "Retrieve and consume a refreshing beverage.",
+                "tags": ["TestTag"],
+                "security": [{"DrinkScheme":[]}],
+                "parameters": [{"$ref":"#/components/parameters/VerboseParam"}],
+                "responses": {
+                  "200": {"$ref":"#/components/responses/ConsumedDrink"},
+                  "400": {"$ref":"#/components/responses/BarIsClosed"}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-valid-path-segments"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}:{swig_id}/foo"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Invalid path parameter reference within path segment: {drink_id}:{swig_id}"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-valid-path-segments",
+          "message": "Invalid path parameter reference within path segment: {drink_id}:{swig_id}",
+          "path": ["paths","/v1/drinks/{drink_id}:{swig_id}/foo"],
+          "severity": 0,
+          "range": {"start":{"line":585,"character":42},"end":{"line":613,"character":56}}
+        }
+      ]
+    }
+  }
+]

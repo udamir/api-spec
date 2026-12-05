@@ -1,0 +1,7 @@
+// A header comment.
+
+syntax = "proto3";
+
+package pets.v1;
+
+message PetSummary {}

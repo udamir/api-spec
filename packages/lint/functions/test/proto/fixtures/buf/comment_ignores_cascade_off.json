@@ -1,0 +1,1162 @@
+{
+ "id": "buf/lint/comment_ignores_cascade_off",
+ "source": {
+  "suite": "buf",
+  "repository": "https://github.com/bufbuild/buf",
+  "ref": "v1.75.0",
+  "commit": "1a3a05a3e0fa350c4b814b7f48aa0e64e9a906bd",
+  "file": "private/bufpkg/bufcheck/lint_test.go",
+  "test": "TestCommentIgnoresCascadeOff",
+  "directory": "private/bufpkg/bufcheck/testdata/lint/comment_ignores_cascade_off"
+ },
+ "type": "lint",
+ "ruleset": {
+  "buf": {
+   "version": "v1",
+   "use": [
+    "ENUM_FIRST_VALUE_ZERO",
+    "ENUM_PASCAL_CASE",
+    "ENUM_NO_ALLOW_ALIAS",
+    "ENUM_ZERO_VALUE_SUFFIX",
+    "ENUM_VALUE_UPPER_SNAKE_CASE",
+    "MESSAGE_PASCAL_CASE",
+    "FIELD_LOWER_SNAKE_CASE",
+    "ONEOF_LOWER_SNAKE_CASE",
+    "SERVICE_PASCAL_CASE",
+    "RPC_PASCAL_CASE",
+    "RPC_REQUEST_STANDARD_NAME",
+    "RPC_RESPONSE_STANDARD_NAME"
+   ],
+   "allowCommentIgnores": false
+  },
+  "rules": [
+   "ENUM_FIRST_VALUE_ZERO",
+   "ENUM_NO_ALLOW_ALIAS",
+   "ENUM_PASCAL_CASE",
+   "ENUM_VALUE_UPPER_SNAKE_CASE",
+   "ENUM_ZERO_VALUE_SUFFIX",
+   "FIELD_LOWER_SNAKE_CASE",
+   "MESSAGE_PASCAL_CASE",
+   "ONEOF_LOWER_SNAKE_CASE",
+   "RPC_PASCAL_CASE",
+   "RPC_REQUEST_STANDARD_NAME",
+   "RPC_RESPONSE_STANDARD_NAME",
+   "SERVICE_PASCAL_CASE"
+  ],
+  "options": {},
+  "ignore": [],
+  "ignoreOnly": {}
+ },
+ "documents": {
+  "a.proto": "syntax = \"proto3\";\n\n// To team members: I am sorry you have to read such a bad file.\n// To others: Do the opposite of whatever this file does.\n\npackage a;\n\nimport \"google/protobuf/empty.proto\";\n\n// buf:lint:ignore ENUM_PASCAL_CASE\n// buf:lint:ignore ENUM_VALUE_UPPER_SNAKE_CASE\n// buf:lint:ignore ENUM_ZERO_VALUE_SUFFIX\nenum enumFoo {\n  // buf:lint:ignore ENUM_NO_ALLOW_ALIAS\n  option allow_alias = true;\n  enumFooNone = 0;\n  enumFooOne = 1;\n  enumFooTwo = 1;\n}\n\n// buf:lint:ignore MESSAGE_PASCAL_CASE\n// buf:lint:ignore FIELD_LOWER_SNAKE_CASE\n// buf:lint:ignore ONEOF_LOWER_SNAKE_CASE\nmessage messageFoo {\n  // buf:lint:ignore MESSAGE_PASCAL_CASE\n  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE\n  // buf:lint:ignore ONEOF_LOWER_SNAKE_CASE\n  message messageBar {\n    // buf:lint:ignore MESSAGE_PASCAL_CASE\n    // buf:lint:ignore FIELD_LOWER_SNAKE_CASE\n    // buf:lint:ignore ONEOF_LOWER_SNAKE_CASE\n    message messageBaz {\n      // buf:lint:ignore ENUM_PASCAL_CASE\n      // buf:lint:ignore ENUM_VALUE_UPPER_SNAKE_CASE\n      enum enumFoo {\n        // buf:lint:ignore ENUM_NO_ALLOW_ALIAS\n        option allow_alias = true;\n        // buf:lint:ignore ENUM_ZERO_VALUE_SUFFIX\n        enumFooNone = 0;\n        enumFooOne = 1;\n        enumFooTwo = 1;\n      }\n      int64 Foo = 1;\n      oneof Bar {\n        int64 Baz = 2;\n      }\n    }\n    int64 Foo = 1;\n    oneof Bar {\n      int64 Baz = 2;\n    }\n  }\n  int64 Foo = 1;\n  oneof Bar {\n    int64 Baz = 2;\n  }\n}\n\n// buf:lint:ignore SERVICE_PASCAL_CASE\n// buf:lint:ignore RPC_PASCAL_CASE\n// buf:lint:ignore RPC_REQUEST_STANDARD_NAME\n// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME\nservice serviceFoo {\n  rpc methodFoo(google.protobuf.Empty) returns (google.protobuf.Empty) {}\n}\n\n// buf:lint:ignore SERVICE_PASCAL_CASE\nservice serviceBar {\n  // buf:lint:ignore RPC_PASCAL_CASE\n  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME\n  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME\n  rpc methodBar(google.protobuf.Empty) returns (google.protobuf.Empty) {}\n}\n",
+  "b.proto": "syntax = \"proto2\";\n\n// buf:lint:ignore PACKAGE_DIRECTORY_MATCH\n// buf:lint:ignore PACKAGE_VERSION_SUFFIX\npackage a;\n\n// buf:lint:ignore ENUM_FIRST_VALUE_ZERO\nenum EnumFoo {\n  ENUM_FOO_UNSPECIFIED = 10;\n}\n"
+ },
+ "protoapi": {
+  "document": {
+   "protoapi": "0.1",
+   "files": {
+    "google/protobuf/empty.proto": {
+     "syntax": "proto3",
+     "package": "google.protobuf",
+     "options": {
+      "java_package": "com.google.protobuf",
+      "java_outer_classname": "EmptyProto",
+      "java_multiple_files": true,
+      "go_package": "google.golang.org/protobuf/types/known/emptypb",
+      "objc_class_prefix": "GPB",
+      "csharp_namespace": "Google.Protobuf.WellKnownTypes"
+     },
+     "bundled": true
+    },
+    "a.proto": {
+     "syntax": "proto3",
+     "package": "a",
+     "imports": [
+      "google/protobuf/empty.proto"
+     ]
+    },
+    "b.proto": {
+     "syntax": "proto2",
+     "package": "a"
+    }
+   },
+   "services": {
+    "a.serviceFoo": {
+     "title": "serviceFoo",
+     "file": "a.proto",
+     "methods": {
+      "methodFoo": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        }
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        }
+       }
+      }
+     }
+    },
+    "a.serviceBar": {
+     "title": "serviceBar",
+     "file": "a.proto",
+     "methods": {
+      "methodBar": {
+       "request": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        }
+       },
+       "response": {
+        "schema": {
+         "$ref": "#/components/messages/google.protobuf.Empty"
+        }
+       }
+      }
+     }
+    }
+   },
+   "components": {
+    "messages": {
+     "google.protobuf.Empty": {
+      "title": "Empty",
+      "file": "google/protobuf/empty.proto",
+      "description": "A generic empty message that you can re-use to avoid defining duplicated\nempty messages in your APIs. A typical example is to use it as the request\nor the response type of an API method. For instance:\n\n service Foo {\n rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty);\n }",
+      "type": "object",
+      "properties": {}
+     },
+     "a.messageFoo": {
+      "title": "messageFoo",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {
+       "Foo": {
+        "number": 1,
+        "type": "int64"
+       },
+       "Baz": {
+        "number": 2,
+        "type": "int64",
+        "oneof": "Bar"
+       }
+      },
+      "oneofs": {
+       "Bar": {}
+      }
+     },
+     "a.messageFoo.messageBar": {
+      "title": "messageBar",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {
+       "Foo": {
+        "number": 1,
+        "type": "int64"
+       },
+       "Baz": {
+        "number": 2,
+        "type": "int64",
+        "oneof": "Bar"
+       }
+      },
+      "oneofs": {
+       "Bar": {}
+      }
+     },
+     "a.messageFoo.messageBar.messageBaz": {
+      "title": "messageBaz",
+      "file": "a.proto",
+      "type": "object",
+      "properties": {
+       "Foo": {
+        "number": 1,
+        "type": "int64"
+       },
+       "Baz": {
+        "number": 2,
+        "type": "int64",
+        "oneof": "Bar"
+       }
+      },
+      "oneofs": {
+       "Bar": {}
+      }
+     }
+    },
+    "enums": {
+     "a.enumFoo": {
+      "title": "enumFoo",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "enumFooNone": {
+        "number": 0
+       },
+       "enumFooOne": {
+        "number": 1
+       },
+       "enumFooTwo": {
+        "number": 1
+       }
+      },
+      "options": {
+       "allow_alias": true
+      }
+     },
+     "a.messageFoo.messageBar.messageBaz.enumFoo": {
+      "title": "enumFoo",
+      "file": "a.proto",
+      "type": "string",
+      "values": {
+       "enumFooNone": {
+        "number": 0
+       },
+       "enumFooOne": {
+        "number": 1
+       },
+       "enumFooTwo": {
+        "number": 1
+       }
+      },
+      "options": {
+       "allow_alias": true
+      }
+     },
+     "a.EnumFoo": {
+      "title": "EnumFoo",
+      "file": "b.proto",
+      "type": "string",
+      "values": {
+       "ENUM_FOO_UNSPECIFIED": {
+        "number": 10
+       }
+      },
+      "closed": true,
+      "jsonFormat": "LEGACY_BEST_EFFORT"
+     }
+    }
+   }
+  },
+  "sourceMap": {
+   "#/components/messages/a.messageFoo/properties/Foo": {
+    "file": "a.proto",
+    "start": {
+     "line": 52,
+     "column": 2
+    },
+    "end": {
+     "line": 52,
+     "column": 16
+    }
+   },
+   "#/components/messages/a.messageFoo/properties/Foo/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 52,
+     "column": 14
+    },
+    "end": {
+     "line": 52,
+     "column": 15
+    }
+   },
+   "#/components/messages/a.messageFoo/properties/Foo/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 52,
+     "column": 2
+    },
+    "end": {
+     "line": 52,
+     "column": 7
+    }
+   },
+   "#/components/messages/a.messageFoo/properties/Baz": {
+    "file": "a.proto",
+    "start": {
+     "line": 54,
+     "column": 4
+    },
+    "end": {
+     "line": 54,
+     "column": 18
+    }
+   },
+   "#/components/messages/a.messageFoo/properties/Baz/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 54,
+     "column": 16
+    },
+    "end": {
+     "line": 54,
+     "column": 17
+    }
+   },
+   "#/components/messages/a.messageFoo/properties/Baz/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 54,
+     "column": 4
+    },
+    "end": {
+     "line": 54,
+     "column": 9
+    }
+   },
+   "#/components/messages/a.messageFoo/oneofs/Bar": {
+    "file": "a.proto",
+    "start": {
+     "line": 53,
+     "column": 2
+    },
+    "end": {
+     "line": 55,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.messageFoo": {
+    "file": "a.proto",
+    "start": {
+     "line": 23,
+     "column": 0
+    },
+    "end": {
+     "line": 56,
+     "column": 1
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar/properties/Foo": {
+    "file": "a.proto",
+    "start": {
+     "line": 47,
+     "column": 4
+    },
+    "end": {
+     "line": 47,
+     "column": 18
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar/properties/Foo/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 47,
+     "column": 16
+    },
+    "end": {
+     "line": 47,
+     "column": 17
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar/properties/Foo/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 47,
+     "column": 4
+    },
+    "end": {
+     "line": 47,
+     "column": 9
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar/properties/Baz": {
+    "file": "a.proto",
+    "start": {
+     "line": 49,
+     "column": 6
+    },
+    "end": {
+     "line": 49,
+     "column": 20
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar/properties/Baz/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 49,
+     "column": 18
+    },
+    "end": {
+     "line": 49,
+     "column": 19
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar/properties/Baz/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 49,
+     "column": 6
+    },
+    "end": {
+     "line": 49,
+     "column": 11
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar/oneofs/Bar": {
+    "file": "a.proto",
+    "start": {
+     "line": 48,
+     "column": 4
+    },
+    "end": {
+     "line": 50,
+     "column": 5
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar": {
+    "file": "a.proto",
+    "start": {
+     "line": 27,
+     "column": 2
+    },
+    "end": {
+     "line": 51,
+     "column": 3
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar.messageBaz/properties/Foo": {
+    "file": "a.proto",
+    "start": {
+     "line": 42,
+     "column": 6
+    },
+    "end": {
+     "line": 42,
+     "column": 20
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar.messageBaz/properties/Foo/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 42,
+     "column": 18
+    },
+    "end": {
+     "line": 42,
+     "column": 19
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar.messageBaz/properties/Foo/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 42,
+     "column": 6
+    },
+    "end": {
+     "line": 42,
+     "column": 11
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar.messageBaz/properties/Baz": {
+    "file": "a.proto",
+    "start": {
+     "line": 44,
+     "column": 8
+    },
+    "end": {
+     "line": 44,
+     "column": 22
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar.messageBaz/properties/Baz/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 44,
+     "column": 20
+    },
+    "end": {
+     "line": 44,
+     "column": 21
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar.messageBaz/properties/Baz/type": {
+    "file": "a.proto",
+    "start": {
+     "line": 44,
+     "column": 8
+    },
+    "end": {
+     "line": 44,
+     "column": 13
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar.messageBaz/oneofs/Bar": {
+    "file": "a.proto",
+    "start": {
+     "line": 43,
+     "column": 6
+    },
+    "end": {
+     "line": 45,
+     "column": 7
+    }
+   },
+   "#/components/messages/a.messageFoo.messageBar.messageBaz": {
+    "file": "a.proto",
+    "start": {
+     "line": 31,
+     "column": 4
+    },
+    "end": {
+     "line": 46,
+     "column": 5
+    }
+   },
+   "#/services/a.serviceFoo/methods/methodFoo": {
+    "file": "a.proto",
+    "start": {
+     "line": 63,
+     "column": 2
+    },
+    "end": {
+     "line": 63,
+     "column": 73
+    }
+   },
+   "#/services/a.serviceFoo/methods/methodFoo/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 63,
+     "column": 16
+    },
+    "end": {
+     "line": 63,
+     "column": 37
+    }
+   },
+   "#/services/a.serviceFoo/methods/methodFoo/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 63,
+     "column": 48
+    },
+    "end": {
+     "line": 63,
+     "column": 69
+    }
+   },
+   "#/services/a.serviceFoo": {
+    "file": "a.proto",
+    "start": {
+     "line": 62,
+     "column": 0
+    },
+    "end": {
+     "line": 64,
+     "column": 1
+    }
+   },
+   "#/services/a.serviceBar/methods/methodBar": {
+    "file": "a.proto",
+    "start": {
+     "line": 71,
+     "column": 2
+    },
+    "end": {
+     "line": 71,
+     "column": 73
+    }
+   },
+   "#/services/a.serviceBar/methods/methodBar/request": {
+    "file": "a.proto",
+    "start": {
+     "line": 71,
+     "column": 16
+    },
+    "end": {
+     "line": 71,
+     "column": 37
+    }
+   },
+   "#/services/a.serviceBar/methods/methodBar/response": {
+    "file": "a.proto",
+    "start": {
+     "line": 71,
+     "column": 48
+    },
+    "end": {
+     "line": 71,
+     "column": 69
+    }
+   },
+   "#/services/a.serviceBar": {
+    "file": "a.proto",
+    "start": {
+     "line": 67,
+     "column": 0
+    },
+    "end": {
+     "line": 72,
+     "column": 1
+    }
+   },
+   "#/components/enums/a.enumFoo/values/enumFooNone": {
+    "file": "a.proto",
+    "start": {
+     "line": 15,
+     "column": 2
+    },
+    "end": {
+     "line": 15,
+     "column": 18
+    }
+   },
+   "#/components/enums/a.enumFoo/values/enumFooNone/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 15,
+     "column": 16
+    },
+    "end": {
+     "line": 15,
+     "column": 17
+    }
+   },
+   "#/components/enums/a.enumFoo/values/enumFooOne": {
+    "file": "a.proto",
+    "start": {
+     "line": 16,
+     "column": 2
+    },
+    "end": {
+     "line": 16,
+     "column": 17
+    }
+   },
+   "#/components/enums/a.enumFoo/values/enumFooOne/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 16,
+     "column": 15
+    },
+    "end": {
+     "line": 16,
+     "column": 16
+    }
+   },
+   "#/components/enums/a.enumFoo/values/enumFooTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 17,
+     "column": 2
+    },
+    "end": {
+     "line": 17,
+     "column": 17
+    }
+   },
+   "#/components/enums/a.enumFoo/values/enumFooTwo/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 17,
+     "column": 15
+    },
+    "end": {
+     "line": 17,
+     "column": 16
+    }
+   },
+   "#/components/enums/a.enumFoo": {
+    "file": "a.proto",
+    "start": {
+     "line": 12,
+     "column": 0
+    },
+    "end": {
+     "line": 18,
+     "column": 1
+    }
+   },
+   "#/components/enums/a.enumFoo/options/allow_alias": {
+    "file": "a.proto",
+    "start": {
+     "line": 14,
+     "column": 2
+    },
+    "end": {
+     "line": 14,
+     "column": 28
+    }
+   },
+   "#/components/enums/a.messageFoo.messageBar.messageBaz.enumFoo/values/enumFooNone": {
+    "file": "a.proto",
+    "start": {
+     "line": 38,
+     "column": 8
+    },
+    "end": {
+     "line": 38,
+     "column": 24
+    }
+   },
+   "#/components/enums/a.messageFoo.messageBar.messageBaz.enumFoo/values/enumFooNone/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 38,
+     "column": 22
+    },
+    "end": {
+     "line": 38,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.messageFoo.messageBar.messageBaz.enumFoo/values/enumFooOne": {
+    "file": "a.proto",
+    "start": {
+     "line": 39,
+     "column": 8
+    },
+    "end": {
+     "line": 39,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.messageFoo.messageBar.messageBaz.enumFoo/values/enumFooOne/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 39,
+     "column": 21
+    },
+    "end": {
+     "line": 39,
+     "column": 22
+    }
+   },
+   "#/components/enums/a.messageFoo.messageBar.messageBaz.enumFoo/values/enumFooTwo": {
+    "file": "a.proto",
+    "start": {
+     "line": 40,
+     "column": 8
+    },
+    "end": {
+     "line": 40,
+     "column": 23
+    }
+   },
+   "#/components/enums/a.messageFoo.messageBar.messageBaz.enumFoo/values/enumFooTwo/number": {
+    "file": "a.proto",
+    "start": {
+     "line": 40,
+     "column": 21
+    },
+    "end": {
+     "line": 40,
+     "column": 22
+    }
+   },
+   "#/components/enums/a.messageFoo.messageBar.messageBaz.enumFoo": {
+    "file": "a.proto",
+    "start": {
+     "line": 34,
+     "column": 6
+    },
+    "end": {
+     "line": 41,
+     "column": 7
+    }
+   },
+   "#/components/enums/a.messageFoo.messageBar.messageBaz.enumFoo/options/allow_alias": {
+    "file": "a.proto",
+    "start": {
+     "line": 36,
+     "column": 8
+    },
+    "end": {
+     "line": 36,
+     "column": 34
+    }
+   },
+   "#/components/enums/a.EnumFoo/values/ENUM_FOO_UNSPECIFIED": {
+    "file": "b.proto",
+    "start": {
+     "line": 8,
+     "column": 2
+    },
+    "end": {
+     "line": 8,
+     "column": 28
+    }
+   },
+   "#/components/enums/a.EnumFoo/values/ENUM_FOO_UNSPECIFIED/number": {
+    "file": "b.proto",
+    "start": {
+     "line": 8,
+     "column": 25
+    },
+    "end": {
+     "line": 8,
+     "column": 27
+    }
+   },
+   "#/components/enums/a.EnumFoo": {
+    "file": "b.proto",
+    "start": {
+     "line": 7,
+     "column": 0
+    },
+    "end": {
+     "line": 9,
+     "column": 1
+    }
+   },
+   "#/files/a.proto": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 72,
+     "column": 1
+    }
+   },
+   "#/files/a.proto/syntax": {
+    "file": "a.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/a.proto/package": {
+    "file": "a.proto",
+    "start": {
+     "line": 5,
+     "column": 0
+    },
+    "end": {
+     "line": 5,
+     "column": 10
+    }
+   },
+   "#/files/a.proto/imports/0": {
+    "file": "a.proto",
+    "start": {
+     "line": 7,
+     "column": 0
+    },
+    "end": {
+     "line": 7,
+     "column": 37
+    }
+   },
+   "#/files/b.proto": {
+    "file": "b.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 9,
+     "column": 1
+    }
+   },
+   "#/files/b.proto/syntax": {
+    "file": "b.proto",
+    "start": {
+     "line": 0,
+     "column": 0
+    },
+    "end": {
+     "line": 0,
+     "column": 18
+    }
+   },
+   "#/files/b.proto/package": {
+    "file": "b.proto",
+    "start": {
+     "line": 4,
+     "column": 0
+    },
+    "end": {
+     "line": 4,
+     "column": 10
+    }
+   }
+  },
+  "ownFiles": [
+   "a.proto",
+   "b.proto"
+  ],
+  "lintedFiles": [
+   "a.proto",
+   "b.proto"
+  ],
+  "directives": [],
+  "diagnostics": []
+ },
+ "expect": {
+  "match": "exact",
+  "results": [
+   {
+    "code": "ENUM_PASCAL_CASE",
+    "file": "a.proto",
+    "startLine": 13,
+    "startColumn": 6,
+    "endLine": 13,
+    "endColumn": 13
+   },
+   {
+    "code": "ENUM_NO_ALLOW_ALIAS",
+    "file": "a.proto",
+    "startLine": 15,
+    "startColumn": 3,
+    "endLine": 15,
+    "endColumn": 29
+   },
+   {
+    "code": "ENUM_VALUE_UPPER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 16,
+    "startColumn": 3,
+    "endLine": 16,
+    "endColumn": 14
+   },
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 16,
+    "startColumn": 3,
+    "endLine": 16,
+    "endColumn": 14
+   },
+   {
+    "code": "ENUM_VALUE_UPPER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 17,
+    "startColumn": 3,
+    "endLine": 17,
+    "endColumn": 13
+   },
+   {
+    "code": "ENUM_VALUE_UPPER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 18,
+    "startColumn": 3,
+    "endLine": 18,
+    "endColumn": 13
+   },
+   {
+    "code": "MESSAGE_PASCAL_CASE",
+    "file": "a.proto",
+    "startLine": 24,
+    "startColumn": 9,
+    "endLine": 24,
+    "endColumn": 19
+   },
+   {
+    "code": "MESSAGE_PASCAL_CASE",
+    "file": "a.proto",
+    "startLine": 28,
+    "startColumn": 11,
+    "endLine": 28,
+    "endColumn": 21
+   },
+   {
+    "code": "MESSAGE_PASCAL_CASE",
+    "file": "a.proto",
+    "startLine": 32,
+    "startColumn": 13,
+    "endLine": 32,
+    "endColumn": 23
+   },
+   {
+    "code": "ENUM_PASCAL_CASE",
+    "file": "a.proto",
+    "startLine": 35,
+    "startColumn": 12,
+    "endLine": 35,
+    "endColumn": 19
+   },
+   {
+    "code": "ENUM_NO_ALLOW_ALIAS",
+    "file": "a.proto",
+    "startLine": 37,
+    "startColumn": 9,
+    "endLine": 37,
+    "endColumn": 35
+   },
+   {
+    "code": "ENUM_VALUE_UPPER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 39,
+    "startColumn": 9,
+    "endLine": 39,
+    "endColumn": 20
+   },
+   {
+    "code": "ENUM_ZERO_VALUE_SUFFIX",
+    "file": "a.proto",
+    "startLine": 39,
+    "startColumn": 9,
+    "endLine": 39,
+    "endColumn": 20
+   },
+   {
+    "code": "ENUM_VALUE_UPPER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 40,
+    "startColumn": 9,
+    "endLine": 40,
+    "endColumn": 19
+   },
+   {
+    "code": "ENUM_VALUE_UPPER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 41,
+    "startColumn": 9,
+    "endLine": 41,
+    "endColumn": 19
+   },
+   {
+    "code": "FIELD_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 43,
+    "startColumn": 13,
+    "endLine": 43,
+    "endColumn": 16
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 44,
+    "startColumn": 13,
+    "endLine": 44,
+    "endColumn": 16
+   },
+   {
+    "code": "FIELD_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 45,
+    "startColumn": 15,
+    "endLine": 45,
+    "endColumn": 18
+   },
+   {
+    "code": "FIELD_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 48,
+    "startColumn": 11,
+    "endLine": 48,
+    "endColumn": 14
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 49,
+    "startColumn": 11,
+    "endLine": 49,
+    "endColumn": 14
+   },
+   {
+    "code": "FIELD_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 50,
+    "startColumn": 13,
+    "endLine": 50,
+    "endColumn": 16
+   },
+   {
+    "code": "FIELD_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 53,
+    "startColumn": 9,
+    "endLine": 53,
+    "endColumn": 12
+   },
+   {
+    "code": "ONEOF_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 54,
+    "startColumn": 9,
+    "endLine": 54,
+    "endColumn": 12
+   },
+   {
+    "code": "FIELD_LOWER_SNAKE_CASE",
+    "file": "a.proto",
+    "startLine": 55,
+    "startColumn": 11,
+    "endLine": 55,
+    "endColumn": 14
+   },
+   {
+    "code": "SERVICE_PASCAL_CASE",
+    "file": "a.proto",
+    "startLine": 63,
+    "startColumn": 9,
+    "endLine": 63,
+    "endColumn": 19
+   },
+   {
+    "code": "RPC_PASCAL_CASE",
+    "file": "a.proto",
+    "startLine": 64,
+    "startColumn": 7,
+    "endLine": 64,
+    "endColumn": 16
+   },
+   {
+    "code": "RPC_REQUEST_STANDARD_NAME",
+    "file": "a.proto",
+    "startLine": 64,
+    "startColumn": 17,
+    "endLine": 64,
+    "endColumn": 38
+   },
+   {
+    "code": "RPC_RESPONSE_STANDARD_NAME",
+    "file": "a.proto",
+    "startLine": 64,
+    "startColumn": 49,
+    "endLine": 64,
+    "endColumn": 70
+   },
+   {
+    "code": "SERVICE_PASCAL_CASE",
+    "file": "a.proto",
+    "startLine": 68,
+    "startColumn": 9,
+    "endLine": 68,
+    "endColumn": 19
+   },
+   {
+    "code": "RPC_PASCAL_CASE",
+    "file": "a.proto",
+    "startLine": 72,
+    "startColumn": 7,
+    "endLine": 72,
+    "endColumn": 16
+   },
+   {
+    "code": "RPC_REQUEST_STANDARD_NAME",
+    "file": "a.proto",
+    "startLine": 72,
+    "startColumn": 17,
+    "endLine": 72,
+    "endColumn": 38
+   },
+   {
+    "code": "RPC_RESPONSE_STANDARD_NAME",
+    "file": "a.proto",
+    "startLine": 72,
+    "startColumn": 49,
+    "endLine": 72,
+    "endColumn": 70
+   },
+   {
+    "code": "ENUM_FIRST_VALUE_ZERO",
+    "file": "b.proto",
+    "startLine": 9,
+    "startColumn": 26,
+    "endLine": 9,
+    "endColumn": 28
+   }
+  ]
+ }
+}

@@ -1,0 +1,127 @@
+[
+ {
+  "id": "spectral-rulesets/oas/info-description#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/info-description.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "info-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "info-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{},\"info\":{\"contact\":{\"name\":\"stoplight.io\"},\"description\":\"description\"}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "info-description"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/info-description#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/info-description.test.ts",
+   "case": "info missing description"
+  },
+  "type": "lint",
+  "rule": "info-description",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "info-description": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{},\"info\":{\"contact\":{\"name\":\"stoplight.io\"}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "info-description"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Info \"description\" must be present and non-empty string.",
+     "path": [
+      "info"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "info-description",
+     "message": "Info \"description\" must be present and non-empty string.",
+     "path": [
+      "info"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 35
+      },
+      "end": {
+       "line": 0,
+       "character": 68
+      }
+     }
+    }
+   ]
+  }
+ }
+]

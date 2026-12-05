@@ -1,0 +1,344 @@
+[
+  {
+    "id": "openlint-spec/aliases/chain",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/chain/test.json",
+      "case": "aliases/chain"
+    },
+    "type": "lint",
+    "for": ["/req/aliases/no-cycle"],
+    "purpose": "An alias defined through another alias, without a cycle, is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "aliases:\n  Info:\n    - $.info\n  InfoTitle:\n    - \"#Info.title\"\nrules:\n  r:\n    given: \"#InfoTitle\"\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/aliases/compose",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/compose/test.json",
+      "case": "aliases/compose"
+    },
+    "type": "lint",
+    "for": ["/req/aliases/compose"],
+    "purpose": "An alias defined through another alias expands to the full path.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "info:\n  title: Petstore\n  description: \"\"\n",
+      "/ruleset.yaml": "aliases:\n  Info:\n    - $..info\n  InfoDescription:\n    - \"#Info.description\"\nrules:\n  info-description:\n    given: \"#InfoDescription\"\n    then:\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"info-description","path":["info","description"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "info-description",
+          "message": "\"description\" property must be truthy",
+          "path": ["info","description"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":2,"character":15},"end":{"line":2,"character":17}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/aliases/cycle",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/cycle/test.json",
+      "case": "aliases/cycle"
+    },
+    "type": "lint",
+    "for": ["/req/aliases/no-cycle"],
+    "purpose": "Two aliases that refer to each other are invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "aliases:\n  A:\n    - \"#B\"\n  B:\n    - \"#A\"\nrules:\n  r:\n    given: \"#A\"\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"Alias \"A\" is circular. Resolution stack: A -> B -> A"}
+  },
+  {
+    "id": "openlint-spec/aliases/name",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/name/test.json",
+      "case": "aliases/name"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "An alias name starting with a digit is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "aliases:\n  1bad:\n    - $.info\nrules:\n  r:\n    given: \"#1bad\"\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {
+      "rejected": true,
+      "error": "to avoid confusion the name must match /^[A-Za-z][A-Za-z0-9_-]*$/ regular expression"
+    }
+  },
+  {
+    "id": "openlint-spec/aliases/name-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/name-valid/test.json",
+      "case": "aliases/name-valid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "An alias name of letters, digits, underscores, and hyphens starting with a letter is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "aliases:\n  Info_v2-x:\n    - $.info\nrules:\n  r:\n    given: \"#Info_v2-x\"\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/aliases/scoped-form-missing-formats",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/scoped-form-missing-formats/test.json",
+      "case": "aliases/scoped-form-missing-formats"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A scoped alias target without `formats` is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "aliases:\n  Info:\n    targets:\n      - given:\n          - $.info\nrules:\n  r:\n    given: \"#Info\"\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"a valid target must contain given and non-empty formats"}
+  },
+  {
+    "id": "openlint-spec/aliases/scoped-form-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/scoped-form-valid/test.json",
+      "case": "aliases/scoped-form-valid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A scoped alias whose every target has `formats` and `given` is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "aliases:\n  ParameterObject:\n    targets:\n      - formats: [oas2]\n        given:\n          - $.parameters[*]\n      - formats: [oas3]\n        given:\n          - $.components.parameters[*]\nrules:\n  parameter-name:\n    formats: [oas2, oas3]\n    given: \"#ParameterObject\"\n    then:\n      field: name\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "openlint-spec/aliases/scoped-last-target",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/scoped-last-target/test.json",
+      "case": "aliases/scoped-last-target"
+    },
+    "type": "lint",
+    "for": ["/req/aliases/scoped"],
+    "purpose": "For an OpenAPI 3.1 document, which has both `oas3` and `oas3_1`, only the last matching target is used.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  version: \"1\"\npaths: {}\n",
+      "/ruleset.yaml": "aliases:\n  I:\n    targets:\n      - formats: [oas3_1]\n        given: [\"$.paths\"]\n      - formats: [oas3]\n        given: [\"$.info\"]\nrules:\n  r:\n    formats: [oas3, oas3_1]\n    given: \"#I\"\n    then:\n      field: title\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"r","path":["info"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "r",
+          "message": "\"info.title\" property must be truthy",
+          "path": ["info"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":1,"character":5},"end":{"line":2,"character":14}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/aliases/scoped-no-target",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/scoped-no-target/test.json",
+      "case": "aliases/scoped-no-target"
+    },
+    "type": "lint",
+    "for": ["/req/aliases/scoped"],
+    "purpose": "A scoped alias with no target for the document's formats matches nothing; only the format warning is reported.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  version: \"1\"\npaths: {}\n",
+      "/ruleset.yaml": "aliases:\n  I:\n    targets:\n      - formats: [oas2]\n        given: [\"$.info\"]\nrules:\n  swagger-version:\n    formats: [oas2]\n    given: $.swagger\n    then:\n      function: truthy\n  r:\n    given: \"#I\"\n    then:\n      field: title\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"unrecognized-format"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "unrecognized-format",
+          "message": "The provided document does not match any of the registered formats [OpenAPI 2.0 (Swagger)]",
+          "path": [],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":0,"character":0},"end":{"line":3,"character":9}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/aliases/scoped-oas2",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/scoped-oas2/test.json",
+      "case": "aliases/scoped-oas2"
+    },
+    "type": "lint",
+    "for": ["/req/aliases/scoped"],
+    "purpose": "On an OpenAPI 2 document, the scoped alias uses the `oas2` target.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "swagger: \"2.0\"\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths: {}\nparameters:\n  limit:\n    name: \"\"\n    in: query\n",
+      "/ruleset.yaml": "aliases:\n  ParameterObject:\n    targets:\n      - formats: [oas2]\n        given:\n          - $.parameters[*]\n      - formats: [oas3]\n        given:\n          - $.components.parameters[*]\nrules:\n  parameter-name:\n    formats: [oas2, oas3]\n    given: \"#ParameterObject\"\n    then:\n      field: name\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"parameter-name","path":["parameters","limit","name"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "parameter-name",
+          "message": "\"name\" property must be truthy",
+          "path": ["parameters","limit","name"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":7,"character":10},"end":{"line":7,"character":12}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/aliases/scoped-oas3",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/scoped-oas3/test.json",
+      "case": "aliases/scoped-oas3"
+    },
+    "type": "lint",
+    "for": ["/req/aliases/scoped"],
+    "purpose": "On an OpenAPI 3 document, the scoped alias uses the `oas3` target.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Petstore\n  version: 1.0.0\npaths: {}\ncomponents:\n  parameters:\n    limit:\n      name: \"\"\n      in: query\n",
+      "/ruleset.yaml": "aliases:\n  ParameterObject:\n    targets:\n      - formats: [oas2]\n        given:\n          - $.parameters[*]\n      - formats: [oas3]\n        given:\n          - $.components.parameters[*]\nrules:\n  parameter-name:\n    formats: [oas2, oas3]\n    given: \"#ParameterObject\"\n    then:\n      field: name\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [{"code":"parameter-name","path":["components","parameters","limit","name"]}]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "parameter-name",
+          "message": "\"name\" property must be truthy",
+          "path": ["components","parameters","limit","name"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":8,"character":12},"end":{"line":8,"character":14}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/aliases/simple-form-string",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/simple-form-string/test.json",
+      "case": "aliases/simple-form-string"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A simple alias given as a bare string is invalid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "aliases:\n  Info: $.info\nrules:\n  r:\n    given: \"#Info\"\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"invalid"},
+    "spectral": {"rejected":true,"error":"must be array"}
+  },
+  {
+    "id": "openlint-spec/aliases/simple-form-valid",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/aliases/simple-form-valid/test.json",
+      "case": "aliases/simple-form-valid"
+    },
+    "type": "lint",
+    "for": ["/req/ruleset/schema"],
+    "purpose": "A simple alias that is an array of path expressions is valid.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/ruleset.yaml": "aliases:\n  Info:\n    - $.info\n    - $.externalDocs\nrules:\n  r:\n    given: \"#Info\"\n    then:\n      function: truthy\n",
+      "/stub.yaml": "openapi: 3.1.0\ninfo:\n  title: Stub\n  version: 1.0.0\npaths: {}\n"
+    },
+    "entry": "/stub.yaml",
+    "stubEntry": true,
+    "expect": {"match":"validity","ruleset":"valid"},
+    "spectral": {"results":[]}
+  }
+]

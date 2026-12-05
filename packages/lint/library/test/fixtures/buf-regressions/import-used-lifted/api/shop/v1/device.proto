@@ -1,0 +1,16 @@
+// field_info is used through an option set by a field path, on a singular and on a repeated field: not reported.
+syntax = "proto3";
+
+package shop.v1;
+
+import "google/api/field_behavior.proto";
+import "google/api/field_info.proto";
+
+message Device {
+  // Optional. The address.
+  string ip_address = 1 [
+    (google.api.field_info).format = IPV4_OR_IPV6,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+  repeated string ids = 2 [(google.api.field_info).format = UUID4];
+}

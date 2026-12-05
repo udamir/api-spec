@@ -1,0 +1,1491 @@
+[
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should not yield errors › No security schemes or security reqmt objects",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should not yield errors › No security schemes or security reqmt objects"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/security"},
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/security"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1drinks~1{drink_id}/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1movies/post/security"},
+          {"op":"remove","path":"/paths/~1v1~1movies/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1cars/post/security"},
+          {"op":"remove","path":"/paths/~1v1~1cars~1{car_id}/get/security"},
+          {"op":"remove","path":"/components/securitySchemes"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Relative URLs within security schemes",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Relative URLs within security schemes"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/DrinkScheme/flows/implicit/authorizationUrl",
+            "value": "/relative/url"
+          },
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/DrinkScheme/flows/authorizationCode/tokenUrl",
+            "value": "/relative/url"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Relative URLs with base url that ends in backslash",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should not yield errors › Relative URLs with base url that ends in backslash"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › Miscellaneous errors › Missing type property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › Miscellaneous errors › Missing type property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/MovieScheme/type"},
+          {"op":"remove","path":"/components/securitySchemes/MovieScheme/description"},
+          {"op":"remove","path":"/components/securitySchemes/MovieScheme/flows"},
+          {"op":"add","path":"/components/securitySchemes/MovieScheme/name","value":"Authorization"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme is missing required property: type"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.MovieScheme"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme is missing required property: type",
+          "path": ["components","securitySchemes","MovieScheme"],
+          "severity": 0,
+          "range": {"start":{"line":1226,"character":20},"end":{"line":1227,"character":31}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › Miscellaneous errors › Invalid type property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › Miscellaneous errors › Invalid type property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/MovieScheme/description"},
+          {"op":"remove","path":"/components/securitySchemes/MovieScheme/flows"},
+          {"op":"replace","path":"/components/securitySchemes/MovieScheme/type","value":"bad type"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme property 'type' must be one of: apiKey, http, oauth2, openIdConnect"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.MovieScheme.type"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme property 'type' must be one of: apiKey, http, oauth2, openIdConnect",
+          "path": ["components","securitySchemes","MovieScheme","type"],
+          "severity": 0,
+          "range": {"start":{"line":1227,"character":16},"end":{"line":1227,"character":26}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › http errors › Missing scheme property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › http errors › Missing scheme property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/Basic/description"},
+          {"op":"remove","path":"/components/securitySchemes/Basic/scheme"},
+          {"op":"remove","path":"/components/securitySchemes/Basic/bearerFormat"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme with type 'http' is missing required property: scheme"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.Basic"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme with type 'http' is missing required property: scheme",
+          "path": ["components","securitySchemes","Basic"],
+          "severity": 0,
+          "range": {"start":{"line":1199,"character":14},"end":{"line":1200,"character":22}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Missing in property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Missing in property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/IAM/description"},
+          {"op":"remove","path":"/components/securitySchemes/IAM/in"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme with type 'apiKey' is missing required property: in"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.IAM"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme with type 'apiKey' is missing required property: in",
+          "path": ["components","securitySchemes","IAM"],
+          "severity": 0,
+          "range": {"start":{"line":1193,"character":12},"end":{"line":1195,"character":31}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Invalid in property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Invalid in property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/IAM",
+            "value": {"type":"apiKey","name":"Authorization","in":"bad-value"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme property 'in' must be one of: query, header, cookie"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.IAM.in"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme property 'in' must be one of: query, header, cookie",
+          "path": ["components","securitySchemes","IAM","in"],
+          "severity": 0,
+          "range": {"start":{"line":1196,"character":14},"end":{"line":1196,"character":25}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Missing name property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › apiKey errors › Missing name property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/IAM/description"},
+          {"op":"remove","path":"/components/securitySchemes/IAM/name"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme with type 'apiKey' is missing required property: name"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.IAM"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme with type 'apiKey' is missing required property: name",
+          "path": ["components","securitySchemes","IAM"],
+          "severity": 0,
+          "range": {"start":{"line":1193,"character":12},"end":{"line":1195,"character":22}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › openIdConnect errors › Missing openIdConnectUrl property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › openIdConnect errors › Missing openIdConnectUrl property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/OpenIdScheme/description"},
+          {"op":"remove","path":"/components/securitySchemes/OpenIdScheme/openIdConnectUrl"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme with type 'openIdConnect' is missing required property: openIdConnectUrl"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.OpenIdScheme"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme with type 'openIdConnect' is missing required property: openIdConnectUrl",
+          "path": ["components","securitySchemes","OpenIdScheme"],
+          "severity": 0,
+          "range": {"start":{"line":1259,"character":21},"end":{"line":1260,"character":31}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › openIdConnect errors › Invalid openIdConnectUrl property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › openIdConnect errors › Invalid openIdConnectUrl property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/OpenIdScheme/description"},
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/OpenIdScheme/openIdConnectUrl",
+            "value": "not a valid URL"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme property 'openIdConnectUrl' must be a valid URL"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.OpenIdScheme.openIdConnectUrl"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme property 'openIdConnectUrl' must be a valid URL",
+          "path": ["components","securitySchemes","OpenIdScheme","openIdConnectUrl"],
+          "severity": 0,
+          "range": {"start":{"line":1261,"character":28},"end":{"line":1261,"character":45}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › Missing flows property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › Missing flows property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/description"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme with type 'oauth2' is missing required property: flows"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme with type 'oauth2' is missing required property: flows",
+          "path": ["components","securitySchemes","DrinkScheme"],
+          "severity": 0,
+          "range": {"start":{"line":1205,"character":20},"end":{"line":1206,"character":24}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › Empty flows property",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › Empty flows property"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/description"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/authorizationCode"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "oauth2 flow object must specify one or more of the following properties: implicit, password, clientCredentials or authorizationCode"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "oauth2 flow object must specify one or more of the following properties: implicit, password, clientCredentials or authorizationCode",
+          "path": ["components","securitySchemes","DrinkScheme","flows"],
+          "severity": 0,
+          "range": {"start":{"line":1207,"character":16},"end":{"line":1207,"character":19}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 implicit errors › Empty implicit flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 implicit errors › Empty implicit flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit/authorizationUrl"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit/tokenUrl"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit/scopes"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.implicit"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.implicit"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["oauth2 'implicit' flow is missing required property: authorizationUrl"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["oauth2 'implicit' flow is missing required property: scopes"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "oauth2 'implicit' flow is missing required property: authorizationUrl",
+          "path": ["components","securitySchemes","DrinkScheme","flows","implicit"],
+          "severity": 0,
+          "range": {"start":{"line":1209,"character":21},"end":{"line":1209,"character":24}}
+        },
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "oauth2 'implicit' flow is missing required property: scopes",
+          "path": ["components","securitySchemes","DrinkScheme","flows","implicit"],
+          "severity": 0,
+          "range": {"start":{"line":1209,"character":21},"end":{"line":1209,"character":24}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 implicit errors › Invalid implicit flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 implicit errors › Invalid implicit flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit/tokenUrl"},
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/DrinkScheme/flows/implicit/authorizationUrl",
+            "value": "bad url"
+          },
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/implicit/scopes/drinker"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme property 'authorizationUrl' must be a valid URL"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.implicit.authorizationUrl"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme property 'authorizationUrl' must be a valid URL",
+          "path": ["components","securitySchemes","DrinkScheme","flows","implicit","authorizationUrl"],
+          "severity": 0,
+          "range": {"start":{"line":1210,"character":32},"end":{"line":1210,"character":41}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 authorizationCode errors › Empty authorizationCode flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 authorizationCode errors › Empty authorizationCode flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "remove",
+            "path": "/components/securitySchemes/DrinkScheme/flows/authorizationCode/authorizationUrl"
+          },
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/authorizationCode/tokenUrl"},
+          {"op":"remove","path":"/components/securitySchemes/DrinkScheme/flows/authorizationCode/scopes"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.authorizationCode"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.authorizationCode"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.authorizationCode"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["oauth2 'authorizationCode' flow is missing required property: tokenUrl"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["oauth2 'authorizationCode' flow is missing required property: authorizationUrl"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["oauth2 'authorizationCode' flow is missing required property: scopes"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "oauth2 'authorizationCode' flow is missing required property: tokenUrl",
+          "path": ["components","securitySchemes","DrinkScheme","flows","authorizationCode"],
+          "severity": 0,
+          "range": {"start":{"line":1217,"character":30},"end":{"line":1217,"character":33}}
+        },
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "oauth2 'authorizationCode' flow is missing required property: authorizationUrl",
+          "path": ["components","securitySchemes","DrinkScheme","flows","authorizationCode"],
+          "severity": 0,
+          "range": {"start":{"line":1217,"character":30},"end":{"line":1217,"character":33}}
+        },
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "oauth2 'authorizationCode' flow is missing required property: scopes",
+          "path": ["components","securitySchemes","DrinkScheme","flows","authorizationCode"],
+          "severity": 0,
+          "range": {"start":{"line":1217,"character":30},"end":{"line":1217,"character":33}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 authorizationCode errors › Invalid authorizationCode flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 authorizationCode errors › Invalid authorizationCode flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/DrinkScheme/flows/authorizationCode/authorizationUrl",
+            "value": "bad url"
+          },
+          {
+            "op": "replace",
+            "path": "/components/securitySchemes/DrinkScheme/flows/authorizationCode/tokenUrl",
+            "value": "bad url"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme property 'authorizationUrl' must be a valid URL"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.authorizationCode.authorizationUrl"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme property 'tokenUrl' must be a valid URL"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.authorizationCode.tokenUrl"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme property 'authorizationUrl' must be a valid URL",
+          "path": ["components","securitySchemes","DrinkScheme","flows","authorizationCode","authorizationUrl"],
+          "severity": 0,
+          "range": {"start":{"line":1218,"character":32},"end":{"line":1218,"character":41}}
+        },
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme property 'tokenUrl' must be a valid URL",
+          "path": ["components","securitySchemes","DrinkScheme","flows","authorizationCode","tokenUrl"],
+          "severity": 0,
+          "range": {"start":{"line":1219,"character":24},"end":{"line":1219,"character":33}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 clientCredentials errors › Empty clientCredentials flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 clientCredentials errors › Empty clientCredentials flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/components/securitySchemes/DrinkScheme/flows/clientCredentials","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.clientCredentials"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.clientCredentials"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["oauth2 'clientCredentials' flow is missing required property: tokenUrl"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["oauth2 'clientCredentials' flow is missing required property: scopes"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "oauth2 'clientCredentials' flow is missing required property: tokenUrl",
+          "path": ["components","securitySchemes","DrinkScheme","flows","clientCredentials"],
+          "severity": 0,
+          "range": {"start":{"line":1224,"character":30},"end":{"line":1224,"character":33}}
+        },
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "oauth2 'clientCredentials' flow is missing required property: scopes",
+          "path": ["components","securitySchemes","DrinkScheme","flows","clientCredentials"],
+          "severity": 0,
+          "range": {"start":{"line":1224,"character":30},"end":{"line":1224,"character":33}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 clientCredentials errors › Invalid clientCredentials flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 clientCredentials errors › Invalid clientCredentials flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/securitySchemes/DrinkScheme/flows/clientCredentials",
+            "value": {"tokenUrl":"bad url","scopes":{"mixologist":"Can create Drinks"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme property 'tokenUrl' must be a valid URL"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.clientCredentials.tokenUrl"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme property 'tokenUrl' must be a valid URL",
+          "path": ["components","securitySchemes","DrinkScheme","flows","clientCredentials","tokenUrl"],
+          "severity": 0,
+          "range": {"start":{"line":1225,"character":24},"end":{"line":1225,"character":33}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 password errors › Empty password flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 password errors › Empty password flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/components/securitySchemes/DrinkScheme/flows/password","value":{}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.password"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.password"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["oauth2 'password' flow is missing required property: tokenUrl"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["oauth2 'password' flow is missing required property: scopes"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "oauth2 'password' flow is missing required property: tokenUrl",
+          "path": ["components","securitySchemes","DrinkScheme","flows","password"],
+          "severity": 0,
+          "range": {"start":{"line":1224,"character":21},"end":{"line":1224,"character":24}}
+        },
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "oauth2 'password' flow is missing required property: scopes",
+          "path": ["components","securitySchemes","DrinkScheme","flows","password"],
+          "severity": 0,
+          "range": {"start":{"line":1224,"character":21},"end":{"line":1224,"character":24}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityscheme-attributes/Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 password errors › Invalid password flow",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityscheme-attributes.test.js",
+      "case": "Spectral rule: ibm-security-scheme-attributes › Should yield errors › oauth2 errors › oauth2 password errors › Invalid password flow"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-security-scheme-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemeAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/securitySchemes/DrinkScheme/flows/password",
+            "value": {"tokenUrl":"bad url","scopes":{"mixologist":"Can create Drinks"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-security-scheme-attributes"],"pass":true},
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Security scheme property 'tokenUrl' must be a valid URL"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.DrinkScheme.flows.password.tokenUrl"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-security-scheme-attributes",
+          "message": "Security scheme property 'tokenUrl' must be a valid URL",
+          "path": ["components","securitySchemes","DrinkScheme","flows","password","tokenUrl"],
+          "severity": 0,
+          "range": {"start":{"line":1225,"character":24},"end":{"line":1225,"character":33}}
+        }
+      ]
+    }
+  }
+]

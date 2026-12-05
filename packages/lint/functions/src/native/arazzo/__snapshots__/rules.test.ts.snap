@@ -1,0 +1,53 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`edge cases > Arazzo 1.0 1`] = `
+[
+  "workflow-dependsOn /workflows/4/dependsOn/0 Workflow "b" depends on itself through "c"",
+  "workflow-dependsOn /workflows/5/dependsOn/0 Workflow "c" depends on itself through "b"",
+  "spec-step-parameters-in-required /workflows/6/steps/0/parameters/0 Step parameter has no "in"",
+  "x-security-scheme-name-reference /workflows/6/x-security/1/schemeName Scheme name 5 is not a "$sourceDescriptions.<name>.<schemeName>" reference",
+  "x-security-scheme-required-values /workflows/6/steps/0/x-security/1 Security values of an "oauth2" scheme have no "accessToken" or "clientId" and "clientSecret" (clientCredentials flow)",
+]
+`;
+
+exports[`edge cases > Arazzo 1.0 2`] = `
+[
+  "spec-step-parameters-in-required /workflows/6/steps/0/parameters/0 A step parameter must define the \`in\` field, unless the step uses \`workflowId\`.",
+  "x-security-scheme-name-reference /workflows/6/x-security/1/schemeName When multiple \`sourceDescriptions\` exist, \`workflow.x-security.schemeName\` must be a reference to a source description (e.g. \`$sourceDescriptions.{name}.{schemeName}\`)",
+  "x-security-scheme-required-values /workflows/6/steps/0/x-security/1 The \`values\` of an oauth2 security scheme must have \`accessToken\`, or \`clientId\` and \`clientSecret\` for the clientCredentials flow.",
+]
+`;
+
+exports[`edge cases > Arazzo 1.1 1`] = `
+[
+  "sourceDescription-type /sourceDescriptions/0/type Source description type 5 is not "openapi", "arazzo" or "asyncapi"",
+]
+`;
+
+exports[`edge cases > Arazzo 1.1 2`] = `
+[
+  "sourceDescription-type /sourceDescriptions/0 The \`type\` property of the \`sourceDescription\` object must be either \`openapi\` or \`arazzo\` or \`asyncapi\`.",
+]
+`;
+
+exports[`spec-step-operationId-resolved with loaded source descriptions > checks operation ids against the operations of the source descriptions 1`] = `
+[
+  "/workflows/0/steps/0/operationId Operation "getA" is defined in several source descriptions: "one" and "two"",
+  "/workflows/0/steps/4/operationId Operation "missing" is not defined in any source description",
+  "/workflows/0/steps/5/operationId Operation "one.missing" is not defined in any source description",
+  "/workflows/0/steps/8/operationId Operation "nope" is not defined in source description "one"",
+  "/workflows/0/steps/9/operationId Operation "anything" is not defined in source description "flows"",
+  "/workflows/0/steps/10/operationId Source description "ghost" is not defined in "sourceDescriptions"",
+]
+`;
+
+exports[`spec-step-operationId-resolved with loaded source descriptions > checks operation ids against the operations of the source descriptions 2`] = `
+[
+  "/workflows/0/steps/0/operationId The operation \`getA\` is defined in several source descriptions: one, two. Use \`$sourceDescriptions.<name>.getA\` to pick one.",
+  "/workflows/0/steps/4/operationId The operation \`missing\` is not defined in any of the source descriptions.",
+  "/workflows/0/steps/5/operationId The operation \`one.missing\` is not defined in any of the source descriptions.",
+  "/workflows/0/steps/8/operationId The operation \`nope\` is not defined in the source description \`one\`.",
+  "/workflows/0/steps/9/operationId The operation \`anything\` is not defined in the source description \`flows\`.",
+  "/workflows/0/steps/10/operationId The source description \`ghost\` is not defined in \`sourceDescriptions\`.",
+]
+`;

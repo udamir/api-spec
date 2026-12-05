@@ -1,0 +1,3288 @@
+{
+ "redocly": "2.87.0",
+ "corpus": [
+  {
+   "name": "arazzo-examples/examples/1.0.0/bnpl-arazzo.yaml",
+   "problems": [
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"redirectAuthToken\" is not defined in step \"authenticateCustomerAndAuthorizeLoan\". Available outputs: [ redirectUrl ].",
+     "pointer": "#/workflows/0/steps/4/parameters/0/value",
+     "source": "bnpl-arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 231,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"loanTransactionId\" is not defined in step \"initiateBnplTransaction\". Available outputs: [ redirectAuthToken, loanTransactionResourceUrl ].",
+     "pointer": "#/workflows/0/steps/5/parameters/0/value",
+     "source": "bnpl-arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 242,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"loanTransactionId\" is not defined in step \"initiateBnplTransaction\". Available outputs: [ redirectAuthToken, loanTransactionResourceUrl ].",
+     "pointer": "#/workflows/0/steps/6/parameters/0/value",
+     "source": "bnpl-arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 253,
+      "col": 16
+     }
+    }
+   ]
+  },
+  {
+   "name": "arazzo-examples/examples/1.0.0/ExtendedParametersExample.arazzo.yaml",
+   "problems": []
+  },
+  {
+   "name": "arazzo-examples/examples/1.0.0/FAPI-PAR.arazzo.yaml",
+   "problems": []
+  },
+  {
+   "name": "arazzo-examples/examples/1.0.0/LoginAndRetrievePets.arazzo.yaml",
+   "problems": []
+  },
+  {
+   "name": "arazzo-examples/examples/1.0.0/oauth.arazzo.yaml",
+   "problems": []
+  },
+  {
+   "name": "arazzo-examples/examples/1.0.0/pet-coupons.arazzo.yaml",
+   "problems": []
+  },
+  {
+   "name": "openlint-spec/v1/conformance/formats/detect-arazzo/document.yaml",
+   "problems": [
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "The field `info` must be present on this level.",
+     "pointer": "#/",
+     "source": "document.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 1,
+      "col": 1
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "The field `sourceDescriptions` must be present on this level.",
+     "pointer": "#/",
+     "source": "document.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 1,
+      "col": 1
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "The field `workflows` must be present on this level.",
+     "pointer": "#/",
+     "source": "document.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 1,
+      "col": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "redocly-cli/packages/core/src/__tests__/fixtures/sibling-refs/arazzo.yaml",
+   "problems": [
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "The `steps` list must have at least one entry.",
+     "pointer": "#/workflows/0/steps",
+     "source": "arazzo.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 11,
+      "col": 12
+     }
+    }
+   ]
+  },
+  {
+   "name": "redocly-cli/tests/e2e/lint/arazzo-malformed-source-descriptions/cafe-workflows.yaml",
+   "problems": [
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `ArazzoSourceDescription` (object) but got `null`",
+     "pointer": "#/sourceDescriptions/0",
+     "source": "cafe-workflows.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 7,
+      "col": 5
+     }
+    }
+   ]
+  },
+  {
+   "name": "redocly-cli/tests/e2e/lint/arazzo-not-valid-test-description/museum.yaml",
+   "problems": [
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "The field `info` must be present on this level.",
+     "pointer": "#/",
+     "source": "museum.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 1,
+      "col": 1
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "The field `steps` must be present on this level.",
+     "pointer": "#/workflows/0",
+     "source": "museum.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 9,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"buy-tickets\" referenced in runtime expression \"$steps.buy-tickets.outputs.ticketId\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/outputs/ticketId",
+     "source": "museum.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 17
+     }
+    }
+   ]
+  },
+  {
+   "name": "redocly-cli/tests/e2e/lint/arazzo-type-extensions-with-plugin/museum.yaml",
+   "problems": [
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Property `wrong-key` is not expected here.",
+     "pointer": "#/info/wrong-key",
+     "source": "museum.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 8,
+      "col": 3
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Property `metadata` is not expected here.",
+     "pointer": "#/info/metadata",
+     "source": "museum.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 9,
+      "col": 3
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.body.ticketId` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/ticketId",
+     "source": "museum.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 38,
+      "col": 21
+     }
+    }
+   ]
+  },
+  {
+   "name": "redocly-cli/tests/e2e/lint/arazzo-valid-test-description/museum.yaml",
+   "problems": []
+  },
+  {
+   "name": "vacuum/model/test_files/arazzo/workflow.yaml",
+   "problems": []
+  },
+  {
+   "name": "redocly-cli/tests/e2e/lint/arazzo-1-1-valid-description/cafe-workflows.yaml",
+   "problems": []
+  },
+  {
+   "name": "redocly-cli/tests/e2e/lint/spec-step-mutually-exclusive-fields/arazzo.yaml",
+   "problems": [
+    {
+     "ruleId": "spec-step-mutually-exclusive-fields",
+     "severity": "error",
+     "message": "A step can only use one of the following mutually exclusive fields: `operationId`, `channelPath`.",
+     "pointer": "#/workflows/0/steps/0/operationId",
+     "source": "arazzo.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 17,
+      "col": 9
+     }
+    }
+   ]
+  },
+  {
+   "name": "vacuum/model/test_files/arazzo/flows.yaml",
+   "problems": []
+  },
+  {
+   "name": "vacuum/model/test_files/arazzo/mixed.yaml",
+   "problems": []
+  },
+  {
+   "name": "learn-openapis-examples/examples/arazzo/v1.1/tictactoe/arazzo.yaml",
+   "problems": []
+  },
+  {
+   "name": "learn-openapis-examples/examples/arazzo/v1.1/tictactoe-events/arazzo.yaml",
+   "problems": []
+  }
+ ],
+ "crafted": [
+  {
+   "name": "crafted/empty-sources.yaml",
+   "problems": [
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `SourceDescriptions` (array) but got `object`",
+     "pointer": "#/sourceDescriptions",
+     "source": "empty-sources.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 5,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "spec-step-mutually-exclusive-fields",
+     "severity": "error",
+     "message": "A step can only use one of the following mutually exclusive fields: `operationId`, `workflowId`.",
+     "pointer": "#/workflows/0/steps/0/operationId",
+     "source": "empty-sources.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 11,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-step-operationId-resolved",
+     "severity": "error",
+     "message": "The operation `plain.op` is not defined in any of the source descriptions.",
+     "pointer": "#/workflows/0/steps/0/operationId",
+     "source": "empty-sources.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 11,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-step-workflowId-defined",
+     "severity": "error",
+     "message": "The reference `$sourceDescriptions..x` must have the form `$sourceDescriptions.<name>.<workflowId>`.",
+     "pointer": "#/workflows/0/steps/0/workflowId",
+     "source": "empty-sources.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 10,
+      "col": 21
+     }
+    }
+   ]
+  },
+  {
+   "name": "crafted/expressions-1-0.yaml",
+   "problems": [
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$self` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/3/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 22,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$urlx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/4/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 24,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$methods` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/5/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$status` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/6/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 28,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.header.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/8/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 32,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.header.a{b` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/9/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 34,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.headerx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/10/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 36,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.body#/a~2` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/19/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 54,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.body#x` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/21/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 58,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.bodyx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/22/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 60,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.payload` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/25/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 66,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.payload#/a` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/26/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 68,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.payload` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/27/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 70,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.header.X` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/28/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 72,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.body` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/29/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 74,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.query.x` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/30/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 76,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.path.y` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/31/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 78,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.payload#/a{` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/32/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 80,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$unknown` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/71/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 158,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`plain` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/72/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 160,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/73/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 162,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/74/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 164,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/75/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 166,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.header.a,b` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/76/context",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 168,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$self` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o3",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 173,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$urlx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o4",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 174,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$methods` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o5",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 175,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$status` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o6",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 176,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.header.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o8",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 178,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.header.a{b` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o9",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 179,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.headerx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o10",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 180,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.body#/a~2` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o19",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 189,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.body#x` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o21",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 191,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.bodyx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o22",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 192,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.payload` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o25",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 195,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.payload#/a` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o26",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 196,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.payload` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o27",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 197,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.header.X` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o28",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 198,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.body` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o29",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 199,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.query.x` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o30",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 200,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.path.y` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o31",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 201,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.payload#/a{` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o32",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 202,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$unknown` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o71",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 241,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o74",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 244,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o75",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 245,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.header.a,b` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o76",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 246,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$bad.x` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/embedded1",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 247,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"o\" is not defined in step \"s\". Available outputs: [ o0, o1, o2, o3, o4, o5, o6, o7, o8, o9, o10, o11, o12, o13, o14, o15, o16, o17, o18, o19, o20, o21, o22, o23, o24, o25, o26, o27, o28, o29, o30, o31, o32, o33, o34, o35, o36, o37, o38, o39, o40, o41, o42, o43, o44, o45, o46, o47, o48, o49, o50, o51, o52, o53, o54, o55, o56, o57, o58, o59, o60, o61, o62, o63, o64, o65, o66, o67, o68, o69, o70, o71, o72, o73, o74, o75, o76, embedded1 ].",
+     "pointer": "#/workflows/0/steps/0/outputs/o42",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 212,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"o\" is not defined in step \"s\". Available outputs: [ o0, o1, o2, o3, o4, o5, o6, o7, o8, o9, o10, o11, o12, o13, o14, o15, o16, o17, o18, o19, o20, o21, o22, o23, o24, o25, o26, o27, o28, o29, o30, o31, o32, o33, o34, o35, o36, o37, o38, o39, o40, o41, o42, o43, o44, o45, o46, o47, o48, o49, o50, o51, o52, o53, o54, o55, o56, o57, o58, o59, o60, o61, o62, o63, o64, o65, o66, o67, o68, o69, o70, o71, o72, o73, o74, o75, o76, embedded1 ].",
+     "pointer": "#/workflows/0/steps/0/outputs/o43",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 213,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"o\" is not defined in step \"s\". Available outputs: [ o0, o1, o2, o3, o4, o5, o6, o7, o8, o9, o10, o11, o12, o13, o14, o15, o16, o17, o18, o19, o20, o21, o22, o23, o24, o25, o26, o27, o28, o29, o30, o31, o32, o33, o34, o35, o36, o37, o38, o39, o40, o41, o42, o43, o44, o45, o46, o47, o48, o49, o50, o51, o52, o53, o54, o55, o56, o57, o58, o59, o60, o61, o62, o63, o64, o65, o66, o67, o68, o69, o70, o71, o72, o73, o74, o75, o76, embedded1 ].",
+     "pointer": "#/workflows/0/steps/0/outputs/o47",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 217,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Workflow \"w\" referenced in runtime expression \"$workflows.w.outputs.o\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/outputs/o49",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 219,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"o\" is not defined in step \"s\". Available outputs: [ o0, o1, o2, o3, o4, o5, o6, o7, o8, o9, o10, o11, o12, o13, o14, o15, o16, o17, o18, o19, o20, o21, o22, o23, o24, o25, o26, o27, o28, o29, o30, o31, o32, o33, o34, o35, o36, o37, o38, o39, o40, o41, o42, o43, o44, o45, o46, o47, o48, o49, o50, o51, o52, o53, o54, o55, o56, o57, o58, o59, o60, o61, o62, o63, o64, o65, o66, o67, o68, o69, o70, o71, o72, o73, o74, o75, o76, embedded1 ].",
+     "pointer": "#/workflows/0/steps/0/outputs/embedded1",
+     "source": "expressions-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 247,
+      "col": 22
+     }
+    }
+   ]
+  },
+  {
+   "name": "crafted/expressions-1-1.yaml",
+   "problems": [
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$urlx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/4/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 24,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$methods` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/5/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$status` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/6/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 28,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.header.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/8/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 32,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.header.a{b` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/9/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 34,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.headerx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/10/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 36,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.body#/a~2` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/19/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 54,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.body#/a{b}` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/20/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 56,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.body#x` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/21/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 58,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.bodyx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/22/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 60,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.payload#/a{` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/32/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 80,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$inputs.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/36/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 88,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$inputs.a b` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/37/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 90,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$inputs.a{b}` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/38/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 92,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$outputs.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/41/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 98,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.s.outputs.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/44/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 104,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.s.value` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/45/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 106,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.s` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/46/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 108,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.s.outputs.o#/a{b}` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/47/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 110,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.a.b.outputs.c` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/48/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 112,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$workflows.w.steps.s` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/51/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 118,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$workflows.w.outputs.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/52/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 120,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescriptions.api.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/55/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 126,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescriptions.api` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/56/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 128,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescriptions.a.b\\x` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/59/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 134,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescriptions.a.b\"c` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/60/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 136,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescriptions.a.b{c` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/61/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 138,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$components.inputs.i` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/65/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 146,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$components.parameters.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/66/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 148,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$unknown` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/71/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 158,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`plain` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/72/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 160,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/73/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 162,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/74/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 164,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/75/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 166,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.header.a,b` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/76/context",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 168,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$urlx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o4",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 174,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$methods` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o5",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 175,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$status` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o6",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 176,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.header.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o8",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 178,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.header.a{b` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o9",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 179,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.headerx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o10",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 180,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.body#/a~2` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o19",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 189,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.body#/a{b}` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o20",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 190,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.body#x` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o21",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 191,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.bodyx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o22",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 192,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$message.payload#/a{` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o32",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 202,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$inputs.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o36",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 206,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$inputs.a b` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o37",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 207,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$inputs.a{b}` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o38",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 208,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$outputs.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o41",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 211,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.s.outputs.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o44",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 214,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.s.value` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o45",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 215,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.s` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o46",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 216,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.s.outputs.o#/a{b}` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o47",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 217,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.a.b.outputs.c` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o48",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 218,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$workflows.w.steps.s` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o51",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 221,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$workflows.w.outputs.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o52",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 222,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescriptions.api.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o55",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 225,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescriptions.api` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o56",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 226,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescriptions.a.b\\x` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o59",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 229,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescriptions.a.b\"c` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o60",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 230,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$sourceDescriptions.a.b{c` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o61",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 231,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$components.inputs.i` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o65",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 235,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$components.parameters.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o66",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 236,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$unknown` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o71",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 241,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o74",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 244,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$request.` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o75",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 245,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.header.a,b` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/o76",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 246,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$bad.x` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/embedded1",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 247,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"o\" is not defined in step \"s\". Available outputs: [ o0, o1, o2, o3, o4, o5, o6, o7, o8, o9, o10, o11, o12, o13, o14, o15, o16, o17, o18, o19, o20, o21, o22, o23, o24, o25, o26, o27, o28, o29, o30, o31, o32, o33, o34, o35, o36, o37, o38, o39, o40, o41, o42, o43, o44, o45, o46, o47, o48, o49, o50, o51, o52, o53, o54, o55, o56, o57, o58, o59, o60, o61, o62, o63, o64, o65, o66, o67, o68, o69, o70, o71, o72, o73, o74, o75, o76, embedded1 ].",
+     "pointer": "#/workflows/0/steps/0/outputs/o42",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 212,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"o\" is not defined in step \"s\". Available outputs: [ o0, o1, o2, o3, o4, o5, o6, o7, o8, o9, o10, o11, o12, o13, o14, o15, o16, o17, o18, o19, o20, o21, o22, o23, o24, o25, o26, o27, o28, o29, o30, o31, o32, o33, o34, o35, o36, o37, o38, o39, o40, o41, o42, o43, o44, o45, o46, o47, o48, o49, o50, o51, o52, o53, o54, o55, o56, o57, o58, o59, o60, o61, o62, o63, o64, o65, o66, o67, o68, o69, o70, o71, o72, o73, o74, o75, o76, embedded1 ].",
+     "pointer": "#/workflows/0/steps/0/outputs/o43",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 213,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"o\" is not defined in step \"s\". Available outputs: [ o0, o1, o2, o3, o4, o5, o6, o7, o8, o9, o10, o11, o12, o13, o14, o15, o16, o17, o18, o19, o20, o21, o22, o23, o24, o25, o26, o27, o28, o29, o30, o31, o32, o33, o34, o35, o36, o37, o38, o39, o40, o41, o42, o43, o44, o45, o46, o47, o48, o49, o50, o51, o52, o53, o54, o55, o56, o57, o58, o59, o60, o61, o62, o63, o64, o65, o66, o67, o68, o69, o70, o71, o72, o73, o74, o75, o76, embedded1 ].",
+     "pointer": "#/workflows/0/steps/0/outputs/o47",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 217,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Workflow \"w\" referenced in runtime expression \"$workflows.w.outputs.o\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/outputs/o49",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 219,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"o\" is not defined in step \"s\". Available outputs: [ o0, o1, o2, o3, o4, o5, o6, o7, o8, o9, o10, o11, o12, o13, o14, o15, o16, o17, o18, o19, o20, o21, o22, o23, o24, o25, o26, o27, o28, o29, o30, o31, o32, o33, o34, o35, o36, o37, o38, o39, o40, o41, o42, o43, o44, o45, o46, o47, o48, o49, o50, o51, o52, o53, o54, o55, o56, o57, o58, o59, o60, o61, o62, o63, o64, o65, o66, o67, o68, o69, o70, o71, o72, o73, o74, o75, o76, embedded1 ].",
+     "pointer": "#/workflows/0/steps/0/outputs/embedded1",
+     "source": "expressions-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 247,
+      "col": 22
+     }
+    }
+   ]
+  },
+  {
+   "name": "crafted/features-1-1.yaml",
+   "problems": [
+    {
+     "ruleId": "sourceDescription-type",
+     "severity": "error",
+     "message": "The `type` property of the `sourceDescription` object must be either `openapi` or `arazzo` or `asyncapi`.",
+     "pointer": "#/sourceDescriptions/2",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "`type` can be one of the following only: \"arazzo\".",
+     "pointer": "#/sourceDescriptions/2/type",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 14,
+      "col": 11
+     }
+    },
+    {
+     "ruleId": "spec-querystring-parameters",
+     "severity": "error",
+     "message": "Parameters with `in: querystring` cannot be used together with `in: query` in the same step, including the parameters of its workflow.",
+     "pointer": "#/workflows/0/parameters/1",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 22,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-querystring-parameters",
+     "severity": "error",
+     "message": "Parameters with `in: querystring` should be defined only once per step, including the parameters of its workflow.",
+     "pointer": "#/workflows/0/parameters/2",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 25,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-querystring-parameters",
+     "severity": "error",
+     "message": "Parameters with `in: querystring` cannot be used together with `in: query` in the same step, including the parameters of its workflow.",
+     "pointer": "#/workflows/0/parameters/2",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 25,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-step-parameters-in-required",
+     "severity": "error",
+     "message": "A workflow parameter must define the `in` field, unless all steps of the workflow use `workflowId`.",
+     "pointer": "#/workflows/0/parameters/3",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 28,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-sourceDescriptions-defined",
+     "severity": "error",
+     "message": "Source description `missing` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/0/dependsOn/7",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 42,
+      "col": 175
+     }
+    },
+    {
+     "ruleId": "spec-querystring-parameters",
+     "severity": "error",
+     "message": "Parameters with `in: query` cannot be used together with `in: querystring` in the same step, including the parameters of its workflow.",
+     "pointer": "#/workflows/0/steps/0/parameters/0",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 36,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "spec-querystring-parameters",
+     "severity": "error",
+     "message": "Parameters with `in: querystring` should be defined only once per step, including the parameters of its workflow.",
+     "pointer": "#/workflows/0/steps/0/parameters/1",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 39,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "spec-querystring-parameters",
+     "severity": "error",
+     "message": "Parameters with `in: querystring` cannot be used together with `in: query` in the same step, including the parameters of its workflow.",
+     "pointer": "#/workflows/0/steps/0/parameters/1",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 39,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The step `nowhere` is not defined in the current workflow.",
+     "pointer": "#/workflows/0/steps/0/dependsOn/1",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 42,
+      "col": 30
+     }
+    },
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The step `missing` is not defined in the workflow `helper`.",
+     "pointer": "#/workflows/0/steps/0/dependsOn/3",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 42,
+      "col": 69
+     }
+    },
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The workflow `ghost` is not defined in `workflows`.",
+     "pointer": "#/workflows/0/steps/0/dependsOn/4",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 42,
+      "col": 102
+     }
+    },
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The value `$bad` must be a `stepId` of the current workflow, or have the form `$workflows.<workflowId>.steps.<stepId>` or `$sourceDescriptions.<name>.<workflowId>.steps.<stepId>`.",
+     "pointer": "#/workflows/0/steps/0/dependsOn/6",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 42,
+      "col": 169
+     }
+    },
+    {
+     "ruleId": "spec-step-mutually-exclusive-fields",
+     "severity": "error",
+     "message": "A step can only use one of the following mutually exclusive fields: `operationId`, `channelPath`.",
+     "pointer": "#/workflows/0/steps/0/operationId",
+     "source": "features-1-1.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 34,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `name` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0/parameters/1",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 59,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `reference` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0/parameters/3",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 62,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$components.inputs.p` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/compBad",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 79,
+      "col": 20
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.body#/a{b}` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/badFragment",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 83,
+      "col": 24
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$urlx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/urlx",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 86,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$steps.receive.value` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/stepNoOutputs",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 89,
+      "col": 26
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`notAnExpression` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/bad-context/context",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 69,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "The field `workflowId` must be present on this level.",
+     "pointer": "#/workflows/0/steps/1/onFailure/0",
+     "source": "features-1-1.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 109,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "requestBody-replacements-unique",
+     "severity": "error",
+     "message": "Every `replacement` in `requestBody` must be unique.",
+     "pointer": "#/workflows/0/steps/1/requestBody/replacements/1/target",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 106,
+      "col": 23
+     }
+    },
+    {
+     "ruleId": "spec-querystring-parameters",
+     "severity": "error",
+     "message": "Parameters with `in: query` cannot be used together with `in: querystring` in the same step, including the parameters of its workflow.",
+     "pointer": "#/workflows/1/steps/0/parameters/1",
+     "source": "features-1-1.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 123,
+      "col": 13
+     }
+    }
+   ]
+  },
+  {
+   "name": "crafted/malformed.yaml",
+   "problems": [
+    {
+     "ruleId": "sourceDescriptions-not-empty",
+     "severity": "error",
+     "message": "The `sourceDescriptions` list must have at least one entry.",
+     "pointer": "#/sourceDescriptions",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 5,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `array` but got `string`.",
+     "pointer": "#/workflows/0/dependsOn",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 8,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `Parameters` (array) but got `string`",
+     "pointer": "#/workflows/0/parameters",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 9,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `string` but got `integer`.",
+     "pointer": "#/workflows/0/steps/0/operationId",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 12,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `string` but got `integer`.",
+     "pointer": "#/workflows/0/steps/0/workflowId",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 13,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `name` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/steps/0/parameters/1",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 16,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `reference` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/steps/0/parameters/1",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 16,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `name` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/steps/0/parameters/2",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `Parameter` (object) but got `integer`",
+     "pointer": "#/workflows/0/steps/0/parameters/0",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 15,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `Parameter` (object) but got `null`",
+     "pointer": "#/workflows/0/steps/0/parameters/1",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 16,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `string` but got `integer`.",
+     "pointer": "#/workflows/0/steps/0/parameters/2/reference",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 24
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `string` but got `boolean`.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/0/condition",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 19,
+      "col": 24
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `string` but got `integer`.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/0/context",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 20,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "step-onSuccess-unique",
+     "severity": "error",
+     "message": "The action `reference` must be unique amongst listed `onSuccess` actions.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/1",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 23,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `ReusableObject` (object) but got `string`",
+     "pointer": "#/workflows/0/steps/0/onSuccess/0",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 22,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `string` but got `integer`.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/1/stepId",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 25,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `Outputs` (object) but got `string`",
+     "pointer": "#/workflows/0/steps/0/outputs",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 18
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `Step` (object) but got `integer`",
+     "pointer": "#/workflows/0/steps/1",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 27,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `Workflow` (object) but got `string`",
+     "pointer": "#/workflows/1",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 28,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `string` but got `integer`.",
+     "pointer": "#/workflows/2/outputs/x",
+     "source": "malformed.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 31,
+      "col": 10
+     }
+    }
+   ]
+  },
+  {
+   "name": "crafted/references-1-0.yaml",
+   "problems": [
+    {
+     "ruleId": "no-unsafe-markdown",
+     "severity": "error",
+     "message": "Markdown descriptions must not contain '<script>' tags.",
+     "pointer": "#/info/description",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 5,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "no-unsafe-markdown",
+     "severity": "error",
+     "message": "Markdown descriptions must not contain HTML event handler attributes.",
+     "pointer": "#/info/description",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 5,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "no-unsafe-markdown",
+     "severity": "error",
+     "message": "Markdown descriptions must not contain 'javascript:' URLs.",
+     "pointer": "#/info/description",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 5,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "sourceDescription-name-unique",
+     "severity": "error",
+     "message": "The `name` must be unique amongst all SourceDescriptions.",
+     "pointer": "#/sourceDescriptions/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 10,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "sourceDescription-type",
+     "severity": "error",
+     "message": "The `type` property of the `sourceDescription` object must be either `openapi` or `arazzo`.",
+     "pointer": "#/sourceDescriptions/3",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 16,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "sourceDescription-type",
+     "severity": "error",
+     "message": "The `type` property of the `sourceDescription` object must be either `openapi` or `arazzo`.",
+     "pointer": "#/sourceDescriptions/4",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 19,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "`type` can be one of the following only: \"arazzo\".",
+     "pointer": "#/sourceDescriptions/3/type",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 17,
+      "col": 11
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "The field `type` must be present on this level.",
+     "pointer": "#/sourceDescriptions/4",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 19,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Expected type `ArazzoSourceDescription` (object) but got `string`",
+     "pointer": "#/sourceDescriptions/5",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 21,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "spec-step-parameters-in-required",
+     "severity": "error",
+     "message": "A workflow parameter must define the `in` field, unless all steps of the workflow use `workflowId`.",
+     "pointer": "#/workflows/0/parameters/2",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 48,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-step-parameters-in-required",
+     "severity": "error",
+     "message": "A workflow parameter must define the `in` field, unless all steps of the workflow use `workflowId`.",
+     "pointer": "#/workflows/0/parameters/3",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 49,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-step-parameters-in-required",
+     "severity": "error",
+     "message": "A workflow parameter must define the `in` field, unless all steps of the workflow use `workflowId`.",
+     "pointer": "#/workflows/0/parameters/4",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 50,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "stepId-unique",
+     "severity": "error",
+     "message": "The `stepId` must be unique amongst all steps described in the workflow.",
+     "pointer": "#/workflows/0/steps/2",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 164,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `name` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/parameters/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 45,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `reference` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/parameters/3",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 49,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "no-required-schema-properties-undefined",
+     "severity": "error",
+     "message": "Required property 'absent' is not defined.",
+     "pointer": "#/workflows/0/inputs/required/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 29,
+      "col": 25
+     }
+    },
+    {
+     "ruleId": "no-duplicated-enum-values",
+     "severity": "error",
+     "message": "Duplicated enum value found: 'a'.",
+     "pointer": "#/workflows/0/inputs/properties/token/enum/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 33,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "no-enum-type-mismatch",
+     "severity": "error",
+     "message": "All values of `enum` field must be of the same type as the `type` field: expected \"string\" but received \"integer\".",
+     "pointer": "#/workflows/0/inputs/properties/token/enum/2",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 33,
+      "col": 24
+     }
+    },
+    {
+     "ruleId": "no-mixed-number-range-constraints",
+     "severity": "error",
+     "message": "Schema should not have both `minimum` and `exclusiveMinimum`. Use one or the other.",
+     "pointer": "#/workflows/0/inputs/properties/count/exclusiveMinimum",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 37,
+      "col": 11
+     }
+    },
+    {
+     "ruleId": "no-schema-type-mismatch",
+     "severity": "error",
+     "message": "Schema type mismatch: 'integer' type should not contain 'properties' field.",
+     "pointer": "#/workflows/0/inputs/properties/count/properties",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 39,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "spec-outputs-invalid-map-name",
+     "severity": "error",
+     "message": "The output name \"a/b\" does not match the regular expression \"^[a-zA-Z0-9\\.\\-_]+$\".",
+     "pointer": "#/workflows/0/outputs/a~1b",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 194,
+      "col": 7
+     }
+    },
+    {
+     "ruleId": "no-unsafe-markdown",
+     "severity": "error",
+     "message": "Markdown descriptions must not contain '<script>' tags.",
+     "pointer": "#/workflows/0/steps/0/description",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 54,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "criteria-unique",
+     "severity": "error",
+     "message": "The Step SuccessCriteria items must be unique.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 74,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "no-step-requestBody-with-workflowId",
+     "severity": "error",
+     "message": "The `requestBody` of a step that uses `workflowId` is not passed to the workflow. Use `parameters` to pass inputs to the workflow.",
+     "pointer": "#/workflows/0/steps/0/requestBody",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 58,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-step-mutually-exclusive-fields",
+     "severity": "error",
+     "message": "A step can only use one of the following mutually exclusive fields: `operationId`, `operationPath`, `workflowId`.",
+     "pointer": "#/workflows/0/steps/0/operationId",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 55,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "parameters-unique",
+     "severity": "error",
+     "message": "The parameter `name` must be unique amongst listed parameters.",
+     "pointer": "#/workflows/0/steps/0/parameters/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 69,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "no-criteria-xpath",
+     "severity": "error",
+     "message": "The `xpath` type criteria is not supported by Respect.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/3/type",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 80,
+      "col": 19
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$response.bodyx` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/3/context",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 79,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "no-criteria-xpath",
+     "severity": "error",
+     "message": "The `xpath` type criteria is not supported by Respect.",
+     "pointer": "#/workflows/0/steps/0/successCriteria/4/type",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 83,
+      "col": 15
+     }
+    },
+    {
+     "ruleId": "step-onSuccess-unique",
+     "severity": "error",
+     "message": "The action `name` must be unique amongst listed `onSuccess` actions.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 90,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "step-onSuccess-unique",
+     "severity": "error",
+     "message": "The action `reference` must be unique amongst listed `onSuccess` actions.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/4",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 98,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "spec-action-mutually-exclusive-fields",
+     "severity": "error",
+     "message": "An action can only use one of the following mutually exclusive fields: `stepId`, `workflowId`.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/2/stepId",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 95,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "step-onFailure-unique",
+     "severity": "error",
+     "message": "The action `name` must be unique amongst listed `onFailure` actions.",
+     "pointer": "#/workflows/0/steps/0/onFailure/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 108,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "criteria-unique",
+     "severity": "error",
+     "message": "The FailureAction criteria items must be unique.",
+     "pointer": "#/workflows/0/steps/0/onFailure/0/criteria/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 107,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "spec-action-workflowId-defined",
+     "severity": "error",
+     "message": "The source description `petstore` must have the `arazzo` type to contain workflows.",
+     "pointer": "#/workflows/0/steps/0/onFailure/0/workflowId",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 104,
+      "col": 25
+     }
+    },
+    {
+     "ruleId": "spec-action-workflowId-defined",
+     "severity": "error",
+     "message": "The reference `$sourceDescriptions.broken` must have the form `$sourceDescriptions.<name>.<workflowId>`.",
+     "pointer": "#/workflows/0/steps/0/onFailure/2/workflowId",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 113,
+      "col": 25
+     }
+    },
+    {
+     "ruleId": "spec-sourceDescriptions-defined",
+     "severity": "error",
+     "message": "Source description `nowhere` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/0/onFailure/3/workflowId",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 116,
+      "col": 25
+     }
+    },
+    {
+     "ruleId": "spec-no-invalid-runtime-expressions",
+     "severity": "error",
+     "message": "`$unknown.thing` is not a valid runtime expression.",
+     "pointer": "#/workflows/0/steps/0/outputs/weird",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 120,
+      "col": 18
+     }
+    },
+    {
+     "ruleId": "spec-outputs-invalid-map-name",
+     "severity": "error",
+     "message": "The output name \"bad name\" does not match the regular expression \"^[a-zA-Z0-9\\.\\-_]+$\".",
+     "pointer": "#/workflows/0/steps/0/outputs/bad name",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 119,
+      "col": 11
+     }
+    },
+    {
+     "ruleId": "requestBody-replacements-unique",
+     "severity": "error",
+     "message": "Every `replacement` in `requestBody` must be unique.",
+     "pointer": "#/workflows/0/steps/0/requestBody/replacements/1/target",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 64,
+      "col": 23
+     }
+    },
+    {
+     "ruleId": "no-x-security-both-scheme-and-scheme-name",
+     "severity": "error",
+     "message": "`x-security` item must not contain both `scheme` and `schemeName`.",
+     "pointer": "#/workflows/0/steps/1/x-security/0",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 132,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `password` is required when using the basic authentication security schema.",
+     "pointer": "#/workflows/0/steps/1/x-security/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 137,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `values` of an oauth2 security scheme must have `accessToken`, or `username` and `password` for the password flow.",
+     "pointer": "#/workflows/0/steps/1/x-security/2",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 142,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-required-values",
+     "severity": "error",
+     "message": "The `magic` authentication security schema is not supported.",
+     "pointer": "#/workflows/0/steps/1/x-security/5",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 159,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "`type` can be one of the following only: \"apiKey\", \"http\", \"oauth2\", \"openIdConnect\", \"mutualTLS\".",
+     "pointer": "#/workflows/0/steps/1/x-security/5/scheme/type",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 160,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "no-step-requestBody-with-workflowId",
+     "severity": "error",
+     "message": "The `requestBody` of a step that uses `workflowId` is not passed to the workflow. Use `parameters` to pass inputs to the workflow.",
+     "pointer": "#/workflows/0/steps/2/requestBody",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 166,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-step-workflowId-defined",
+     "severity": "error",
+     "message": "The workflow `missing-workflow` is not defined in `workflows`.",
+     "pointer": "#/workflows/0/steps/2/workflowId",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 165,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "no-x-security-scheme-name-without-openapi",
+     "severity": "error",
+     "message": "The `schemeName` can be only used in Step with OpenAPI operation, please use `scheme` instead.",
+     "pointer": "#/workflows/0/steps/3/x-security/0",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 176,
+      "col": 13
+     }
+    },
+    {
+     "ruleId": "spec-step-workflowId-defined",
+     "severity": "error",
+     "message": "The reference `$sourceDescriptions.petstore` must have the form `$sourceDescriptions.<name>.<workflowId>`.",
+     "pointer": "#/workflows/0/steps/4/workflowId",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 179,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "spec-sourceDescriptions-defined",
+     "severity": "error",
+     "message": "Source description `nowhere` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/6/operationPath",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 183,
+      "col": 24
+     }
+    },
+    {
+     "ruleId": "spec-step-operationId-resolved",
+     "severity": "error",
+     "message": "The source description `unknown` is not defined in `sourceDescriptions`.",
+     "pointer": "#/workflows/0/steps/7/operationId",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 185,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "step-onSuccess-unique",
+     "severity": "error",
+     "message": "The action `name` must be unique amongst listed `onSuccess` actions.",
+     "pointer": "#/workflows/0/successActions/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 189,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "workflow-dependsOn",
+     "severity": "error",
+     "message": "Workflow missing must be defined in workflows.",
+     "pointer": "#/workflows/0/dependsOn/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 25
+     }
+    },
+    {
+     "ruleId": "workflow-dependsOn",
+     "severity": "error",
+     "message": "SourceDescription nowhere must be defined in sourceDescriptions.",
+     "pointer": "#/workflows/0/dependsOn/2",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 34
+     }
+    },
+    {
+     "ruleId": "workflow-dependsOn",
+     "severity": "error",
+     "message": "Every workflow in dependsOn must be unique.",
+     "pointer": "#/workflows/0/dependsOn",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 26,
+      "col": 16
+     }
+    },
+    {
+     "ruleId": "x-security-scheme-name-reference",
+     "severity": "error",
+     "message": "When multiple `sourceDescriptions` exist, `workflow.x-security.schemeName` must be a reference to a source description (e.g. `$sourceDescriptions.{name}.{schemeName}`)",
+     "pointer": "#/workflows/0/x-security/0/schemeName",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 196,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "Property `dependsOn` is not expected here.",
+     "pointer": "#/workflows/1/steps/0/dependsOn",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 205,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "spec-step-dependsOn-defined",
+     "severity": "error",
+     "message": "The step `one` is not defined in the current workflow.",
+     "pointer": "#/workflows/1/steps/0/dependsOn/0",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 205,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "workflowId-unique",
+     "severity": "error",
+     "message": "Every workflow must have a unique `workflowId`.",
+     "pointer": "#/workflows/2/second",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 208,
+      "col": 5
+     }
+    },
+    {
+     "ruleId": "struct",
+     "severity": "error",
+     "message": "The field `stepId` must be present on this level.",
+     "pointer": "#/workflows/2/steps/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 212,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "no-duplicated-enum-values",
+     "severity": "error",
+     "message": "Duplicated enum value found: '2'.",
+     "pointer": "#/components/inputs/shared/enum/2",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 220,
+      "col": 20
+     }
+    },
+    {
+     "ruleId": "no-enum-type-mismatch",
+     "severity": "error",
+     "message": "All values of `enum` field must be of the same type as the `type` field: expected \"string\" but received \"integer\".",
+     "pointer": "#/components/inputs/shared/enum/0",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 220,
+      "col": 14
+     }
+    },
+    {
+     "ruleId": "no-enum-type-mismatch",
+     "severity": "error",
+     "message": "All values of `enum` field must be of the same type as the `type` field: expected \"string\" but received \"integer\".",
+     "pointer": "#/components/inputs/shared/enum/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 220,
+      "col": 17
+     }
+    },
+    {
+     "ruleId": "no-enum-type-mismatch",
+     "severity": "error",
+     "message": "All values of `enum` field must be of the same type as the `type` field: expected \"string\" but received \"integer\".",
+     "pointer": "#/components/inputs/shared/enum/2",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 220,
+      "col": 20
+     }
+    },
+    {
+     "ruleId": "no-mixed-number-range-constraints",
+     "severity": "error",
+     "message": "Schema should not have both `maximum` and `exclusiveMaximum`. Use one or the other.",
+     "pointer": "#/components/inputs/shared/exclusiveMaximum",
+     "source": "references-1-0.yaml",
+     "reportOnKey": true,
+     "start": {
+      "line": 222,
+      "col": 7
+     }
+    },
+    {
+     "ruleId": "no-schema-type-mismatch",
+     "severity": "error",
+     "message": "Schema type mismatch: 'string' type should not contain 'items' field.",
+     "pointer": "#/components/inputs/shared/items",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 224,
+      "col": 9
+     }
+    },
+    {
+     "ruleId": "criteria-unique",
+     "severity": "error",
+     "message": "The FailureAction criteria items must be unique.",
+     "pointer": "#/components/failureActions/stop/criteria/1",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 244,
+      "col": 11
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"nowhere\" referenced in runtime expression \"$steps.nowhere.outputs.result\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/outputs/missing",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 124,
+      "col": 20
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"absent\" is not defined in step \"two\". Available outputs: [ result ].",
+     "pointer": "#/workflows/0/steps/0/outputs/wrongKey",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 125,
+      "col": 21
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Workflow \"nowhere\" referenced in runtime expression \"$workflows.nowhere.outputs.total\" is not defined or has no outputs.",
+     "pointer": "#/workflows/0/steps/0/outputs/wfMissing",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 127,
+      "col": 22
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Output key \"absent\" is not defined in workflow \"second\". Available outputs: [ total ].",
+     "pointer": "#/workflows/0/steps/0/outputs/wfKey",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 128,
+      "col": 18
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"only\" referenced in runtime expression \"$steps.only.outputs.total\" is not defined or has no outputs.",
+     "pointer": "#/workflows/1/outputs/total",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 207,
+      "col": 14
+     }
+    },
+    {
+     "ruleId": "outputs-defined",
+     "severity": "error",
+     "message": "Step \"zzz\" referenced in runtime expression \"$steps.zzz.outputs.result\" is not defined or has no outputs.",
+     "pointer": "#/components/successActions/done/criteria/1/",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 236,
+      "col": 11
+     }
+    },
+    {
+     "ruleId": "spec-action-stepId-defined",
+     "severity": "error",
+     "message": "The `stepId` \"nowhere\" must reference a step defined in the current workflow.",
+     "pointer": "#/workflows/0/steps/0/onSuccess/1/stepId",
+     "source": "references-1-0.yaml",
+     "reportOnKey": false,
+     "start": {
+      "line": 92,
+      "col": 21
+     }
+    }
+   ]
+  }
+ ]
+}

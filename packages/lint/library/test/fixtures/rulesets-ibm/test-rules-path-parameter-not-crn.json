@@ -1,0 +1,539 @@
+[
+  {
+    "id": "ibm-openapi-validator/path-parameter-not-crn/Spectral rule: ibm-no-crn-path-parameters › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/path-parameter-not-crn.test.js",
+      "case": "Spectral rule: ibm-no-crn-path-parameters › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-crn-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/path-parameter-not-crn/Spectral rule: ibm-no-crn-path-parameters › Should not yield errors › Query param w/ CRN in description",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/path-parameter-not-crn.test.js",
+      "case": "Spectral rule: ibm-no-crn-path-parameters › Should not yield errors › Query param w/ CRN in description"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-crn-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/components/parameters/VerboseParam/description",
+            "value": "this is a CRN value"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/path-parameter-not-crn/Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ crn in name",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/path-parameter-not-crn.test.js",
+      "case": "Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ crn in name"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-crn-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"replace","path":"/components/parameters/DrinkIdParam/name","value":"drink_crn"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-crn-path-parameters"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Path parameters should not be defined as a CRN value"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.parameters.0.name"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-crn-path-parameters",
+          "message": "Path parameters should not be defined as a CRN value",
+          "path": ["paths","/v1/drinks/{drink_id}","parameters","0","name"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/path-parameter-not-crn/Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ format=crn",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/path-parameter-not-crn.test.js",
+      "case": "Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ format=crn"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-crn-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/components/parameters/MovieIdParam/schema/format","value":"crn"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-crn-path-parameters"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Path parameters should not be defined as a CRN value"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.parameters.0.schema.format"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-crn-path-parameters",
+          "message": "Path parameters should not be defined as a CRN value",
+          "path": ["paths","/v1/movies/{movie_id}","parameters","0","schema","format"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/path-parameter-not-crn/Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ pattern=\"crn...\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/path-parameter-not-crn.test.js",
+      "case": "Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ pattern=\"crn...\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-crn-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"replace","path":"/components/parameters/MovieIdParam/schema/pattern","value":"crn:[0-9A-F]+"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-crn-path-parameters"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Path parameters should not be defined as a CRN value"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.parameters.0.schema.pattern"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-crn-path-parameters",
+          "message": "Path parameters should not be defined as a CRN value",
+          "path": ["paths","/v1/movies/{movie_id}","parameters","0","schema","pattern"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/path-parameter-not-crn/Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ pattern=\"^crn...\"",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/path-parameter-not-crn.test.js",
+      "case": "Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ pattern=\"^crn...\""
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-crn-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/components/parameters/MovieIdParam/schema/pattern",
+            "value": "^crn:[0-9A-F]+$"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-crn-path-parameters"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Path parameters should not be defined as a CRN value"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.parameters.0.schema.pattern"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-crn-path-parameters",
+          "message": "Path parameters should not be defined as a CRN value",
+          "path": ["paths","/v1/movies/{movie_id}","parameters","0","schema","pattern"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/path-parameter-not-crn/Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ crn-like example value",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/path-parameter-not-crn.test.js",
+      "case": "Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ crn-like example value"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-crn-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/components/parameters/MovieIdParam/example","value":"crn:88adez-01abdfe"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-crn-path-parameters"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Path parameters should not be defined as a CRN value"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.parameters.0.example"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-crn-path-parameters",
+          "message": "Path parameters should not be defined as a CRN value",
+          "path": ["paths","/v1/movies/{movie_id}","parameters","0","example"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/path-parameter-not-crn/Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ crn-like value in \"examples\" field",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/path-parameter-not-crn.test.js",
+      "case": "Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ crn-like value in \"examples\" field"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-crn-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/parameters/MovieIdParam/examples",
+            "value": {
+              "good": {"description":"A good example","value":"88adez-01abdfe"},
+              "bad": {"description":"A bad example","value":"crn:88adez-01abdfe"}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-crn-path-parameters"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Path parameters should not be defined as a CRN value"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.parameters.0.examples.bad.value"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-crn-path-parameters",
+          "message": "Path parameters should not be defined as a CRN value",
+          "path": ["paths","/v1/movies/{movie_id}","parameters","0","examples","bad","value"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/path-parameter-not-crn/Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ crn-like example value in schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/path-parameter-not-crn.test.js",
+      "case": "Spectral rule: ibm-no-crn-path-parameters › Should yield errors › Path param w/ crn-like example value in schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-crn-path-parameters": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "pathParameterNotCRN",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/parameters/MovieIdParam/schema/example",
+            "value": "crn:88adez-01abdfe"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-crn-path-parameters"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Path parameters should not be defined as a CRN value"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.parameters.0.schema.example"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-crn-path-parameters",
+          "message": "Path parameters should not be defined as a CRN value",
+          "path": ["paths","/v1/movies/{movie_id}","parameters","0","schema","example"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]

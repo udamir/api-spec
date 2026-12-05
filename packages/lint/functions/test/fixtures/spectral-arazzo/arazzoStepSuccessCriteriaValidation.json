@@ -1,0 +1,189 @@
+[
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessCriteriaValidation#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessCriteriaValidation.test.ts",
+   "case": "arazzoStepSuccessCriteriaValidation > should not report any errors for valid success criteria"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessCriteriaValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "stepId": "step1",
+       "successCriteria": [
+        {
+         "condition": "$statusCode == 200"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessCriteriaValidation#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessCriteriaValidation.test.ts",
+   "case": "arazzoStepSuccessCriteriaValidation > should report an error for invalid context in success criteria"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessCriteriaValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "stepId": "step1",
+       "successCriteria": [
+        {
+         "context": "invalidContext",
+         "condition": "$statusCode == 200"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "\"context\" contains an invalid runtime expression.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "successCriteria",
+       0,
+       "context"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "\"context\" contains an invalid runtime expression.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "successCriteria",
+      0,
+      "context"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-arazzo/arazzoStepSuccessCriteriaValidation#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/arazzo/functions/__tests__/arazzoStepSuccessCriteriaValidation.test.ts",
+   "case": "arazzoStepSuccessCriteriaValidation > should report an error for missing condition in success criteria"
+  },
+  "type": "function",
+  "function": "arazzoStepSuccessCriteriaValidation",
+  "input": {
+   "workflows": [
+    {
+     "workflowId": "workflow1",
+     "steps": [
+      {
+       "stepId": "step1",
+       "successCriteria": [
+        {
+         "context": "$response.body",
+         "condition": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "options": null,
+  "formats": null,
+  "expect": {
+   "assertions": [
+    {
+     "matcher": "toHaveLength",
+     "expected": 1
+    },
+    {
+     "matcher": "toMatchObject",
+     "expected": {
+      "message": "Missing or invalid \"condition\" in Criterion Object.",
+      "path": [
+       "workflows",
+       0,
+       "steps",
+       0,
+       "successCriteria",
+       0,
+       "condition"
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "message": "Missing or invalid \"condition\" in Criterion Object.",
+     "path": [
+      "workflows",
+      0,
+      "steps",
+      0,
+      "successCriteria",
+      0,
+      "condition"
+     ]
+    }
+   ]
+  }
+ }
+]

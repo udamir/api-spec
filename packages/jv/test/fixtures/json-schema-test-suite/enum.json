@@ -1,0 +1,871 @@
+[
+ {
+  "id": "json-schema-test-suite/enum.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "simple enum validation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    1,
+    2,
+    3
+   ]
+  },
+  "cases": [
+   {
+    "description": "one of the enum is valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "something else is invalid",
+    "data": 4,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "heterogeneous enum validation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    6,
+    "foo",
+    [],
+    true,
+    {
+     "foo": 12
+    }
+   ]
+  },
+  "cases": [
+   {
+    "description": "one of the enum is valid",
+    "data": [],
+    "valid": true
+   },
+   {
+    "description": "something else is invalid",
+    "data": null,
+    "valid": false
+   },
+   {
+    "description": "objects are deep compared",
+    "data": {
+     "foo": false
+    },
+    "valid": false
+   },
+   {
+    "description": "valid object matches",
+    "data": {
+     "foo": 12
+    },
+    "valid": true
+   },
+   {
+    "description": "extra properties in object is invalid",
+    "data": {
+     "foo": 12,
+     "boo": 42
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "heterogeneous enum-with-null validation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    6,
+    null
+   ]
+  },
+  "cases": [
+   {
+    "description": "null is valid",
+    "data": null,
+    "valid": true
+   },
+   {
+    "description": "number is valid",
+    "data": 6,
+    "valid": true
+   },
+   {
+    "description": "something else is invalid",
+    "data": "test",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "enums in properties",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "type": "object",
+   "properties": {
+    "foo": {
+     "enum": [
+      "foo"
+     ]
+    },
+    "bar": {
+     "enum": [
+      "bar"
+     ]
+    }
+   },
+   "required": [
+    "bar"
+   ]
+  },
+  "cases": [
+   {
+    "description": "both properties are valid",
+    "data": {
+     "foo": "foo",
+     "bar": "bar"
+    },
+    "valid": true
+   },
+   {
+    "description": "wrong foo value",
+    "data": {
+     "foo": "foot",
+     "bar": "bar"
+    },
+    "valid": false
+   },
+   {
+    "description": "wrong bar value",
+    "data": {
+     "foo": "foo",
+     "bar": "bart"
+    },
+    "valid": false
+   },
+   {
+    "description": "missing optional property is valid",
+    "data": {
+     "bar": "bar"
+    },
+    "valid": true
+   },
+   {
+    "description": "missing required property is invalid",
+    "data": {
+     "foo": "foo"
+    },
+    "valid": false
+   },
+   {
+    "description": "missing all properties is invalid",
+    "data": {},
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "enum with escaped characters",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    "foo\nbar",
+    "foo\rbar"
+   ]
+  },
+  "cases": [
+   {
+    "description": "member 1 is valid",
+    "data": "foo\nbar",
+    "valid": true
+   },
+   {
+    "description": "member 2 is valid",
+    "data": "foo\rbar",
+    "valid": true
+   },
+   {
+    "description": "another string is invalid",
+    "data": "abc",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "enum with false does not match 0",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    false
+   ]
+  },
+  "cases": [
+   {
+    "description": "false is valid",
+    "data": false,
+    "valid": true
+   },
+   {
+    "description": "integer zero is invalid",
+    "data": 0,
+    "valid": false
+   },
+   {
+    "description": "float zero is invalid",
+    "data": 0,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "enum with [false] does not match [0]",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    [
+     false
+    ]
+   ]
+  },
+  "cases": [
+   {
+    "description": "[false] is valid",
+    "data": [
+     false
+    ],
+    "valid": true
+   },
+   {
+    "description": "[0] is invalid",
+    "data": [
+     0
+    ],
+    "valid": false
+   },
+   {
+    "description": "[0.0] is invalid",
+    "data": [
+     0
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#8",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "enum with true does not match 1",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    true
+   ]
+  },
+  "cases": [
+   {
+    "description": "true is valid",
+    "data": true,
+    "valid": true
+   },
+   {
+    "description": "integer one is invalid",
+    "data": 1,
+    "valid": false
+   },
+   {
+    "description": "float one is invalid",
+    "data": 1,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#9",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "enum with [true] does not match [1]",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    [
+     true
+    ]
+   ]
+  },
+  "cases": [
+   {
+    "description": "[true] is valid",
+    "data": [
+     true
+    ],
+    "valid": true
+   },
+   {
+    "description": "[1] is invalid",
+    "data": [
+     1
+    ],
+    "valid": false
+   },
+   {
+    "description": "[1.0] is invalid",
+    "data": [
+     1
+    ],
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#10",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "enum with 0 does not match false",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    0
+   ]
+  },
+  "cases": [
+   {
+    "description": "false is invalid",
+    "data": false,
+    "valid": false
+   },
+   {
+    "description": "integer zero is valid",
+    "data": 0,
+    "valid": true
+   },
+   {
+    "description": "float zero is valid",
+    "data": 0,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#11",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "enum with [0] does not match [false]",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    [
+     0
+    ]
+   ]
+  },
+  "cases": [
+   {
+    "description": "[false] is invalid",
+    "data": [
+     false
+    ],
+    "valid": false
+   },
+   {
+    "description": "[0] is valid",
+    "data": [
+     0
+    ],
+    "valid": true
+   },
+   {
+    "description": "[0.0] is valid",
+    "data": [
+     0
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#12",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "enum with 1 does not match true",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    1
+   ]
+  },
+  "cases": [
+   {
+    "description": "true is invalid",
+    "data": true,
+    "valid": false
+   },
+   {
+    "description": "integer one is valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "float one is valid",
+    "data": 1,
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#13",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "enum with [1] does not match [true]",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    [
+     1
+    ]
+   ]
+  },
+  "cases": [
+   {
+    "description": "[true] is invalid",
+    "data": [
+     true
+    ],
+    "valid": false
+   },
+   {
+    "description": "[1] is valid",
+    "data": [
+     1
+    ],
+    "valid": true
+   },
+   {
+    "description": "[1.0] is valid",
+    "data": [
+     1
+    ],
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#14",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "nul characters in strings",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    "hello\u0000there"
+   ]
+  },
+  "cases": [
+   {
+    "description": "match string with nul",
+    "data": "hello\u0000there",
+    "valid": true
+   },
+   {
+    "description": "do not match string lacking nul",
+    "data": "hellothere",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#15",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "empty enum",
+  "dialects": [
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": []
+  },
+  "cases": [
+   {
+    "description": "string is invalid",
+    "data": "foo",
+    "valid": false,
+    "spectral": {
+     "draft2019-09": {
+      "error": "enum must have non-empty array"
+     },
+     "draft2020-12": {
+      "error": "enum must have non-empty array"
+     }
+    }
+   },
+   {
+    "description": "number is invalid",
+    "data": 42,
+    "valid": false,
+    "spectral": {
+     "draft2019-09": {
+      "error": "enum must have non-empty array"
+     },
+     "draft2020-12": {
+      "error": "enum must have non-empty array"
+     }
+    }
+   },
+   {
+    "description": "null is invalid",
+    "data": null,
+    "valid": false,
+    "spectral": {
+     "draft2019-09": {
+      "error": "enum must have non-empty array"
+     },
+     "draft2020-12": {
+      "error": "enum must have non-empty array"
+     }
+    }
+   },
+   {
+    "description": "object is invalid",
+    "data": {},
+    "valid": false,
+    "spectral": {
+     "draft2019-09": {
+      "error": "enum must have non-empty array"
+     },
+     "draft2020-12": {
+      "error": "enum must have non-empty array"
+     }
+    }
+   },
+   {
+    "description": "array is invalid",
+    "data": [],
+    "valid": false,
+    "spectral": {
+     "draft2019-09": {
+      "error": "enum must have non-empty array"
+     },
+     "draft2020-12": {
+      "error": "enum must have non-empty array"
+     }
+    }
+   },
+   {
+    "description": "boolean is invalid",
+    "data": false,
+    "valid": false,
+    "spectral": {
+     "draft2019-09": {
+      "error": "enum must have non-empty array"
+     },
+     "draft2020-12": {
+      "error": "enum must have non-empty array"
+     }
+    }
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#16",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "characters with the same visual representation but different codepoint",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    "μ"
+   ]
+  },
+  "cases": [
+   {
+    "description": "character uses the same codepoint",
+    "data": "μ",
+    "valid": true
+   },
+   {
+    "description": "character looks the same but uses a different codepoint",
+    "data": "µ",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/enum.json#17",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/enum.json"
+  },
+  "type": "validate",
+  "description": "characters with the same visual representation, but different number of codepoints",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "enum": [
+    "ä"
+   ]
+  },
+  "cases": [
+   {
+    "description": "character uses the same codepoint",
+    "data": "ä",
+    "valid": true
+   },
+   {
+    "description": "character looks the same but uses combining marks",
+    "data": "ä",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

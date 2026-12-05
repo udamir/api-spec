@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package money.v1;
+
+// An amount of money.
+message Money {
+  // ISO 4217 code.
+  string currency = 1;
+  int64 units = 2;
+}

@@ -1,0 +1,701 @@
+[
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should not yield errors › Request body has multi-content, extension present",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should not yield errors › Request body has multi-content, extension present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1octet-stream",
+            "value": {"schema":{"$ref":"#/components/schemas/Movie"}}
+          },
+          {"op":"add","path":"/paths/~1v1~1movies/post/x-codegen-request-body-name","value":"movie"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should not yield errors › Request body schema is dynamic, extension present",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should not yield errors › Request body schema is dynamic, extension present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"add","path":"/paths/~1v1~1movies/post/x-codegen-request-body-name","value":"movie"},
+          {"op":"add","path":"/components/schemas/Movie/additionalProperties","value":true}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should not yield errors › Request body schema has discriminator, extension present",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should not yield errors › Request body schema has discriminator, extension present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"add","path":"/paths/~1v1~1movies/post/x-codegen-request-body-name","value":"movie"},
+          {"op":"add","path":"/components/schemas/Movie/discriminator","value":{"propertyName":"type"}}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should not yield errors › Request body has non-json content, extension present",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should not yield errors › Request body has non-json content, extension present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1octet-stream",
+            "value": {"schema":{"type":"string","format":"binary"}}
+          },
+          {"op":"add","path":"/paths/~1v1~1movies/post/x-codegen-request-body-name","value":"movie"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should not yield errors › Request body is an array, extension present",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should not yield errors › Request body is an array, extension present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/type",
+            "value": "array"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/items",
+            "value": {"type":"string"}
+          },
+          {"op":"add","path":"/paths/~1v1~1movies/post/x-codegen-request-body-name","value":"movie"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should not yield errors › Request body has form content, no extension needed",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should not yield errors › Request body has form content, no extension needed"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/multipart~1form-data",
+            "value": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "form_param_1": {"$ref":"#/components/schemas/NormalString"},
+                  "form_param_2": {"$ref":"#/components/schemas/NormalString"},
+                  "form_param_3": {"type":"string","format":"binary"}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should yield errors › Request body has multi-content, extension missing",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should yield errors › Request body has multi-content, extension missing"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1octet-stream",
+            "value": {"schema":{"$ref":"#/components/schemas/Movie"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-requestbody-name"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-requestbody-name",
+          "message": "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension",
+          "path": ["paths","/v1/movies","post"],
+          "severity": 1,
+          "range": {"start":{"line":274,"character":13},"end":{"line":319,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should yield errors › Request body schema is abstract, extension missing",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should yield errors › Request body schema is abstract, extension missing"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"remove","path":"/paths/~1v1~1drinks/post/x-codegen-request-body-name"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-requestbody-name"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-requestbody-name",
+          "message": "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension",
+          "path": ["paths","/v1/drinks","post"],
+          "severity": 1,
+          "range": {"start":{"line":30,"character":13},"end":{"line":70,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should yield errors › Request body schema is dynamic, extension missing",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should yield errors › Request body schema is dynamic, extension missing"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"add","path":"/components/schemas/MoviePrototype/additionalProperties","value":true}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-requestbody-name"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-requestbody-name",
+          "message": "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension",
+          "path": ["paths","/v1/movies","post"],
+          "severity": 1,
+          "range": {"start":{"line":274,"character":13},"end":{"line":314,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should yield errors › Request body schema has discriminator, extension missing",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should yield errors › Request body schema has discriminator, extension missing"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/MoviePrototype/discriminator",
+            "value": {"propertyName":"type"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-requestbody-name"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-requestbody-name",
+          "message": "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension",
+          "path": ["paths","/v1/movies","post"],
+          "severity": 1,
+          "range": {"start":{"line":274,"character":13},"end":{"line":314,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should yield errors › Request body has non-json content, extension missing",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should yield errors › Request body has non-json content, extension missing"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1octet-stream",
+            "value": {"schema":{"type":"string","format":"binary"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-requestbody-name"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-requestbody-name",
+          "message": "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension",
+          "path": ["paths","/v1/movies","post"],
+          "severity": 1,
+          "range": {"start":{"line":274,"character":13},"end":{"line":315,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/requestbody-name/Spectral rule: ibm-requestbody-name › Should yield errors › Request body is an array, extension missing",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/requestbody-name.test.js",
+      "case": "Spectral rule: ibm-requestbody-name › Should yield errors › Request body is an array, extension missing"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-requestbody-name": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "requestBodyName",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/type",
+            "value": "array"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/application~1json/schema/items",
+            "value": {"type":"string"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-requestbody-name"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-requestbody-name",
+          "message": "Operations with non-form request bodies should set a name with the 'x-codegen-request-body-name' extension",
+          "path": ["paths","/v1/movies","post"],
+          "severity": 1,
+          "range": {"start":{"line":274,"character":13},"end":{"line":317,"character":63}}
+        }
+      ]
+    }
+  }
+]

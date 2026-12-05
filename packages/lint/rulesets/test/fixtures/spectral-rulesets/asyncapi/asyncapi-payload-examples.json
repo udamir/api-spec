@@ -1,0 +1,399 @@
+[
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-payload-examples#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-payload-examples.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi-payload-examples",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload-examples": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"users/{userId}/signedUp\":{\"publish\":{\"message\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}},\"subscribe\":{\"message\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}},\"messages\":{\"aMessage\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-payload-examples"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-payload-examples#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-payload-examples.test.ts",
+   "case": "components.messages.{message}.payload.examples.{position} is not valid against the schema it decorates"
+  },
+  "type": "lint",
+  "rule": "asyncapi-payload-examples",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload-examples": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"users/{userId}/signedUp\":{\"publish\":{\"message\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}},\"subscribe\":{\"message\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}},\"messages\":{\"aMessage\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"seventeen\":17}]}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-payload-examples"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"1\" property must have required property \"value\"",
+     "path": [
+      "components",
+      "messages",
+      "aMessage",
+      "payload",
+      "examples",
+      "1"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-payload-examples",
+     "message": "\"1\" property must have required property \"value\"",
+     "path": [
+      "components",
+      "messages",
+      "aMessage",
+      "payload",
+      "examples",
+      "1"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 683
+      },
+      "end": {
+       "line": 0,
+       "character": 698
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-payload-examples#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-payload-examples.test.ts",
+   "case": "components.messageTraits.{trait}.payload.examples.{position} is not valid against the schema it decorates"
+  },
+  "type": "lint",
+  "rule": "asyncapi-payload-examples",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload-examples": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"users/{userId}/signedUp\":{\"publish\":{\"message\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}},\"subscribe\":{\"message\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"seventeen\":17}]}}},\"messages\":{\"aMessage\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-payload-examples"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"1\" property must have required property \"value\"",
+     "path": [
+      "components",
+      "messageTraits",
+      "aTrait",
+      "payload",
+      "examples",
+      "1"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-payload-examples",
+     "message": "\"1\" property must have required property \"value\"",
+     "path": [
+      "components",
+      "messageTraits",
+      "aTrait",
+      "payload",
+      "examples",
+      "1"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 527
+      },
+      "end": {
+       "line": 0,
+       "character": 542
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-payload-examples#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-payload-examples.test.ts",
+   "case": "channels.{channel}.publish.message.payload.examples.{position} is not valid against the schema it decorates"
+  },
+  "type": "lint",
+  "rule": "asyncapi-payload-examples",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload-examples": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"users/{userId}/signedUp\":{\"publish\":{\"message\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"seventeen\":17}]}}},\"subscribe\":{\"message\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}},\"messages\":{\"aMessage\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-payload-examples"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"1\" property must have required property \"value\"",
+     "path": [
+      "channels",
+      "users/{userId}/signedUp",
+      "publish",
+      "message",
+      "payload",
+      "examples",
+      "1"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-payload-examples",
+     "message": "\"1\" property must have required property \"value\"",
+     "path": [
+      "channels",
+      "users/{userId}/signedUp",
+      "publish",
+      "message",
+      "payload",
+      "examples",
+      "1"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 196
+      },
+      "end": {
+       "line": 0,
+       "character": 211
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/asyncapi/asyncapi-payload-examples#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/asyncapi/__tests__/asyncapi-payload-examples.test.ts",
+   "case": "channels.{channel}.subscribe.message.payload.examples.{position} is not valid against the schema it decorates"
+  },
+  "type": "lint",
+  "rule": "asyncapi-payload-examples",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi-payload-examples": true
+   }
+  },
+  "documents": {
+   "document": "{\"asyncapi\":\"2.0.0\",\"channels\":{\"users/{userId}/signedUp\":{\"publish\":{\"message\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}},\"subscribe\":{\"message\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"seventeen\":17}]}}}}},\"components\":{\"messageTraits\":{\"aTrait\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}},\"messages\":{\"aMessage\":{\"payload\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}},\"required\":[\"value\"],\"examples\":[{\"value\":17},{\"value\":18}]}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "asyncapi-payload-examples"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"1\" property must have required property \"value\"",
+     "path": [
+      "channels",
+      "users/{userId}/signedUp",
+      "subscribe",
+      "message",
+      "payload",
+      "examples",
+      "1"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "asyncapi-payload-examples",
+     "message": "\"1\" property must have required property \"value\"",
+     "path": [
+      "channels",
+      "users/{userId}/signedUp",
+      "subscribe",
+      "message",
+      "payload",
+      "examples",
+      "1"
+     ],
+     "severity": 0,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 352
+      },
+      "end": {
+       "line": 0,
+       "character": 367
+      }
+     }
+    }
+   ]
+  }
+ }
+]

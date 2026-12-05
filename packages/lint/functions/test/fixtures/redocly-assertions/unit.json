@@ -1,0 +1,5916 @@
+{
+  "source": "Redocly CLI 2.87.0 (MIT)",
+  "files": [
+    "asserts.test.ts",
+    "utils.test.ts",
+    "index.test.ts"
+  ],
+  "snapshots": [
+    "utils.test.ts > Oas3 assertions > Utils > buildVisitorObject > should return a consistent visitor structure",
+    "utils.test.ts > Oas3 assertions > Utils > buildVisitorObject > should return the right visitor structure",
+    "index.test.ts > Oas3 assertions > should return the right visitor structure"
+  ],
+  "cases": [
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > pattern > value should match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "pattern",
+        "custom": false,
+        "args": [
+          "test string",
+          "/test/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > pattern > value should match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "pattern",
+        "custom": false,
+        "args": [
+          "test string",
+          "/test me/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "message": "\"test string\" should match a regex /test me/"
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > pattern > value should match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "pattern",
+        "custom": false,
+        "args": [
+          [
+            "test string",
+            "test me"
+          ],
+          "/test/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > pattern > value should match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "pattern",
+        "custom": false,
+        "args": [
+          [
+            "test string",
+            "test me"
+          ],
+          "/test me/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test string\" should match a regex /test me/",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > pattern > value should match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "pattern",
+        "custom": false,
+        "args": [
+          "./components/smth/test.yaml",
+          "/^(./)?components/.*.yaml$/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > pattern > value should match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "pattern",
+        "custom": false,
+        "args": [
+          "./other.yaml",
+          "/^(./)?components/.*.yaml$/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"./other.yaml\" should match a regex /^(./)?components/.*.yaml$/",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > notPattern > value should not match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "notPattern",
+        "custom": false,
+        "args": [
+          "test string",
+          "/test me/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > notPattern > value should not match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "notPattern",
+        "custom": false,
+        "args": [
+          "test string",
+          "/test/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "message": "\"test string\" should not match a regex /test/"
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > notPattern > value should not match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "notPattern",
+        "custom": false,
+        "args": [
+          [
+            "test string",
+            "test me"
+          ],
+          "/test other/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > notPattern > value should not match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "notPattern",
+        "custom": false,
+        "args": [
+          [
+            "test string",
+            "test me"
+          ],
+          "/test me/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test me\" should not match a regex /test me/",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > ref > value should have ref",
+      "call": {
+        "kind": "assert",
+        "name": "ref",
+        "custom": false,
+        "args": [
+          {
+            "$ref": "text"
+          },
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "rawValue": {
+              "$ref": "text"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > ref > value should have ref",
+      "call": {
+        "kind": "assert",
+        "name": "ref",
+        "custom": false,
+        "args": [
+          {},
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "rawValue": {}
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "should use $ref",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > ref > value should not have ref",
+      "call": {
+        "kind": "assert",
+        "name": "ref",
+        "custom": false,
+        "args": [
+          {
+            "$ref": "text"
+          },
+          false,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "rawValue": {
+              "$ref": "text"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "should not use $ref",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > ref > value should not have ref",
+      "call": {
+        "kind": "assert",
+        "name": "ref",
+        "custom": false,
+        "args": [
+          {},
+          false,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "rawValue": {}
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > ref > value should match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "ref",
+        "custom": false,
+        "args": [
+          {
+            "$ref": "test string"
+          },
+          "/test/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "rawValue": {
+              "$ref": "test string"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > ref > value should match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "ref",
+        "custom": false,
+        "args": [
+          {
+            "$ref": "test string"
+          },
+          "/test me/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "rawValue": {
+              "$ref": "text"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "$ref value should match /test me/",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > ref > value should match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "ref",
+        "custom": false,
+        "args": [
+          {
+            "$ref": "./components/smth/test.yaml"
+          },
+          "/^(./)?components/.*.yaml$/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "rawValue": {
+              "$ref": "./components/smth/test.yaml"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > ref > value should match regex pattern",
+      "call": {
+        "kind": "assert",
+        "name": "ref",
+        "custom": false,
+        "args": [
+          {
+            "$ref": "./paths/smth/test.yaml"
+          },
+          "/^(./)?components/.*.yaml$/",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "rawValue": {
+              "$ref": "./paths/smth/test.yaml"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "$ref value should match /^(./)?components/.*.yaml$/",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > enum > value should be among predefined keys",
+      "call": {
+        "kind": "assert",
+        "name": "enum",
+        "custom": false,
+        "args": [
+          "test",
+          [
+            "test",
+            "example"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > enum > value should be among predefined keys",
+      "call": {
+        "kind": "assert",
+        "name": "enum",
+        "custom": false,
+        "args": [
+          [
+            "test"
+          ],
+          [
+            "test",
+            "example"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > enum > value should be among predefined keys",
+      "call": {
+        "kind": "assert",
+        "name": "enum",
+        "custom": false,
+        "args": [
+          [
+            "test",
+            "example"
+          ],
+          [
+            "test",
+            "example"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > enum > value should be among predefined keys",
+      "call": {
+        "kind": "assert",
+        "name": "enum",
+        "custom": false,
+        "args": [
+          [
+            "test",
+            "example",
+            "foo"
+          ],
+          [
+            "test",
+            "example"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"foo\" should be one of the predefined values",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/foo",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > enum > value should be among predefined keys",
+      "call": {
+        "kind": "assert",
+        "name": "enum",
+        "custom": false,
+        "args": [
+          "test",
+          [
+            "foo",
+            "example"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test\" should be one of the predefined values",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > enum > value should be among predefined keys",
+      "call": {
+        "kind": "assert",
+        "name": "enum",
+        "custom": false,
+        "args": [
+          [
+            "test",
+            "foo"
+          ],
+          [
+            "test",
+            "example"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"foo\" should be one of the predefined values",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/foo",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > defined > value should be defined",
+      "call": {
+        "kind": "assert",
+        "name": "defined",
+        "custom": false,
+        "args": [
+          "test",
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > defined > value should be defined",
+      "call": {
+        "kind": "assert",
+        "name": "defined",
+        "custom": false,
+        "args": [
+          {
+            "$undefined": true
+          },
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be defined",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > defined > value should be undefined",
+      "call": {
+        "kind": "assert",
+        "name": "defined",
+        "custom": false,
+        "args": [
+          {
+            "$undefined": true
+          },
+          false,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > defined > value should be undefined",
+      "call": {
+        "kind": "assert",
+        "name": "defined",
+        "custom": false,
+        "args": [
+          "test",
+          false,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be not defined",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > required > values should be required",
+      "call": {
+        "kind": "assert",
+        "name": "required",
+        "custom": false,
+        "args": [
+          [
+            "one",
+            "two",
+            "three"
+          ],
+          [
+            "one",
+            "two"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > required > values should be required",
+      "call": {
+        "kind": "assert",
+        "name": "required",
+        "custom": false,
+        "args": [
+          [
+            "one",
+            "two"
+          ],
+          [
+            "one",
+            "two",
+            "three"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "three is required",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > contains > list value should include every required entry (e.g. schema required array)",
+      "call": {
+        "kind": "assert",
+        "name": "contains",
+        "custom": false,
+        "args": [
+          [
+            "object",
+            "page",
+            "items"
+          ],
+          [
+            "page",
+            "items"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > contains > list value should include every required entry (e.g. schema required array)",
+      "call": {
+        "kind": "assert",
+        "name": "contains",
+        "custom": false,
+        "args": [
+          [
+            "object",
+            "page"
+          ],
+          [
+            "page",
+            "items"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "items should be in the list",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should not be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          "test",
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should not be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          [
+            "item"
+          ],
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should not be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should not be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          "",
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should not be empty",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should not be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          [],
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should not be empty",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should not be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          null,
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should not be empty",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should not be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          {
+            "$undefined": true
+          },
+          true,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should not be empty",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          "",
+          false,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          [],
+          false,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          null,
+          false,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          {
+            "$undefined": true
+          },
+          false,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          "test",
+          false,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be empty",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > nonEmpty > value should be empty",
+      "call": {
+        "kind": "assert",
+        "name": "nonEmpty",
+        "custom": false,
+        "args": [
+          [
+            "item"
+          ],
+          false,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be empty",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > minLength > value should have less or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "minLength",
+        "custom": false,
+        "args": [
+          "test",
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should have at least 5 characters",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > minLength > value should have less or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "minLength",
+        "custom": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should have at least 5 characters",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > minLength > value should have less or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "minLength",
+        "custom": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > minLength > value should have less or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "minLength",
+        "custom": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > minLength > value should have less or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "minLength",
+        "custom": false,
+        "args": [
+          "example",
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > minLength > value should have less or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "minLength",
+        "custom": false,
+        "args": [
+          [],
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should have at least 5 characters",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > minLength > value should have less or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "minLength",
+        "custom": false,
+        "args": [
+          "",
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should have at least 5 characters",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > maxLength > value should have more or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "maxLength",
+        "custom": false,
+        "args": [
+          "test",
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > maxLength > value should have more or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "maxLength",
+        "custom": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > maxLength > value should have more or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "maxLength",
+        "custom": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > maxLength > value should have more or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "maxLength",
+        "custom": false,
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should have at most 5 characters",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > maxLength > value should have more or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "maxLength",
+        "custom": false,
+        "args": [
+          "example",
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should have at most 5 characters",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > maxLength > value should have more or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "maxLength",
+        "custom": false,
+        "args": [
+          [],
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > maxLength > value should have more or equal than 5 symbols length",
+      "call": {
+        "kind": "assert",
+        "name": "maxLength",
+        "custom": false,
+        "args": [
+          "",
+          5,
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be camelCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "testExample",
+            "fooBar"
+          ],
+          "camelCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be camelCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "f"
+          ],
+          "camelCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be camelCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "Q"
+          ],
+          "camelCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"Q\" should use camelCase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/Q",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be camelCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "fQ"
+          ],
+          "camelCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be camelCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "testExample",
+            "FooBar"
+          ],
+          "camelCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"FooBar\" should use camelCase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/FooBar",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be camelCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "testExample",
+          "camelCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be camelCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TestExample",
+          "camelCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TestExample\" should use camelCase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be camelCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test-example",
+          "camelCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test-example\" should use camelCase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be camelCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test_example",
+          "camelCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test_example\" should use camelCase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be PascalCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TestExample",
+          "PascalCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be PascalCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "TestExample",
+            "FooBar"
+          ],
+          "PascalCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be PascalCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "TestExample",
+            "fooBar"
+          ],
+          "PascalCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"fooBar\" should use PascalCase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/fooBar",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be PascalCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "testExample",
+          "PascalCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"testExample\" should use PascalCase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be PascalCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test-example",
+          "PascalCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test-example\" should use PascalCase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be PascalCase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test_example",
+          "PascalCase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test_example\" should use PascalCase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be kebab-case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test-example",
+          "kebab-case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be kebab-case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "test-example",
+            "foo-bar"
+          ],
+          "kebab-case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be kebab-case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "test-example",
+            "foo_bar"
+          ],
+          "kebab-case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"foo_bar\" should use kebab-case",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/foo_bar",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be kebab-case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "testExample",
+          "kebab-case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"testExample\" should use kebab-case",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be kebab-case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TestExample",
+          "kebab-case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TestExample\" should use kebab-case",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be kebab-case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test_example",
+          "kebab-case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test_example\" should use kebab-case",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be snake_case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test_example",
+          "snake_case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be snake_case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "test_example",
+            "foo_bar"
+          ],
+          "snake_case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be snake_case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "test_example",
+            "foo-bar"
+          ],
+          "snake_case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"foo-bar\" should use snake_case",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/foo-bar",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be snake_case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "testExample",
+          "snake_case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"testExample\" should use snake_case",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be snake_case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TestExample",
+          "snake_case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TestExample\" should use snake_case",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be snake_case",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test-example",
+          "snake_case",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test-example\" should use snake_case",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be MACRO_CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TEST_EXAMPLE",
+          "MACRO_CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be MACRO_CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "TEST_EXAMPLE",
+            "FOO_BAR"
+          ],
+          "MACRO_CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be MACRO_CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "TEST_EXAMPLE",
+            "FOO-BAR"
+          ],
+          "MACRO_CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"FOO-BAR\" should use MACRO_CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/FOO-BAR",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be MACRO_CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TEST_EXAMPLE_",
+          "MACRO_CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TEST_EXAMPLE_\" should use MACRO_CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be MACRO_CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "_TEST_EXAMPLE",
+          "MACRO_CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"_TEST_EXAMPLE\" should use MACRO_CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be MACRO_CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TEST__EXAMPLE",
+          "MACRO_CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TEST__EXAMPLE\" should use MACRO_CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be MACRO_CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TEST-EXAMPLE",
+          "MACRO_CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TEST-EXAMPLE\" should use MACRO_CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be MACRO_CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "testExample",
+          "MACRO_CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"testExample\" should use MACRO_CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be MACRO_CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TestExample",
+          "MACRO_CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TestExample\" should use MACRO_CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be MACRO_CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test-example",
+          "MACRO_CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test-example\" should use MACRO_CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TEST-EXAMPLE",
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "TEST-EXAMPLE",
+            "FOO-BAR"
+          ],
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "TEST-EXAMPLE",
+            "FOO_BAR"
+          ],
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"FOO_BAR\" should use COBOL-CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/FOO_BAR",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TEST-EXAMPLE-",
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TEST-EXAMPLE-\" should use COBOL-CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "0TEST-EXAMPLE",
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"0TEST-EXAMPLE\" should use COBOL-CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "-TEST-EXAMPLE",
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"-TEST-EXAMPLE\" should use COBOL-CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TEST--EXAMPLE",
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TEST--EXAMPLE\" should use COBOL-CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TEST_EXAMPLE",
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TEST_EXAMPLE\" should use COBOL-CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "testExample",
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"testExample\" should use COBOL-CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TestExample",
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TestExample\" should use COBOL-CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be COBOL-CASE",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test-example",
+          "COBOL-CASE",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test-example\" should use COBOL-CASE",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be flatcase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "testexample",
+          "flatcase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be flatcase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "testexample",
+            "foobar"
+          ],
+          "flatcase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be flatcase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          [
+            "testexample",
+            "foo_bar"
+          ],
+          "flatcase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"foo_bar\" should use flatcase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/foo_bar",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be flatcase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "testexample_",
+          "flatcase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"testexample_\" should use flatcase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be flatcase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "0testexample",
+          "flatcase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"0testexample\" should use flatcase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be flatcase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "testExample",
+          "flatcase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"testExample\" should use flatcase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be flatcase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "TestExample",
+          "flatcase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"TestExample\" should use flatcase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > casing > value should be flatcase",
+      "call": {
+        "kind": "assert",
+        "name": "casing",
+        "custom": false,
+        "args": [
+          "test-example",
+          "flatcase",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "\"test-example\" should use flatcase",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in ASC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "example",
+            "foo",
+            "test"
+          ],
+          "asc",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in ASC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "example",
+            "foo",
+            "test"
+          ],
+          {
+            "direction": "asc"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in ASC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "example"
+          ],
+          "asc",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in ASC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "example",
+            "test",
+            "foo"
+          ],
+          "asc",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be sorted in an ascending order",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in ASC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "example",
+            "foo",
+            "test"
+          ],
+          "desc",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be sorted in a descending order",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in ASC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            {
+              "name": "bar"
+            },
+            {
+              "name": "baz"
+            },
+            {
+              "name": "foo"
+            }
+          ],
+          {
+            "direction": "asc",
+            "property": "name"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in ASC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            {
+              "name": "bar"
+            },
+            {
+              "name": "baz"
+            },
+            {
+              "name": "foo"
+            }
+          ],
+          {
+            "direction": "desc",
+            "property": "name"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be sorted in a descending order by property name",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in DESC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "test",
+            "foo",
+            "example"
+          ],
+          "desc",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in DESC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "test",
+            "foo",
+            "example"
+          ],
+          {
+            "direction": "desc"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in DESC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "example"
+          ],
+          "desc",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in DESC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "example",
+            "test",
+            "foo"
+          ],
+          "desc",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be sorted in a descending order",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in DESC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "test",
+            "foo",
+            "example"
+          ],
+          "asc",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be sorted in an ascending order",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in DESC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            {
+              "name": "foo"
+            },
+            {
+              "name": "baz"
+            },
+            {
+              "name": "bar"
+            }
+          ],
+          {
+            "direction": "desc",
+            "property": "name"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > value should be ordered in DESC direction",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            {
+              "name": "foo"
+            },
+            {
+              "name": "baz"
+            },
+            {
+              "name": "bar"
+            }
+          ],
+          {
+            "direction": "asc",
+            "property": "name"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be sorted in an ascending order by property name",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > should not order objects without property defined",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            {
+              "name": "bar",
+              "id": 1
+            },
+            {
+              "name": "baz",
+              "id": 2
+            },
+            {
+              "name": "foo",
+              "id": 3
+            }
+          ],
+          {
+            "direction": "desc"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Please define a property to sort objects by",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > should not order objects without property defined",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            {
+              "name": "bar",
+              "id": 1
+            },
+            {
+              "name": "baz",
+              "id": 2
+            },
+            {
+              "name": "foo",
+              "id": 3
+            }
+          ],
+          {
+            "direction": "asc"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Please define a property to sort objects by",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > should ignore string value casing while ordering",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "Example",
+            "foo",
+            "Test"
+          ],
+          "asc",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > should ignore string value casing while ordering",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            "Test",
+            "foo",
+            "Example"
+          ],
+          "desc",
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > should ignore string value casing while ordering",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            {
+              "name": "bar"
+            },
+            {
+              "name": "Baz"
+            },
+            {
+              "name": "Foo"
+            }
+          ],
+          {
+            "direction": "asc",
+            "property": "name"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > sortOrder > should ignore string value casing while ordering",
+      "call": {
+        "kind": "assert",
+        "name": "sortOrder",
+        "custom": false,
+        "args": [
+          [
+            {
+              "name": "Foo"
+            },
+            {
+              "name": "baz"
+            },
+            {
+              "name": "Bar"
+            }
+          ],
+          {
+            "direction": "desc",
+            "property": "name"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > mutuallyExclusive > node should not have more than one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "mutuallyExclusive",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "test"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > mutuallyExclusive > node should not have more than one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "mutuallyExclusive",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > mutuallyExclusive > node should not have more than one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "mutuallyExclusive",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "bar"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "foo, bar keys should be mutually exclusive",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > mutuallyExclusive > node should not have more than one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "mutuallyExclusive",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "bar",
+            "test"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "foo, bar, test keys should be mutually exclusive",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > mutuallyRequired > node should have all the properties from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "mutuallyRequired",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "bar"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > mutuallyRequired > node should have all the properties from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "mutuallyRequired",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > mutuallyRequired > node should have all the properties from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "mutuallyRequired",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > mutuallyRequired > node should have all the properties from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "mutuallyRequired",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "test"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Properties foo, test are mutually required",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > mutuallyRequired > node should have all the properties from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "mutuallyRequired",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "bar",
+            "test"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Properties foo, bar, test are mutually required",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > requireAny > node must have at least one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "requireAny",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "test"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > requireAny > node must have at least one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "requireAny",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "test",
+            "bar"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > requireAny > node must have at least one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "requireAny",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should have any of ",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > requireAny > node must have at least one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "requireAny",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "test",
+            "test1"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should have any of test, test1",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > requireAny > node must have at least one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "requireAny",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "bar"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > requireAny > node must have at least one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "requireAny",
+        "custom": false,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "bar",
+            "test"
+          ],
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > schema > value that matches the schema is valid",
+      "call": {
+        "kind": "assert",
+        "name": "schema",
+        "custom": false,
+        "args": [
+          {
+            "status": "approved",
+            "reviewedBy": "reviewer"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "approved"
+                ]
+              },
+              "reviewedBy": {
+                "type": "string"
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "required": [
+              "status",
+              "reviewedBy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > schema > reports undeclared properties unless the schema allows them",
+      "call": {
+        "kind": "assert",
+        "name": "schema",
+        "custom": false,
+        "args": [
+          {
+            "status": "draft",
+            "note": "extra"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > schema > reports undeclared properties unless the schema allows them",
+      "call": {
+        "kind": "assert",
+        "name": "schema",
+        "custom": false,
+        "args": [
+          {
+            "status": "draft",
+            "note": "extra"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "must NOT have unevaluated properties `note`",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/note",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > schema > locates problems in the referenced document when the property is a $ref",
+      "call": {
+        "kind": "assert",
+        "name": "schema",
+        "custom": false,
+        "args": [
+          {
+            "status": "rejected"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "approved"
+                ]
+              },
+              "reviewedBy": {
+                "type": "string"
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "required": [
+              "status",
+              "reviewedBy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "rawValue": {
+              "$ref": "./audit.yaml"
+            },
+            "resolve": {
+              "$resolve": {
+                "location": {
+                  "$location": {
+                    "source": "audit.yaml",
+                    "pointer": "#/",
+                    "reportOnKey": false
+                  }
+                },
+                "node": {}
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "must have required property 'reviewedBy'",
+            "location": {
+              "$location": {
+                "source": "audit.yaml",
+                "pointer": "#/",
+                "reportOnKey": false
+              }
+            }
+          },
+          {
+            "message": "`status` property must be equal to one of the allowed values \"draft\", \"approved\"",
+            "location": {
+              "$location": {
+                "source": "audit.yaml",
+                "pointer": "#/status",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > schema > throws when the schema itself is invalid",
+      "call": {
+        "kind": "assert",
+        "name": "schema",
+        "custom": false,
+        "args": [
+          {},
+          {
+            "type": "strng"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "throws": "the 'schema' assertion has an invalid schema:"
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > schema > undefined value is not linted",
+      "call": {
+        "kind": "assert",
+        "name": "schema",
+        "custom": false,
+        "args": [
+          {
+            "$undefined": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "approved"
+                ]
+              },
+              "reviewedBy": {
+                "type": "string"
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "required": [
+              "status",
+              "reviewedBy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > schema > reports one problem per violation, located at the failing property",
+      "call": {
+        "kind": "assert",
+        "name": "schema",
+        "custom": false,
+        "args": [
+          {
+            "status": "rejected",
+            "source": {
+              "url": 42
+            },
+            "extra": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "approved"
+                ]
+              },
+              "reviewedBy": {
+                "type": "string"
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "required": [
+              "status",
+              "reviewedBy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "must have required property 'reviewedBy'",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          },
+          {
+            "message": "must NOT have additional properties `extra`",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/extra",
+                "reportOnKey": true
+              }
+            }
+          },
+          {
+            "message": "`status` property must be equal to one of the allowed values \"draft\", \"approved\"",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/status",
+                "reportOnKey": false
+              }
+            }
+          },
+          {
+            "message": "`url` property type must be string",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer/source/url",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "asserts.test.ts > oas3 assertions > generic rules > function > node must have at least one property from predefined list",
+      "call": {
+        "kind": "assert",
+        "name": "local/customFn",
+        "custom": true,
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          {
+            "word": "foo"
+          },
+          {
+            "baseLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "First value should be foo",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > getCounts > should return the right counts",
+      "call": {
+        "kind": "intersection",
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo"
+          ]
+        ]
+      },
+      "expect": {
+        "equal": 1
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > getCounts > should return the right counts",
+      "call": {
+        "kind": "intersection",
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "bar",
+            "baz"
+          ]
+        ]
+      },
+      "expect": {
+        "equal": 3
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > getCounts > should return the right counts",
+      "call": {
+        "kind": "intersection",
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "foo",
+            "test",
+            "baz"
+          ]
+        ]
+      },
+      "expect": {
+        "equal": 2
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > getCounts > should return the right counts",
+      "call": {
+        "kind": "intersection",
+        "args": [
+          [
+            "foo",
+            "bar",
+            "baz"
+          ],
+          [
+            "example",
+            "test"
+          ]
+        ]
+      },
+      "expect": {
+        "equal": 0
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > isOrdered > should say if array is ordered or not in specific direction",
+      "call": {
+        "kind": "isOrdered",
+        "args": [
+          [
+            "example",
+            "foo",
+            "test"
+          ],
+          "asc"
+        ]
+      },
+      "expect": {
+        "truthy": true
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > isOrdered > should say if array is ordered or not in specific direction",
+      "call": {
+        "kind": "isOrdered",
+        "args": [
+          [
+            "example"
+          ],
+          "asc"
+        ]
+      },
+      "expect": {
+        "truthy": true
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > isOrdered > should say if array is ordered or not in specific direction",
+      "call": {
+        "kind": "isOrdered",
+        "args": [
+          [
+            "test",
+            "foo",
+            "example"
+          ],
+          "desc"
+        ]
+      },
+      "expect": {
+        "truthy": true
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > isOrdered > should say if array is ordered or not in specific direction",
+      "call": {
+        "kind": "isOrdered",
+        "args": [
+          [
+            "example"
+          ],
+          "desc"
+        ]
+      },
+      "expect": {
+        "truthy": true
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > isOrdered > should say if array is ordered or not in specific direction",
+      "call": {
+        "kind": "isOrdered",
+        "args": [
+          [
+            "example",
+            "test",
+            "foo"
+          ],
+          "asc"
+        ]
+      },
+      "expect": {
+        "truthy": false
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > isOrdered > should say if array is ordered or not in specific direction",
+      "call": {
+        "kind": "isOrdered",
+        "args": [
+          [
+            "example",
+            "foo",
+            "test"
+          ],
+          "desc"
+        ]
+      },
+      "expect": {
+        "truthy": false
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > buildVisitorObject > should name the rule and the where item when an assertion is misused",
+      "call": {
+        "kind": "buildVisitorObject",
+        "args": {
+          "assertionId": "rule/test",
+          "subject": {
+            "type": "MediaTypesMap"
+          },
+          "where": [
+            {
+              "subject": {
+                "type": "Operation",
+                "property": "tags"
+              },
+              "assertions": {
+                "disallowed": [
+                  "get"
+                ]
+              }
+            }
+          ],
+          "assertions": {}
+        }
+      },
+      "expect": {
+        "throws": "rule/test -> where -> [0]: The 'disallowed' assertion can't be used on properties. Please remove the 'property' key."
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > buildSubjectVisitor > should throw for a misused assertion when the rule is built",
+      "call": {
+        "kind": "buildSubjectVisitor",
+        "args": [
+          "rule/test",
+          {
+            "assertionId": "rule/test",
+            "subject": {
+              "type": "Operation"
+            },
+            "assertions": {
+              "nonEmpty": true
+            }
+          }
+        ]
+      },
+      "expect": {
+        "throws": "rule/test: The 'nonEmpty' assertion can't be used on all keys. Please provide a single property."
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > runAssertion > should catch error cause property should be not defined with assertionProperty",
+      "call": {
+        "kind": "runAssertion",
+        "args": {
+          "assert": {
+            "name": "defined",
+            "conditions": false,
+            "runsOnKeys": true,
+            "runsOnValues": false
+          },
+          "ctx": {
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "node": {
+              "property": "test"
+            },
+            "rawNode": {
+              "property": "test"
+            },
+            "rawLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "raw-pointer",
+                "reportOnKey": false
+              }
+            }
+          },
+          "assertionProperty": "property"
+        }
+      },
+      "expect": {
+        "json": [
+          {
+            "message": "Should be not defined",
+            "location": {
+              "pointer": "pointer/property"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > runAssertion > should pass cause property defined",
+      "call": {
+        "kind": "runAssertion",
+        "args": {
+          "assert": {
+            "name": "defined",
+            "conditions": true,
+            "runsOnKeys": true,
+            "runsOnValues": false
+          },
+          "ctx": {
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "node": {
+              "property": "test"
+            },
+            "rawNode": {
+              "property": "test"
+            },
+            "rawLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "raw-pointer",
+                "reportOnKey": false
+              }
+            }
+          },
+          "assertionProperty": "property"
+        }
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > runAssertion > should failure cause property does not passed",
+      "call": {
+        "kind": "runAssertion",
+        "args": {
+          "assert": {
+            "name": "defined",
+            "conditions": false,
+            "runsOnKeys": true,
+            "runsOnValues": false
+          },
+          "ctx": {
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "node": {
+              "property": "test"
+            },
+            "rawNode": {
+              "property": "test"
+            },
+            "rawLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "raw-pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "Should be not defined",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > runAssertion > should pass with ref assertion cause it is defined",
+      "call": {
+        "kind": "runAssertion",
+        "args": {
+          "assert": {
+            "name": "ref",
+            "conditions": true,
+            "runsOnKeys": true,
+            "runsOnValues": false
+          },
+          "ctx": {
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "node": {
+              "property": "test"
+            },
+            "rawNode": {
+              "$ref": "test"
+            },
+            "rawLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "raw-pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "equal": []
+      }
+    },
+    {
+      "test": "utils.test.ts > Oas3 assertions > Utils > runAssertion > should failure with ref assertion cause it is defined",
+      "call": {
+        "kind": "runAssertion",
+        "args": {
+          "assert": {
+            "name": "ref",
+            "conditions": false,
+            "runsOnKeys": true,
+            "runsOnValues": false
+          },
+          "ctx": {
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "pointer",
+                "reportOnKey": false
+              }
+            },
+            "node": {
+              "property": "test"
+            },
+            "rawNode": {
+              "$ref": "test"
+            },
+            "rawLocation": {
+              "$location": {
+                "source": null,
+                "pointer": "raw-pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "equal": [
+          {
+            "message": "should not use $ref",
+            "location": {
+              "$location": {
+                "source": null,
+                "pointer": "raw-pointer",
+                "reportOnKey": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "test": "index.test.ts > Oas3 assertions > should throw a named error when the assertions block is missing",
+      "call": {
+        "kind": "Assertions",
+        "args": {
+          "rule/no-assertions": {
+            "assertionId": "rule/no-assertions",
+            "subject": {
+              "type": "Operation",
+              "property": "summary"
+            }
+          }
+        }
+      },
+      "expect": {
+        "throws": "rule/no-assertions: 'assertions' (Object) is required"
+      }
+    },
+    {
+      "test": "index.test.ts > Oas3 assertions > should throw a named error when the assertions block is missing in a where clause",
+      "call": {
+        "kind": "Assertions",
+        "args": {
+          "rule/no-assertions-in-where": {
+            "assertionId": "rule/no-assertions-in-where",
+            "subject": {
+              "type": "Operation",
+              "property": "summary"
+            },
+            "assertions": {
+              "pattern": "/example/"
+            },
+            "where": [
+              {
+                "subject": {
+                  "type": "PathItem"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "throws": "rule/no-assertions-in-where -> where -> [0]: 'assertions' (Object) is required"
+      }
+    }
+  ]
+}

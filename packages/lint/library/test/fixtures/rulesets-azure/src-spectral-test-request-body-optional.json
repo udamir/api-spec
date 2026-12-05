@@ -1,0 +1,132 @@
+[
+  {
+    "id": "azure-openapi-validator/request-body-optional/RequestBodyOptional should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/request-body-optional.test.ts",
+      "case": "RequestBodyOptional should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"RequestBodyOptional":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/test1": {"put":{"parameters":[{"name":"body","in":"body","type":"string"}]}},
+            "/test2": {"patch":{"parameters":[{"name":"body","in":"body","type":"string"}]}},
+            "/test3": {"post":{"parameters":[{"name":"body","in":"body","type":"string"}]}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[3],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test1.put.parameters.0"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test2.patch.parameters.0"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./test3.post.parameters.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "RequestBodyOptional",
+          "message": "The body parameter is not marked as required.",
+          "path": ["paths","/test1","put","parameters","0"],
+          "severity": 0,
+          "range": {"start":{"line":6,"character":10},"end":{"line":9,"character":28}}
+        },
+        {
+          "code": "RequestBodyOptional",
+          "message": "The body parameter is not marked as required.",
+          "path": ["paths","/test2","patch","parameters","0"],
+          "severity": 0,
+          "range": {"start":{"line":17,"character":10},"end":{"line":20,"character":28}}
+        },
+        {
+          "code": "RequestBodyOptional",
+          "message": "The body parameter is not marked as required.",
+          "path": ["paths","/test3","post","parameters","0"],
+          "severity": 0,
+          "range": {"start":{"line":28,"character":10},"end":{"line":31,"character":28}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/request-body-optional/RequestBodyOptional should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/request-body-optional.test.ts",
+      "case": "RequestBodyOptional should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"RequestBodyOptional":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/test1": {"put":{"parameters":[{"name":"body","in":"body","type":"string","required":true}]}},
+            "/test2": {"patch":{"parameters":[{"name":"body","in":"body","type":"string","required":true}]}},
+            "/test3": {"post":{"parameters":[{"name":"body","in":"body","type":"string","required":true}]}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

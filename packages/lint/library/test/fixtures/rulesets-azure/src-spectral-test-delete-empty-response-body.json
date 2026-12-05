@@ -1,0 +1,81 @@
+[
+  {
+    "id": "azure-openapi-validator/delete-empty-response-body/DeleteResponseBodyEmpty should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/delete-empty-response-body.test.ts",
+      "case": "DeleteResponseBodyEmpty should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"DeleteResponseBodyEmpty":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "delete": {
+                "responses": {
+                  "200": {"description":"Success","schema":{"type":"string"}},
+                  "204": {"description":"Deleted","schema":{"type":"string"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.delete.responses.200.schema"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.delete.responses.204.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "DeleteResponseBodyEmpty",
+          "message": "The delete response body must be empty.",
+          "path": ["paths","/api/Paths","delete","responses","200","schema"],
+          "severity": 0,
+          "range": {"start":{"line":8,"character":21},"end":{"line":9,"character":30}}
+        },
+        {
+          "code": "DeleteResponseBodyEmpty",
+          "message": "The delete response body must be empty.",
+          "path": ["paths","/api/Paths","delete","responses","204","schema"],
+          "severity": 0,
+          "range": {"start":{"line":14,"character":21},"end":{"line":15,"character":30}}
+        }
+      ]
+    }
+  }
+]

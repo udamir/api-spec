@@ -1,0 +1,602 @@
+[
+ {
+  "id": "parser-js/asyncapi3-channel-parameters#0",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v3/asyncapi3-channel-parameters.spec.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "asyncapi3-channel-parameters",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi3-channel-parameters": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"channels\": {\n    \"userChannel\": {\n      \"address\": \"users/{userId}/signedUp\",\n      \"parameters\": {\n        \"userId\": {}\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi3-channel-parameters",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "subset",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi3-channel-parameters#1",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v3/asyncapi3-channel-parameters.spec.ts",
+   "case": "valid case - without parameters"
+  },
+  "type": "lint",
+  "rule": "asyncapi3-channel-parameters",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi3-channel-parameters": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"channels\": {\n    \"userChannel\": {\n      \"address\": \"users/{userId}/signedUp\"\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi3-channel-parameters",
+   "match": "subset",
+   "results": []
+  },
+  "expect": {
+   "match": "subset",
+   "results": []
+  }
+ },
+ {
+  "id": "parser-js/asyncapi3-channel-parameters#2",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v3/asyncapi3-channel-parameters.spec.ts",
+   "case": "invalid case - empty parameters object with address placeholders"
+  },
+  "type": "lint",
+  "rule": "asyncapi3-channel-parameters",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi3-channel-parameters": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"channels\": {\n    \"userChannel\": {\n      \"address\": \"users/{userId}/signedUp\",\n      \"parameters\": {}\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi3-channel-parameters",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Not all channel's parameters are described with \"parameters\" object. Missed: userId.",
+     "path": [
+      "channels",
+      "userChannel",
+      "parameters"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Not all channel's parameters are described with \"parameters\" object. Missed: userId.",
+     "path": [
+      "channels",
+      "userChannel",
+      "parameters"
+     ],
+     "severity": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi3-channel-parameters#3",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v3/asyncapi3-channel-parameters.spec.ts",
+   "case": "invalid case - parameters defined but address has no placeholders"
+  },
+  "type": "lint",
+  "rule": "asyncapi3-channel-parameters",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi3-channel-parameters": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"channels\": {\n    \"userSignedup\": {\n      \"address\": \"user/signedup\",\n      \"parameters\": {\n        \"test\": {\n          \"description\": \"I should get an error that I provide a parameter but there are no parameters in the address\"\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi3-channel-parameters",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"test\" parameter.",
+     "path": [
+      "channels",
+      "userSignedup",
+      "parameters",
+      "test"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"test\" parameter.",
+     "path": [
+      "channels",
+      "userSignedup",
+      "parameters",
+      "test"
+     ],
+     "severity": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi3-channel-parameters#4",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v3/asyncapi3-channel-parameters.spec.ts",
+   "case": "invalid case - parameters defined but address is null"
+  },
+  "type": "lint",
+  "rule": "asyncapi3-channel-parameters",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi3-channel-parameters": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"channels\": {\n    \"userSignedup\": {\n      \"address\": null,\n      \"parameters\": {\n        \"test\": {}\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi3-channel-parameters",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"test\" parameter.",
+     "path": [
+      "channels",
+      "userSignedup",
+      "parameters",
+      "test"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"test\" parameter.",
+     "path": [
+      "channels",
+      "userSignedup",
+      "parameters",
+      "test"
+     ],
+     "severity": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi3-channel-parameters#5",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v3/asyncapi3-channel-parameters.spec.ts",
+   "case": "invalid case - parameters defined but address is absent"
+  },
+  "type": "lint",
+  "rule": "asyncapi3-channel-parameters",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi3-channel-parameters": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"channels\": {\n    \"userSignedup\": {\n      \"parameters\": {\n        \"test\": {}\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi3-channel-parameters",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"test\" parameter.",
+     "path": [
+      "channels",
+      "userSignedup",
+      "parameters",
+      "test"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"test\" parameter.",
+     "path": [
+      "channels",
+      "userSignedup",
+      "parameters",
+      "test"
+     ],
+     "severity": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi3-channel-parameters#6",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v3/asyncapi3-channel-parameters.spec.ts",
+   "case": "channel has not defined definition for one of the parameters"
+  },
+  "type": "lint",
+  "rule": "asyncapi3-channel-parameters",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi3-channel-parameters": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"channels\": {\n    \"userChannel\": {\n      \"address\": \"users/{userId}/{anotherParam}/signedUp\",\n      \"parameters\": {\n        \"userId\": {}\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi3-channel-parameters",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Not all channel's parameters are described with \"parameters\" object. Missed: anotherParam.",
+     "path": [
+      "channels",
+      "userChannel",
+      "parameters"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Not all channel's parameters are described with \"parameters\" object. Missed: anotherParam.",
+     "path": [
+      "channels",
+      "userChannel",
+      "parameters"
+     ],
+     "severity": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi3-channel-parameters#7",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v3/asyncapi3-channel-parameters.spec.ts",
+   "case": "channel has not defined definition for two+ of the parameters"
+  },
+  "type": "lint",
+  "rule": "asyncapi3-channel-parameters",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi3-channel-parameters": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"channels\": {\n    \"userChannel\": {\n      \"address\": \"users/{userId}/{anotherParam1}/{anotherParam2}/signedUp\",\n      \"parameters\": {\n        \"userId\": {}\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi3-channel-parameters",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Not all channel's parameters are described with \"parameters\" object. Missed: anotherParam1, anotherParam2.",
+     "path": [
+      "channels",
+      "userChannel",
+      "parameters"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Not all channel's parameters are described with \"parameters\" object. Missed: anotherParam1, anotherParam2.",
+     "path": [
+      "channels",
+      "userChannel",
+      "parameters"
+     ],
+     "severity": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi3-channel-parameters#8",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v3/asyncapi3-channel-parameters.spec.ts",
+   "case": "channel has redundant parameters"
+  },
+  "type": "lint",
+  "rule": "asyncapi3-channel-parameters",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi3-channel-parameters": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"channels\": {\n    \"userChannel\": {\n      \"address\": \"users/{userId}/signedUp\",\n      \"parameters\": {\n        \"userId\": {},\n        \"anotherParam1\": {},\n        \"anotherParam2\": {}\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi3-channel-parameters",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"anotherParam1\" parameter.",
+     "path": [
+      "channels",
+      "userChannel",
+      "parameters",
+      "anotherParam1"
+     ],
+     "severity": 0
+    },
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"anotherParam2\" parameter.",
+     "path": [
+      "channels",
+      "userChannel",
+      "parameters",
+      "anotherParam2"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"anotherParam1\" parameter.",
+     "path": [
+      "channels",
+      "userChannel",
+      "parameters",
+      "anotherParam1"
+     ],
+     "severity": 0
+    },
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"anotherParam2\" parameter.",
+     "path": [
+      "channels",
+      "userChannel",
+      "parameters",
+      "anotherParam2"
+     ],
+     "severity": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "parser-js/asyncapi3-channel-parameters#9",
+  "source": {
+   "suite": "asyncapi-parser-js",
+   "repository": "https://github.com/asyncapi/parser-js",
+   "commit": "0541953520cf08a56b93473f4ddc193bd00f458d",
+   "file": "packages/parser/test/ruleset/rules/v3/asyncapi3-channel-parameters.spec.ts",
+   "case": "invalid case - parameters in components.channels"
+  },
+  "type": "lint",
+  "rule": "asyncapi3-channel-parameters",
+  "spectralRules": [],
+  "equivalence": "none",
+  "ruleset": {
+   "extends": [
+    [
+     "parser-js",
+     "off"
+    ]
+   ],
+   "rules": {
+    "asyncapi3-channel-parameters": true
+   }
+  },
+  "documents": {
+   "/asyncapi.json": "{\n  \"asyncapi\": \"3.0.0\",\n  \"components\": {\n    \"channels\": {\n      \"userSignedup\": {\n        \"address\": \"user/signedup\",\n        \"parameters\": {\n          \"test\": {}\n        }\n      }\n    }\n  }\n}\n"
+  },
+  "entry": "/asyncapi.json",
+  "upstream": {
+   "ruleset": "parser-js",
+   "rule": "asyncapi3-channel-parameters",
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"test\" parameter.",
+     "path": [
+      "components",
+      "channels",
+      "userSignedup",
+      "parameters",
+      "test"
+     ],
+     "severity": 0
+    }
+   ]
+  },
+  "expect": {
+   "match": "subset",
+   "results": [
+    {
+     "code": "asyncapi3-channel-parameters",
+     "message": "Channel's \"parameters\" object has redundant defined \"test\" parameter.",
+     "path": [
+      "components",
+      "channels",
+      "userSignedup",
+      "parameters",
+      "test"
+     ],
+     "severity": 0
+    }
+   ]
+  }
+ }
+]

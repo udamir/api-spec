@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info: {title: t, version: "1"}
+paths: {}
+x-webhooks:
+  newPet/:
+    parameters:
+      - {name: p, in: query}
+      - {name: p, in: query}
+    post:
+      operationId: "a b"
+      parameters:
+        - {name: flag, in: query, schema: {type: boolean}}
+        - {name: arr, in: query, schema: {type: array}}
+        - {name: x, in: path, schema: {}, content: {}}
+      requestBody:
+        content:
+          text/plain: {}
+      responses:
+        '400':
+          description: x
+          content:
+            text/html:
+              schema: {type: object}
+    get:
+      operationId: "a b"
+      responses:
+        '200': {description: x}
+  "Get{}?":
+    put:
+      responses:
+        default: {description: x}

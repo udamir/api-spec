@@ -1,0 +1,413 @@
+[
+  {
+    "id": "azure-openapi-validator/error-response/ErrorResponse should find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/error-response.test.ts",
+      "case": "ErrorResponse should find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ErrorResponse":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "get": {
+                "responses": {
+                  "200": {"description":"Success"},
+                  "400": {"description":"Bad request","schema":{"type":"string"}},
+                  "401": {
+                    "description": "Unauthorized",
+                    "headers": {"x-ms-error-code":{"type":"string"}},
+                    "schema": {"properties":{"code":{"type":"string"}}}
+                  },
+                  "403": {
+                    "description": "Forbidden",
+                    "headers": {"x-ms-error-code":{"type":"string"}},
+                    "schema": {
+                      "properties": {"error":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"}}}}
+                    },
+                    "x-ms-error-response": true
+                  },
+                  "409": {
+                    "description": "Conflict",
+                    "headers": {"x-ms-error-code":{"type":"string"}},
+                    "schema": {
+                      "properties": {
+                        "error": {"type":"object","properties":{"message":{"description":"The message"}},"required":["message"]}
+                      },
+                      "required": ["error"]
+                    },
+                    "x-ms-error-response": true
+                  },
+                  "412": {
+                    "description": "Precondition Failed",
+                    "headers": {"x-ms-error-code":{"type":"string"}},
+                    "schema": {
+                      "properties": {"error":{"type":"object","properties":{"code":{"type":"integer"}},"required":["code"]}},
+                      "required": ["error"]
+                    },
+                    "x-ms-error-response": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[13],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.400"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Error response should contain a x-ms-error-code header."],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.400"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Error response should contain x-ms-error-response."],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.400.schema"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Error response schema must be an object schema."],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.401"],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["Error response should contain x-ms-error-response."],
+          "pass": true
+        },
+        {
+          "actual": "$0[4].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.401.schema.properties"],
+          "pass": true
+        },
+        {
+          "actual": "$0[4].message",
+          "matcher": "toBe",
+          "expected": ["Error response schema should contain an object property named `error`."],
+          "pass": true
+        },
+        {
+          "actual": "$0[5].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.403.schema"],
+          "pass": true
+        },
+        {
+          "actual": "$0[5].message",
+          "matcher": "toBe",
+          "expected": ["The `error` property in the error response schema should be required."],
+          "pass": true
+        },
+        {
+          "actual": "$0[6].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.403.schema.properties.error"],
+          "pass": true
+        },
+        {
+          "actual": "$0[6].message",
+          "matcher": "toBe",
+          "expected": ["Error schema should define `code` and `message` properties as required."],
+          "pass": true
+        },
+        {
+          "actual": "$0[7].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.409.schema.properties.error.properties"],
+          "pass": true
+        },
+        {
+          "actual": "$0[7].message",
+          "matcher": "toBe",
+          "expected": ["Error schema should contain `code` property."],
+          "pass": true
+        },
+        {
+          "actual": "$0[8].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.409.schema.properties.error.properties.message"],
+          "pass": true
+        },
+        {
+          "actual": "$0[8].message",
+          "matcher": "toBe",
+          "expected": ["The `message` property of error schema should be type `string`."],
+          "pass": true
+        },
+        {
+          "actual": "$0[9].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.409.schema.properties.error.required"],
+          "pass": true
+        },
+        {
+          "actual": "$0[9].message",
+          "matcher": "toBe",
+          "expected": ["Error schema should define `code` property as required."],
+          "pass": true
+        },
+        {
+          "actual": "$0[10].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.412.schema.properties.error.properties"],
+          "pass": true
+        },
+        {
+          "actual": "$0[10].message",
+          "matcher": "toBe",
+          "expected": ["Error schema should contain `message` property."],
+          "pass": true
+        },
+        {
+          "actual": "$0[11].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.412.schema.properties.error.properties.code.type"],
+          "pass": true
+        },
+        {
+          "actual": "$0[11].message",
+          "matcher": "toBe",
+          "expected": ["The `code` property of error schema should be type `string`."],
+          "pass": true
+        },
+        {
+          "actual": "$0[12].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.get.responses.412.schema.properties.error.required"],
+          "pass": true
+        },
+        {
+          "actual": "$0[12].message",
+          "matcher": "toBe",
+          "expected": ["Error schema should define `message` property as required."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ErrorResponse",
+          "message": "Error response should contain a x-ms-error-code header.",
+          "path": ["paths","/api/Paths","get","responses","400"],
+          "severity": 0,
+          "range": {"start":{"line":9,"character":16},"end":{"line":12,"character":30}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "Error response should contain x-ms-error-response.",
+          "path": ["paths","/api/Paths","get","responses","400"],
+          "severity": 0,
+          "range": {"start":{"line":9,"character":16},"end":{"line":12,"character":30}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "Error response schema must be an object schema.",
+          "path": ["paths","/api/Paths","get","responses","400","schema"],
+          "severity": 0,
+          "range": {"start":{"line":11,"character":21},"end":{"line":12,"character":30}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "Error response should contain x-ms-error-response.",
+          "path": ["paths","/api/Paths","get","responses","401"],
+          "severity": 0,
+          "range": {"start":{"line":15,"character":16},"end":{"line":25,"character":34}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "Error response schema should contain an object property named `error`.",
+          "path": ["paths","/api/Paths","get","responses","401","schema","properties"],
+          "severity": 0,
+          "range": {"start":{"line":23,"character":27},"end":{"line":25,"character":34}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "The `error` property in the error response schema should be required.",
+          "path": ["paths","/api/Paths","get","responses","403","schema"],
+          "severity": 0,
+          "range": {"start":{"line":37,"character":21},"end":{"line":46,"character":38}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "Error schema should define `code` and `message` properties as required.",
+          "path": ["paths","/api/Paths","get","responses","403","schema","properties","error"],
+          "severity": 0,
+          "range": {"start":{"line":39,"character":24},"end":{"line":46,"character":38}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "Error schema should contain `code` property.",
+          "path": ["paths","/api/Paths","get","responses","409","schema","properties","error","properties"],
+          "severity": 0,
+          "range": {"start":{"line":65,"character":31},"end":{"line":67,"character":50}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "The `message` property of error schema should be type `string`.",
+          "path": ["paths","/api/Paths","get","responses","409","schema","properties","error","properties","message"],
+          "severity": 0,
+          "range": {"start":{"line":66,"character":30},"end":{"line":67,"character":50}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "Error schema should define `code` property as required.",
+          "path": ["paths","/api/Paths","get","responses","409","schema","properties","error","required"],
+          "severity": 0,
+          "range": {"start":{"line":70,"character":29},"end":{"line":71,"character":29}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "Error schema should contain `message` property.",
+          "path": ["paths","/api/Paths","get","responses","412","schema","properties","error","properties"],
+          "severity": 0,
+          "range": {"start":{"line":92,"character":31},"end":{"line":94,"character":39}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "The `code` property of error schema should be type `string`.",
+          "path": [
+            "paths",
+            "/api/Paths",
+            "get",
+            "responses",
+            "412",
+            "schema",
+            "properties",
+            "error",
+            "properties",
+            "code",
+            "type"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":94,"character":30},"end":{"line":94,"character":39}}
+        },
+        {
+          "code": "ErrorResponse",
+          "message": "Error schema should define `message` property as required.",
+          "path": ["paths","/api/Paths","get","responses","412","schema","properties","error","required"],
+          "severity": 0,
+          "range": {"start":{"line":97,"character":29},"end":{"line":98,"character":26}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/error-response/ErrorResponse should find no errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/error-response.test.ts",
+      "case": "ErrorResponse should find no errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"ErrorResponse":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "get": {
+                "responses": {
+                  "200": {"description":"Success"},
+                  "400": {
+                    "description": "Bad request",
+                    "headers": {"x-ms-error-code":{"type":"string"}},
+                    "schema": {"type":"object","properties":{"error":{"$ref":"#/definitions/ErrorDetail"}},"required":["error"]},
+                    "x-ms-error-response": true
+                  }
+                }
+              }
+            }
+          },
+          "definitions": {
+            "ErrorDetail": {
+              "type": "object",
+              "properties": {
+                "code": {"type":"string"},
+                "message": {"type":"string"},
+                "target": {"type":"string"},
+                "details": {"type":"array","items":{"$ref":"#/definitions/ErrorDetail"}},
+                "innererror": {"$ref":"#/definitions/ErrorDetail"}
+              },
+              "required": ["code","message"]
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

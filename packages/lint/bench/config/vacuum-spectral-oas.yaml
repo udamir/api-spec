@@ -1,0 +1,52 @@
+# vacuum 0.43.0 with the rules of Spectral's spectral:oas (all 57) that vacuum implements, by vacuum's own code:
+# 45 by the same name, 2 renamed (oas3-server-not-example.com -> oas3-host-not-example,
+# oas3-examples-value-or-externalValue -> oas3-example-external-check). Not in vacuum: openapi-tags-uniqueness, array-items, oas2-valid-schema-example, oas2-valid-media-example, oas3-valid-media-example, oas3-server-variables, oas3-callbacks-in-callbacks, oas3_1-servers-in-webhook, oas3_1-callbacks-in-webhook, oas3_2-no-deprecated-xml-attribute.
+extends: [[spectral:oas, off]]
+rules:
+  "operation-success-response": true
+  "oas2-operation-formData-consume-check": true
+  "operation-operationId-unique": true
+  "operation-parameters": true
+  "operation-tag-defined": true
+  "path-params": true
+  "contact-properties": true
+  "duplicated-entry-in-enum": true
+  "info-contact": true
+  "info-description": true
+  "info-license": true
+  "license-url": true
+  "no-eval-in-markdown": true
+  "no-script-tags-in-markdown": true
+  "openapi-tags-alphabetical": true
+  "openapi-tags": true
+  "operation-description": true
+  "operation-operationId": true
+  "operation-operationId-valid-in-url": true
+  "operation-singular-tag": true
+  "operation-tags": true
+  "path-declarations-must-exist": true
+  "path-keys-no-trailing-slash": true
+  "path-not-include-query": true
+  "tag-description": true
+  "no-$ref-siblings": true
+  "typed-enum": true
+  "oas2-api-host": true
+  "oas2-api-schemes": true
+  "oas2-discriminator": true
+  "oas2-host-not-example": true
+  "oas2-host-trailing-slash": true
+  "oas2-parameter-description": true
+  "oas2-operation-security-defined": true
+  "oas2-anyOf": true
+  "oas2-oneOf": true
+  "oas2-schema": true
+  "oas2-unused-definition": true
+  "oas3-api-servers": true
+  "oas3-operation-security-defined": true
+  "oas3-parameter-description": true
+  "oas3-server-trailing-slash": true
+  "oas3-valid-schema-example": true
+  "oas3-schema": true
+  "oas3-unused-component": true
+  "oas3-host-not-example": true
+  "oas3-example-external-check": true

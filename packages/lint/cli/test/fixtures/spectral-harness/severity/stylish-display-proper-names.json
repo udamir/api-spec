@@ -1,0 +1,28 @@
+{
+ "id": "spectral-harness/severity/stylish-display-proper-names",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/severity/stylish-display-proper-names.scenario",
+  "case": "The name of severity levels are display correctly by stylish formatter"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint --ruleset {asset:ruleset.yaml} {document}",
+ "assets": {
+  "ruleset.yaml": "{\n  \"rules\": {\n    \"no-boolean-type\": {\n      \"message\": \"must not be boolean type\",\n      \"given\": \"$..type\",\n      \"severity\": \"hint\",\n      \"then\": {\n        \"function\": \"schema\",\n        \"functionOptions\": {\n          \"schema\": {\n            \"not\": {\n              \"enum\": [\"boolean\"]\n            }\n          }\n        }\n      }\n    },\n    \"no-null-type\": {\n      \"message\": \"must not be null type\",\n      \"given\": \"$..type\",\n      \"severity\": \"info\",\n      \"then\": {\n        \"function\": \"schema\",\n        \"functionOptions\": {\n          \"schema\": {\n            \"not\": {\n              \"enum\": [\"null\"]\n            }\n          }\n        }\n      }\n    },\n    \"no-complex-type\": {\n      \"message\": \"must not be complex type\",\n      \"given\": \"$..type\",\n      \"severity\": \"error\",\n      \"then\": {\n        \"function\": \"schema\",\n        \"functionOptions\": {\n          \"schema\": {\n            \"not\": {\n              \"enum\": [\"array\", \"object\"]\n            }\n          }\n        }\n      }\n    },\n    \"no-primitive-type\": {\n      \"message\": \"must not be primitive type\",\n      \"given\": \"$..type\",\n      \"severity\": \"warn\",\n      \"then\": {\n        \"function\": \"schema\",\n        \"functionOptions\": {\n          \"schema\": {\n            \"not\": {\n              \"enum\": [\"string\", \"number\", \"boolean\", \"null\"]\n            }\n          }\n        }\n      }\n    }\n  }\n}",
+  "document": "oneOf:\n  - type: string\n  - type: array\n  - type: boolean\n  - type: number\n  - type: \"null\""
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": "{document}\n 2:11      warning  no-primitive-type  must not be primitive type  oneOf[0].type\n 3:11        error  no-complex-type    must not be complex type    oneOf[1].type\n 4:11         hint  no-boolean-type    must not be boolean type    oneOf[2].type\n 4:11      warning  no-primitive-type  must not be primitive type  oneOf[2].type\n 5:11      warning  no-primitive-type  must not be primitive type  oneOf[3].type\n 6:11  information  no-null-type       must not be null type       oneOf[4].type\n 6:11      warning  no-primitive-type  must not be primitive type  oneOf[4].type\n\n✖ 7 problems (1 error, 4 warnings, 1 info, 1 hint)",
+  "stderr": null,
+  "status": null
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "{document}\n 2:11      warning  no-primitive-type  must not be primitive type  oneOf[0].type\n 3:11        error  no-complex-type    must not be complex type    oneOf[1].type\n 4:11         hint  no-boolean-type    must not be boolean type    oneOf[2].type\n 4:11      warning  no-primitive-type  must not be primitive type  oneOf[2].type\n 5:11      warning  no-primitive-type  must not be primitive type  oneOf[3].type\n 6:11  information  no-null-type       must not be null type       oneOf[4].type\n 6:11      warning  no-primitive-type  must not be primitive type  oneOf[4].type\n\n✖ 7 problems (1 error, 4 warnings, 1 info, 1 hint)",
+  "stderr": "",
+  "status": 1
+ }
+}

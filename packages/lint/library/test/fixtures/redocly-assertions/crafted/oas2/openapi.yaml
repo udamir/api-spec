@@ -1,0 +1,71 @@
+swagger: '2.0'
+info:
+  title: Crafted
+  version: 2.0.0
+  x-logo: {}
+  x-internal: true
+host: example.com
+x-servers:
+  - url: http://a.example.com
+  - url: https://b.example.com
+x-tagGroups:
+  - name: one
+    tags: [a]
+  - name: two
+    tags: [a, b]
+x-internal: true
+tags:
+  - name: a
+    description: TODO later
+paths:
+  /pets:
+    x-internal: false
+    get:
+      description: TODO list pets
+      x-codeSamples:
+        - lang: js
+          source: x()
+      parameters:
+        - name: ids
+          in: query
+          type: array
+          items:
+            type: number
+            items:
+              type: boolean
+      responses:
+        '200':
+          description: ok
+          examples:
+            text/plain: hello
+    post:
+      parameters:
+        - name: body
+          in: body
+          schema:
+            $ref: '#/definitions/pet'
+          x-examples:
+            a: { name: x }
+            b: { name: y }
+        - name: other
+          in: header
+          type: string
+      responses:
+        '201':
+          description: created
+          schema:
+            type: string
+definitions:
+  pet:
+    type: string
+  Owner:
+    type: object
+    description: TODO
+securityDefinitions:
+  oauth:
+    type: oauth2
+    flow: implicit
+    authorizationUrl: https://example.com
+    scopes:
+      admin:write: all
+      read: some

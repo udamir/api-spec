@@ -1,0 +1,422 @@
+[
+  {
+    "id": "ibm-openapi-validator/array-responses/Spectral rule: ibm-no-array-responses › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/array-responses.test.js",
+      "case": "Spectral rule: ibm-no-array-responses › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-array-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "arrayResponses",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/array-responses/Spectral rule: ibm-no-array-responses › Should yield errors › Array in inline responses object",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/array-responses.test.js",
+      "case": "Spectral rule: ibm-no-array-responses › Should yield errors › Array in inline responses object"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-array-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "arrayResponses",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/paths/~1v1~1drinks/get/responses/200/description","value":"Good response"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/responses/200/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/200/content/application~1json/schema/type",
+            "value": "array"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/200/content/application~1json/schema/items",
+            "value": {"$ref":"#/components/schemas/Drink"}
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/200/content/someother~1type",
+            "value": {"schema":{"type":"array","items":{"$ref":"#/components/schemas/Drink"}}}
+          },
+          {"op":"replace","path":"/paths/~1v1~1drinks/get/responses/400/description","value":"Error response"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/responses/400/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/400/content/application~1json/schema/type",
+            "value": "array"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/400/content/application~1json/schema/items",
+            "value": {"type":"string"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-array-responses"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations should not return an array as the top-level structure of a response"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-no-array-responses"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Operations should not return an array as the top-level structure of a response"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-no-array-responses"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["Operations should not return an array as the top-level structure of a response"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.responses.200.content.application/json.schema"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.responses.200.content.someother/type.schema"],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.responses.400.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-array-responses",
+          "message": "Operations should not return an array as the top-level structure of a response",
+          "path": ["paths","/v1/drinks","get","responses","200","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":125,"character":25},"end":{"line":128,"character":56}}
+        },
+        {
+          "code": "ibm-no-array-responses",
+          "message": "Operations should not return an array as the top-level structure of a response",
+          "path": ["paths","/v1/drinks","get","responses","200","content","someother/type","schema"],
+          "severity": 0,
+          "range": {"start":{"line":133,"character":25},"end":{"line":136,"character":56}}
+        },
+        {
+          "code": "ibm-no-array-responses",
+          "message": "Operations should not return an array as the top-level structure of a response",
+          "path": ["paths","/v1/drinks","get","responses","400","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":146,"character":25},"end":{"line":149,"character":36}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/array-responses/Spectral rule: ibm-no-array-responses › Should yield errors › Array in referenced responses object",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/array-responses.test.js",
+      "case": "Spectral rule: ibm-no-array-responses › Should yield errors › Array in referenced responses object"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-array-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "arrayResponses",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/responses/200"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/responses/400"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/$ref",
+            "value": "#/components/responses/DrinksResponse"
+          },
+          {
+            "op": "add",
+            "path": "/components/responses/DrinksResponse",
+            "value": {
+              "200": {
+                "description": "Good response",
+                "content": {"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/Drink"}}}}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-array-responses"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations should not return an array as the top-level structure of a response"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.responses.200.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-array-responses",
+          "message": "Operations should not return an array as the top-level structure of a response",
+          "path": ["paths","/v1/drinks","get","responses","200","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/array-responses/Spectral rule: ibm-no-array-responses › Should yield errors › Array with only \"items\" field present",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/array-responses.test.js",
+      "case": "Spectral rule: ibm-no-array-responses › Should yield errors › Array with only \"items\" field present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-array-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "arrayResponses",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/responses/400"},
+          {"op":"replace","path":"/paths/~1v1~1drinks/get/responses/200/description","value":"Good response"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/responses/200/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/200/content/application~1json/schema/items",
+            "value": {"$ref":"#/components/schemas/Drink"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-array-responses"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations should not return an array as the top-level structure of a response"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.responses.200.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-array-responses",
+          "message": "Operations should not return an array as the top-level structure of a response",
+          "path": ["paths","/v1/drinks","get","responses","200","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":125,"character":25},"end":{"line":127,"character":56}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/array-responses/Spectral rule: ibm-no-array-responses › Should yield errors › Excluded operation",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/array-responses.test.js",
+      "case": "Spectral rule: ibm-no-array-responses › Should yield errors › Excluded operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-no-array-responses": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "arrayResponses",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/paths/~1v1~1drinks/get/responses/200/description","value":"Good response"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/responses/200/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/200/content/application~1json/schema/type",
+            "value": "array"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/200/content/application~1json/schema/items",
+            "value": {"$ref":"#/components/schemas/Drink"}
+          },
+          {"op":"replace","path":"/paths/~1v1~1drinks/get/responses/400/description","value":"Error response"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/responses/400/content/application~1json/schema/$ref"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/400/content/application~1json/schema/type",
+            "value": "array"
+          },
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1drinks/get/responses/400/content/application~1json/schema/items",
+            "value": {"type":"string"}
+          },
+          {"op":"add","path":"/paths/~1v1~1drinks/get/x-sdk-exclude","value":true}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-no-array-responses"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["Operations should not return an array as the top-level structure of a response"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-no-array-responses"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["Operations should not return an array as the top-level structure of a response"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.responses.200.content.application/json.schema"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.responses.400.content.application/json.schema"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-no-array-responses",
+          "message": "Operations should not return an array as the top-level structure of a response",
+          "path": ["paths","/v1/drinks","get","responses","200","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":125,"character":25},"end":{"line":128,"character":56}}
+        },
+        {
+          "code": "ibm-no-array-responses",
+          "message": "Operations should not return an array as the top-level structure of a response",
+          "path": ["paths","/v1/drinks","get","responses","400","content","application/json","schema"],
+          "severity": 0,
+          "range": {"start":{"line":138,"character":25},"end":{"line":141,"character":36}}
+        }
+      ]
+    }
+  }
+]

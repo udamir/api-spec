@@ -1,0 +1,111 @@
+[
+ {
+  "id": "spectral-rulesets/oas/oas3_1-servers-in-webhook#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas3_1-servers-in-webhook.test.ts",
+   "case": "servers defined in webhook"
+  },
+  "type": "lint",
+  "rule": "oas3_1-servers-in-webhook",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas3_1-servers-in-webhook": true
+   }
+  },
+  "documents": {
+   "document": "{\"openapi\":\"3.1.0\",\"webhooks\":{\"servers\":[],\"newPet\":{\"post\":{\"servers\":[]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas3_1-servers-in-webhook"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "Servers should not be defined in a webhook.",
+     "path": [
+      "webhooks",
+      "servers"
+     ],
+     "severity": 1
+    },
+    {
+     "message": "Servers should not be defined in a webhook.",
+     "path": [
+      "webhooks",
+      "newPet",
+      "post",
+      "servers"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas3_1-servers-in-webhook",
+     "message": "Servers should not be defined in a webhook.",
+     "path": [
+      "webhooks",
+      "servers"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 41
+      },
+      "end": {
+       "line": 0,
+       "character": 43
+      }
+     }
+    },
+    {
+     "code": "oas3_1-servers-in-webhook",
+     "message": "Servers should not be defined in a webhook.",
+     "path": [
+      "webhooks",
+      "newPet",
+      "post",
+      "servers"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 72
+      },
+      "end": {
+       "line": 0,
+       "character": 74
+      }
+     }
+    }
+   ]
+  }
+ }
+]

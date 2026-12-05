@@ -1,0 +1,2349 @@
+[
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should not yield errors › Numeric schemas › minimum defined by itself",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should not yield errors › Numeric schemas › minimum defined by itself"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should not yield errors › Numeric schemas › maximum defined by itself",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should not yield errors › Numeric schemas › maximum defined by itself"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should not yield errors › Numeric schemas › minimum <= maximum",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should not yield errors › Numeric schemas › minimum <= maximum"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should not yield errors › Object schemas › minProperties defined by itself",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should not yield errors › Object schemas › minProperties defined by itself"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should not yield errors › Object schemas › maxProperties defined by itself",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should not yield errors › Object schemas › maxProperties defined by itself"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should not yield errors › Object schemas › minProperties <= maxProperties",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should not yield errors › Object schemas › minProperties <= maxProperties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Numeric schemas › minimum > maximum",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Numeric schemas › minimum > maximum"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"number","format":"float","minimum":4,"maximum":0}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'minimum' cannot be greater than 'maximum'"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.minimum"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'minimum' cannot be greater than 'maximum'"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.minimum"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'minimum' cannot be greater than 'maximum'"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.minimum"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minimum' cannot be greater than 'maximum'",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minimum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minimum' cannot be greater than 'maximum'",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minimum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minimum' cannot be greater than 'maximum'",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minimum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Non-numeric schemas › minimum defined for non-numeric schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Non-numeric schemas › minimum defined for non-numeric schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"string","minimum":4}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'minimum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.minimum"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'minimum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.minimum"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'minimum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.minimum"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minimum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minimum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minimum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minimum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minimum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minimum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Non-numeric schemas › maximum defined for non-numeric schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Non-numeric schemas › maximum defined for non-numeric schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"object","maximum":4}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'maximum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.maximum"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'maximum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.maximum"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'maximum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.maximum"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'maximum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "maximum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'maximum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "maximum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'maximum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "maximum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Non-numeric schemas › multipleOf defined for non-numeric schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Non-numeric schemas › multipleOf defined for non-numeric schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"object","multipleOf":4}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'multipleOf' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.multipleOf"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'multipleOf' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.multipleOf"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'multipleOf' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.multipleOf"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'multipleOf' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "multipleOf"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'multipleOf' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "multipleOf"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'multipleOf' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "multipleOf"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Non-numeric schemas › exclusiveMaximum defined for non-numeric schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Non-numeric schemas › exclusiveMaximum defined for non-numeric schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"object","exclusiveMaximum":4}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'exclusiveMaximum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.exclusiveMaximum"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'exclusiveMaximum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.exclusiveMaximum"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'exclusiveMaximum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.exclusiveMaximum"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'exclusiveMaximum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "exclusiveMaximum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'exclusiveMaximum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "exclusiveMaximum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'exclusiveMaximum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "exclusiveMaximum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Non-numeric schemas › exclusiveMinimum defined for non-numeric schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Non-numeric schemas › exclusiveMinimum defined for non-numeric schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"object","exclusiveMinimum":0}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'exclusiveMinimum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.exclusiveMinimum"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'exclusiveMinimum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.exclusiveMinimum"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'exclusiveMinimum' should not be defined for non-numeric schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.exclusiveMinimum"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'exclusiveMinimum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "exclusiveMinimum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'exclusiveMinimum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "exclusiveMinimum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'exclusiveMinimum' should not be defined for non-numeric schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "exclusiveMinimum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Object schemas › minProperties > maxProperties",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Object schemas › minProperties > maxProperties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"object","minProperties":5,"maxProperties":0}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'minProperties' cannot be greater than 'maxProperties'"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.minProperties"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'minProperties' cannot be greater than 'maxProperties'"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.minProperties"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'minProperties' cannot be greater than 'maxProperties'"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.minProperties"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minProperties' cannot be greater than 'maxProperties'",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minProperties' cannot be greater than 'maxProperties'",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minProperties' cannot be greater than 'maxProperties'",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Object schemas › enum defined for object schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Object schemas › enum defined for object schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 3,
+              "enum": [{"foo":"bar"},{"foo":"bar","baz":"bat"}]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'enum' should not be defined for object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.enum"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'enum' should not be defined for object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.enum"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'enum' should not be defined for object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.enum"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'enum' should not be defined for object schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "enum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'enum' should not be defined for object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "enum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'enum' should not be defined for object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "enum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Non-object schemas › minProperties defined for non-object schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Non-object schemas › minProperties defined for non-object schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"integer","minProperties":3}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'minProperties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.minProperties"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'minProperties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.minProperties"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'minProperties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.minProperties"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minProperties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minProperties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'minProperties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "minProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Non-object schemas › maxProperties defined for non-object schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Non-object schemas › maxProperties defined for non-object schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"number","format":"double","maxProperties":3}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'maxProperties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.maxProperties"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'maxProperties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.maxProperties"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'maxProperties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.maxProperties"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'maxProperties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "maxProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'maxProperties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "maxProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'maxProperties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "maxProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Non-object schemas › additionalProperties defined for non-object schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Non-object schemas › additionalProperties defined for non-object schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"number","format":"double","additionalProperties":false}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'additionalProperties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.additionalProperties"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'additionalProperties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.additionalProperties"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'additionalProperties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.additionalProperties"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'additionalProperties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "additionalProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'additionalProperties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "additionalProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'additionalProperties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "additionalProperties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Non-object schemas › properties defined for non-object schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Non-object schemas › properties defined for non-object schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"number","format":"double","properties":{}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'properties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.properties"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'properties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.properties"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'properties' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.properties"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'properties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "properties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'properties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "properties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'properties' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "properties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Non-object schemas › required defined for non-object schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Non-object schemas › required defined for non-object schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/wheel_count",
+            "value": {"type":"number","format":"double","required":true}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'required' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars.post.responses.201.content.application/json.schema.properties.wheel_count.required"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'required' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.wheel_count.required"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'required' should not be defined for non-object schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.wheel_count.required"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'required' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "required"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'required' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "required"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'required' should not be defined for non-object schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "wheel_count",
+            "required"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/property-attributes/Spectral rule: ibm-property-attributes › Should yield errors › Object schemas › enum defined for boolean schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/property-attributes.test.js",
+      "case": "Spectral rule: ibm-property-attributes › Should yield errors › Object schemas › enum defined for boolean schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-property-attributes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "propertyAttributes",
+          "state": {"severity":"error"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Car/properties/has_wheels",
+            "value": {"type":"boolean","enum":[true,false]}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[3],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["'enum' should not be defined for boolean schemas"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars.post.responses.201.content.application/json.schema.properties.has_wheels.enum"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["'enum' should not be defined for boolean schemas"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.get.responses.200.content.application/json.schema.properties.has_wheels.enum"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-property-attributes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["'enum' should not be defined for boolean schemas"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[0],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/cars/{car_id}.patch.responses.200.content.application/json.schema.properties.has_wheels.enum"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-property-attributes",
+          "message": "'enum' should not be defined for boolean schemas",
+          "path": [
+            "paths",
+            "/v1/cars",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "has_wheels",
+            "enum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'enum' should not be defined for boolean schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "has_wheels",
+            "enum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-property-attributes",
+          "message": "'enum' should not be defined for boolean schemas",
+          "path": [
+            "paths",
+            "/v1/cars/{car_id}",
+            "patch",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "has_wheels",
+            "enum"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]

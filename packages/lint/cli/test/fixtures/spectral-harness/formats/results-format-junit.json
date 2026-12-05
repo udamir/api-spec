@@ -1,0 +1,28 @@
+{
+ "id": "spectral-harness/formats/results-format-junit",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/formats/results-format-junit.scenario",
+  "case": "Invalid document outputs results when --format=junit"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint {document} --format=junit --ruleset \"{asset:ruleset.json}\"",
+ "assets": {
+  "ruleset.json": "{\n  \"rules\": {\n    \"api-servers\": {\n      \"severity\": \"error\",\n      \"description\": \"\\\"servers\\\" must be present and non-empty array.\",\n      \"recommended\": true,\n      \"given\": \"$\",\n      \"then\": {\n        \"field\": \"servers\",\n        \"function\": \"schema\",\n        \"functionOptions\": {\n          \"dialect\": \"draft7\",\n          \"schema\": {\n            \"items\": {\n              \"type\": \"object\",\n            },\n            \"minItems\": 1,\n            \"type\": \"array\"\n          }\n        }\n      }\n    },\n    \"info-contact\": {\n      \"description\": \"Info object must have a \\\"contact\\\" object.\",\n      \"recommended\": true,\n      \"type\": \"style\",\n      \"given\": \"$\",\n      \"then\": {\n        \"field\": \"info.contact\",\n        \"function\": \"truthy\",\n      }\n    },\n    \"info-description\": {\n      \"description\": \"Info \\\"description\\\" must be present and non-empty string.\",\n      \"recommended\": true,\n      \"type\": \"style\",\n      \"given\": \"$\",\n      \"then\": {\n        \"field\": \"info.description\",\n        \"function\": \"truthy\"\n      }\n    }\n  }\n}",
+  "document": "---\ninfo:\n  version: 1.0.0\n  title: Stoplight"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<testsuites>\n<testsuite package=\"org.spectral\" time=\"0\" tests=\"1\" errors=\"0\" failures=\"1\" name=\"{document}\">\n<testcase time=\"0\" name=\"org.spectral.api-servers(#)\" classname=\"{document}\"><failure message=\"&quot;servers&quot; must be present and non-empty array.\"><![CDATA[line 1, col 1, \"servers\" must be present and non-empty array. (api-servers) at path #]]></failure></testcase>\n</testsuite>\n</testsuites>",
+  "stderr": null,
+  "status": null
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<testsuites>\n<testsuite package=\"org.spectral\" time=\"0\" tests=\"1\" errors=\"0\" failures=\"1\" name=\"{document}\">\n<testcase time=\"0\" name=\"org.spectral.api-servers(#)\" classname=\"{document}\"><failure message=\"&quot;servers&quot; must be present and non-empty array.\"><![CDATA[line 1, col 1, \"servers\" must be present and non-empty array. (api-servers) at path #]]></failure></testcase>\n</testsuite>\n</testsuites>",
+  "stderr": "",
+  "status": 1
+ }
+}

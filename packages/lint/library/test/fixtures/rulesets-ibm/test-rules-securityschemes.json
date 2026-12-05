@@ -1,0 +1,929 @@
+[
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should not yield errors › No security schemes or security reqmt objects",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should not yield errors › No security schemes or security reqmt objects"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/security"},
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/post/security"},
+          {"op":"remove","path":"/paths/~1v1~1drinks/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1drinks~1{drink_id}/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1movies/post/security"},
+          {"op":"remove","path":"/paths/~1v1~1movies/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1movies~1{movie_id}/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1movies~1{movie_id}/put/security"},
+          {"op":"remove","path":"/paths/~1v1~1cars/post/security"},
+          {"op":"remove","path":"/paths/~1v1~1cars~1{car_id}/get/security"},
+          {"op":"remove","path":"/paths/~1v1~1cars~1{car_id}/patch/security"},
+          {"op":"remove","path":"/components/securitySchemes"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should yield errors › No securitySchemes defined",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should yield errors › No securitySchemes defined"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/securitySchemes"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[13],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["security.0.IAM"],"pass":true},
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["security.1.OpenIdScheme"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.post.security.0.DrinkScheme"],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.security.0.Basic"],
+          "pass": true
+        },
+        {"actual":"$0[4].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[4].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[4].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[4].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.security.0.DrinkScheme"],
+          "pass": true
+        },
+        {"actual":"$0[5].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[5].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[5].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[5].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks/{drink_id}.get.security.0.DrinkScheme"],
+          "pass": true
+        },
+        {"actual":"$0[6].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[6].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[6].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[6].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.security.0.MovieScheme"],
+          "pass": true
+        },
+        {"actual":"$0[7].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[7].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[7].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[7].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.get.security.0.MovieScheme"],
+          "pass": true
+        },
+        {"actual":"$0[8].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[8].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[8].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[8].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.get.security.0.MovieScheme"],
+          "pass": true
+        },
+        {"actual":"$0[9].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[9].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[9].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[9].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies/{movie_id}.put.security.0.MovieScheme"],
+          "pass": true
+        },
+        {"actual":"$0[10].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[10].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[10].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[10].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars.post.security.0.IAM"],
+          "pass": true
+        },
+        {"actual":"$0[11].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[11].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[11].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[11].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars/{car_id}.get.security.0.IAM"],
+          "pass": true
+        },
+        {"actual":"$0[12].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[12].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[12].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[12].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars/{car_id}.patch.security.0.IAM"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["security","0","IAM"],
+          "severity": 1,
+          "range": {"start":{"line":14,"character":12},"end":{"line":14,"character":15}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["security","1","OpenIdScheme"],
+          "severity": 1,
+          "range": {"start":{"line":17,"character":21},"end":{"line":18,"character":22}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/drinks","post","security","0","DrinkScheme"],
+          "severity": 1,
+          "range": {"start":{"line":39,"character":26},"end":{"line":40,"character":26}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/drinks","get","security","0","Basic"],
+          "severity": 1,
+          "range": {"start":{"line":87,"character":20},"end":{"line":87,"character":23}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/drinks","get","security","0","DrinkScheme"],
+          "severity": 1,
+          "range": {"start":{"line":88,"character":26},"end":{"line":89,"character":23}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/drinks/{drink_id}","get","security","0","DrinkScheme"],
+          "severity": 1,
+          "range": {"start":{"line":159,"character":26},"end":{"line":159,"character":29}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/movies","post","security","0","MovieScheme"],
+          "severity": 1,
+          "range": {"start":{"line":283,"character":26},"end":{"line":284,"character":24}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/movies","get","security","0","MovieScheme"],
+          "severity": 1,
+          "range": {"start":{"line":330,"character":26},"end":{"line":331,"character":25}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/movies/{movie_id}","get","security","0","MovieScheme"],
+          "severity": 1,
+          "range": {"start":{"line":427,"character":26},"end":{"line":428,"character":25}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/movies/{movie_id}","put","security","0","MovieScheme"],
+          "severity": 1,
+          "range": {"start":{"line":462,"character":26},"end":{"line":463,"character":24}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/cars","post","security","0","IAM"],
+          "severity": 1,
+          "range": {"start":{"line":520,"character":18},"end":{"line":520,"character":21}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/cars/{car_id}","get","security","0","IAM"],
+          "severity": 1,
+          "range": {"start":{"line":569,"character":18},"end":{"line":569,"character":21}}
+        },
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/cars/{car_id}","patch","security","0","IAM"],
+          "severity": 1,
+          "range": {"start":{"line":590,"character":18},"end":{"line":590,"character":21}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should yield errors › Reference to undefined security scheme - global",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should yield errors › Reference to undefined security scheme - global"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/security",
+            "value": [{"IAM":[]},{"OpenIdScheme":["openid:admin"]},{"InvalidScheme":[]}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["security.2.InvalidScheme"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["security","2","InvalidScheme"],
+          "severity": 1,
+          "range": {"start":{"line":22,"character":22},"end":{"line":22,"character":25}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should yield errors › Reference to undefined security scheme - operation",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should yield errors › Reference to undefined security scheme - operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1drinks/get/security",
+            "value": [{"Basic":[],"DrinkScheme":["drinker"]},{"InvalidScheme":[]}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scheme is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/drinks.get.security.1.InvalidScheme"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scheme is referenced",
+          "path": ["paths","/v1/drinks","get","security","1","InvalidScheme"],
+          "severity": 1,
+          "range": {"start":{"line":93,"character":28},"end":{"line":93,"character":31}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should yield errors › Reference to undefined oath2 scope - global",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should yield errors › Reference to undefined oath2 scope - global"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/security",
+            "value": [{"IAM":[]},{"OpenIdScheme":["openid:admin"]},{"DrinkScheme":["brewer"]}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scope is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["security.2.DrinkScheme.0"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scope is referenced",
+          "path": ["security","2","DrinkScheme","0"],
+          "severity": 1,
+          "range": {"start":{"line":23,"character":8},"end":{"line":23,"character":16}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should yield errors › Reference to undefined oath2 scope - operation",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should yield errors › Reference to undefined oath2 scope - operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "replace",
+            "path": "/paths/~1v1~1movies/post/security/0/MovieScheme",
+            "value": ["director","producer"]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["An undefined security scope is referenced"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.security.0.MovieScheme.1"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-securityschemes",
+          "message": "An undefined security scope is referenced",
+          "path": ["paths","/v1/movies","post","security","0","MovieScheme","1"],
+          "severity": 1,
+          "range": {"start":{"line":285,"character":14},"end":{"line":285,"character":24}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should yield errors › Unused security scheme",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should yield errors › Unused security scheme"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/securitySchemes/UnusedScheme",
+            "value": {"in":"header","name":"Authorization","type":"http","scheme":"Basic"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A security scheme is defined but never used"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.UnusedScheme"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-securityschemes",
+          "message": "A security scheme is defined but never used",
+          "path": ["components","securitySchemes","UnusedScheme"],
+          "severity": 1,
+          "range": {"start":{"line":1264,"character":21},"end":{"line":1268,"character":25}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should yield errors › Unused oauth2 scope",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should yield errors › Unused oauth2 scope"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/securitySchemes/MovieScheme/flows/authorizationCode/scopes/producer",
+            "value": "Can produce Movies"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A security scope is defined but never used"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.MovieScheme.flows.authorizationCode.scopes.producer"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-securityschemes",
+          "message": "A security scope is defined but never used",
+          "path": ["components","securitySchemes","MovieScheme","flows","authorizationCode","scopes","producer"],
+          "severity": 1,
+          "range": {"start":{"line":1243,"character":26},"end":{"line":1243,"character":46}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should yield errors › Unused oauth2 scope - name collision",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should yield errors › Unused oauth2 scope - name collision"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {
+            "op": "add",
+            "path": "/components/securitySchemes/MovieScheme/flows/implicit/scopes/drinker",
+            "value": "Can consume beverages"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A security scope is defined but never used"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["components.securitySchemes.MovieScheme.flows.implicit.scopes.drinker"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-securityschemes",
+          "message": "A security scope is defined but never used",
+          "path": ["components","securitySchemes","MovieScheme","flows","implicit","scopes","drinker"],
+          "severity": 1,
+          "range": {"start":{"line":1236,"character":25},"end":{"line":1236,"character":48}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/securityschemes/Spectral rule: ibm-securityschemes › Should yield errors › Use scope with scheme type that doesnt support scopes",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/securityschemes.test.js",
+      "case": "Spectral rule: ibm-securityschemes › Should yield errors › Use scope with scheme type that doesnt support scopes"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-securityschemes": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "securitySchemes",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"replace","path":"/security/0/IAM","value":["notascope"]}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-securityschemes"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["For security scheme types that do not support scopes, the value must be an empty array"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["security.0.IAM"],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-securityschemes",
+          "message": "For security scheme types that do not support scopes, the value must be an empty array",
+          "path": ["security","0","IAM"],
+          "severity": 1,
+          "range": {"start":{"line":14,"character":12},"end":{"line":15,"character":19}}
+        }
+      ]
+    }
+  }
+]

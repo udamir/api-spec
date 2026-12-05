@@ -1,0 +1,1183 @@
+[
+ {
+  "id": "spectral-functions/pattern#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > given a string regex > given value matching the given match string regex without slashes, should return no error message"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": "[abc]+"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > given a string regex > given value matching the given match string regex with slashes, should return no error message"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": "/[abc]+/"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > given a string regex > should return empty array when given value matches the given match string regex with slashes and modifier"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": "/[abc]+/im"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"aBc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#3",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > given a string regex > should return same results when given a global (g) marker (pattern cache usecase)"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": "/[abc]+/gi"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#4",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > given a string regex > should return same results when given a global (g) marker (pattern cache usecase)"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": "/[abc]+/gi"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#5",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > given a string regex > should return same results when given a global (g) marker (pattern cache usecase)"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": "/[abc]+/gi"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#6",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > given a string regex > given string regex containing invalid flags, should throw an exception"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": "/[abc]+/invalid"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"aBc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrow",
+     "expected": "Invalid flags supplied to RegExp constructor 'invalid'"
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "ErrorWithCause",
+    "message": "Function \"pattern\" threw an exception: Invalid flags supplied to RegExp constructor 'invalid'",
+    "name": "ErrorWithCause",
+    "cause": {
+     "$error": "SyntaxError",
+     "message": "Invalid flags supplied to RegExp constructor 'invalid'"
+    }
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#7",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > given a string regex > should return empty array when given value does not match the given notMatch string regex with slashes and modifier"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "notMatch": "/[abc]+/i"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"def\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#8",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > given match and notMatch regexes > should return empty array when given value match the given match and does not match the given notMatch regexes"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": {
+        "$regexp": "/[def]+/"
+       },
+       "notMatch": {
+        "$regexp": "/[abc]+/"
+       }
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"def\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "requires": [
+   "js-ruleset"
+  ],
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toEqual",
+     "expected": []
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#9",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > validation > given valid {\"match\":\"foo\"} options, should not throw"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": "foo"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"def\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toBeInstanceOf",
+     "expected": {
+      "$function": "Array",
+      "source": "function Array() { [native code] }"
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "\"def\" must match the pattern \"foo\"",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 5
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#10",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > validation > given valid {\"notMatch\":\"foo\"} options, should not throw"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "notMatch": "foo"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"def\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toBeInstanceOf",
+     "expected": {
+      "$function": "Array",
+      "source": "function Array() { [native code] }"
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#11",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > validation > given valid {\"match\":\"foo\",\"notMatch\":\"bar\"} options, should not throw"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": "foo",
+       "notMatch": "bar"
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"def\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "toBeInstanceOf",
+     "expected": {
+      "$function": "Array",
+      "source": "function Array() { [native code] }"
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "my-rule",
+     "message": "\"def\" must match the pattern \"foo\"",
+     "path": [],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 0
+      },
+      "end": {
+       "line": 0,
+       "character": 5
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#12",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > validation > given invalid null options, should throw"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": null
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"pattern\" function has invalid options specified. Example valid options: { \"match\": \"^Stoplight\" }, { \"notMatch\": \"Swagger\" }, { \"match\": \"Stoplight\", \"notMatch\": \"Swagger\" }",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"pattern\" function has invalid options specified. Example valid options: { \"match\": \"^Stoplight\" }, { \"notMatch\": \"Swagger\" }, { \"match\": \"Stoplight\", \"notMatch\": \"Swagger\" }",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#13",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > validation > given invalid {} options, should throw"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {}
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"pattern\" function has invalid options specified. Example valid options: { \"match\": \"^Stoplight\" }, { \"notMatch\": \"Swagger\" }, { \"match\": \"Stoplight\", \"notMatch\": \"Swagger\" }",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"pattern\" function has invalid options specified. Example valid options: { \"match\": \"^Stoplight\" }, { \"notMatch\": \"Swagger\" }, { \"match\": \"Stoplight\", \"notMatch\": \"Swagger\" }",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#14",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > validation > given invalid {\"foo\":true} options, should throw"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "foo": true
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"pattern\" function does not support \"foo\" option",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "foo"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"pattern\" function does not support \"foo\" option",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "foo"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#15",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > validation > given invalid {\"match\":2} options, should throw"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": 2
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"pattern\" function and its \"match\" option must be string or RegExp instance",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "match"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"pattern\" function and its \"match\" option must be string or RegExp instance",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "match"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#16",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > validation > given invalid {\"notMatch\":null} options, should throw"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "notMatch": null
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"pattern\" function and its \"notMatch\" option must be string or RegExp instance",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "notMatch"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"pattern\" function and its \"notMatch\" option must be string or RegExp instance",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "notMatch"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "spectral-functions/pattern#17",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/functions/src/__tests__/pattern.test.ts",
+   "case": "Core Functions / Pattern > validation > given invalid {\"match\":4,\"notMatch\":10} options, should throw"
+  },
+  "type": "lint",
+  "function": "pattern",
+  "ruleset": {
+   "rules": {
+    "my-rule": {
+     "given": "$",
+     "then": {
+      "function": "pattern",
+      "functionOptions": {
+       "match": 4,
+       "notMatch": 10
+      }
+     }
+    }
+   }
+  },
+  "documents": {
+   "document": "\"abc\""
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "filter": {
+    "code": "my-rule"
+   },
+   "project": [
+    "path",
+    "message"
+   ],
+   "assertions": [
+    {
+     "matcher": "rejects.toThrowAggregateError",
+     "expected": {
+      "$error": "AggregateError",
+      "message": "",
+      "errors": [
+       {
+        "$error": "Error",
+        "message": "\"pattern\" function and its \"match\" option must be string or RegExp instance",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "match"
+        ]
+       },
+       {
+        "$error": "Error",
+        "message": "\"pattern\" function and its \"notMatch\" option must be string or RegExp instance",
+        "code": "invalid-function-options",
+        "path": [
+         "rules",
+         "my-rule",
+         "then",
+         "functionOptions",
+         "notMatch"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "error": {
+    "$error": "AggregateError",
+    "message": "",
+    "errors": [
+     {
+      "$error": "Error",
+      "message": "\"pattern\" function and its \"match\" option must be string or RegExp instance",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "match"
+      ]
+     },
+     {
+      "$error": "Error",
+      "message": "\"pattern\" function and its \"notMatch\" option must be string or RegExp instance",
+      "code": "invalid-function-options",
+      "path": [
+       "rules",
+       "my-rule",
+       "then",
+       "functionOptions",
+       "notMatch"
+      ]
+     }
+    ]
+   }
+  }
+ }
+]

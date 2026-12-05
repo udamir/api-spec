@@ -1,0 +1,267 @@
+[
+  {
+    "id": "azure-openapi-validator/lro-error-response/LroErrorContent should find errors for ErrorResponse in same file",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/lro-error-response.test.ts",
+      "case": "LroErrorContent should find errors for ErrorResponse in same file"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LroErrorContent":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "delete": {
+                "x-ms-long-running-operation": true,
+                "responses": {
+                  "202": {"description":"Success"},
+                  "500": {"description":"An error","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                }
+              }
+            }
+          },
+          "definitions": {"ErrorResponse":{"description":"an error response"}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "resolver": "none",
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.delete.responses.500.schema.$ref"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toEqual",
+          "expected": [
+            "Error response content of long running operations must follow the error schema provided in the common types v2 and above."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "LroErrorContent",
+          "message": "Error response content of long running operations must follow the error schema provided in the common types v2 and above.",
+          "path": ["paths","/api/Paths","delete","responses","500","schema","$ref"],
+          "severity": 0,
+          "range": {"start":{"line":13,"character":22},"end":{"line":13,"character":51}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/lro-error-response/LroErrorContent should not find errors",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/lro-error-response.test.ts",
+      "case": "LroErrorContent should not find errors"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LroErrorContent":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "delete": {
+                "x-ms-long-running-operation": true,
+                "responses": {
+                  "202": {"description":"Success"},
+                  "500": {
+                    "description": "An error",
+                    "schema": {"$ref":"../../../../../common-types/resource-management/v3/types.json#/definitions/ErrorResponse"}
+                  }
+                }
+              }
+            }
+          },
+          "definitions": {"ErrorResponse":{"description":"an error response"}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "resolver": "none",
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/lro-error-response/LroErrorContent should find errors for outdated common types.json",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/lro-error-response.test.ts",
+      "case": "LroErrorContent should find errors for outdated common types.json"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LroErrorContent":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "delete": {
+                "x-ms-long-running-operation": true,
+                "responses": {
+                  "202": {"description":"Success"},
+                  "500": {
+                    "description": "An error",
+                    "schema": {"$ref":"../../../../../common-types/resource-management/v1/types.json#/definitions/ErrorResponse"}
+                  }
+                }
+              }
+            }
+          },
+          "definitions": {"ErrorResponse":{"description":"an error response"}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "resolver": "none",
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./api/Paths.delete.responses.500.schema.$ref"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toEqual",
+          "expected": [
+            "Error response content of long running operations must follow the error schema provided in the common types v2 and above."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "LroErrorContent",
+          "message": "Error response content of long running operations must follow the error schema provided in the common types v2 and above.",
+          "path": ["paths","/api/Paths","delete","responses","500","schema","$ref"],
+          "severity": 0,
+          "range": {"start":{"line":13,"character":22},"end":{"line":13,"character":112}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/lro-error-response/LroErrorContent should not find errors for future common types.json",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/lro-error-response.test.ts",
+      "case": "LroErrorContent should not find errors for future common types.json"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"LroErrorContent":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/api/Paths": {
+              "delete": {
+                "x-ms-long-running-operation": true,
+                "responses": {
+                  "202": {"description":"Success"},
+                  "500": {
+                    "description": "An error",
+                    "schema": {"$ref":"../../../../../common-types/resource-management/v10/types.json#/definitions/ErrorResponse"}
+                  }
+                }
+              }
+            }
+          },
+          "definitions": {"ErrorResponse":{"description":"an error response"}}
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "resolver": "none",
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

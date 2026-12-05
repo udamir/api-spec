@@ -1,0 +1,239 @@
+[
+  {
+    "id": "ibm-openapi-validator/optional-request-body/Spectral rule: ibm-optional-requestbody › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/optional-request-body.test.js",
+      "case": "Spectral rule: ibm-optional-requestbody › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-optional-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "optionalRequestBody",
+          "state": {"severity":"info"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {"base":"root-document","patch":[{"op":"replace","path":"/openapi","value":"3.1.0"}]}
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/optional-request-body/Spectral rule: ibm-optional-requestbody › Should yield errors › requestBody.required not present",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/optional-request-body.test.js",
+      "case": "Spectral rule: ibm-optional-requestbody › Should yield errors › requestBody.required not present"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-optional-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "optionalRequestBody",
+          "state": {"severity":"info"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"remove","path":"/components/requestBodies/CarRequest/required"}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-optional-requestbody"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["An optional requestBody with required properties should probably be required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars.post.requestBody"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-optional-requestbody",
+          "message": "An optional requestBody with required properties should probably be required",
+          "path": ["paths","/v1/cars","post","requestBody"],
+          "severity": 2,
+          "range": {"start":{"line":524,"character":22},"end":{"line":525,"character":57}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/optional-request-body/Spectral rule: ibm-optional-requestbody › Should yield errors › requestBody.required explicitly false",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/optional-request-body.test.js",
+      "case": "Spectral rule: ibm-optional-requestbody › Should yield errors › requestBody.required explicitly false"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-optional-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "optionalRequestBody",
+          "state": {"severity":"info"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"add","path":"/components/schemas/CarPatch/required","value":["make","model"]},
+          {"op":"replace","path":"/components/requestBodies/UpdateCarRequest/required","value":false}
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-optional-requestbody"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["An optional requestBody with required properties should probably be required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars/{car_id}.patch.requestBody"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-optional-requestbody",
+          "message": "An optional requestBody with required properties should probably be required",
+          "path": ["paths","/v1/cars/{car_id}","patch","requestBody"],
+          "severity": 2,
+          "range": {"start":{"line":593,"character":22},"end":{"line":594,"character":63}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/optional-request-body/Spectral rule: ibm-optional-requestbody › Should yield errors › requestBody.schema required field in an allOf child",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/optional-request-body.test.js",
+      "case": "Spectral rule: ibm-optional-requestbody › Should yield errors › requestBody.schema required field in an allOf child"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-optional-requestbody": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "optionalRequestBody",
+          "state": {"severity":"info"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"replace","path":"/openapi","value":"3.1.0"},
+          {"op":"replace","path":"/components/requestBodies/UpdateCarRequest/required","value":false},
+          {
+            "op": "remove",
+            "path": "/components/requestBodies/UpdateCarRequest/content/application~1merge-patch+json; charset=utf-8"
+          },
+          {
+            "op": "add",
+            "path": "/components/requestBodies/UpdateCarRequest/content/application~1merge-patch+json",
+            "value": {
+              "schema": {"allOf":[{"$ref":"#/components/schemas/Car"}]},
+              "examples": {"RequestExample":{"$ref":"#/components/examples/CarExample"}}
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-optional-requestbody"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["An optional requestBody with required properties should probably be required"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/cars/{car_id}.patch.requestBody"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-optional-requestbody",
+          "message": "An optional requestBody with required properties should probably be required",
+          "path": ["paths","/v1/cars/{car_id}","patch","requestBody"],
+          "severity": 2,
+          "range": {"start":{"line":593,"character":22},"end":{"line":594,"character":63}}
+        }
+      ]
+    }
+  }
+]

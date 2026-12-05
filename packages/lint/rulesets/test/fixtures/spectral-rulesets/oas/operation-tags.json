@@ -1,0 +1,215 @@
+[
+ {
+  "id": "spectral-rulesets/oas/operation-tags#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-tags.test.ts",
+   "case": "valid case"
+  },
+  "type": "lint",
+  "rule": "operation-tags",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-tags": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/todos\":{\"get\":{\"tags\":[{\"name\":\"todos\"}]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-tags"
+   },
+   "compare": "listed-members",
+   "results": []
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": []
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/operation-tags#1",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-tags.test.ts",
+   "case": "tags is missing"
+  },
+  "type": "lint",
+  "rule": "operation-tags",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-tags": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/todos\":{\"get\":{}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-tags"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "code": "operation-tags",
+     "message": "Operation must have non-empty \"tags\" array.",
+     "path": [
+      "paths",
+      "/todos",
+      "get"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "operation-tags",
+     "message": "Operation must have non-empty \"tags\" array.",
+     "path": [
+      "paths",
+      "/todos",
+      "get"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 42
+      },
+      "end": {
+       "line": 0,
+       "character": 44
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "spectral-rulesets/oas/operation-tags#2",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/operation-tags.test.ts",
+   "case": "tags is empty"
+  },
+  "type": "lint",
+  "rule": "operation-tags",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "operation-tags": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"paths\":{\"/todos\":{\"get\":{\"tags\":[]}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "operation-tags"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "code": "operation-tags",
+     "message": "Operation must have non-empty \"tags\" array.",
+     "path": [
+      "paths",
+      "/todos",
+      "get",
+      "tags"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "operation-tags",
+     "message": "Operation must have non-empty \"tags\" array.",
+     "path": [
+      "paths",
+      "/todos",
+      "get",
+      "tags"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 50
+      },
+      "end": {
+       "line": 0,
+       "character": 52
+      }
+     }
+    }
+   ]
+  }
+ }
+]

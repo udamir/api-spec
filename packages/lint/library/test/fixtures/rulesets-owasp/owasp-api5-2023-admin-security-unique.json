@@ -1,0 +1,146 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api5:2023-admin-security-unique#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api5-2023-admin-security-unique.test.ts",
+      "case": "valid case: different security schemes"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api5:2023-admin-security-unique":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/public/export\":{\"get\":{\"security\":[{\"ApiKey\":[]}]}},\"/admin/export\":{\"get\":{\"security\":[{\"Oauth2\":[\"admin_scope\"]}]}}},\"components\":{\"securitySchemes\":{\"ApiKey\":{},\"Oauth2\":{}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api5:2023-admin-security-unique"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api5:2023-admin-security-unique#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api5-2023-admin-security-unique.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api5:2023-admin-security-unique":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/public/export\":{\"get\":{\"security\":[{\"oauth2\":[\"read_scope\"]}]}},\"/admin/export\":{\"get\":{\"security\":[{\"oauth2\":[\"admin_scope\"]}]}}},\"components\":{\"securitySchemes\":{\"oauth2\":{}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api5:2023-admin-security-unique"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api5:2023-admin-security-unique#2",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api5-2023-admin-security-unique.test.ts",
+      "case": "invalid case: oauth2 is used for both with no scopes"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api5:2023-admin-security-unique":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/public/export\":{\"get\":{\"security\":[{\"oauth2\":[]}]}},\"/admin/export\":{\"get\":{\"security\":[{\"oauth2\":[]}]}}},\"components\":{\"securitySchemes\":{\"oauth2\":{}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api5:2023-admin-security-unique"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Admin endpoint /admin/export has the same security requirement as a non-admin endpoint.",
+          "path": ["paths","/admin/export","get","security","0"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api5:2023-admin-security-unique",
+          "message": "Admin endpoint /admin/export has the same security requirement as a non-admin endpoint.",
+          "path": ["paths","/admin/export","get","security","0"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":143},"end":{"line":0,"character":155}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api5:2023-admin-security-unique#3",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api5-2023-admin-security-unique.test.ts",
+      "case": "invalid case: oauth2 is used for both with same scopes"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api5:2023-admin-security-unique":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/public/export\":{\"get\":{\"security\":[{\"oauth2\":[\"foo\"]}]}},\"/admin/export\":{\"get\":{\"security\":[{\"oauth2\":[\"foo\"]}]}}},\"components\":{\"securitySchemes\":{\"oauth2\":{}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api5:2023-admin-security-unique"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "Admin endpoint /admin/export has the same security requirement as a non-admin endpoint.",
+          "path": ["paths","/admin/export","get","security","0"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api5:2023-admin-security-unique",
+          "message": "Admin endpoint /admin/export has the same security requirement as a non-admin endpoint.",
+          "path": ["paths","/admin/export","get","security","0"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":148},"end":{"line":0,"character":164}}
+        }
+      ]
+    }
+  }
+]

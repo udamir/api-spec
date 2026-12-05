@@ -1,0 +1,899 @@
+[
+  {
+    "id": "azure-openapi-validator/tracked-extension-resources-are-not-allowed/trackedExtensionResourcesAreNotAllowed should find errors for tracked extension resources",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/tracked-extension-resources-are-not-allowed.test.ts",
+      "case": "trackedExtensionResourcesAreNotAllowed should find errors for tracked extension resources"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"TrackedExtensionResourcesAreNotAllowed":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates": {
+              "get": {
+                "operationId": "DeviceProvisioningStates_List",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "List DeviceProvisioningState resources by parent",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ARM operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"}
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-pageable": {"nextLinkName":"nextLink"}
+              }
+            },
+            "/{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default": {
+              "get": {
+                "operationId": "DeviceProvisioningStates_Get",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "Get a DeviceProvisioningState",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ARM operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null
+              },
+              "put": {
+                "operationId": "DeviceProvisioningStates_CreateOrUpdate",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "Create a DeviceProvisioningState",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  },
+                  {
+                    "name": "resource",
+                    "in": "body",
+                    "description": "Resource create parameters.",
+                    "required": true,
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Resource create or update operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"}
+                  },
+                  "201": {
+                    "description": "ARM create operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"},
+                    "headers": {
+                      "Retry-After": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "The Retry-After header can indicate how long the client should wait before polling the operation status."
+                      }
+                    }
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-long-running-operation-options": {"final-state-via":"azure-async-operation"},
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "ErrorResponse": {
+              "title": "Error response",
+              "description": "Common error response for all Azure Resource Manager APIs to return error details for failed operations. (This also follows the OData error response format.).",
+              "type": "object",
+              "properties": {"error":{"description":"The error object."}}
+            },
+            "DeviceProvisioningState": {
+              "type": "object",
+              "description": "The provisioning state of a device.",
+              "properties": {
+                "location": {"type":"string"},
+                "properties": {
+                  "description": "The resource-specific properties for this resource.",
+                  "x-ms-client-flatten": true,
+                  "x-ms-mutability": ["read","create"]
+                }
+              }
+            },
+            "DeviceProvisioningStateListResult": {
+              "type": "object",
+              "description": "The response of a DeviceProvisioningState list operation.",
+              "properties": {
+                "value": {
+                  "type": "array",
+                  "description": "The DeviceProvisioningState items on this page",
+                  "items": {"$ref":"#/definitions/DeviceProvisioningState"}
+                },
+                "nextLink": {"type":"string","format":"uri","description":"The link to the next page of items"}
+              },
+              "required": ["value"]
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[2],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default.get"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["Extension resources of type tracked are not allowed."],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default.put"],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].message",
+          "matcher": "toContain",
+          "expected": ["Extension resources of type tracked are not allowed."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "TrackedExtensionResourcesAreNotAllowed",
+          "message": "/{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default is an extension resource and 200 response schema in get operation includes location property. Extension resources of type tracked are not allowed.",
+          "path": [
+            "paths",
+            "/{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default",
+            "get"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":43,"character":12},"end":{"line":75,"character":29}}
+        },
+        {
+          "code": "TrackedExtensionResourcesAreNotAllowed",
+          "message": "/{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default is an extension resource and 201 response schema in put operation includes location property. Extension resources of type tracked are not allowed.",
+          "path": [
+            "paths",
+            "/{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default",
+            "put"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":77,"character":12},"end":{"line":135,"character":43}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/tracked-extension-resources-are-not-allowed/trackedExtensionResourcesAreNotAllowed should find errors for various extension resources apiPaths",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/tracked-extension-resources-are-not-allowed.test.ts",
+      "case": "trackedExtensionResourcesAreNotAllowed should find errors for various extension resources apiPaths"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"TrackedExtensionResourcesAreNotAllowed":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default": {
+              "get": {
+                "operationId": "DeviceProvisioningStates_List",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "List DeviceProvisioningState resources by parent",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ARM operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-pageable": {"nextLinkName":"nextLink"}
+              }
+            },
+            "/subscriptions/{subscription1}/resourceGroups/{resourceGroup1}/providers/Microsoft.Foo/resourceType/{resourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates": {
+              "put": {
+                "operationId": "DeviceProvisioningStates_CreateOrUpdate",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "Create a DeviceProvisioningState",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  },
+                  {
+                    "name": "resource",
+                    "in": "body",
+                    "description": "Resource create parameters.",
+                    "required": true,
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Resource create or update operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"}
+                  },
+                  "201": {
+                    "description": "ARM create operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"},
+                    "headers": {
+                      "Retry-After": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "The Retry-After header can indicate how long the client should wait before polling the operation status."
+                      }
+                    }
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-long-running-operation-options": {"final-state-via":"azure-async-operation"},
+                "x-ms-long-running-operation": true
+              }
+            },
+            "/subscriptions/{subscription1}/providers/Microsoft.Foo/resourceType/{resourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates": {
+              "put": {
+                "operationId": "DeviceProvisioningStates_CreateOrUpdate",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "Create a DeviceProvisioningState",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  },
+                  {
+                    "name": "resource",
+                    "in": "body",
+                    "description": "Resource create parameters.",
+                    "required": true,
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Resource create or update operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"}
+                  },
+                  "201": {
+                    "description": "ARM create operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"},
+                    "headers": {
+                      "Retry-After": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "The Retry-After header can indicate how long the client should wait before polling the operation status."
+                      }
+                    }
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-long-running-operation-options": {"final-state-via":"azure-async-operation"},
+                "x-ms-long-running-operation": true
+              },
+              "patch": {
+                "operationId": "DeviceProvisioningStates_CreateOrUpdate",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "Create a DeviceProvisioningState",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  },
+                  {
+                    "name": "resource",
+                    "in": "body",
+                    "description": "Resource create parameters.",
+                    "required": true,
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Resource create or update operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"}
+                  },
+                  "202": {
+                    "description": "ARM accept operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-long-running-operation-options": {"final-state-via":"azure-async-operation"},
+                "x-ms-long-running-operation": true
+              }
+            },
+            "/subscriptions/{subscription1}/providers/Microsoft.Foo/resourceType/{fooResourceType1}/providers/Microsoft.Bar/resourceType/{barResourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates": {
+              "put": {
+                "operationId": "DeviceProvisioningStates_CreateOrUpdate",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "Create a DeviceProvisioningState",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  },
+                  {
+                    "name": "resource",
+                    "in": "body",
+                    "description": "Resource create parameters.",
+                    "required": true,
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Resource create or update operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  },
+                  "201": {
+                    "description": "ARM create operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"}
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-long-running-operation-options": {"final-state-via":"azure-async-operation"},
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "ErrorResponse": {
+              "title": "Error response",
+              "description": "Common error response for all Azure Resource Manager APIs to return error details for failed operations. (This also follows the OData error response format.).",
+              "type": "object",
+              "properties": {"error":{"description":"The error object."}}
+            },
+            "DeviceProvisioningState": {
+              "type": "object",
+              "description": "The provisioning state of a device.",
+              "properties": {
+                "location": {"type":"string"},
+                "properties": {
+                  "description": "The resource-specific properties for this resource.",
+                  "x-ms-client-flatten": true,
+                  "x-ms-mutability": ["read","create"]
+                }
+              }
+            },
+            "DeviceProvisioningStateListResult": {
+              "type": "object",
+              "description": "The response of a DeviceProvisioningState list operation.",
+              "properties": {
+                "value": {
+                  "type": "array",
+                  "description": "The DeviceProvisioningState items on this page",
+                  "items": {"$ref":"#/definitions/DeviceProvisioningState"}
+                },
+                "nextLink": {"type":"string","format":"uri","description":"The link to the next page of items"}
+              },
+              "required": ["value"]
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[4],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths.{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default.get"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["Extension resources of type tracked are not allowed."],
+          "pass": true
+        },
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscription1}/resourceGroups/{resourceGroup1}/providers/Microsoft.Foo/resourceType/{resourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates.put"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscription1}/providers/Microsoft.Foo/resourceType/{resourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates.patch"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscription1}/providers/Microsoft.Foo/resourceType/{fooResourceType1}/providers/Microsoft.Bar/resourceType/{barResourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates.put"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "TrackedExtensionResourcesAreNotAllowed",
+          "message": "{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default is an extension resource and 200 response schema in get operation includes location property. Extension resources of type tracked are not allowed.",
+          "path": [
+            "paths",
+            "{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default",
+            "get"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":38,"character":36}}
+        },
+        {
+          "code": "TrackedExtensionResourcesAreNotAllowed",
+          "message": "/subscriptions/{subscription1}/resourceGroups/{resourceGroup1}/providers/Microsoft.Foo/resourceType/{resourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates is an extension resource and 201 response schema in put operation includes location property. Extension resources of type tracked are not allowed.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscription1}/resourceGroups/{resourceGroup1}/providers/Microsoft.Foo/resourceType/{resourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates",
+            "put"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":43,"character":12},"end":{"line":101,"character":43}}
+        },
+        {
+          "code": "TrackedExtensionResourcesAreNotAllowed",
+          "message": "/subscriptions/{subscription1}/providers/Microsoft.Foo/resourceType/{resourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates is an extension resource and 202 response schema in patch operation includes location property. Extension resources of type tracked are not allowed.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscription1}/providers/Microsoft.Foo/resourceType/{resourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates",
+            "patch"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":165,"character":14},"end":{"line":216,"character":43}}
+        },
+        {
+          "code": "TrackedExtensionResourcesAreNotAllowed",
+          "message": "/subscriptions/{subscription1}/providers/Microsoft.Foo/resourceType/{fooResourceType1}/providers/Microsoft.Bar/resourceType/{barResourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates is an extension resource and 200 response schema in put operation includes location property. Extension resources of type tracked are not allowed.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscription1}/providers/Microsoft.Foo/resourceType/{fooResourceType1}/providers/Microsoft.Bar/resourceType/{barResourceType1}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates",
+            "put"
+          ],
+          "severity": 0,
+          "range": {"start":{"line":220,"character":12},"end":{"line":271,"character":43}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/tracked-extension-resources-are-not-allowed/trackedExtensionResourcesAreNotAllowed should not find errors for non tracked extension resources",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/tracked-extension-resources-are-not-allowed.test.ts",
+      "case": "trackedExtensionResourcesAreNotAllowed should not find errors for non tracked extension resources"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"TrackedExtensionResourcesAreNotAllowed":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates": {
+              "get": {
+                "operationId": "DeviceProvisioningStates_List",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "List DeviceProvisioningState resources by parent",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ARM operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"}
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-pageable": {"nextLinkName":"nextLink"}
+              }
+            },
+            "/{resourceUri}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default": {
+              "get": {
+                "operationId": "DeviceProvisioningStates_Get",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "Get a DeviceProvisioningState",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ARM operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null
+              },
+              "put": {
+                "operationId": "DeviceProvisioningStates_CreateOrUpdate",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "Create a DeviceProvisioningState",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  },
+                  {
+                    "name": "resource",
+                    "in": "body",
+                    "description": "Resource create parameters.",
+                    "required": true,
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Resource create or update operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"}
+                  },
+                  "201": {
+                    "description": "ARM create operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"},
+                    "headers": {
+                      "Retry-After": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "The Retry-After header can indicate how long the client should wait before polling the operation status."
+                      }
+                    }
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-long-running-operation-options": {"final-state-via":"azure-async-operation"},
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "ErrorResponse": {
+              "title": "Error response",
+              "description": "Common error response for all Azure Resource Manager APIs to return error details for failed operations. (This also follows the OData error response format.).",
+              "type": "object",
+              "properties": {"error":{"description":"The error object."}}
+            },
+            "DeviceProvisioningState": {
+              "type": "object",
+              "description": "The provisioning state of a device.",
+              "properties": {
+                "properties": {
+                  "description": "The resource-specific properties for this resource.",
+                  "x-ms-client-flatten": true,
+                  "x-ms-mutability": ["read","create"]
+                }
+              }
+            },
+            "DeviceProvisioningStateListResult": {
+              "type": "object",
+              "description": "The response of a DeviceProvisioningState list operation.",
+              "properties": {
+                "value": {
+                  "type": "array",
+                  "description": "The DeviceProvisioningState items on this page",
+                  "items": {"$ref":"#/definitions/DeviceProvisioningState"}
+                },
+                "nextLink": {"type":"string","format":"uri","description":"The link to the next page of items"}
+              },
+              "required": ["value"]
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/tracked-extension-resources-are-not-allowed/trackedExtensionResourcesAreNotAllowed should not find errors for tracked non-extension resources",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/tracked-extension-resources-are-not-allowed.test.ts",
+      "case": "trackedExtensionResourcesAreNotAllowed should not find errors for tracked non-extension resources"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"TrackedExtensionResourcesAreNotAllowed":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/subscription/{subId}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates": {
+              "get": {
+                "operationId": "DeviceProvisioningStates_List",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "List DeviceProvisioningState resources by parent",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ARM operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"}
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-pageable": {"nextLinkName":"nextLink"}
+              }
+            },
+            "/subscription/{subId}/providers/Microsoft.EdgeProvisioning/deviceProvisioningStates/default": {
+              "get": {
+                "operationId": "DeviceProvisioningStates_Get",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "Get a DeviceProvisioningState",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "ARM operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null
+              },
+              "put": {
+                "operationId": "DeviceProvisioningStates_CreateOrUpdate",
+                "tags": ["DeviceProvisioningStates"],
+                "description": "Create a DeviceProvisioningState",
+                "parameters": [
+                  {
+                    "name": "api-version",
+                    "in": "query",
+                    "required": true,
+                    "type": "string",
+                    "description": "Client Api Version.",
+                    "enum": ["2020-06-01"]
+                  },
+                  {
+                    "name": "resource",
+                    "in": "body",
+                    "description": "Resource create parameters.",
+                    "required": true,
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"}
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Resource create or update operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningStateListResult"}
+                  },
+                  "201": {
+                    "description": "ARM create operation completed successfully.",
+                    "schema": {"$ref":"#/definitions/DeviceProvisioningState"},
+                    "headers": {
+                      "Retry-After": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "The Retry-After header can indicate how long the client should wait before polling the operation status."
+                      }
+                    }
+                  },
+                  "default": {"description":"An unexpected error response.","schema":{"$ref":"#/definitions/ErrorResponse"}}
+                },
+                "x-ms-examples": null,
+                "x-ms-long-running-operation-options": {"final-state-via":"azure-async-operation"},
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "ErrorResponse": {
+              "title": "Error response",
+              "description": "Common error response for all Azure Resource Manager APIs to return error details for failed operations. (This also follows the OData error response format.).",
+              "type": "object",
+              "properties": {"error":{"description":"The error object."}}
+            },
+            "DeviceProvisioningState": {
+              "type": "object",
+              "description": "The provisioning state of a device.",
+              "properties": {
+                "location": {"type":"string"},
+                "description": "The resource-specific properties for this resource.",
+                "x-ms-client-flatten": true,
+                "x-ms-mutability": ["read","create"]
+              }
+            },
+            "DeviceProvisioningStateListResult": {
+              "type": "object",
+              "description": "The response of a DeviceProvisioningState list operation.",
+              "properties": {
+                "value": {
+                  "type": "array",
+                  "description": "The DeviceProvisioningState items on this page",
+                  "items": {"$ref":"#/definitions/DeviceProvisioningState"}
+                },
+                "nextLink": {"type":"string","format":"uri","description":"The link to the next page of items"}
+              },
+              "required": ["value"]
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  }
+]

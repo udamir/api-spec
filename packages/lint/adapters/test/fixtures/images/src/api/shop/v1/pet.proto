@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+// buf:lint:ignore PACKAGE_VERSION_SUFFIX
+package shop.v1;
+
+import "money/v1/money.proto";
+
+// A pet.
+// buf:lint:ignore MESSAGE_PASCAL_CASE
+message pet {
+  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+  string Name = 1;
+  // fast-lint:ignore protoapi-field-description
+  money.v1.Money price = 2;
+}
+
+// Pets.
+service PetService {
+  // Gets a pet.
+  rpc GetPet(pet) returns (pet);
+}

@@ -1,0 +1,1350 @@
+[
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should not yield errors › Clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should not yield errors › Clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern in parameter schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern in parameter schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"sort","in":"query","schema":{"type":"string","pattern":"^(asc)|(desc)$"}}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in oneOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in oneOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"ruleTester","in":"query","schema":{"$ref":"#/components/schemas/RuleTester"}}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RuleTester",
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 38,
+              "oneOf": [{"pattern":"^anchored$"},{"pattern":"^another-anchored$"}]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in anyOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in anyOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"ruleTester","in":"query","schema":{"$ref":"#/components/schemas/RuleTester"}}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RuleTester",
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 38,
+              "anyOf": [{"pattern":"^anchored$"},{"pattern":"^another-anchored$"}]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"ruleTester","in":"query","schema":{"$ref":"#/components/schemas/RuleTester"}}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RuleTester",
+            "value": {"type":"string","minLength":1,"maxLength":38,"allOf":[{"pattern":"^anchored$"}]}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in string schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in string schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/components/schemas/Soda/properties/name/$ref"},
+          {"op":"add","path":"/components/schemas/Soda/properties/name/type","value":"string"},
+          {
+            "op": "add",
+            "path": "/components/schemas/Soda/properties/name/pattern",
+            "value": "^(pepsi)|(coke)|(dr. pepper)$"
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in additionalProperties schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in additionalProperties schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Soda/additionalProperties",
+            "value": {"type":"string","pattern":"^(pepsi)|(coke)|(dr. pepper)$"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in array items schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should not yield errors › Anchored pattern used in array items schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Soda/properties/new_prop",
+            "value": {"type":"array","items":{"type":"string","pattern":"^(this)|(that)$"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should not yield errors › Unanchored pattern in an integer schema - ignored",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should not yield errors › Unanchored pattern in an integer schema - ignored"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"page_size","in":"query","schema":{"type":"integer","pattern":"12.*00"}}]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should not yield errors › Unanchored pattern in a \"not\" schema - ignored",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should not yield errors › Unanchored pattern in a \"not\" schema - ignored"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {
+                "name": "filter",
+                "in": "query",
+                "schema": {"type":"integer","not":{"type":"string","pattern":"unanchored"}}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in string schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in string schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [{"op":"replace","path":"/components/schemas/UrlString/pattern","value":"https://.*"}]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[6],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies.get.responses.200.content.application/json.schema.allOf.1.properties.movies.items.properties.imdb_url.pattern"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.requestBody.content.application/json.schema.properties.imdb_url.pattern"],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.responses.201.content.application/json.schema.properties.imdb_url.pattern"],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.get.responses.200.content.application/json.schema.properties.imdb_url.pattern"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[4].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[4].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[4].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[4].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.requestBody.content.application/json.schema.properties.imdb_url.pattern"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[5].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[5].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[5].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[5].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/movies/{movie_id}.put.responses.200.content.application/json.schema.properties.imdb_url.pattern"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "movies",
+            "items",
+            "properties",
+            "imdb_url",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "requestBody",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "imdb_url",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/movies",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "imdb_url",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "imdb_url",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "requestBody",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "imdb_url",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/movies/{movie_id}",
+            "put",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "properties",
+            "imdb_url",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in array items schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in array items schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Soda/properties/new_prop",
+            "value": {"type":"array","items":{"type":"string","pattern":"(this)|(that)"}}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.1.properties.drinks.items.oneOf.1.properties.new_prop.items.pattern"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.post.requestBody.content.application/json.schema.oneOf.1.properties.new_prop.items.pattern"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.post.responses.201.content.application/json.schema.oneOf.1.properties.new_prop.items.pattern"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks/{drink_id}.get.responses.200.content.application/json.schema.oneOf.1.properties.new_prop.items.pattern"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "drinks",
+            "items",
+            "oneOf",
+            "1",
+            "properties",
+            "new_prop",
+            "items",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "requestBody",
+            "content",
+            "application/json",
+            "schema",
+            "oneOf",
+            "1",
+            "properties",
+            "new_prop",
+            "items",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "oneOf",
+            "1",
+            "properties",
+            "new_prop",
+            "items",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/drinks/{drink_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "oneOf",
+            "1",
+            "properties",
+            "new_prop",
+            "items",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in additionalProperties schema",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in additionalProperties schema"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/components/schemas/Soda/additionalProperties",
+            "value": {"type":"string","pattern":"unanchored"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[4],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.get.responses.200.content.application/json.schema.allOf.1.properties.drinks.items.oneOf.1.additionalProperties.pattern"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.post.requestBody.content.application/json.schema.oneOf.1.additionalProperties.pattern"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[2].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[2].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[2].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[2].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks.post.responses.201.content.application/json.schema.oneOf.1.additionalProperties.pattern"
+          ],
+          "pass": true
+        },
+        {"actual":"$0[3].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[3].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[3].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[3].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./v1/drinks/{drink_id}.get.responses.200.content.application/json.schema.oneOf.1.additionalProperties.pattern"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "allOf",
+            "1",
+            "properties",
+            "drinks",
+            "items",
+            "oneOf",
+            "1",
+            "additionalProperties",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "requestBody",
+            "content",
+            "application/json",
+            "schema",
+            "oneOf",
+            "1",
+            "additionalProperties",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/drinks",
+            "post",
+            "responses",
+            "201",
+            "content",
+            "application/json",
+            "schema",
+            "oneOf",
+            "1",
+            "additionalProperties",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": [
+            "paths",
+            "/v1/drinks/{drink_id}",
+            "get",
+            "responses",
+            "200",
+            "content",
+            "application/json",
+            "schema",
+            "oneOf",
+            "1",
+            "additionalProperties",
+            "pattern"
+          ],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in allOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in allOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"ruleTester","in":"query","schema":{"$ref":"#/components/schemas/RuleTester"}}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RuleTester",
+            "value": {
+              "type": "string",
+              "pattern": "^anchored$",
+              "allOf": [{"pattern":"unanchored"},{"type":"string","pattern":"unanchored"}]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema.allOf.0.pattern"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema.allOf.1.pattern"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": ["paths","/v1/movies","post","parameters","0","schema","allOf","0","pattern"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": ["paths","/v1/movies","post","parameters","0","schema","allOf","1","pattern"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in anyOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in anyOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"ruleTester","in":"query","schema":{"$ref":"#/components/schemas/RuleTester"}}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RuleTester",
+            "value": {
+              "type": "string",
+              "anyOf": [{"pattern":"unanchored"},{"pattern":"^anchored$"},{"pattern":"another-unanchored"}]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[2],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema.anyOf.0.pattern"],
+          "pass": true
+        },
+        {"actual":"$0[1].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[1].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[1].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[1].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema.anyOf.2.pattern"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": ["paths","/v1/movies","post","parameters","0","schema","anyOf","0","pattern"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        },
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": ["paths","/v1/movies","post","parameters","0","schema","anyOf","2","pattern"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/anchored-patterns/Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in oneOf",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/anchored-patterns.test.js",
+      "case": "Spectral rule: ibm-anchored-patterns › Should yield errors › Unanchored pattern in oneOf"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-anchored-patterns": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "anchoredPatterns",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [{"name":"ruleTester","in":"query","schema":{"$ref":"#/components/schemas/RuleTester"}}]
+          },
+          {
+            "op": "add",
+            "path": "/components/schemas/RuleTester",
+            "value": {
+              "oneOf": [
+                {"type":"string","pattern":"^anchored$"},
+                {"type":"string","pattern":"unanchored"},
+                {"pattern":"unanchored"}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-anchored-patterns"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["A regular expression used in a 'pattern' attribute should be anchored with ^ and $"],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": ["paths./v1/movies.post.parameters.0.schema.oneOf.1.pattern"],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-anchored-patterns",
+          "message": "A regular expression used in a 'pattern' attribute should be anchored with ^ and $",
+          "path": ["paths","/v1/movies","post","parameters","0","schema","oneOf","1","pattern"],
+          "severity": 1,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]

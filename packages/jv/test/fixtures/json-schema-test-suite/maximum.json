@@ -1,0 +1,215 @@
+[
+ {
+  "id": "json-schema-test-suite/maximum.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/maximum.json"
+  },
+  "type": "validate",
+  "description": "maximum validation",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "maximum": 3
+  },
+  "cases": [
+   {
+    "description": "below the maximum is valid",
+    "data": 2.6,
+    "valid": true
+   },
+   {
+    "description": "boundary point is valid",
+    "data": 3,
+    "valid": true
+   },
+   {
+    "description": "above the maximum is invalid",
+    "data": 3.5,
+    "valid": false
+   },
+   {
+    "description": "ignores non-numbers",
+    "data": "x",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/maximum.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/maximum.json"
+  },
+  "type": "validate",
+  "description": "maximum validation with unsigned integer",
+  "dialects": [
+   "draft4",
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "maximum": 300
+  },
+  "cases": [
+   {
+    "description": "below the maximum is valid",
+    "data": 299.97,
+    "valid": true
+   },
+   {
+    "description": "boundary point integer is valid",
+    "data": 300,
+    "valid": true
+   },
+   {
+    "description": "boundary point float is valid",
+    "data": 300,
+    "valid": true
+   },
+   {
+    "description": "above the maximum is invalid",
+    "data": 300.5,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/maximum.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/maximum.json"
+  },
+  "type": "validate",
+  "description": "maximum validation (explicit false exclusivity)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "maximum": 3,
+   "exclusiveMaximum": false
+  },
+  "cases": [
+   {
+    "description": "below the maximum is valid",
+    "data": 2.6,
+    "valid": true
+   },
+   {
+    "description": "boundary point is valid",
+    "data": 3,
+    "valid": true
+   },
+   {
+    "description": "above the maximum is invalid",
+    "data": 3.5,
+    "valid": false
+   },
+   {
+    "description": "ignores non-numbers",
+    "data": "x",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/maximum.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/maximum.json"
+  },
+  "type": "validate",
+  "description": "exclusiveMaximum validation (boolean form)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "maximum": 3,
+   "exclusiveMaximum": true
+  },
+  "cases": [
+   {
+    "description": "below the maximum is still valid",
+    "data": 2.2,
+    "valid": true
+   },
+   {
+    "description": "boundary point is invalid",
+    "data": 3,
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/maximum.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/maximum.json"
+  },
+  "type": "validate",
+  "description": "exclusiveMaximum validation",
+  "dialects": [
+   "draft6",
+   "draft7",
+   "draft2019-09",
+   "draft2020-12"
+  ],
+  "schema": {
+   "exclusiveMaximum": 3
+  },
+  "cases": [
+   {
+    "description": "below the exclusiveMaximum is valid",
+    "data": 2.2,
+    "valid": true
+   },
+   {
+    "description": "boundary point is invalid",
+    "data": 3,
+    "valid": false
+   },
+   {
+    "description": "above the exclusiveMaximum is invalid",
+    "data": 3.5,
+    "valid": false
+   },
+   {
+    "description": "ignores non-numbers",
+    "data": "x",
+    "valid": true
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

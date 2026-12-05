@@ -1,0 +1,209 @@
+[
+  {
+    "id": "openlint-spec/resolution/cycle",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/resolution/cycle/test.json",
+      "case": "resolution/cycle"
+    },
+    "type": "lint",
+    "for": ["/req/resolution/cycle"],
+    "purpose": "A schema that references itself resolves without error, and a rule sees its `type`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "components:\n  schemas:\n    Node:\n      type: object\n      properties:\n        children:\n          type: array\n          items:\n            $ref: \"#/components/schemas/Node\"\n",
+      "/ruleset.yaml": "rules:\n  node-is-string:\n    given: $.components.schemas.Node.type\n    then:\n      function: enumeration\n      functionOptions:\n        values: [string]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"node-is-string"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "node-is-string",
+          "message": "\"object\" must be equal to one of the allowed values: \"string\"",
+          "path": ["components","schemas","Node","type"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":3,"character":12},"end":{"line":3,"character":18}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/resolution/external",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/resolution/external/test.json",
+      "case": "resolution/external"
+    },
+    "type": "lint",
+    "for": ["/req/resolution/external"],
+    "purpose": "A `$ref` to another file, relative to the document, is replaced by the referenced schema.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "components:\n  schemas:\n    Pet:\n      properties:\n        id:\n          $ref: \"./schemas.yaml#/Id\"\n",
+      "/ruleset.yaml": "rules:\n  id-is-string:\n    given: $.components.schemas.Pet.properties.id.type\n    then:\n      function: enumeration\n      functionOptions:\n        values: [string]\n",
+      "/schemas.yaml": "Id:\n  type: integer\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"id-is-string"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "id-is-string",
+          "message": "\"integer\" must be equal to one of the allowed values: \"string\"",
+          "path": ["Id","type"],
+          "severity": 1,
+          "source": "/schemas.yaml",
+          "range": {"start":{"line":1,"character":8},"end":{"line":1,"character":15}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/resolution/local",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/resolution/local/test.json",
+      "case": "resolution/local"
+    },
+    "type": "lint",
+    "for": ["/req/resolution/local"],
+    "purpose": "A `$ref` to a pointer in the same document is replaced by the referenced schema, whose `type` the rule then sees.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "components:\n  schemas:\n    Id:\n      type: integer\n    Pet:\n      properties:\n        id:\n          $ref: \"#/components/schemas/Id\"\n",
+      "/ruleset.yaml": "rules:\n  id-is-string:\n    given: $.components.schemas.Pet.properties.id.type\n    then:\n      function: enumeration\n      functionOptions:\n        values: [string]\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"id-is-string"}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "id-is-string",
+          "message": "\"integer\" must be equal to one of the allowed values: \"string\"",
+          "path": ["components","schemas","Id","type"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":3,"character":12},"end":{"line":3,"character":19}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/resolution/shared-reference",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/resolution/shared-reference/test.json",
+      "case": "resolution/shared-reference"
+    },
+    "type": "lint",
+    "for": ["/req/result/reference-target"],
+    "purpose": "A schema referenced from two operations fails a rule once, at the place where the schema is written.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "openapi: 3.1.0\ninfo:\n  title: Shared\n  version: 1.0.0\npaths:\n  /a:\n    get:\n      responses:\n        '200':\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/Bad'\n  /b:\n    get:\n      responses:\n        '200':\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/Bad'\ncomponents:\n  schemas:\n    Bad:\n      type: object\n",
+      "/ruleset.yaml": "rules:\n  no-object:\n    given: $.paths..schema.type\n    then:\n      function: pattern\n      functionOptions:\n        notMatch: \"object\"\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"no-object","path":["components","schemas","Bad","type"]}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "no-object",
+          "message": "\"object\" must not match the pattern \"object\"",
+          "path": ["components","schemas","Bad","type"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":24,"character":12},"end":{"line":24,"character":18}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/resolution/unresolvable",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/resolution/unresolvable/test.json",
+      "case": "resolution/unresolvable"
+    },
+    "type": "lint",
+    "for": ["/req/resolution/unresolvable"],
+    "purpose": "A `$ref` to a file that does not exist is reported as `invalid-ref` at severity `error`.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "components:\n  schemas:\n    Pet:\n      $ref: \"./missing.yaml#/Pet\"\n",
+      "/ruleset.yaml": "rules:\n  quiet:\n    given: $.nothing\n    then:\n      function: truthy\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {"match":"exact","results":[{"code":"invalid-ref","severity":0}]},
+    "spectral": {
+      "results": [
+        {
+          "code": "invalid-ref",
+          "message": "ENOENT: no such file or directory, open '/missing.yaml'",
+          "path": ["components","schemas","Pet","$ref"],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":3,"character":12},"end":{"line":3,"character":33}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "openlint-spec/resolution/unresolvable-kept",
+    "source": {
+      "suite": "openlint-spec",
+      "repository": "https://github.com/openlint/spec",
+      "commit": "dc593bd05066085b0b22214fefacd88321f3c039",
+      "file": "v1/conformance/resolution/unresolvable-kept/test.json",
+      "case": "resolution/unresolvable-kept"
+    },
+    "type": "lint",
+    "for": ["/req/resolution/unresolvable"],
+    "purpose": "After a `$ref` fails to resolve, a rule still sees the reference object.",
+    "ruleset": {"file":"/ruleset.yaml"},
+    "documents": {
+      "/document.yaml": "components:\n  schemas:\n    Pet:\n      $ref: \"./missing.yaml#/Pet\"\n",
+      "/ruleset.yaml": "rules:\n  ref-kept:\n    given: $.components.schemas.Pet\n    then:\n      field: $ref\n      function: undefined\n"
+    },
+    "entry": "/document.yaml",
+    "expect": {
+      "match": "exact",
+      "results": [
+        {"code":"invalid-ref","severity":0},
+        {"code":"ref-kept","path":["components","schemas","Pet","$ref"]}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "invalid-ref",
+          "message": "ENOENT: no such file or directory, open '/missing.yaml'",
+          "path": ["components","schemas","Pet","$ref"],
+          "severity": 0,
+          "source": "/document.yaml",
+          "range": {"start":{"line":3,"character":12},"end":{"line":3,"character":33}}
+        },
+        {
+          "code": "ref-kept",
+          "message": "\"$ref\" property must be undefined",
+          "path": ["components","schemas","Pet","$ref"],
+          "severity": 1,
+          "source": "/document.yaml",
+          "range": {"start":{"line":3,"character":12},"end":{"line":3,"character":33}}
+        }
+      ]
+    }
+  }
+]

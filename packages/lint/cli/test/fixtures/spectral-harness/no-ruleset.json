@@ -1,0 +1,27 @@
+{
+ "id": "spectral-harness/no-ruleset",
+ "source": {
+  "suite": "spectral",
+  "repository": "https://github.com/stoplightio/spectral",
+  "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+  "file": "test-harness/scenarios/no-ruleset.scenario",
+  "case": "Ruleset is required for Spectral run linting"
+ },
+ "type": "cli",
+ "command": "{fast-lint} lint {document} --ignore-unknown-format",
+ "assets": {
+  "document": "type: string"
+ },
+ "expect": {
+  "match": "exact",
+  "stdout": null,
+  "stderr": "No ruleset has been found. Please provide a ruleset using the --ruleset CLI argument, or make sure your ruleset file matches .?spectral.(js|ya?ml|json)",
+  "status": 2
+ },
+ "spectral": {
+  "version": "6.17.1",
+  "stdout": "",
+  "stderr": "No ruleset has been found. Please provide a ruleset using the --ruleset CLI argument, or make sure your ruleset file matches .?spectral.(js|ya?ml|json)",
+  "status": 2
+ }
+}

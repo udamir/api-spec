@@ -1,0 +1,3089 @@
+{
+  "source": "Redocly CLI 2.87.0 (MIT)",
+  "cases": [
+    {
+      "id": "lint/assertion-string-property-min-length",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: List of pets\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n          content:\n            application/json:\n              schema:\n                type: object\n                required:\n                  - b\n                  - a\n                  - k\n                properties:\n                  a:\n                    type: string\n\n                  b:\n                    type: object\n                  k:\n                    type: string\n                    minLength: 2\n                  c:\n                    type: object\n                    required:\n                      - k\n                    properties:\n                      k:\n                        type: string\n",
+        "plugin.mjs": "export default function plugin() {\n  return {\n    id: 'local',\n    assertions: {\n      checkSchema: (_, opts, ctx) => {\n        const name = opts.required;\n\n        const rawValue = ctx.rawValue;\n        const errors = [];\n\n        if (Array.isArray(rawValue?.required) && rawValue?.properties) {\n          const required = rawValue?.required;\n          const properties = rawValue?.properties;\n\n          for (const item of required) {\n            if (properties[item] && properties[item].type === 'string') {\n              if (!properties[item][name]) {\n                errors.push({\n                  message: `Required property ${name} inside ${item} string property`,\n                  location: ctx.baseLocation,\n                });\n              }\n            }\n          }\n        }\n        return errors;\n      },\n    },\n  };\n}\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nplugins:\n  - ./plugin.mjs\nrules:\n  rule/minLength:\n    subject:\n      type: Schema\n    assertions:\n      local/checkSchema:\n        required: minLength\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/minLength",
+          "severity": "error",
+          "message": "rule/minLength failed because the Schema didn't meet the assertions: Required property minLength inside a string property",
+          "pointer": "#/paths/~1pet~1findByStatus/get/responses/200/content/application~1json/schema",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 31,
+            "col": 17
+          }
+        },
+        {
+          "ruleId": "rule/minLength",
+          "severity": "error",
+          "message": "rule/minLength failed because the Schema didn't meet the assertions: Required property minLength inside k string property",
+          "pointer": "#/paths/~1pet~1findByStatus/get/responses/200/content/application~1json/schema/properties/c",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 46,
+            "col": 21
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description:\n    $ref: ./description.md\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\ntags:\n  - name: test\n    description: Everything about your Pets.\n  - name: about\n    description: Everything about your Pets.\npaths:\n  /pet/findByStatus:\n    put:\n      tags:\n        - test\n        - about\n      operationId: exampleOne\n      summary: My resource\n      externalDocs:\n        description: 'Find more info here'\n        url: 'https://redocly-example.com'\n      requestBody:\n        content:\n          application/json:\n            schema:\n              type: 'object'\n              properties:\n                updated_at:\n                  type: string\n                name:\n                  type: string\n                  description: hooray\n      x-codeSamples:\n        - lang: 'C#'\n          source: |\n            PetStore.v1.Pet pet = new PetStore.v1.Pet();\n      responses:\n        '404':\n          description: summary example\n        '200':\n          description: summary example\n        '201':\n          description: summary example\n          content:\n            application/json:\n              schema:\n                type: 'object'\n                properties:\n                  updated_at:\n                    type: string\n                  created_at:\n                    type: string\n                  name:\n                    type: string\n                    description: hooray\n    get:\n      tags:\n        - about\n        - test\n      operationId: example\n      summary: My resource\n      description: description\n      responses:\n        '201':\n          description: Test description\n          content:\n            application/json:\n              schema:\n                type: 'object'\n                properties:\n                  status:\n                    type: boolean\n        '404':\n          description: application/json\n          content:\n            application/pdf:\n              schema:\n                type: string\n              examples:\n                credit-file-identity-address:\n                  summary: Credit file with fallback\n      x-codeSamples:\n        - lang: 'C#'\n          source: |\n            PetStore.v1.Pet pet = new PetStore.v1.Pet();\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/tag-description:\n    subject:\n      type: Tag\n      property: description\n    message: Tag description must be at least 13 characters and end with a full stop.\n    severity: error\n    assertions:\n      minLength: 13\n      pattern: /\\.$/\n  # property example\n  rule/path-item-get-defined:\n    subject:\n      type: PathItem\n      property: get\n    message: Every path item must have a GET operation.\n    assertions:\n      defined: true\n  rule/path-item-get-required:\n    subject:\n      type: PathItem\n    message: Every path item must have a GET operation.\n    assertions:\n      required:\n        - get\n  # contains example\n  rule/operation-tags-contains:\n    subject:\n      type: Operation\n      property: tags\n    message: Every operation must include documentation tags for each documented area\n    severity: error\n    assertions:\n      contains:\n        - test\n        - about\n  rule/tag-name-and-desc:\n    subject:\n      type: Tag\n      property:\n        - name\n        - description\n    message: Every tag must have a name and description.\n    assertions:\n      defined: true\n\n  # context example\n  rule/media-type-map-not-pdf:\n    subject:\n      type: MediaTypesMap\n    assertions:\n      disallowed: ['application/pdf']\n    message: Media type should not be pdf\n    where:\n      - subject:\n          type: Operation\n          filterOutParentKeys:\n            - put\n        assertions:\n          defined: true\n      - subject:\n          type: Response\n          filterInParentKeys: ['201', '200']\n          property: description\n        assertions:\n          defined: true\n\n  # enum example\n  rule/media-type-map-enum:\n    subject:\n      type: MediaTypesMap\n    message: Only application/json and application/pdf can be used\n    severity: error\n    assertions:\n      enum:\n        - application/json\n        - application/pdf\n\n  rule/operation-summary-suggest:\n    subject:\n      type: Operation\n      property: summary\n    message: Summary must be one of the predefined values\n    suggest:\n      - change to 'My resource'\n      - change to 'My collection'\n    severity: error\n    assertions:\n      enum:\n        - My resource\n        - My collection\n\n  # pattern example\n  rule/operation-summary-pattern:\n    subject:\n      type: Operation\n      property: summary\n    message: Summary should match a regex\n    severity: error\n    assertions:\n      pattern: /resource/\n  # casing\n  rule/operation-id-casing:\n    subject:\n      type: Operation\n      property: operationId\n    message: NamedExamples key must be in camelCase\n    severity: error\n    assertions:\n      casing: camelCase\n  # mutuallyExclusive example\n  rule/operation-mutually-exclusive:\n    subject:\n      type: Operation\n    message: 'Operation must not define both properties together: description and externalDocs'\n    severity: error\n    assertions:\n      mutuallyExclusive:\n        - description\n        - externalDocs\n  # mutuallyRequired example\n  rule/schema-properties-mutually-required:\n    subject:\n      type: SchemaProperties\n    assertions:\n      mutuallyRequired:\n        - created_at\n        - updated_at\n    message: The created_at and updated_at properties are mutually required\n    severity: error\n\n    where:\n      - subject:\n          type: Response\n        assertions:\n          defined: true\n\n  # mutuallyRequired example with context\n  rule/response-map-required-with-context:\n    subject:\n      type: Responses\n    assertions:\n      mutuallyRequired:\n        - '200'\n        - '201'\n    where:\n      - subject:\n          type: Operation\n          filterInParentKeys:\n            - put\n        assertions:\n          defined: true\n    message: Must mutually define 200 and 201 responses for PUT requests.\n    severity: error\n\n  # requireAny example\n  rule/operation-require-any-description-or-external:\n    subject:\n      type: Operation\n    message: 'Operation must have one of properties defined: description or externalDocs'\n    severity: error\n    assertions:\n      requireAny:\n        - description\n        - externalDocs\n\n  # disallowed example\n  rule/operation-disallowed:\n    subject:\n      type: Operation\n    message: x-code-samples and x-internal must not be defined\n    severity: error\n    assertions:\n      disallowed:\n        - x-code-samples\n        - x-internal\n\n  # defined example\n  rule/operation-defined:\n    subject:\n      type: Operation\n      property: x-codeSamples\n    message: x-codeSamples must be defined\n    severity: error\n    assertions:\n      defined: true\n\n  # nonEmpty example\n  rule/operation-non-empty:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary should not be empty\n    severity: error\n    assertions:\n      nonEmpty: true\n\n  # minLength example\n  rule/operation-min-length:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary must have minimum of 2 chars length\n    severity: error\n    assertions:\n      minLength: 2\n\n  # maxLength example\n  rule/operation-max-length:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary must have a maximum of 2 characters\n    severity: error\n    assertions:\n      maxLength: 20\n\n  # ref example\n  rule/ref:\n    subject:\n      type: PathItem\n    message: No refs on Path Items\n    severity: error\n    assertions:\n      ref: false\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-camel-case-twice",
+      "files": {
+        "openapi.yaml": "openapi: 3.0.0\ninfo:\n  description: Description\n  license:\n    name: MIT\n    url: example.com\ntags:\n  - name: sometag\n    description: sometag\nservers:\n  - url: https://redocly-example.com\nsecurity: []\npaths:\n  /someGet:\n    get:\n      operationId: operationIdGet\n      parameters:\n        - $ref: '#/components/parameters/header_Accept'\n      responses:\n        '200':\n          description: ''\n        '400':\n          description: ''\ncomponents:\n  parameters:\n    header_roleCode:\n      description: Some role description\n      name: roleCode\n      in: header\n      required: true\n      schema:\n        type: string\n    header_Accept:\n      name: Accept\n      in: header\n      description: Some header description\n      required: false\n      schema:\n        type: string\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/named-parameters-camelCase:\n    subject:\n      type: NamedParameters\n    message: Parameters must use camelCase\n    severity: warn\n    assertions:\n      casing: camelCase\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/named-parameters-camelCase",
+          "severity": "warn",
+          "message": "Parameters must use camelCase",
+          "pointer": "#/components/parameters/header_roleCode",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 26,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/named-parameters-camelCase",
+          "severity": "warn",
+          "message": "Parameters must use camelCase",
+          "pointer": "#/components/parameters/header_Accept",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 33,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-casing-camel-case-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: GetExampleId\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n    post:\n      operationId: PostExampleId\n      summary: summary example\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n\ncomponents:\n  parameters:\n    camelCase:\n      in: query\n      name: type\n      schema:\n        type: string\n    Wrong_casE:\n      in: query\n      name: per_page\n      schema:\n        type: integer\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/operation-get:\n    subject:\n      type: Operation\n      filterInParentKeys: [get]\n      property: operationId\n    assertions:\n      defined: true\n      casing: camelCase\n    message: Operation id for get operation should be camelCase\n\n  rule/operation-id-camel-case:\n    subject:\n      type: Operation\n      property: operationId\n    message: Operation id should be camelCase\n    assertions:\n      casing: camelCase\n\n  rule/camel-case-on-value:\n    subject:\n      type: NamedParameters\n    assertions:\n      casing: camelCase\n    message: Named Parameters should be camelCase\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operation-get",
+          "severity": "error",
+          "message": "Operation id for get operation should be camelCase",
+          "pointer": "#/paths/~1pet~1findByStatus/get/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/operation-id-camel-case",
+          "severity": "error",
+          "message": "Operation id should be camelCase",
+          "pointer": "#/paths/~1pet~1findByStatus/get/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/operation-id-camel-case",
+          "severity": "error",
+          "message": "Operation id should be camelCase",
+          "pointer": "#/paths/~1pet~1findByStatus/post/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 31,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/camel-case-on-value",
+          "severity": "error",
+          "message": "Named Parameters should be camelCase",
+          "pointer": "#/components/parameters/Wrong_casE",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 46,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-casing-kebab-case-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: GetExampleId\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n    post:\n      operationId: PostExampleId\n      summary: summary example\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/operation-get:\n    subject:\n      type: Operation\n      property: operationId\n      filterInParentKeys: [get]\n    assertions:\n      casing: kebab-case\n    message: Operation id should be kebab-case\n\n  rule/operation-id-kebab-case:\n    subject:\n      type: Operation\n      property: operationId\n    message: Operation id should be kebab-case\n    assertions:\n      casing: kebab-case\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operation-get",
+          "severity": "error",
+          "message": "Operation id should be kebab-case",
+          "pointer": "#/paths/~1pet~1findByStatus/get/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/operation-id-kebab-case",
+          "severity": "error",
+          "message": "Operation id should be kebab-case",
+          "pointer": "#/paths/~1pet~1findByStatus/get/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/operation-id-kebab-case",
+          "severity": "error",
+          "message": "Operation id should be kebab-case",
+          "pointer": "#/paths/~1pet~1findByStatus/post/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 31,
+            "col": 20
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-casing-pascal-case-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: get-ExampleId\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n    post:\n      operationId: post-ExampleId\n      summary: summary example\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/operation-get:\n    subject:\n      type: Operation\n      property: operationId\n      filterInParentKeys: [get]\n    assertions:\n      casing: PascalCase\n    message: Operation id should be PascalCase\n\n  rule/operation-id-pascal-case:\n    subject:\n      type: Operation\n      property: operationId\n    message: Operation id should be PascalCase\n    assertions:\n      casing: PascalCase\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operation-get",
+          "severity": "error",
+          "message": "Operation id should be PascalCase",
+          "pointer": "#/paths/~1pet~1findByStatus/get/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/operation-id-pascal-case",
+          "severity": "error",
+          "message": "Operation id should be PascalCase",
+          "pointer": "#/paths/~1pet~1findByStatus/get/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/operation-id-pascal-case",
+          "severity": "error",
+          "message": "Operation id should be PascalCase",
+          "pointer": "#/paths/~1pet~1findByStatus/post/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 31,
+            "col": 20
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-casing-snake-case-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: get_-ExampleId\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n    post:\n      operationId: post_-ExampleId\n      summary: summary example\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/operation-id-pascal-case:\n    subject:\n      type: Operation\n      property: operationId\n      filterInParentKeys: [get]\n    message: Operation id for get requests should be PascalCase\n    assertions:\n      casing: PascalCase\n\n  rule/operation-id-snake-case:\n    subject:\n      type: Operation\n      property: operationId\n    message: Operation id should be snake_case\n    assertions:\n      casing: snake_case\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operation-id-pascal-case",
+          "severity": "error",
+          "message": "Operation id for get requests should be PascalCase",
+          "pointer": "#/paths/~1pet~1findByStatus/get/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/operation-id-snake-case",
+          "severity": "error",
+          "message": "Operation id should be snake_case",
+          "pointer": "#/paths/~1pet~1findByStatus/get/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/operation-id-snake-case",
+          "severity": "error",
+          "message": "Operation id should be snake_case",
+          "pointer": "#/paths/~1pet~1findByStatus/post/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 31,
+            "col": 20
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-contains-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\ninfo:\n  title: Assertions contains e2e\n  version: 1.0.0\npaths:\n  /items:\n    get:\n      tags:\n        - pets\n      responses:\n        '200':\n          description: ok\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/operation-tags-contains:\n    subject:\n      type: Operation\n      property: tags\n    message: Operation tags must list every required tag name\n    severity: error\n    assertions:\n      contains:\n        - pets\n        - store\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operation-tags-contains",
+          "severity": "error",
+          "message": "Operation tags must list every required tag name",
+          "pointer": "#/paths/~1items/get/tags",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 9,
+            "col": 9
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-custom-function-options",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: List of pets\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n          content:\n            application/json:\n              schema:\n                type: 'string'\n        '404':\n          description: example description\n    post:\n      operationId: example-post\n      summary: summary looooong\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n          content:\n            application/json:\n              schema:\n                type: 'string'\n        '404':\n          description: example description\n",
+        "plugin.mjs": "export default async function plugin() {\n  return {\n    id: 'local',\n    assertions: {\n      checkWordsStarts: (value, opts, ctx) => {\n        const regexp = new RegExp(`^${opts.words.join('|')}`);\n        if (regexp.test(value)) {\n          return [];\n        }\n        return [\n          {\n            message: `Should start with one of ${opts.words.join(', ')}`,\n            location: ctx.baseLocation,\n          },\n        ];\n      },\n      checkWordsCount: (value, opts, ctx) => {\n        const words = value.split(' ');\n        if (words.length >= opts.min) {\n          return [];\n        }\n        return [\n          {\n            message: `Should have at least ${opts.min} words`,\n            location: ctx.baseLocation,\n          },\n        ];\n      },\n    },\n  };\n}\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nplugins:\n  - ./plugin.mjs\nrules:\n  rule/operation-summary-length-custom:\n    subject:\n      type: Operation\n      property: summary\n    message: Custom message {{problems}}\n    assertions:\n      minLength: 16\n      local/checkWordsStarts:\n        words:\n          - Create\n          - Retrieve\n          - Merge\n          - Delete\n          - List\n          - Upsert\n          - Update\n          - Approve\n          - Reject\n      local/checkWordsCount:\n        min: 3\n\n  rule/operation-summary-length:\n    subject:\n      type: Operation\n      property: summary\n    assertions:\n      minLength: 16\n      local/checkWordsStarts:\n        words:\n          - Create\n          - Retrieve\n          - Merge\n          - Delete\n          - List\n          - Upsert\n          - Update\n          - Approve\n          - Reject\n      local/checkWordsCount:\n        min: 3\n\n  rule/operation-summary-length-with-where:\n    where:\n      - subject:\n          type: Operation\n          property: summary\n        assertions:\n          local/checkWordsCount:\n            min: 3\n    subject:\n      type: Schema\n      property: type\n    assertions:\n      defined: true\n      const: integer\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operation-summary-length-custom",
+          "severity": "error",
+          "message": "Custom message Should have at least 16 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/get/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/operation-summary-length",
+          "severity": "error",
+          "message": "rule/operation-summary-length failed because the Operation summary didn't meet the assertions: Should have at least 16 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/get/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/operation-summary-length-with-where",
+          "severity": "error",
+          "message": "rule/operation-summary-length-with-where failed because the Schema type didn't meet the assertions: \"string\" should be equal \"integer\"",
+          "pointer": "#/paths/~1pet~1findByStatus/get/responses/200/content/application~1json/schema/type",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 31,
+            "col": 23
+          }
+        },
+        {
+          "ruleId": "rule/operation-summary-length-custom",
+          "severity": "error",
+          "message": "Custom message \n- Should start with one of Create, Retrieve, Merge, Delete, List, Upsert, Update, Approve, Reject\n- Should have at least 3 words",
+          "pointer": "#/paths/~1pet~1findByStatus/post/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 36,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/operation-summary-length",
+          "severity": "error",
+          "message": "rule/operation-summary-length failed because the Operation summary didn't meet the assertions: \n- Should start with one of Create, Retrieve, Merge, Delete, List, Upsert, Update, Approve, Reject\n- Should have at least 3 words",
+          "pointer": "#/paths/~1pet~1findByStatus/post/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 36,
+            "col": 16
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-defined-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n          content:\n            application/json:\n              schema:\n                type: 'string'\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/response-content-defined:\n    subject:\n      type: Response\n      property: content\n      filterOutParentKeys: ['204']\n    message: Response content should be defined\n    assertions:\n      defined: true\n  rule/operation-security:\n    subject:\n      type: Operation\n      property: security\n    message: Operation security should be defined\n    assertions:\n      defined: true\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operation-security",
+          "severity": "error",
+          "message": "Operation security should be defined",
+          "pointer": "#/paths/~1pet~1findByStatus/get/security",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/response-content-defined",
+          "severity": "error",
+          "message": "Response content should be defined",
+          "pointer": "#/paths/~1pet~1findByStatus/get/responses/404/content",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 33,
+            "col": 11
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-enum-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/operation-summary-value:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary value should be among of predefined values\n    suggest:\n      - test summary\n      - test example\n    assertions:\n      enum:\n        - test summary\n        - test example\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operation-summary-value",
+          "severity": "error",
+          "message": "Operation summary value should be among of predefined values",
+          "pointer": "#/paths/~1pet~1findByStatus/get/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 16
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-enum-on-keys-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n          content:\n            application/json:\n              schema:\n                type: array\n                items:\n                  $ref: '#/components/schemas/Dog'\n            application/xml:\n              schema:\n                type: array\n                items:\n                  $ref: '#/components/schemas/Dog'\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/media-type-application-json:\n    subject:\n      type: MediaTypesMap\n    message: Only application/json can be used\n    assertions:\n      enum:\n        - application/json\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/media-type-application-json",
+          "severity": "error",
+          "message": "Only application/json can be used",
+          "pointer": "#/paths/~1pet~1findByStatus/get/responses/200/content/application~1xml",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 34,
+            "col": 13
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\nsecurity: []\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\ntags:\n  - name: test\n    description: Description.\n  - name: about\n    description: Everything about your Pets\n  - name: Without description\npaths:\n  /pet/findByStatus:\n    put:\n      operationId: exampleOne\n      summary: My resource\n      description: summary example\n      externalDocs:\n        description: 'Find more info here'\n        url: 'https://redocly-example.com'\n      requestBody:\n        content:\n          application/json:\n            schema:\n              type: 'object'\n              properties:\n                updated_at:\n                  type: string\n                name:\n                  type: string\n                  description: hooray\n      responses:\n        '404':\n          description: summary example\n        '201':\n          description: summary example\n          content:\n            application/pdf:\n              schema:\n                type: 'object'\n                properties:\n                  created_at:\n                    type: string\n                  name:\n                    type: string\n                    description: hooray\n    post:\n      operationId: EXAMPLE\n      summary: ''\n      responses:\n        '201':\n          description: Test description\n          content:\n            application/pdf:\n              schema:\n                type: 'object'\n                properties:\n                  status:\n                    type: boolean\n        '404':\n          description: application/json\n          content:\n            application/pdf:\n              schema:\n                type: string\n              examples:\n                credit-file-identity-address:\n                  summary: Credit file with fallback\n      x-code-samples:\n        - lang: 'C#'\n          source: |\n            PetStore.v1.Pet pet = new PetStore.v1.Pet();\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/tag-description-pattern:\n    subject:\n      type: Tag\n      property: description\n    message: Tag description must be at least 13 characters and end with a full stop.\n    severity: error\n    assertions:\n      minLength: 13\n      pattern: /\\.$/\n  # property example\n  rule/path-item-get-defined:\n    subject:\n      type: PathItem\n      property: get\n    message: Every path item must have a GET operation.\n    assertions:\n      defined: true\n  rule/path-item-get-required:\n    subject:\n      type: PathItem\n    message: Every path item must have a GET(required) operation.\n    assertions:\n      required:\n        - get\n  rule/tag-name-and-desc:\n    subject:\n      type: Tag\n      property:\n        - name\n        - description\n    message: Every tag must have a name and description.\n    assertions:\n      defined: true\n  # context example\n  rule/operation-w-context:\n    subject:\n      type: MediaTypesMap\n    where:\n      - subject:\n          type: Operation\n          filterOutParentKeys:\n            - put\n        assertions:\n          defined: true\n      - subject:\n          type: Response\n          filterInParentKeys: ['201', '200']\n        assertions:\n          defined: true\n    assertions:\n      disallowed: ['application/pdf']\n    message: Media type should not be pdf\n\n  # enum example\n  rule/media-type-pdf:\n    subject:\n      type: MediaTypesMap\n    message: Only application/pdf can be used\n    severity: error\n    assertions:\n      enum:\n        - application/pdf\n  rule/operation-summary-suggest:\n    subject:\n      type: Operation\n      property: summary\n    message: Summary must be one of the predefined values\n    suggest:\n      - change to 'My resource'\n      - change to 'My collection'\n    severity: error\n    assertions:\n      enum:\n        - My resource\n        - My collection\n  # pattern example\n  rule/operation-summary-pattern:\n    subject:\n      type: Operation\n      property: summary\n    message: Summary should match a regex\n    severity: error\n    assertions:\n      pattern: /resource/\n  # casing\n  rule/operation-id-camel-case:\n    subject:\n      type: Operation\n      property: operationId\n    message: NamedExamples key must be in camelCase\n    severity: error\n    assertions:\n      casing: camelCase\n  # mutuallyExclusive example\n  rule/operation-mutually-exclusive:\n    subject:\n      type: Operation\n    message: 'Operation must not define both properties together: description and externalDocs'\n    severity: error\n    assertions:\n      mutuallyExclusive:\n        - description\n        - externalDocs\n  # mutuallyRequired example\n  rule/operation-mutually-required:\n    subject:\n      type: SchemaProperties\n    where:\n      - subject:\n          type: Response\n        assertions:\n          defined: true\n    message: The created_at and updated_at properties are mutually required\n    severity: error\n    assertions:\n      mutuallyRequired:\n        - created_at\n        - updated_at\n  # mutuallyRequired example with context\n  rule/operation-mutually-required-w-context:\n    subject:\n      type: Responses\n    where:\n      - subject:\n          type: Operation\n          filterInParentKeys:\n            - put\n        assertions:\n          defined: true\n    message: Must mutually define 200 and 201 responses for PUT requests.\n    severity: error\n    assertions:\n      mutuallyRequired:\n        - '200'\n        - '201'\n  # disallowed example\n  rule/operation-disallowed:\n    subject:\n      type: Operation\n    message: x-code-samples and x-internal must not be defined\n    severity: error\n    assertions:\n      disallowed:\n        - x-code-samples\n        - x-internal\n  # defined example\n  rule/operation-x-code-samples-defined:\n    subject:\n      type: Operation\n      property: x-codeSamples\n    message: x-codeSamples must be defined\n    severity: error\n    assertions:\n      defined: true\n  # undefined example\n  rule/operation-x-code-samples-undefined:\n    subject:\n      type: Operation\n      property: x-code-samples\n    message: x-code-samples is deprecated\n    suggest:\n      - x-codeSamples instead of x-code-samples\n    severity: error\n    assertions:\n      defined: false\n  # nonEmpty example\n  rule/operation-summary-non-empty:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary should not be empty\n    severity: error\n    assertions:\n      nonEmpty: true\n  # minLength example\n  rule/operation-summary-min-length:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary must have minimum of 2 chars length\n    severity: error\n    assertions:\n      minLength: 2\n  # maxLength example\n  rule/operation-summary-max-length:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary must have a maximum of 2 characters\n    severity: error\n    assertions:\n      maxLength: 2\n  # Example map subject example\n  rule/exampleMap:\n    subject:\n      type: ExamplesMap\n    message: Examples names must use camelCase\n    assertions:\n      casing: camelCase\n    severity: error\n  # any subject type example\n  rule/anyType:\n    subject:\n      type: any\n      property: description\n    assertions:\n      minLength: 50\n    severity: error\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/info/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 10,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/tags/0/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 18,
+            "col": 18
+          }
+        },
+        {
+          "ruleId": "rule/tag-description-pattern",
+          "severity": "error",
+          "message": "Tag description must be at least 13 characters and end with a full stop.",
+          "pointer": "#/tags/0/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 18,
+            "col": 18
+          }
+        },
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/tags/1/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 18
+          }
+        },
+        {
+          "ruleId": "rule/tag-description-pattern",
+          "severity": "error",
+          "message": "Tag description must be at least 13 characters and end with a full stop.",
+          "pointer": "#/tags/1/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 18
+          }
+        },
+        {
+          "ruleId": "rule/tag-name-and-desc",
+          "severity": "error",
+          "message": "Every tag must have a name and description.",
+          "pointer": "#/tags/2/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 21,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/path-item-get-defined",
+          "severity": "error",
+          "message": "Every path item must have a GET operation.",
+          "pointer": "#/paths/~1pet~1findByStatus/get",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 24,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/path-item-get-required",
+          "severity": "error",
+          "message": "Every path item must have a GET(required) operation.",
+          "pointer": "#/paths/~1pet~1findByStatus",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 23,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/put/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 27,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/operation-mutually-exclusive",
+          "severity": "error",
+          "message": "Operation must not define both properties together: description and externalDocs",
+          "pointer": "#/paths/~1pet~1findByStatus/put",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 24,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/operation-x-code-samples-defined",
+          "severity": "error",
+          "message": "x-codeSamples must be defined",
+          "pointer": "#/paths/~1pet~1findByStatus/put/x-codeSamples",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 25,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/operation-summary-max-length",
+          "severity": "error",
+          "message": "Operation summary must have a maximum of 2 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/put/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 26,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/put/externalDocs/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 29,
+            "col": 22
+          }
+        },
+        {
+          "ruleId": "rule/media-type-pdf",
+          "severity": "error",
+          "message": "Only application/pdf can be used",
+          "pointer": "#/paths/~1pet~1findByStatus/put/requestBody/content/application~1json",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 33,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/put/requestBody/content/application~1json/schema/properties/name/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 41,
+            "col": 32
+          }
+        },
+        {
+          "ruleId": "rule/operation-mutually-required-w-context",
+          "severity": "error",
+          "message": "Must mutually define 200 and 201 responses for PUT requests.",
+          "pointer": "#/paths/~1pet~1findByStatus/put/responses",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 42,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/put/responses/201/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 46,
+            "col": 24
+          }
+        },
+        {
+          "ruleId": "rule/operation-mutually-required",
+          "severity": "error",
+          "message": "The created_at and updated_at properties are mutually required",
+          "pointer": "#/paths/~1pet~1findByStatus/put/responses/201/content/application~1pdf/schema/properties",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 51,
+            "col": 17
+          }
+        },
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/put/responses/201/content/application~1pdf/schema/properties/name/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 56,
+            "col": 34
+          }
+        },
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/put/responses/404/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 44,
+            "col": 24
+          }
+        },
+        {
+          "ruleId": "rule/operation-summary-suggest",
+          "severity": "error",
+          "message": "Summary must be one of the predefined values",
+          "pointer": "#/paths/~1pet~1findByStatus/post/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 59,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/operation-summary-pattern",
+          "severity": "error",
+          "message": "Summary should match a regex",
+          "pointer": "#/paths/~1pet~1findByStatus/post/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 59,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/operation-id-camel-case",
+          "severity": "error",
+          "message": "NamedExamples key must be in camelCase",
+          "pointer": "#/paths/~1pet~1findByStatus/post/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 58,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/operation-disallowed",
+          "severity": "error",
+          "message": "x-code-samples and x-internal must not be defined",
+          "pointer": "#/paths/~1pet~1findByStatus/post/x-code-samples",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 79,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/operation-x-code-samples-defined",
+          "severity": "error",
+          "message": "x-codeSamples must be defined",
+          "pointer": "#/paths/~1pet~1findByStatus/post/x-codeSamples",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 58,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/operation-x-code-samples-undefined",
+          "severity": "error",
+          "message": "x-code-samples is deprecated",
+          "pointer": "#/paths/~1pet~1findByStatus/post/x-code-samples",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 80,
+            "col": 9
+          }
+        },
+        {
+          "ruleId": "rule/operation-summary-non-empty",
+          "severity": "error",
+          "message": "Operation summary should not be empty",
+          "pointer": "#/paths/~1pet~1findByStatus/post/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 59,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/operation-summary-min-length",
+          "severity": "error",
+          "message": "Operation summary must have minimum of 2 chars length",
+          "pointer": "#/paths/~1pet~1findByStatus/post/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 59,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/post/responses/201/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 62,
+            "col": 24
+          }
+        },
+        {
+          "ruleId": "rule/operation-w-context",
+          "severity": "error",
+          "message": "Media type should not be pdf",
+          "pointer": "#/paths/~1pet~1findByStatus/post/responses/201/content/application~1pdf",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 64,
+            "col": 13
+          }
+        },
+        {
+          "ruleId": "rule/anyType",
+          "severity": "error",
+          "message": "rule/anyType failed because the any description didn't meet the assertions: Should have at least 50 characters",
+          "pointer": "#/paths/~1pet~1findByStatus/post/responses/404/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 71,
+            "col": 24
+          }
+        },
+        {
+          "ruleId": "rule/exampleMap",
+          "severity": "error",
+          "message": "Examples names must use camelCase",
+          "pointer": "#/paths/~1pet~1findByStatus/post/responses/404/content/application~1pdf/examples/credit-file-identity-address",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 77,
+            "col": 17
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-list-types",
+      "files": {
+        "openapi.yaml": "openapi: '3.0.0'\ninfo:\n  version: 1.0.0\n  title: Swagger Petstore\n  description: test\n  license:\n    name: MIT\n    url: https://opensource.org/licenses/MIT\nservers: #ServerList\n  - url: http://petstore.swagger.io:{Port}/v1\n    variables:\n      Port:\n        enum:\n          - '8443'\n          - '443'\n        default: '8443'\nsecurity: [] # SecurityRequirementList\ntags: # TagList\n  - name: pets\n    description: Test description\n  - name: store\n    description: Access to Petstore orders\npaths:\n  /pets:\n    get:\n      summary: List all pets\n      operationId: list_pets\n      tags:\n        - pets\n      parameters:\n        - name: Accept-Language\n          in: header\n          description: 'The language you prefer for messages. Supported values are en-AU, en-CA, en-GB, en-US'\n          example: en-US\n          required: false\n          schema:\n            type: string\n            default: en-AU\n      responses:\n        '200':\n          description: An paged array of pets\n          headers:\n            x-next:\n              description: A link to the next page of responses\n              schema:\n                type: string\n          content:\n            application/json:\n              encoding:\n                historyMetadata:\n                  contentType: application/json; charset=utf-8\n          links:\n            address:\n              operationId: getUserAddress\n              parameters:\n                userId: $request.path.id\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nextends: []\nrules:\n  rule/TagList:\n    subject:\n      type: TagList\n    assertions:\n      defined: false\n\n  rule/ServerList:\n    subject:\n      type: ServerList\n    assertions:\n      maxLength: 0\n\n  rule/SecurityRequirementList:\n    subject:\n      type: SecurityRequirementList\n    assertions:\n      minLength: 1\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/ServerList",
+          "severity": "error",
+          "message": "rule/ServerList failed because the ServerList didn't meet the assertions: Should have at most 0 characters",
+          "pointer": "#/servers",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 10,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/SecurityRequirementList",
+          "severity": "error",
+          "message": "rule/SecurityRequirementList failed because the SecurityRequirementList didn't meet the assertions: Should have at least 1 characters",
+          "pointer": "#/security",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 17,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/TagList",
+          "severity": "error",
+          "message": "rule/TagList failed because the TagList didn't meet the assertions: Should be not defined",
+          "pointer": "#/tags",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 3
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-map-types",
+      "files": {
+        "openapi.yaml": "openapi: '3.0.0'\ninfo:\n  version: 1.0.0\n  title: Swagger Petstore\n  description: test\n  license:\n    name: MIT\n    url: https://opensource.org/licenses/MIT\nservers:\n  - url: http://petstore.swagger.io:{Port}/v1\n    variables: # ServerVariablesMap\n      Port:\n        enum:\n          - '8443'\n          - '443'\n        default: '8443'\npaths:\n  /pets:\n    get:\n      summary: List all pets\n      operationId: list_pets\n      tags:\n        - pets\n      responses:\n        '200':\n          description: An paged array of pets\n          headers: # HeadersMap\n            x-next:\n              description: A link to the next page of responses\n              schema:\n                type: string\n          content:\n            application/json:\n              encoding: # EncodingMap\n                historyMetadata:\n                  contentType: application/json; charset=utf-8\n          links: # LinksMap\n            address:\n              operationId: getUserAddress\n              parameters:\n                userId: $request.path.id\n      callbacks: # CallbacksMap\n        myCallback:\n          '{$request.query.queryUrl}':\n            post:\n              responses:\n                '200':\n                  description: callback successfully processed\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/headerMap:\n    subject:\n      type: HeadersMap\n      property: x-next\n    assertions:\n      defined: false\n\n  rule/encodingMap:\n    subject:\n      type: EncodingMap\n    assertions:\n      casing: kebab-case\n\n  rule/linkMap:\n    subject:\n      type: LinksMap\n    assertions:\n      pattern: /^pet/\n\n  rule/serverVariableMap:\n    subject:\n      type: ServerVariablesMap\n    assertions:\n      casing: flatcase\n\n  rule/callbackMap:\n    subject:\n      type: CallbacksMap\n    assertions:\n      casing: snake_case\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/serverVariableMap",
+          "severity": "error",
+          "message": "rule/serverVariableMap failed because the ServerVariablesMap didn't meet the assertions: \"Port\" should use flatcase",
+          "pointer": "#/servers/0/variables/Port",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 12,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/headerMap",
+          "severity": "error",
+          "message": "rule/headerMap failed because the HeadersMap x-next didn't meet the assertions: Should be not defined",
+          "pointer": "#/paths/~1pets/get/responses/200/headers/x-next",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 29,
+            "col": 15
+          }
+        },
+        {
+          "ruleId": "rule/encodingMap",
+          "severity": "error",
+          "message": "rule/encodingMap failed because the EncodingMap didn't meet the assertions: \"historyMetadata\" should use kebab-case",
+          "pointer": "#/paths/~1pets/get/responses/200/content/application~1json/encoding/historyMetadata",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 35,
+            "col": 17
+          }
+        },
+        {
+          "ruleId": "rule/linkMap",
+          "severity": "error",
+          "message": "rule/linkMap failed because the LinksMap didn't meet the assertions: \"address\" should match a regex /^pet/",
+          "pointer": "#/paths/~1pets/get/responses/200/links/address",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 38,
+            "col": 13
+          }
+        },
+        {
+          "ruleId": "rule/callbackMap",
+          "severity": "error",
+          "message": "rule/callbackMap failed because the CallbacksMap didn't meet the assertions: \"myCallback\" should use snake_case",
+          "pointer": "#/paths/~1pets/get/callbacks/myCallback",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 43,
+            "col": 9
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-match-parent-keys",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: getExample\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n    post:\n      operationId: postExample\n      x-test: false\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n    put:\n      operationId: putExample\n      x-test: true\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n    patch:\n      operationId: putExample\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nrules:\n  rule/match-parent-keys-with-defined:\n    subject:\n      type: Operation\n      matchParentKeys: /^p/\n      property: x-test\n    assertions:\n      defined: true\n      const: true\n\n  rule/match-parent-keys-example-without-defined:\n    subject:\n      type: Operation\n      matchParentKeys: /^p/\n      property: x-test\n    assertions:\n      const: true\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/match-parent-keys-with-defined",
+          "severity": "error",
+          "message": "rule/match-parent-keys-with-defined failed because the Operation x-test didn't meet the assertions: false should be equal true",
+          "pointer": "#/paths/~1pet~1findByStatus/post/x-test",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 27,
+            "col": 15
+          }
+        },
+        {
+          "ruleId": "rule/match-parent-keys-example-without-defined",
+          "severity": "error",
+          "message": "rule/match-parent-keys-example-without-defined failed because the Operation x-test didn't meet the assertions: false should be equal true",
+          "pointer": "#/paths/~1pet~1findByStatus/post/x-test",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 27,
+            "col": 15
+          }
+        },
+        {
+          "ruleId": "rule/match-parent-keys-with-defined",
+          "severity": "error",
+          "message": "rule/match-parent-keys-with-defined failed because the Operation x-test didn't meet the assertions: Should be defined",
+          "pointer": "#/paths/~1pet~1findByStatus/patch/x-test",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 42,
+            "col": 7
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-max-length-array-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/tags-max-length:\n    subject:\n      type: Operation\n      property: tags\n    message: Operation tags should have maximum 2 items\n    assertions:\n      maxLength: 2\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/tags-max-length",
+          "severity": "error",
+          "message": "Operation tags should have maximum 2 items",
+          "pointer": "#/paths/~1pet~1findByStatus/get/tags",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 22,
+            "col": 9
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-max-length-string-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/description-max-length:\n    subject:\n      type: Info\n      property: description\n    message: Info description should be maximum 10 chars length\n    assertions:\n      maxLength: 10\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/description-max-length",
+          "severity": "error",
+          "message": "Info description should be maximum 10 chars length",
+          "pointer": "#/info/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 9,
+            "col": 16
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-message-placeholders",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n    post:\n      operationId: createPet\n      summary: Create a pet\n      responses:\n        '201':\n          description: Created\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nrules:\n  # Test {{pointer}} placeholder\n  rule/test-pointer-placeholder:\n    subject:\n      type: Operation\n      filterInParentKeys:\n        - post\n    message: 'POST operation missing requestBody at {{pointer}}'\n    assertions:\n      required:\n        - requestBody\n\n  # Test {{nodeType}} placeholder\n  rule/test-subject-placeholder:\n    subject:\n      type: Operation\n      property: description\n    message: 'The {{nodeType}} type must have a description property'\n    assertions:\n      defined: true\n\n  # Test {{property}} placeholder\n  rule/test-property-placeholder:\n    subject:\n      type: Operation\n      property: deprecated\n    message: 'The property \"{{property}}\" should be defined'\n    assertions:\n      defined: true\n\n  # Test {{assertionName}} placeholder\n  rule/test-assertion-name-placeholder:\n    subject:\n      type: Operation\n      property: summary\n    message: 'Rule {{assertionName}} failed - summary too short'\n    assertions:\n      minLength: 50\n\n  # Test multiple placeholders together\n  rule/test-multiple-placeholders:\n    subject:\n      type: Operation\n      filterInParentKeys:\n        - post\n    message: 'Rule {{assertionName}} failed: {{nodeType}} at {{pointer}} - {{problems}}'\n    assertions:\n      required:\n        - requestBody\n\n  # Test that existing {{problems}} placeholder still works\n  rule/test-problems-placeholder:\n    subject:\n      type: Operation\n    message: 'Custom error: {{problems}}'\n    assertions:\n      required:\n        - security\n\n  # Test {{file}} placeholder\n  rule/test-file-placeholder:\n    subject:\n      type: Operation\n      filterInParentKeys:\n        - post\n    message: 'Error in file {{file}} at {{pointer}}'\n    assertions:\n      required:\n        - requestBody\n\n  # Test {{key}} placeholder\n  rule/test-key-placeholder:\n    subject:\n      type: Operation\n      filterInParentKeys:\n        - post\n    message: 'Error in file {{file}} at {{pointer}} with key \"{{key}}\"'\n    assertions:\n      required:\n        - requestBody\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/test-subject-placeholder",
+          "severity": "error",
+          "message": "The Operation type must have a description property",
+          "pointer": "#/paths/~1pet~1findByStatus/get/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/test-property-placeholder",
+          "severity": "error",
+          "message": "The property \"deprecated\" should be defined",
+          "pointer": "#/paths/~1pet~1findByStatus/get/deprecated",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/test-assertion-name-placeholder",
+          "severity": "error",
+          "message": "Rule rule/test-assertion-name-placeholder failed - summary too short",
+          "pointer": "#/paths/~1pet~1findByStatus/get/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/test-problems-placeholder",
+          "severity": "error",
+          "message": "Custom error: security is required",
+          "pointer": "#/paths/~1pet~1findByStatus/get",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 18,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/test-pointer-placeholder",
+          "severity": "error",
+          "message": "POST operation missing requestBody at #/paths/~1pet~1findByStatus/post",
+          "pointer": "#/paths/~1pet~1findByStatus/post",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 30,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/test-subject-placeholder",
+          "severity": "error",
+          "message": "The Operation type must have a description property",
+          "pointer": "#/paths/~1pet~1findByStatus/post/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 31,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/test-property-placeholder",
+          "severity": "error",
+          "message": "The property \"deprecated\" should be defined",
+          "pointer": "#/paths/~1pet~1findByStatus/post/deprecated",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 31,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/test-assertion-name-placeholder",
+          "severity": "error",
+          "message": "Rule rule/test-assertion-name-placeholder failed - summary too short",
+          "pointer": "#/paths/~1pet~1findByStatus/post/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 32,
+            "col": 16
+          }
+        },
+        {
+          "ruleId": "rule/test-multiple-placeholders",
+          "severity": "error",
+          "message": "Rule rule/test-multiple-placeholders failed: Operation at #/paths/~1pet~1findByStatus/post - requestBody is required",
+          "pointer": "#/paths/~1pet~1findByStatus/post",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 30,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/test-problems-placeholder",
+          "severity": "error",
+          "message": "Custom error: security is required",
+          "pointer": "#/paths/~1pet~1findByStatus/post",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 30,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/test-file-placeholder",
+          "severity": "error",
+          "message": "Error in file openapi.yaml at #/paths/~1pet~1findByStatus/post",
+          "pointer": "#/paths/~1pet~1findByStatus/post",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 30,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/test-key-placeholder",
+          "severity": "error",
+          "message": "Error in file openapi.yaml at #/paths/~1pet~1findByStatus/post with key \"post\"",
+          "pointer": "#/paths/~1pet~1findByStatus/post",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 30,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-min-length-array-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/tags-min-length:\n    subject:\n      type: Operation\n      property: tags\n    message: Operation tags should have minimum 4 items\n    assertions:\n      minLength: 4\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/tags-min-length",
+          "severity": "error",
+          "message": "Operation tags should have minimum 4 items",
+          "pointer": "#/paths/~1pet~1findByStatus/get/tags",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 22,
+            "col": 9
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-min-length-string-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/description-min-length:\n    subject:\n      type: Info\n      property: description\n    message: Info description should be minimum 20 chars length\n    assertions:\n      minLength: 20\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/description-min-length",
+          "severity": "error",
+          "message": "Info description should be minimum 20 chars length",
+          "pointer": "#/info/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 9,
+            "col": 16
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-mutually-exclusive-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/path-item-mutually-exclusive:\n    where:\n      - subject:\n          type: PathItem\n          property: get\n        assertions:\n          defined: true\n    subject:\n      type: Operation\n    message: Operation should not have summary and tags fields simultaneously\n    assertions:\n      mutuallyExclusive:\n        - summary\n        - tags\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/path-item-mutually-exclusive",
+          "severity": "error",
+          "message": "Operation should not have summary and tags fields simultaneously",
+          "pointer": "#/paths/~1pet~1findByStatus/get",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 18,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-mutually-required-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/path-item-mutually-required:\n    where:\n      - subject:\n          type: PathItem\n          property: get\n        assertions:\n          defined: true\n    subject:\n      type: Operation\n    message: Operation should have summary and security fields simultaneously\n    assertions:\n      mutuallyRequired:\n        - summary\n        - security\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/path-item-mutually-required",
+          "severity": "error",
+          "message": "Operation should have summary and security fields simultaneously",
+          "pointer": "#/paths/~1pet~1findByStatus/get",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 18,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-non-empty-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary:\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/summary-non-empty:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary should not be empty\n    assertions:\n      nonEmpty: true\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/summary-non-empty",
+          "severity": "error",
+          "message": "Operation summary should not be empty",
+          "pointer": "#/paths/~1pet~1findByStatus/get/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 7
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-non-empty-off",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary:\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/summary-non-empty:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary should not be empty\n    assertions:\n      nonEmpty: true\n    severity: off\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-non-empty-warn",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary:\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/summary-non-empty:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary should not be empty\n    assertions:\n      nonEmpty: true\n    severity: warn\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/summary-non-empty",
+          "severity": "warn",
+          "message": "Operation summary should not be empty",
+          "pointer": "#/paths/~1pet~1findByStatus/get/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 7
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-pattern-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/summary-pattern:\n    subject:\n      type: Operation\n      property: summary\n    assertions:\n      pattern: '/test/'\n      notPattern: /summary/\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/summary-pattern",
+          "severity": "error",
+          "message": "rule/summary-pattern failed because the Operation summary didn't meet the assertions: \n- \"summary example\" should match a regex /test/\n- \"summary example\" should not match a regex /summary/",
+          "pointer": "#/paths/~1pet~1findByStatus/get/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 16
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-pattern-report-location",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\npaths:\n  /one:\n    description: A correct path item name\n    get:\n      parameters:\n        - name: Correct\n          in: header\n        - name: Wrong\n          in: header\n  /two/test:\n    description: A wrong path item name\n  /two/ref:\n    $ref: '#/components/paths/'\ncomponents:\n  pathItems:\n    ReferencedPathItem:\n      description: Referenced from a wrong path item name\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/restful-paths:\n    subject:\n      type: Paths\n    assertions:\n      notPattern: '/[^{/}]+/[^{/}]+/'\n    message: Two consecutive path segments don't have a variable\n\n  rule/parameters-name:\n    subject:\n      type: Parameter\n      property: name\n    assertions:\n      pattern: /Correct/\n    message: Parameters name should contain the `Correct` word\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/restful-paths",
+          "severity": "error",
+          "message": "Two consecutive path segments don't have a variable",
+          "pointer": "#/paths/~1two~1test",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 11,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/restful-paths",
+          "severity": "error",
+          "message": "Two consecutive path segments don't have a variable",
+          "pointer": "#/paths/~1two~1ref",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 13,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/parameters-name",
+          "severity": "error",
+          "message": "Parameters name should contain the `Correct` word",
+          "pointer": "#/paths/~1one/get/parameters/1/name",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 9,
+            "col": 17
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-pattern-with-object",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description.\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      responses:\n        '200':\n          description: example description.\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  id:\n                    description: Will be use.\n                    type: string\n                  description:\n                    description: Some description.\n                    type: string\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nrules:\n  rule/no-description-future-past:\n    subject:\n      type: any\n      property: description\n    assertions:\n      pattern: /(\\.)$/\n      notPattern: /(was|will|were)/i\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/no-description-future-past",
+          "severity": "error",
+          "message": "rule/no-description-future-past failed because the any description didn't meet the assertions: \"Will be use.\" should not match a regex /(was|will|were)/i",
+          "pointer": "#/paths/~1pet~1findByStatus/get/responses/200/content/application~1json/schema/properties/id/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 29,
+            "col": 34
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-patternProperties",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\ninfo: {}\npaths:\n  /test:\n    get:\n      responses:\n        default:\n          description: test\n          content:\n            application/json:\n              schema:\n                $ref: schema.json\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/response-in-snake_case:\n    subject:\n      type: SchemaProperties\n    assertions:\n      casing: snake_case\n",
+        "schema.json": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"incorrectlyNamedProperty\": {\n      \"type\": \"string\"\n    },\n    \"a_property_in_snake_case\": {\n      \"type\": \"string\"\n    }\n  },\n  \"patternProperties\": {\n    \"^.+$\": {\n      \"type\": \"string\"\n    }\n  }\n}\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/response-in-snake_case",
+          "severity": "error",
+          "message": "rule/response-in-snake_case failed because the SchemaProperties didn't meet the assertions: \"incorrectlyNamedProperty\" should use snake_case",
+          "pointer": "#/properties/incorrectlyNamedProperty",
+          "source": "schema.json",
+          "reportOnKey": true,
+          "start": {
+            "line": 4,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-property-key-not-allowed",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\ncomponents:\n  schemas:\n    Test:\n      type: string\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/not-allowed-property:\n    subject:\n      type: Schema\n      property: type # this is not allowed with the `disallowed` assertion\n    assertions:\n      disallowed:\n        - string\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [],
+      "error": "rule/not-allowed-property: The 'disallowed' assertion can't be used on properties. Please remove the 'property' key."
+    },
+    {
+      "id": "lint/assertions-property-key-required",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\ncomponents:\n  schemas:\n    Test:\n      type: string\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/required-property:\n    subject:\n      type: Schema\n      # Missing the 'property' key\n    assertions:\n      nonEmpty: true\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [],
+      "error": "rule/required-property: The 'nonEmpty' assertion can't be used on all keys. Please provide a single property."
+    },
+    {
+      "id": "lint/assertions-query-in-parameters",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: GetExampleId\n      summary: summary example\n      parameters:\n        - name: statusId\n          in: query\n        - name: otherParam\n          in: query\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nrules:\n  rule/query-in-parameters:\n    where:\n      - subject:\n          type: Parameter\n          property: name\n        assertions:\n          const: statusId\n    subject:\n      type: Parameter\n      property: in\n    assertions:\n      const: path\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/query-in-parameters",
+          "severity": "error",
+          "message": "rule/query-in-parameters failed because the Parameter in didn't meet the assertions: \"query\" should be equal \"path\"",
+          "pointer": "#/paths/~1pet~1findByStatus/get/parameters/0/in",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 23,
+            "col": 15
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-ref-forbidden-error",
+      "files": {
+        "components/paths/Owners.yaml": "get:\n  summary: List all owners\n  operationId: listOwners\n  parameters:\n    - name: limit\n      in: query\n      description: How many items to return at one time (max 100)\n      required: false\n      schema:\n        type: integer\n        format: int\n  responses:\n    404:\n      description: test\n    200:\n      description: An paged array of owners\n      headers:\n        x-next:\n          description: A link to the next page of responses\n          schema:\n            type: string\n      content:\n        application/json:\n          schema:\n            properties:\n              id:\n                type: integer\n",
+        "components/schemas/Error.yaml": "required:\n  - code\n  - message\nproperties:\n  code:\n    type: integer\n    format: int32\n  message:\n    type: string\n",
+        "openapi.yaml": "openapi: '3.0.0'\ninfo:\n  version: 1.0.0\n  title: Swagger Petstore\n  description: Information about Petstore\n  license:\n    name: MIT\n    url: https://opensource.org/licenses/MIT\nservers:\n  - url: http://petstore.swagger.io/v1\npaths:\n  /pets:\n    get:\n      summary: List all pets\n      operationId: listPets\n      tags:\n        - pets\n      parameters:\n        - name: limit\n          in: query\n          description: How many items to return at one time (max 100)\n          required: false\n          schema:\n            type: integer\n            format: int\n      responses:\n        404:\n          description: test\n        200:\n          description: An paged array of pets\n          headers:\n            x-next:\n              description: A link to the next page of responses\n              schema:\n                type: string\n          content:\n            application/json:\n              schema:\n                properties:\n                  id:\n                    type: integer\n        default:\n          description: unexpected error\n          content:\n            application/json:\n              schema:\n                $ref: ./components/schemas/Error.yaml\n  /owners:\n    $ref: components/paths/Owners.yaml\ncomponents:\n  schemas:\n    Pet:\n      required:\n        - id\n        - name\n      properties:\n        id:\n          type: integer\n          format: int64\n        name:\n          type: string\n        tag:\n          type: string\n    Pets:\n      type: array\n      items:\n        $ref: '#/components/schemas/Pet'\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/ref-forbidden:\n    where:\n      - subject:\n          type: Response\n        assertions:\n          defined: true\n    subject:\n      type: MediaType\n      property: schema\n    message: Response MediaType schema should NOT have a ref\n    assertions:\n      ref: false\n  rule/ref-forbidden-no-property:\n    subject:\n      type: PathItem\n    message: PathItems should NOT should have a ref\n    assertions:\n      ref: false\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/ref-forbidden",
+          "severity": "error",
+          "message": "Response MediaType schema should NOT have a ref",
+          "pointer": "#/paths/~1pets/get/responses/default/content/application~1json/schema",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 47,
+            "col": 17
+          }
+        },
+        {
+          "ruleId": "rule/ref-forbidden-no-property",
+          "severity": "error",
+          "message": "PathItems should NOT should have a ref",
+          "pointer": "#/paths/~1owners",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 49,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-ref-pattern-error",
+      "files": {
+        "components/Vets.yaml": "get:\n  summary: List all Vets\n  parameters:\n    - name: limit\n      in: query\n      description: How many items to return at one time (max 100)\n      required: false\n      schema:\n        type: integer\n        format: int\n  responses:\n    404:\n      description: test\n    200:\n      description: An paged array of Vets\n      headers:\n        x-next:\n          description: A link to the next page of responses\n          schema:\n            type: string\n      content:\n        application/json:\n          schema:\n            properties:\n              id:\n                type: integer\n",
+        "components/paths/Owners.yaml": "get:\n  summary: List all owners\n  operationId: listOwners\n  parameters:\n    - name: limit\n      in: query\n      description: How many items to return at one time (max 100)\n      required: false\n      schema:\n        type: integer\n        format: int\n  responses:\n    404:\n      description: test\n    200:\n      description: An paged array of owners\n      headers:\n        x-next:\n          description: A link to the next page of responses\n          schema:\n            type: string\n      content:\n        application/json:\n          schema:\n            properties:\n              id:\n                type: integer\n",
+        "components/schemas/Error.yaml": "required:\n  - code\n  - message\nproperties:\n  code:\n    type: integer\n    format: int32\n  message:\n    type: string\n",
+        "openapi.yaml": "openapi: '3.0.0'\ninfo:\n  version: 1.0.0\n  title: Swagger Petstore\n  description: Information about Petstore\n  license:\n    name: MIT\n    url: https://opensource.org/licenses/MIT\nservers:\n  - url: http://petstore.swagger.io/v1\npaths:\n  /pets:\n    get:\n      summary: List all pets\n      operationId: listPets\n      tags:\n        - pets\n      parameters:\n        - name: limit\n          in: query\n          description: How many items to return at one time (max 100)\n          required: false\n          schema:\n            type: integer\n            format: int\n      responses:\n        404:\n          description: test\n        200:\n          description: An paged array of pets\n          headers:\n            x-next:\n              description: A link to the next page of responses\n              schema:\n                type: string\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/Pets'\n        default:\n          description: unexpected error\n          content:\n            application/json:\n              schema:\n                $ref: ./components/schemas/Error.yaml\n  /owners:\n    $ref: components/paths/Owners.yaml\n  /vets:\n    $ref: components/Vets.yaml\ncomponents:\n  schemas:\n    Pet:\n      required:\n        - id\n        - name\n      properties:\n        id:\n          type: integer\n          format: int64\n        name:\n          type: string\n        tag:\n          type: string\n    Pets:\n      type: array\n      items:\n        $ref: '#/components/schemas/Pet'\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/ref-pattern:\n    where:\n      - subject:\n          type: Response\n        assertions:\n          defined: true\n    subject:\n      type: MediaType\n      property: schema\n    message: Response MediaType schema should contain ref to components/schemas folder\n    assertions:\n      ref: ^(\\.\\/)?components\\/schemas\\/.*\\.yaml$\n  rule/ref-pattern-no-properties:\n    subject:\n      type: PathItem\n    message: PathItem should contain ref to components/paths folder\n    assertions:\n      ref: ^(\\.\\/)?components\\/paths\\/.*\\.yaml$\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/ref-pattern-no-properties",
+          "severity": "error",
+          "message": "PathItem should contain ref to components/paths folder",
+          "pointer": "#/paths/~1pets",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 12,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/ref-pattern",
+          "severity": "error",
+          "message": "Response MediaType schema should contain ref to components/schemas folder",
+          "pointer": "#/paths/~1pets/get/responses/200/content/application~1json/schema",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 39,
+            "col": 17
+          }
+        },
+        {
+          "ruleId": "rule/ref-pattern",
+          "severity": "error",
+          "message": "Response MediaType schema should contain ref to components/schemas folder",
+          "pointer": "#/get/responses/200/content/application~1json/schema",
+          "source": "components/paths/Owners.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 24,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/ref-pattern-no-properties",
+          "severity": "error",
+          "message": "PathItem should contain ref to components/paths folder",
+          "pointer": "#/paths/~1vets",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 49,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/ref-pattern",
+          "severity": "error",
+          "message": "Response MediaType schema should contain ref to components/schemas folder",
+          "pointer": "#/get/responses/200/content/application~1json/schema",
+          "source": "components/Vets.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 23,
+            "col": 11
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-ref-required-error",
+      "files": {
+        "components/paths/Owners.yaml": "get:\n  summary: List all owners\n  operationId: listOwners\n  parameters:\n    - name: limit\n      in: query\n      description: How many items to return at one time (max 100)\n      required: false\n      schema:\n        type: integer\n        format: int\n  responses:\n    404:\n      description: test\n    200:\n      description: An paged array of owners\n      headers:\n        x-next:\n          description: A link to the next page of responses\n          schema:\n            type: string\n      content:\n        application/json:\n          schema:\n            properties:\n              id:\n                type: integer\n",
+        "components/schemas/Error.yaml": "required:\n  - code\n  - message\nproperties:\n  code:\n    type: integer\n    format: int32\n  message:\n    type: string\n",
+        "openapi.yaml": "openapi: '3.0.0'\ninfo:\n  version: 1.0.0\n  title: Swagger Petstore\n  description: Information about Petstore\n  license:\n    name: MIT\n    url: https://opensource.org/licenses/MIT\nservers:\n  - url: http://petstore.swagger.io/v1\npaths:\n  /pets:\n    get:\n      summary: List all pets\n      operationId: listPets\n      tags:\n        - pets\n      parameters:\n        - name: limit\n          in: query\n          description: How many items to return at one time (max 100)\n          required: false\n          schema:\n            type: integer\n            format: int\n      responses:\n        404:\n          description: test\n        200:\n          description: An paged array of pets\n          headers:\n            x-next:\n              description: A link to the next page of responses\n              schema:\n                type: string\n          content:\n            application/json:\n              schema:\n                properties:\n                  id:\n                    type: integer\n        default:\n          description: unexpected error\n          content:\n            application/json:\n              schema:\n                $ref: ./components/schemas/Error.yaml\n  /owners:\n    $ref: components/paths/Owners.yaml\ncomponents:\n  schemas:\n    Pet:\n      required:\n        - id\n        - name\n      properties:\n        id:\n          type: integer\n          format: int64\n        name:\n          type: string\n        tag:\n          type: string\n    Pets:\n      type: array\n      items:\n        $ref: '#/components/schemas/Pet'\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/ref-required:\n    where:\n      - subject:\n          type: Response\n        assertions:\n          defined: true\n    subject:\n      type: MediaType\n      property: schema\n    message: Response MediaType schema should have a ref\n    assertions:\n      ref: true\n  rule/ref-required-no-property:\n    subject:\n      type: PathItem\n    message: PathItems should have refs\n    assertions:\n      ref: true\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/ref-required-no-property",
+          "severity": "error",
+          "message": "PathItems should have refs",
+          "pointer": "#/paths/~1pets",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 12,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/ref-required",
+          "severity": "error",
+          "message": "Response MediaType schema should have a ref",
+          "pointer": "#/paths/~1pets/get/responses/200/content/application~1json/schema",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 38,
+            "col": 15
+          }
+        },
+        {
+          "ruleId": "rule/ref-required",
+          "severity": "error",
+          "message": "Response MediaType schema should have a ref",
+          "pointer": "#/get/responses/200/content/application~1json/schema",
+          "source": "components/paths/Owners.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 24,
+            "col": 11
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-require-any-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/operation-require-any-description-or-external:\n    subject:\n      type: Operation\n    message: 'Operation must have one of properties defined: description or externalDocs'\n    severity: error\n    assertions:\n      requireAny:\n        - description\n        - externalDocs\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operation-require-any-description-or-external",
+          "severity": "error",
+          "message": "Operation must have one of properties defined: description or externalDocs",
+          "pointer": "#/paths/~1pet~1findByStatus/get",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 18,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-severity-override",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\ninfo:\n  title: Test API\n  version: 1.0.0\n",
+        "redocly.yaml": "extends:\n  - ruleset.yaml\n\napis:\n  main:\n    root: ./openapi.yaml\n    rules:\n      rule/test-license: warn # should not be highlighted\n",
+        "ruleset.yaml": "rules:\n  rule/test-license: # the default severity (error) of this configurable rule will be overwritten in redocly.yaml\n    subject:\n      type: Info\n      property: license\n    assertions:\n      defined: true\n  rule/test-description:\n    subject:\n      type: Info\n      property: description\n    assertions:\n      defined: true\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/test-description",
+          "severity": "error",
+          "message": "rule/test-description failed because the Info description didn't meet the assertions: Should be defined",
+          "pointer": "#/info/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 3,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/test-license",
+          "severity": "warn",
+          "message": "rule/test-license failed because the Info license didn't meet the assertions: Should be defined",
+          "pointer": "#/info/license",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 3,
+            "col": 3
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-severity-override-without-extends",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\ninfo:\n  title: Test API\n  version: 1.0.0\n",
+        "redocly.yaml": "rules:\n  rule/test-license: # the default severity (error) of this configurable rule will be overwritten in redocly.yaml\n    subject:\n      type: Info\n      property: license\n    assertions:\n      defined: true\n  rule/test-description:\n    subject:\n      type: Info\n      property: description\n    assertions:\n      defined: true\n\napis:\n  main:\n    root: ./openapi.yaml\n    rules:\n      rule/test-license: warn # should not be highlighted\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/test-description",
+          "severity": "error",
+          "message": "rule/test-description failed because the Info description didn't meet the assertions: Should be defined",
+          "pointer": "#/info/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 3,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/test-license",
+          "severity": "warn",
+          "message": "rule/test-license failed because the Info license didn't meet the assertions: Should be defined",
+          "pointer": "#/info/license",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 3,
+            "col": 3
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-show-suggestions",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/path-item-suggest:\n    where:\n      - subject:\n          type: PathItem\n          property: get\n        assertions:\n          defined: true\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary should have at least 10 chars length\n    suggest:\n      - Suggestion 1\n      - Suggestion 2\n    assertions:\n      minLength: 20\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/path-item-suggest",
+          "severity": "error",
+          "message": "Operation summary should have at least 10 chars length",
+          "pointer": "#/paths/~1pet~1findByStatus/get/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 16
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-type-integer-in-parameter",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: GetExampleId\n      summary: summary example\n      parameters:\n        - name: statusId\n          in: path\n          example: en-US\n          schema:\n            type: integer\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nrules:\n  rule/no-type-integer-in-parameter:\n    where:\n      - subject:\n          type: Parameter\n          property: example\n        assertions:\n          defined: true\n          enum:\n            - en-US\n    subject:\n      type: Schema\n      property: type\n    assertions:\n      enum:\n        - string\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/no-type-integer-in-parameter",
+          "severity": "error",
+          "message": "rule/no-type-integer-in-parameter failed because the Schema type didn't meet the assertions: \"integer\" should be one of the predefined values",
+          "pointer": "#/paths/~1pet~1findByStatus/get/parameters/0/schema/type",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 26,
+            "col": 19
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-type-integer-in-schema-response",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: GetExampleId\n      summary: summary example\n      responses:\n        '200':\n          content:\n            application/json:\n              example: example\n              schema:\n                type: string\n          description: example description\n        '404':\n          description: example description\n  /pet/{id}:\n    post:\n      operationId: addExample\n      summary: summary example\n      responses:\n        '200':\n          content:\n            application/json:\n              example: example\n              schema:\n                type: integer\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nrules:\n  rule/type-integer-in-schema-response:\n    where:\n      - subject:\n          type: Operation\n          filterInParentKeys: [get]\n        assertions:\n          defined: true\n      - subject:\n          type: Response\n          filterInParentKeys: ['201', '200']\n        assertions:\n          defined: true\n      - subject:\n          type: MediaType\n          property: example\n        assertions:\n          defined: true\n          const: example\n\n    subject:\n      type: Schema\n      property: type\n    assertions:\n      const: string\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-undefined-error",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  license:\n    name: test licence\n    url: http://example.xyz\n  title: Example OpenAPI 3 definition.\n  description: Example description\n  version: '1.0'\n  contact:\n    name: qa\n    url: https://swagger.io/specification/#definitions\n    email: email@redocly.com\n\npaths:\n  /pet/findByStatus:\n    get:\n      operationId: example\n      summary: summary example\n      tags:\n        - foo\n        - baz\n        - bar\n      responses:\n        '200':\n          description: example description\n        '404':\n          description: example description\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/summary-undefined:\n    subject:\n      type: Operation\n      property: summary\n    message: Operation summary should be undefined\n    assertions:\n      defined: false\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/summary-undefined",
+          "severity": "error",
+          "message": "Operation summary should be undefined",
+          "pointer": "#/paths/~1pet~1findByStatus/get/summary",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 16
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/assertions-vendor-extensions",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\nx-my-extension:\n  prop: invalid-value-should-report\n  prop2: invalid-value-should-not-report\ninfo:\n  x-my-extension:\n    prop: invalid-value-should-report\n    prop2: invalid-value-should-report\n  x-other-extension:\n    prop: invalid-value-should-not-report\n  x-logo:\n    url: https://example.com/logo.png\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/vendor-extension:\n    subject:\n      type: SpecExtension\n      property: prop\n      filterInParentKeys: ['x-my-extension']\n    severity: error\n    assertions:\n      enum: [foo, bar]\n  rule/vendor-extension-in-info-section:\n    subject:\n      type: SpecExtension\n      property: prop2\n      filterInParentKeys: ['x-my-extension']\n    where:\n      - subject:\n          type: Info\n        assertions:\n          defined: true\n    severity: error\n    assertions:\n      enum: [foo, bar]\n\n  # built-in vendor extension should be processed as generic SpecExtension too\n  # rule/vendor-extension-built-in:\n  #   subject:\n  #     type: SpecExtension\n  #     filterInParentKeys: ['x-logo']\n  #     property: url\n  #   severity: error\n  #   assertions:\n  #     defined: true\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/vendor-extension-in-info-section",
+          "severity": "error",
+          "message": "rule/vendor-extension-in-info-section failed because the SpecExtension prop2 didn't meet the assertions: \"invalid-value-should-report\" should be one of the predefined values",
+          "pointer": "#/info/x-my-extension/prop2",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 8,
+            "col": 12
+          }
+        },
+        {
+          "ruleId": "rule/vendor-extension",
+          "severity": "error",
+          "message": "rule/vendor-extension failed because the SpecExtension prop didn't meet the assertions: \"invalid-value-should-report\" should be one of the predefined values",
+          "pointer": "#/info/x-my-extension/prop",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 7,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/vendor-extension",
+          "severity": "error",
+          "message": "rule/vendor-extension failed because the SpecExtension prop didn't meet the assertions: \"invalid-value-should-report\" should be one of the predefined values",
+          "pointer": "#/x-my-extension/prop",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 3,
+            "col": 9
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/configurable-rule-with-reference",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\ninfo:\n  version: 1.0.0\n  title: Reference field test\n  description: Test that configurable rule reference is rendered.\n  license:\n    name: MIT\npaths: {}\ncomponents:\n  examples:\n    snake_case_example:\n      value: { hello: 'world' }\n    anotherBadExample:\n      value: { foo: 'bar' }\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/named-examples-pascal-case:\n    subject:\n      type: NamedExamples\n    assertions:\n      casing: PascalCase\n    message: NamedExamples key must be in PascalCase\n    reference: https://redocly.com/docs/cli/rules/configurable-rules\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/named-examples-pascal-case",
+          "severity": "error",
+          "message": "NamedExamples key must be in PascalCase",
+          "pointer": "#/components/examples/snake_case_example",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 11,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/named-examples-pascal-case",
+          "severity": "error",
+          "message": "NamedExamples key must be in PascalCase",
+          "pointer": "#/components/examples/anotherBadExample",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 13,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/default-message-override",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\ninfo:\n  version: 1.0.0\n  title: Custom messages test\npaths:\n  /test:\n    get:\n      responses:\n        200:\n          content:\n            application/json:\n              schema:\n                type: object\n",
+        "redocly.yaml": "apis:\n  built-in-rule-message-override:\n    root: ./openapi.yaml\n    rules:\n      info-contact:\n        message: 'API LEVEL MESSAGE' # should override teh root-level message\n        severity: warn\n      operation-operationId:\n        severity: warn\n        message: 'API LEVEL WITH ORIGINAL MSG: {{message}}' # should enhance the original message\n  split-documentation:\n    root: split/openapi.yaml\n\nrules:\n  info-contact:\n    message: ROOT LEVEL MESSAGE # should be replaced with api-level message\n    severity: error\n  struct:\n    message: 'ROOT LEVEL WITH ORIGINAL MSG: {{message}}' # should enhance the original message\n    severity: error\n  rule/operationId:\n    subject:\n      type: Operation\n    message: 'Original problem: {{problems}}' # should not interfere with assertion messages\n    severity: error\n    assertions:\n      required:\n        - operationId\n",
+        "split/info.yaml": "version: 1.0.0\ntitle: Custom messages test\n",
+        "split/openapi.yaml": "openapi: 3.1.0\ninfo:\n  $ref: ./info.yaml\npaths:\n  /test:\n    $ref: paths/test.yaml\n",
+        "split/paths/test.yaml": "get:\n  responses:\n    '200':\n      content:\n        application/json:\n          schema:\n            type: object\n"
+      },
+      "documents": [
+        "openapi.yaml",
+        "split/openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operationId",
+          "severity": "error",
+          "message": "Original problem: operationId is required",
+          "pointer": "#/paths/~1test/get",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 7,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/operationId",
+          "severity": "error",
+          "message": "Original problem: operationId is required",
+          "pointer": "#/get",
+          "source": "split/paths/test.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 1,
+            "col": 1
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/graphql-configurable-rule-redefine-severity-per-api",
+      "files": {
+        "redocly.yaml": "apis:\n  test@off:\n    root: ./schema.graphql\n    rules:\n      rule/graphql-type-casing: off\n  test@warn:\n    root: ./schema.graphql\n    rules:\n      rule/graphql-type-casing: warn\n\nrules:\n  rule/graphql-type-casing:\n    subject:\n      type: ObjectTypeDefinition\n      property: name\n    assertions:\n      casing: PascalCase\n",
+        "schema.graphql": "type wrongCasing {\n  ping: String\n}\n"
+      },
+      "documents": [
+        "schema.graphql"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/graphql-type-casing",
+          "severity": "warn",
+          "message": "rule/graphql-type-casing failed because the ObjectTypeDefinition name didn't meet the assertions: \"wrongCasing\" should use PascalCase",
+          "pointer": "#/",
+          "source": "schema.graphql",
+          "reportOnKey": false,
+          "start": {
+            "line": 1,
+            "col": 6
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint/skip-rules",
+      "files": {
+        "openapi.yaml": "openapi: 3.0.0\ninfo:\n  title: Sample API\n  version: 1.0.0\n  description: It should skip built-in and configurable rules.\npaths:\n  /users:\n    get:\n      summary: Retrieve a list of users\n      operationId: camelCase\n      responses:\n        '200':\n          description: A list of users\n          content:\n            application/json:\n              schema:\n                type: object\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n    rules:\n      rule/operationId-casing:\n        subject:\n          type: Operation\n          property: operationId\n        assertions:\n          casing: PascalCase\n      operation-4xx-response: error\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/operationId-casing",
+          "severity": "error",
+          "message": "rule/operationId-casing failed because the Operation operationId didn't meet the assertions: \"camelCase\" should use PascalCase",
+          "pointer": "#/paths/~1users/get/operationId",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 10,
+            "col": 20
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "lint-config/config-structure",
+      "files": {
+        "env.yaml": "ignore:\n  - 123 # Must be an string\n  - correct\n",
+        "redocly.yaml": "licenseKey: 123 # Must be a string\n\napis:\n  without-root:\n    foo: Not expected!\n    output: file.json\n  with-wrong-root:\n    root: 456 # Must be a string\n  with-theme:\n    root: ./openapi.yaml\n    openapi: wrong, must be an object\n    not-expected: Must fail\n\nseo:\n  keywords: 789 # Must be an array\n\nredirects:\n  some-redirect:\n    t1o: Wrong name, should be 'two'\n    type: wrong type, must be a number\n\nrbac:\n  'team-b.md':\n    TeamB: read\n  team-c.md:\n    TeamC: read\n  /blog/*:\n    anonymous: none\n    authenticated: read\n  /blogpost/:\n    TeamD: none\n  '**/*.md':\n    TeamA: none\n    authenticated: none\n    '*': read\n  'blog/april-2022.md':\n    TeamA: none\n    TeamC: read\n  test.md:\n    TeamC: none\n    TeamB: none\n    authenticated: none\n    '*': read\n  test/**:\n    TeamB: read\n    TeamC: read\n    authenticated: read\n    anonymous: read\n  additional-property:\n    something: 123 # Must be a string\n  content:\n    '**':\n      additionalProp: 456 # Must be a stirng\n    foo:\n      additionalProp2: 789 # Must be a stirng\n\nresponseHeaders:\n  some-header: wrong, must be an array\n  some-header2:\n    - wrong, must be an object\n    - unexpected-property: Should fail\n      # name: Must be reported as a missing required prop\n      value: 123 # Must be a string\n\nssoDirect:\n  oidc:\n    title: 456 # Must be a string\n    type: OIDC\n    configurationUrl: http://localhost/oidc/.well-known/openid-configuration\n    clientId: '{{ process.env.public }}'\n    clientSecret: '{{ process.env.secret }}'\n    teamsClaimName: https://test.com\n    scopes:\n      - openid\n    audience:\n      - default\n    authorizationRequestCustomParams:\n      login_hint: 789 # Must be a string\n      prompt: login\n    configuration:\n      token_endpoint: 123 # Must be a string\n      # authorization_endpoint: Must be reported as a missing required prop\n      additional-propery: Must be allowed\n    defaultTeams:\n      - 456 # Must be a string\n\n  sso-config-schema-without-configurationUrl:\n    type: OIDC\n    # clientId: Must be reported as a missing required prop\n    # configurationUrl: Must be reported as a missing required prop\n    clientSecret: '{{ process.env.secret }}'\n\nsso:\n  - WRONG # Does not match allowed options\n\ndeveloperOnboarding:\n  wrong: A not allowed field\n  adapters:\n    - should be object\n    - type: 123 # Must be a string\n    - type: APIGEE_X\n      # organizationName: Must be reported as a missing required prop\n      auth:\n        type: OAUTH2\n        # tokenEndpoint: Must be reported as a missing required prop\n        clientId: 456 # Must be a string\n        clientSecret: '{{ process.env.secret }}'\n        not-expected: Must fail\n    - type: APIGEE_X\n      organizationName: Test\n      auth:\n        type: SERVICE_ACCOUNT\n        # serviceAccountPrivateKey: Must be reported as a missing required prop\n        serviceAccountEmail: 789 # Must be a string\n\nl10n:\n  defaultLocale: en-US\n  locales:\n    - code: 123 # Must be a string\n      name: English\n    - code: es-ES\n      name: Spanish\n\nmetadata:\n  test: anything\n\nnot-listed-filed: Must be reported as not expected\n\nenv:\n  some-env:\n    mockServer:\n      off: must be boolean\n      not-expected: Must fail\n    apis:\n      no-root:\n        # root: Must be defined\n        rules: {}\n      wrong-root:\n        root: 789 # Must be a string\n\n  referenced-env:\n    $ref: ./env.yaml\n\nbreadcrumbs:\n  hide: false\n  prefixItems:\n    - label: Home\n      page: '/'\nimports:\n  - '@redocly/test-theme'\n\nlogo:\n  srcSet: './images/redocly-black-logo.svg light, ./images/redocly-brand-logo.svg dark'\n  altText: Test\n  link: /\nasyncapi:\n  layout: stacked\nnavbar:\n  items:\n    - label: Markdown\n      page: /markdown/\n\nsearch:\n  shortcuts:\n    - ctrl+f\n    - cmd+k\n    - /\n  suggestedPages:\n    - label: TSX page\n      page: tsx.page.tsx\n    - page: /my-catalog/\n\nfooter:\n  copyrightText: Copyright © Test 2019-2020.\n  items:\n    - group: Legal\n      items:\n        - label: Terms of Use\n          href: 'https://test.com/' # Not expected\n\nmarkdown:\n  lastUpdatedBlock:\n    format: 'long'\n  editPage:\n    baseUrl: https://test.com\ngraphql:\n  menu:\n    requireExactGroups: false\n    groups:\n      - name: 'GraphQL custom group'\n        directives:\n          includeByName:\n            - cacheControl\n            - typeDirective\n    otherItemsGroupName: 'Other'\nsidebar:\n  separatorLine: true\n  linePosition: top\ncatalog:\n  main:\n    title: API Catalog\n    description: 'This is a description of the API Catalog'\n    slug: /my-catalog/\n    filters:\n      - title: Domain\n        property: domain\n        missingCategoryName: Other\n      - title: API Category\n        property: category\n        missingCategoryName: Other\n    groupByFirstFilter: false\n    items:\n      - directory: ./\n        flatten: true\n        includeByMetadata:\n          type: [openapi]\nscorecard:\n  ignoreNonCompliant: true\n  levels:\n    - name: Baseline\n      extends:\n        - minimal\n    - name: Silver\n      extends:\n        - recommended\n      rules:\n        info-description: off\n\n    - name: Gold\n      rules:\n        rule/path-item-get-required:\n          severity: warn\n          subject:\n            type: PathItem\n          message: Every path item must have a GET operation.\n          assertions:\n            required:\n              - get\n\n        operation-4xx-response: warn\n  targets:\n    - where:\n        metadata:\n          l0: Distribution\n          publishDateRange: 2021-01-01T00:00:00Z/2022-01-01\n      minimumLevel: Silver\n",
+        "valid-openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  description: Example description\n  version: '1.0'\n  title: Example title\n  license:\n    name: MIT\n    url: 'https://opensource.org/licenses/MIT'\nsecurity: []\npaths:\n  /pet/findByStatus:\n    get:\n      summary: needExist\n      operationId: findByStatus\n      responses:\n        '200':\n          description: example description\n        '400':\n          description: some desc\n"
+      },
+      "documents": [
+        "valid-openapi.yaml"
+      ],
+      "problems": [],
+      "error": null
+    },
+    {
+      "id": "lint-config/invalid-config-assertation-config-type",
+      "files": {
+        "redocly.yaml": "rules:\n  rule/path-item-mutually-required:\n    where:\n      - subject:\n          type: Invalid-type\n          property: property\n        assertions:\n          defined: true\n    subject:\n      type: Operation\n      property: property\n    assertions:\n      defined: true\n",
+        "valid-openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  description: Example description\n  version: '1.0'\n  title: Example title\n  license:\n    name: MIT\n    url: 'https://opensource.org/licenses/MIT'\nsecurity: []\npaths:\n  /pet/findByStatus:\n    get:\n      summary: needExist\n      operationId: findByStatus\n      responses:\n        '200':\n          description: example description\n        '400':\n          description: some desc\n"
+      },
+      "documents": [
+        "valid-openapi.yaml"
+      ],
+      "problems": [],
+      "error": null
+    },
+    {
+      "id": "lint-config/invalid-lint-config-severity",
+      "files": {
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\n\nrules:\n  rule/path-item-mutually-required:\n    subject:\n      type: Operation\n    assertions:\n      defined: true\n",
+        "valid-openapi.yaml": "openapi: 3.1.0\nservers:\n  - url: http://example.xyz\ninfo:\n  description: Example description\n  version: '1.0'\n  title: Example title\n  license:\n    name: MIT\n    url: 'https://opensource.org/licenses/MIT'\nsecurity: []\npaths:\n  /pet/findByStatus:\n    get:\n      summary: needExist\n      operationId: findByStatus\n      responses:\n        '200':\n          description: example description\n        '400':\n          description: some desc\n"
+      },
+      "documents": [
+        "valid-openapi.yaml"
+      ],
+      "problems": [],
+      "error": null
+    },
+    {
+      "id": "unit/index.test.ts#0 index.test.ts > Oas3 assertions > should report every violation of the schema assertion",
+      "files": {
+        "redocly.yaml": "rules:\n  \"rule/audit\": {\"subject\":{\"type\":\"any\",\"property\":\"x-audit\"},\"assertions\":{\"schema\":{\"type\":\"object\",\"properties\":{\"status\":{\"type\":\"string\",\"enum\":[\"draft\",\"approved\"]},\"reviewedBy\":{\"type\":\"string\"},\"reviewedOn\":{\"type\":\"string\",\"format\":\"date\"}},\"required\":[\"status\",\"reviewedBy\"]}}}\n",
+        "foobar.yaml": "openapi: 3.0.0\ninfo:\n  title: Test\n  version: '1.0'\n  x-audit:\n    status: rejected\n    reviewedOn: yesterday\npaths: {}"
+      },
+      "documents": [
+        "foobar.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/audit",
+          "severity": "error",
+          "message": "rule/audit failed because the any x-audit didn't meet the assertions: must have required property 'reviewedBy'",
+          "pointer": "#/info/x-audit",
+          "source": "foobar.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 6,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/audit",
+          "severity": "error",
+          "message": "rule/audit failed because the any x-audit didn't meet the assertions: `status` property must be equal to one of the allowed values \"draft\", \"approved\"",
+          "pointer": "#/info/x-audit/status",
+          "source": "foobar.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 6,
+            "col": 13
+          }
+        },
+        {
+          "ruleId": "rule/audit",
+          "severity": "error",
+          "message": "rule/audit failed because the any x-audit didn't meet the assertions: `reviewedOn` property must match format \"date\"",
+          "pointer": "#/info/x-audit/reviewedOn",
+          "source": "foobar.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 7,
+            "col": 17
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "crafted/any-nested",
+      "files": {
+        "openapi.yaml": "openapi: 3.2.0\ninfo:\n  title: Crafted\n  version: 1.0.0\npaths:\n  /search:\n    query:\n      responses:\n        '200':\n          description: ok\ncomponents:\n  mediaTypes:\n    JsonType:\n      schema: { type: object }\n  securitySchemes:\n    oauth:\n      type: oauth2\n      flows:\n        deviceAuthorization:\n          deviceAuthorizationUrl: http://example.com/device\n          tokenUrl: https://example.com/token\n          scopes: {}\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nrules:\n  rule/any-nested:\n    subject: { type: any, property: description }\n    where:\n      - subject: { type: Paths }\n        assertions: { defined: true }\n    assertions: { notPattern: TODO }\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [],
+      "error": "any() is allowed only on top level"
+    },
+    {
+      "id": "crafted/async2",
+      "files": {
+        "asyncapi.yaml": "asyncapi: 2.6.0\ninfo:\n  title: Crafted\n  version: 1.0.0\ntags: []\nservers:\n  prodServer:\n    url: example.com\n    protocol: mqtt\n    security: []\nchannels:\n  user/signedup/:\n    subscribe:\n      message:\n        name: UserSignedUp\n        traits:\n          - headers: { type: object }\n          - headers: { type: object }\n  order/placed:\n    publish:\n      operationId: placed\n      message:\n        name: OrderPlaced\ncomponents:\n  securitySchemes:\n    oauth:\n      type: oauth2\n      flows:\n        implicit:\n          authorizationUrl: https://example.com\n          availableScopes: {}\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./asyncapi.yaml\nrules:\n  rule/channels:\n    subject: { type: ChannelMap }\n    assertions: { notPattern: \"/\\\\/$/\" }\n  rule/message-name:\n    subject: { type: Message, property: name }\n    where:\n      - subject: { type: Channel, matchParentKeys: \"^user\" }\n        assertions: { defined: true }\n    assertions: { casing: camelCase }\n  rule/tags:\n    subject: { type: TagList }\n    assertions: { minLength: 1 }\n  rule/security:\n    subject: { type: SecurityRequirementList }\n    assertions: { minLength: 1 }\n  rule/message-traits:\n    subject: { type: MessageTraitList }\n    assertions: { maxLength: 1 }\n  rule/servers:\n    subject: { type: ServerMap }\n    assertions: { casing: snake_case }\n  rule/flows:\n    subject: { type: SecuritySchemeFlows }\n    assertions: { requireAny: [password] }\n  rule/operation-id:\n    subject: { type: Operation, property: operationId }\n    assertions: { defined: true }\n"
+      },
+      "documents": [
+        "asyncapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/servers",
+          "severity": "error",
+          "message": "rule/servers failed because the ServerMap didn't meet the assertions: \"prodServer\" should use snake_case",
+          "pointer": "#/servers/prodServer",
+          "source": "asyncapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 7,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/security",
+          "severity": "error",
+          "message": "rule/security failed because the SecurityRequirementList didn't meet the assertions: Should have at least 1 characters",
+          "pointer": "#/servers/prodServer/security",
+          "source": "asyncapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 10,
+            "col": 15
+          }
+        },
+        {
+          "ruleId": "rule/channels",
+          "severity": "error",
+          "message": "rule/channels failed because the ChannelMap didn't meet the assertions: \"user/signedup/\" should not match a regex /\\/$/",
+          "pointer": "#/channels/user~1signedup~1",
+          "source": "asyncapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 12,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/operation-id",
+          "severity": "error",
+          "message": "rule/operation-id failed because the Operation operationId didn't meet the assertions: Should be defined",
+          "pointer": "#/channels/user~1signedup~1/subscribe/operationId",
+          "source": "asyncapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 14,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/message-name",
+          "severity": "error",
+          "message": "rule/message-name failed because the Message name didn't meet the assertions: \"UserSignedUp\" should use camelCase",
+          "pointer": "#/channels/user~1signedup~1/subscribe/message/name",
+          "source": "asyncapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 15,
+            "col": 15
+          }
+        },
+        {
+          "ruleId": "rule/message-traits",
+          "severity": "error",
+          "message": "rule/message-traits failed because the MessageTraitList didn't meet the assertions: Should have at most 1 characters",
+          "pointer": "#/channels/user~1signedup~1/subscribe/message/traits",
+          "source": "asyncapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 17,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/flows",
+          "severity": "error",
+          "message": "rule/flows failed because the SecuritySchemeFlows didn't meet the assertions: Should have any of password",
+          "pointer": "#/components/securitySchemes/oauth/flows",
+          "source": "asyncapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 28,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/tags",
+          "severity": "error",
+          "message": "rule/tags failed because the TagList didn't meet the assertions: Should have at least 1 characters",
+          "pointer": "#/tags",
+          "source": "asyncapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 5,
+            "col": 7
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "crafted/async3",
+      "files": {
+        "asyncapi.yaml": "asyncapi: 3.0.0\ninfo:\n  title: Crafted\n  version: 1.0.0\n  tags:\n    - name: one\nservers:\n  a:\n    host: a.example.com\n    protocol: mqtt\n  b:\n    host: b.example.com\n    protocol: mqtt\nchannels:\n  user_signedUp:\n    address: 'user/{id}'\n    servers:\n      - $ref: '#/servers/a'\n      - $ref: '#/servers/b'\n    messages:\n      signedUp:\n        payload:\n          type: string\n  orders:\n    address: orders\noperations:\n  sendSignedUp:\n    action: send\n    channel:\n      $ref: '#/channels/user_signedUp'\n    messages:\n      - $ref: '#/channels/user_signedUp/messages/signedUp'\n    reply:\n      channel:\n        $ref: '#/channels/orders'\n  onOrder:\n    action: receive\n    channel:\n      $ref: '#/channels/orders'\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./asyncapi.yaml\nrules:\n  rule/channels:\n    subject: { type: NamedChannels }\n    assertions: { casing: camelCase }\n  rule/operations:\n    subject: { type: NamedOperations }\n    assertions: { pattern: \"^(send|receive)\" }\n  rule/reply:\n    subject: { type: OperationReply }\n    assertions: { required: [address] }\n  rule/servers:\n    subject: { type: ServerList }\n    assertions: { maxLength: 1 }\n  rule/messages:\n    subject: { type: MessageList }\n    where:\n      - subject: { type: Operation, property: action }\n        assertions: { const: send }\n    assertions: { minLength: 2 }\n  rule/payload:\n    subject: { type: MultiFormatSchema, property: type }\n    assertions: { const: object }\n  rule/info-tags:\n    subject: { type: TagList }\n    where:\n      - subject: { type: Info }\n        assertions: { defined: true }\n    assertions: { minLength: 2 }\n  rule/address:\n    subject: { type: Channel, property: address }\n    assertions: { notPattern: \"\\\\{\" }\n"
+      },
+      "documents": [
+        "asyncapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/info-tags",
+          "severity": "error",
+          "message": "rule/info-tags failed because the TagList didn't meet the assertions: Should have at least 2 characters",
+          "pointer": "#/info/tags",
+          "source": "asyncapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 6,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/channels",
+          "severity": "error",
+          "message": "rule/channels failed because the NamedChannels didn't meet the assertions: \"user_signedUp\" should use camelCase",
+          "pointer": "#/channels/user_signedUp",
+          "source": "asyncapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 15,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/address",
+          "severity": "error",
+          "message": "rule/address failed because the Channel address didn't meet the assertions: \"user/{id}\" should not match a regex \\{",
+          "pointer": "#/channels/user_signedUp/address",
+          "source": "asyncapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 16,
+            "col": 14
+          }
+        },
+        {
+          "ruleId": "rule/servers",
+          "severity": "error",
+          "message": "rule/servers failed because the ServerList didn't meet the assertions: Should have at most 1 characters",
+          "pointer": "#/channels/user_signedUp/servers",
+          "source": "asyncapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 18,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/operations",
+          "severity": "error",
+          "message": "rule/operations failed because the NamedOperations didn't meet the assertions: \"onOrder\" should match a regex ^(send|receive)",
+          "pointer": "#/operations/onOrder",
+          "source": "asyncapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 36,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/messages",
+          "severity": "error",
+          "message": "rule/messages failed because the MessageList didn't meet the assertions: Should have at least 2 characters",
+          "pointer": "#/operations/sendSignedUp/messages",
+          "source": "asyncapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 32,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/reply",
+          "severity": "error",
+          "message": "rule/reply failed because the OperationReply didn't meet the assertions: address is required",
+          "pointer": "#/operations/sendSignedUp/reply",
+          "source": "asyncapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 33,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "crafted/external",
+      "files": {
+        "openapi.yaml": "openapi: 3.1.0\ninfo:\n  title: External\n  version: 1.0.0\n  x-flag: false\n  x-ext:\n    enabled: false\npaths:\n  /a:\n    $ref: ./paths/a.yaml\ncomponents:\n  schemas:\n    Closed:\n      type: object\n      additionalProperties: false\n      x-bool: true\n  securitySchemes:\n    oauth:\n      type: oauth2\n      flows:\n        weird:\n          x-flag: false\n        implicit:\n          authorizationUrl: https://example.com\n          scopes: {}\n          x-flag: false\n",
+        "ops/get.yaml": "x-flag: false\nresponses:\n  '200':\n    description: ok\n",
+        "paths/a.yaml": "get:\n  $ref: ../ops/get.yaml\nput:\n  $ref: ./put.yaml\npost:\n  responses:\n    '200':\n      description: ok\n",
+        "paths/put.yaml": "responses:\n  '200':\n    description: ok\n",
+        "plugin.mjs": "export default function plugin() {\n  return {\n    id: 'local',\n    assertions: {\n      twice: (value, options, ctx) => [\n        { location: ctx.baseLocation },\n        { message: 'second', location: ctx.baseLocation },\n        { message: 'nowhere' },\n      ],\n    },\n  };\n}\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nplugins:\n  - ./plugin.mjs\nrules:\n  rule/op-ref:\n    subject: { type: Operation }\n    assertions: { ref: \"/^\\\\.\\\\.\\\\/ops\\\\//\" }\n  rule/custom:\n    subject: { type: Info }\n    assertions: { local/twice: true }\n  rule/any-flag:\n    subject: { type: any, property: x-flag }\n    assertions: { const: true }\n  rule/ext:\n    subject: { type: SpecExtension, property: enabled }\n    assertions: { const: true }\n  rule/root:\n    subject: { type: Root, filterOutParentKeys: [x] }\n    message: \"{{key}}|{{file}}|{{pointer}}|{{problems}}\"\n    assertions: { required: [servers] }\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/root",
+          "severity": "error",
+          "message": "|openapi.yaml|#/|servers is required",
+          "pointer": "#/",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 1,
+            "col": 1
+          }
+        },
+        {
+          "ruleId": "rule/any-flag",
+          "severity": "error",
+          "message": "rule/any-flag failed because the any x-flag didn't meet the assertions: false should be equal true",
+          "pointer": "#/info/x-flag",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 5,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/custom",
+          "severity": "error",
+          "message": "rule/custom failed because the Info didn't meet the assertions: \n- \n- second",
+          "pointer": "#/info",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 3,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/ext",
+          "severity": "error",
+          "message": "rule/ext failed because the SpecExtension enabled didn't meet the assertions: false should be equal true",
+          "pointer": "#/info/x-ext/enabled",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 7,
+            "col": 14
+          }
+        },
+        {
+          "ruleId": "rule/any-flag",
+          "severity": "error",
+          "message": "rule/any-flag failed because the any x-flag didn't meet the assertions: false should be equal true",
+          "pointer": "#/x-flag",
+          "source": "ops/get.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 1,
+            "col": 9
+          }
+        },
+        {
+          "ruleId": "rule/op-ref",
+          "severity": "error",
+          "message": "rule/op-ref failed because the Operation didn't meet the assertions: $ref value should match /^\\.\\.\\/ops\\//",
+          "pointer": "#/put",
+          "source": "paths/a.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 4,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/op-ref",
+          "severity": "error",
+          "message": "rule/op-ref failed because the Operation didn't meet the assertions: $ref value should match /^\\.\\.\\/ops\\//",
+          "pointer": "#/post",
+          "source": "paths/a.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 5,
+            "col": 1
+          }
+        },
+        {
+          "ruleId": "rule/any-flag",
+          "severity": "error",
+          "message": "rule/any-flag failed because the any x-flag didn't meet the assertions: false should be equal true",
+          "pointer": "#/components/securitySchemes/oauth/flows/implicit/x-flag",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 26,
+            "col": 19
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "crafted/oas2",
+      "files": {
+        "openapi.yaml": "swagger: '2.0'\ninfo:\n  title: Crafted\n  version: 2.0.0\n  x-logo: {}\n  x-internal: true\nhost: example.com\nx-servers:\n  - url: http://a.example.com\n  - url: https://b.example.com\nx-tagGroups:\n  - name: one\n    tags: [a]\n  - name: two\n    tags: [a, b]\nx-internal: true\ntags:\n  - name: a\n    description: TODO later\npaths:\n  /pets:\n    x-internal: false\n    get:\n      description: TODO list pets\n      x-codeSamples:\n        - lang: js\n          source: x()\n      parameters:\n        - name: ids\n          in: query\n          type: array\n          items:\n            type: number\n            items:\n              type: boolean\n      responses:\n        '200':\n          description: ok\n          examples:\n            text/plain: hello\n    post:\n      parameters:\n        - name: body\n          in: body\n          schema:\n            $ref: '#/definitions/pet'\n          x-examples:\n            a: { name: x }\n            b: { name: y }\n        - name: other\n          in: header\n          type: string\n      responses:\n        '201':\n          description: created\n          schema:\n            type: string\ndefinitions:\n  pet:\n    type: string\n  Owner:\n    type: object\n    description: TODO\nsecurityDefinitions:\n  oauth:\n    type: oauth2\n    flow: implicit\n    authorizationUrl: https://example.com\n    scopes:\n      admin:write: all\n      read: some\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nrules:\n  rule/items-type:\n    subject: { type: ParameterItems, property: type }\n    assertions: { enum: [string, integer] }\n  rule/named-schemas:\n    subject: { type: NamedSchemas }\n    assertions: { casing: PascalCase, sortOrder: asc }\n  rule/x-servers:\n    subject: { type: XServer, property: url }\n    assertions: { pattern: \"^https://\" }\n  rule/examples:\n    subject: { type: Examples }\n    assertions: { requireAny: [application/json] }\n  rule/scopes:\n    subject: { type: Scopes }\n    assertions: { notPattern: \"/^admin/\" }\n  rule/tag-groups:\n    subject: { type: TagGroup, property: tags }\n    assertions: { minLength: 2 }\n  rule/body-examples:\n    subject: { type: ExamplesMap }\n    assertions: { maxLength: 1 }\n  rule/any-description:\n    subject: { type: any, property: description }\n    assertions: { notPattern: TODO }\n  rule/extensions:\n    subject: { type: SpecExtension }\n    assertions: { disallowed: [x-internal] }\n  rule/where-chain:\n    subject: { type: Schema, property: type }\n    where:\n      - subject: { type: Operation, filterInParentKeys: [post] }\n        assertions: { defined: true }\n      - subject: { type: Parameter, property: in }\n        assertions: { const: body }\n    assertions: { const: object }\n  rule/code-samples:\n    subject: { type: XCodeSampleList }\n    assertions: { minLength: 2 }\n  rule/logo:\n    subject: { type: Logo, property: url }\n    assertions: { defined: true }\noas2Rules:\n  rule/version-specific:\n    subject: { type: Info, property: version }\n    message: \"{{assertionName}} on {{nodeType}} {{key}} in {{file}} at {{pointer}}: {{problems}}\"\n    assertions: { pattern: \"^1\\\\.\" }\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/version-specific",
+          "severity": "error",
+          "message": "rule/version-specific on Info info in openapi.yaml at #/info: \"2.0.0\" should match a regex ^1\\.",
+          "pointer": "#/info/version",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 4,
+            "col": 12
+          }
+        },
+        {
+          "ruleId": "rule/logo",
+          "severity": "error",
+          "message": "rule/logo failed because the Logo url didn't meet the assertions: Should be defined",
+          "pointer": "#/info/x-logo/url",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 5,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/any-description",
+          "severity": "error",
+          "message": "rule/any-description failed because the any description didn't meet the assertions: \"TODO list pets\" should not match a regex TODO",
+          "pointer": "#/paths/~1pets/get/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 24,
+            "col": 20
+          }
+        },
+        {
+          "ruleId": "rule/items-type",
+          "severity": "error",
+          "message": "rule/items-type failed because the ParameterItems type didn't meet the assertions: \"number\" should be one of the predefined values",
+          "pointer": "#/paths/~1pets/get/parameters/0/items/type",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 33,
+            "col": 19
+          }
+        },
+        {
+          "ruleId": "rule/items-type",
+          "severity": "error",
+          "message": "rule/items-type failed because the ParameterItems type didn't meet the assertions: \"boolean\" should be one of the predefined values",
+          "pointer": "#/paths/~1pets/get/parameters/0/items/items/type",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 35,
+            "col": 21
+          }
+        },
+        {
+          "ruleId": "rule/examples",
+          "severity": "error",
+          "message": "rule/examples failed because the Examples didn't meet the assertions: Should have any of application/json",
+          "pointer": "#/paths/~1pets/get/responses/200/examples",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 39,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/code-samples",
+          "severity": "error",
+          "message": "rule/code-samples failed because the XCodeSampleList didn't meet the assertions: Should have at least 2 characters",
+          "pointer": "#/paths/~1pets/get/x-codeSamples",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 26,
+            "col": 9
+          }
+        },
+        {
+          "ruleId": "rule/where-chain",
+          "severity": "error",
+          "message": "rule/where-chain failed because the Schema type didn't meet the assertions: \"string\" should be equal \"object\"",
+          "pointer": "#/definitions/pet/type",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 60,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/body-examples",
+          "severity": "error",
+          "message": "rule/body-examples failed because the ExamplesMap didn't meet the assertions: Should have at most 1 characters",
+          "pointer": "#/paths/~1pets/post/parameters/0/x-examples",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 48,
+            "col": 13
+          }
+        },
+        {
+          "ruleId": "rule/named-schemas",
+          "severity": "error",
+          "message": "rule/named-schemas failed because the NamedSchemas didn't meet the assertions: \"pet\" should use PascalCase",
+          "pointer": "#/definitions/pet",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 59,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/named-schemas",
+          "severity": "error",
+          "message": "rule/named-schemas failed because the NamedSchemas didn't meet the assertions: Should be sorted in an ascending order",
+          "pointer": "#/definitions",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 59,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/any-description",
+          "severity": "error",
+          "message": "rule/any-description failed because the any description didn't meet the assertions: \"TODO\" should not match a regex TODO",
+          "pointer": "#/definitions/Owner/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 63,
+            "col": 18
+          }
+        },
+        {
+          "ruleId": "rule/scopes",
+          "severity": "error",
+          "message": "rule/scopes failed because the Scopes didn't meet the assertions: \"admin:write\" should not match a regex /^admin/",
+          "pointer": "#/securityDefinitions/oauth/scopes/admin:write",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 70,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/any-description",
+          "severity": "error",
+          "message": "rule/any-description failed because the any description didn't meet the assertions: \"TODO later\" should not match a regex TODO",
+          "pointer": "#/tags/0/description",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 19,
+            "col": 18
+          }
+        },
+        {
+          "ruleId": "rule/x-servers",
+          "severity": "error",
+          "message": "rule/x-servers failed because the XServer url didn't meet the assertions: \"http://a.example.com\" should match a regex ^https://",
+          "pointer": "#/x-servers/0/url",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 9,
+            "col": 10
+          }
+        },
+        {
+          "ruleId": "rule/tag-groups",
+          "severity": "error",
+          "message": "rule/tag-groups failed because the TagGroup tags didn't meet the assertions: Should have at least 2 characters",
+          "pointer": "#/x-tagGroups/0/tags",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 13,
+            "col": 11
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "crafted/oas3_1",
+      "files": {
+        "content.yaml": "application/json:\n  schema:\n    type: object\n",
+        "openapi.yaml": "openapi: 3.1.0\ninfo:\n  title: Crafted\n  version: 1.0.0\ntags:\n  - name: b\n  - name: a\n  - name: c\nwebhooks:\n  newPet:\n    post:\n      responses:\n        '200':\n          description: ok\npaths:\n  /pets:\n    get:\n      summary: List every pet here\n      responses:\n        '404':\n          description: none\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/Error'\n        '200':\n          description: ok\n          content:\n            $ref: ./content.yaml\n      callbacks:\n        onEvent:\n          '{$request.body#/url}':\n            post:\n              responses:\n                '200':\n                  description: ok\n        other:\n          'http://x':\n            post:\n              responses:\n                '200':\n                  description: ok\n    delete:\n      summary: Deletes every pet\n      responses:\n        '204':\n          description: gone\n    put:\n      operationId: put\n      summary: Puts\n      parameters:\n        - name: q\n          in: query\n          example: 1\n          examples:\n            a: { value: 2 }\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  id: { type: string }\n                  extra: { type: string }\ncomponents:\n  schemas:\n    Error:\n      type: object\n      required: [code]\n      properties:\n        code: { type: string }\n      patternProperties:\n        x-: { type: string }\n        '^y': { type: string }\n    Inline:\n      $ref: ./schema.yaml\n  pathItems:\n    other: {}\n  securitySchemes:\n    oauth:\n      type: oauth2\n      flows:\n        implicit:\n          authorizationUrl: http://example.com\n          scopes: {}\n          x-usePkce:\n            useAuthorizationCodeFlow: false\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nrules:\n  rule/pattern-properties:\n    subject: { type: PatternProperties }\n    assertions: { pattern: \"^\\\\^\" }\n  rule/webhooks:\n    subject: { type: WebhooksMap }\n    assertions: { casing: kebab-case }\n  rule/path-items:\n    subject: { type: NamedPathItems }\n    assertions: { required: [shared] }\n  rule/implicit:\n    subject: { type: ImplicitFlow, property: authorizationUrl }\n    assertions: { pattern: \"^https:\" }\n  rule/pkce:\n    subject: { type: XUsePkce, property: useAuthorizationCodeFlow }\n    assertions: { const: true }\n  rule/callback-keys:\n    subject: { type: CallbacksMap }\n    assertions: { enum: [onEvent] }\n  rule/callback:\n    subject: { type: Callback }\n    assertions: { pattern: \"/^\\\\{\\\\$request/\" }\n  rule/media-in-error:\n    subject: { type: MediaTypesMap }\n    where:\n      - subject: { type: Response, matchParentKeys: \"/^4/\" }\n        assertions: { defined: true }\n    assertions: { required: [application/problem+json] }\n  rule/tags-sorted:\n    subject: { type: Root, property: tags }\n    assertions: { sortOrder: { direction: desc, property: name } }\n  rule/merged-where:\n    subject: { type: Operation, property: summary }\n    where:\n      - subject: { type: Operation, filterOutParentKeys: [delete] }\n        assertions: { mutuallyRequired: [summary, operationId] }\n    assertions: { maxLength: 10 }\n  rule/schema-ref:\n    subject: { type: MediaType, property: schema }\n    assertions:\n      schema:\n        type: object\n        properties: { id: { type: integer } }\n        required: [id]\n  rule/ref-on-property:\n    subject: { type: Response, property: content }\n    assertions: { ref: false }\n  rule/no-ref-components:\n    subject: { type: Schema }\n    where:\n      - subject: { type: NamedSchemas }\n        assertions: { defined: true }\n    assertions: { ref: true }\n  rule/mutually-exclusive:\n    subject: { type: Parameter }\n    assertions: { mutuallyExclusive: [example, examples] }\n  rule/contains:\n    subject: { type: Schema, property: required }\n    assertions: { contains: [id] }\n  rule/off:\n    subject: { type: Info, property: title }\n    severity: off\n    assertions: { const: never }\n  rule/warn:\n    subject: { type: Info, property: title }\n    severity: warn\n    reference: https://example.com/rules/warn\n    message: \"\"\n    assertions: { minLength: 100 }\n  rule/unknown-type:\n    subject: { type: Workflow }\n    assertions: { defined: true }\n  rule/version:\n    subject: { type: Info, property: version }\n    assertions: { const: \"1.0.0\" }\noas3_1Rules:\n  rule/version:\n    subject: { type: Info, property: version }\n    message: \"3.1: {{problems}}\"\n    assertions: { const: \"3.1.0\" }\n",
+        "schema.yaml": "type: object\nrequired: [id]\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/tags-sorted",
+          "severity": "error",
+          "message": "rule/tags-sorted failed because the Root tags didn't meet the assertions: Should be sorted in a descending order by property name",
+          "pointer": "#/tags",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 6,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/ref-on-property",
+          "severity": "error",
+          "message": "rule/ref-on-property failed because the Response content didn't meet the assertions: should not use $ref",
+          "pointer": "#/paths/~1pets/get/responses/200/content",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 29,
+            "col": 13
+          }
+        },
+        {
+          "ruleId": "rule/schema-ref",
+          "severity": "error",
+          "message": "rule/schema-ref failed because the MediaType schema didn't meet the assertions: must have required property 'id'",
+          "pointer": "#/application~1json/schema",
+          "source": "content.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 3,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/schema-ref",
+          "severity": "error",
+          "message": "rule/schema-ref failed because the MediaType schema didn't meet the assertions: must NOT have unevaluated properties `type`",
+          "pointer": "#/application~1json/schema/type",
+          "source": "content.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 3,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/media-in-error",
+          "severity": "error",
+          "message": "rule/media-in-error failed because the MediaTypesMap didn't meet the assertions: application/problem+json is required",
+          "pointer": "#/paths/~1pets/get/responses/404/content",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 22,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/schema-ref",
+          "severity": "error",
+          "message": "rule/schema-ref failed because the MediaType schema didn't meet the assertions: must have required property 'id'",
+          "pointer": "#/components/schemas/Error",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 70,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/schema-ref",
+          "severity": "error",
+          "message": "rule/schema-ref failed because the MediaType schema didn't meet the assertions: must NOT have unevaluated properties `type`",
+          "pointer": "#/components/schemas/Error/type",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 70,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/schema-ref",
+          "severity": "error",
+          "message": "rule/schema-ref failed because the MediaType schema didn't meet the assertions: must NOT have unevaluated properties `required`",
+          "pointer": "#/components/schemas/Error/required",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 71,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/schema-ref",
+          "severity": "error",
+          "message": "rule/schema-ref failed because the MediaType schema didn't meet the assertions: must NOT have unevaluated properties `properties`",
+          "pointer": "#/components/schemas/Error/properties",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 72,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/schema-ref",
+          "severity": "error",
+          "message": "rule/schema-ref failed because the MediaType schema didn't meet the assertions: must NOT have unevaluated properties `patternProperties`",
+          "pointer": "#/components/schemas/Error/patternProperties",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 74,
+            "col": 7
+          }
+        },
+        {
+          "ruleId": "rule/contains",
+          "severity": "error",
+          "message": "rule/contains failed because the Schema required didn't meet the assertions: id should be in the list",
+          "pointer": "#/components/schemas/Error/required",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 71,
+            "col": 17
+          }
+        },
+        {
+          "ruleId": "rule/pattern-properties",
+          "severity": "error",
+          "message": "rule/pattern-properties failed because the PatternProperties didn't meet the assertions: \"x-\" should match a regex ^\\^",
+          "pointer": "#/components/schemas/Error/patternProperties/x-",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 75,
+            "col": 9
+          }
+        },
+        {
+          "ruleId": "rule/callback-keys",
+          "severity": "error",
+          "message": "rule/callback-keys failed because the CallbacksMap didn't meet the assertions: \"other\" should be one of the predefined values",
+          "pointer": "#/paths/~1pets/get/callbacks/other",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 37,
+            "col": 9
+          }
+        },
+        {
+          "ruleId": "rule/callback",
+          "severity": "error",
+          "message": "rule/callback failed because the Callback didn't meet the assertions: \"http://x\" should match a regex /^\\{\\$request/",
+          "pointer": "#/paths/~1pets/get/callbacks/other/http:~1~1x",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 38,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/mutually-exclusive",
+          "severity": "error",
+          "message": "rule/mutually-exclusive failed because the Parameter didn't meet the assertions: example, examples keys should be mutually exclusive",
+          "pointer": "#/paths/~1pets/put/parameters/0",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 52,
+            "col": 11
+          }
+        },
+        {
+          "ruleId": "rule/schema-ref",
+          "severity": "error",
+          "message": "rule/schema-ref failed because the MediaType schema didn't meet the assertions: must have required property 'id'",
+          "pointer": "#/paths/~1pets/put/responses/200/content/application~1json/schema",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 63,
+            "col": 17
+          }
+        },
+        {
+          "ruleId": "rule/schema-ref",
+          "severity": "error",
+          "message": "rule/schema-ref failed because the MediaType schema didn't meet the assertions: must NOT have unevaluated properties `type`",
+          "pointer": "#/paths/~1pets/put/responses/200/content/application~1json/schema/type",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 63,
+            "col": 17
+          }
+        },
+        {
+          "ruleId": "rule/schema-ref",
+          "severity": "error",
+          "message": "rule/schema-ref failed because the MediaType schema didn't meet the assertions: must NOT have unevaluated properties `properties`",
+          "pointer": "#/paths/~1pets/put/responses/200/content/application~1json/schema/properties",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 64,
+            "col": 17
+          }
+        },
+        {
+          "ruleId": "rule/webhooks",
+          "severity": "error",
+          "message": "rule/webhooks failed because the WebhooksMap didn't meet the assertions: \"newPet\" should use kebab-case",
+          "pointer": "#/webhooks/newPet",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 10,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/no-ref-components",
+          "severity": "error",
+          "message": "rule/no-ref-components failed because the Schema didn't meet the assertions: should use $ref",
+          "pointer": "#/components/schemas/Error",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 69,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/implicit",
+          "severity": "error",
+          "message": "rule/implicit failed because the ImplicitFlow authorizationUrl didn't meet the assertions: \"http://example.com\" should match a regex ^https:",
+          "pointer": "#/components/securitySchemes/oauth/flows/implicit/authorizationUrl",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 86,
+            "col": 29
+          }
+        },
+        {
+          "ruleId": "rule/path-items",
+          "severity": "error",
+          "message": "rule/path-items failed because the NamedPathItems didn't meet the assertions: shared is required",
+          "pointer": "#/components/pathItems",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 79,
+            "col": 3
+          }
+        },
+        {
+          "ruleId": "rule/warn",
+          "severity": "warn",
+          "message": "rule/warn failed because the Info title didn't meet the assertions: Should have at least 100 characters",
+          "pointer": "#/info/title",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 3,
+            "col": 10
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "crafted/oas3_2",
+      "files": {
+        "openapi.yaml": "openapi: 3.2.0\ninfo:\n  title: Crafted\n  version: 1.0.0\npaths:\n  /search:\n    query:\n      responses:\n        '200':\n          description: ok\ncomponents:\n  mediaTypes:\n    JsonType:\n      schema: { type: object }\n  securitySchemes:\n    oauth:\n      type: oauth2\n      flows:\n        deviceAuthorization:\n          deviceAuthorizationUrl: http://example.com/device\n          tokenUrl: https://example.com/token\n          scopes: {}\n",
+        "redocly.yaml": "apis:\n  main:\n    root: ./openapi.yaml\nrules:\n  rule/device:\n    subject: { type: DeviceAuthorization, property: deviceAuthorizationUrl }\n    assertions: { pattern: \"^https:\" }\n  rule/media-types:\n    subject: { type: NamedMediaTypes }\n    assertions: { casing: camelCase }\n  rule/query:\n    subject: { type: Operation }\n    where:\n      - subject: { type: PathItem }\n        assertions: { required: [query] }\n    assertions: { requireAny: [operationId] }\n"
+      },
+      "documents": [
+        "openapi.yaml"
+      ],
+      "problems": [
+        {
+          "ruleId": "rule/query",
+          "severity": "error",
+          "message": "rule/query failed because the Operation didn't meet the assertions: Should have any of operationId",
+          "pointer": "#/paths/~1search/query",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 7,
+            "col": 5
+          }
+        },
+        {
+          "ruleId": "rule/device",
+          "severity": "error",
+          "message": "rule/device failed because the DeviceAuthorization deviceAuthorizationUrl didn't meet the assertions: \"http://example.com/device\" should match a regex ^https:",
+          "pointer": "#/components/securitySchemes/oauth/flows/deviceAuthorization/deviceAuthorizationUrl",
+          "source": "openapi.yaml",
+          "reportOnKey": false,
+          "start": {
+            "line": 20,
+            "col": 35
+          }
+        },
+        {
+          "ruleId": "rule/media-types",
+          "severity": "error",
+          "message": "rule/media-types failed because the NamedMediaTypes didn't meet the assertions: \"JsonType\" should use camelCase",
+          "pointer": "#/components/mediaTypes/JsonType",
+          "source": "openapi.yaml",
+          "reportOnKey": true,
+          "start": {
+            "line": 13,
+            "col": 5
+          }
+        }
+      ],
+      "error": null
+    }
+  ]
+}

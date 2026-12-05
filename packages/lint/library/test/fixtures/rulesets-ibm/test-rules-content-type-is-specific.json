@@ -1,0 +1,240 @@
+[
+  {
+    "id": "ibm-openapi-validator/content-type-is-specific/Spectral rule: ibm-content-type-is-specific › should not error with a clean spec",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/content-type-is-specific.test.js",
+      "case": "Spectral rule: ibm-content-type-is-specific › should not error with a clean spec"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-content-type-is-specific": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "contentTypeIsSpecific",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {"/document.json":{"base":"root-document","patch":[]}},
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0","matcher":"toHaveLength","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "ibm-openapi-validator/content-type-is-specific/Spectral rule: ibm-content-type-is-specific › should error if a parameters content has a wildcard content type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/content-type-is-specific.test.js",
+      "case": "Spectral rule: ibm-content-type-is-specific › should error if a parameters content has a wildcard content type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-content-type-is-specific": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "contentTypeIsSpecific",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/parameters",
+            "value": [
+              {"name":"metadata","in":"header","content":{"*/*":{"description":"maybe not *all* content types"}}}
+            ]
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-content-type-is-specific"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["*/* should only be used when all content types are supported"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path",
+          "matcher": "toStrictEqual",
+          "expected": [["paths","/v1/movies","post","parameters","0","content","*/*"]],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-content-type-is-specific",
+          "message": "*/* should only be used when all content types are supported",
+          "path": ["paths","/v1/movies","post","parameters","0","content","*/*"],
+          "severity": 1,
+          "range": {"start":{"line":325,"character":20},"end":{"line":326,"character":62}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/content-type-is-specific/Spectral rule: ibm-content-type-is-specific › should error if a request bodies content has a wildcard content type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/content-type-is-specific.test.js",
+      "case": "Spectral rule: ibm-content-type-is-specific › should error if a request bodies content has a wildcard content type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-content-type-is-specific": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "contentTypeIsSpecific",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/required"},
+          {"op":"remove","path":"/paths/~1v1~1movies/post/requestBody/content/application~1json"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/requestBody/content/*~1*",
+            "value": {"description":"maybe not *all* content types"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-content-type-is-specific"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["*/* should only be used when all content types are supported"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path",
+          "matcher": "toStrictEqual",
+          "expected": [["paths","/v1/movies","post","requestBody","content","*/*"]],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-content-type-is-specific",
+          "message": "*/* should only be used when all content types are supported",
+          "path": ["paths","/v1/movies","post","requestBody","content","*/*"],
+          "severity": 1,
+          "range": {"start":{"line":290,"character":18},"end":{"line":291,"character":60}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "ibm-openapi-validator/content-type-is-specific/Spectral rule: ibm-content-type-is-specific › should error if a responses content has a wildcard content type",
+    "source": {
+      "suite": "ibm-openapi-validator",
+      "repository": "https://github.com/IBM/openapi-validator",
+      "commit": "4acc28a4252d3a0ee8ad3122471fe250f525c438",
+      "file": "test/rules/content-type-is-specific.test.js",
+      "case": "Spectral rule: ibm-content-type-is-specific › should error if a responses content has a wildcard content type"
+    },
+    "type": "lint",
+    "ruleset": {
+      "rules": {
+        "ibm-content-type-is-specific": {
+          "corpus": "ibm-openapi-validator/packages/ruleset/src/rules/index.js",
+          "export": "contentTypeIsSpecific",
+          "state": {"severity":"warn"}
+        }
+      }
+    },
+    "documents": {
+      "/document.json": {
+        "base": "root-document",
+        "patch": [
+          {"op":"remove","path":"/paths/~1v1~1movies/post/responses/400"},
+          {"op":"remove","path":"/paths/~1v1~1movies/post/responses/201/description"},
+          {"op":"remove","path":"/paths/~1v1~1movies/post/responses/201/content/application~1json"},
+          {
+            "op": "add",
+            "path": "/paths/~1v1~1movies/post/responses/201/content/*~1*",
+            "value": {"description":"maybe not *all* content types"}
+          }
+        ]
+      }
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "ibm-openapi-validator/packages/ruleset",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0","matcher":"toHaveLength","expected":[1],"pass":true},
+        {"actual":"$0[0].code","matcher":"toBe","expected":["ibm-content-type-is-specific"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": ["*/* should only be used when all content types are supported"],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].path",
+          "matcher": "toStrictEqual",
+          "expected": [["paths","/v1/movies","post","responses","201","content","*/*"]],
+          "pass": true
+        },
+        {"actual":"$0[0].severity","matcher":"toBe","expected":[1],"pass":true}
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "ibm-content-type-is-specific",
+          "message": "*/* should only be used when all content types are supported",
+          "path": ["paths","/v1/movies","post","responses","201","content","*/*"],
+          "severity": 1,
+          "range": {"start":{"line":301,"character":20},"end":{"line":302,"character":62}}
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-rate-limit-retry-after#0",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-rate-limit-retry-after.test.ts",
+      "case": "valid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-rate-limit-retry-after":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{\"get\":{\"responses\":{\"429\":{\"description\":\"ok\",\"headers\":{\"Retry-After\":{\"description\":\"standard retry header\",\"schema\":{\"type\":\"string\"}}}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api4:2023-rate-limit-retry-after"},
+      "fields": "listed",
+      "results": []
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "spectral-owasp-ruleset/owasp:api4:2023-rate-limit-retry-after#1",
+    "source": {
+      "suite": "spectral-owasp-ruleset",
+      "repository": "https://github.com/stoplightio/spectral-owasp-ruleset",
+      "commit": "624d67f3a124de36502ad3d06c35917da19dff85",
+      "file": "__tests__/owasp-api4-2023-rate-limit-retry-after.test.ts",
+      "case": "invalid case"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [[{"corpus":"spectral-owasp-ruleset/src/ruleset.ts"},"off"]],
+      "rules": {"owasp:api4:2023-rate-limit-retry-after":true}
+    },
+    "documents": {
+      "/document.json": "{\"openapi\":\"3.1.0\",\"info\":{\"version\":\"1.0\"},\"paths\":{\"/\":{\"get\":{\"description\":\"get\",\"responses\":{\"429\":{\"description\":\"ok\",\"headers\":{}}}}}}}"
+    },
+    "entry": "/document.json",
+    "anonymous": true,
+    "cwd": "spectral-owasp-ruleset",
+    "expect": {
+      "match": "exact",
+      "filter": {"code":"owasp:api4:2023-rate-limit-retry-after"},
+      "fields": "listed",
+      "results": [
+        {
+          "message": "A 429 response should define a Retry-After header.",
+          "path": ["paths","/","get","responses","429","headers"],
+          "severity": 0
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "owasp:api4:2023-rate-limit-retry-after",
+          "message": "A 429 response should define a Retry-After header.",
+          "path": ["paths","/","get","responses","429","headers"],
+          "severity": 0,
+          "range": {"start":{"line":0,"character":134},"end":{"line":0,"character":136}}
+        }
+      ]
+    }
+  }
+]

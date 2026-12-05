@@ -1,0 +1,90 @@
+[
+ {
+  "id": "spectral-rulesets/oas/oas2-anyOf#0",
+  "source": {
+   "suite": "spectral",
+   "repository": "https://github.com/stoplightio/spectral",
+   "commit": "c0a0cdbc9bf219d977f07f2df2331c067b03e554",
+   "file": "packages/rulesets/src/oas/__tests__/oas2-anyOf.test.ts",
+   "case": "annotates with correct paths"
+  },
+  "type": "lint",
+  "rule": "oas2-anyOf",
+  "ruleset": {
+   "extends": [
+    [
+     "spectral:asyncapi",
+     "off"
+    ],
+    [
+     "spectral:oas",
+     "off"
+    ],
+    [
+     "spectral:arazzo",
+     "off"
+    ]
+   ],
+   "rules": {
+    "oas2-anyOf": true
+   }
+  },
+  "documents": {
+   "document": "{\"swagger\":\"2.0\",\"schemes\":[\"http\"],\"info\":{\"title\":\"Test\",\"version\":\"1.0.0\"},\"paths\":{\"/test\":{\"get\":{\"responses\":{\"200\":{\"description\":\"A paged array of pets\",\"schema\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":null}]}}}}}}}"
+  },
+  "entry": "document",
+  "parser": "yaml",
+  "sourceless": true,
+  "expect": {
+   "match": "exact",
+   "filter": {
+    "code": "oas2-anyOf"
+   },
+   "compare": "listed-members",
+   "results": [
+    {
+     "message": "\"anyOf\" keyword must not be used in OpenAPI v2 document.",
+     "path": [
+      "paths",
+      "/test",
+      "get",
+      "responses",
+      "200",
+      "schema",
+      "anyOf"
+     ],
+     "severity": 1
+    }
+   ]
+  },
+  "spectral": {
+   "version": "6.17.1",
+   "results": [
+    {
+     "code": "oas2-anyOf",
+     "message": "\"anyOf\" keyword must not be used in OpenAPI v2 document.",
+     "path": [
+      "paths",
+      "/test",
+      "get",
+      "responses",
+      "200",
+      "schema",
+      "anyOf"
+     ],
+     "severity": 1,
+     "range": {
+      "start": {
+       "line": 0,
+       "character": 179
+      },
+      "end": {
+       "line": 0,
+       "character": 210
+      }
+     }
+    }
+   ]
+  }
+ }
+]

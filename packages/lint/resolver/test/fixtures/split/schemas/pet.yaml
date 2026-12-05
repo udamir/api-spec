@@ -1,0 +1,16 @@
+type: object
+required: [id, name]
+properties:
+  id:
+    type: integer
+  name:
+    type: string
+  owner:
+    $ref: owner.yaml
+  tags:
+    type: array
+    items:
+      $ref: '#/definitions/Tag'
+definitions:
+  Tag:
+    type: string

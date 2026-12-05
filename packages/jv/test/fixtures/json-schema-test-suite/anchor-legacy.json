@@ -1,0 +1,651 @@
+[
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#0",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "Location-independent identifier",
+  "dialects": [
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "allOf": [
+    {
+     "$ref": "#foo"
+    }
+   ],
+   "definitions": {
+    "A": {
+     "$id": "#foo",
+     "type": "integer"
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "match",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "mismatch",
+    "data": "a",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#1",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "Location-independent identifier (id)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "properties": {
+    "foo": {
+     "$ref": "#foo"
+    }
+   },
+   "definitions": {
+    "A": {
+     "id": "#foo",
+     "type": "integer"
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "match",
+    "data": {
+     "foo": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "mismatch",
+    "data": {
+     "foo": "a"
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#2",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "Location-independent identifier with base URI change in subschema",
+  "dialects": [
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "$id": "http://localhost:1234/root",
+   "allOf": [
+    {
+     "$ref": "http://localhost:1234/nested.json#foo"
+    }
+   ],
+   "definitions": {
+    "A": {
+     "$id": "nested.json",
+     "definitions": {
+      "B": {
+       "$id": "#foo",
+       "type": "integer"
+      }
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "match",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "mismatch",
+    "data": "a",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#3",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "Location-independent identifier with base URI change in subschema (id)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "id": "http://localhost:1234/root",
+   "properties": {
+    "foo": {
+     "$ref": "http://localhost:1234/nested.json#foo"
+    }
+   },
+   "definitions": {
+    "A": {
+     "id": "nested.json",
+     "definitions": {
+      "B": {
+       "id": "#foo",
+       "type": "integer"
+      }
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "match",
+    "data": {
+     "foo": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "mismatch",
+    "data": {
+     "foo": "a"
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#4",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "Reference an anchor with a non-relative URI",
+  "dialects": [
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "$id": "https://example.com/schema-with-anchor",
+   "allOf": [
+    {
+     "$ref": "https://example.com/schema-with-anchor#foo"
+    }
+   ],
+   "definitions": {
+    "A": {
+     "$id": "#foo",
+     "type": "integer"
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "match",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "mismatch",
+    "data": "a",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#5",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "Reference an anchor with a non-relative URI (id)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "id": "https://example.com/schema-with-anchor",
+   "properties": {
+    "foo": {
+     "$ref": "https://example.com/schema-with-anchor#foo"
+    }
+   },
+   "definitions": {
+    "A": {
+     "id": "#foo",
+     "type": "integer"
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "match",
+    "data": {
+     "foo": 1
+    },
+    "valid": true
+   },
+   {
+    "description": "mismatch",
+    "data": {
+     "foo": "a"
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#6",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "URN base URI with URN and anchor ref",
+  "dialects": [
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "$id": "urn:uuid:deadbeef-1234-ff00-00ff-4321feebdaed",
+   "properties": {
+    "foo": {
+     "$ref": "urn:uuid:deadbeef-1234-ff00-00ff-4321feebdaed#something"
+    }
+   },
+   "definitions": {
+    "bar": {
+     "$id": "#something",
+     "type": "string"
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "a string is valid",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": true
+   },
+   {
+    "description": "a non-string is invalid",
+    "data": {
+     "foo": 12
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#7",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "URN base URI with URN and anchor ref (id)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "id": "urn:uuid:deadbeef-1234-ff00-00ff-4321feebdaed",
+   "properties": {
+    "foo": {
+     "$ref": "urn:uuid:deadbeef-1234-ff00-00ff-4321feebdaed#something"
+    }
+   },
+   "definitions": {
+    "bar": {
+     "id": "#something",
+     "type": "string"
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "a string is valid",
+    "data": {
+     "foo": "bar"
+    },
+    "valid": true
+   },
+   {
+    "description": "a non-string is invalid",
+    "data": {
+     "foo": 12
+    },
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#8",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "anchor within remote ref",
+  "dialects": [
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "$ref": "http://localhost:1234/locationIndependentIdentifier.json#foo"
+  },
+  "externalSchemas": {
+   "http://localhost:1234/locationIndependentIdentifier.json": {
+    "definitions": {
+     "refToInteger": {
+      "$ref": "#foo"
+     },
+     "A": {
+      "$id": "#foo",
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "remote anchor valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "remote anchor invalid",
+    "data": "a",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#9",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "anchor within remote ref (id)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "$ref": "http://localhost:1234/locationIndependentIdentifier.json#foo"
+  },
+  "externalSchemas": {
+   "http://localhost:1234/locationIndependentIdentifier.json": {
+    "definitions": {
+     "refToInteger": {
+      "$ref": "#foo"
+     },
+     "A": {
+      "id": "#foo",
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "remote anchor valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "remote anchor invalid",
+    "data": "a",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#10",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "Location-independent identifier in remote ref",
+  "dialects": [
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "$ref": "http://localhost:1234/locationIndependentIdentifier.json#/definitions/refToInteger"
+  },
+  "externalSchemas": {
+   "http://localhost:1234/locationIndependentIdentifier.json": {
+    "definitions": {
+     "refToInteger": {
+      "$ref": "#foo"
+     },
+     "A": {
+      "$id": "#foo",
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "integer is valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "string is invalid",
+    "data": "foo",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#11",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "Location-independent identifier in remote ref (id)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "$ref": "http://localhost:1234/locationIndependentIdentifier.json#/definitions/refToInteger"
+  },
+  "externalSchemas": {
+   "http://localhost:1234/locationIndependentIdentifier.json": {
+    "definitions": {
+     "refToInteger": {
+      "$ref": "#foo"
+     },
+     "A": {
+      "id": "#foo",
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "integer is valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "string is invalid",
+    "data": "foo",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#12",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "$ref to $ref finds detached $anchor",
+  "dialects": [
+   "draft6",
+   "draft7"
+  ],
+  "schema": {
+   "$ref": "http://localhost:1234/detached-ref.json#/definitions/foo"
+  },
+  "externalSchemas": {
+   "http://localhost:1234/detached-ref.json": {
+    "definitions": {
+     "foo": {
+      "$ref": "#detached"
+     },
+     "detached": {
+      "$id": "#detached",
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "number is valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "non-number is invalid",
+    "data": "a",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ },
+ {
+  "id": "json-schema-test-suite/anchor-legacy.json#13",
+  "source": {
+   "suite": "json-schema-test-suite",
+   "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+   "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+   "file": "validation/tests/anchor-legacy.json"
+  },
+  "type": "validate",
+  "description": "$ref to $ref finds detached $anchor (id)",
+  "dialects": [
+   "draft4"
+  ],
+  "schema": {
+   "$ref": "http://localhost:1234/detached-ref.json#/definitions/foo"
+  },
+  "externalSchemas": {
+   "http://localhost:1234/detached-ref.json": {
+    "definitions": {
+     "foo": {
+      "$ref": "#detached"
+     },
+     "detached": {
+      "id": "#detached",
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "description": "number is valid",
+    "data": 1,
+    "valid": true
+   },
+   {
+    "description": "non-number is invalid",
+    "data": "a",
+    "valid": false
+   }
+  ],
+  "expect": {
+   "match": "validity"
+  }
+ }
+]

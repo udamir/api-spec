@@ -1,0 +1,973 @@
+[
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for sync put with only 200",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for sync put with only 200"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"200":{"description":"success","schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":23,"character":49}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for sync put with only 201",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for sync put with only 201"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"201":{"description":"No content","schema":{"$ref":"#/definitions/FooResource"}}}
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":23,"character":49}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for sync put without default response",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for sync put without default response"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"No content","schema":{"$ref":"#/definitions/FooResource"}},
+                  "201": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}}
+                }
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":29,"character":49}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for sync put with extra response code",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for sync put with extra response code"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}},
+                  "201": {"description":"created","schema":{"$ref":"#/definitions/FooResource"}},
+                  "202": {"description":"accepted","schema":{"$ref":"#/definitions/FooResource"}}
+                }
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":35,"character":49}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for put with no responses defined",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for put with no responses defined"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}]
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["PUT operation response codes must be non-empty."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "PUT operation response codes must be non-empty. It must have response codes 200, 201 and default for both synchronous and long running.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":15,"character":54}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for put with no responses specified",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for put with no responses specified"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {}
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["PUT operation response codes must be non-empty."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "PUT operation response codes must be non-empty. It must have response codes 200, 201 and default for both synchronous and long running.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":19,"character":23}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find no errors for sync put when all required codes are provided",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find no errors for sync put when all required codes are provided"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}},
+                  "201": {"description":"created","schema":{"$ref":"#/definitions/FooResource"}},
+                  "default": {"description":"Error","schema":{}}
+                }
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for lro put with only 200",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for lro put with only 200"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"202":{"description":"accepted","schema":{"$ref":"#/definitions/FooResource"}}},
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":27,"character":43}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for lro put with only 201",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for lro put with only 201"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {"201":{"description":"No content","schema":{"$ref":"#/definitions/FooResource"}}},
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":27,"character":43}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for lro put without default response",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for lro put without default response"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}},
+                  "201": {"description":"created","schema":{"$ref":"#/definitions/FooResource"}}
+                },
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":33,"character":43}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for lro put with extra response code",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for lro put with extra response code"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "201": {"description":"accepted","schema":{"$ref":"#/definitions/FooResource"}},
+                  "204": {"description":"No content","schema":{"$ref":"#/definitions/FooResource"}},
+                  "default": {"description":"Error","schema":{}}
+                },
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": [
+            "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "Synchronous and long-running PUT operations must have responses with 200, 201 and default return codes. They also must not have other response codes.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":37,"character":43}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find no errors for lro put when all required codes are provided",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find no errors for lro put when all required codes are provided"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}},
+                  "201": {"description":"created","schema":{"$ref":"#/definitions/FooResource"}},
+                  "default": {"description":"Error","schema":{}}
+                },
+                "x-ms-long-running-operation": true
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/put-response-codes/PutResponseCodes should find errors for async put with no x-ms-long-running-operation",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/put-response-codes.test.ts",
+      "case": "PutResponseCodes should find errors for async put with no x-ms-long-running-operation"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"PutResponseCodes":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/foo": {
+              "put": {
+                "tags": ["SampleTag"],
+                "operationId": "Foo_Update",
+                "description": "Test Description",
+                "parameters": [{"name":"foo_put","in":"body","schema":{"$ref":"#/definitions/FooRequestParams"}}],
+                "responses": {
+                  "200": {"description":"success","schema":{"$ref":"#/definitions/FooResource"}},
+                  "201": {"description":"created","schema":{"$ref":"#/definitions/FooResource"}},
+                  "default": {"description":"Error","schema":{}}
+                },
+                "x-ms-long-running-operation-options": {"final-state-via":"azure-async-operation"}
+              }
+            }
+          },
+          "definitions": {
+            "FooRequestParams": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResource": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooResourceUpdate": {"allOf":[{"$ref":"#/definitions/FooProps"}]},
+            "FooProps": {"properties":{"prop0":{"type":"string","default":"my def val"}}}
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {"actual":"$0[0].path.join(\".\")","matcher":"toBe","expected":["paths./foo.put"],"pass":true},
+        {
+          "actual": "$0[0].message",
+          "matcher": "toContain",
+          "expected": ["An async PUT operation must set '\"x-ms-long-running-operation\" : true'."],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "PutResponseCodes",
+          "message": "An async PUT operation must set '\"x-ms-long-running-operation\" : true'.",
+          "path": ["paths","/foo","put"],
+          "severity": 0,
+          "range": {"start":{"line":4,"character":12},"end":{"line":38,"character":52}}
+        }
+      ]
+    }
+  }
+]

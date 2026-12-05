@@ -1,0 +1,501 @@
+[
+  {
+    "id": "azure-openapi-validator/get-collection-only-has-value-and-next-link/GetCollectionOnlyHasValueAndNextLink should find no errors when get collection schema has only value and nextLink properties",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/get-collection-only-has-value-and-next-link.test.ts",
+      "case": "GetCollectionOnlyHasValueAndNextLink should find no errors when get collection schema has only value and nextLink properties"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"GetCollectionOnlyHasValueAndNextLink":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs/default": {
+              "get": {
+                "operationId": "Noun_Get",
+                "responses": {"200":{"schema":{"$ref":"#/definitions/ListResult"}},"default":{"description":"Unexpected error"}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs/operations": {
+              "get": {
+                "operationId": "Noun_Get",
+                "responses": {"200":{"schema":{"$ref":"#/definitions/ListResult"}},"default":{"description":"Unexpected error"}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs/anystring": {
+              "get": {
+                "operationId": "Noun_Get",
+                "responses": {"200":{"schema":{"$ref":"#/definitions/ListResult"}},"default":{"description":"Unexpected error"}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs/Microsoft.Other/otherZones/{otherzoneName}/otherdnssec/anystring": {
+              "get": {
+                "operationId": "Noun_Get",
+                "responses": {"200":{"schema":{"$ref":"#/definitions/ListResult"}},"default":{"description":"Unexpected error"}}
+              }
+            },
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs/{dnssecConfigsName}": {
+              "get": {
+                "operationId": "Noun_Get",
+                "responses": {"200":{"schema":{"$ref":"#/definitions/ListResult"}},"default":{"description":"Unexpected error"}}
+              }
+            }
+          },
+          "definitions": {
+            "ListResult": {
+              "type": "object",
+              "required": ["value"],
+              "description": "List of resources",
+              "additionalProperties": false,
+              "properties": {
+                "value": {"description":"An array of resources.","type":"array","items":{"$ref":"#/definitions/Resource"}},
+                "nextLink": {
+                  "description": "URI to fetch the next section of the paginated response.",
+                  "type": "string",
+                  "readOnly": true
+                },
+                "nextLink1": {
+                  "description": "URI to fetch the next section of the paginated response.",
+                  "type": "string",
+                  "readOnly": true
+                }
+              }
+            },
+            "Resource": {
+              "x-ms-azure-resource": true,
+              "properties": {"id":{"type":"string","readOnly":true,"description":"Resource Id"}}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [{"actual":"$0.length","matcher":"toBe","expected":[0],"pass":true}]
+    },
+    "spectral": {"results":[]}
+  },
+  {
+    "id": "azure-openapi-validator/get-collection-only-has-value-and-next-link/GetCollectionOnlyHasValueAndNextLink should find errors when get collection schema has properties other than value and nextLink",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/get-collection-only-has-value-and-next-link.test.ts",
+      "case": "GetCollectionOnlyHasValueAndNextLink should find errors when get collection schema has properties other than value and nextLink"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"GetCollectionOnlyHasValueAndNextLink":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs": {
+              "get": {
+                "operationId": "Noun_Get",
+                "responses": {"200":{"schema":{"$ref":"#/definitions/ListResult"}},"default":{"description":"Unexpected error"}}
+              }
+            }
+          },
+          "definitions": {
+            "ListResult": {
+              "type": "object",
+              "required": ["value"],
+              "description": "List of resources",
+              "additionalProperties": false,
+              "properties": {
+                "value": {"description":"An array of resources.","type":"array","items":{"$ref":"#/definitions/Resource"}},
+                "nextLink": {
+                  "description": "URI to fetch the next section of the paginated response.",
+                  "type": "string",
+                  "readOnly": true
+                },
+                "somethingElse": {"description":"This should not be here."}
+              }
+            },
+            "Resource": {
+              "x-ms-azure-resource": true,
+              "properties": {"id":{"type":"string","readOnly":true,"description":"Resource Id"}}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs.get.responses.200.schema.properties"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Get endpoints for collections of resources must only have the `value` and `nextLink` properties in their model."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "GetCollectionOnlyHasValueAndNextLink",
+          "message": "Get endpoints for collections of resources must only have the `value` and `nextLink` properties in their model.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs",
+            "get",
+            "responses",
+            "200",
+            "schema",
+            "properties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/get-collection-only-has-value-and-next-link/GetCollectionOnlyHasValueAndNextLink should find errors when get collection schema has two provider namespaces",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/get-collection-only-has-value-and-next-link.test.ts",
+      "case": "GetCollectionOnlyHasValueAndNextLink should find errors when get collection schema has two provider namespaces"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"GetCollectionOnlyHasValueAndNextLink":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs/Microsoft.Other/otherZones/{otherzoneName}/otherdnssec": {
+              "get": {
+                "operationId": "Noun_Get",
+                "responses": {"200":{"schema":{"$ref":"#/definitions/ListResult"}},"default":{"description":"Unexpected error"}}
+              }
+            }
+          },
+          "definitions": {
+            "ListResult": {
+              "type": "object",
+              "required": ["value"],
+              "description": "List of resources",
+              "additionalProperties": false,
+              "properties": {
+                "value": {"description":"An array of resources.","type":"array","items":{"$ref":"#/definitions/Resource"}},
+                "nextLink": {
+                  "description": "URI to fetch the next section of the paginated response.",
+                  "type": "string",
+                  "readOnly": true
+                },
+                "somethingElse": {"description":"This should not be here."}
+              }
+            },
+            "Resource": {
+              "x-ms-azure-resource": true,
+              "properties": {"id":{"type":"string","readOnly":true,"description":"Resource Id"}}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs/Microsoft.Other/otherZones/{otherzoneName}/otherdnssec.get.responses.200.schema.properties"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Get endpoints for collections of resources must only have the `value` and `nextLink` properties in their model."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "GetCollectionOnlyHasValueAndNextLink",
+          "message": "Get endpoints for collections of resources must only have the `value` and `nextLink` properties in their model.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs/Microsoft.Other/otherZones/{otherzoneName}/otherdnssec",
+            "get",
+            "responses",
+            "200",
+            "schema",
+            "properties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/get-collection-only-has-value-and-next-link/GetCollectionOnlyHasValueAndNextLink should find errors when nextLink is missing",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/get-collection-only-has-value-and-next-link.test.ts",
+      "case": "GetCollectionOnlyHasValueAndNextLink should find errors when nextLink is missing"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"GetCollectionOnlyHasValueAndNextLink":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs": {
+              "get": {
+                "operationId": "Noun_Get",
+                "responses": {"200":{"schema":{"$ref":"#/definitions/ListResult"}},"default":{"description":"Unexpected error"}}
+              }
+            }
+          },
+          "definitions": {
+            "ListResult": {
+              "type": "object",
+              "required": ["value"],
+              "description": "List of resources",
+              "additionalProperties": false,
+              "properties": {
+                "value": {"description":"An array of resources.","type":"array","items":{"$ref":"#/definitions/Resource"}}
+              }
+            },
+            "Resource": {
+              "x-ms-azure-resource": true,
+              "properties": {"id":{"type":"string","readOnly":true,"description":"Resource Id"}}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs.get.responses.200.schema.properties"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Get endpoints for collections of resources must only have the `value` and `nextLink` properties in their model."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "GetCollectionOnlyHasValueAndNextLink",
+          "message": "Get endpoints for collections of resources must only have the `value` and `nextLink` properties in their model.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs",
+            "get",
+            "responses",
+            "200",
+            "schema",
+            "properties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  },
+  {
+    "id": "azure-openapi-validator/get-collection-only-has-value-and-next-link/GetCollectionOnlyHasValueAndNextLink should find errors when value is missing",
+    "source": {
+      "suite": "azure-openapi-validator",
+      "repository": "https://github.com/Azure/azure-openapi-validator",
+      "commit": "405e6f094fa8280e05af23327845f6202a8edc65",
+      "file": "src/spectral/test/get-collection-only-has-value-and-next-link.test.ts",
+      "case": "GetCollectionOnlyHasValueAndNextLink should find errors when value is missing"
+    },
+    "type": "lint",
+    "ruleset": {
+      "extends": [
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-arm.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-common.ts"},"off"],
+        [{"corpus":"azure-openapi-validator/packages/rulesets/src/spectral/az-dataplane.ts"},"off"]
+      ],
+      "rules": {"GetCollectionOnlyHasValueAndNextLink":"error"}
+    },
+    "documents": {
+      "/document.json": {
+        "json": {
+          "swagger": "2.0",
+          "paths": {
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs": {
+              "get": {
+                "operationId": "Noun_Get",
+                "responses": {"200":{"schema":{"$ref":"#/definitions/ListResult"}},"default":{"description":"Unexpected error"}}
+              }
+            }
+          },
+          "definitions": {
+            "ListResult": {
+              "type": "object",
+              "required": ["value"],
+              "description": "List of resources",
+              "additionalProperties": false,
+              "properties": {
+                "nextLink": {
+                  "description": "URI to fetch the next section of the paginated response.",
+                  "type": "string",
+                  "readOnly": true
+                }
+              }
+            },
+            "Resource": {
+              "x-ms-azure-resource": true,
+              "properties": {"id":{"type":"string","readOnly":true,"description":"Resource Id"}}
+            }
+          }
+        }
+      }
+    },
+    "entry": "/document.json",
+    "rulesetPreprocess": {
+      "deleteRuleProperties": ["stagingOnly","rpcGuidelineCode","disableForTypeSpecDataPlane","disableForTypeSpecDataPlaneReason"]
+    },
+    "anonymous": true,
+    "cwd": "azure-openapi-validator/packages/rulesets",
+    "expect": {
+      "match": "assertions",
+      "run": "$0",
+      "assertions": [
+        {"actual":"$0.length","matcher":"toBe","expected":[1],"pass":true},
+        {
+          "actual": "$0[0].path.join(\".\")",
+          "matcher": "toBe",
+          "expected": [
+            "paths./subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs.get.responses.200.schema.properties"
+          ],
+          "pass": true
+        },
+        {
+          "actual": "$0[0].message",
+          "matcher": "toBe",
+          "expected": [
+            "Get endpoints for collections of resources must only have the `value` and `nextLink` properties in their model."
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "spectral": {
+      "results": [
+        {
+          "code": "GetCollectionOnlyHasValueAndNextLink",
+          "message": "Get endpoints for collections of resources must only have the `value` and `nextLink` properties in their model.",
+          "path": [
+            "paths",
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/dnsZones/{zoneName}/dnssecConfigs",
+            "get",
+            "responses",
+            "200",
+            "schema",
+            "properties"
+          ],
+          "severity": 0,
+          "range": {"start":{"character":0,"line":0},"end":{"character":0,"line":0}}
+        }
+      ]
+    }
+  }
+]
