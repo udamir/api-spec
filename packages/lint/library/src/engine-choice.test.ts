@@ -4,7 +4,7 @@ import { createLinter } from "./lint.ts"
 
 describe("engine", () => {
   it("lists the engines", () => {
-    expect(ENGINES).toEqual(["model", "tree", "auto"])
+    expect(ENGINES).toEqual(["model", "tree", "auto", "fallback"])
     expect(isEngine("tree")).toBe(true)
     expect(isEngine("fast")).toBe(false)
   })
@@ -13,7 +13,7 @@ describe("engine", () => {
     expect(() => checkEngine(undefined)).not.toThrow()
     expect(() => createLinter({ engine: "tree" })).not.toThrow()
     // @ts-expect-error -- a JavaScript caller can pass anything
-    expect(() => createLinter({ engine: "fast" })).toThrow('Unknown engine "fast" (model, tree, auto)')
+    expect(() => createLinter({ engine: "fast" })).toThrow('Unknown engine "fast" (model, tree, auto, fallback)')
   })
 
   it("lints with the native rules on the tree engine", async () => {

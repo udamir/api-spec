@@ -32,6 +32,12 @@ export class CompatGroup {
   readonly handlers: CompatEntry[][] = []
   readonly #index = new Map<string, CompatEntry[]>()
   #plan: QueryPlan | undefined
+  /** The expressions nimma's zones are built from: Spectral's whole group (TR-09); undefined: this group's own. */
+  readonly #zones: readonly string[] | undefined
+
+  constructor(zones?: readonly string[]) {
+    this.#zones = zones
+  }
 
   add(expression: string, entry: CompatEntry): void {
     let entries = this.#index.get(expression)
@@ -44,7 +50,7 @@ export class CompatGroup {
   }
 
   get plan(): QueryPlan {
-    this.#plan ??= new QueryPlan(this.expressions)
+    this.#plan ??= new QueryPlan(this.expressions, this.#zones === undefined ? {} : { zones: this.#zones })
     return this.#plan
   }
 }

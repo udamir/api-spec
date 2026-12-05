@@ -155,13 +155,22 @@ export class References {
   #resolve(node: { readonly $ref: string }, location: readonly string[]): Followed {
     const kept: Followed = { value: node, written: location, raw: true, chain: NO_CHAIN }
     // a chain of references back into itself (the graph's `cycle-without-content`): the site stays as written
-    if (this.#inResolution(node) || referenceLoops(this.#host.root, node)) return kept
+    if (this.#inResolution(node) || this.#loops(node)) return kept
     this.#resolving.add(node)
     try {
       return this.#resolveLocal(node, location) ?? kept
     } finally {
       this.#resolving.delete(node)
     }
+  }
+
+  readonly #loopCache = new WeakMap<object, boolean>()
+
+  /** `referenceLoops`, once per `$ref` object (a chain's every member asks again). */
+  #loops(node: { readonly $ref: string }): boolean {
+    let loops = this.#loopCache.get(node)
+    if (loops === undefined) this.#loopCache.set(node, (loops = referenceLoops(this.#host.root, node)))
+    return loops
   }
 
   #inResolution(node: object): boolean {

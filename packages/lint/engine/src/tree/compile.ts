@@ -6,7 +6,7 @@
 import type { TreeRule } from "@aspec/lint-core"
 import { childPosition, type KindNode, type KindTree } from "@aspec/lint-kinds"
 import { childPositions, namedKeys, NO_POSITIONS, positionsKey, writtenPosition, type Position } from "./paths.ts"
-import { applies, kindTargets, targetNames, type Bound, type RuleRt } from "./rules.ts"
+import { applies, isStable, kindTargets, targetNames, type Bound, type RuleRt } from "./rules.ts"
 import { NO_BOUND, State, type StateHost } from "./state.ts"
 
 /** Kind ids per program are below this bound (a `once` set is a byte per kind id). */
@@ -93,7 +93,7 @@ export class Compiler implements StateHost {
     let list = index.get(kind)
     if (list === undefined) index.set(kind, (list = []))
     if (!list.some((x) => x.rule === b.rule && x.visit === b.visit))
-      list.push({ ...b, byKind: true, when: b.rule.def.when, kinds: undefined })
+      list.push({ ...b, byKind: true, when: b.rule.def.when, kinds: undefined, stable: false })
   }
 
   kindId(kind: string): number {
@@ -285,6 +285,7 @@ const pathVisitors = (positions: readonly Position[]): readonly Bound[] => {
         when: p.tree.when,
         kinds: kindsFilter(p.tree.kinds),
         call: "visit",
+        stable: isStable(p.tree.when),
       })
   }
   return list.length === 0 ? NO_BOUND : list

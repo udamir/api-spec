@@ -33,6 +33,11 @@ export interface FilterScope {
   ancestorKey(levels: number): Segment | null | undefined
   /** Path from the root to the node. */
   path(): JsonPath
+  /**
+   * The resolving variant's member read (`FilterProgram.resolving`): what `object[key]` is where the filter runs (a
+   * `$ref` replaced by its target); it throws `NeedsValue` where it cannot tell. Absent: plain member reads.
+   */
+  read?(object: unknown, key: unknown): unknown
 }
 
 /** A compiled filter expression and the facts the matcher uses to skip evaluations. */
@@ -45,6 +50,13 @@ export interface FilterProgram {
   readonly keyEq: string | undefined
   /** Reads `@parent`, `@parentProperty` or `@path`: the result depends on where the node is. */
   readonly usesContext: boolean
+  /** Reads `@root`. */
+  readonly usesRoot: boolean
+  /**
+   * The same filter with member reads through `FilterScope.read` (compiled on first use); a `NeedsValue` thrown by the
+   * read propagates, any other error makes the filter false.
+   */
+  readonly resolving: () => (scope: FilterScope) => boolean
 }
 
 /**

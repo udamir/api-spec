@@ -45,9 +45,11 @@ export interface LintOptions {
    * The engine of native rules (design chapter 16 §16.6.1): `"auto"` (default) routes per rule: on the tree engine's
    * walk (a rule's tree-rule port, else its v1 `check` through the v1 adapter), except rules whose `route` is
    * `"model"`, which keep the model crawl (crawled only when such a rule is active); `"model"` crawls the model with
-   * every rule's v1 `check` (the escape hatch); `"tree"` runs every rule on the tree engine.
+   * every rule's v1 `check` (the escape hatch); `"tree"` runs every rule on the tree engine. Spectral rules run on the
+   * tree route when every `given` is certified (design chapter 16 §16.6.1); `"fallback"` keeps every Spectral rule on
+   * the fallback route (the query automaton, the escape hatch for a difference) and routes native rules as `"auto"`.
    */
-  readonly engine?: "model" | "tree" | "auto"
+  readonly engine?: "model" | "tree" | "auto" | "fallback"
 }
 
 /** Counters of one run (not part of the results, so the output stays deterministic). */

@@ -37,6 +37,15 @@ export const applyScope = (op: number, state: number, value: unknown): number =>
 /** AsyncAPI 3 operation: `action: receive` is input, `send` is output, anything else no scope. */
 const actionRow = (action: unknown): number => ACTIONS[typeof action === "string" ? action : ""] ?? 3
 
+const UNFILTERED = new WeakMap<Bound, Bound>()
+
+/** A bound visitor without its (stable) filter: what a replay calls where the filter held when recorded. */
+const unfiltered = (b: Bound): Bound => {
+  let copy = UNFILTERED.get(b)
+  if (copy === undefined) UNFILTERED.set(b, (copy = { ...b, when: undefined }))
+  return copy
+}
+
 /** A node to visit next, where it is written: a `$ref` target with the site's kind and scope. */
 export interface FollowTarget {
   readonly value: unknown
@@ -174,33 +183,40 @@ export class Walker {
     return this.followWalk?.inTarget === true
   }
 
-  /** Replays the calls recorded below a followed target, under the path of the site (its first `depth` segments). */
-  replay(entries: readonly Entry[], depth: number): void {
+  /** Replays the calls recorded below a followed target at its site (the site's path, key and container). */
+  replay(entries: readonly Entry[], site: ResolvedFollow): void {
     const walk = this.followWalk
     /* v8 ignore next -- replay happens only in a walk that follows references */
     if (walk === null) return
     walk.replaying++
     try {
-      this.#replayAll(walk, entries, depth)
+      this.#replayAll(walk, entries, site)
     } finally {
       walk.replaying--
       walk.replayWritten = null
-      this.depth = depth
+      this.depth = site.depth
     }
   }
 
-  #replayAll(walk: FollowWalk, entries: readonly Entry[], depth: number): void {
+  /** The calls of a recording at a site: the target's own calls take the site's key and container. */
+  #replayAll(
+    walk: FollowWalk,
+    entries: readonly Entry[],
+    site: Pick<ResolvedFollow, "depth" | "key" | "container">,
+  ): void {
+    const depth = site.depth
     for (const entry of entries) {
       const at = depth + entry.rel.length
       for (let i = 0; i < entry.rel.length; i++) this.segs[depth + i] = itemAt(entry.rel, i)
       if (isNested(entry)) {
-        this.#replayAll(walk, entry.sub, at)
+        this.#replayAll(walk, entry.sub, { depth: at, key: entry.key, container: entry.container })
         continue
       }
+      const root = entry.rel.length === 0
       this.depth = at
       this.value = entry.value
-      this.key = entry.key
-      this.container = entry.container
+      this.key = root ? site.key : entry.key
+      this.container = root ? site.container : entry.container
       this.scope = entry.scope
       walk.replayWritten = entry.written
       this.#dispatch(entry.list, null)
@@ -365,7 +381,7 @@ export class Walker {
 
   #dispatch(list: readonly Bound[], frame: Frame | null): void {
     const walk = this.followWalk
-    if (walk !== null) walk.record(list, this)
+    if (walk !== null && walk.recorder !== null && walk.replaying === 0) return this.#dispatchRecorded(list, walk)
     const view = this.env.view
     view.value = this.value
     view.key = this.key
@@ -382,17 +398,46 @@ export class Walker {
     }
   }
 
-  /** One visitor at the node: its filter, then the visitor; a throw is the rule's `rule-error`. */
-  #callOne(b: Bound, view: View, ctx: RuleCtx): void {
+  /** One visitor at the node: its filter, then the visitor; a throw is the rule's `rule-error`. False: filtered out. */
+  #callOne(b: Bound, view: View, ctx: RuleCtx): boolean {
     let stage = "when"
     try {
-      if (b.when === undefined || b.when(view, ctx)) {
-        stage = b.call
-        b.visit(view, ctx)
-      }
+      if (b.when !== undefined && !b.when(view, ctx)) return false
+      stage = b.call
+      b.visit(view, ctx)
     } catch (error) {
       this.env.failed(b, stage, error)
     }
+    return true
+  }
+
+  /**
+   * A dispatch below a followed target that is being recorded (path visitors, no frame): what a replay calls again.
+   * A stable filter's outcome is kept (a replay calls the visitor without it, or not at all), except at the target
+   * itself, whose key changes with the site.
+   */
+  #dispatchRecorded(list: readonly Bound[], walk: FollowWalk): void {
+    const recorder = walk.recorder
+    /* v8 ignore next -- the dispatch comes here while a recording is in progress */
+    if (recorder === null) return
+    const view = this.env.view
+    view.value = this.value
+    view.key = this.key
+    view.container = this.container
+    view.state = this.scope
+    place(view, null, this.parent)
+    const atTarget = recorder.depth === this.depth
+    const kept: Bound[] = []
+    for (const b of list) {
+      if (this.#skips(b, null)) continue
+      const ctx = this.env.contexts[b.rule.index]
+      /* v8 ignore next -- every rule of the program has a context */
+      if (ctx === undefined) continue
+      const called = this.#callOne(b, view, ctx)
+      if (!b.stable || atTarget) kept.push(b)
+      else if (called) kept.push(unfiltered(b))
+    }
+    if (kept.length > 0) walk.record(recorder, kept, this)
   }
 
   #skips(b: Bound, frame: Frame | null): boolean {

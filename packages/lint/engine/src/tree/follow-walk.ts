@@ -128,9 +128,7 @@ export class FollowWalk {
   }
 
   /** Records a dispatch of the walk below a followed target. */
-  record(list: readonly Bound[], at: ReplayTarget): void {
-    const recorder = this.recorder
-    if (recorder === null || this.replaying > 0) return
+  record(recorder: Recorder, list: readonly Bound[], at: ReplayTarget): void {
     const call: Call = {
       list,
       rel: at.segs.slice(recorder.depth, at.depth),
@@ -159,21 +157,26 @@ export class FollowWalk {
   }
 
   /** Ends the recording of the innermost target: stored, and linked from the recording around it. */
-  end(segs: readonly Segment[]): void {
+  end(segs: readonly Segment[], site: ResolvedFollow): void {
     const done = this.recorder
     /* v8 ignore next -- the kernel ends only recordings it started */
     if (done === null) return
     this.#recordings.set(done.target, done.state, done.entries)
     const outer = this.#recorders.pop() ?? null
     this.recorder = outer
-    this.nest(done.entries, done.depth, segs)
+    this.nest(done.entries, segs, site)
   }
 
-  /** Links a recording (started at path length `depth`) from the recording in progress. */
-  nest(entries: readonly Entry[], depth: number, segs: readonly Segment[]): void {
+  /** Links a target's recording from the recording in progress, at its site (its path length, key and container). */
+  nest(entries: readonly Entry[], segs: readonly Segment[], site: ResolvedFollow): void {
     const outer = this.recorder
     if (outer === null || this.replaying > 0 || entries.length === 0) return
-    outer.entries.push({ sub: entries, rel: segs.slice(outer.depth, depth) })
+    outer.entries.push({
+      sub: entries,
+      rel: segs.slice(outer.depth, site.depth),
+      key: site.key,
+      container: site.container,
+    })
   }
 }
 

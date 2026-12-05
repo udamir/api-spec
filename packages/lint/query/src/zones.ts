@@ -170,3 +170,30 @@ export const zonePlanOf = (nodes: readonly RawNode[], compacted: readonly RawNod
   )
   return { kind: "ops", ops, key: JSON.stringify(compacted) }
 }
+
+/** The zone below a member nimma visits in a restricted object (`childZone` without the value), or undefined. */
+const memberZone = (zone: Zone, name: string): Zone | null | undefined => {
+  if (hasOwn(zone, "*")) return zone["*"] ?? null
+  return hasOwn(zone, name) ? (zone[name] ?? null) : undefined
+}
+
+/** Steps as zones read them: member names, or `*` for any member. */
+export type ZoneStep = { readonly deep: boolean; readonly names: readonly string[] | undefined }
+
+/**
+ * True when nimma's zones cannot cut a walked expression's matches: every member its steps name is visited in the
+ * restricted objects on the way (an exact key, or `*`), its wildcards where the zone has `*`, and it has no deep step
+ * (below `**`, an array or a frozen object the walk is unrestricted too, which only adds members).
+ */
+export const zoneCovers = (zone: Zone | null | undefined, steps: readonly ZoneStep[]): boolean => {
+  // a deep step anywhere: nimma's zones have gaps there (`$.*..x` sees nothing), so they may cut it
+  if (steps.some((step) => step.deep)) return false
+  if (zone == null || hasOwn(zone, "**")) return true
+  const [step, ...rest] = steps
+  if (step === undefined) return true
+  if (step.names === undefined) return hasOwn(zone, "*") && zoneCovers(memberZone(zone, "*"), rest)
+  return step.names.every((name) => {
+    const below = memberZone(zone, name)
+    return below !== undefined && zoneCovers(below, rest)
+  })
+}

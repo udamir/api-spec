@@ -20,6 +20,7 @@ import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
 import { exactFilter, type ExactFilter } from "./exact.ts"
 import { runNative } from "./native.ts"
 import { sourceIndex } from "./places.ts"
+import { runSpectralTree, spectralRoutes } from "./spectral-route.ts"
 import type { FollowOptions } from "./tree/follow-walk.ts"
 import { COLLECTED_REFERENCES, planFor, type Formats, type RulePlan } from "./plan.ts"
 import { prepareResults } from "./prepare.ts"
@@ -98,6 +99,7 @@ const runCompat = (run: Run): void => {
   const { plan, entry } = run
   for (const invalid of plan.invalid)
     run.sink.fail(invalid.rule, "unresolved", [], `Invalid given "${invalid.expression}": ${invalid.reason}`)
+  const routes = spectralRoutes(plan, run.options.engine ?? "auto")
   const inventory = compatInventory(run)
   const env: CompatEnv = {
     document: run.document,
@@ -107,16 +109,26 @@ const runCompat = (run: Run): void => {
     stats: run.stats,
     ...(run.dereferenced ? { placeKey: (path: JsonPath) => run.inventory.placeKey(path) } : {}),
   }
-  if (plan.resolved.expressions.length > 0) {
+  if (routes.fallbackResolved.expressions.length > 0) {
     const data = run.resolvedTree()
     const replay = run.options.replay !== false && data !== entry.data
     const shared = replay ? sharedNodes(data) : undefined
     // json-ref-resolver's dereference returns a frozen tree, so nimma walks it without traversal zones
     const base = { circular: true, frozen: FROZEN }
     const options = shared === undefined ? base : { ...base, shared: (node: object) => shared.has(node) }
-    runGroup(plan.resolved, { data, tree: "resolved", options }, env)
+    runGroup(routes.fallbackResolved, { data, tree: "resolved", options }, env)
   }
-  runGroup(plan.unresolved, { data: entry.data, tree: "unresolved", options: unresolvedOptions(run) }, env)
+  runGroup(routes.fallbackUnresolved, { data: entry.data, tree: "unresolved", options: unresolvedOptions(run) }, env)
+  runSpectralTree({
+    routes,
+    env,
+    data: run.bundle.document.data,
+    entry: entry.data,
+    resolvedTree: run.resolvedTree,
+    dereferenced: run.dereferenced,
+    references: run.inventory.dereferences,
+    replay: run.options.replay !== false,
+  })
 }
 
 /** What the native rules still load before they run (their document schemas, stage T3); none once loaded. */

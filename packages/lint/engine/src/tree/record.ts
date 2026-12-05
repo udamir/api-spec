@@ -22,10 +22,12 @@ export interface Call {
   readonly written: JsonPath
 }
 
-/** A nested followed target: its own recording, at a path below the site. */
+/** A nested followed target: its own recording, at a path below the site, with its site's key and container. */
 export interface Nested {
   readonly sub: readonly Entry[]
   readonly rel: readonly Segment[]
+  readonly key: Segment | undefined
+  readonly container: unknown
 }
 
 export type Entry = Call | Nested

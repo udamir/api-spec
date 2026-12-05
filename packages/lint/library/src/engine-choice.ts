@@ -1,13 +1,14 @@
 // `engine` (design chapter 16 §16.6.1): which engine runs native rules. `auto` (the default since stage T1) routes per
 // rule: the tree engine's walk (a rule's tree-rule port, else its v1 `check` through the adapter), except rules that keep
 // the model crawl (`route: "model"`); `model` crawls the model with every rule's v1 `check` (the escape hatch); `tree`
-// runs every rule on the tree engine.
+// runs every rule on the tree engine. Spectral rules run on the tree route when every `given` is certified, except with
+// `fallback`, which keeps them on the query automaton (the escape hatch for a difference; native rules as `auto`).
 
 import { AspecLintError } from "@aspec/lint-core"
 
-export type EngineChoice = "model" | "tree" | "auto"
+export type EngineChoice = "model" | "tree" | "auto" | "fallback"
 
-export const ENGINES: readonly EngineChoice[] = ["model", "tree", "auto"]
+export const ENGINES: readonly EngineChoice[] = ["model", "tree", "auto", "fallback"]
 
 export const isEngine = (value: unknown): value is EngineChoice => ENGINES.some((engine) => engine === value)
 

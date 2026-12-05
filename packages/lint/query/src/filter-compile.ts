@@ -11,6 +11,9 @@ type Eval = (scope: FilterScope) => unknown
 interface CompileState {
   readonly dialect: Dialect
   usesContext: boolean
+  usesRoot: boolean
+  /** Member reads go through `FilterScope.read` when the scope has one (the resolving variant). */
+  readonly resolving: boolean
 }
 
 const quotedPath = (path: JsonPath): string => {
@@ -49,9 +52,11 @@ const contextual = (state: CompileState, name: string): Eval | undefined => {
   return fn
 }
 
+const ROOT: Eval = (scope) => scope.root
+
 const SIMPLE_IDENTIFIERS: Readonly<Record<string, Eval>> = {
   "@": (scope) => scope.value,
-  "@root": (scope) => scope.root,
+  "@root": ROOT,
   "@property": (scope) => scope.key,
   undefined: () => undefined,
   index: () => undefined,
@@ -60,6 +65,7 @@ const SIMPLE_IDENTIFIERS: Readonly<Record<string, Eval>> = {
 /** `@`-identifiers and the two plain identifiers nimma defines; anything else is a ReferenceError in nimma. */
 const compileIdentifier = (state: CompileState, name: string): Eval => {
   const simple = SIMPLE_IDENTIFIERS[name]
+  if (simple === ROOT) state.usesRoot = true
   if (simple !== undefined) return simple
   const test = TYPE_TESTS[name]
   if (test !== undefined) return (scope) => test(scope.value)
@@ -144,6 +150,9 @@ const compile = (state: CompileState, node: ExprNode): Eval => {
     case "member": {
       const object = compile(state, node.object)
       const property = compile(state, node.property)
+      if (state.resolving)
+        return (scope) =>
+          scope.read === undefined ? member(object(scope), property(scope)) : scope.read(object(scope), property(scope))
       return (scope) => member(object(scope), property(scope))
     }
     case "call":
@@ -227,10 +236,34 @@ const safely =
 /** Compiles a filter expression. Throws `ExpressionSyntaxError` for what the dialect cannot run. */
 export const compileFilter = (source: string, dialect: Dialect): FilterProgram => {
   const ast = parseFilterExpression(source)
-  const state: CompileState = { dialect, usesContext: false }
+  const state: CompileState = { dialect, usesContext: false, usesRoot: false, resolving: false }
   const run = safely(compile(state, ast))
-  return { source, run, objectOnly: impliesObject(ast), keyEq: keyEquality(ast), usesContext: state.usesContext }
+  let resolving: ((scope: FilterScope) => boolean) | undefined
+  return {
+    source,
+    run,
+    objectOnly: impliesObject(ast),
+    keyEq: keyEquality(ast),
+    usesContext: state.usesContext,
+    usesRoot: state.usesRoot,
+    resolving: () => (resolving ??= resolvingRun(compile({ ...state, resolving: true }, ast))),
+  }
 }
+
+/** The resolving variant: an error of `FilterScope.read` (a value it cannot read) is not the filter's own. */
+const resolvingRun =
+  (run: Eval) =>
+  (scope: FilterScope): boolean => {
+    try {
+      return Boolean(run(scope))
+    } catch (error) {
+      if (error instanceof NeedsValue) throw error
+      return false
+    }
+  }
+
+/** Thrown by a `FilterScope.read` that cannot read a member here: the caller evaluates the filter another way. */
+export class NeedsValue extends Error {}
 
 /** A program that holds for every non-null object or array (`$..`). */
 export const CONTAINERS: FilterProgram = {
@@ -239,4 +272,6 @@ export const CONTAINERS: FilterProgram = {
   objectOnly: true,
   keyEq: undefined,
   usesContext: false,
+  usesRoot: false,
+  resolving: () => CONTAINERS.run,
 }

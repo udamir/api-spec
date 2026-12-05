@@ -22,6 +22,7 @@ const SOURCE = "/api/openapi.json"
 
 describe("document-too-deep", () => {
   it("reports a walk that overflows the stack and keeps the other stages' results, in plain Node", () => {
+    // the query automaton of the fallback route recurses (the tree route's walk does not: its rules reach any depth)
     // vitest's module wrappers can turn V8's overflow into a TypeError (validator, prepared.test.ts): run in Node
     const memory = JSON.stringify(new URL("../test/memory.ts", import.meta.url).href)
     const script = `import { oas3 } from ${JSON.stringify(new URL("../../model/src/index.ts", import.meta.url).href)}
@@ -32,7 +33,7 @@ for (let i = 0; i < 200000; i++) deep = { x: deep }
 const bundled = await memoryBundle(memoryDocument("${SOURCE}", { openapi: "3.0.0", info: { title: "t" }, deep }))
 const walk = spectralRule("walk", "$..leaf", [thenClause(always)], { resolved: false })
 const native = nativeRule("crawl", ["oas:Info"], { check: (_node, context) => context.report({ message: "native ran" }) })
-console.log(JSON.stringify(brief(await lint(bundled, ruleset([walk, native], { formats: [oas3] })))))`
+console.log(JSON.stringify(brief(await lint(bundled, ruleset([walk, native], { formats: [oas3] }), { engine: "fallback" }))))`
     const child = spawnSync(process.execPath, ["--conditions=source", "--input-type=module", "-e", script], {
       encoding: "utf8",
     })

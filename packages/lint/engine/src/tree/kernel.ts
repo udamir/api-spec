@@ -189,7 +189,7 @@ export class Kernel {
 
   #closing(level: Level, closing: ResolvedFollow | PendingLeave): void {
     level.closing = null
-    if (isResolvedFollow(closing)) this.#closeResolved(level)
+    if (isResolvedFollow(closing)) this.#closeResolved(level, closing)
     else this.#walker.leave(closing)
   }
 
@@ -207,8 +207,8 @@ export class Kernel {
     walk.baseDepth = target.depth
     const recorded = walk.recorded(target.value, target.rules)
     if (recorded !== undefined) {
-      walker.replay(recorded, target.depth)
-      walk.nest(recorded, target.depth, walker.segs)
+      walker.replay(recorded, target)
+      walk.nest(recorded, walker.segs, target)
       return
     }
     level.recording = walk.start(target.value, target.rules, target.depth)
@@ -222,11 +222,11 @@ export class Kernel {
     this.#after(walker.enter(target.rules))
   }
 
-  #closeResolved(level: Level): void {
+  #closeResolved(level: Level, target: ResolvedFollow): void {
     const walk = this.#walker.followWalk
     /* v8 ignore next -- only a walk that follows references opens such a level */
     if (walk === null) return
-    if (level.recording) walk.end(this.#walker.segs)
+    if (level.recording) walk.end(this.#walker.segs, target)
     walk.base = level.restoreBase
     walk.baseDepth = level.restoreBaseDepth
   }

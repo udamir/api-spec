@@ -233,6 +233,15 @@ describe("followed path rules", () => {
     ])
   })
 
+  it("apply a path node's `kinds` filter below a followed target, where no node has a kind", () => {
+    const root = { a: { $ref: "#/b" }, b: { k: 1 } }
+    const { visits } = walk(root, (visit) => ({
+      "/a": { "/k": { visit, kinds: ["oas:Schema"] } },
+      "/b": { "/k": { visit } },
+    }))
+    expect(paths(visits)).toEqual(["/b/k"])
+  })
+
   it("report at the written path of a followed node", () => {
     const root = { a: { $ref: "#/b" }, b: { k: 1 } }
     const rule = treeRule(

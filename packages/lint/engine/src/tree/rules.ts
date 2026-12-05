@@ -34,7 +34,23 @@ export interface Bound {
   /** Path targets: only nodes of these kinds or labels. */
   readonly kinds: ReadonlySet<string> | undefined
   readonly call: CallKind
+  /**
+   * The filter's answer depends only on the node's value (a converted Spectral filter, `stableFilter`): a recording
+   * below a followed target keeps its outcome, so a replay does not run it again.
+   */
+  readonly stable: boolean
 }
+
+const STABLE = new WeakSet<object>()
+
+/** Marks a node filter whose answer depends only on the node's value (not on its key, place or rule state). */
+export const stableFilter = <F extends object>(filter: F): F => {
+  STABLE.add(filter)
+  return filter
+}
+
+/** True for a node filter marked with `stableFilter`, or none. */
+export const isStable = (filter: object | undefined): boolean => filter === undefined || STABLE.has(filter)
 
 const NO_OPTIONS: Options = {}
 

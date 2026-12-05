@@ -1,0 +1,89 @@
+// The Spectral route (design chapter 16 §16.6.1, §16.6.2): certified rules on the tree engine, the others on the
+// query automaton; the same results as `engine: "fallback"` (every rule on the automaton).
+
+import { describe, expect, it } from "vite-plus/test"
+import type { FunctionContext, LintResult } from "@aspec/lint-core"
+import { always, brief, fn, memoryBundle, memoryDocument, ruleset, spectralRule, thenClause } from "../test/memory.ts"
+import { lint } from "./lint.ts"
+import { planFor } from "./plan.ts"
+import { spectralRoutes } from "./spectral-route.ts"
+
+const SOURCE = "/api/openapi.json"
+
+const both = async (
+  data: unknown,
+  rules: Parameters<typeof ruleset>[0],
+  files: Readonly<Record<string, unknown>> = {},
+): Promise<{ tree: LintResult[]; fallback: LintResult[] }> => {
+  const set = ruleset(rules)
+  const tree = await lint(await memoryBundle(memoryDocument(SOURCE, data), files), set)
+  const fallback = await lint(await memoryBundle(memoryDocument(SOURCE, data), files), set, { engine: "fallback" })
+  return { tree, fallback }
+}
+
+const inputs: string[] = []
+const record = fn("record", (input: unknown, _options, context: FunctionContext) => {
+  inputs.push(`${context.path.join("/")}=${JSON.stringify(input)}`)
+  return [{ message: "m" }]
+})
+
+const doc = {
+  info: { title: "t", contact: { $ref: "#/defs/contact" } },
+  paths: { "/a": { get: { tags: ["x"] }, put: { $ref: "#/defs/op" } } },
+  defs: {
+    contact: { name: "n" },
+    op: { tags: ["y"], type: { $ref: "#/defs/kind" }, enum: ["a", { $ref: "#/defs/k" }] },
+    kind: "array",
+    k: "b",
+  },
+}
+
+describe("the Spectral route", () => {
+  it("runs certified rules on the tree engine with the fallback route's results", async () => {
+    const rules = [
+      spectralRule("fixed", "$.info.contact", [thenClause(always)]),
+      spectralRule("deep", "$..tags", [thenClause(always)]),
+      spectralRule("filtered", "$..[?(@ && @.type === 'array')]", [thenClause(always)]),
+      spectralRule("enum", "$..[?(@ && @.enum && @.enum.includes('b'))]", [thenClause(always)]),
+      spectralRule("keys", "$.paths[*][*]~", [thenClause(always)]),
+      spectralRule("raw", "$..[?(@.type)]", [thenClause(always)], { resolved: false }),
+      spectralRule("field", "$.paths[*][*]", [thenClause(always, { field: "tags" })]),
+      spectralRule("parent", "$.paths[*][*]^", [thenClause(always)]),
+    ]
+    const { tree, fallback } = await both(doc, rules)
+    expect(brief(tree)).toEqual(brief(fallback))
+    expect(tree.length).toBeGreaterThan(8)
+  })
+
+  it("hands functions the resolved tree's value at the resolved path", async () => {
+    inputs.length = 0
+    await both(doc, [spectralRule("r", "$.info.contact", [thenClause(record)])])
+    expect(inputs).toEqual(['info/contact={"name":"n"}', 'info/contact={"name":"n"}'])
+  })
+
+  it("runs the resolved rules on the bundle and the unresolved ones on the entry as written", async () => {
+    const entry = { info: { contact: { $ref: "other.json#/contact" } }, paths: {} }
+    const files = { "/api/other.json": { contact: { name: "o", url: { $ref: "#/u" } }, u: "x" } }
+    const rules = [
+      spectralRule("resolved", "$..[?(@ && @.name)]", [thenClause(always)]),
+      spectralRule("written", "$..$ref", [thenClause(always)], { resolved: false }),
+    ]
+    const { tree, fallback } = await both(entry, rules, files)
+    expect(brief(tree)).toEqual(brief(fallback))
+  })
+
+  it("routes every rule to the fallback route with engine fallback, and names why a rule is there", () => {
+    const set = ruleset([
+      spectralRule("tree", "$.info", [thenClause(always)]),
+      spectralRule("up", "$.info^", [thenClause(always)]),
+    ])
+    const plan = planFor(set, new Set())
+    const auto = spectralRoutes(plan, "auto")
+    expect(auto.resolved.map((rule) => rule.name)).toEqual(["tree"])
+    expect([...auto.reasons.values()]).toEqual(["$.info^: parent"])
+    expect(spectralRoutes(plan, "auto")).toBe(auto)
+    const forced = spectralRoutes(plan, "fallback")
+    expect(forced.resolved).toEqual([])
+    expect([...forced.reasons.values()]).toEqual(["engine fallback", "engine fallback"])
+  })
+})

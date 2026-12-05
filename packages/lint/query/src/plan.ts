@@ -7,7 +7,7 @@ import { CONTAINERS } from "./filter-compile.ts"
 import { PlusRun } from "./plus.ts"
 import type { MatchHandler, PathExpression, PlusLink, RunOptions, RunStats, Step } from "./types.ts"
 import { matchOutput, Walk } from "./walk.ts"
-import { buildZones, type Zone } from "./zones.ts"
+import { buildZones, type Zone, type ZoneStep, zoneCovers } from "./zones.ts"
 
 const ALL_CONTAINERS: readonly Step[] = [{ kind: "filter", deep: true, program: CONTAINERS }]
 
@@ -56,6 +56,41 @@ const runFixed = (lookup: FixedLookup, root: unknown, onMatch: MatchHandler): vo
   if (output !== undefined) onMatch(lookup.index, output.path, output.value, false)
 }
 
+/** Options of a plan. */
+export interface PlanOptions {
+  /** Evaluate every expression as jsonpath-plus does (Spectral's `then.field`) instead of as nimma. */
+  readonly jsonPathPlus?: boolean
+  /**
+   * The expressions nimma's traversal zones are built from (default: the plan's own): Spectral's whole runner group,
+   * when the plan runs only part of it (the rest is on the tree route, design chapter 16 TR-09), so the zones of the
+   * expressions it runs do not change.
+   */
+  readonly zones?: readonly string[]
+}
+
+/** A step as the zones read it: its member names as strings, none for a wildcard or a filter. */
+const zoneStep = (step: Step): ZoneStep => {
+  if (step.kind === "member") return { deep: step.deep, names: [String(step.name)] }
+  if (step.kind === "union") return { deep: step.deep, names: step.names.map(String) }
+  return { deep: step.deep, names: undefined }
+}
+
+/** nimma's zones of a group: one plan per distinct expression. */
+const zoneOf = (expressions: readonly PathExpression[]): Zone | undefined => {
+  const bySource = new Map<string, PathExpression>()
+  for (const expression of expressions)
+    if (!bySource.has(expression.source)) bySource.set(expression.source, expression)
+  return buildZones([...bySource.values()].map((expression) => expression.zone))
+}
+
+const zoneExpressions = new Map<string, PathExpression>()
+
+const zoneExpression = (source: string): PathExpression => {
+  let expression = zoneExpressions.get(source)
+  if (expression === undefined) zoneExpressions.set(source, (expression = compileJsonPath(source)))
+  return expression
+}
+
 /** The walked expressions of one engine: an automaton and its start state. */
 class WalkGroup {
   readonly automaton = new Automaton()
@@ -83,7 +118,7 @@ export class QueryPlan {
    * Compiles the expressions; throws `JsonPathSyntaxError` or `ExpressionSyntaxError` for an invalid one.
    * `jsonPathPlus` evaluates every expression as jsonpath-plus does (Spectral's `then.field`) instead of as nimma.
    */
-  constructor(sources: readonly string[], options: { readonly jsonPathPlus?: boolean } = {}) {
+  constructor(sources: readonly string[], options: PlanOptions = {}) {
     this.expressions = sources.map((source) => compileJsonPath(source, options.jsonPathPlus === true))
     const fixed: FixedLookup[] = []
     const plus: { index: number; expr: PlusLink }[] = []
@@ -102,15 +137,21 @@ export class QueryPlan {
     this.fixed = fixed
     this.plus = plus
     this.contextual = this.expressions.some(readsContext)
-    const bySource = new Map<string, PathExpression>()
-    for (const expression of this.expressions)
-      if (!bySource.has(expression.source)) bySource.set(expression.source, expression)
-    this.zone = buildZones([...bySource.values()].map((expression) => expression.zone))
+    this.zone = zoneOf(options.zones === undefined ? this.expressions : options.zones.map(zoneExpression))
   }
 
   /** Whether nimma's walk of these expressions has traversal zones (no walked expression starts with a deep step). */
   get zoned(): boolean {
     return this.zone !== undefined
+  }
+
+  /**
+   * True when nimma's traversal zones of the plan cannot cut the expression's matches (no zones, a fixed path, or a
+   * walked path the zones cover, `zoneCovers`).
+   */
+  covers(expression: PathExpression): boolean {
+    if (this.zone === undefined || expression.fixed) return true
+    return zoneCovers(this.zone, expression.steps.map(zoneStep))
   }
 
   /** Number of automaton states built so far (they are built lazily, on first use). */

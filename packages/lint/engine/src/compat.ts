@@ -63,7 +63,8 @@ interface CallContext {
   path: JsonPath
 }
 
-interface Call {
+/** A rule's call site: the group's environment, the rule, the tree its paths belong to. */
+export interface Call {
   readonly env: CompatEnv
   readonly entry: CompatEntry
   readonly tree: Tree
@@ -181,6 +182,14 @@ const lintNode = (call: Call, matched: JsonPath, value: unknown): void => {
       invoke(call, then, target.value, context)
     }
   }
+}
+
+/**
+ * One match of a rule's `given` on the tree route (design chapter 16 §16.6.2): the rule's `then` functions on the lint
+ * targets of the value at `path` (a fresh array), as the runner calls them for a match of the query walk.
+ */
+export const lintMatch = (call: Call, path: JsonPath, value: unknown): void => {
+  lintNode(call, path, value)
 }
 
 /** The tree a group runs on, which compat tree it is, and the walk options. */

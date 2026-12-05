@@ -7,7 +7,7 @@ import { member } from "./js-ops.ts"
 import { sliceMatches } from "./slice.ts"
 import { JsonPathSyntaxError, parseJsonPath, type Modifier, type RawNode, type RawPath } from "./jsonpath-parser.ts"
 import { compilePlus } from "./plus.ts"
-import type { Dialect, FilterProgram, PathExpression, PlusLink, SliceSpec, Step } from "./types.ts"
+import type { Dialect, FilterProgram, FilterScope, PathExpression, PlusLink, SliceSpec, Step } from "./types.ts"
 import { inversionPoint, zonePlanOf } from "./zones.ts"
 
 interface BailNode {
@@ -158,15 +158,20 @@ const nimmaStepOptions = (nodes: readonly RawNode[], index: number): StepOptions
 const sliceOnMatchedNode = (node: RawNode & { type: "slice" }): FilterProgram => {
   const [start, end, step] = node.values
   const spec: SliceSpec = { start, end, step, rule: "nimma", lengthAt: -1 }
+  const run = (scope: FilterScope): boolean => {
+    const index = scope.path()[0]
+    return typeof index === "number" && sliceMatches(spec, index, Number(member(scope.ancestor(1), "length")))
+  }
+  // a misplaced check is never certified, so the tree route never asks for its resolving variant
+  /* v8 ignore next 9 */
   return {
     source: `[${node.values.join(":")}]`,
-    run: (scope) => {
-      const index = scope.path()[0]
-      return typeof index === "number" && sliceMatches(spec, index, Number(member(scope.ancestor(1), "length")))
-    },
+    run,
     objectOnly: false,
     keyEq: undefined,
     usesContext: true,
+    usesRoot: false,
+    resolving: () => run,
   }
 }
 

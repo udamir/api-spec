@@ -16,8 +16,16 @@ import type { LintStats } from "./types.ts"
 
 const SOURCE = "/api/openapi.json"
 
-const run = async (data: unknown, rules: Parameters<typeof ruleset>[0], stats?: LintStats) =>
-  lint(await memoryBundle(memoryDocument(SOURCE, data)), ruleset(rules), stats === undefined ? {} : { stats })
+const run = async (
+  data: unknown,
+  rules: Parameters<typeof ruleset>[0],
+  stats?: LintStats,
+  engine?: "fallback" | "auto",
+) =>
+  lint(await memoryBundle(memoryDocument(SOURCE, data)), ruleset(rules), {
+    ...(stats === undefined ? {} : { stats }),
+    ...(engine === undefined ? {} : { engine }),
+  })
 
 const newStats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, modelNodes: 0, resolved: false })
 
@@ -207,6 +215,17 @@ describe("compat rules", () => {
     expect(stats.memoHits).toBe(10)
     expect(brief(results)).toEqual(onceAt("m1"))
     expect(brief(second)).toEqual(onceAt("m2"))
+    // the same on the fallback route (the query automaton)
+    const fallback = await run(data, [spectralRule("m1", places, [thenClause(memo("first"))])], newStats(), "fallback")
+    expect(brief(fallback)).toEqual(onceAt("m1"))
+    const reversed = places.toReversed()
+    const fallback2 = await run(
+      data,
+      [spectralRule("m2", reversed, [thenClause(memo("second"))])],
+      newStats(),
+      "fallback",
+    )
+    expect(brief(fallback2)).toEqual(onceAt("m2"))
   })
 
   it("keys the memo by node and by memoKey", async () => {
@@ -230,14 +249,20 @@ describe("compat rules", () => {
     const spy = fn("spy", (_input, _options, context) => {
       paths.push(context.path)
     })
-    await run(data, [spectralRule("deep", "$..q", [thenClause(spy)])], stats)
-    expect(paths).toEqual([
+    // the query automaton of the fallback route counts its walk and its replays
+    await run(data, [spectralRule("deep", "$..q", [thenClause(spy)])], stats, "fallback")
+    const expected = [
       ["a", "p", "q"],
       ["b", "p", "q"],
       ["s", "p", "q"],
-    ])
+    ]
+    expect(paths).toEqual(expected)
     expect(stats.replayed).toBeGreaterThan(0)
     expect(stats.visited).toBeGreaterThan(0)
+    // the tree route follows the references and replays what it recorded below `s`
+    paths.length = 0
+    await run(data, [spectralRule("deep", "$..q", [thenClause(spy)])], newStats(), "auto")
+    expect(paths).toEqual(expected)
     expect(stats.resolved).toBe(true)
   })
 
