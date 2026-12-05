@@ -16,6 +16,11 @@
       "types": "./dist/embedding.d.mts",
       "default": "./dist/embedding.mjs"
     },
+    "./convert": {
+      "source": "./src/convert/index.ts",
+      "types": "./dist/convert/index.d.mts",
+      "default": "./dist/convert/index.mjs"
+    },
     "./package.json": "./package.json"
   },
   "dependencies": {
@@ -26,7 +31,8 @@
     "@aspec/lint-engine": "workspace:*",
     "@aspec/lint-functions": "workspace:*",
     "@aspec/lint-loader": "workspace:*",
-    "@aspec/lint-rulesets": "workspace:*"
+    "@aspec/lint-rulesets": "workspace:*",
+    "@aspec/lint-query": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

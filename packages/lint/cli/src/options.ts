@@ -224,3 +224,46 @@ export const MIGRATE_OPTIONS: readonly OptionSpec[] = [
     default: false,
   },
 ]
+
+export const CONVERT_FROM = ["auto", "spectral", "redocly", "vacuum", "eslint", "native", "buf"] as const
+
+export type ConvertFrom = (typeof CONVERT_FROM)[number]
+
+/** The options of `convert`. */
+export const CONVERT_OPTIONS: readonly OptionSpec[] = [
+  {
+    name: "from",
+    type: "string",
+    description: "the dialect of the configuration (auto: by its name and content)",
+    choices: CONVERT_FROM,
+    default: "auto",
+  },
+  {
+    name: "ruleset",
+    alias: "r",
+    type: "string",
+    description: "the configuration to convert (then every positional is a document)",
+  },
+  {
+    name: "accept",
+    type: "array",
+    description: "write approximate conversions too; each must verify identical, else it stays on the fallback route",
+    choices: ["approximate"],
+  },
+  IGNORE_FILE_OPTION,
+  {
+    name: "mutations",
+    type: "boolean",
+    description: "verify on generated mutations of the documents too (--no-mutations: the documents only)",
+    default: true,
+  },
+  {
+    name: "strict",
+    type: "boolean",
+    description: "fail when a converted rule reports nothing on the documents and their mutations",
+    default: false,
+  },
+  { name: "write", type: "boolean", description: "write aspec-lint.yaml instead of printing it", default: false },
+  { name: "force", type: "boolean", description: "with --write, replace an existing aspec-lint.yaml", default: false },
+  { name: "json", type: "boolean", description: "print the conversion and its verification as JSON", default: false },
+]

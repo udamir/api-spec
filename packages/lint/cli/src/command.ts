@@ -14,7 +14,8 @@ import {
   type FailSeverity,
 } from "./options.ts"
 import { isRedoclyFormat, type CliFormat } from "./redocly.ts"
-import { configHelp, explainHelp, lintHelp, mainHelp, migrateHelp } from "./usage.ts"
+import { configHelp, convertHelp, explainHelp, lintHelp, mainHelp, migrateHelp } from "./usage.ts"
+import { convertArguments, type ConvertCommand } from "./convert-args.ts"
 import { explainArguments, type ExplainCommand } from "./explain.ts"
 import { migrateArguments, type MigrateCommand } from "./migrate.ts"
 
@@ -69,6 +70,7 @@ export type Command =
   | { readonly kind: "config"; readonly ruleset: string | undefined; readonly json: boolean }
   | ExplainCommand
   | MigrateCommand
+  | ConvertCommand
 
 const STDOUT = "<stdout>"
 
@@ -241,12 +243,20 @@ const migrateCommand = (argv: readonly string[]): Command => {
   return "message" in parsed ? { kind: "usage", help: migrateHelp(), message: parsed.message } : parsed
 }
 
+/** `convert [configuration] [documents..] [--from …] [--accept approximate] [--strict] [--write] [--json]`. */
+const convertCommand = (argv: readonly string[]): Command => {
+  if (parseArgs(argv, GLOBAL_OPTIONS).values.get("help") === true) return { kind: "help", text: convertHelp() }
+  const parsed = convertArguments(argv)
+  return "message" in parsed ? { kind: "usage", help: convertHelp(), message: parsed.message } : parsed
+}
+
 /** What the arguments ask for. `stdinIsTTY`: without documents, stdin is read unless it is a terminal. */
 export const commandOf = (argv: readonly string[], stdinIsTTY: boolean): Command => {
   const first = parseArgs(argv, [...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]).positionals[0]
   if (first === "config") return configCommand(argv)
   if (first === "explain") return explainCommand(argv)
   if (first === "migrate") return migrateCommand(argv)
+  if (first === "convert") return convertCommand(argv)
   const args = parseArgs(argv, [...GLOBAL_OPTIONS, ...LINT_OPTIONS])
   const command = args.positionals[0]
   if (args.values.get("version") === true) return { kind: "version" }

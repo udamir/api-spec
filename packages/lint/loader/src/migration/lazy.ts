@@ -1,6 +1,7 @@
 // The migration API of the package entry: `fast-lint migrate`'s module (and the catalog, the native rule ports it
 // reads) is loaded only when a migration runs.
 
+import type { MigrationWithRules } from "./index.ts"
 import type { MigrateOptions, MigrationResult } from "./types.ts"
 
 /**
@@ -10,3 +11,7 @@ import type { MigrateOptions, MigrationResult } from "./types.ts"
  */
 export const migrateConfiguration = async (options: MigrateOptions = {}): Promise<MigrationResult> =>
   (await import("./index.ts")).migrateConfiguration(options)
+
+/** `migrateConfiguration` with the IR rules of each vendor file: the input of `aspec lint convert`. */
+export const migrateWithRules = async (options: MigrateOptions = {}): Promise<MigrationWithRules> =>
+  (await import("./index.ts")).migrateWithRules(options)

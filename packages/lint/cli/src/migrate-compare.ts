@@ -1,10 +1,10 @@
 // `aspec lint migrate <documents..>`: the documents linted with the vendor configuration (as fast-lint runs it without
 // `aspec-lint.yaml`) and with the migrated one (read from memory, so nothing needs to be written), and the results
-// compared by file, result code, severity, path and message.
+// compared as the converter's verifier compares them (file, code, severity, path, message, range, related, from).
 
 import { readFile } from "node:fs/promises"
 import { loadRuleset, loadVendorFiles, type LoadedRuleset, type MigrationResult } from "@aspec/lint-loader"
-import { createLinter, type Result } from "@aspec/lint-library"
+import type { Result } from "@aspec/lint-library"
 import { CliError } from "./failure.ts"
 import type { CliIO } from "./io.ts"
 import { listTargets } from "./targets.ts"
@@ -12,33 +12,16 @@ import { listTargets } from "./targets.ts"
 /** Lines of differences shown at most. */
 const SHOWN = 20
 
-const lintAll = async (
-  ruleset: string | LoadedRuleset,
-  files: readonly string[],
-  io: CliIO,
-  ignoreFiles: readonly string[] | undefined,
-): Promise<Result[]> => {
-  const linter = createLinter({ ruleset, cwd: io.cwd, ...(ignoreFiles === undefined ? {} : { ignoreFiles }) })
-  const results: Result[] = []
-  for await (const found of linter.lintFiles(files)) results.push(...found)
-  return results
-}
-
-type Key = (result: Result) => string
-
-const exactKey: Key = (result) =>
-  JSON.stringify([result.source, result.pointer, result.severity, result.code, result.message])
-
 /** The place of a result: its file, pointer and severity (a native rule's result has another code and message). */
-const placeKey: Key = (result) => JSON.stringify([result.source, result.pointer, result.severity])
+const placeKey = (result: Result): string => JSON.stringify([result.source, result.pointer, result.severity])
 
-/** The results of `a` that `b` has no equal of (by `key`, as many times as `a` has them more often). */
-const unmatched = (a: readonly Result[], b: readonly Result[], key: Key): Result[] => {
+/** The results of `a` that `b` has no equal of by place (as many times as `a` has them more often). */
+const unplaced = (a: readonly Result[], b: readonly Result[]): Result[] => {
   const counts = new Map<string, number>()
-  for (const result of b) counts.set(key(result), (counts.get(key(result)) ?? 0) + 1)
+  for (const result of b) counts.set(placeKey(result), (counts.get(placeKey(result)) ?? 0) + 1)
   return a.filter((result) => {
-    const left = counts.get(key(result)) ?? 0
-    counts.set(key(result), left - 1)
+    const left = counts.get(placeKey(result)) ?? 0
+    counts.set(placeKey(result), left - 1)
     return left <= 0
   })
 }
@@ -72,16 +55,30 @@ export interface Comparison {
   readonly stdout: boolean
 }
 
-/** Lints the documents with both configurations and reports how the results differ. */
+/**
+ * Lints the documents with both configurations and reports how the results differ: the converter's verifier
+ * (`@aspec/lint/convert`, design chapter 16 §16.7.5), on the documents only.
+ */
 export const compareMigration = async (result: MigrationResult, command: Comparison, io: CliIO): Promise<void> => {
   const { files } = await listTargets(command.documents, false, io.cwd)
   if (files.length === 0) throw new CliError("No files found to compare. Please check your file path and try again\n")
-  const before = await lintAll(await originalOf(result), files, io, command.ignoreFiles)
-  const after = await lintAll(await migratedOf(result), files, io, undefined)
-  const [lost, added] = [unmatched(before, after, exactKey), unmatched(after, before, exactKey)]
-  const moved = lost.length - unmatched(lost, added, placeKey).length
+  const { verify } = await import("@aspec/lint-library/convert")
+  const original = await originalOf(result)
+  const ignoreFiles = command.ignoreFiles === undefined ? {} : { ignoreFiles: command.ignoreFiles }
+  const verification = await verify(
+    { ruleset: original, ...ignoreFiles },
+    { ruleset: await migratedOf(result) },
+    {
+      documents: files,
+      cwd: io.cwd,
+      mutations: false,
+    },
+  )
+  const lost = verification.differences.filter((d) => d.side === "original").map((d) => d.result)
+  const added = verification.differences.filter((d) => d.side === "converted").map((d) => d.result)
+  const moved = lost.length - unplaced(lost, added).length
   const lines = [
-    `Compared on ${String(files.length)} documents: ${String(before.length)} results with the vendor configuration, ${String(after.length)} with aspec-lint.yaml; ${String(before.length - lost.length)} identical, ${String(moved)} more at the same place with another result code or message`,
+    `Compared on ${String(files.length)} documents: ${String(verification.original)} results with the vendor configuration, ${String(verification.converted)} with aspec-lint.yaml; ${String(verification.original - lost.length)} identical, ${String(moved)} more at the same place with another result code or message`,
     ...[...byCode(lost)].map(
       ([code, count]) => `  - ${code}: ${String(count)} differ or only with the vendor configuration`,
     ),

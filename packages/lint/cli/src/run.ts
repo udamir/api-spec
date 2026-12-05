@@ -211,6 +211,7 @@ export const run = async (argv: readonly string[], io: CliIO, hooks: RunHooks = 
   if (command.kind === "config") return configCommand(command, io)
   if (command.kind === "explain") return (await import("./explain.ts")).runExplain(command, io)
   if (command.kind === "migrate") return (await import("./migrate.ts")).migrateCommand(command, io)
+  if (command.kind === "convert") return (await import("./convert.ts")).convertCommand(command, io)
   if (command.kind === "usage") {
     await io.stderr(command.message === "" ? `${command.help}\n` : `${command.help}\n\n${command.message}\n`)
     return EXIT_ERROR

@@ -4,6 +4,7 @@
 
 import { access } from "node:fs/promises"
 import { relative } from "node:path"
+import type { RuleConversion } from "@aspec/lint-library/convert"
 import type {
   MigrateOptions,
   MigrationDialect,
@@ -122,17 +123,46 @@ const output = async (result: MigrationResult, command: MigrateCommand, io: CliI
   await io.stdout(`Wrote ${shown(io.cwd, result.file)}\n${summary}`)
 }
 
+const convertedLine = (rule: RuleConversion): string =>
+  `  ${rule.rule}: ${rule.fidelity}${rule.route === "tree" ? ", a native tree rule" : `, kept: ${rule.reason ?? ""}`}`
+
+/** The custom rules `--native` converted, and those the import keeps, with why. */
+const convertedLines = (rules: readonly RuleConversion[]): string => {
+  const line = convertedLine
+  return `${["Custom rules through aspec lint convert:", ...rules.map(line)].join("\n")}\n`
+}
+
+/**
+ * `--native`: the custom rules converted by `aspec lint convert` (design chapter 16 §16.7.1): those whose conversion is
+ * exact become native tree rules of the file, the others stay with the import.
+ */
+const withConvertedRules = async (result: MigrationResult, command: MigrateCommand, cwd: string) => {
+  if (!command.native || result.sources.some((source) => source.dialect === "eslint")) return { result, converted: [] }
+  const { convert } = await import("@aspec/lint-library/convert")
+  const conversion = await convert({
+    cwd,
+    from: command.from,
+    native: true,
+    ...(command.files.length === 0 ? {} : { files: command.files }),
+  })
+  const custom = new Set(result.custom.map((rule) => rule.name))
+  const converted = conversion.rules.filter((rule) => custom.has(rule.rule))
+  return { result: { ...result, text: conversion.text }, converted }
+}
+
 /** Runs `migrate`. */
 export const migrateCommand = async (command: MigrateCommand, io: CliIO): Promise<number> => {
   try {
     const { migrateConfiguration } = await import("@aspec/lint-loader")
-    const result = await migrateConfiguration(optionsOf(command, io.cwd))
+    const migrated = await withConvertedRules(await migrateConfiguration(optionsOf(command, io.cwd)), command, io.cwd)
+    const result = migrated.result
     if (command.write) {
       if (!command.force && (await exists(result.file)))
         throw new CliError(`${shown(io.cwd, result.file)} exists: use --force to replace it\n`)
       await io.writeFile(result.file, result.text)
     }
     await output({ ...result, written: command.write }, command, io)
+    if (migrated.converted.length > 0) await io.stderr(convertedLines(migrated.converted))
     // ESLint configurations are not run by aspec lint, so there is nothing to compare with
     if (command.documents.length > 0 && result.sources.every((source) => source.dialect !== "eslint"))
       await (

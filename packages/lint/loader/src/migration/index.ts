@@ -14,7 +14,7 @@ import { defaultBuiltins } from "../builtins.ts"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { defaultIO, type LoaderIO } from "../io.ts"
 import { LayeredRuleset } from "../layers/loaded.ts"
-import type { ConfigReport } from "../layers/report.ts"
+import type { ConfigReport, ReportRule } from "../layers/report.ts"
 import {
   describeConfiguration,
   implementationsOf,
@@ -201,13 +201,34 @@ const migrateFromEslint = async (
   return { ...result, written: options.write === true }
 }
 
+/** A migration with what the converter reads besides its result: the IR rules of each vendor file. */
+export interface MigrationWithRules {
+  readonly result: MigrationResult
+  /** The IR rules of each vendor file (empty for an ESLint configuration, which aspec lint does not run). */
+  readonly rules: ReadonlyMap<string, Readonly<Record<string, Rule>>>
+  /** The catalog rules the vendor files set, each with its winning setting (`config print`'s rules). */
+  readonly catalog: readonly ReportRule[]
+  /** True when a vendor file sets the rule per document (Spectral `overrides`, Redocly `apis`). */
+  readonly scoped: (file: string, rule: string) => boolean
+}
+
 /** Migrates the vendor configuration of `options.cwd` (or `options.files`) to a `aspec-lint.yaml`. */
-export const migrateConfiguration = async (options: MigrateOptions = {}): Promise<MigrationResult> => {
+export const migrateConfiguration = async (options: MigrateOptions = {}): Promise<MigrationResult> =>
+  (await migrateWithRules(options)).result
+
+/** `migrateConfiguration`, with the IR rules of each vendor file (`aspec lint convert`). */
+export const migrateWithRules = async (options: MigrateOptions = {}): Promise<MigrationWithRules> => {
   const cwd = resolve(options.cwd ?? process.cwd())
   const loader = options.loader ?? {}
   const io: LoaderIO = { ...defaultIO, ...loader.io }
   const sources = await migrationSources(options, io)
-  if (sources.some((source) => source.dialect === "eslint")) return migrateFromEslint(cwd, sources, io, options)
+  if (sources.some((source) => source.dialect === "eslint"))
+    return {
+      result: await migrateFromEslint(cwd, sources, io, options),
+      rules: new Map(),
+      catalog: [],
+      scoped: () => false,
+    }
   const ignoreFiles = await migrationIgnoreFiles(options, sources, io)
   const loaded = await loadOriginal(sources, io, loader)
   const report = await describeConfiguration(loaded, loader)
@@ -229,5 +250,7 @@ export const migrateConfiguration = async (options: MigrateOptions = {}): Promis
         ]),
     ...(loaded.notes ?? []),
   ]
-  return { file, config, text, sources, ignoreFiles, rules, custom, notes, written: options.write === true }
+  const result = { file, config, text, sources, ignoreFiles, rules, custom, notes, written: options.write === true }
+  const scoped = scopedIn(await scopesOf(loaded, sources, io))
+  return { result, rules: rulesByFile(loaded, sources), catalog: report.rules, scoped }
 }

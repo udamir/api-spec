@@ -1,0 +1,106 @@
+// Types of `aspec lint convert` (design chapter 16 §16.7): vendor rules converted to native tree rules, with a fidelity
+// level per rule, and the verification that lints documents with the original and the converted configuration.
+// Types only.
+
+import type { MigrationDialect } from "@aspec/lint-loader"
+import type { Result } from "../types.ts"
+
+/** How faithful a conversion is (§16.7.4). */
+export type Fidelity = "exact" | "exact with options" | "approximate" | "not convertible"
+
+/** What a rule became. */
+export type Route = "tree" | "catalog" | "fallback"
+
+/** The dialect of a converted configuration: a vendor's, or aspec lint's own (`aspec-lint.yaml`, `buf.yaml`). */
+export type ConvertDialect = MigrationDialect | "native" | "buf"
+
+export interface ConvertOptions {
+  /** The configuration file to convert (relative to `cwd`); default: the vendor configuration found in `cwd`. */
+  readonly file?: string
+  /** Several vendor files merged (as `migrate` takes them), instead of `file`. */
+  readonly files?: readonly string[]
+  /**
+   * Set the catalog rules a native implementation covers by their canonical ids (`migrate --native`), instead of
+   * keeping them with the import.
+   */
+  readonly native?: boolean
+  /** The dialect of `file` (default: by its name and content). */
+  readonly from?: ConvertDialect | "auto"
+  readonly cwd?: string
+  /** Output form of converted rules: declarative YAML (default) or TypeScript (`defineRule`; not yet: YAML is kept). */
+  readonly to?: "yaml" | "ts"
+  /** Write approximate conversions too (each must verify identical, else it stays on the fallback route). */
+  readonly acceptApproximate?: boolean
+  /** Rules kept on the fallback route whatever their fidelity, with why (a verification that found differences). */
+  readonly keep?: ReadonlyMap<string, string>
+}
+
+/** One rule of the converted configuration. */
+export interface RuleConversion {
+  /** The rule's name (its result code). */
+  readonly rule: string
+  /** Where it is defined: `file` or `file rule/x`. */
+  readonly source: string
+  readonly route: Route
+  readonly fidelity: Fidelity
+  /** Why the rule has this fidelity (the feature that keeps it on the fallback route, the approximation). */
+  readonly reason?: string
+  /** Where the converted rule is (`aspec-lint.yaml`), or what keeps the original (`import: .spectral.yaml`). */
+  readonly output: string
+  /** The verification of the rule, when it ran. */
+  readonly verified?: RuleVerification
+}
+
+/** The configuration a conversion writes. */
+export interface ConvertResult {
+  /** `aspec-lint.yaml` in `cwd`. */
+  readonly file: string
+  readonly text: string
+  /** The vendor files it imports (what the fallback and catalog rules keep). */
+  readonly sources: readonly { readonly file: string; readonly dialect: ConvertDialect }[]
+  readonly rules: readonly RuleConversion[]
+  /** The declarative definitions written, by rule name. */
+  readonly definitions: Readonly<Record<string, Readonly<Record<string, unknown>>>>
+  readonly notes: readonly string[]
+}
+
+export interface VerifyOptions {
+  /** The documents to lint (files, as `lint` reads them; relative to `cwd`). */
+  readonly documents: readonly string[]
+  readonly cwd?: string
+  /** Generated mutations of the documents that make converted rules fire (default true). */
+  readonly mutations?: boolean
+  /** Ignore files the original configuration runs with (vacuum's `--ignore-file`). */
+  readonly ignoreFiles?: readonly string[]
+}
+
+/** One result that only one side has. */
+export interface Difference {
+  readonly side: "original" | "converted"
+  readonly result: Result
+  /** The mutation of the document it was found on, if any. */
+  readonly mutation?: string
+}
+
+/** What the verification found for one rule. */
+export interface RuleVerification {
+  readonly documents: number
+  /** Results of the original configuration (on the documents, then on the mutations). */
+  readonly results: number
+  readonly mutations: number
+  /** Mutations on which the original configuration gave more results of the rule than on the document. */
+  readonly fired: number
+  readonly differences: readonly Difference[]
+}
+
+/** The verification of a converted configuration. */
+export interface Verification {
+  readonly documents: number
+  readonly mutations: number
+  /** Results of the original and the converted configuration (documents and mutations). */
+  readonly original: number
+  readonly converted: number
+  readonly differences: readonly Difference[]
+  /** By result code. */
+  readonly rules: ReadonlyMap<string, RuleVerification>
+}

@@ -1,0 +1,126 @@
+// `aspec lint convert [configuration] [documents..]` (design chapter 16 §16.7): the vendor configuration (given, else the
+// one found in the working directory) converted to an `aspec-lint.yaml` with native tree rules, printed (or written with
+// `--write`), with the per-rule report on stderr; with documents, both configurations lint them (and generated
+// mutations of them) and any difference makes the exit status 1.
+
+import { access } from "node:fs/promises"
+import { relative } from "node:path"
+import type { ConvertRun, RuleConversion } from "@aspec/lint-library/convert"
+import type { ConvertCommand } from "./convert-args.ts"
+import { CliError, fail } from "./failure.ts"
+import type { CliIO } from "./io.ts"
+import { listTargets } from "./targets.ts"
+
+const verifiedText = (rule: RuleConversion): string => {
+  const verified = rule.verified
+  if (verified === undefined) return "–"
+  const mutations =
+    verified.mutations === 0 ? "" : `, ${String(verified.fired)}/${String(verified.mutations)} mutations fired`
+  const status = verified.differences.length === 0 ? "=" : `${String(verified.differences.length)} differ`
+  return `${String(verified.documents)} docs, ${String(verified.results)} results${mutations} ${status}`
+}
+
+const COLUMNS = ["rule", "source", "route", "fidelity", "output", "verified"] as const
+
+/** The report: one row per rule, the counts per fidelity level, the verification and its differences. */
+export const conversionReport = (run: ConvertRun): string => {
+  const rows = run.rules.map((rule) => [
+    rule.rule,
+    rule.source,
+    rule.route,
+    rule.fidelity,
+    rule.output,
+    `${verifiedText(rule)}${rule.reason === undefined ? "" : `  ${rule.reason}`}`,
+  ])
+  const widths = COLUMNS.map((column, i) => Math.max(column.length, ...rows.map((row) => row[i]?.length ?? 0)))
+  const line = (cells: readonly string[]): string =>
+    cells
+      .map((cell, i) => cell.padEnd(widths[i] ?? 0))
+      .join("  ")
+      .trimEnd()
+  const counts = new Map<string, number>()
+  for (const rule of run.rules) counts.set(rule.fidelity, (counts.get(rule.fidelity) ?? 0) + 1)
+  const lines = [
+    line(COLUMNS),
+    ...rows.map(line),
+    "",
+    [...counts].map(([level, n]) => `${level}: ${String(n)}`).join(", "),
+  ]
+  const verification = run.verification
+  if (verification === undefined) lines.push("Not verified: give documents to lint with both configurations")
+  else {
+    lines.push(
+      `Verified on ${String(verification.documents)} documents and ${String(verification.mutations)} mutations: ${String(verification.original)} results with the original configuration, ${String(verification.converted)} with the converted one, ${String(verification.differences.length)} differences`,
+      ...verification.differences
+        .slice(0, 20)
+        .map(
+          (d) =>
+            `  ${d.side === "original" ? "-" : "+"} ${d.result.code} ${d.result.pointer} ${d.result.message}${d.mutation === undefined ? "" : ` (${d.mutation})`}`,
+        ),
+    )
+  }
+  for (const note of run.notes) lines.push(`Note: ${note}`)
+  return `${lines.join("\n")}\n`
+}
+
+/** `--strict`: a converted rule that no document or mutation made report fails the run. */
+const unexercised = (run: ConvertRun): readonly RuleConversion[] =>
+  run.rules.filter((rule) => rule.route === "tree" && rule.verified !== undefined && rule.verified.results === 0)
+
+const exists = (file: string): Promise<boolean> =>
+  access(file).then(
+    () => true,
+    () => false,
+  )
+
+const statusOf = (run: ConvertRun, command: ConvertCommand): number => {
+  if ((run.verification?.differences.length ?? 0) > 0) return 1
+  return command.strict && unexercised(run).length > 0 ? 1 : 0
+}
+
+const output = async (run: ConvertRun, command: ConvertCommand, io: CliIO): Promise<void> => {
+  if (command.json) {
+    const { verification, ...rest } = run
+    const json =
+      verification === undefined
+        ? rest
+        : { ...rest, verification: { ...verification, rules: Object.fromEntries(verification.rules) } }
+    await io.stdout(`${JSON.stringify(json, null, 2)}\n`)
+    return
+  }
+  const report = conversionReport(run)
+  if (!command.write) {
+    await io.stdout(run.text)
+    await io.stderr(report)
+    return
+  }
+  await io.stdout(`Wrote ${relative(io.cwd, run.file)}\n${report}`)
+}
+
+/** Runs `convert`. */
+export const convertCommand = async (command: ConvertCommand, io: CliIO): Promise<number> => {
+  try {
+    const { files } = await listTargets(command.documents, false, io.cwd)
+    if (command.documents.length > 0 && files.length === 0)
+      throw new CliError("No files found to verify with. Please check your file path and try again\n")
+    const { convertAndVerify } = await import("@aspec/lint-library/convert")
+    const run = await convertAndVerify({
+      cwd: io.cwd,
+      ...(command.file === undefined ? {} : { file: command.file }),
+      from: command.from,
+      acceptApproximate: command.acceptApproximate,
+      documents: files,
+      mutations: command.mutations,
+      ...(command.ignoreFiles === undefined ? {} : { ignoreFiles: command.ignoreFiles }),
+    })
+    if (command.write) {
+      if (!command.force && (await exists(run.file)))
+        throw new CliError(`${relative(io.cwd, run.file)} exists: use --force to replace it\n`)
+      await io.writeFile(run.file, run.text)
+    }
+    await output(run, command, io)
+    return statusOf(run, command)
+  } catch (error) {
+    return fail(error, false, io)
+  }
+}
