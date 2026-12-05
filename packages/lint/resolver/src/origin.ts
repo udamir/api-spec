@@ -47,7 +47,11 @@ export const unresolvedOrigin = (context: OriginContext, path: JsonPath): Invent
   const depth = existingDepth(context.data, path)
   // a bundle without an origin map is the entry as written (`ownBundle`): the closest node is where it is written
   if (context.state.originMap === null)
-    return { document: documentOf(context, context.state.entryId), path: path.slice(0, depth), missing: path.slice(depth) }
+    return {
+      document: documentOf(context, context.state.entryId),
+      path: path.slice(0, depth),
+      missing: path.slice(depth),
+    }
   const origin = located(context, path.slice(0, depth), true)
   const document = documentOf(context, origin.document)
   // a container the bundle created maps to its closest ancestor in the entry
