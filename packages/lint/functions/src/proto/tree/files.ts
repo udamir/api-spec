@@ -26,8 +26,17 @@ import { BufState, emit, lints, locator, objectOf, port, type BufPort } from "./
 
 const FILE: readonly string[] = ["proto:File"]
 
-/** The file a `proto:File` node is, as the functions' index has it. */
-export const fileAt = (node: NodeView): ProtoFile => toFile([String(node.key), objectOf(node)])
+/** The file of the last `proto:File` node asked about (the rules of a node run one after another). */
+const lastFile: { value: unknown; file: ProtoFile | undefined } = { value: undefined, file: undefined }
+
+/** The file a `proto:File` node is, as the functions' index has it (read once for the rules that visit it). */
+export const fileAt = (node: NodeView): ProtoFile => {
+  if (lastFile.value !== node.value || lastFile.file === undefined) {
+    lastFile.value = node.value
+    lastFile.file = toFile([String(node.key), objectOf(node)])
+  }
+  return lastFile.file
+}
 
 /** A report of a file's result, unless the file is ignored. */
 const reporter =
