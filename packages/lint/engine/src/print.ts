@@ -2,8 +2,9 @@
 
 import { isObjectLike, isPlainObject, pathToPointer, type JsonPath, type Segment } from "@aspec/lint-core"
 
-/** `@stoplight/json` `decodePointerFragment`: `~1` → `/`, then `~0` → `~`. */
-export const decodePointerFragment = (text: string): string => text.replaceAll("~1", "/").replaceAll("~0", "~")
+/** `@stoplight/json` `decodePointerFragment`: `~1` → `/`, then `~0` → `~` (most segments have no `~`: one scan). */
+export const decodePointerFragment = (text: string): string =>
+  text.includes("~") ? text.replaceAll("~1", "/").replaceAll("~0", "~") : text
 
 /** spectral-runtime `decodeSegmentFragment`: every segment becomes a string. */
 export const decodeSegment = (segment: Segment): string =>
