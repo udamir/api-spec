@@ -3,7 +3,7 @@
 // into one object per Ajv keyword group (any, number, string, array, object); a group is `null` when the schema has
 // none of its keywords.
 
-import type { Segment } from "@fast-lint/core"
+import type { Segment } from "./base.ts"
 import type { CompileIssue } from "./types.ts"
 import type { FormatChecker, FormatLimit } from "./formats.ts"
 import type { ErrorMessageKw } from "./error-message.ts"

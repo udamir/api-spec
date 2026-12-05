@@ -2,7 +2,7 @@
 // `formatMaximum`/`formatMinimum`/`formatExclusiveMaximum`/`formatExclusiveMinimum` comparisons. A checker applies
 // to one JSON type, as in Ajv: number formats (int32, int64, float, double) only to numbers, the rest to strings.
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "./base.ts"
 import * as P from "./format-patterns.ts"
 
 /** A format of strings; `compare` orders two values for the `format*imum` keywords (date, time, date-time). */

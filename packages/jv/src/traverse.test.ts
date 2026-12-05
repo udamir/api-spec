@@ -1,4 +1,4 @@
-import type { JsonObject } from "@fast-lint/core"
+import type { JsonObject } from "./base.ts"
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
 import { traverse, type Visit } from "./traverse.ts"

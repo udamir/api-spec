@@ -2,7 +2,7 @@
 // one set of resources. A `$ref` object becomes an alias of its target, resolved on first use; with
 // `refSiblings: "apply"` (standalone schemas) a `$ref` next to other keywords is applied with them, as Ajv does.
 
-import { errorMessage, getProp, isObject } from "@fast-lint/core"
+import { errorMessage, getProp, isObject } from "./base.ts"
 import { K_FALSE, K_MISSING, K_NORMAL, K_REF, K_TRUE, knownKeywords, REF_KEYWORDS, type Vocab } from "./constants.ts"
 import type { Factory } from "./factory.ts"
 import type { Programs } from "./eval-ops.ts"

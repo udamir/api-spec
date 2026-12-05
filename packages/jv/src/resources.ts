@@ -3,7 +3,7 @@
 // `id` in draft 4), `$anchor`/`$dynamicAnchor` names and registered resources (meta-schemas), as `getSchemaRefs`
 // indexes them.
 
-import { getProp, isObject, isObjectLike, type JsonObject } from "@fast-lint/core"
+import { getProp, isObject, isObjectLike, type JsonObject } from "./base.ts"
 import { equal } from "./equal.ts"
 import { findCuts, refTokens } from "./cuts.ts"
 import { traverse } from "./traverse.ts"

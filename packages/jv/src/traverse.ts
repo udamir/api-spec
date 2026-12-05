@@ -1,7 +1,7 @@
 // json-schema-traverse 1.0.0: visits the schema objects of a schema in its order. With `allKeys`, every member
 // except the skipped keywords is visited too (Ajv's `getSchemaRefs` does so).
 
-import { escapePointerToken, isObject, type JsonObject } from "@fast-lint/core"
+import { escapePointerToken, isObject, type JsonObject } from "./base.ts"
 
 const KEYWORDS = new Set([
   "additionalItems",

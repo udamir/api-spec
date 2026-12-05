@@ -2,7 +2,7 @@
 // paths or the error list; the error pass keeps the data path and schema path as stacks and builds error objects
 // exactly as Ajv does (`instancePath`, `schemaPath`, `keyword`, `params`, `message`).
 
-import { escapePointerToken, type Segment } from "@fast-lint/core"
+import { escapePointerToken, type Segment } from "./base.ts"
 import { SCOPE_NONE } from "./constants.ts"
 import type { Programs, PropsProgram } from "./eval-ops.ts"
 import type { NodeSource, SNode } from "./node.ts"

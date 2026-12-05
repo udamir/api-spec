@@ -1,7 +1,7 @@
 // Array keywords: maxItems, minItems, items (schema or tuple), additionalItems / prefixItems, contains with
 // minContains/maxContains, uniqueItems, unevaluatedItems.
 
-import { isObject } from "@fast-lint/core"
+import { isObject } from "./base.ts"
 import { K_TRUE, T_ARRAY, T_OBJECT, VOCAB_2019, VOCAB_2020 } from "./constants.ts"
 import { hasAny, numberAt, type Factory } from "./factory.ts"
 import { ArrKw, type Raw } from "./node.ts"

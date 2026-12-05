@@ -23,7 +23,7 @@ import {
   type Ops,
 } from "./eval-ops.ts"
 import { keywordOrder } from "./keywords.ts"
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "./base.ts"
 import type { NodeSource, SNode } from "./node.ts"
 import { ELSE_STEP, THEN_STEP } from "./steps.ts"
 

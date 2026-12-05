@@ -1,11 +1,30 @@
 {
-  "name": "@fast-lint/validator",
+  "name": "@aspec/jv",
   "version": "0.1.0",
   "description": "Interpreting JSON Schema validator with Ajv-identical errors and Spectral messages",
+  "keywords": [
+    "ajv",
+    "json-schema",
+    "openapi",
+    "spectral",
+    "validator"
+  ],
+  "homepage": "https://github.com/udamir/api-spec/tree/master/packages/jv#readme",
+  "bugs": {
+    "url": "https://github.com/udamir/api-spec/issues"
+  },
   "license": "MIT",
+  "author": "Damir Yusipov",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/udamir/api-spec.git",
+    "directory": "packages/jv"
+  },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     ".": {
@@ -13,18 +32,43 @@
       "types": "./dist/index.d.mts",
       "default": "./dist/index.mjs"
     },
+    "./examples": {
+      "source": "./src/examples.ts",
+      "types": "./dist/examples.d.mts",
+      "default": "./dist/examples.mjs"
+    },
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "vp pack"
+  "publishConfig": {
+    "access": "public"
   },
-  "dependencies": {
-    "@fast-lint/core": "workspace:*"
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "vp check",
+    "test": "vp test run",
+    "coverage": "vp test run --coverage",
+    "build": "vp pack",
+    "verify": "pnpm typecheck && vp check && pnpm coverage && pnpm build",
+    "test:parity": "FAST_LINT_FULL=1 vp test run"
   },
   "devDependencies": {
+    "@stoplight/better-ajv-errors": "1.0.3",
+    "@stoplight/json": "3.21.7",
+    "@stoplight/json-ref-resolver": "3.1.6",
+    "@stoplight/spectral-formats": "1.9.0",
+    "@stoplight/spectral-functions": "1.11.1",
+    "@stoplight/spectral-rulesets": "1.23.1",
+    "@stoplight/yaml": "4.3.0",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
     "ajv": "8.20.0",
     "ajv-draft-04": "1.0.0",
-    "ajv-errors": "3.0.0"
+    "ajv-errors": "3.0.0",
+    "ajv-formats": "2.1.1",
+    "fast-check": "4.11.0",
+    "typescript": "7.0.2",
+    "vite-plus": "1.9.0",
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=22.18"

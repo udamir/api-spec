@@ -1,7 +1,7 @@
 // Schema-path steps of keywords. Steps without a data key are constants; steps whose data key changes per value are
 // shared and get their key right before the error pass descends.
 
-import { escapePointerToken, type Segment } from "@fast-lint/core"
+import { escapePointerToken, type Segment } from "./base.ts"
 import { ITEMS_STEP, Step } from "./node.ts"
 
 export { ITEMS_STEP }

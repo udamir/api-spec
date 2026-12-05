@@ -3,7 +3,7 @@
 // data/... must ...". Verdicts are memoized per raw schema object, so the schemas of a document are checked once in
 // total; the exact errors are computed only for invalid schemas.
 
-import { isObject, itemAt } from "@fast-lint/core"
+import { isObject, itemAt } from "./base.ts"
 import { Compiler, type ParentSource } from "./compiler.ts"
 import { INSTANCES, type Instance, type MetaSchema } from "./meta-schemas.ts"
 import type { SNode } from "./node.ts"

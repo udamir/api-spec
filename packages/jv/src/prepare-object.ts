@@ -1,7 +1,7 @@
 // Object keywords: maxProperties, minProperties, required, propertyNames, additionalProperties, dependencies,
 // properties, patternProperties, dependentRequired, dependentSchemas, unevaluatedProperties.
 
-import { isObject, isString, type JsonObject } from "@fast-lint/core"
+import { isObject, isString, type JsonObject } from "./base.ts"
 import { VOCAB_2019 } from "./constants.ts"
 import { hasAny, numberAt, type Factory } from "./factory.ts"
 import { addIssue, DependentSchema, ObjKw, Step, type Raw, type SNode } from "./node.ts"

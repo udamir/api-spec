@@ -1,4 +1,4 @@
-// Public API of @fast-lint/validator.
+// Public API of @aspec/jv.
 
 export type {
   AjvError,

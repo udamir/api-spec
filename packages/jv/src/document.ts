@@ -3,7 +3,7 @@
 // equal what Spectral's functions get from Ajv for the resolved, prepared copy of the schema (oasExample, oasSchema):
 // OpenAPI request/response scope and `nullable` are options of the call, not rewritten copies.
 
-import { getProp, isObject, isObjectLike, type Segment } from "@fast-lint/core"
+import { getProp, isObject, isObjectLike, type Segment } from "./base.ts"
 import { rootIssue } from "./compile-issue.ts"
 import { replayFor, someNode } from "./replay.ts"
 import { Compiler } from "./compiler.ts"

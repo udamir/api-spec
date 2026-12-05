@@ -4,7 +4,7 @@
 // (in `properties`, or in the `properties` of an `allOf` member); the tag must be required at the top or in every
 // branch. What the fork throws becomes the node's compile issue, with its message.
 
-import { isObject } from "@fast-lint/core"
+import { isObject } from "./base.ts"
 import type { Factory } from "./factory.ts"
 import { addIssue, type Discriminator, type Raw, type SNode } from "./node.ts"
 import { childStep } from "./steps.ts"

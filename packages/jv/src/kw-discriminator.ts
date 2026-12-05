@@ -3,7 +3,7 @@
 
 import { runOps } from "./eval-run.ts"
 import { sub } from "./kernel.ts"
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "./base.ts"
 import type { Discriminator, ObjKw } from "./node.ts"
 import { fail, type State } from "./state.ts"
 

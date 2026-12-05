@@ -3,7 +3,7 @@
 // then oasExample's preparation (a JSON copy, `relaxRequired` for request/response scope; OpenAPI 2.0: a boolean
 // `required` dropped) and oasSchema's OpenAPI 2.0 rewrite (`x-nullable: true` → `nullable: true`).
 
-import { getProp, isObject, isObjectLike, objectFromEntries } from "@fast-lint/core"
+import { getProp, isObject, isObjectLike, objectFromEntries } from "./base.ts"
 import type { Resources } from "./resources.ts"
 import { traverse } from "./traverse.ts"
 

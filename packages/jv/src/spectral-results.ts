@@ -2,7 +2,7 @@
 // named "Item at index N", unmatched oneOf/anyOf noted, error paths appended to the target path), the plain variant
 // of `asyncApiPayloadValidation`, and oasSchema's `rewriteNullable`.
 
-import { fromPointer, isPlainObject, type Segment } from "@fast-lint/core"
+import { fromPointer, isPlainObject, type Segment } from "./base.ts"
 import { betterAjvErrors } from "./better-errors.ts"
 import type { AjvError, SchemaResult } from "./types.ts"
 

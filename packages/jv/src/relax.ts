@@ -2,7 +2,7 @@
 // writeOnly (response), exactly where oasExample's `relaxRequired` removes them from Spectral's prepared copy. The
 // relaxed lists are computed once per node and scope.
 
-import { getProp } from "@fast-lint/core"
+import { getProp } from "./base.ts"
 import { K_REF, SCOPE_NONE, SCOPE_REQUEST } from "./constants.ts"
 import type { NodeSource, ObjKw, SNode } from "./node.ts"
 import type { State } from "./state.ts"

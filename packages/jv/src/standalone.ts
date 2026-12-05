@@ -3,7 +3,7 @@
 // object identity (or by `$id`, as `ajv.getSchema($id)` does), then Ajv's errors, compile errors or Spectral's
 // results.
 
-import { isObject, type JsonObject, type Segment } from "@fast-lint/core"
+import { isObject, type JsonObject, type Segment } from "./base.ts"
 import { Compiler } from "./compiler.ts"
 import { instanceOf, resolveDialect } from "./dialect.ts"
 import { compileIssue } from "./compile-issue.ts"

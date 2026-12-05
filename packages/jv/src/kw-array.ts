@@ -1,7 +1,7 @@
 // The array keyword group, in Ajv's order: maxItems, minItems, additionalItems + items (draft 4-2019) or
 // prefixItems + items (2020), contains (with minContains/maxContains from 2019-09), uniqueItems, unevaluatedItems.
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "./base.ts"
 import { K_FALSE, K_TRUE } from "./constants.ts"
 import { typeOk } from "./datatype.ts"
 import { runOps } from "./eval-run.ts"

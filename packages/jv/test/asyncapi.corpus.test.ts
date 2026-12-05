@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import { isObject, type Segment } from "@fast-lint/core"
+import { isObject, type Segment } from "../src/base.ts"
 import { SchemaValidator, type AjvError, type SchemaResult } from "../src/index.ts"
 
 const require = createRequire(import.meta.url)

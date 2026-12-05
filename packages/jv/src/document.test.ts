@@ -6,7 +6,7 @@
 
 import { createRequire } from "node:module"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
-import { escapePointerToken, type Segment } from "@fast-lint/core"
+import { escapePointerToken, type Segment } from "./base.ts"
 import { DocumentValidator } from "./document.ts"
 import type { DocumentValidatorOptions, SchemaResult, Scope } from "./types.ts"
 

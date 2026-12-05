@@ -3,7 +3,7 @@
 // first failing keyword and later groups are skipped; a single-type schema with keywords of that type checks the
 // type in the group (`deferred`) instead of upfront.
 
-import { isObject } from "@fast-lint/core"
+import { isObject } from "./base.ts"
 import { K_FALSE, K_NORMAL, K_REF, T_ARRAY, T_NUMBER, T_OBJECT, T_STRING } from "./constants.ts"
 import { typeError, typeOk } from "./datatype.ts"
 import { kernel } from "./kernel.ts"

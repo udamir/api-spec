@@ -5,7 +5,7 @@
 
 import { evaluatedItemsOf, evaluatedOf, runOps } from "./eval-run.ts"
 import { kernel, located } from "./kernel.ts"
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "./base.ts"
 import type { AnyKw, DynamicRef, SNode } from "./node.ts"
 import type { State } from "./state.ts"
 

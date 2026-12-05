@@ -1,4 +1,4 @@
-import { getProp, isObjectLike } from "@fast-lint/core"
+import { getProp, isObjectLike } from "./base.ts"
 import fc from "fast-check"
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"

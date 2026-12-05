@@ -1,7 +1,7 @@
 // Value equality and string length as Ajv computes them: fast-deep-equal (const, enum, uniqueItems) and ucs2length
 // (maxLength, minLength: surrogate pairs count as one character).
 
-import { getProp, isObjectLike, itemAt } from "@fast-lint/core"
+import { getProp, isObjectLike, itemAt } from "./base.ts"
 
 const equalArrays = (a: readonly unknown[], b: readonly unknown[]): boolean => {
   let i = a.length

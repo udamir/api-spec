@@ -4,7 +4,7 @@
 // one `N/…` from the data N levels up, or `N#` for the property name or index N levels up). A value ajv-errors'
 // meta-schema rejects is not prepared (`null`): Ajv's compile throws, see `errorMessageValueIssue`.
 
-import { isObject } from "@fast-lint/core"
+import { isObject } from "./base.ts"
 
 const INTERPOLATION = /\$\{[^}]+\}/
 const INTERPOLATION_REPLACE = /\$\{([^}]+)\}/g

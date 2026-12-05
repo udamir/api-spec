@@ -1,6 +1,6 @@
 // Public types of the validator. Types only: no runtime code lives in this file.
 
-import type { JsonPath, Segment } from "@fast-lint/core"
+import type { JsonPath, Segment } from "./base.ts"
 
 /** The dialects of Spectral's `schema` function (`dialect` option); `auto` picks one from `$schema`. */
 export type DialectName = "auto" | "draft4" | "draft6" | "draft7" | "draft2019-09" | "draft2020-12"

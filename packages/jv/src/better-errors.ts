@@ -2,7 +2,7 @@
 // path, redundant errors filtered (an `anyOf` level with deeper errors, enum-only levels with siblings), worded per
 // keyword, with an enum suggestion by Levenshtein distance (leven 3.1.0). Runs only for invalid values.
 
-import { itemAt, unescapePointerToken, type Segment } from "@fast-lint/core"
+import { itemAt, unescapePointerToken, type Segment } from "./base.ts"
 import type { AjvError } from "./types.ts"
 
 /** One message of better-ajv-errors. */

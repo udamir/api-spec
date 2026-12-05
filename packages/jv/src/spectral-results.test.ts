@@ -1,4 +1,4 @@
-import type { Segment } from "@fast-lint/core"
+import type { Segment } from "./base.ts"
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
 import { plainResults, rewriteNullable, schemaResults } from "./spectral-results.ts"

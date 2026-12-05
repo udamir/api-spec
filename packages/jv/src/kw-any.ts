@@ -1,7 +1,7 @@
 // The keyword group without a data type, in Ajv's order: `$dynamicAnchor`/`$recursiveAnchor`, `$dynamicRef`/
 // `$recursiveRef`, `$ref` (with siblings), const, enum, not, anyOf, oneOf, allOf, if/then/else.
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "./base.ts"
 import { K_TRUE, SCOPE_NONE } from "./constants.ts"
 import { equal } from "./equal.ts"
 import { runOps } from "./eval-run.ts"

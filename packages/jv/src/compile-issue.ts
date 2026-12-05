@@ -6,7 +6,7 @@
 // `null` (compiled). The `errorMessage` issues depend on where Ajv compiles the schema (its error schema path, data
 // level, whether errors are created), so a schema with such a value is walked with places instead of the memo.
 
-import { isObject, itemAt } from "@fast-lint/core"
+import { isObject, itemAt } from "./base.ts"
 import { K_FALSE, K_MISSING, K_NORMAL, K_REF, K_TRUE, VOCAB_2019, VOCAB_2020, type Vocab } from "./constants.ts"
 import { errorMessageValueIssue, pointerIssue, Pointer } from "./error-message.ts"
 import { containsEvaluates, containsRuns, evaluatesAll } from "./evaluated.ts"

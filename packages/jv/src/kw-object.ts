@@ -2,7 +2,7 @@
 // additionalProperties, dependencies, properties, patternProperties, dependentRequired, dependentSchemas,
 // unevaluatedProperties. Property values are read as Ajv reads them (`data[name]`, inherited members included).
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "./base.ts"
 import { K_FALSE, K_TRUE } from "./constants.ts"
 import { markKey, runOps } from "./eval-run.ts"
 import { sub } from "./kernel.ts"

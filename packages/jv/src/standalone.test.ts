@@ -6,7 +6,7 @@ import { expectParity, spectralAjv } from "../test/oracle.ts"
 
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
-import type { Segment } from "@fast-lint/core"
+import type { Segment } from "./base.ts"
 import { issueResults, SchemaValidator } from "./standalone.ts"
 import type { AjvError, DialectName, SchemaResult } from "./types.ts"
 

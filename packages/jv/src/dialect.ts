@@ -1,7 +1,7 @@
 // Spectral's dialect selection: `detectDialect` of @stoplight/spectral-formats (from `$schema`) and the Ajv
 // instance the `schema` function picks for a dialect name.
 
-import { isPlainObject } from "@fast-lint/core"
+import { isPlainObject } from "./base.ts"
 import type { Instance } from "./meta-schemas.ts"
 import type { DialectName } from "./types.ts"
 
