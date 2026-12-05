@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { selectField } from "./field.ts"
-import { toFieldPath } from "./field-path.ts"
+import { fieldPathOf, toFieldPath } from "./field-path.ts"
 
 describe("toFieldPath (lodash's toPath)", () => {
   it("splits dots and brackets", () => {
@@ -64,5 +64,23 @@ describe("selectField (Spectral's getLintTargets)", () => {
   it("reads a field like $ref as jsonpath-plus does: the member, not the root", () => {
     expect(selectField({ $ref: "#/x", ref: 1 }, "$ref")).toEqual([{ path: ["$ref"], value: "#/x" }])
     expect(selectField({ $a: { b: 2 } }, "$a.b")).toEqual([{ path: ["$a", "b"], value: 2 }])
+  })
+})
+
+describe("fieldPathOf", () => {
+  it("parses a field once and gives the same path again, within a bound", () => {
+    const first = fieldPathOf("a.b[0]")
+    expect(first).toEqual(["a", "b", "0"])
+    expect(fieldPathOf("a.b[0]")).toBe(first)
+    for (let i = 0; i <= 4097; i++) fieldPathOf(`x.${i}`)
+    expect(fieldPathOf("a.b[0]")).not.toBe(first)
+    expect(fieldPathOf("a.b[0]")).toEqual(first)
+  })
+
+  it("hands each target a path of its own", () => {
+    const [one] = selectField({ a: { b: 1 } }, "a.b")
+    const [two] = selectField({ a: { b: 2 } }, "a.b")
+    expect(one?.path).toEqual(["a", "b"])
+    expect(one?.path).not.toBe(two?.path)
   })
 })

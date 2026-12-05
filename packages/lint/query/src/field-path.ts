@@ -16,6 +16,21 @@ export const toFieldPath = (field: string): string[] => {
   return path
 }
 
+const parsed = new Map<string, readonly string[]>()
+
+/**
+ * `toFieldPath` of a rule's `then.field`, parsed once per field (a ruleset has few): the same array for every call,
+ * which callers only read. Bounded like the other per-string caches.
+ */
+export const fieldPathOf = (field: string): readonly string[] => {
+  let path = parsed.get(field)
+  if (path === undefined) {
+    if (parsed.size > 4096) parsed.clear()
+    parsed.set(field, (path = toFieldPath(field)))
+  }
+  return path
+}
+
 /** `JSONPath.toPathString` then `lodash.topath`, as nimma's fallback turns a jsonpath-plus path into Spectral's. */
 export const plusPath = (path: readonly Segment[]): string[] => {
   let text = ""

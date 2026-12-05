@@ -2,7 +2,7 @@
 
 import { hasOwn, isObjectLike, type Segment } from "@aspec/lint-core"
 import { member } from "./js-ops.ts"
-import { toFieldPath } from "./field-path.ts"
+import { fieldPathOf } from "./field-path.ts"
 import { QueryPlan } from "./plan.ts"
 import type { FieldTarget } from "./types.ts"
 
@@ -21,7 +21,7 @@ const readField = (value: unknown, key: Segment): unknown => {
 
 /** lodash's `get(object, field)`. */
 const getField = (object: object, field: string): unknown => {
-  const path: readonly Segment[] = isKey(field, object) ? [field] : toFieldPath(field)
+  const path: readonly Segment[] = isKey(field, object) ? [field] : fieldPathOf(field)
   let value: unknown = object
   for (const key of path) value = readField(value, key)
   return value
@@ -41,7 +41,7 @@ const targetsOf = (value: object, field: string): FieldTarget[] => {
   if (field === "@key") return Object.keys(value).map((key) => ({ path: [key], value: key }))
   // jsonpath-plus reads `$ref` (a `$` not followed by `.` or `[`) as the member `$ref`, not as the root
   if (field.startsWith("$")) return jsonPathTargets(value, /^\$(?:$|[.[])/.test(field) ? field : `$.${field}`)
-  return [{ path: toFieldPath(field), value: getField(value, field) }]
+  return [{ path: [...fieldPathOf(field)], value: getField(value, field) }]
 }
 
 /**
