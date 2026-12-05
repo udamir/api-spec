@@ -24,9 +24,19 @@ export interface FollowOptions {
   readonly replay?: boolean
 }
 
+/** What the followed walk asks the kernel that drives it. */
+export interface Driver {
+  /** The object is the container of an open level (its dereference is in progress). */
+  isOpen(value: object): boolean
+  /** The `$ref` object is on the chain of an open followed target (its resolution is in progress). */
+  isResolving(node: object): boolean
+}
+
 /** A followed target to visit at its site's path, with the site's cursor. */
 export interface ResolvedFollow {
   readonly value: unknown
+  /** The `$ref` objects resolved to reach it (`Followed.chain`). */
+  readonly chain: readonly object[]
   /** Where the target is written. */
   readonly written: JsonPath
   readonly rules: State
@@ -68,7 +78,7 @@ export class FollowWalk {
   /** The written path of the call being replayed. */
   replayWritten: JsonPath | null = null
   /** The kernel driving the walk: its open containers are the objects whose dereference is in progress. */
-  #kernel: { isOpen(value: object): boolean } | null = null
+  #kernel: Driver | null = null
   /** The entry's own objects of the walked data and their counterparts in the entry (hoisted members filtered). */
   readonly #entry: Map<object, object> | undefined
 
@@ -79,6 +89,8 @@ export class FollowWalk {
       // the engine's kernel attaches itself before the walk
       /* v8 ignore next */
       active: (value) => this.#kernel?.isOpen(value) ?? false,
+      /* v8 ignore next */
+      resolving: (node) => this.#kernel?.isResolving(node) ?? false,
       ...(sites === undefined ? {} : { sites }),
     }
     this.refs = new References(host)
@@ -87,7 +99,7 @@ export class FollowWalk {
   }
 
   /** The kernel that drives the walk (set before the walk). */
-  drivenBy(kernel: { isOpen(value: object): boolean }): void {
+  drivenBy(kernel: Driver): void {
     this.#kernel = kernel
   }
 

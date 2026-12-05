@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { generatedDocuments } from "../../../test-support/followed-documents.ts"
 import { Sink } from "../sink.ts"
 import type { FollowOptions } from "./follow-walk.ts"
-import { isRefNode, localTokens, References, scanSites } from "./followed.ts"
+import { isRefNode, localTokens, pointerLocation, referenceLoops, References, scanSites } from "./followed.ts"
 import { treeRule } from "./rules.ts"
 import { runTree } from "./run.ts"
 
@@ -125,12 +125,12 @@ describe("followed path rules", () => {
     ])
   })
 
-  it("keep a chain that loops, and its last $ref object at the site", () => {
+  it("keep the site of a chain of references that loops (no content), as written", () => {
     const root = { a: { $ref: "#/b" }, b: { $ref: "#/c" }, c: { $ref: "#/b" } }
     const { visits } = walk(root, (visit) => ({ "/a": { visit, "/$ref": { visit } } }))
     expect(visits.map((v) => [v.path, v.written])).toEqual([
-      ["/a", "/b"],
-      ["/a/$ref", "/b/$ref"],
+      ["/a", "/a"],
+      ["/a/$ref", "/a/$ref"],
     ])
   })
 
@@ -300,7 +300,12 @@ describe("References", () => {
     expect(refs.follow({ $ref: "#/s/other" }, ["x"])?.written).toEqual(["t", "other"])
     expect(refs.follow({ $ref: "#/s/missing" }, ["x"])).toBeNull()
     // api-ref-bundler's dereference gives `3` there (checked with `dereferenceSync`)
-    expect(refs.follow({ $ref: "#/deep/own/w" }, ["x"])).toEqual({ value: 3, written: ["loop", "own", "w"], raw: true })
+    expect(refs.follow({ $ref: "#/deep/own/w" }, ["x"])).toEqual({
+      value: 3,
+      written: ["loop", "own", "w"],
+      raw: true,
+      chain: [],
+    })
     expect(refs.follow({ $ref: "#/deep/x/y" }, ["x"])).toBeNull()
     // a `$ref` that loops back through itself: its sibling member is the content
     expect(refs.follow({ $ref: "#/knot/own/v" }, ["x"])?.value).toBe(5)
@@ -317,7 +322,7 @@ describe("References", () => {
     const refs = new References({ root, active: () => false })
     expect(refs.follow(root.a.z, ["a", "z"])).toBeNull()
     // a chain to a kept `$ref` object: that object, raw
-    expect(refs.follow(root.b.w, ["b", "w"])).toEqual({ value: root.a.z, written: ["a", "z"], raw: true })
+    expect(refs.follow(root.b.w, ["b", "w"])).toEqual({ value: root.a.z, written: ["a", "z"], raw: true, chain: [] })
   })
 
   it("walk the stem graph from a target through shared successors once", () => {
@@ -330,6 +335,14 @@ describe("References", () => {
     }
     const refs = new References({ root, active: () => false })
     expect(refs.follow({ $ref: "#/x" }, ["z"])?.written).toEqual(["x"])
+  })
+
+  it("resolve pointers as the reference graph does, and find chains that loop", () => {
+    const root = { a: { $ref: "#/b" }, b: { k: 1 }, l1: { $ref: "#/l2" }, l2: { $ref: "#/l1" } }
+    expect(pointerLocation(root, ["a", "k"])).toEqual(["b", "k"])
+    expect(pointerLocation(root, ["l1", "x"])).toBeUndefined()
+    expect(referenceLoops(root, root.l1)).toBe(true)
+    expect(referenceLoops(root, root.a)).toBe(false)
   })
 
   it("scan every $ref site once", () => {

@@ -88,9 +88,33 @@ const lattice = (n: number): Json => {
   return { start: { $ref: "#/levels/l0" }, levels }
 }
 
-/** `count` random documents and two lattices. */
+/** Chains of references: pure loops (no content), chains into loops, chains ending in content. */
+const chains = (): [string, Json][] => [
+  ["loop-pure", { use: [{ $ref: "#/loop1" }], loop1: { $ref: "#/loop2" }, loop2: { $ref: "#/loop1" } }],
+  ["loop-self", { a: { $ref: "#/a" }, b: { x: { $ref: "#/a" } } }],
+  ["chain-into-loop", { a: { $ref: "#/b" }, b: { $ref: "#/c" }, c: { $ref: "#/b" }, d: { k: { $ref: "#/a" } } }],
+  ["chain-content", { a: { $ref: "#/b" }, b: { $ref: "#/c" }, c: { v: 1 }, d: [{ $ref: "#/a" }] }],
+  ["chain-sibling", { a: { $ref: "#/b" }, b: { $ref: "#/a", own: 1 }, c: { $ref: "#/b/own" } }],
+]
+
+/** Random documents whose references often point at other references. */
+const chainedDocument = (seed: number): Json => {
+  const next = random(seed)
+  const root: Record<string, Json> = {}
+  const n = 2 + Math.floor(next() * 5)
+  for (let i = 0; i < n; i++) {
+    const roll = next()
+    const target = `#/r${Math.floor(next() * n)}`
+    root[`r${i}`] = roll < 0.6 ? { $ref: target } : roll < 0.8 ? { v: i, x: { $ref: target } } : { $ref: target, s: i }
+  }
+  return root
+}
+
+/** `count` random documents, reference chains and two lattices. */
 export const generatedDocuments = (count: number): [string, Json][] => [
   ...Array.from({ length: count }, (_, i): [string, Json] => [`random-${i}`, randomDocument(i + 1)]),
+  ...chains(),
+  ...Array.from({ length: Math.ceil(count / 4) }, (_, i): [string, Json] => [`chained-${i}`, chainedDocument(i + 1)]),
   ["lattice-8", lattice(8)],
   ["lattice-12", lattice(12)],
 ]

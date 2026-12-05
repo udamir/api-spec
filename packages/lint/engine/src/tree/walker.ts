@@ -163,6 +163,7 @@ export class Walker {
     const part = compiler.followPart(state)
     this.resolved = {
       value: followed.value,
+      chain: followed.chain,
       written: followed.written,
       rules: followed.raw ? compiler.asWritten(part) : part,
       key: this.key,

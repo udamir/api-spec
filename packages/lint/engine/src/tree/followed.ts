@@ -22,9 +22,15 @@ export interface Followed {
   readonly written: JsonPath
   /** The value is raw data of the resolved tree (a pointer through a `$ref` object, a `$ref` kept on a cycle): nothing below it is followed. */
   readonly raw: boolean
+  /**
+   * The `$ref` objects resolved to reach the value (the site first): while the target's subtree is walked they are being
+   * resolved, and a `$ref` below that leads back to one of them stays as written.
+   */
+  readonly chain: readonly object[]
 }
 
 const ARRAY_INDEX = /^(?:0|[1-9]\d*)$/
+const NO_CHAIN: readonly object[] = []
 const INVALID_ESCAPE = /~(?![01])/
 const UNSAFE = new Set(["__proto__", "constructor", "prototype"])
 
@@ -102,6 +108,8 @@ export interface ReferenceHost {
   readonly sites?: () => Iterable<RefSite>
   /** True when the object is an open container of the walk (its dereference is in progress). */
   active(value: object): boolean
+  /** True when the `$ref` object is on the chain of a followed target the walk is in (its resolution is in progress). */
+  resolving?(node: object): boolean
 }
 
 /** The references of one walked document: each site's decision, computed on first need. */
@@ -145,14 +153,19 @@ export class References {
 
   /** `resolveRef`: the value the dereference puts in place of the `$ref` object at `location`. */
   #resolve(node: { readonly $ref: string }, location: readonly string[]): Followed {
-    const kept: Followed = { value: node, written: location, raw: true }
-    if (this.#resolving.has(node)) return kept
+    const kept: Followed = { value: node, written: location, raw: true, chain: NO_CHAIN }
+    // a chain of references back into itself (the graph's `cycle-without-content`): the site stays as written
+    if (this.#inResolution(node) || referenceLoops(this.#host.root, node)) return kept
     this.#resolving.add(node)
     try {
       return this.#resolveLocal(node, location) ?? kept
     } finally {
       this.#resolving.delete(node)
     }
+  }
+
+  #inResolution(node: object): boolean {
+    return this.#resolving.has(node) || this.#host.resolving?.(node) === true
   }
 
   #resolveLocal(node: { readonly $ref: string }, location: readonly string[]): Followed | undefined {
@@ -166,7 +179,13 @@ export class References {
 
   /** `atPointer`: the raw value at a pointer, dereferenced unless the pointer crossed a `$ref` object. */
   #atPointer(tokens: readonly string[], raw: { readonly value: unknown; readonly crossed: boolean }): Followed {
-    if (raw.crossed || !isRefNode(raw.value)) return { value: raw.value, written: tokens, raw: raw.crossed }
+    if (raw.crossed || !isRefNode(raw.value))
+      return {
+        value: raw.value,
+        written: tokens,
+        raw: raw.crossed,
+        chain: raw.crossed ? NO_CHAIN : [...this.#resolving],
+      }
     return this.#resolve(raw.value, tokens)
   }
 
@@ -193,7 +212,7 @@ export class References {
    * intermediate references followed): the target where the graph finds it, dereferenced at that location.
    */
   #throughReferences(tokens: readonly string[]): Followed | undefined {
-    const location = pointerLocation(this.#host.root, tokens, new Set())
+    const location = pointerLocation(this.#host.root, tokens)
     if (location === undefined) return undefined
     const raw = this.#rawAt(location)
     /* v8 ignore next -- the location was reached from the root by the same steps */
@@ -214,14 +233,19 @@ const advance = (at: Cursor, value: unknown, token: string): void => {
   at.i++
 }
 
+const CYCLE: unique symbol = Symbol("cycle")
+
+type Located = string[] | typeof CYCLE | undefined
+
 /** The location a pointer reaches when every `$ref` object on the way is followed (the graph's `resolveRef`). */
-const pointerLocation = (root: unknown, tokens: readonly string[], guard: Set<string>): string[] | undefined => {
+const locate = (root: unknown, tokens: readonly string[], guard: Set<string>): Located => {
   const at: Cursor = { value: root, location: [], i: 0 }
   for (;;) {
     const token = at.i < tokens.length ? itemAt(tokens, at.i) : undefined
     const value = at.value
     if (isRefNode(value) && (token !== undefined || !hasSiblings(value))) {
-      if (!throughRef(root, at, value, { token, guard })) return undefined
+      const result = throughRef(root, at, value, { token, guard })
+      if (result !== true) return result
       continue
     }
     if (token === undefined) return at.location
@@ -231,30 +255,42 @@ const pointerLocation = (root: unknown, tokens: readonly string[], guard: Set<st
   }
 }
 
-/** One `$ref` object on a pointer's way: its target (or its sibling member); false where the graph fails. */
+/**
+ * The location a local pointer reaches in the raw document when every `$ref` object on the way (and at the end,
+ * unless it has members besides `$ref`) is followed: the reference graph's resolution (api-ref-bundler's
+ * `resolveRef`). Undefined where it misses or loops.
+ */
+export const pointerLocation = (root: unknown, tokens: readonly string[]): string[] | undefined => {
+  const found = locate(root, tokens, new Set())
+  return found === CYCLE ? undefined : found
+}
+
+/** True when the chain of references from a `$ref` object loops back without reaching content (the graph's error). */
+export const referenceLoops = (root: unknown, node: { readonly $ref: string }): boolean =>
+  innerLocation(root, node, new Set()) === CYCLE
+
+/** One `$ref` object on a pointer's way: its target (or its sibling member); else why the graph fails. */
 const throughRef = (
   root: unknown,
   at: Cursor,
   node: { readonly $ref: string },
   next: { readonly token: string | undefined; readonly guard: Set<string> },
-): boolean => {
+): true | typeof CYCLE | undefined => {
   const { token, guard } = next
   const inner = innerLocation(root, node, guard)
-  if (inner === undefined) return false
+  if (inner === undefined) return undefined
   // through a sibling member: the only content a token can address where the `$ref` loops back, else merged
   if (token !== undefined && (inner === CYCLE || hasSiblings(node)) && hasOwn(node, token)) {
     advance(at, Reflect.get(node, token), token)
     return true
   }
-  if (inner === CYCLE) return false
+  if (inner === CYCLE) return CYCLE
   at.value = inner.value
   at.location = inner.location
   return true
 }
 
 const hasSiblings = (value: object): boolean => Object.keys(value).some((key) => key !== "$ref")
-
-const CYCLE: unique symbol = Symbol("cycle")
 
 /** The target of a `$ref` object as the graph resolves it (a chain followed); CYCLE on a loop, undefined on a miss. */
 const innerLocation = (
@@ -266,9 +302,9 @@ const innerLocation = (
   const tokens = localTokens(node.$ref)
   if (tokens === undefined) return undefined
   guard.add(node.$ref)
-  const location = pointerLocation(root, tokens, guard)
+  const location = locate(root, tokens, guard)
   guard.delete(node.$ref)
-  if (location === undefined) return undefined
+  if (location === undefined || location === CYCLE) return location
   let value = root
   for (const token of location) value = step(value, token).value
   return { value, location }

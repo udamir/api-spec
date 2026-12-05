@@ -65,6 +65,12 @@ export class Kernel {
     return false
   }
 
+  /** True when the `$ref` object is on the chain of an open followed target: its resolution is in progress. */
+  isResolving(node: object): boolean {
+    for (let i = 0; i <= this.#top; i++) if (this.#levels[i]?.closing?.chain.includes(node) === true) return true
+    return false
+  }
+
   /** Walks `root` from the program's root state. */
   run(root: unknown, rules: State): void {
     const walker = this.#walker
