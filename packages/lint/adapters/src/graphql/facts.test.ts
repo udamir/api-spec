@@ -119,7 +119,10 @@ describe("tolerant conversion", () => {
       ["Mutation", ["mutation", "mutations"]],
     ])
     // a schema extension built by hand, without operation types
-    const extension = { kind: "Document", definitions: [{ kind: "SchemaExtension", operationTypes: undefined }] } as unknown as DocumentNode
+    const extension = {
+      kind: "Document",
+      definitions: [{ kind: "SchemaExtension", operationTypes: undefined }],
+    } as unknown as DocumentNode
     expect(astRoots(extension).size).toBe(0)
     expect(withoutStubs("text", ["A"])).toBe("text")
   })
