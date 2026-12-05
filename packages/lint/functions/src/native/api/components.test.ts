@@ -124,3 +124,25 @@ describe("no-unused-components", () => {
     `)
   })
 })
+
+describe('no-unused-components natively, as a `"/**"` collector', () => {
+  it("reads `$ref`s, mappings and requirements wherever they are written, as written", () => {
+    const shared = { $ref: "#/components/schemas/A" }
+    const written = openapi("3.1.0", {
+      security: "none",
+      "x-a": shared,
+      "x-b": [shared, { security: ["not a requirement", { key: [] }] }],
+      "x-c": { mapping: { b: "#/components/schemas/B" } },
+      "x-d": { propertyName: "k", mapping: "#/components/schemas/C" },
+      "x-e": { propertyName: "k", mapping: { d: "#/components/schemas/D", e: 1 } },
+      components: {
+        schemas: { A: {}, B: {}, C: {}, D: {} },
+        securitySchemes: { key: { type: "apiKey", name: "k", in: "header" } },
+      },
+    })
+    expect(runNative(rule("no-unused-components"), written)).toEqual([
+      '/components/schemas/B@key Component "B" is not used',
+      '/components/schemas/C@key Component "C" is not used',
+    ])
+  })
+})

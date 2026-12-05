@@ -1,20 +1,23 @@
 // `document-schema` as a tree rule (design chapter 16 §16.8.1 class V and X, stage T2): the type-tree check (Redocly's
-// `struct`, the native `validator: type-tree`) and the reference loops at the document's root, as the v1 rule runs them;
-// the pattern-syntax facet as a collector on the pattern kinds, which replaces the v1 rule's read of the model's index
-// (`nodes(kind)` after the crawl): every node of the pattern kinds is visited, a `pattern` that is a string is compiled
-// once per object, and a pattern that is no regular expression is reported in `finalize` at the place the v1 rule
-// reports it (the first node of the object in kind order, then crawl order).
-
+// `struct`, the native `validator: type-tree`) at the document's root, as the v1 rule runs it; the reference loops as a
+// `"/**"` path rule on `$ref` members, as written (each `$ref` object once, at its first place in walk order, which is
+// the v1 rule's private walk's order), instead of a walk of its own; the pattern-syntax facet as a collector on the
+// pattern kinds, which replaces the v1 rule's read of the model's index (`nodes(kind)` after the crawl): every node of
+// the pattern kinds is visited, a `pattern` that is a string is compiled once per object, and a pattern that is no
+// regular expression is reported in `finalize` at the place the v1 rule reports it (the first node of the object in
+// kind order, then crawl order).
 import {
   defineRule,
   getProp,
   type JsonPath,
   type NodeView,
+  type PathTree,
   type RuleContext,
   type RuleDefinition,
 } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
-import { loopMessage, refLoops } from "./document-schema-loops.ts"
+import { loopMessage } from "./document-schema-loops.ts"
+import { isRefLoop } from "./document-schema-refs.ts"
 import { PATTERN_KINDS } from "./document-schema-patterns.ts"
 import { versionOf, type TreeVersion } from "./document-schema-trees.ts"
 import { structReport, walkStruct, type Settings } from "./document-schema-check.ts"
@@ -31,6 +34,8 @@ interface DocumentState {
   /** The document's type-tree version (set at the root; undefined: no check). */
   version: TreeVersion | undefined
   /** Objects whose `pattern` compiled. */
+  root: unknown
+  readonly refs: Set<unknown>
   readonly ok: Set<unknown>
   readonly bad: Map<unknown, Bad>
 }
@@ -62,20 +67,19 @@ const patternVisit = (node: NodeView, ctx: RuleContext<DocumentState>): void => 
   }
 }
 
-/** The root: the version, the type tree (Redocly's `struct`, or the native type-tree validator) and the loops. */
+/** The root: the version, and the type tree (Redocly's `struct`, or the native type-tree validator). */
 const rootVisit =
   (settings: Settings) =>
   (node: NodeView, ctx: RuleContext<DocumentState>): void => {
     const root = node.value
     const version = versionOf(root)
     ctx.state.version = version
+    if (version !== undefined) ctx.state.root = root
     if (version === undefined) return
     if (settings.typeTree)
       walkStruct(root, version, settings.redocly, (visit, problem) => {
         ctx.report(structReport(visit, problem))
       })
-    if (!settings.redocly)
-      for (const loop of refLoops(root)) ctx.report({ message: loopMessage(loop.ref), path: loop.path })
   }
 
 const finalize = (ctx: RuleContext<DocumentState>): void => {
@@ -83,6 +87,18 @@ const finalize = (ctx: RuleContext<DocumentState>): void => {
   for (const bad of ctx.state.bad.values())
     ctx.report({ message: `Pattern ${quote(bad.pattern)} is not a regular expression`, at: [...bad.path, "pattern"] })
 }
+
+/** A `$ref` member anywhere, as written: its object reported once when its chain loops without reaching a value. */
+const loopVisit = (node: NodeView, ctx: RuleContext<DocumentState>): void => {
+  const ref = node.value
+  const object = node.container
+  if (typeof ref !== "string" || ctx.state.refs.has(object)) return
+  ctx.state.refs.add(object)
+  if (ctx.state.root !== undefined && isRefLoop(ctx.state.root, object)) ctx.report({ message: loopMessage(ref) })
+}
+
+const LOOP_KEYS: PathTree<DocumentState> = { "/$ref": { visit: loopVisit } }
+const LOOPS: PathTree<DocumentState> = { ...LOOP_KEYS, "/**": LOOP_KEYS }
 
 /** The port of a request's settings (`families` as the v1 rule's). */
 export const documentSchemaPort = (
@@ -98,6 +114,7 @@ export const documentSchemaPort = (
       Api: rootVisit(settings),
       ...(settings.patternSyntax ? Object.fromEntries(PATTERN_KINDS.map((kind) => [kind, patternVisit])) : {}),
     },
-    create: () => ({ version: undefined, ok: new Set(), bad: new Map() }),
+    ...(settings.redocly ? {} : { paths: { openapi: LOOPS, asyncapi: LOOPS, arazzo: LOOPS } }),
+    create: () => ({ version: undefined, root: undefined, refs: new Set(), ok: new Set(), bad: new Map() }),
     finalize,
   })

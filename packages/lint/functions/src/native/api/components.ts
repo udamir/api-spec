@@ -235,14 +235,21 @@ const nativeMaps = (root: unknown): ComponentMap[] => {
 const isUsed = (path: JsonPath, used: ReadonlySet<string>): boolean =>
   used.has(path.reduce<string>((key, segment) => tokenKey(key, segment), ""))
 
+/** What uses components: every local `$ref` (and mapping value) as a path, and the security requirement names. */
+export interface Uses {
+  readonly refs: readonly JsonPath[]
+  readonly requirements: ReadonlySet<string>
+}
+
 /** Natively: every component map's members no `$ref` (as a prefix), mapping or security requirement uses. */
 export const nativeUnused = (
   request: NativeRuleRequest,
   root: unknown,
+  uses: Uses,
   report: (problem: ComponentReport) => void,
 ): void => {
-  const used = usedPrefixes(referenced(root))
-  const requirements = requirementNames(root)
+  const used = usedPrefixes(uses.refs)
+  const requirements = uses.requirements
   const async3 = asyncApiMajor(root, "3.")
   for (const map of nativeMaps(root).filter((item) => facetOn(request, item.facet))) {
     const scheme = map.facet === "securitySchemes"
@@ -257,7 +264,11 @@ export const nativeUnused = (
 const nativeBody = (request: NativeRuleRequest): RuleBody => ({
   on: ["Api"],
   families: ["openapi", "asyncapi"],
-  check: (node, context) => nativeUnused(request, context.root, (problem) => reportAt(context, node, problem)),
+  check: (node, context) => {
+    const root = context.root
+    const uses = { refs: referenced(root), requirements: requirementNames(root) }
+    nativeUnused(request, root, uses, (problem) => reportAt(context, node, problem))
+  },
 })
 
 export const COMPONENT_RULES = {

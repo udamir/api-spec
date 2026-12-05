@@ -1,13 +1,18 @@
 // Tree ports of the component rules (`../components.ts`, `../name-unique.ts`; stage T2, class X): collectors whose
-// state the walk fills and whose reports `finalize` makes. `no-unused-components` natively reads the whole document
-// at its root, as the v1 rule; under the Redocly profile it collects the `$ref`s, discriminator mappings and security
-// requirements of the kinds Redocly's walk visits. `component-name-unique` registers the entry's components at the
+// state the walk fills and whose reports `finalize` makes. `no-unused-components` natively collects the `$ref`s,
+// discriminator mappings and security requirements written anywhere with a `"/**"` path rule (the walk shared by every
+// `"/**"` rule instead of the v1 rule's two walks of its own); under the Redocly profile it collects those of the kinds
+// Redocly's walk visits. `component-name-unique` registers the entry's components at the
 // document and each definition reached through a `$ref` (or inlined by bundling); a node written in the bundle as it
 // is needs no lookup of a written `$ref` unless the bundle holds content of other files.
 
 import {
   defineRule,
+  fromPointer,
+  getProp,
   getString,
+  isObject,
+  type PathTree,
   type BundleFacts,
   type JsonPath,
   type NodeView,
@@ -58,17 +63,55 @@ const redoclyUnusedPort = (): RuleDefinition =>
     finalize: (ctx) => redoclyUnused(ctx.state.root, ctx.state, (problem) => ctx.report(problem)),
   })
 
+interface Scan {
+  root: unknown
+  readonly refs: JsonPath[]
+  readonly requirements: Set<string>
+}
+
+const addRef = (refs: JsonPath[], ref: unknown): void => {
+  if (typeof ref === "string" && ref.startsWith("#")) refs.push(fromPointer(ref))
+}
+
+const SCAN_KEYS: PathTree<Scan> = {
+  "/$ref": { visit: (node, ctx) => addRef(ctx.state.refs, node.value) },
+  "/mapping": {
+    visit: (node, ctx) => {
+      if (getProp(node.container, "propertyName") === undefined || !isObject(node.value)) return
+      for (const value of Object.values(node.value)) addRef(ctx.state.refs, value)
+    },
+  },
+  "/security": {
+    visit: (node, ctx) => {
+      const list: unknown = node.value
+      if (!Array.isArray(list)) return
+      for (const item of list)
+        if (isObject(item)) for (const name of Object.keys(item)) ctx.state.requirements.add(name)
+    },
+  },
+}
+
+const SCAN: PathTree<Scan> = {
+  visit: (node, ctx) => {
+    ctx.state.root = node.value
+  },
+  ...SCAN_KEYS,
+  "/**": SCAN_KEYS,
+}
+
 const unusedPort = (request: NativeRuleRequest): RuleDefinition =>
   isRedocly(request)
     ? redoclyUnusedPort()
-    : defineRule({
+    : defineRule<Scan>({
         id: "no-unused-components",
         severity: "warn",
         families: ["openapi", "asyncapi"],
-        kinds: ["Api"],
-        once: false,
-        visit: (node, ctx) =>
-          nativeUnused(request, node.value, ({ path, ...problem }) => ctx.report({ ...problem, at: path })),
+        paths: { openapi: SCAN, asyncapi: SCAN },
+        create: () => ({ root: undefined, refs: [], requirements: new Set() }),
+        finalize: (ctx) => {
+          const state = ctx.state
+          nativeUnused(request, state.root, state, ({ path, ...problem }) => ctx.report({ ...problem, at: path }))
+        },
       })
 
 // ---------------------------------------------------------------- component-name-unique

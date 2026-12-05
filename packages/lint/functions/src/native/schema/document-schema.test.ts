@@ -311,7 +311,13 @@ describe("document-schema, native profile", () => {
     })
     expect(run(documentSchema, doc)).toEqual(['/components/schemas/S/pattern Pattern "(" is not a regular expression'])
     expect(run(documentSchema, doc, { options: { patternSyntax: false } })).toEqual([])
-    expect(run(documentSchema, { openapi: "9" })).toEqual([])
+    expect(run(documentSchema, { openapi: "9", a: { $ref: "#/a" } })).toEqual([])
+    // a looping `$ref` object written at two places (a YAML alias) is reported once, where the walk meets it first
+    const loop = { $ref: "#/components/schemas/L" }
+    const aliased = oas("3.1.0", { components: { schemas: { L: loop, M: { items: loop }, N: { $ref: 1 } } } })
+    expect(run(documentSchema, aliased)).toEqual([
+      '/components/schemas/L/$ref Reference "#/components/schemas/L" loops without reaching a value',
+    ])
     const shared = oas("3.0.3", {
       paths: {
         "/a": { get: { parameters: [{ name: "p", in: "query", schema: { $ref: "#/components/schemas/P" } }] } },
