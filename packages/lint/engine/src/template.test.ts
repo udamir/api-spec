@@ -1,7 +1,7 @@
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import { renderTemplate, type MessageVars } from "./template.ts"
+import { renderError, renderTemplate, type MessageVars } from "./template.ts"
 
 const require = createRequire(import.meta.url)
 const utils = join(dirname(require.resolve("@stoplight/spectral-core")), "runner", "utils")
@@ -56,5 +56,18 @@ describe("renderTemplate", () => {
 
   it("keeps the expression cache bounded", () => {
     for (let i = 0; i < 4200; i++) expect(renderTemplate(`#{{'${i}'}}`, vars())).toBe(String(i))
+  })
+
+  it("renders a template whose placeholders are all {{error}} with the error alone, as renderTemplate does", () => {
+    for (const template of [...templates, "{{error}} and {{error}}", "{{{error}}}", "$& {{error}} $1"]) {
+      const values = vars({ error: "a $& b" })
+      const expected = renderTemplate(template, values)
+      const actual = renderError(template, "a $& b")
+      if (actual !== undefined) expect(actual).toBe(expected)
+      else expect(template).toMatch(/\{\{(?!error\}\})/)
+    }
+    expect(renderError("{{error}}", "x")).toBe("x")
+    expect(renderError("{{property}}", "x")).toBeUndefined()
+    for (let i = 0; i < 4200; i++) expect(renderError(`${i} {{error}}`, "x")).toBe(`${i} x`)
   })
 })
