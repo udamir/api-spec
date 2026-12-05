@@ -3,6 +3,7 @@
 import type { JsonPath, LintResult, Location, ParsedDocument, Ruleset, SuppressionDirective } from "@aspec/lint-core"
 import type { LoadedRuleset, LoadOptions } from "@aspec/lint-loader"
 import type { CompatMode } from "@aspec/lint-rulesets"
+import type { EngineChoice } from "./engine-choice.ts"
 
 /** A lint result: Spectral's `IRuleResult` plus the JSON Pointer of `path` in the result's `source`. */
 export interface Result extends LintResult {
@@ -53,7 +54,7 @@ export interface LintOptions {
    * is read, as with Spectral's no-op resolver (a json-ref-resolver that finds no reference).
    */
   readonly references?: "follow" | "ignore"
-  /** An aborted run rejects with `FastLintError("aborted")`. */
+  /** An aborted run rejects with `AspecLintError("aborted")`. */
   readonly signal?: AbortSignal
   /** Options of `@aspec/lint-loader` for ruleset files (remote rulesets, ignored rule properties, IO). */
   readonly loader?: LoadOptions
@@ -78,9 +79,16 @@ export interface LintOptions {
    * unified catalog read it: the built-in `spectral:*` presets (by name, as the default, and as extended by ruleset
    * files, whose own `rules` keep overriding them by Spectral's names) under `vacuum`, `redocly` and `native`; a rule
    * without such an implementation keeps Spectral's (D-66). `spectral` changes no result. Part of the result
-   * cache key. An unknown mode throws `FastLintError("unsupported-input")`.
+   * cache key. An unknown mode throws `AspecLintError("unsupported-input")`.
    */
   readonly compat?: CompatMode
+  /**
+   * The engine of native rules (design chapter 16, stage T0): `model` (default) crawls the model; `tree` runs them
+   * through the v1 adapter on the tree engine's walk; `auto` picks the tree engine for tree rules and the model for v1
+   * native rules (today the model, so it changes no result). Part of the result cache key (unless `model`). An unknown
+   * engine throws `AspecLintError("unsupported-input")`.
+   */
+  readonly engine?: EngineChoice
   /**
    * Ignore files: exact-pointer suppressions by file, rule and pointer in Redocly's `.redocly.lint-ignore.yaml` format
    * (design 13 F8). A result is suppressed when an entry names its file, its exact pointer (a missing member kept, as

@@ -24,7 +24,7 @@ for await (const results of many.lintFiles(files)) report(results) // input orde
 | `loadRuleset(file, options?)`, `clearRulesetCache()` | `@aspec/lint-loader`'s `loadRuleset` with the in-process ruleset cache (below). |
 | `lintDocument`, `lintOperation`, `summarize`, `resultsUnder`, `countResults`, `operationEntries`, `operationMap`, `referencedPointers` | the embedding API (below) |
 | `VERSION` | the package version |
-| `FastLintError` | the error type (`code`: `ruleset-not-found`, `ruleset-invalid`, `document-unreadable`, `aborted`, …) |
+| `AspecLintError` | the error type (`code`: `ruleset-not-found`, `ruleset-invalid`, `document-unreadable`, `aborted`, …) |
 | types | `Result`, `LintInput`, `LintOptions`, `RulesetInput`, `Linter`, `RuleInfo`, `HostDocument`, `EmbedOptions`, `EmbedReport`, `OperationOptions`, `OperationReport`, `EntryMap`, `LintSummary`, `Counts`, `SeverityCounts`, `OperationEntry`, `LintResult`, `Ruleset`, `LoadedRuleset`, `LoadOptions`, `ErrorCode` |
 
 ### Input (`LintInput`)
@@ -37,7 +37,7 @@ for await (const results of many.lintFiles(files)) report(results) // input orde
 | `{ text, source? }` | one document parsed with Spectral's parser choice; without `source` references to files are not read |
 | `{ document }` | a `ParsedDocument` of `@aspec/lint-adapters` (a `TextDocument` or a `ProtoDocument`) |
 
-Relative paths resolve against `options.cwd` (default `process.cwd()`). A path that cannot be read rejects with `FastLintError("document-unreadable")`.
+Relative paths resolve against `options.cwd` (default `process.cwd()`). A path that cannot be read rejects with `AspecLintError("document-unreadable")`.
 
 ### Bundle first, results at their origin
 
@@ -59,10 +59,11 @@ Spectral's `IRuleResult` (`code`, `message`, `path`, `severity`, `source`, `rang
 | `encoding` | `utf8` | text encoding of documents read from files |
 | `root`, `allowRemote` | entry directory, none | reference policy (D-06) |
 | `references` | `"follow"` | `"ignore"`: `$ref`s are plain data and no other file is read (Spectral with a no-op resolver) |
-| `signal` | none | an aborted run rejects with `FastLintError("aborted")` |
+| `signal` | none | an aborted run rejects with `AspecLintError("aborted")` |
 | `loader` | `{}` | `@aspec/lint-loader` options for ruleset files (`allowRemote` for remote rulesets, D-33; `ignoreRuleProperties`; `io`) |
 | `cache` | none | cache directory: results of JSON and YAML documents read from files are kept in `<cache>/<version>/results` and reused while nothing they depend on changed ([Result cache](#result-cache)) |
-| `compat` | `"auto"` | the vendor profile of rules built from the unified catalog (D-54): `auto` keeps each rule's profile as its configuration chose, `spectral`/`redocly`/`native` override it where the rule has that implementation (and `spectral`/`redocly` make that vendor's rule id the result code), `vacuum` only makes vacuum's ids the result codes. It applies to the built-in `spectral:*` presets wherever they are used (a built-in name, the default ruleset, `extends` in a ruleset file, whose own `rules` still override them by Spectral's names; `loader.builtins`, when given, wins): `spectral` changes no result, `vacuum` gives vacuum's ids where a rule has one, and under `redocly`/`native` a rule without such an implementation keeps Spectral's (all of them until the native ports, C4); part of the result cache key; an unknown mode throws `FastLintError("unsupported-input")`. `COMPAT_MODES` and `isCompatMode` list and check the modes |
+| `compat` | `"auto"` | the vendor profile of rules built from the unified catalog (D-54): `auto` keeps each rule's profile as its configuration chose, `spectral`/`redocly`/`native` override it where the rule has that implementation (and `spectral`/`redocly` make that vendor's rule id the result code), `vacuum` only makes vacuum's ids the result codes. It applies to the built-in `spectral:*` presets wherever they are used (a built-in name, the default ruleset, `extends` in a ruleset file, whose own `rules` still override them by Spectral's names; `loader.builtins`, when given, wins): `spectral` changes no result, `vacuum` gives vacuum's ids where a rule has one, and under `redocly`/`native` a rule without such an implementation keeps Spectral's (all of them until the native ports, C4); part of the result cache key; an unknown mode throws `AspecLintError("unsupported-input")`. `COMPAT_MODES` and `isCompatMode` list and check the modes |
+| `engine` | `"model"` | the engine of native rules (design chapter 16, stage T0): `model` crawls the model; `tree` runs them through the v1 adapter on the tree engine's walk (identical results); `auto` picks the tree engine for tree rules and the model for v1 rules (today the model); part of the result cache key unless `model`; an unknown engine throws `AspecLintError("unsupported-input")`. `ENGINES` and `isEngine` list and check them |
 | `ignoreFiles` | discovered | ignore files in Redocly's `.redocly.lint-ignore.yaml` format ([Ignore files](#ignore-files)); `[]` reads none; part of the result cache key |
 | `applyIgnoreFiles` | `true` | `false`: the ignore files are read (for `suppressions()` and `generateIgnoreFile`) but suppress nothing |
 | `workers` | `1` | worker processes of `lintFiles`, and threads of the build of one large protobuf module: a number, or `"auto"` ([Worker processes](#worker-processes)) |
@@ -71,7 +72,7 @@ Protobuf modules without a given ruleset always use their own `buf.yaml` lint se
 
 ### Explaining a rule (`explain`)
 
-`explain(id, options?)` (roadmap C10) describes the rule a canonical id or any vendor's id names (several rules for a vendor id that covers several): `RuleExplanation` has the catalog's metadata (`summary`, `category`, `status`/`pack`, `versions`, `facets`, `native` behaviour, default severity and `aspec:recommended` membership, `options` and `pins` prose), `origins` (every vendor alias with its versions, facets, match class), `presets` (every preset that enables it, with the severity per format version), `nativeOptions` (each option's default and what a value must be), `writtenAs` (the vendors whose id the query is), `documentation` (its page under `docs/rules/`) and `configuration`: how the configuration a linter with these `options` would use sets it (`kind` `default` — `aspec:recommended`, protobuf rules `aspec:protoapi` —, `builtin` for a built-in name, `files` for the given or discovered files with each cell group's winning setting, how it won and every file's setting, as `config print` shows them, D-55). An id that is neither a catalog rule nor a rule of the configuration (`Explanation.custom`) rejects with `FastLintError("unsupported-input")`.
+`explain(id, options?)` (roadmap C10) describes the rule a canonical id or any vendor's id names (several rules for a vendor id that covers several): `RuleExplanation` has the catalog's metadata (`summary`, `category`, `status`/`pack`, `versions`, `facets`, `native` behaviour, default severity and `aspec:recommended` membership, `options` and `pins` prose), `origins` (every vendor alias with its versions, facets, match class), `presets` (every preset that enables it, with the severity per format version), `nativeOptions` (each option's default and what a value must be), `writtenAs` (the vendors whose id the query is), `documentation` (its page under `docs/rules/`) and `configuration`: how the configuration a linter with these `options` would use sets it (`kind` `default` — `aspec:recommended`, protobuf rules `aspec:protoapi` —, `builtin` for a built-in name, `files` for the given or discovered files with each cell group's winning setting, how it won and every file's setting, as `config print` shows them, D-55). An id that is neither a catalog rule nor a rule of the configuration (`Explanation.custom`) rejects with `AspecLintError("unsupported-input")`.
 
 ### Ignore files
 

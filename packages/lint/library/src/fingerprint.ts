@@ -39,6 +39,7 @@ const OPTION_DEFAULTS = {
   discover: true,
   defaults: true,
   compat: "auto",
+  engine: "model",
 } as const
 
 /** The options that change which files are read and what the results are. */
@@ -57,6 +58,8 @@ export const optionsKey = (options: LintOptions): string => {
     all.compat,
     loader.allowRemote,
     loader.ignoreRuleProperties,
+    // added after the first release of the key: absent for the default, so existing entries stay valid
+    ...(all.engine === "model" ? [] : [all.engine]),
   ])
 }
 

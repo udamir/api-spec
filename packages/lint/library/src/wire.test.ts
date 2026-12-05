@@ -109,6 +109,7 @@ describe("toOptions", () => {
       ignoreFiles: ["/i.yaml"],
       applyIgnoreFiles: false,
       compat: "native",
+      engine: "tree",
       loader: { allowRemote: true, ignoreRuleProperties: ["x"] },
     }
     expect(toOptions(options)).toEqual(options)

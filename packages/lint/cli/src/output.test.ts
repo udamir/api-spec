@@ -24,6 +24,7 @@ const settings: LintSettings = {
   quiet: false,
   cache: false,
   cacheDir: undefined,
+  engine: "model",
   workers: 1,
   defaultFormat: false,
   maxProblems: 100,

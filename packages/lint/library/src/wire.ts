@@ -4,6 +4,7 @@
 
 import { getProp, isObject, isString, type JsonObject, type Suggestion } from "@aspec/lint-core"
 import { isCompatMode } from "./compat.ts"
+import { isEngine } from "./engine-choice.ts"
 import type { RunSuppression } from "./ignore.ts"
 import type { LintInput, LintOptions, Result, RuleInfo } from "./types.ts"
 
@@ -197,6 +198,7 @@ export const toOptions = (value: unknown): LintOptions => {
     ...pick(value, "ignoreFiles", isStringList),
     ...pick(value, "applyIgnoreFiles", isBoolean),
     ...pick(value, "compat", isCompatMode),
+    ...pick(value, "engine", isEngine),
     ...loaderOf(value["loader"]),
   }
 }

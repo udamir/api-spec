@@ -13,6 +13,7 @@ import { bundle, type Bundle, type BundleOptions } from "@aspec/lint-resolver"
 import { ruleInfos } from "./builtin.ts"
 import { lintMany } from "./files.ts"
 import { checkCompat } from "./compat.ts"
+import { checkEngine } from "./engine-choice.ts"
 import { environmentKey, optionsKey, rulesetFingerprint, sha256 } from "./fingerprint.ts"
 import { loadIgnores, newStats, writeIgnoreFile, type Ignores } from "./ignore.ts"
 import { cachedPath, inputPath, readInput, unitOf, type Unit } from "./input.ts"
@@ -88,6 +89,7 @@ const engineOptions = (
   ...(options.signal === undefined ? {} : { signal: options.signal }),
   ...(ignores.suppressions.length === 0 ? {} : { suppressions: ignores.suppressions, stats }),
   ...(sourceDocuments === undefined ? {} : { sourceDocuments }),
+  ...(options.engine === undefined ? {} : { engine: options.engine }),
 })
 
 /** The documents an Arazzo entry's source descriptions name, when the ruleset runs a rule that reads them. */
@@ -308,6 +310,7 @@ const redoclySkips = async (results: readonly LintResult[], bundled: Bundle): Pr
 /** A linter that keeps its ruleset (the given one, or the discovered one) between runs. */
 export const createLinter = (options: LintOptions = {}): Linter => {
   checkCompat(options.compat)
+  checkEngine(options.engine)
   return new FileLinter(options)
 }
 

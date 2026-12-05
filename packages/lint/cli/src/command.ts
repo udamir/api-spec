@@ -3,7 +3,7 @@
 
 import { itemAt } from "@aspec/lint-core"
 import { isFormatName } from "@aspec/lint-reporters"
-import { isCompatMode, type CompatMode } from "@aspec/lint-library"
+import { isCompatMode, isEngine, type CompatMode, type EngineChoice } from "@aspec/lint-library"
 import { invalidChoices, list, parseArgs, type ParsedArgs, type Value } from "./args.ts"
 import {
   CONFIG_OPTIONS,
@@ -49,6 +49,8 @@ export interface LintSettings {
   readonly cache: boolean
   /** `--cache-dir` or `--cache-location`. */
   readonly cacheDir: string | undefined
+  /** `--engine`: the engine of the native rules. */
+  readonly engine: EngineChoice
   /** `--workers`: a count, or `auto`. */
   readonly workers: number | "auto"
   /** `--generate-ignore-file`: write the results to the ignore file instead of reporting them. */
@@ -147,6 +149,7 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     quiet: flag(values, "quiet"),
     cache: values.get("cache") !== false,
     cacheDir: text(values, "cache-dir") ?? text(values, "cache-location"),
+    engine: choice(values, "engine", isEngine, "model"),
     workers: workersOf(text(values, "workers")),
     generateIgnoreFile: flag(values, "generate-ignore-file"),
     reportUnusedSuppressions: flag(values, "report-unused-suppressions"),

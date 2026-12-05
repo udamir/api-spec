@@ -189,6 +189,13 @@ describe("run: lint", () => {
     expect((await execute(["lint", "proto/**/*.proto", "-f", "json"])).err).toBe("")
   })
 
+  it("runs the native rules on the tree engine with --engine tree, with the same results", async () => {
+    const model = await execute(["lint", "bad.yaml", "-f", "json"])
+    const tree = await execute(["lint", "bad.yaml", "-f", "json", "--engine", "tree"])
+    expect(tree.out).toBe(model.out)
+    expect(tree.status).toBe(model.status)
+  })
+
   it("writes the formats as Spectral does with --spectral-compat", async () => {
     const junit = await execute(["lint", "bad.yaml", "-r", "rules.yaml", "-f", "junit"])
     expect(junit.out).toContain('package="aspec"')

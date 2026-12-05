@@ -2,7 +2,7 @@
 
 import { FORMAT_NAMES } from "@aspec/lint-reporters"
 import { REDOCLY_FORMATS } from "./redocly.ts"
-import { COMPAT_MODES } from "@aspec/lint-library"
+import { COMPAT_MODES, ENGINES } from "@aspec/lint-library"
 
 export type OptionType = "string" | "boolean" | "array"
 
@@ -160,6 +160,13 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
   },
   { name: "cache-dir", type: "string", description: "directory of the result and compile caches" },
   { name: "cache-location", type: "string", description: "same as --cache-dir" },
+  {
+    name: "engine",
+    type: "string",
+    description: "engine of the native rules: model (the model crawl), tree (the tree engine), auto",
+    choices: ENGINES,
+    default: "model",
+  },
   {
     name: "workers",
     type: "string",

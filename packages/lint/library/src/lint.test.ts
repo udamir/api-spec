@@ -222,8 +222,10 @@ describe("createLinter", () => {
 describe("index", () => {
   it("exports the public API", () => {
     expect(Object.keys(api).sort()).toEqual([
+      "AspecLintError",
       "COMPAT_MODES",
       "DEFAULT_RULESET",
+      "ENGINES",
       "FastLintError",
       "VERSION",
       "clearRulesetCache",
@@ -233,6 +235,7 @@ describe("index", () => {
       "defaultRulesetNotes",
       "explain",
       "isCompatMode",
+      "isEngine",
       "lint",
       "lintDocument",
       "lintOperation",
@@ -246,5 +249,6 @@ describe("index", () => {
       "summarize",
     ])
     expect(api.VERSION).toMatch(/^\d+\.\d+\.\d+/)
+    expect(api.FastLintError).toBe(api.AspecLintError)
   })
 })
