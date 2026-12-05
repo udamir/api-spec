@@ -10,7 +10,7 @@ import type { LintResult } from "@aspec/lint-core"
 import { lint } from "@aspec/lint-engine"
 import { bundle } from "@aspec/lint-resolver"
 import { afterAll, describe, expect, it } from "vite-plus/test"
-import { loadRuleset } from "../src/index.ts"
+import { loadRuleset, migrateWithRules } from "../src/index.ts"
 
 const dir = mkdtempSync(join(tmpdir(), "superset-"))
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
@@ -28,7 +28,7 @@ const load = async (config: string) => {
 
 const ENGINES = ["auto", "model", "tree"] as const
 
-const lintWith = async (
+const lintOn = async (
   config: string,
   document: string,
   engine: (typeof ENGINES)[number] = "auto",
@@ -43,9 +43,12 @@ const lintWith = async (
   return results.map((r) => `${r.code} ${r.path.join("/")} ${r.message}`)
 }
 
+/** The results on the default engine. */
+const lintWith = (config: string, document: string): Promise<string[]> => lintOn(config, document)
+
 /** The results on every engine, which must agree. */
 const lintAll = async (config: string, document: string): Promise<string[]> => {
-  const [first, ...others] = await Promise.all(ENGINES.map((engine) => lintWith(config, document, engine)))
+  const [first, ...others] = await Promise.all(ENGINES.map((engine) => lintOn(config, document, engine)))
   for (const other of others) expect(other).toEqual(first)
   return first ?? []
 }
@@ -244,5 +247,112 @@ describe("definition errors", () => {
     ["on: Api\n    follow: sideways\n    then: { defined: true }", /follow/],
   ])("rejects %s", async (rule, message) => {
     expect((await errorsOf(`rules:\n  r:\n    ${rule}\n`)).join("\n")).toMatch(message)
+  })
+})
+
+describe("dialects", () => {
+  it("reads Spectral's fields and absent values with dialect: spectral", async () => {
+    const config = `rules:
+  spectral-fields:
+    dialect: spectral
+    paths:
+      openapi:
+        /info:
+          then: [{ field: $.title, truthy: true }, { field: "@key", pattern: "^[a-z]" }, { field: x-missing, schema: { type: string } }]
+        /paths/*:
+          then: { field: description, truthy: true }
+`
+    // a path item written as a string is the subject itself (truthy); a missing member is reported at its parent
+    expect(await lintAll(config, API.replace("  /pets/:\n", "  /pets/: oops\n  /other:\n"))).toEqual([
+      'spectral-fields info "info.x-missing" property must exist',
+      'spectral-fields paths//other "/other.description" property must be truthy',
+    ])
+  })
+
+  it("compiles dialect: redocly rules with Redocly's dialect, and rejects invalid ones", async () => {
+    const config = `rules:
+  rule/tag-description:
+    dialect: redocly
+    versions: [oas3_1]
+    subject: { type: Tag, property: description }
+    assertions: { defined: true }
+    where: [{ subject: { type: Root }, assertions: { defined: true } }]
+  rule/off:
+    dialect: redocly
+    subject: { type: Tag }
+    severity: off
+    assertions: { defined: true }
+`
+    const results = await lintWith(config, API)
+    expect(results.some((line) => line.startsWith("rule/tag-description tags/0"))).toBe(true)
+    expect(results.some((line) => line.startsWith("rule/off"))).toBe(false)
+    expect(
+      (await errorsOf("rules:\n  rule/x:\n    dialect: redocly\n    subject: {}\n    assertions: {}\n")).join("\n"),
+    ).toMatch(/type/)
+  })
+
+  it("rejects another dialect and Spectral-dialect checks of canonical properties", async () => {
+    expect(
+      (
+        await errorsOf(
+          "rules:\n  r:\n    dialect: spectral\n    on: Api\n    then: { property: name, defined: true }\n",
+        )
+      ).join("\n"),
+    ).toMatch(/"property" is not part of the Spectral dialect/)
+  })
+})
+
+describe("formats of a native layer beside imports", () => {
+  const spectral =
+    "rules:\n  imported:\n    given: $.info\n    then: { field: title, function: truthy }\n    formats: [oas3]\n"
+  const plain = "a: 1\n"
+
+  /** The `unrecognized-format` message of a document of no format. */
+  const unrecognized = async (config: string): Promise<string | undefined> => {
+    const base = join(dir, String(count++))
+    mkdirSync(base)
+    writeFileSync(join(base, ".spectral.yaml"), spectral)
+    writeFileSync(join(base, "aspec-lint.yaml"), config)
+    const ruleset = await loadRuleset(join(base, "aspec-lint.yaml"))
+    const source = join(base, "plain.yaml")
+    const bundled = await bundle(parseDocument(plain, source), {
+      readFile: () => Promise.reject(new Error("no files")),
+      parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
+    })
+    return (await lint(bundled, ruleset.forSource(source, []))).find((r) => r.code === "unrecognized-format")?.message
+  }
+
+  it("registers only its rules' formats when every rule is declarative with formats", async () => {
+    const withFormats = await unrecognized(
+      "import: [.spectral.yaml]\nrules:\n  mine:\n    formats: [oas3]\n    on: Api\n    then: { property: name, defined: true }\n",
+    )
+    expect(withFormats).toBe("The provided document does not match any of the registered formats [OpenAPI 3.x]")
+    const without = await unrecognized(
+      "import: [.spectral.yaml]\nrules:\n  mine:\n    on: Api\n    then: { property: name, defined: true }\n",
+    )
+    expect(without).toMatch(/AsyncAPI/)
+    const extended = await unrecognized("import: [.spectral.yaml]\nextends: [spectral:oas]\n")
+    expect(extended).toMatch(/OpenAPI/)
+    const setting = await unrecognized(
+      "import: [.spectral.yaml]\nrules:\n  info-contact: { severity: error, options: {} }\n",
+    )
+    expect(setting).toMatch(/OpenAPI/)
+  })
+})
+
+describe("migration with rules", () => {
+  it("has no IR rules, catalog or per-document settings for an ESLint configuration", async () => {
+    const base = join(dir, String(count++))
+    mkdirSync(base)
+    writeFileSync(
+      join(base, ".eslintrc.json"),
+      JSON.stringify({ rules: { "@graphql-eslint/require-description": "error" } }),
+    )
+    const migrated = await migrateWithRules({ cwd: base, files: [".eslintrc.json"] })
+    expect([migrated.rules.size, migrated.catalog.length, migrated.scoped(".eslintrc.json", "x")]).toEqual([
+      0,
+      0,
+      false,
+    ])
   })
 })

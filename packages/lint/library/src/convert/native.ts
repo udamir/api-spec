@@ -20,7 +20,7 @@ const rulesOf = async (file: string, buf: boolean): Promise<Rule[]> => {
 /** The rules of an `aspec-lint.yaml` or `buf.yaml`, unchanged. */
 export const convertNative = async (file: string, cwd: string): Promise<ConvertResult> => {
   const buf = basename(file) === "buf.yaml"
-  const source = relative(cwd, file) || basename(file)
+  const source = relative(cwd, file)
   const rules = (await rulesOf(file, buf))
     .filter((rule) => rule.enabled !== false && rule.severity !== -1)
     .map((rule): RuleConversion => {
@@ -39,6 +39,7 @@ export const convertNative = async (file: string, cwd: string): Promise<ConvertR
     sources: [{ file, dialect: buf ? "buf" : "native" }],
     rules,
     definitions: {},
+    targets: [],
     notes: [],
   }
 }

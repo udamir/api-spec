@@ -92,6 +92,8 @@ const SPECTRAL = {
     ),
     disabled: rule("$.info", "{ field: title, function: truthy }", "    severity: off\n"),
     many: rule("$.info", "[{ field: title, function: truthy }, { field: version, function: truthy }]"),
+    union: rule("$..['description','summary']", "{ function: truthy }"),
+    notPattern: rule("$.info", '{ field: title, function: pattern, functionOptions: { notMatch: "^x" } }'),
   } as Record<string, string>,
   refused: {
     filter: rule("$.paths[*][?(@.deprecated)]", "{ function: falsy }"),
@@ -106,10 +108,15 @@ const SPECTRAL = {
       "{ field: title, function: schema, functionOptions: { schema: {}, dialect: draft7 } }",
     ),
     plus: rule("$..[?(@property === 'x')]^", "{ function: truthy }"),
+    invalid: rule("$.a[?(@.x ===)]", "{ function: truthy }"),
+    noThen: "    given: $.info\n    then: []\n",
+    oas2: rule("#A", "{ function: truthy }", "    formats: [oas2, oas3]\n"),
     arazzo: rule("$.info", "{ function: truthy }", "    formats: [arazzo1]\n"),
     schemaFormat: rule("$.info", "{ function: truthy }", "    formats: [json-schema]\n"),
   } as Record<string, string>,
 }
+
+const ALIAS = "aliases:\n  A:\n    targets:\n      - formats: [oas3]\n        given: [$.info]\n"
 
 const spectralFile = (rules: Readonly<Record<string, string>>, head = SPECTRAL.formats): string =>
   `${head}${Object.entries(rules)
@@ -120,18 +127,23 @@ describe("Spectral rules", () => {
   it("converts certified givens with core functions to declarative path rules, verified identical", async () => {
     const cwd = tree({ ".spectral.yaml": spectralFile(SPECTRAL.rules), "api.yaml": API })
     const run = await convertAndVerify({ cwd, file: ".spectral.yaml", documents: ["api.yaml"] })
-    expect(Object.values(byRule(run)).every((text) => text.startsWith("tree exact"))).toBe(true)
+    const { disabled, ...converted } = byRule(run)
+    expect(disabled).toBe("fallback not convertible: the configuration disables it")
+    expect(Object.entries(converted).filter(([, text]) => !text.startsWith("tree exact"))).toEqual([])
     expect(run.text).toMatch(/import: \[\.spectral\.yaml\]/)
     expect(run.text).toMatch(/"\/paths\/\*\/\{get,put\}"/)
-    expect(run.definitions["root"]).toMatchObject({ follow: "written", message: "{{error}}!", description: "d" })
-    expect(run.definitions["disabled"]).toMatchObject({ severity: "off" })
+    expect(run.definitions["root"]).toMatchObject({
+      follow: "written",
+      message: "{{error}}!",
+      description: "d",
+    })
     expect(run.verification?.differences).toEqual([])
     expect(run.verification?.mutations).toBeGreaterThan(0)
     expect(run.rules.find((r) => r.rule === "truthy")?.verified?.documents).toBe(1)
   })
 
   it("keeps what has no declarative form on the fallback route, with the reason", async () => {
-    const cwd = tree({ ".spectral.yaml": spectralFile(SPECTRAL.refused, "rules:\n") })
+    const cwd = tree({ ".spectral.yaml": spectralFile(SPECTRAL.refused, `${ALIAS}rules:\n`) })
     const rules = byRule(await convert({ cwd, file: ".spectral.yaml" }))
     expect(rules).toMatchObject({
       filter: "fallback not convertible: the filter @.deprecated has no declarative form",
@@ -146,6 +158,9 @@ describe("Spectral rules", () => {
     })
     expect(rules["plus"]).toMatch(/^fallback not convertible: .*: (jsonpath-plus|parent)/)
     expect(rules["schemaFormat"]).toMatch(/fallback not convertible/)
+    expect(rules["invalid"]).toMatch(/: not a valid expression$/)
+    expect(rules["noThen"]).toBe("fallback not convertible: it has no then items")
+    expect(rules["oas2"]).toMatch(/a scoped alias/)
   })
 
   it("writes rules without formats only with --accept approximate, and only when they verify", async () => {
@@ -154,7 +169,11 @@ describe("Spectral rules", () => {
       "api.yaml": API,
       "other.yaml": "a: 1\n",
     }
-    const plain = await convertAndVerify({ cwd: tree(files), file: ".spectral.yaml", documents: ["api.yaml"] })
+    const plain = await convertAndVerify({
+      cwd: tree(files),
+      file: ".spectral.yaml",
+      documents: ["api.yaml"],
+    })
     expect(byRule(plain)["any"]).toMatch(/^fallback approximate: no formats/)
     const accepted = await convertAndVerify({
       cwd: tree(files),
@@ -196,7 +215,9 @@ describe("Spectral rules", () => {
   })
 
   it("finds the configuration in the working directory and lists the catalog rules a ruleset extends", async () => {
-    const cwd = tree({ ".spectral.yaml": "extends: [[spectral:oas, off]]\nrules:\n  info-contact: error\n" })
+    const cwd = tree({
+      ".spectral.yaml": "extends: [[spectral:oas, off]]\nrules:\n  info-contact: error\n",
+    })
     const run = await convert({ cwd })
     expect(byRule(run)["info-contact"]).toBe("catalog exact")
   })
@@ -234,7 +255,10 @@ oas3_1Rules:
       "rule/per-version#2": "fallback not convertible: spec versions configure it differently",
       "operation-summary": "catalog exact",
     })
-    expect(run.definitions["rule/tag-description"]).toMatchObject({ dialect: "redocly", subject: { type: "Tag" } })
+    expect(run.definitions["rule/tag-description"]).toMatchObject({
+      dialect: "redocly",
+      subject: { type: "Tag" },
+    })
     expect(run.verification?.differences).toEqual([])
   })
 
@@ -259,7 +283,11 @@ oas3_1Rules:
         ],
       }),
     })
-    const run = await convertAndVerify({ cwd: eslint, file: ".eslintrc.json", documents: ["x.graphql"] })
+    const run = await convertAndVerify({
+      cwd: eslint,
+      file: ".eslintrc.json",
+      documents: ["x.graphql"],
+    })
     expect(byRule(run)).toMatchObject({
       "@graphql-eslint/require-description": "catalog exact with options",
       "@graphql-eslint/no-anonymous-operations": expect.stringMatching(/^fallback not convertible: .*dropped/),
@@ -274,7 +302,11 @@ oas3_1Rules:
       "buf.yaml": "version: v2\nlint:\n  use: [MINIMAL]\n",
       "api.yaml": API,
     })
-    const native = await convertAndVerify({ cwd, file: "aspec-lint.yaml", documents: ["api.yaml"] })
+    const native = await convertAndVerify({
+      cwd,
+      file: "aspec-lint.yaml",
+      documents: ["api.yaml"],
+    })
     expect(byRule(native)).toMatchObject({ mine: "tree exact", "info-contact": "catalog exact" })
     expect(native.verification?.differences).toEqual([])
     const buf = await convert({ cwd, file: "buf.yaml" })
@@ -282,7 +314,9 @@ oas3_1Rules:
   })
 
   it("sets catalog rules natively with --native", async () => {
-    const cwd = tree({ ".spectral.yaml": "extends: [[spectral:oas, off]]\nrules:\n  info-contact: error\n" })
+    const cwd = tree({
+      ".spectral.yaml": "extends: [[spectral:oas, off]]\nrules:\n  info-contact: error\n",
+    })
     const run: ConvertRun = await convert({ cwd, files: [".spectral.yaml"], native: true })
     expect(run.rules.some((r) => r.output === "aspec-lint.yaml")).toBe(true)
   })

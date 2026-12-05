@@ -225,7 +225,8 @@ export const MIGRATE_OPTIONS: readonly OptionSpec[] = [
   },
 ]
 
-export const CONVERT_FROM = ["auto", "spectral", "redocly", "vacuum", "eslint", "native", "buf"] as const
+/** The dialects `convert` reads besides aspec-lint.yaml and buf.yaml (known by their names). */
+export const CONVERT_FROM = MIGRATE_FROM
 
 export type ConvertFrom = (typeof CONVERT_FROM)[number]
 
@@ -234,7 +235,7 @@ export const CONVERT_OPTIONS: readonly OptionSpec[] = [
   {
     name: "from",
     type: "string",
-    description: "the dialect of the configuration (auto: by its name and content)",
+    description: "the dialect of a vendor configuration (auto: by its name and content)",
     choices: CONVERT_FROM,
     default: "auto",
   },

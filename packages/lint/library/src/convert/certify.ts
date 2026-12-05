@@ -64,9 +64,8 @@ const certifyGroup = (expressions: readonly string[]): Map<string, Certified | s
 }
 
 const shapeOf = (rule: SpectralRule): string | undefined => {
-  if (rule.given.some((target) => target.picks !== undefined && target.picks.length > 0))
+  if (rule.given.some((target) => target.formats !== null || target.picks !== undefined))
     return "a scoped alias picks its expressions by format"
-  if (rule.given.some((target) => target.formats !== null)) return "an alias gives other expressions per format"
   const invalid = rule.given.flatMap((target) => target.expressions).find((e) => validateJsonPath(e) !== null)
   return invalid === undefined ? undefined : `${invalid}: not a valid expression`
 }

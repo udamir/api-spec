@@ -3,7 +3,14 @@
 // for the subject type in each spec version the rule is configured for, the subjects, the `where` chain, and Redocly's
 // problems grouped by location with its message placeholders, at Redocly's locations (missing members kept, keys).
 
-import type { JsonPath, ModelNode, NativeReport, NativeRule, NativeRuleContext } from "@aspec/lint-core"
+import {
+  getProp,
+  type JsonPath,
+  type ModelNode,
+  type NativeReport,
+  type NativeRule,
+  type NativeRuleContext,
+} from "@aspec/lint-core"
 import { aas2, aas3, arazzo1, oas2, oas3_0, oas3_1, oas3_2 } from "@aspec/lint-model"
 import {
   applyAssertions,
@@ -21,7 +28,15 @@ import { isPlainObject } from "./utils.ts"
 import type { Typed, WalkEnv } from "./walk.ts"
 
 /** The formats of Redocly's spec versions. */
-export const VERSION_FORMATS = { oas2, oas3_0, oas3_1, oas3_2, async2: aas2, async3: aas3, arazzo1 } as const
+export const VERSION_FORMATS = {
+  oas2,
+  oas3_0,
+  oas3_1,
+  oas3_2,
+  async2: aas2,
+  async3: aas3,
+  arazzo1,
+} as const
 
 export interface RedoclyRuleInput {
   /** The rule id (`rule/<name>`), the result code. */
@@ -199,18 +214,18 @@ const partsOf = (input: RedoclyRuleInput): Parts => {
 /** What a compiled configurable rule was compiled from (`aspec lint convert` writes it back as `dialect: redocly`). */
 export interface RedoclySource {
   readonly id: string
-  readonly definition: unknown
+  readonly definition: Readonly<Record<string, unknown>>
   readonly versions: readonly RedoclyVersion[]
   /** The definition calls plugin assertion functions. */
   readonly custom: boolean
 }
 
 /** True when the definition or a `where` item names a plugin assertion (`<plugin>/<name>`). */
-const usesPlugins = (definition: unknown): boolean => {
-  const where: unknown = isPlainObject(definition) ? definition["where"] : undefined
+const usesPlugins = (definition: Readonly<Record<string, unknown>>): boolean => {
+  const where = definition["where"]
   const items: readonly unknown[] = Array.isArray(where) ? [definition, ...(where as readonly unknown[])] : [definition]
   return items.some((item) => {
-    const assertions = isPlainObject(item) ? item["assertions"] : undefined
+    const assertions = getProp(item, "assertions")
     return isPlainObject(assertions) && Object.keys(assertions).some((name) => name.includes("/"))
   })
 }
@@ -253,9 +268,9 @@ export const redoclyRule = (input: RedoclyRuleInput): RedoclyRuleCompilation => 
   }
   sources.set(on, {
     id: input.id,
-    definition: input.definition,
+    definition: raw,
     versions: input.versions,
-    custom: usesPlugins(input.definition),
+    custom: usesPlugins(raw),
   })
   return { rule, notes }
 }

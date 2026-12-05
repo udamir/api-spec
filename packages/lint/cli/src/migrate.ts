@@ -124,7 +124,7 @@ const output = async (result: MigrationResult, command: MigrateCommand, io: CliI
 }
 
 const convertedLine = (rule: RuleConversion): string =>
-  `  ${rule.rule}: ${rule.fidelity}${rule.route === "tree" ? ", a native tree rule" : `, kept: ${rule.reason ?? ""}`}`
+  `  ${rule.rule}: ${rule.fidelity}${rule.route === "tree" ? ", a native tree rule" : `, kept: ${String(rule.reason)}`}`
 
 /** The custom rules `--native` converted, and those the import keeps, with why. */
 const convertedLines = (rules: readonly RuleConversion[]): string => {

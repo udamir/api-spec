@@ -5,6 +5,7 @@
 
 import { access } from "node:fs/promises"
 import { relative } from "node:path"
+import { itemAt } from "@aspec/lint-core"
 import type { ConvertRun, RuleConversion } from "@aspec/lint-library/convert"
 import type { ConvertCommand } from "./convert-args.ts"
 import { CliError, fail } from "./failure.ts"
@@ -32,10 +33,10 @@ export const conversionReport = (run: ConvertRun): string => {
     rule.output,
     `${verifiedText(rule)}${rule.reason === undefined ? "" : `  ${rule.reason}`}`,
   ])
-  const widths = COLUMNS.map((column, i) => Math.max(column.length, ...rows.map((row) => row[i]?.length ?? 0)))
+  const widths = COLUMNS.map((column, i) => Math.max(column.length, ...rows.map((row) => itemAt(row, i).length)))
   const line = (cells: readonly string[]): string =>
     cells
-      .map((cell, i) => cell.padEnd(widths[i] ?? 0))
+      .map((cell, i) => cell.padEnd(itemAt(widths, i)))
       .join("  ")
       .trimEnd()
   const counts = new Map<string, number>()
@@ -73,7 +74,7 @@ const exists = (file: string): Promise<boolean> =>
     () => false,
   )
 
-const statusOf = (run: ConvertRun, command: ConvertCommand): number => {
+export const statusOf = (run: ConvertRun, command: ConvertCommand): number => {
   if ((run.verification?.differences.length ?? 0) > 0) return 1
   return command.strict && unexercised(run).length > 0 ? 1 : 0
 }
@@ -84,7 +85,10 @@ const output = async (run: ConvertRun, command: ConvertCommand, io: CliIO): Prom
     const json =
       verification === undefined
         ? rest
-        : { ...rest, verification: { ...verification, rules: Object.fromEntries(verification.rules) } }
+        : {
+            ...rest,
+            verification: { ...verification, rules: Object.fromEntries(verification.rules) },
+          }
     await io.stdout(`${JSON.stringify(json, null, 2)}\n`)
     return
   }

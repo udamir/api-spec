@@ -6,6 +6,7 @@
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { parseDocument } from "@aspec/lint-adapters"
+import { itemAt } from "@aspec/lint-core"
 import { createLinter } from "../lint.ts"
 import type { LintInput, Result, RulesetInput } from "../types.ts"
 import { mutationsOf, type Mutation, type MutationTarget } from "./mutate.ts"
@@ -112,7 +113,10 @@ const mutationInputs = async (
 export const verify = async (
   original: Side,
   converted: Side,
-  options: VerifyOptions & { readonly targets?: readonly MutationTarget[]; readonly codes?: readonly string[] },
+  options: VerifyOptions & {
+    readonly targets?: readonly MutationTarget[]
+    readonly codes?: readonly string[]
+  },
 ): Promise<Verification> => {
   const cwd = resolve(options.cwd ?? process.cwd())
   const files = options.documents.map((file) => resolve(cwd, file))
@@ -127,14 +131,14 @@ export const verify = async (
   const differences: Difference[] = []
   inputs.forEach((_, i) => {
     const mutation = i < files.length ? undefined : mutations[i - files.length]
-    const results = before[i] ?? []
-    const found = differencesOf(results, after[i] ?? [], mutation?.mutation.name)
+    const results = itemAt(before, i)
+    const found = differencesOf(results, itemAt(after, i), mutation?.mutation.name)
     differences.push(...found)
     for (const difference of found) tallyOf(tallies, difference.result.code).differences.push(difference)
     for (const result of results) tallyOf(tallies, result.code).results++
     if (mutation === undefined) return
     const { code } = mutation.mutation
-    countMutation(tallyOf(tallies, code), code, results, before[mutation.base] ?? [])
+    countMutation(tallyOf(tallies, code), code, results, itemAt(before, mutation.base))
   })
   const rules = new Map<string, RuleVerification>([...tallies].map(([code, tally]) => [code, tally]))
   return {

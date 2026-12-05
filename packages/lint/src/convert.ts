@@ -1,5 +1,19 @@
-// `@aspec/lint/convert`: the converter from Spectral, Redocly and vacuum rules to native rules (`aspec lint convert`)
-// arrives in a later release; the entry exists from the first release so its path never changes.
+// `@aspec/lint/convert`: the converter from Spectral, Redocly, vacuum and ESLint (graphql-eslint) configurations to
+// native tree rules (`aspec lint convert`, design chapter 16 §16.7): `convert` writes an `aspec-lint.yaml` with each
+// custom rule converted where the conversion is exact (or approximate, on request) and verifies it on documents;
+// `verify` compares the results of two configurations on documents and generated mutations.
 
-// oxlint-disable-next-line unicorn/require-module-specifiers -- an empty entry until the API lands
-export {}
+export { convertAndVerify as convert, verify } from "@aspec/lint-library/convert"
+export type {
+  ConvertOptions,
+  ConvertRun,
+  Difference,
+  Fidelity,
+  MutationTarget,
+  Route,
+  RuleConversion,
+  RuleVerification,
+  Side,
+  Verification,
+  VerifyOptions,
+} from "@aspec/lint-library/convert"

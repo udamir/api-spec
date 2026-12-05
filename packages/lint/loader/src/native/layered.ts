@@ -4,7 +4,7 @@
 // earlier one. Loaded on first use by the native front end.
 
 import { dirname, resolve } from "node:path"
-import { errorMessage, AspecLintError, getProp, isPlainObject, type Ruleset } from "@aspec/lint-core"
+import { errorMessage, AspecLintError, getProp, isPlainObject, type Format, type Ruleset } from "@aspec/lint-core"
 import { dialectOfFile, resolveRuleId, type Catalog, type Dialect } from "@aspec/lint-rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { aggregated, type RulesetValidationError } from "../errors.ts"
@@ -53,9 +53,12 @@ export const nativeLayerOf = (catalog: Catalog, loaded: LoadedRuleset): Layer | 
 const ownFormats = (view: LayerView): LayerView["formats"] => {
   const rules = Object.values(view.rules)
   if (rules.length === 0) return []
-  const declared = rules.map((rule) => (rule.type === "native" && rule.canonical === undefined ? rule.formats : null))
-  if (declared.some((formats) => formats === null)) return view.formats
-  return [...new Set(declared.flatMap((formats) => formats ?? []))]
+  const formats: Format[] = []
+  for (const rule of rules) {
+    if (rule.type !== "native" || rule.canonical !== undefined || rule.formats === null) return view.formats
+    formats.push(...rule.formats)
+  }
+  return [...new Set(formats)]
 }
 
 /**

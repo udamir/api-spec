@@ -15,6 +15,7 @@ import type {
 import { describe, expect, it } from "vite-plus/test"
 import { run } from "../../test/assert-support.ts"
 import { compileCheck } from "./compile.ts"
+import { redoclyRule, redoclySource } from "./redocly/rule.ts"
 import { matchPattern, mergeTrees, parsePattern, patternTree } from "./patterns.ts"
 import { declarativeRule } from "./rule.ts"
 import { definedFailures, isCountOptions } from "./structure.ts"
@@ -85,20 +86,35 @@ describe("compact patterns", () => {
 
 describe("place assertions on model nodes", () => {
   it("run on the model crawl (v1 rules) with definedAt after the crawl", () => {
-    const data = { openapi: "3.1.0", info: { title: "T", version: "1" }, tags: [{ name: "a" }], paths: {} }
+    const data = {
+      openapi: "3.1.0",
+      info: { title: "T", version: "1" },
+      tags: [{ name: "a" }],
+      paths: {},
+    }
     expect(
       run(
-        { on: "Api", then: [{ field: "x-t", definedAt: "/tags/*/name" }, { count: { path: "tags/*", min: 2 } }] },
+        {
+          on: "Api",
+          then: [{ field: "x-t", definedAt: "/tags/*/name" }, { count: { path: "tags/*", min: 2 } }],
+        },
         {
           ...data,
           "x-t": "b",
         },
       ),
     ).toEqual([' #{{print("property")}}must have at least 2 places matching "tags/*"'])
-    const rule = declarativeRule({ name: "r", on: "Api", then: { field: "x-t", definedAt: "/tags/*/name" } })
+    const rule = declarativeRule({
+      name: "r",
+      on: "Api",
+      then: { field: "x-t", definedAt: "/tags/*/name" },
+    })
     const state = rule.create?.() as RunState
     const reports: NativeReport[] = []
-    const context = { report: (r: NativeReport) => reports.push(r), document: { data: { ...data, "x-t": "b" } } }
+    const context = {
+      report: (r: NativeReport) => reports.push(r),
+      document: { data: { ...data, "x-t": "b" } },
+    }
     const node = modelNode(view({ ...data, "x-t": "b" }, []))
     rule.check?.(node, context as unknown as NativeRuleContext, state)
     rule.finalize?.(state, context as unknown as NativeRuleContext)
@@ -136,7 +152,10 @@ describe("declarative rules with path targets", () => {
   })
 
   it("compiles to a tree rule on the tree route; follow: written keeps kind rules on v1", () => {
-    const rule = declarativeRule({ name: "r", paths: { openapi: { "/info": { then: { defined: true } } } } })
+    const rule = declarativeRule({
+      name: "r",
+      paths: { openapi: { "/info": { then: { defined: true } } } },
+    })
     expect(rule.route).toBe("tree")
     expect(rule.on).toEqual([])
     expect(rule.tree?.paths?.["openapi"]?.["/info"]?.visit).toBeTypeOf("function")
@@ -234,7 +253,12 @@ describe("the tree form on node views", () => {
         },
       },
       [
-        ["openapi", view({ schema: {}, operationId: "a", tag: "a" }, ["paths", "x"], { kind: "oas:PathItem" })],
+        [
+          "openapi",
+          view({ schema: {}, operationId: "a", tag: "a" }, ["paths", "x"], {
+            kind: "oas:PathItem",
+          }),
+        ],
         ["openapi", view({ operationId: "a", tag: "b" }, ["paths", "y"], { kind: "oas:PathItem" })],
         ["openapi", view({}, ["paths", "z"], { kind: "", labels: ["Other"] })],
       ],
@@ -265,10 +289,39 @@ describe("the tree form on node views", () => {
     const named = runTree({ kinds: "Api", then: { property: "name", defined: true }, follow: "resolved" }, [
       [
         "openapi",
-        view({}, [], { kind: "oas:Document", labels: ["Api"], prop: (name) => (name === "name" ? "T" : undefined) }),
+        view({}, [], {
+          kind: "oas:Document",
+          labels: ["Api"],
+          prop: (name) => (name === "name" ? "T" : undefined),
+        }),
       ],
     ])
     expect(named).toEqual([])
+  })
+})
+
+describe("the Spectral dialect", () => {
+  it("selects Spectral's targets, rejects canonical properties and other dialects", () => {
+    const state: RunState = { root: undefined, referenced: undefined, unique: new Map() }
+    const node = modelNode(view({ a: { x: 1 } }, []))
+    const nested = compileCheck({ field: "a", not: { field: "x", defined: true } }, { spectral: true })
+    // the check has no assertion of its own: its `not` decides (`x` is not a member of the node itself)
+    expect(nested({ node, state, formats: null })).toEqual([])
+    const schema = compileCheck({ field: "a", schema: { type: "object" } }, { spectral: true })
+    expect(schema({ node, state, formats: null })).toEqual([])
+    const rule = redoclyRule({
+      id: "rule/x",
+      definition: { subject: { type: "Info" }, assertions: { defined: true } },
+      versions: ["oas3_1"],
+    }).rule
+    expect(rule === undefined ? undefined : redoclySource(rule)).toMatchObject({
+      id: "rule/x",
+      custom: false,
+    })
+    expect(() => compileCheck({ keys: true, defined: true }, { spectral: true })).toThrow(/"keys" is not part/)
+    expect(() => declarativeRule({ name: "r", dialect: "other", on: "Api", then: { defined: true } })).toThrow(
+      /"dialect"/,
+    )
   })
 })
 
@@ -285,7 +338,12 @@ describe("units of the tree form", () => {
   })
 
   it("definedAt skips objects and nulls; count needs a bound; follow is written or resolved", () => {
-    const state: RunState = { root: undefined, referenced: undefined, unique: new Map(), defined: new Map() }
+    const state: RunState = {
+      root: undefined,
+      referenced: undefined,
+      unique: new Map(),
+      defined: new Map(),
+    }
     const check = compileCheck({ field: "t", definedAt: "/n" }, { unique: true })
     const node = modelNode(view({ t: [null, {}, "x"] }, []))
     expect(check({ node, state, formats: null })).toEqual([])

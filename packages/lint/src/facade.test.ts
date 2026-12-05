@@ -38,7 +38,11 @@ describe("@aspec/lint entries", () => {
     expect(entry.registerKinds).toBe(kinds.registerKinds)
   })
 
-  it("keep /convert free of run-time members until the converter lands", async () => {
-    expect(Object.keys(await import("./convert.ts"))).toEqual([])
+  it("expose the converter and its verifier from /convert", async () => {
+    const entry = await import("./convert.ts")
+    expect(Object.keys(entry).sort()).toEqual(["convert", "verify"])
+    const converter = await import("@aspec/lint-library/convert")
+    expect(entry.convert).toBe(converter.convertAndVerify)
+    expect(entry.verify).toBe(converter.verify)
   })
 })

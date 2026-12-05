@@ -9,16 +9,20 @@ import { FORMATS } from "@aspec/lint-functions/assert"
 import { familyOf } from "@aspec/lint-model"
 import type { Certified, Step } from "@aspec/lint-query"
 import type { Certification } from "./certify.ts"
-import type { Fidelity } from "./types.ts"
+import type { MutationTarget } from "./mutate.ts"
 
 type Json = Readonly<Record<string, unknown>>
 
-/** A converted rule: its definition, or why it stays on the fallback route. */
-export interface SpectralConversion {
-  readonly fidelity: Fidelity
-  readonly reason?: string
-  readonly definition?: Json
-}
+/** A converted rule: its definition and where it checks (the verifier mutates there), or why it stays a Spectral rule. */
+export type SpectralConversion =
+  | { readonly fidelity: "exact"; readonly definition: Json; readonly target: MutationTarget }
+  | {
+      readonly fidelity: "approximate"
+      readonly reason: string
+      readonly definition: Json
+      readonly target: MutationTarget
+    }
+  | { readonly fidelity: "not convertible"; readonly reason: string }
 
 class NotConvertible extends Error {}
 
@@ -34,14 +38,13 @@ const segmentName = (name: string | number): string => {
   return text.replaceAll("~", "~0").replaceAll("/", "~1")
 }
 
+/** A step as a pattern segment: `*` (a wildcard; a last filter's level, its test is the filter), a name, `{a,b}`. */
 const stepSegment = (step: Step): string => {
   const deep = step.deep ? "**/" : ""
-  if (step.kind === "wildcard") return `${deep}*`
-  if (step.kind === "member") return `${deep}${segmentName(step.name)}`
-  if (step.kind === "union") return `${deep}{${step.names.map(segmentName).join(",")}}`
-  // a certified filter is the last step: `patternOf` reads it as a `*` level with a filter
-  /* v8 ignore next -- certified expressions have no slices, and filters are handled by patternOf */
-  return step.kind === "filter" ? `${deep}*` : refuse(`a ${step.kind} step has no pattern form`)
+  const names = step.kind === "member" ? [step.name] : step.kind === "union" ? step.names : []
+  if (names.length === 0) return `${deep}*`
+  const text = names.map(segmentName)
+  return `${deep}${text.length === 1 ? text.join("") : `{${text.join(",")}}`}`
 }
 
 /** The compact pattern of a certified expression (`/` for the root). */
@@ -115,24 +118,18 @@ const SEVERITY_NAMES: Readonly<Record<SeverityOrOff, string>> = {
 const metadata = (rule: SpectralRule): Json => ({
   ...(rule.description === null ? {} : { description: rule.description }),
   ...(rule.message === null ? {} : { message: rule.message }),
-  severity: rule.enabled === false ? "off" : SEVERITY_NAMES[rule.severity],
+  severity: SEVERITY_NAMES[rule.severity],
   ...(rule.documentationUrl === null ? {} : { documentationUrl: rule.documentationUrl }),
 })
 
 /** The API types a rule's patterns apply to: its formats' families, else every type Spectral rules run on. */
 const familiesOf = (rule: SpectralRule): readonly string[] =>
-  rule.formats === null
-    ? PATH_FAMILIES
-    : [...new Set(rule.formats.map(FAMILY_OF_FORMAT))].filter((family) => family !== "unknown")
+  rule.formats === null ? PATH_FAMILIES : [...new Set(rule.formats.map(FAMILY_OF_FORMAT))]
 
-const definitionOf = (rule: SpectralRule, certified: readonly Certified[], core: ReadonlySet<string>): Json => {
-  // a key match (`~`) gives the functions the key, which a check of the Spectral dialect cannot select
-  if (certified.some((item) => item.key)) refuse("a key match (~) has no declarative form")
+const definitionOf = (rule: SpectralRule, patterns: readonly string[], core: ReadonlySet<string>): Json => {
   const checks = rule.then.map((clause) => checkOf(clause, core))
   if (checks.length === 0) refuse("it has no then items")
-  const patterns = Object.fromEntries(certified.map((item) => [patternOf(item), {}]))
-  const families = familiesOf(rule)
-  if (families.length === 0) refuse("its formats have no API type with path targets")
+  const positions = Object.fromEntries(patterns.map((pattern) => [pattern, {}]))
   return {
     ...metadata(rule),
     dialect: "spectral",
@@ -140,8 +137,30 @@ const definitionOf = (rule: SpectralRule, certified: readonly Certified[], core:
     follow: rule.resolved ? "resolved" : "written",
     // oxlint-disable-next-line unicorn/no-thenable -- the rule member `then`
     then: checks.length === 1 ? checks[0] : checks,
-    paths: Object.fromEntries(families.map((family) => [family, patterns])),
+    paths: Object.fromEntries(familiesOf(rule).map((family) => [family, positions])),
   }
+}
+
+const NO_FORMATS = "no formats: Spectral runs the rule on documents of any format, path targets on API documents only"
+
+/** The conversion of a rule whose expressions are certified. */
+const converted = (
+  rule: SpectralRule,
+  certified: readonly Certified[],
+  core: ReadonlySet<string>,
+): SpectralConversion => {
+  // a key match (`~`) gives the functions the key, which a check of the Spectral dialect cannot select
+  if (certified.some((item) => item.key)) refuse("a key match (~) has no declarative form")
+  const patterns = [...new Set(certified.map(patternOf))]
+  const definition = definitionOf(rule, patterns, core)
+  const target: MutationTarget = {
+    code: rule.name,
+    patterns,
+    fields: rule.then.map((clause) => clause.field),
+  }
+  return rule.formats === null
+    ? { fidelity: "approximate", reason: NO_FORMATS, definition, target }
+    : { fidelity: "exact", definition, target }
 }
 
 /** Converts a Spectral rule (`core`: the names of Spectral's core functions). */
@@ -153,20 +172,14 @@ export const convertSpectralRule = (
   try {
     if (rule.formats !== null) formatNames(rule.formats)
     if ("reason" in certification) return { fidelity: "not convertible", reason: certification.reason }
-    const definition = definitionOf(
+    return converted(
       rule,
       certification.certified.map(([, certified]) => certified),
       core,
     )
-    if (rule.formats === null)
-      return {
-        fidelity: "approximate",
-        reason: "no formats: Spectral runs the rule on documents of any format, path targets on API documents only",
-        definition,
-      }
-    return { fidelity: "exact", definition }
   } catch (error) {
-    if (error instanceof NotConvertible) return { fidelity: "not convertible", reason: error.message }
-    throw error
+    /* v8 ignore next -- the conversion refuses with NotConvertible only */
+    if (!(error instanceof NotConvertible)) throw error
+    return { fidelity: "not convertible", reason: error.message }
   }
 }

@@ -4,6 +4,7 @@
 
 import type { MigrationDialect } from "@aspec/lint-loader"
 import type { Result } from "../types.ts"
+import type { MutationTarget } from "./mutate.ts"
 
 /** How faithful a conversion is (§16.7.4). */
 export type Fidelity = "exact" | "exact with options" | "approximate" | "not convertible"
@@ -24,8 +25,11 @@ export interface ConvertOptions {
    * keeping them with the import.
    */
   readonly native?: boolean
-  /** The dialect of `file` (default: by its name and content). */
-  readonly from?: ConvertDialect | "auto"
+  /**
+   * The dialect of a vendor `file` (default: by its name and content). `aspec-lint.yaml` and `buf.yaml` are known by
+   * their names.
+   */
+  readonly from?: MigrationDialect | "auto"
   readonly cwd?: string
   /** Output form of converted rules: declarative YAML (default) or TypeScript (`defineRule`; not yet: YAML is kept). */
   readonly to?: "yaml" | "ts"
@@ -61,6 +65,8 @@ export interface ConvertResult {
   readonly rules: readonly RuleConversion[]
   /** The declarative definitions written, by rule name. */
   readonly definitions: Readonly<Record<string, Readonly<Record<string, unknown>>>>
+  /** Where the converted path rules check: the verifier's mutations go there. */
+  readonly targets: readonly MutationTarget[]
   readonly notes: readonly string[]
 }
 
