@@ -5,8 +5,8 @@
 // (facet `parameter`) of Redocly CLI 2.87.0 (MIT): their items, closed objects unless `allowAdditionalProperties`,
 // Redocly's wording, `from` the media type or parameter. The items and their validation are `@aspec/jv/examples`'.
 
-import type { ModelNode, NativeRule } from "@aspec/lint-core"
-import { holdsExamples, type Scope } from "@aspec/jv/examples"
+import type { NativeRule } from "@aspec/lint-core"
+import type { ExampleValidator, Scope } from "@aspec/jv/examples"
 import {
   booleanOptions,
   hasFacet,
@@ -14,9 +14,10 @@ import {
   type NativeRuleImplementation,
   type NativeRuleRequest,
 } from "../implementation.ts"
-import { siteRule, type SiteState } from "../sites.ts"
+import type { SiteState } from "../sites.ts"
 import { REDOCLY_DOCS } from "../values.ts"
-import { reportResults, siteKindOf, validatorOf } from "./shared.ts"
+import { exampleRule } from "./rule.ts"
+import type { ExampleSite } from "./shared.ts"
 
 const NAME = "valid-media-example"
 const FAMILIES = ["openapi", "asyncapi"] as const
@@ -39,13 +40,19 @@ const REDOCLY_SCOPES: ReadonlyMap<string, Scope> = new Map([
 ])
 
 /** Redocly's `apiContext` of a media type: of its nearest Parameter, RequestBody or Response; none elsewhere. */
-const redoclyScope = (node: ModelNode): Scope => {
-  for (let current = node.parent(); current !== undefined; current = current.parent()) {
+const redoclyScope = (site: ExampleSite): Scope => {
+  for (let current = site.parent(); current !== undefined; current = current.parent()) {
     const scope = REDOCLY_SCOPES.get(current.kind)
     if (scope !== undefined) return scope
   }
   return "none"
 }
+
+/** The site's items: in the site's scope natively, in Redocly's `apiContext` on the Redocly profile. */
+const itemsOf =
+  (vendor: boolean) =>
+  (validator: ExampleValidator, site: ExampleSite): ReturnType<ExampleValidator["itemsAt"]> =>
+    validator.itemsAt(site.kind, site.value, site.path, vendor ? redoclyScope(site) : (site.scope ?? "none"))
 
 /** Redocly's page of the alias the rule runs as (`no-invalid-parameter-examples` has its own). */
 const pageOf = (request: NativeRuleRequest): string =>
@@ -61,32 +68,16 @@ export const validMediaExample: NativeRuleImplementation = {
     const { allowAdditionalProperties } = booleanOptions(NAME, request.options, {
       allowAdditionalProperties: !vendor,
     })
-    const closed = !allowAdditionalProperties
-    return siteRule({
+    return exampleRule({
       name: NAME,
       kinds: kindsOf(request),
       families: FAMILIES,
       documentationUrl: `${REDOCLY_DOCS}/oas/${pageOf(request)}`,
       options: { allowAdditionalProperties },
       xWebhooks: hasVendorFacet(request, "x-webhooks"),
-      check: (site, context, defer) => {
-        const kind = siteKindOf(site)
-        if (!holdsExamples(kind, site.value)) return
-        const validator = validatorOf(site, context, vendor, closed)
-        const scope = vendor ? redoclyScope(site.node) : (site.node.scope ?? "none")
-        const items = validator.itemsAt(kind, site.value, site.path, scope)
-        if (items.length === 0) return
-        const run = (): void =>
-          reportResults(
-            site,
-            context,
-            items.flatMap((item) => validator.validate(item)),
-            vendor,
-          )
-        // closing objects copies the document with every schema of the model: only known after the crawl
-        if (closed) defer(run)
-        else run()
-      },
+      vendor,
+      closed: !allowAdditionalProperties,
+      items: itemsOf(vendor),
     })
   },
 }

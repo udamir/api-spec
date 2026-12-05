@@ -6,7 +6,7 @@
 // are `@aspec/jv/examples`'; the rule selects the native items by facet.
 
 import type { JsonPath, NativeRule } from "@aspec/lint-core"
-import { holdsExamples, type ExampleItem } from "@aspec/jv/examples"
+import type { ExampleItem, ExampleValidator } from "@aspec/jv/examples"
 import {
   booleanOptions,
   hasFacet,
@@ -14,9 +14,10 @@ import {
   type NativeRuleImplementation,
   type NativeRuleRequest,
 } from "../implementation.ts"
-import { siteRule, type Site, type SiteState } from "../sites.ts"
+import type { SiteState } from "../sites.ts"
 import { REDOCLY_DOCS } from "../values.ts"
-import { reportResults, siteKindOf, validatorOf } from "./shared.ts"
+import { exampleRule } from "./rule.ts"
+import type { ExampleSite } from "./shared.ts"
 
 const NAME = "valid-schema-example"
 const SCHEMAS = ["oas:Schema", "asyncapi:Schema"] as const
@@ -43,7 +44,7 @@ const isPayload = (path: JsonPath): boolean =>
   path.at(-1) === "payload" || (path.at(-1) === "schema" && path.at(-2) === "payload")
 
 /** Whether the native rule validates an item of the site, by facet and position. */
-const selected = (site: Site, facets: Facets): ((item: ExampleItem) => boolean) => {
+const selected = (site: ExampleSite, facets: Facets): ((item: ExampleItem) => boolean) => {
   const payload = (site.version === "async2" || site.version === "async3") && isPayload(site.path)
   const members = {
     example: facets.example,
@@ -52,6 +53,14 @@ const selected = (site: Site, facets: Facets): ((item: ExampleItem) => boolean) 
   }
   return (item) => (item.member === "default" || item.member === "examples" ? members[item.member] : members.example)
 }
+
+/** The site's items: all of them on the Redocly profile, natively those of the requested facets. */
+const itemsOf =
+  (vendor: boolean, facets: Facets) =>
+  (validator: ExampleValidator, site: ExampleSite): readonly ExampleItem[] => {
+    const found = validator.itemsAt(site.kind, site.value, site.path, "none")
+    return vendor ? found : found.filter(selected(site, facets))
+  }
 
 export const validSchemaExample: NativeRuleImplementation = {
   profiles: ["native", "redocly"],
@@ -63,33 +72,16 @@ export const validSchemaExample: NativeRuleImplementation = {
     const { allowAdditionalProperties } = booleanOptions(NAME, request.options, {
       allowAdditionalProperties: !vendor,
     })
-    const facets = facetsOf(request)
-    const closed = !allowAdditionalProperties
-    return siteRule({
+    return exampleRule({
       name: NAME,
       kinds: SCHEMAS,
       families: FAMILIES,
       documentationUrl: `${REDOCLY_DOCS}/oas/no-invalid-schema-examples`,
       options: { allowAdditionalProperties },
       xWebhooks: hasVendorFacet(request, "x-webhooks"),
-      check: (site, context, defer) => {
-        const kind = siteKindOf(site)
-        if (!holdsExamples(kind, site.value)) return
-        const validator = validatorOf(site, context, vendor, closed)
-        const found = validator.itemsAt(kind, site.value, site.path, "none")
-        const items = vendor ? found : found.filter(selected(site, facets))
-        if (items.length === 0) return
-        const run = (): void =>
-          reportResults(
-            site,
-            context,
-            items.flatMap((item) => validator.validate(item)),
-            vendor,
-          )
-        // closing objects copies the document with every schema of the model: only known after the crawl
-        if (closed) defer(run)
-        else run()
-      },
+      vendor,
+      closed: !allowAdditionalProperties,
+      items: itemsOf(vendor, facetsOf(request)),
     })
   },
 }
