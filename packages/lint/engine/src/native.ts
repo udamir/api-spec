@@ -12,6 +12,7 @@ import {
 import type { Model } from "@aspec/lint-model"
 import type { Bundle } from "@aspec/lint-resolver"
 import { extrasOf, pathOf, placePath, referencedFrom } from "./native-context.ts"
+import { resolvedValues } from "./resolved-values.ts"
 import type { Sink, Tree } from "./sink.ts"
 import type { LintStats } from "./types.ts"
 
@@ -69,7 +70,10 @@ const subscribe = (rule: NativeRule, env: NativeEnv): Subscription => {
       ...(env.sourceDocuments === undefined ? {} : { sourceDocument: sourceDocumentOf(env.sourceDocuments) }),
       // the bundle's paths: the resolved tree has no references written in it
       ...(env.tree === "model-raw"
-        ? { writtenRef: (at: ModelNode | JsonPath) => env.bundle.writtenRef(pathOf(at)) }
+        ? {
+            writtenRef: (at: ModelNode | JsonPath) => env.bundle.writtenRef(pathOf(at)),
+            resolvedValues: () => resolvedValues(env.root, env.document.data),
+          }
         : {}),
     },
   }

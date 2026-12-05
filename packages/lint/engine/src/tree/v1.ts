@@ -17,6 +17,7 @@ import {
 } from "@aspec/lint-core"
 import type { Bundle } from "@aspec/lint-resolver"
 import { extrasOf, pathOf, placePath, referencedFrom } from "../native-context.ts"
+import { resolvedValues } from "../resolved-values.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"
 
 /** What v1 rules read beyond the walk: the document view, the bundle, the model index and the Arazzo sources. */
@@ -81,7 +82,10 @@ const nativeContext = (run: V1Run, env: ReportEnv, host: V1Host): NativeRuleCont
     unresolvedReferences: () => host.bundle.unresolved,
     ...(host.sourceDocuments === undefined ? {} : { sourceDocument: sourceDocumentOf(host.sourceDocuments) }),
     ...(env.tree === "model-raw"
-      ? { writtenRef: (at: ModelNode | JsonPath) => host.bundle.writtenRef(pathOf(at)) }
+      ? {
+          writtenRef: (at: ModelNode | JsonPath) => host.bundle.writtenRef(pathOf(at)),
+          resolvedValues: () => resolvedValues(env.root, host.document.data),
+        }
       : {}),
   }
 }

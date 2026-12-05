@@ -8,6 +8,7 @@ import {
   type DocumentView,
   type JsonPath,
   type LintResult,
+  type NativeRule,
   type ParsedDocument,
   type Ruleset,
 } from "@aspec/lint-core"
@@ -117,6 +118,16 @@ const runCompat = (run: Run): void => {
   runGroup(plan.unresolved, { data: entry.data, tree: "unresolved", options: unresolvedOptions(run) }, env)
 }
 
+/** What the native rules still load before they run (their document schemas, stage T3); none once loaded. */
+const loadsOf = (rules: readonly NativeRule[]): Promise<void>[] => {
+  const loads: Promise<void>[] = []
+  for (const rule of rules) {
+    const load = rule.load?.()
+    if (load !== undefined) loads.push(load)
+  }
+  return loads
+}
+
 /** The tree route of native rules (`engine: "tree"` or `"auto"`), loaded only when a run has a rule on it. */
 type TreeRoute = typeof TreeRouteModule
 
@@ -214,6 +225,8 @@ export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOption
   if (overflowed(() => runCompat(run))) results.push(tooDeep(run.entry, "spectral"))
   await checkpoint(options.signal)
   const route = await treeRoute(run)
+  const loads = loadsOf(run.plan.native)
+  if (loads.length > 0) await Promise.all(loads)
   if (overflowed(() => runModels(run, route))) results.push(tooDeep(run.entry, "native"))
   if (run.sink.promises.length > 0) await Promise.all(run.sink.promises)
   await checkpoint(options.signal)

@@ -267,6 +267,24 @@ export interface NativeRuleContext {
    * loaded it; undefined when it cannot be read (Redocly's `collectSourceDescriptionOperationIds`). Optional.
    */
   sourceDocument?(url: string): unknown
+  /**
+   * Spectral's resolved tree of the bundle, materialized on first need (values by need, stage T3), with the map of its
+   * paths to the bundle. Set by `@aspec/lint-engine` on the walk of the bundle. Built-in rules only.
+   */
+  resolvedValues?(): ResolvedValues
+}
+
+/**
+ * Spectral's resolved tree of a bundle (api-ref-bundler's cut-mode dereference), built from the bundle by the engine,
+ * and where a value at one of its paths is written in the bundle. Internal: built-in rules only.
+ */
+export interface ResolvedValues {
+  readonly tree: unknown
+  /**
+   * The bundle path (with a missing tail where Spectral's mapping keeps one) whose place in the files is the place
+   * Spectral's mapping gives the path of the resolved tree.
+   */
+  bundlePath(path: JsonPath): JsonPath
 }
 
 export interface NativeRule<S = unknown> extends RuleBase {
@@ -286,6 +304,11 @@ export interface NativeRule<S = unknown> extends RuleBase {
   check?(node: ModelNode, context: NativeRuleContext, state: S): void
   create?(): S
   finalize?(state: S, context: NativeRuleContext): void
+  /**
+   * Loads what the rule needs before it runs (a document schema, stage T3): the engine awaits the promise before the
+   * native rules run, on either engine; undefined once loaded (nothing to await). Built-in rules only.
+   */
+  load?(): Promise<void> | undefined
 }
 
 export type Rule = SpectralRule | NativeRule

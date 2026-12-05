@@ -90,7 +90,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "vp check",
     "check:arch": "node scripts/check-architecture.ts",
-    "check:walk": "node --conditions=source scripts/check-walk.ts && node --conditions=source scripts/check-walk.ts --kernel json-crawl && node --conditions=source scripts/check-followed.ts",
+    "check:walk": "node --conditions=source scripts/check-walk.ts && node --conditions=source scripts/check-walk.ts --kernel json-crawl && node --conditions=source scripts/check-followed.ts && node --conditions=source scripts/check-resolved-values.ts",
     "check:catalog": "node --conditions=source scripts/catalog/check.ts",
     "catalog:generate": "node --conditions=source scripts/catalog/generate.ts",
     "docs:rules": "node --conditions=source scripts/catalog/docs.ts",
