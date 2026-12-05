@@ -90,6 +90,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "vp check",
     "check:arch": "node scripts/check-architecture.ts",
+    "check:walk": "node --conditions=source scripts/check-walk.ts && node --conditions=source scripts/check-walk.ts --kernel json-crawl",
     "check:catalog": "node --conditions=source scripts/catalog/check.ts",
     "catalog:generate": "node --conditions=source scripts/catalog/generate.ts",
     "docs:rules": "node --conditions=source scripts/catalog/docs.ts",
@@ -97,7 +98,7 @@
     "test:parity": "FAST_LINT_FULL=1 vp test run",
     "coverage": "vp test run --coverage",
     "build": "vp pack",
-    "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm coverage && pnpm build",
+    "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm check:walk && pnpm coverage && pnpm build",
     "lint:dev": "node --conditions=source cli/src/main.ts",
     "bench:check": "node bench/budget.ts",
     "prepublishOnly": "pnpm verify"

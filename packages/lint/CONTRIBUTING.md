@@ -9,17 +9,19 @@ pnpm install                              # once, from the monorepo root
 pnpm typecheck                            # TypeScript 7, strict (from packages/lint)
 vp check                                  # oxfmt + oxlint (type-aware): must be clean; vp check --fix formats
 vp check <name>                           # one package (engine, loader, …)
-pnpm check:arch                           # package graph, module cycles, startup-path imports, @aspec/jv and aspec's lint command
+pnpm check:arch                           # package graph, module cycles, startup-path imports, kind trees, tree engine, @aspec/jv and aspec's lint command
+pnpm check:walk                           # the tree walk meets the model crawl's nodes on the corpus (own kernel and json-crawl 1.3)
 vp test run <name>                        # tests of one package
 vp test run <name> --coverage --coverage.include='<name>/src/**'
 pnpm coverage                             # all tests, 100 % thresholds
 pnpm test:parity                          # the slow parity suites at full size (FAST_LINT_FULL=1)
 pnpm build                                # one vp pack: @aspec/lint's dist (build @aspec/jv first: pnpm -r build)
-pnpm verify                               # typecheck + check + architecture + catalog + coverage + build: the gate for every commit
+pnpm verify                               # typecheck + check + architecture + catalog + check-walk + coverage + build: the gate for every commit
 pnpm docs:rules                           # regenerate docs/rules after a catalog, native rule or message change (check:catalog compares)
 pnpm bench:check                          # performance and `aspec lint` startup budgets (after pnpm -r build)
 pnpm lint:dev lint <file>                 # run the command group from source (the built one: aspec lint <file>)
 node scripts/output-differential.ts <baseline cli> <stage cli> [--name-map]   # stage gate: byte-identical outputs
+node --conditions=source scripts/engine-differential.ts [ruleset]          # --engine model vs tree on the corpus: identical results
 ```
 
 ## Gates

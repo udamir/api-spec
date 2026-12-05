@@ -6,7 +6,9 @@
 //    `@bufbuild/protobuf` and `@aspec/lint-functions/native` only through dynamic `import()`.
 // 4. Browser rule: no module the `@aspec/lint/embed` entry loads (static or dynamic imports, workspace packages
 //    followed, type-only imports skipped) imports a Node built-in (`scripts/browser-embed.ts` runs it in Chromium).
-// 5. Monorepo rules: `@aspec/jv` imports no package of the linter (it has no dependencies at all), the facade
+// 5. Tree engine rules (design chapter 16 §16.2.1): `@aspec/lint-kinds` imports no other package of the linter (it can
+//    be extracted), and no module of the tree engine (`engine/src/tree/`) imports `@aspec/lint-model`.
+// 6. Monorepo rules: `@aspec/jv` imports no package of the linter (it has no dependencies at all), the facade
 //    (`packages/lint/src`) only re-exports workspace packages, and the `aspec` command line imports `@aspec/lint` only
 //    from its `lint` command module, so no other command loads the linter.
 //
@@ -150,6 +152,19 @@ const checkBrowserSafe = (entry: string, packages: Pkg[]): void => {
   }
 }
 
+/** Every specifier a module names (static, type-only and dynamic imports). */
+const allImports = (text: string): string[] => [...staticImports(text), ...dynamicImports(text)]
+
+/** The kind trees import no other linter package; the tree engine never imports the model. */
+const checkTreeEngine = (): void => {
+  for (const file of listFiles(join(ROOT, "kinds", "src")))
+    for (const spec of allImports(readFileSync(file, "utf8")))
+      if (spec.startsWith(`${SCOPE}/`)) errors.push(`${relative(ROOT, file)}: @aspec/lint-kinds imports ${spec}`)
+  for (const file of listFiles(join(ROOT, "engine", "src", "tree")))
+    for (const spec of allImports(readFileSync(file, "utf8")))
+      if (spec === `${SCOPE}/lint-model`) errors.push(`${relative(ROOT, file)}: the tree engine imports ${spec}`)
+}
+
 /** `@aspec/jv` imports no linter package; the `aspec` CLI imports `@aspec/lint` only from its `lint` command. */
 const checkMonorepo = (): void => {
   for (const file of listFiles(join(PACKAGES, "jv", "src")))
@@ -180,13 +195,14 @@ const main = (): void => {
   const cycle = findCycle(graph)
   if (cycle) errors.push(`package cycle: ${cycle.join(" -> ")}`)
   checkBrowserSafe(join(ROOT, "src", "embed.ts"), packages)
+  checkTreeEngine()
   checkMonorepo()
   if (errors.length > 0) {
     console.error(errors.join("\n"))
     process.exit(1)
   }
   console.log(
-    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, @aspec/lint/embed free of Node built-ins, @aspec/jv independent, aspec loads the linter only in its lint command`,
+    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, @aspec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, @aspec/jv independent, aspec loads the linter only in its lint command`,
   )
 }
 
