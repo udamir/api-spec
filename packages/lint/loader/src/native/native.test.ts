@@ -2,7 +2,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { FastLintError, type Ruleset, type SeverityOrOff } from "@aspec/lint-core"
+import { AspecLintError, type Ruleset, type SeverityOrOff } from "@aspec/lint-core"
 import { truthy } from "@aspec/lint-functions"
 import { oas3 } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
@@ -297,7 +297,7 @@ apis:
     expect(await errors({ "/p/fast-lint.json": "[]" }, "/p/fast-lint.json")).toEqual([
       "invalid-ruleset-definition  #: must be an object @0:0",
     ])
-    await expect(load({})).rejects.toThrow(FastLintError)
+    await expect(load({})).rejects.toThrow(AspecLintError)
   })
 
   it("name the right code for each place", () => {

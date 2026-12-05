@@ -2,7 +2,7 @@
 // the categories of the config version (buf's defaults when `use` is absent), `ignore_only` with categories expanded,
 // and the rule options.
 
-import { FastLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@aspec/lint-core"
 import { BUF_LINT_CATEGORIES, BUF_LINT_RULES, type BufConfigVersion } from "@aspec/lint-functions"
 
 /**
@@ -36,7 +36,7 @@ const defaultUse = (version: BufConfigVersion): readonly string[] => [version ==
 const expand = (id: string, version: BufConfigVersion): string[] => {
   const isCategory = BUF_LINT_CATEGORIES[version].includes(id)
   if (!isCategory && !Object.hasOwn(BUF_LINT_RULES, id)) {
-    throw new FastLintError("ruleset-invalid", `buf.yaml lint: "${id}" is not a known rule or category`)
+    throw new AspecLintError("ruleset-invalid", `buf.yaml lint: "${id}" is not a known rule or category`)
   }
   return Object.values(BUF_LINT_RULES)
     .filter((spec) => {

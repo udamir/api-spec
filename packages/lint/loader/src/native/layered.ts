@@ -4,7 +4,7 @@
 // earlier one. Loaded on first use by the native front end.
 
 import { dirname, resolve } from "node:path"
-import { errorMessage, FastLintError, getProp, isPlainObject, type Ruleset } from "@aspec/lint-core"
+import { errorMessage, AspecLintError, getProp, isPlainObject, type Ruleset } from "@aspec/lint-core"
 import { dialectOfFile, resolveRuleId, type Catalog, type Dialect } from "@aspec/lint-rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { aggregated, type RulesetValidationError } from "../errors.ts"
@@ -34,8 +34,8 @@ const resolutionError = (catalog: Catalog, operation: Operation): RulesetValidat
   try {
     return resolveRuleId(catalog, "native", operation.name) === undefined ? unknownRule(operation) : undefined
   } catch (error) {
-    /* v8 ignore next -- resolveRuleId throws FastLintError only */
-    if (!(error instanceof FastLintError)) throw error
+    /* v8 ignore next -- resolveRuleId throws AspecLintError only */
+    if (!(error instanceof AspecLintError)) throw error
     return unknownRule(operation, error.message)
   }
 }

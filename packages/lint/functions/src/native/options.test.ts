@@ -1,7 +1,7 @@
 // Every native rule's options are declared (`defaults`: names, native defaults, types), validated (an undeclared
 // option natively, a value of the wrong type under every profile) and read only when declared.
 
-import { FastLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { nativeRules } from "./index.ts"
 import type { NativeRuleImplementation, NativeRuleRequest } from "./types.ts"
@@ -25,7 +25,7 @@ const rejects = (run: () => unknown): boolean => {
     run()
     return false
   } catch (error) {
-    return error instanceof FastLintError && error.code === "ruleset-invalid"
+    return error instanceof AspecLintError && error.code === "ruleset-invalid"
   }
 }
 

@@ -3,7 +3,7 @@
 // mapped to `@aspec/lint-compat`) and its default export compiled. Errors are Spectral's.
 
 import { extname, resolve } from "node:path"
-import { FastLintError, errorMessage, isObject, type Ruleset } from "@aspec/lint-core"
+import { AspecLintError, errorMessage, isObject, type Ruleset } from "@aspec/lint-core"
 import type { Catalog, CompatMode, ImplementationProvider } from "@aspec/lint-rulesets"
 import { parseJson, parseYaml } from "@aspec/lint-adapters"
 import { defaultBuiltins } from "./builtins.ts"
@@ -41,8 +41,8 @@ export interface LoadOptions {
 
 const BASIC = /\.(json|ya?ml)$/i
 
-const notFound = (error: unknown): FastLintError =>
-  new FastLintError("ruleset-not-found", errorMessage(error), { cause: error })
+const notFound = (error: unknown): AspecLintError =>
+  new AspecLintError("ruleset-not-found", errorMessage(error), { cause: error })
 
 interface Session {
   readonly io: LoaderIO
@@ -68,7 +68,7 @@ const readRuleset = async (file: string, session: Session): Promise<Record<strin
   const text = await readText(file, session)
   const parsed = extname(file) === ".json" ? parseJson(text, file) : parseYaml(text, file)
   session.contexts.set(file, { source: file, locate: (path) => parsed.locate(path, false)?.range })
-  if (!isMigratable(parsed.data)) throw new FastLintError("ruleset-invalid", "Invalid ruleset provided")
+  if (!isMigratable(parsed.data)) throw new AspecLintError("ruleset-invalid", "Invalid ruleset provided")
   const definition: Record<string, unknown> = {}
   session.inProgress.set(file, definition)
   return Object.assign(definition, await migrate(parsed.data, file, migrationContext(session)))
@@ -97,9 +97,9 @@ const migrationContext = (session: Session): MigrationContext => ({
 const loadDefinition = async (file: string, session: Session): Promise<unknown> => {
   if (BASIC.test(extname(isUrl(file) ? new URL(file).pathname : file))) return readRuleset(file, session)
   if (isUrl(file))
-    throw new FastLintError("ruleset-invalid", `Remote ruleset ${file} is JavaScript: remote code is never run`)
+    throw new AspecLintError("ruleset-invalid", `Remote ruleset ${file} is JavaScript: remote code is never run`)
   const definition = await importDefinition(file, session)
-  if (!isObject(definition)) throw new FastLintError("ruleset-invalid", "No valid export found")
+  if (!isObject(definition)) throw new AspecLintError("ruleset-invalid", "No valid export found")
   return definition
 }
 

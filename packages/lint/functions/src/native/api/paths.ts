@@ -5,7 +5,7 @@
 // `rules/common/{no-identical-paths,path-declaration-must-exist,no-path-trailing-slash,path-not-include-query,
 // no-http-verbs-in-paths,paths-kebab-case,path-segment-plural,path-http-verbs-order}.ts` (MIT, see NOTICE).
 
-import { FastLintError, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
+import { AspecLintError, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { notCase, quote } from "../messages.ts"
 import { isSingular } from "./pluralize.ts"
 import {
@@ -221,7 +221,7 @@ const verbsOrderBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof 
   const order = option(request, "order") ?? DEFAULT_ORDER
   // Redocly's message, as an invalid configuration (the rule is not built)
   if (!Array.isArray(order))
-    throw new FastLintError("ruleset-invalid", "path-http-verbs-order `order` option must be an array")
+    throw new AspecLintError("ruleset-invalid", "path-http-verbs-order `order` option must be an array")
   return {
     on: ["oas:PathItem"],
     create: seenSet,

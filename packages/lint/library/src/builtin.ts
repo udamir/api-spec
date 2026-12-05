@@ -1,7 +1,7 @@
 // The built-in rulesets of `@aspec/lint-rulesets`, imported on first use (design 02 §2.11), the default ruleset of a
 // document's format, and compiled rulesets seen as `LoadedRuleset`s. No Node API: the embedding entry uses it.
 
-import { FastLintError, getProp, presetName, type Ruleset } from "@aspec/lint-core"
+import { AspecLintError, getProp, presetName, type Ruleset } from "@aspec/lint-core"
 import type { ProtoDocument } from "@aspec/lint-adapters"
 import type { LoadedRuleset } from "@aspec/lint-loader"
 import { detectFormats, familyOf } from "@aspec/lint-model"
@@ -38,7 +38,7 @@ export const builtinRuleset = async (written: string, compat?: CompatMode): Prom
   if (module.isNativePresetName(name)) return module.loadNativePreset(name, compat)
   const builtinRulesets = await builtinsFor(compat)
   const found = Object.hasOwn(builtinRulesets, name) ? builtinRulesets[name] : undefined
-  if (found === undefined) throw new FastLintError("ruleset-not-found", `Unknown built-in ruleset ${name}`)
+  if (found === undefined) throw new AspecLintError("ruleset-not-found", `Unknown built-in ruleset ${name}`)
   return found
 }
 

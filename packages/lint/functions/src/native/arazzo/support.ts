@@ -3,7 +3,7 @@
 // document and an end step (Redocly's `Root.leave`). Reports are placed at document paths; under the Redocly profile
 // a rule keeps Redocly's texts, natively fast-lint's (`docs/rule-messages.md`).
 
-import { FastLintError, isPlainObject, type JsonPath, type NativeRule } from "@aspec/lint-core"
+import { AspecLintError, isPlainObject, type JsonPath, type NativeRule } from "@aspec/lint-core"
 import { nativeRule, type NativeRuleImplementation, type NativeRuleRequest } from "../schema/implementation.ts"
 import { dataOf } from "../schema/sites.ts"
 import { REDOCLY_DOCS } from "../schema/values.ts"
@@ -70,8 +70,8 @@ export interface ArazzoRuleSpec {
 /** `Redocly's text` under the Redocly profile, else fast-lint's. */
 export const say = (redocly: boolean, vendor: string, native: string): string => (redocly ? vendor : native)
 
-const invalid = (name: string, message: string): FastLintError =>
-  new FastLintError("ruleset-invalid", `"${name}" options: ${message}`)
+const invalid = (name: string, message: string): AspecLintError =>
+  new AspecLintError("ruleset-invalid", `"${name}" options: ${message}`)
 
 /** The options merged over the defaults (booleans only); Redocly's profile takes none. */
 const optionsOf = (spec: ArazzoRuleSpec, request: NativeRuleRequest): Readonly<Record<string, boolean>> => {

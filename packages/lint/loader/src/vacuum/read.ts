@@ -5,7 +5,7 @@
 
 import { dirname, resolve } from "node:path"
 import { parseJson, parseYaml } from "@aspec/lint-adapters"
-import { FastLintError, errorMessage, isPlainObject, type JsonObject } from "@aspec/lint-core"
+import { AspecLintError, errorMessage, isPlainObject, type JsonObject } from "@aspec/lint-core"
 import type { LoaderIO } from "../io.ts"
 import { checkRemote, isUrl } from "../migrate/locate.ts"
 import { BUILTIN_NAMES, type ExtendsMap } from "./builtins.ts"
@@ -59,12 +59,12 @@ const readData = async (file: string, options: VacuumReadOptions): Promise<JsonO
   try {
     text = isUrl(file) ? (await options.io.fetchText(file)).text : await options.io.readFile(file)
   } catch (error) {
-    throw new FastLintError("ruleset-not-found", errorMessage(error), { cause: error })
+    throw new AspecLintError("ruleset-not-found", errorMessage(error), { cause: error })
   }
   const parsed = file.endsWith(".json") ? parseJson(text, file) : parseYaml(text, file)
   const syntax = parsed.diagnostics.find((diagnostic) => diagnostic.severity === 0)
-  if (syntax !== undefined) throw new FastLintError("ruleset-invalid", `${file}: ${syntax.message}`)
-  if (!isPlainObject(parsed.data)) throw new FastLintError("ruleset-invalid", `${file}: a vacuum ruleset is an object`)
+  if (syntax !== undefined) throw new AspecLintError("ruleset-invalid", `${file}: ${syntax.message}`)
+  if (!isPlainObject(parsed.data)) throw new AspecLintError("ruleset-invalid", `${file}: a vacuum ruleset is an object`)
   return parsed.data
 }
 
@@ -102,7 +102,7 @@ export const readVacuumRuleset = async (file: string, options: VacuumReadOptions
   const data = await readData(file, options)
   const rules = data["rules"]
   if (rules !== undefined && !isPlainObject(rules))
-    throw new FastLintError("ruleset-invalid", `${file}: "rules" must be an object`)
+    throw new AspecLintError("ruleset-invalid", `${file}: "rules" must be an object`)
   const extendsMap = extendsMapOf(data["extends"])
   const session: Session = {
     options,

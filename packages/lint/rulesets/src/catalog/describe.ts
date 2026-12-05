@@ -2,7 +2,7 @@
 // metadata, its origins (every vendor alias with its versions, facets and match class) and the presets that enable it
 // with their severities per format version; and the rules a written id names (a canonical id or any vendor's id).
 
-import { FastLintError, type SeverityOrOff } from "@aspec/lint-core"
+import { AspecLintError, type SeverityOrOff } from "@aspec/lint-core"
 import { aliasTable } from "./aliases.ts"
 import { VENDORS } from "./parse.ts"
 import { PRESET_NAMES, presetSettings } from "./presets.ts"
@@ -148,7 +148,7 @@ export interface RuleMatch {
 /**
  * The catalog rules an id names: the rule of that canonical id, else every rule a vendor's id of that spelling names
  * (several for a composite id, or an id vendors use for different rules), in catalog order. An id no table has throws
- * `FastLintError("unsupported-input")`.
+ * `AspecLintError("unsupported-input")`.
  */
 export const rulesNamed = (catalog: Catalog, id: string): RuleMatch[] => {
   const rule = catalog.rules.get(id)
@@ -157,7 +157,7 @@ export const rulesNamed = (catalog: Catalog, id: string): RuleMatch[] => {
   for (const vendor of VENDORS)
     for (const ref of aliasTable(catalog, vendor).get(id) ?? [])
       vendors.set(ref.rule, (vendors.get(ref.rule) ?? new Set<Vendor>()).add(vendor))
-  if (vendors.size === 0) throw new FastLintError("unsupported-input", `Unknown rule "${id}"`)
+  if (vendors.size === 0) throw new AspecLintError("unsupported-input", `Unknown rule "${id}"`)
   const order = [...catalog.rules.values()]
   return [...vendors]
     .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))

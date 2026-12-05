@@ -4,7 +4,7 @@
 // bundle source map gives the file.
 
 import {
-  FastLintError,
+  AspecLintError,
   fromPointer,
   getProp,
   hasOwn,
@@ -32,7 +32,7 @@ const MAX_HOPS = 64
 const documentOf = (context: OriginContext, id: string): ParsedDocument => {
   const document = context.state.documents.get(id)
   /* v8 ignore next -- every document id of the source map was loaded */
-  if (document === undefined) throw new FastLintError("internal", `Document '${id}' is not part of the bundle`)
+  if (document === undefined) throw new AspecLintError("internal", `Document '${id}' is not part of the bundle`)
   return document
 }
 

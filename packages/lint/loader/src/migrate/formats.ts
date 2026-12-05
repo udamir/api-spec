@@ -2,7 +2,7 @@
 // the identifier spectral-formats exports (`oas3.1` → `oas3_1`, `json-schema-draft7` → `jsonSchemaDraft7`); here the
 // identifiers resolve to `@aspec/lint-model`'s formats, plus `protoapi`.
 
-import { FastLintError, type Format } from "@aspec/lint-core"
+import { AspecLintError, type Format } from "@aspec/lint-core"
 import * as model from "@aspec/lint-model"
 
 const ALIASES: Readonly<Record<string, string>> = {
@@ -26,7 +26,7 @@ export const formatNamed = (name: string): Format => {
   const identifier = safeFormat(ALIASES[name] ?? name)
   const format = EXPORTS.get(identifier)
   if (format === undefined)
-    throw new FastLintError("ruleset-invalid", `'${identifier}' is not exported by @stoplight/spectral-formats`)
+    throw new AspecLintError("ruleset-invalid", `'${identifier}' is not exported by @stoplight/spectral-formats`)
   return format
 }
 

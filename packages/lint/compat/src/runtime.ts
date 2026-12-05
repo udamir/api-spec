@@ -3,7 +3,7 @@
 
 import { readFile as readText } from "node:fs/promises"
 import {
-  FastLintError,
+  AspecLintError,
   fromPointer,
   isObjectLike,
   isPlainObject,
@@ -91,7 +91,7 @@ export const getClosestJsonPath = (data: unknown, path: JsonPath): JsonPath => {
 
 /** spectral-runtime `fetch`: network access is not allowed to custom functions. */
 export const fetch = (url: string): Promise<never> =>
-  Promise.reject(new FastLintError("unsupported-input", `Network access is disabled in aspec lint: ${url}`))
+  Promise.reject(new AspecLintError("unsupported-input", `Network access is disabled in aspec lint: ${url}`))
 
 export const DEFAULT_REQUEST_OPTIONS = Object.freeze({})
 

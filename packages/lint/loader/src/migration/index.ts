@@ -9,7 +9,7 @@ import { join, resolve } from "node:path"
 import { coreFunctions } from "@aspec/lint-functions"
 import type { Rule } from "@aspec/lint-core"
 import { loadCatalog, spectralImplementation } from "@aspec/lint-rulesets"
-import { FastLintError, isPlainObject } from "@aspec/lint-core"
+import { AspecLintError, isPlainObject } from "@aspec/lint-core"
 import { defaultBuiltins } from "../builtins.ts"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { defaultIO, type LoaderIO } from "../io.ts"
@@ -181,7 +181,7 @@ const writeConfig = async (file: string, text: string, overwrite: boolean): Prom
       () => true,
       () => false,
     )
-    if (exists) throw new FastLintError("unsupported-input", `${file} exists: remove it or allow overwriting`)
+    if (exists) throw new AspecLintError("unsupported-input", `${file} exists: remove it or allow overwriting`)
   }
   await writeFile(file, text)
 }

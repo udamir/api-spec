@@ -6,7 +6,7 @@ import {
   getPath,
   isObject,
   isObjectLike,
-  FastLintError,
+  AspecLintError,
   type JsonPath,
   type LintResult,
   type ParsedDocument,
@@ -46,7 +46,7 @@ const STATES = new WeakMap<Bundle, BundleState>()
 
 export const bundleState = (bundle: Bundle): BundleState => {
   const state = STATES.get(bundle)
-  if (state === undefined) throw new FastLintError("internal", "The bundle was not created by bundle()")
+  if (state === undefined) throw new AspecLintError("internal", "The bundle was not created by bundle()")
   return state
 }
 

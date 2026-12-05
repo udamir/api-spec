@@ -1,4 +1,4 @@
-import { FastLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@aspec/lint-core"
 import { oas2, oas3, oas3_0, oas3_1 } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { givenTargets, resolveAlias, type Aliases } from "./aliases.ts"
@@ -46,7 +46,7 @@ describe("resolveAlias", () => {
     expect(() => resolveAlias(aliases, "#Loop", null)).toThrow(
       'Alias "Loop" is circular. Resolution stack: Loop -> Other -> Loop',
     )
-    expect(() => resolveAlias(aliases, "#Missing", null)).toThrow(FastLintError)
+    expect(() => resolveAlias(aliases, "#Missing", null)).toThrow(AspecLintError)
   })
 })
 

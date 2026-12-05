@@ -3,7 +3,7 @@
 
 import { dirname, extname, join, resolve } from "node:path"
 import { parseJson, parseYaml } from "@aspec/lint-adapters"
-import { FastLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@aspec/lint-core"
 import { dialectOfFile } from "@aspec/lint-rulesets"
 import { findVendorFiles } from "../discover.ts"
 import { REDOCLY_IGNORE_FILE } from "../ignore/lazy.ts"
@@ -23,7 +23,7 @@ const dialectOf = async (file: string, io: LoaderIO): Promise<MigrationDialect> 
   return isVacuumRuleset(data) ? "vacuum" : "spectral"
 }
 
-const notFound = (message: string): FastLintError => new FastLintError("ruleset-not-found", message)
+const notFound = (message: string): AspecLintError => new AspecLintError("ruleset-not-found", message)
 
 /** The vendor files of `cwd` that `from` selects. */
 const discovered = async (cwd: string, from: MigrationDialect | "auto"): Promise<MigrationSource[]> => {
@@ -52,7 +52,7 @@ export const migrationSources = async (options: MigrateOptions, io: LoaderIO): P
           given.map(async (file) => ({ file, dialect: from === "auto" ? await dialectOf(file, io) : from })),
         )
   if (sources.length > 1 && sources.some((source) => source.dialect === "vacuum"))
-    throw new FastLintError("unsupported-input", "a vacuum ruleset is migrated on its own")
+    throw new AspecLintError("unsupported-input", "a vacuum ruleset is migrated on its own")
   return sources
 }
 

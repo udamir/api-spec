@@ -4,7 +4,7 @@
 import { readdir, readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { join } from "node:path"
-import { FastLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@aspec/lint-core"
 
 /** Imports a JavaScript or TypeScript module and returns its default export (`module.exports` for CommonJS). */
 export type ModuleImporter = (file: string) => Promise<unknown>
@@ -40,7 +40,8 @@ export const compatImporter: ModuleImporter = async (file) => (await import("@as
 
 const fetchText = async (url: string): Promise<{ text: string; contentType: string | null }> => {
   const response = await fetch(url)
-  if (!response.ok) throw new FastLintError("ruleset-not-found", `Could not read ruleset at ${url}: ${response.status}`)
+  if (!response.ok)
+    throw new AspecLintError("ruleset-not-found", `Could not read ruleset at ${url}: ${response.status}`)
   return { text: await response.text(), contentType: response.headers.get("content-type") }
 }
 

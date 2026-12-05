@@ -1,4 +1,4 @@
-import { FastLintError, type NativeRule } from "@aspec/lint-core"
+import { AspecLintError, type NativeRule } from "@aspec/lint-core"
 import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
 import { describe, expect, it } from "vite-plus/test"
 import { nativeOptions, optionsOf } from "./native-options.ts"
@@ -12,7 +12,7 @@ describe("native options", () => {
   it("reads what a value must be from the implementation's check, else from the default's type", () => {
     const checked = implementation({ scope: "all", strict: false }, ({ options }) => {
       if (typeof options["scope"] === "symbol")
-        throw new FastLintError("ruleset-invalid", '"scope" must be "root" or "all"')
+        throw new AspecLintError("ruleset-invalid", '"scope" must be "root" or "all"')
       if (typeof options["strict"] === "symbol") throw new Error("broken")
       return {} as NativeRule
     })

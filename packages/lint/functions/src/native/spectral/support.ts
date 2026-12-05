@@ -5,7 +5,7 @@
 // result maps to, exactly as for the Spectral rule.
 
 import {
-  FastLintError,
+  AspecLintError,
   getProp,
   isObjectLike,
   type Format,
@@ -93,8 +93,8 @@ export const optionsOf = (request: NativeRuleRequest, defaults: Readonly<Record<
 })
 
 /** Throws `ruleset-invalid` for an option value the rule cannot use. */
-export const invalidOption = (rule: string, message: string): FastLintError =>
-  new FastLintError("ruleset-invalid", `"${rule}" options: ${message}`)
+export const invalidOption = (rule: string, message: string): AspecLintError =>
+  new AspecLintError("ruleset-invalid", `"${rule}" options: ${message}`)
 
 /** A regular expression option (Spectral's `pattern` syntax: a source, or `/source/flags`). */
 export const regExpOption = (rule: string, name: string, value: unknown): RegExp => {

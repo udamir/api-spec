@@ -4,7 +4,7 @@
 // severity and enabled flag), so startup only links those rows onto the implementations; a compat mode compiles them
 // at run time from the API catalog.
 
-import { FastLintError, setOwn, type Rule, type SeverityOrOff } from "@aspec/lint-core"
+import { AspecLintError, setOwn, type Rule, type SeverityOrOff } from "@aspec/lint-core"
 import { applyCompat, type Implemented } from "./catalog/compat.ts"
 import { compileCatalog } from "./catalog/compile.ts"
 import { presetSettings } from "./catalog/presets.ts"
@@ -101,7 +101,7 @@ const row: Reader<PresetRow> = (value, path) => {
   }
 }
 
-/** Reads `data/spectral-presets.json` (generated; a failure throws `FastLintError("internal")` naming the path). */
+/** Reads `data/spectral-presets.json` (generated; a failure throws `AspecLintError("internal")` naming the path). */
 export const readPresetsData = (value: unknown): SpectralPresetsData => {
   const presets = fields(
     fields(value, "").get("presets", (item) => item),
@@ -123,7 +123,7 @@ export const linkSpectralPreset = (base: BuiltinRuleset, rows: readonly PresetRo
   for (const { name, code, canonical, severity, enabled } of rows) {
     const rule = Object.hasOwn(base.rules, name) ? base.rules[name] : undefined
     if (rule === undefined)
-      throw new FastLintError("internal", `${base.name} has no rule ${name} (run scripts/catalog/generate.ts)`)
+      throw new AspecLintError("internal", `${base.name} has no rule ${name} (run scripts/catalog/generate.ts)`)
     setOwn(rules, name, { ...rule, code, canonical, severity, enabled })
   }
   return { ...base, rules }

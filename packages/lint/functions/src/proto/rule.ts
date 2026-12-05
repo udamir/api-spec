@@ -1,7 +1,7 @@
 // The plumbing shared by the buf lint functions: options, the files that are linted, result paths and buf's
 // message formatting. Each function takes the ProtoAPI document root as input (`given: "$"`).
 
-import { FastLintError, getProp, isObject } from "@aspec/lint-core"
+import { AspecLintError, getProp, isObject } from "@aspec/lint-core"
 import type { DocumentView, FunctionContext, FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
 import { protoIndex } from "./model.ts"
 import type { ProtoElement, ProtoFile, ProtoIndex } from "./model.ts"
@@ -61,7 +61,7 @@ const OPTION_TYPES: ReadonlyMap<string, readonly [(value: unknown) => boolean, s
   ["files", LIST],
 ])
 
-const invalid = (message: string): FastLintError => new FastLintError("ruleset-invalid", message)
+const invalid = (message: string): AspecLintError => new AspecLintError("ruleset-invalid", message)
 
 /** Checks buf lint function options; throws a `ruleset-invalid` error. */
 export const validateBufOptions = (options: unknown): void => {

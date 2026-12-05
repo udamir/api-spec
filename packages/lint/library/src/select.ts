@@ -4,7 +4,7 @@
 // (given or discovered) is applied on top of it, Spectral and Redocly configurations lint JSON and YAML documents only.
 
 import { basename, isAbsolute, resolve } from "node:path"
-import { FastLintError, presetName, type Ruleset } from "@aspec/lint-core"
+import { AspecLintError, presetName, type Ruleset } from "@aspec/lint-core"
 import {
   findConfigFiles,
   loadBufRulesets,
@@ -103,5 +103,5 @@ export const rulesetFor = async (selection: Selection, unit: Unit, referenced: r
   const choice = selection.given ?? selection.discovered
   if (choice !== undefined) return fromChoice(choice, unit, referenced)
   if (selection.defaults) return defaultRuleset(unit.document.data, selection.compat)
-  throw new FastLintError("ruleset-not-found", "No ruleset has been found")
+  throw new AspecLintError("ruleset-not-found", "No ruleset has been found")
 }

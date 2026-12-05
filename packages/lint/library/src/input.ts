@@ -4,7 +4,7 @@
 import { readFile, stat } from "node:fs/promises"
 import { availableParallelism } from "node:os"
 import { basename, dirname, extname, resolve } from "node:path"
-import { errorMessage, FastLintError, type ParsedDocument } from "@aspec/lint-core"
+import { errorMessage, AspecLintError, type ParsedDocument } from "@aspec/lint-core"
 import { loadProtoModules, type ProtoDocument } from "@aspec/lint-adapters"
 import { parseText } from "./inline-ignore.ts"
 import type { LintInput, LintOptions } from "./types.ts"
@@ -30,8 +30,8 @@ const BUF_FILES = new Set(["buf.yaml", "buf.work.yaml"])
 /** True for a path linted as protobuf: a `.proto` file or a buf configuration file. */
 export const isProtoPath = (path: string): boolean => extname(path) === ".proto" || BUF_FILES.has(basename(path))
 
-const unreadable = (error: unknown): FastLintError =>
-  new FastLintError("document-unreadable", errorMessage(error), { cause: error })
+const unreadable = (error: unknown): AspecLintError =>
+  new AspecLintError("document-unreadable", errorMessage(error), { cause: error })
 
 /**
  * Threads beyond which building one protobuf module gets no faster (googleapis, 7,466 files: 8 threads 3.3 s, 10 and 15

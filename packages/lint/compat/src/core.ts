@@ -2,7 +2,7 @@
 // (`createRulesetFunction`, `RulesetValidationError`, `getDiagnosticSeverity`, `DEFAULT_PARSER_OPTIONS`, `Formats`),
 // `Ruleset` and `Document` as thin holders, and a `Spectral` class whose `run` points to fast-lint's lint API.
 
-import { FastLintError, toSeverity, type JsonPath, type SeverityOrOff } from "@aspec/lint-core"
+import { AspecLintError, toSeverity, type JsonPath, type SeverityOrOff } from "@aspec/lint-core"
 import { createRulesetFunction } from "./create-function.ts"
 import { Yaml, type Parser, type ParserResult } from "./parsers.ts"
 
@@ -91,7 +91,7 @@ export class Spectral {
 
   run(_document: unknown): Promise<never> {
     return Promise.reject(
-      new FastLintError(
+      new AspecLintError(
         "unsupported-input",
         "Spectral#run is not provided by @aspec/lint-compat: lint with fast-lint's lint() or lintDocument()",
       ),

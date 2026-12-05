@@ -71,7 +71,7 @@ export interface ProtoapiOptions {
  * buf rule, enabled when `use` minus `except` selects it (buf's defaults for the version when `use` is absent, v1
  * without a config), with the config's options; `ignore` and `ignore_only` drop results in the listed files and
  * directories. `allow_comment_ignores` is applied by the adapters, which read the comment directives. Throws
- * `FastLintError("ruleset-invalid")` for an unknown rule or category.
+ * `AspecLintError("ruleset-invalid")` for an unknown rule or category.
  */
 export const protoapiRulesetFor = (
   config: BufLintConfig | undefined,

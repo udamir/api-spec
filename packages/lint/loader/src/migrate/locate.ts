@@ -4,7 +4,7 @@
 
 import { isBuiltin } from "node:module"
 import { basename, dirname, extname, isAbsolute, join } from "node:path"
-import { FastLintError, presetName, type Ruleset } from "@aspec/lint-core"
+import { AspecLintError, presetName, type Ruleset } from "@aspec/lint-core"
 import { CompiledInput } from "../definition/ruleset.ts"
 import type { LoaderIO } from "../io.ts"
 
@@ -59,7 +59,7 @@ const hostAllowed = (url: string, allowRemote: boolean | readonly string[]): boo
 /** Throws unless remote rulesets may be read from the host of `url`. */
 export const checkRemote = (url: string, allowRemote: boolean | readonly string[]): void => {
   if (!hostAllowed(url, allowRemote))
-    throw new FastLintError(
+    throw new AspecLintError(
       "ruleset-invalid",
       `Remote ruleset ${url} is not read: its host is not allowed (allowRemote)`,
     )
@@ -87,7 +87,7 @@ const builtinNamed = async (written: string, options: LocatorOptions): Promise<C
   const name = presetName(written)
   const builtins = await options.builtins()
   const ruleset = Object.hasOwn(builtins, name) ? builtins[name] : undefined
-  if (ruleset === undefined) throw new FastLintError("ruleset-not-found", `Unknown built-in ruleset "${name}"`)
+  if (ruleset === undefined) throw new AspecLintError("ruleset-not-found", `Unknown built-in ruleset "${name}"`)
   return new CompiledInput(ruleset, name)
 }
 
@@ -98,13 +98,13 @@ export const createLocator = (options: LocatorOptions): Locator => ({
     if (!isUrl(file)) return { file, basic: BASIC.test(extname(file)) }
     checkRemote(file, options.allowRemote)
     if (!(await remoteIsBasic(file, options.io)))
-      throw new FastLintError("ruleset-invalid", `Remote ruleset ${file} is JavaScript: remote code is never run`)
+      throw new AspecLintError("ruleset-invalid", `Remote ruleset ${file} is JavaScript: remote code is never run`)
     return { file, basic: true }
   },
   functionModule(from, directory, name) {
     const relativeFile = join("./", directory, `./${name}.js`)
     if (isUrl(from))
-      throw new FastLintError("ruleset-invalid", `Function ${name} of remote ruleset ${from} is not run: remote code`)
+      throw new AspecLintError("ruleset-invalid", `Function ${name} of remote ruleset ${from} is not run: remote code`)
     return {
       file: join(dirname(from), relativeFile),
       specifier: `./${relativeFile}`,

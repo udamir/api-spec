@@ -8,7 +8,7 @@
 
 import { readdir, readFile } from "node:fs/promises"
 import { basename, join } from "node:path"
-import { codePointCompare, FastLintError } from "@aspec/lint-core"
+import { codePointCompare, AspecLintError } from "@aspec/lint-core"
 
 const DEFAULT_RULESET_FILE = /^\.?spectral\.(?:ya?ml|json|[cm]?js|[cm]?ts)$/
 const NATIVE_CONFIG_FILE = /^\.?aspec-lint\.(?:ya?ml|json)$/
@@ -47,7 +47,7 @@ const nativeName = async (directory: string, names: readonly string[]): Promise<
   const standalone = names.find((name) => NATIVE_CONFIG_FILE.test(name))
   const section = (await hasLintSection(directory, names)) ? ASPEC_MANIFEST : undefined
   if (standalone !== undefined && section !== undefined)
-    throw new FastLintError(
+    throw new AspecLintError(
       "ruleset-invalid",
       `${join(directory, standalone)} and the lint: section of ${join(directory, ASPEC_MANIFEST)} both configure the linter: keep one`,
     )

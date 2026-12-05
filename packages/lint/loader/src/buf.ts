@@ -2,7 +2,7 @@
 // v1beta1, one per `modules` entry for v2) gets the protoapi ruleset of its lint section.
 
 import { resolve } from "node:path"
-import { FastLintError, errorMessage, type Ruleset } from "@aspec/lint-core"
+import { AspecLintError, errorMessage, type Ruleset } from "@aspec/lint-core"
 import { readBufYaml, type BufLintConfig } from "@aspec/lint-adapters"
 import { rulesetsModule } from "./builtins.ts"
 import { defaultIO, type LoaderIO } from "./io.ts"
@@ -27,7 +27,7 @@ export const loadBufRulesets = async (
   try {
     text = await read(source)
   } catch (error) {
-    throw new FastLintError("ruleset-not-found", errorMessage(error), { cause: error })
+    throw new AspecLintError("ruleset-not-found", errorMessage(error), { cause: error })
   }
   const { protoapiRulesetFor } = await rulesetsModule()
   return readBufYaml(text, source).map((module) => {

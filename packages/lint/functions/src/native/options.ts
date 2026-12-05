@@ -6,7 +6,7 @@
 // `"<option>" must be <type>` wording the implementations' own checks use. Implementations check finer constraints
 // (enumerations, patterns) themselves.
 
-import { FastLintError, isPlainObject } from "@aspec/lint-core"
+import { AspecLintError, isPlainObject } from "@aspec/lint-core"
 import type { NativeRuleImplementation, NativeRuleRequest } from "./types.ts"
 
 /** The type a value of an option must have, after its declared default; undefined when any value goes (`null`). */
@@ -16,8 +16,8 @@ const typeOf = (value: unknown): string | undefined => {
   return isPlainObject(value) ? "an object" : `a ${typeof value}`
 }
 
-const invalid = (id: string, message: string): FastLintError =>
-  new FastLintError("ruleset-invalid", `"${id}" options: ${message}`)
+const invalid = (id: string, message: string): AspecLintError =>
+  new AspecLintError("ruleset-invalid", `"${id}" options: ${message}`)
 
 /** Throws `ruleset-invalid` for an option the implementation does not declare (under the native profile). */
 export const checkNames = (id: string, implementation: NativeRuleImplementation, request: NativeRuleRequest): void => {

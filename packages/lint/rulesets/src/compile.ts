@@ -4,7 +4,7 @@
 // ruleset's with `#<rule>`; non-recommended rules are disabled (Spectral's `recommended` severity of a ruleset).
 
 import {
-  FastLintError,
+  AspecLintError,
   toSeverity,
   type Format,
   type RuleFunction,
@@ -29,7 +29,7 @@ const asList = <T>(value: T | readonly T[]): readonly T[] => (isList(value) ? va
 
 const thenClause = (then: ThenDefinition, functions: FunctionRegistry): ThenClause => {
   const fn = Object.hasOwn(functions, then.function) ? functions[then.function] : undefined
-  if (fn === undefined) throw new FastLintError("ruleset-invalid", `Function "${then.function}" is not defined`)
+  if (fn === undefined) throw new AspecLintError("ruleset-invalid", `Function "${then.function}" is not defined`)
   return {
     ...(then.field === undefined ? {} : { field: then.field }),
     function: fn,
@@ -78,7 +78,7 @@ export interface BuiltinCompileOptions {
   readonly worlds: FormatWorlds
 }
 
-/** The IR of a ruleset definition; throws `FastLintError("ruleset-invalid")` for unknown functions or aliases. */
+/** The IR of a ruleset definition; throws `AspecLintError("ruleset-invalid")` for unknown functions or aliases. */
 export const compileBuiltinRuleset = ({
   name,
   definition,

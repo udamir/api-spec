@@ -3,7 +3,7 @@
 // through buf's, vacuum rulesets through vacuum's, api-linter configs through api-linter's; `aspec-lint.yaml` ids are
 // canonical ids first, then any vendor id that is unambiguous across vendors.
 
-import { FastLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@aspec/lint-core"
 import { VENDORS } from "./parse.ts"
 import type { Catalog, CatalogAlias, CatalogRule, Dialect, Vendor } from "./types.ts"
 
@@ -98,7 +98,7 @@ const nativeVendorResolution = (catalog: Catalog, id: string): Resolution | unde
   if (first === undefined) return undefined
   if (new Set(found.map(({ refs }) => targetKey(refs))).size > 1) {
     const candidates = found.map(({ vendor, refs }) => `${vendor}: ${targetKey(refs).replaceAll(",", ", ")}`)
-    throw new FastLintError(
+    throw new AspecLintError(
       "ruleset-invalid",
       `Rule "${id}" is ambiguous (${candidates.join("; ")}): write the canonical id of the rule you mean`,
     )
@@ -108,7 +108,7 @@ const nativeVendorResolution = (catalog: Catalog, id: string): Resolution | unde
 
 /**
  * The catalog rules an id written in a configuration of `dialect` selects; undefined when no table has it (a custom
- * rule's name). A `native` id that vendors use for different rules throws `FastLintError("ruleset-invalid")` listing
+ * rule's name). A `native` id that vendors use for different rules throws `AspecLintError("ruleset-invalid")` listing
  * the candidates.
  */
 export const resolveRuleId = (catalog: Catalog, dialect: Dialect, id: string): Resolution | undefined => {

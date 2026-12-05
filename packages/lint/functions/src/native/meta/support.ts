@@ -2,7 +2,7 @@
 // version, Redocly's message helpers and the OpenAPI 3.0 `x-webhooks` walk of Redocly's vendor facet.
 
 import {
-  FastLintError,
+  AspecLintError,
   fromPointer,
   getPath,
   getProp,
@@ -100,8 +100,8 @@ export const resolveOptions = (
     const check = checks[name]
     if (check === undefined) {
       if (request.profile !== "redocly")
-        throw new FastLintError("ruleset-invalid", `"${name}" is not an option of this rule`)
-    } else if (!check.test(value)) throw new FastLintError("ruleset-invalid", `"${name}" must be ${check.expected}`)
+        throw new AspecLintError("ruleset-invalid", `"${name}" is not an option of this rule`)
+    } else if (!check.test(value)) throw new AspecLintError("ruleset-invalid", `"${name}" must be ${check.expected}`)
   }
   return { ...defaults, ...request.options }
 }

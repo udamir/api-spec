@@ -2,7 +2,7 @@
 // selection, written in its ids and severities (so its settings carry the vendor's profile and display ids, and select
 // the vendor's vendor-only cells); `aspec:recommended` and `aspec:all` are native selections by canonical id.
 
-import { FastLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@aspec/lint-core"
 import type { RuleTarget } from "./aliases.ts"
 import { targetSetting, targetSettings } from "./cells.ts"
 import type {
@@ -141,7 +141,7 @@ const nativePreset = (catalog: Catalog, name: string, all: boolean): CellSetting
 /**
  * The cell settings of a preset, marked `preset` (the merge ranks explicit settings above them, D-55). `mode` is the
  * Spectral `extends` mode of `spectral:*` and `vacuum:*` presets (default `recommended`); Redocly and `fast-lint:*`
- * presets ignore it. Throws `FastLintError("ruleset-invalid")` for an unknown name.
+ * presets ignore it. Throws `AspecLintError("ruleset-invalid")` for an unknown name.
  */
 export const presetSettings = (catalog: Catalog, name: string, mode: PresetMode = "recommended"): CellSetting[] => {
   const spectral = SPECTRAL_VERSIONS[name]
@@ -150,5 +150,5 @@ export const presetSettings = (catalog: Catalog, name: string, mode: PresetMode 
   if (redocly !== undefined) return redoclyPreset(catalog, redocly)
   if (name.startsWith("vacuum:") && PRESET_NAMES.includes(name)) return vacuumPreset(catalog, name, mode)
   if (name === "aspec:recommended" || name === "aspec:all") return nativePreset(catalog, name, name === "aspec:all")
-  throw new FastLintError("ruleset-invalid", `Unknown preset "${name}" (known: ${PRESET_NAMES.join(", ")})`)
+  throw new AspecLintError("ruleset-invalid", `Unknown preset "${name}" (known: ${PRESET_NAMES.join(", ")})`)
 }

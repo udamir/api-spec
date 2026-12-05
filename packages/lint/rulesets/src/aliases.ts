@@ -2,14 +2,14 @@
 // targets of the IR: for every format set a document can have, the targets that apply give the expressions Spectral's
 // `Rule#getGivenForFormats` gives for that set.
 
-import { FastLintError, type Format, type GivenTarget } from "@aspec/lint-core"
+import { AspecLintError, type Format, type GivenTarget } from "@aspec/lint-core"
 import type { AliasDefinition } from "./types.ts"
 
 export type Aliases = Readonly<Record<string, AliasDefinition>>
 
 const ALIAS = /^#([A-Za-z0-9_-]+)/
 
-const invalid = (message: string): FastLintError => new FastLintError("ruleset-invalid", message)
+const invalid = (message: string): AspecLintError => new AspecLintError("ruleset-invalid", message)
 
 const isSimpleAlias = (value: AliasDefinition): value is readonly string[] => Array.isArray(value)
 

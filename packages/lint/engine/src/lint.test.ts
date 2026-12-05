@@ -1,4 +1,4 @@
-import { FastLintError, range, type LintResult } from "@aspec/lint-core"
+import { AspecLintError, range, type LintResult } from "@aspec/lint-core"
 import { protoapi } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import {
@@ -252,7 +252,7 @@ describe("lint", () => {
     const bundled = await memoryBundle(memoryDocument(SOURCE, { a: 1 }))
     const set = ruleset([spectralRule("r", "$", [thenClause(fn("abort", () => controller.abort("stop")))])])
     const error: unknown = await lint(bundled, set, { signal: controller.signal }).catch((reason: unknown) => reason)
-    expect(error).toBeInstanceOf(FastLintError)
+    expect(error).toBeInstanceOf(AspecLintError)
     expect(error).toMatchObject({ code: "aborted", cause: "stop" })
     const fresh = new AbortController()
     expect(await lint(bundled, ruleset([]), { signal: fresh.signal })).toEqual([])

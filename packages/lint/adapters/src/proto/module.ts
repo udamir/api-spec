@@ -1,7 +1,7 @@
 // Building one ProtoAPI document per `.proto` module (the builder is loaded on first use, design P7).
 
 import { join } from "node:path"
-import { codePointCompare, FastLintError } from "@aspec/lint-core"
+import { codePointCompare, AspecLintError } from "@aspec/lint-core"
 import type { ImportsMode } from "protoapi"
 import { collectDirectives, directiveComments, stripDirectiveLines } from "./directives.ts"
 import type { CommentRules } from "./directives.ts"
@@ -31,7 +31,7 @@ const readOwn = async (io: ProtoIO, module: ProtoModule) => {
   const files = new Map<string, string>()
   for (const file of module.files) {
     const text = await tryReadFile(io, file)
-    if (text === undefined) throw new FastLintError("document-unreadable", `Cannot read ${file}`)
+    if (text === undefined) throw new AspecLintError("document-unreadable", `Cannot read ${file}`)
     const importPath = importPathOf(file, module.roots)
     sources[importPath] = text
     files.set(importPath, file)

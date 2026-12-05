@@ -43,7 +43,7 @@ export interface NativeRuleImplementation {
    * "pins"), by vendor (`spectral`, `redocly`, `vacuum`); the configured options win over them.
    */
   readonly pins: Readonly<Record<string, Readonly<Record<string, unknown>>>>
-  /** Builds the IR rule; throws `FastLintError("ruleset-invalid")` for invalid options. */
+  /** Builds the IR rule; throws `AspecLintError("ruleset-invalid")` for invalid options. */
   create(request: NativeRuleRequest): NativeRule
 }
 

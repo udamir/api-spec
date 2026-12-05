@@ -5,7 +5,7 @@ import { basename, dirname, extname, join, resolve } from "node:path"
 import {
   codePointCompare,
   errorMessage,
-  FastLintError,
+  AspecLintError,
   isPlainObject,
   presetName,
   type JsonObject,
@@ -57,7 +57,7 @@ const aspecSection = (
   if (basename(file) !== ASPEC_MANIFEST) return undefined
   const section = data["lint"]
   if (!isPlainObject(section))
-    throw new FastLintError("ruleset-invalid", `${file} has no lint: section (a mapping) to configure the linter`)
+    throw new AspecLintError("ruleset-invalid", `${file} has no lint: section (a mapping) to configure the linter`)
   const config = section["config"]
   if (typeof config === "string" && Object.keys(section).length === 1) return { config: resolve(dirname(file), config) }
   return { data: section, context: { source: file, locate: (path) => locate(["lint", ...path]) } }
@@ -69,7 +69,7 @@ export const readConfigFile = async (file: string, root: boolean, io: LoaderIO):
   try {
     text = await io.readFile(file)
   } catch (error) {
-    throw new FastLintError("ruleset-not-found", errorMessage(error), { cause: error })
+    throw new AspecLintError("ruleset-not-found", errorMessage(error), { cause: error })
   }
   const parsed = parseConfig(text, file)
   const section = aspecSection(file, parsed.data, parsed.locate)

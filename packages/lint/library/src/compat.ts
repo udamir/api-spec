@@ -2,7 +2,7 @@
 // listed here (the catalog of `@aspec/lint-rulesets` is loaded on first use, never at startup); a test keeps the list
 // equal to the catalog's `COMPAT_MODES`.
 
-import { FastLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@aspec/lint-core"
 import type { CompatMode } from "@aspec/lint-rulesets"
 
 /** `auto` keeps each rule's profile as its configuration chose; the others override it (design 14 §14.3). */
@@ -10,10 +10,10 @@ export const COMPAT_MODES: readonly CompatMode[] = ["auto", "spectral", "redocly
 
 export const isCompatMode = (value: unknown): value is CompatMode => COMPAT_MODES.some((mode) => mode === value)
 
-/** Throws `FastLintError("unsupported-input")` for a `compat` option that is not a mode. */
+/** Throws `AspecLintError("unsupported-input")` for a `compat` option that is not a mode. */
 export const checkCompat = (value: unknown): void => {
   if (value !== undefined && !isCompatMode(value))
-    throw new FastLintError(
+    throw new AspecLintError(
       "unsupported-input",
       `Unknown compat mode ${JSON.stringify(value)} (${COMPAT_MODES.join(", ")})`,
     )

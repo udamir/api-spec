@@ -163,7 +163,7 @@ const matchesOf = (module: Module, catalog: Catalog, id: string, custom: Explana
 /**
  * Explains the rule `id` (a canonical id or any vendor's id) under the configuration of `options` (`ruleset`, `cwd`,
  * `discover`, `loader`; the default `aspec:recommended` without one). An id that is neither a catalog rule nor a
- * rule of the configuration rejects with `FastLintError("unsupported-input")`.
+ * rule of the configuration rejects with `AspecLintError("unsupported-input")`.
  */
 export const explain = async (id: string, options: LintOptions = {}): Promise<Explanation> => {
   const module = await rulesetsModule()

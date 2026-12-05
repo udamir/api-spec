@@ -3,7 +3,7 @@
 // layer's own IR rule (so a redefined rule replaces the catalog rule where its layer wins, design 14 §14.5 step 5);
 // every other rule is a custom rule. Settings are explicit for the names the file's own `rules` (or overrides) set.
 
-import { FastLintError, type Rule, type Ruleset } from "@aspec/lint-core"
+import { AspecLintError, type Rule, type Ruleset } from "@aspec/lint-core"
 import {
   cellKey,
   explicitSettings,
@@ -44,8 +44,8 @@ const resolve = (catalog: Catalog, dialect: Dialect, name: string): Resolution |
   try {
     return resolveRuleId(catalog, dialect, name)
   } catch (error) {
-    /* v8 ignore next -- resolveRuleId throws FastLintError only */
-    if (!(error instanceof FastLintError)) throw error
+    /* v8 ignore next -- resolveRuleId throws AspecLintError only */
+    if (!(error instanceof AspecLintError)) throw error
     return undefined
   }
 }

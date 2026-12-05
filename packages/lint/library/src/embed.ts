@@ -3,7 +3,7 @@
 // overview and a sidebar; a single-operation view gives the results under the operation and the definitions it
 // references. No Node API: hosts run it in a worker.
 
-import { FastLintError, type Ruleset } from "@aspec/lint-core"
+import { AspecLintError, type Ruleset } from "@aspec/lint-core"
 import { lintDocument as lintData, type DocumentOptions } from "@aspec/lint-engine"
 import { builtinRuleset, defaultRuleset, isBuiltinName, isLoaded } from "./builtin.ts"
 import { operationEntries, operationMap, referencedPointers } from "./entries.ts"
@@ -15,7 +15,7 @@ const embedRuleset = async (input: HostDocument, given: EmbedOptions["ruleset"])
   if (given === undefined) return defaultRuleset(input.data)
   if (typeof given !== "string") return isLoaded(given) ? given.forSource(input.source ?? null) : given
   if (isBuiltinName(given)) return builtinRuleset(given)
-  throw new FastLintError(
+  throw new AspecLintError(
     "ruleset-not-found",
     `Embedding reads no ruleset file ('${given}'): pass a compiled ruleset or a built-in ruleset name`,
   )

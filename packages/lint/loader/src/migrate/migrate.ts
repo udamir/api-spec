@@ -2,7 +2,7 @@
 // `functions` are imported from `functionsDir`, `extends` are resolved (built-in names, files, npm packages) and
 // loaded recursively, format names become formats. The result is a JavaScript definition for `compileRuleset`.
 
-import { FastLintError, isObject } from "@aspec/lint-core"
+import { AspecLintError, isObject } from "@aspec/lint-core"
 import { CompiledInput } from "../definition/ruleset.ts"
 import { formatsNamed } from "./formats.ts"
 import { renameRules, migrateRules, type FunctionScope } from "./rules.ts"
@@ -41,7 +41,7 @@ const importFunction = async (
     return await context.importModule(module.file)
   } catch (error) {
     if (!isMissingModule(error)) throw error
-    throw new FastLintError("ruleset-not-found", `Cannot find module '${module.specifier}'`, { cause: error })
+    throw new AspecLintError("ruleset-not-found", `Cannot find module '${module.specifier}'`, { cause: error })
   }
 }
 
