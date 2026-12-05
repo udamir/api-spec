@@ -79,9 +79,9 @@ export const addOptionNames = (value: unknown, out: Set<string>): void => {
   if (!isObject(value)) return
   const type = getString(value, "@type")
   if (type !== undefined) out.add(type.slice(type.lastIndexOf("/") + 1))
-  for (const [key, item] of Object.entries(value)) {
+  for (const key of Object.keys(value)) {
     if (key.includes(".")) out.add(key)
-    addOptionNames(item, out)
+    addOptionNames(value[key], out)
   }
 }
 
@@ -101,9 +101,17 @@ export interface Visit {
   element: LiftedElement | undefined
 }
 
+const KEYWORDS: ReadonlySet<string> = new Set(ANNOTATION_KEYWORDS)
+
+/** True when an object has a member named by an annotation keyword (most elements have none). */
+const hasKeyword = (holder: JsonObject): boolean => {
+  for (const key of Object.keys(holder)) if (KEYWORDS.has(key)) return true
+  return false
+}
+
 const addKeywords = (visit: Visit, position: string): void => {
   const holder = position === "" ? visit.value : getObject(visit.value, position)
-  if (holder === undefined) return
+  if (holder === undefined || !hasKeyword(holder)) return
   for (const keyword of ANNOTATION_KEYWORDS) {
     if (!(keyword in holder)) continue
     visit.out.names.add(ANNOTATIONS)

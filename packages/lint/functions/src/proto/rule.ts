@@ -174,8 +174,12 @@ const escapeRune = (c: string): string => {
   return code > 0xffff ? `\\U${code.toString(16).padStart(8, "0")}` : `\\u${code.toString(16).padStart(4, "0")}`
 }
 
+/** Printable ASCII without `"` and `\\`: runes `%q` keeps as they are (letters, digits, punctuation, symbols, space). */
+const PLAIN = /^[\x20\x21\x23-\x5b\x5d-\x7e]*$/
+
 /** Go's `%q` of a string (`strconv.Quote`): double quotes, Go escapes for non-printable runes. */
 export const quote = (s: string): string => {
+  if (PLAIN.test(s)) return `"${s}"`
   let out = '"'
   for (const c of s) out += escapeRune(c)
   return `${out}"`

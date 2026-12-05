@@ -85,6 +85,11 @@ describe("quote", () => {
     expect(quote("\u0000\u007f")).toBe('"\\x00\\x7f"')
     expect(quote("  é 😀")).toBe('"\\u00a0\\u2028é 😀"')
     expect(quote("\u{e0001}")).toBe('"\\U000e0001"')
+    // the printable-ASCII fast path quotes every ASCII rune as the rune-by-rune escape does ("é" takes that path)
+    for (let code = 0; code < 0x80; code++) {
+      const rune = String.fromCodePoint(code)
+      expect(quote(`a${rune}`)).toBe(quote(`a${rune}é`).replace("é", ""))
+    }
   })
 })
 
