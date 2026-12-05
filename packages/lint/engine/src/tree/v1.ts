@@ -33,7 +33,7 @@ export class V1Host {
   constructor(
     init: Omit<V1Host, "sourceDocuments" | "sites"> & {
       readonly sourceDocuments?: ReadonlyMap<string, unknown>
-      readonly sites?: HostSites
+      readonly sites?: HostSites | undefined
     },
   ) {
     this.document = init.document

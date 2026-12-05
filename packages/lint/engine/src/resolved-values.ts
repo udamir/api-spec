@@ -84,10 +84,11 @@ class Emitter {
 
   constructor(root: object, host: HostSites | undefined) {
     this.root = root
-    // the sites once per document: the walk's stem graph shares them; the reference graph's when it has them
+    // the sites once per document (the stem graph of the references reads them from there too): the reference
+    // graph's when it has them, else a scan
     const sites = documentSites(root, () => host?.() ?? scanSites(root))
     this.dirty = dirtyOf(root, sites)
-    this.references = new References({ root, sites: () => sites, active: (value) => this.active.has(value) })
+    this.references = new References({ root, active: (value) => this.active.has(value) })
   }
 
   run(): unknown {
