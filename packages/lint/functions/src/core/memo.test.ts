@@ -11,6 +11,7 @@ import {
   enumeration,
   falsy,
   length,
+  oasSchema,
   or,
   pattern,
   schema,
@@ -116,6 +117,13 @@ const CALLS: readonly (readonly [RuleFunction, readonly Call[]])[] = [
       [nested, { schema: { type: "object", unevaluatedProperties: false } }],
     ],
   ],
+  [
+    oasSchema,
+    [
+      [[1, 2, 1], { schema: { type: "array", uniqueItems: true } }],
+      [nested, { schema: { type: "object", required: ["z"], properties: { a: { type: "string" } } } }],
+    ],
+  ],
 ]
 
 const run = async (fn: RuleFunction, call: Call, path: JsonPath, resolved: boolean): Promise<FunctionResult[]> => {
@@ -163,7 +171,8 @@ describe("memoizable core functions", () => {
   it("keys path-independent functions by nothing and schema by the last segment", () => {
     for (const fn of [truthy, pattern, or])
       expect(new Set(PATHS.map((path) => fn.memoKey?.(path)))).toEqual(new Set([""]))
-    expect(PATHS.map((path) => schema.memoKey?.(path))).toEqual(["", "/x", "/x", "/y", "/3"])
+    for (const fn of [schema, oasSchema])
+      expect(PATHS.map((path) => fn.memoKey?.(path))).toEqual(["", "/x", "/x", "/y", "/3"])
   })
 
   it("is not declared by path-dependent functions", () => {

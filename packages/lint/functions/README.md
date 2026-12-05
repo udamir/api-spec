@@ -40,7 +40,7 @@ Assertions: `defined`, `undefined`, `truthy`, `falsy`, `nonEmpty` (decide about 
 
 ## Memoization
 
-`truthy`, `falsy`, `defined`, `undefined`, `pattern`, `casing`, `enumeration`, `length`, `or` and `xor` declare `memoKey: PATH_INDEPENDENT`, `schema` declares `memoKey: LAST_SEGMENT` (better-ajv-errors names the last segment of the path as the property in its messages): every result path of theirs starts with `context.path`, and two calls on the same input whose keys are equal give the same results relative to it (`src/core/memo.test.ts`), so the engine may answer repeated calls on a shared node from its memo. `alphabetical` (key order of the associated document) and `unreferencedReusableObject` (paths from the graph) depend on the path and declare none; neither do the OpenAPI, AsyncAPI and buf functions.
+`truthy`, `falsy`, `defined`, `undefined`, `pattern`, `casing`, `enumeration`, `length`, `or` and `xor` declare `memoKey: PATH_INDEPENDENT`, `schema` and `oasSchema` declare `memoKey: LAST_SEGMENT` (better-ajv-errors names the last segment of the path as the property in its messages; `oasSchema` also depends on the document's formats, fixed per document): every result path of theirs starts with `context.path`, and two calls on the same input whose keys are equal give the same results relative to it (`src/core/memo.test.ts`), so the engine may answer repeated calls on a shared node from its memo. `alphabetical` (key order of the associated document) and `unreferencedReusableObject` (paths from the graph) depend on the path and declare none. Of the OpenAPI functions `typedEnum` (`PATH_INDEPENDENT`) and `oasSchema` declare one; the other OpenAPI, AsyncAPI and buf functions declare none.
 
 ## Calling conventions
 

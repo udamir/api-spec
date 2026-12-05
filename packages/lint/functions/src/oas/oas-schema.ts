@@ -6,7 +6,7 @@ import { oas2, oas3_0, oas3_1, oas3_2 } from "@fast-lint/model"
 import { extractDraftVersion, rewriteNullable, type AjvError, type DialectName } from "@fast-lint/validator"
 import { OPTION_SCHEMAS } from "../core/option-schemas.ts"
 import { runSchema, validatorOf, type SchemaOptions } from "../core/schema.ts"
-import { ANY_INPUT, checked, defineFunction, invalidOptions } from "../define/define.ts"
+import { ANY_INPUT, checked, defineFunction, invalidOptions, LAST_SEGMENT } from "../define/define.ts"
 import { nullableFromExtension } from "./traverse.ts"
 
 /** How oasSchema validates for the document's formats. */
@@ -87,7 +87,12 @@ export const OAS_SCHEMA_OPTIONS = checked<{ readonly schema?: object }>({
   additionalProperties: false,
 })
 
+/**
+ * Memoizable as `schema` is (its results depend on the input, the options, the document's formats and the last path
+ * segment): a schema shared by many places of the resolved tree is validated once (`duplicated-entry-in-enum` on a
+ * 200,000-value `enum` referenced from 300 places: 301 validations, 9 of 12 s; now one).
+ */
 export const oasSchema = defineFunction(
-  { name: "oasSchema", input: ANY_INPUT, options: OAS_SCHEMA_OPTIONS },
+  { name: "oasSchema", memoKey: LAST_SEGMENT, input: ANY_INPUT, options: OAS_SCHEMA_OPTIONS },
   (input, options, context) => oasSchemaResults(input, options.schema, context),
 )
