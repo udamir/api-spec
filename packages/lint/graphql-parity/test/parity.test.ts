@@ -1,14 +1,15 @@
-// GraphQL parity with graphql-eslint (stage TG, design 16 §16.6.7). The data checks run now: the converted rule tests
-// (`fixtures/rule-tests.json`), the corpus oracle results (`fixtures/corpus/`) and the rule inventory (`rules.json`)
-// agree with each other and with the pinned oracle. The parity suites are pending until TG lands (GraphAPI input on
-// the tree engine from T6, the graphql-eslint schema rules in the catalog): `aspecLint` then returns aspec lint's
-// problems for a case, and both suites compare them with graphql-eslint's as multisets of (rule, message, line,
-// column, end), with `fixtures/known-differences.json` listing the accepted differences.
+// GraphQL parity with graphql-eslint (stage TG, design 16 §16.6.7, the §16.8.2 GraphQL gate). The data checks: the
+// converted rule tests (`fixtures/rule-tests.json`), the corpus oracle results (`fixtures/corpus/`) and the rule
+// inventory (`rules.json`) agree with each other and with the pinned oracle. The parity suites: aspec lint's problems
+// for each case and corpus schema (`aspec-lint.ts`) compared with graphql-eslint's as multisets of (rule, message,
+// line, column, end); `fixtures/known-differences.json` lists the accepted differences by `<rule> <source>#<case>`
+// with their causes, and a listed case must still differ (the list stays exact).
 
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import type { CorpusSummary, Inventory, LintInput, Problem, RuleTests } from "../src/index.ts"
+import { aspecLint as lintCase } from "./aspec-lint.ts"
 
 const PARITY = join(import.meta.dirname, "..")
 const FIXTURES = join(PARITY, "fixtures")
@@ -51,8 +52,8 @@ const multiset = (problems: readonly Problem[], withEnd: boolean): string[] =>
 
 type AspecLint = (input: LintInput) => Promise<Problem[]>
 
-/** aspec lint on GraphQL SDL; undefined until TG (the parity suites are pending until then). */
-const aspecLint = (): AspecLint | undefined => undefined
+/** aspec lint on GraphQL SDL (`aspec-lint.ts`). */
+const aspecLint = (): AspecLint | undefined => lintCase
 
 describe("graphql-eslint parity data", () => {
   it("pins one oracle: package.json, the inventory, the rule tests and the corpus results agree", () => {
@@ -95,12 +96,12 @@ describe("graphql-eslint parity data", () => {
 
 const lint = aspecLint()
 
-describe.skipIf(lint === undefined)("graphql-eslint rule tests on aspec lint (pending TG)", () => {
+describe.skipIf(lint === undefined)("graphql-eslint rule tests on aspec lint", () => {
   for (const id of inScope)
     describe(id, () => {
       for (const c of tests.cases.filter((t) => t.rule === id))
         it(`${c.source} ${c.name}`, async () => {
-          const knownDifference = known[`${c.source}#${c.name}`]
+          const knownDifference = known[`${c.rule} ${c.source}#${c.name}`]
           const actual = await (lint as AspecLint)({
             code: c.code,
             rules: { [c.rule]: c.options },
@@ -116,7 +117,7 @@ describe.skipIf(lint === undefined)("graphql-eslint rule tests on aspec lint (pe
 })
 
 describe.skipIf(lint === undefined || !existsSync(CORPUS))(
-  "graphql-eslint oracle differential on the GraphQL corpus (pending TG)",
+  "graphql-eslint oracle differential on the GraphQL corpus",
   () => {
     for (const file of summary.files)
       it(file.name, async () => {

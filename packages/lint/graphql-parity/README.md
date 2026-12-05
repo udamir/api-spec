@@ -1,6 +1,6 @@
 # GraphQL parity data (stage TG)
 
-Test data and oracle for porting graphql-eslint's schema rules to aspec lint (design chapter 16, §16.6.7, stage TG). Nothing here is a rule: the rules come with TG, after T6 gives the tree engine its GraphAPI input. This package pins the oracle, holds graphql-eslint's own rule tests converted to fixtures, the oracle's results on a corpus of public GraphQL schemas, the rule inventory with the planned mapping, and a parity runner whose suites are pending until TG lands.
+Test data and oracle for porting graphql-eslint's schema rules to aspec lint (design chapter 16, §16.6.7, stage TG). Nothing here is a rule: the rules are `@aspec/lint-functions/graphql` (`functions/src/native/graphql/`). This package pins the oracle, holds graphql-eslint's own rule tests converted to fixtures, the oracle's results on a corpus of public GraphQL schemas, the rule inventory with the mapping, and the parity runner that compares aspec lint with them.
 
 ## Contents
 
@@ -14,7 +14,8 @@ Test data and oracle for porting graphql-eslint's schema rules to aspec lint (de
 | `fixtures/known-differences.json` | accepted differences of aspec lint (empty until TG) |
 | `fixtures/LICENSE-graphql-eslint` | the MIT licence of the converted tests |
 | `seeds/<rule>.graphql` | aspec's cases for the 7 graphql-js rules graphql-eslint does not test |
-| `test/parity.test.ts` | data checks (run now) and the parity suites (pending TG) |
+| `test/parity.test.ts`, `test/aspec-lint.ts` | data checks and the parity suites (the converted cases, the corpus differential) |
+| `vite.config.ts` | the package's vitest root, with the workspace packages' sources |
 
 Scripts (in `packages/lint/scripts/convert/`, run with Node from `packages/lint`; each output is byte-stable on re-run):
 
@@ -119,4 +120,14 @@ Out of scope (31): `executable-definitions`, `fields-on-correct-type`, `fragment
 
 ## Parity runner
 
-`test/parity.test.ts` runs the data checks now (one oracle pinned everywhere, 33 rules covered, no flagged case, corpus counts consistent) and holds two suites skipped until `aspecLint` returns aspec lint's problems for a `LintInput`: the converted cases per rule, and the corpus differential (needs the corpus checkout). Both compare multisets of (rule, message, line, column), with end positions where graphql-eslint gives them; `fixtures/known-differences.json` maps `<source>#<case name>` (or `<corpus name>#<problem key>`) to the reason a difference is accepted. When TG lands, replace `aspecLint` with a call of the linter on SDL text with the graphql-eslint rule ids, and the suites become the §16.8.2 GraphQL gate.
+`test/parity.test.ts` runs the data checks (one oracle pinned everywhere, 33 rules covered, no flagged case, corpus counts consistent) and the two parity suites, the GraphQL gate of §16.8.2: `test/aspec-lint.ts` lints each case's SDL as its own schema with the case's rule written as `@graphql-eslint/<id>` (ESLint's `[severity, options]` shape) in an `aspec-lint.yaml`, on the tree engine, and maps aspec lint's results to graphql-eslint problems (1-based columns; a syntax error as `fatal` with graphql-eslint's prefix and the parser's 0-based column, as ESLint reports parse errors). Both suites compare multisets of (rule, message, line, column), with end positions where graphql-eslint gives them; `fixtures/known-differences.json` maps `<rule> <source>#<case name>` (or `<corpus name>#<problem key>`) to the reason a difference is accepted, and a listed case must still differ.
+
+Results at stage TG: the corpus differential is identical on all seven schemas (22,684 problems); of the 360 converted cases 322 are identical and 38 are known differences:
+
+| Cause | Cases |
+|---|---|
+| graphql-eslint cannot build the case as its schema (graphql-config's `schema` is the linted file) and reports one fatal `Error while loading schema`; aspec lint builds the file tolerantly as its schema and reports the rules' problems | 30 |
+| the case is linted against a separate schema (`graphQLConfig.schema` is other SDL); aspec lint lints the file as its own schema | 7 |
+| ESLint's inline `# eslint-disable` comments are not read | 1 |
+
+Run: `pnpm --filter @aspec/lint-graphql-parity test` (the package's own vitest root; `vite.config.ts` resolves the workspace packages' sources).
