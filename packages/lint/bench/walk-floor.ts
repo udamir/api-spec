@@ -1,10 +1,11 @@
 // Walk floor (design chapter 16 §16.5.7): one corpus round of the walk with no rule work, in one process per engine.
 // `model`: the model crawl (`buildModel(...).visit` with a no-op visitor: every node materialized, indexed and
 // memoized, as the native dispatch crawls today); `tree`: the tree engine's walk of the same documents with an empty
-// rule list (kind tree, states, frames, memo and scope, no visitor). The documents are parsed and bundled once, before
+// rule list (kind tree, states, frames, memo and scope, no visitor); `json-crawl`: the same walk with json-crawl 1.3.0
+// as the kernel (`scripts/json-crawl-kernel.ts`, TR-04's comparison). The documents are parsed and bundled once, before
 // the timed rounds; the first round warms up.
 //
-//   node --conditions=source bench/walk-floor.ts <model|tree> [rounds=10]
+//   node --conditions=source bench/walk-floor.ts <model|tree|json-crawl> [rounds=10]
 //
 // Prints `<engine> <median ms> <min ms> <documents> <rounds>`. FAST_LINT_CORPUS: the corpus directory.
 
@@ -39,12 +40,22 @@ const load = async (file: string): Promise<Unit> => {
 }
 
 const NO_RULES: readonly TreeRule[] = []
+// loaded only in the `json-crawl` process, so the other engines' processes run no json-crawl code
+const jsonCrawl = engine === "json-crawl" ? await import("../scripts/json-crawl-kernel.ts") : undefined
 const noop = (): void => {}
 
 const round = (units: readonly Unit[]): number => {
   const start = performance.now()
   for (const unit of units) {
     if (engine === "model") buildModel(unit.data, unit.formats).visit(noop)
+    else if (jsonCrawl !== undefined && unit.tree !== undefined)
+      jsonCrawl.jsonCrawlWalk({
+        rules: NO_RULES,
+        tree: unit.tree,
+        root: unit.data,
+        sink: new Sink(),
+        sinkTree: "model-raw",
+      })
     else runTree({ rules: NO_RULES, tree: unit.tree, root: unit.data, sink: new Sink(), sinkTree: "model-raw" })
   }
   return performance.now() - start
