@@ -16,7 +16,7 @@ const both = async (
   files: Readonly<Record<string, unknown>> = {},
 ): Promise<{ tree: LintResult[]; fallback: LintResult[] }> => {
   const set = ruleset(rules)
-  const tree = await lint(await memoryBundle(memoryDocument(SOURCE, data), files), set)
+  const tree = await lint(await memoryBundle(memoryDocument(SOURCE, data), files), set, { engine: "tree" })
   const fallback = await lint(await memoryBundle(memoryDocument(SOURCE, data), files), set, { engine: "fallback" })
   return { tree, fallback }
 }
@@ -39,7 +39,7 @@ const doc = {
 }
 
 describe("the Spectral route", () => {
-  it("runs certified rules on the tree engine with the fallback route's results", async () => {
+  it("runs certified rules on the tree engine (engine tree) with the fallback route's results", async () => {
     const rules = [
       spectralRule("fixed", "$.info.contact", [thenClause(always)]),
       spectralRule("deep", "$..tags", [thenClause(always)]),
@@ -49,6 +49,8 @@ describe("the Spectral route", () => {
       spectralRule("raw", "$..[?(@.type)]", [thenClause(always)], { resolved: false }),
       spectralRule("field", "$.paths[*][*]", [thenClause(always, { field: "tags" })]),
       spectralRule("parent", "$.paths[*][*]^", [thenClause(always)]),
+      spectralRule("named", "$..[?(@property === 'contact' && @.name)]", [thenClause(always)]),
+      spectralRule("off", "$.info", [thenClause(always)], { severity: -1 }),
     ]
     const { tree, fallback } = await both(doc, rules)
     expect(brief(tree)).toEqual(brief(fallback))
@@ -72,18 +74,19 @@ describe("the Spectral route", () => {
     expect(brief(tree)).toEqual(brief(fallback))
   })
 
-  it("routes every rule to the fallback route with engine fallback, and names why a rule is there", () => {
+  it("takes the tree route with engine tree only, and names why a rule is on the fallback route", () => {
     const set = ruleset([
       spectralRule("tree", "$.info", [thenClause(always)]),
       spectralRule("up", "$.info^", [thenClause(always)]),
     ])
     const plan = planFor(set, new Set())
-    const auto = spectralRoutes(plan, "auto")
-    expect(auto.resolved.map((rule) => rule.name)).toEqual(["tree"])
-    expect([...auto.reasons.values()]).toEqual(["$.info^: parent"])
-    expect(spectralRoutes(plan, "auto")).toBe(auto)
+    const tree = spectralRoutes(plan, "tree")
+    expect(tree.resolved.map((rule) => rule.name)).toEqual(["tree"])
+    expect([...tree.reasons.values()]).toEqual(["$.info^: parent"])
+    expect(spectralRoutes(plan, "tree")).toBe(tree)
     const forced = spectralRoutes(plan, "fallback")
     expect(forced.resolved).toEqual([])
     expect([...forced.reasons.values()]).toEqual(["engine fallback", "engine fallback"])
+    expect([...spectralRoutes(plan, "auto").reasons.values()]).toEqual(["engine auto", "engine auto"])
   })
 })

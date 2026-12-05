@@ -3,8 +3,9 @@
 // hosted at each match as the runner calls them (compat facades, memo, async results, rule errors unchanged); the
 // others stay on the fallback route (the query automaton), whose plans keep the traversal zones of Spectral's whole
 // group (TR-09). Resolved rules are `follow: "resolved"` path rules on the bundle; their functions and filters read
-// the value Spectral's resolved tree has at the resolved path. `engine: "fallback"` keeps every rule on the fallback
-// route. Routes are decided per plan (ruleset and formats) and cached with it.
+// the value Spectral's resolved tree has at the resolved path. Only `engine: "tree"` takes the tree route: `auto` (the
+// default) and `fallback` keep every Spectral rule on the query automaton, which measured faster for Spectral rulesets
+// (decision D-T4-8). Routes are decided per plan (ruleset and formats) and cached with it.
 
 import type { PathNode, PathTree, RuleContext, SeverityLabel, SpectralRule, TreeRule } from "@aspec/lint-core"
 import { itemAt, type NodeView } from "@aspec/lint-core"
@@ -15,6 +16,7 @@ import { CompatGroup, type CompatEntry, type RulePlan } from "./plan.ts"
 import { SpectralValues } from "./spectral-values.ts"
 import { RuleCtx } from "./tree/context.ts"
 import type { FollowOptions } from "./tree/follow-walk.ts"
+import type { RefSite } from "./tree/followed.ts"
 import { stableFilter } from "./tree/rules.ts"
 import { runTree } from "./tree/run.ts"
 import type { LintOptions } from "./types.ts"
@@ -95,7 +97,8 @@ const treeRuleOf = (given: RuleGiven, tree: Tree): TreeRule => {
     type: "tree",
     rule: {
       id: rule.name,
-      severity: SEVERITY_LABELS[rule.severity] ?? "warn",
+      // not read: results take the Spectral rule's severity (a rule that is off runs for its location overrides)
+      severity: itemAt(SEVERITY_LABELS, Math.max(rule.severity, 0)),
       follow: tree === "resolved" ? "resolved" : "written",
       once: false,
     },
@@ -109,7 +112,7 @@ const treeRuleOf = (given: RuleGiven, tree: Tree): TreeRule => {
 const describe = (expression: string, reason: Uncertified | "forced"): string => `${expression}: ${reason}`
 
 /** Certifies every expression of a group per rule (in the order the rules first appear). */
-const givenOf = (group: CompatGroup, forced: boolean): Map<SpectralRule, RuleGiven> => {
+const givenOf = (group: CompatGroup, forced: boolean, engine: EngineChoice): Map<SpectralRule, RuleGiven> => {
   const byRule = new Map<SpectralRule, RuleGiven>()
   const plan = group.plan
   group.expressions.forEach((expression, i) => {
@@ -119,7 +122,7 @@ const givenOf = (group: CompatGroup, forced: boolean): Map<SpectralRule, RuleGiv
       let given = byRule.get(entry.rule)
       if (given === undefined) byRule.set(entry.rule, (given = { entry, certified: [], reason: undefined }))
       if (typeof result !== "string") given.certified.push(result)
-      else given.reason ??= forced ? "engine fallback" : describe(expression, result)
+      else given.reason ??= forced ? `engine ${engine}` : describe(expression, result)
     }
   })
   return byRule
@@ -131,8 +134,16 @@ interface Split {
 }
 
 /** One group's rules by route: certified rules as tree rules, the others in a group with the whole group's zones. */
-const split = (group: CompatGroup, tree: Tree, forced: boolean, reasons: Map<SpectralRule, string>): Split => {
-  const given = givenOf(group, forced)
+interface SplitOptions {
+  readonly tree: Tree
+  readonly forced: boolean
+  readonly engine: EngineChoice
+  readonly reasons: Map<SpectralRule, string>
+}
+
+const split = (group: CompatGroup, options: SplitOptions): Split => {
+  const { tree, forced, engine, reasons } = options
+  const given = givenOf(group, forced, engine)
   const fallback = new CompatGroup(group.expressions)
   const rules: TreeRule[] = []
   for (const [rule, entry] of given) {
@@ -147,10 +158,11 @@ const split = (group: CompatGroup, tree: Tree, forced: boolean, reasons: Map<Spe
 }
 
 const build = (plan: RulePlan, engine: EngineChoice): SpectralRoutes => {
-  const forced = engine === "fallback"
+  // only `engine: "tree"` takes the tree route: measured slower than the query automaton for Spectral rulesets (D-T4-8)
+  const forced = engine !== "tree"
   const reasons = new Map<SpectralRule, string>()
-  const resolved = split(plan.resolved, "resolved", forced, reasons)
-  const unresolved = split(plan.unresolved, "unresolved", forced, reasons)
+  const resolved = split(plan.resolved, { tree: "resolved", forced, engine, reasons })
+  const unresolved = split(plan.unresolved, { tree: "unresolved", forced, engine, reasons })
   return {
     resolved: resolved.tree,
     unresolved: unresolved.tree,
@@ -185,6 +197,8 @@ export interface SpectralTreeInput {
   /** The bundle has references the dereference replaces (else the resolved tree is the data). */
   readonly references: boolean
   readonly replay: boolean
+  /** The bundle's `$ref` sites, when the host knows them (a bundle of one file). */
+  readonly sites: (() => Iterable<RefSite>) | undefined
 }
 
 const run = (
@@ -195,7 +209,14 @@ const run = (
 ): void => {
   if (rules.length === 0) return
   const bundled = input.data !== input.entry
-  const values = new SpectralValues({ resolvedTree: input.resolvedTree, dereferenced: input.dereferenced, bundled })
+  const sites = input.sites
+  const values = new SpectralValues({
+    resolvedTree: input.resolvedTree,
+    data: input.data,
+    dereferenced: input.dereferenced,
+    bundled,
+    ...(sites === undefined ? {} : { sites }),
+  })
   runTree({
     rules,
     tree: undefined,
@@ -212,10 +233,13 @@ const run = (
  * otherwise the resolved rules on the bundle and the unresolved ones on the entry as written (D-26, the entry walk).
  */
 export const runSpectralTree = (input: SpectralTreeInput): void => {
-  const { routes, data, entry } = input
+  const { routes, data, entry, sites } = input
   const follows = input.dereferenced && input.references
   const replay = input.replay
-  if (data === entry) return run(input, routes.both, data, follows ? { replay } : undefined)
+  if (data === entry)
+    // the host knows the sites of every bundle of one file
+    /* v8 ignore next */
+    return run(input, routes.both, data, follows ? { replay, ...(sites === undefined ? {} : { sites }) } : undefined)
   // a bundle with content of other files was built by following references
   /* v8 ignore next */
   run(input, routes.resolved, data, follows ? { replay, entry } : undefined)

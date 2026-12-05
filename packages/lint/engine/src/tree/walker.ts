@@ -193,7 +193,7 @@ export class Walker {
       this.#replayAll(walk, entries, site)
     } finally {
       walk.replaying--
-      walk.replayWritten = null
+      walk.replayCall = null
       this.depth = site.depth
     }
   }
@@ -218,7 +218,7 @@ export class Walker {
       this.key = root ? site.key : entry.key
       this.container = root ? site.container : entry.container
       this.scope = entry.scope
-      walk.replayWritten = entry.written
+      walk.replayCall = entry
       this.#dispatch(entry.list, null)
     }
   }

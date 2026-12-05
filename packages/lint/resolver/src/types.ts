@@ -93,6 +93,11 @@ export interface Inventory {
   readonly isResolved: boolean
   /** The bundle has `$ref`s the dereference replaces (false: none, or references are ignored, so `resolved` is the data). */
   readonly dereferences: boolean
+  /**
+   * Every `$ref` object of a bundle that is its own entry, where it is written, as the reference graph found them
+   * while bundling (no walk); undefined for a bundle with content of other files.
+   */
+  referenceSites(): readonly { readonly location: readonly string[]; readonly ref: string }[] | undefined
   /** The entry as Spectral's json-ref-resolver dereferences it: its graph node's `refMap`, what it freezes. */
   readonly entryDereference: EntryDereference
   /** Maps a path of the resolved (or unresolved) tree to where its node is written; `null` where Spectral has none. */

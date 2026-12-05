@@ -18,9 +18,14 @@ export interface Call {
   readonly key: Segment | undefined
   readonly container: unknown
   readonly scope: number
-  /** Where the node is written. */
-  readonly written: JsonPath
+  /** The written path of the innermost followed target at the call (the node is written below it). */
+  readonly base: JsonPath
+  /** Where in `rel` the members below that target start. */
+  readonly from: number
 }
+
+/** Where a recorded call's node is written: its target's written path and the members below the target. */
+export const writtenOf = (call: Call): JsonPath => [...call.base, ...call.rel.slice(call.from)]
 
 /** A nested followed target: its own recording, at a path below the site, with its site's key and container. */
 export interface Nested {

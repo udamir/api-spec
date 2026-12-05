@@ -7,7 +7,9 @@ import type { JsonPath, Segment } from "@aspec/lint-core"
 import type { Frame } from "./frame.ts"
 import { isObjectLike } from "@aspec/lint-core"
 import { isRefNode, References, type ReferenceHost, type RefSite } from "./followed.ts"
-import { Recorder, Recordings, type Call, type Entry } from "./record.ts"
+import { Recorder, Recordings, writtenOf, type Call, type Entry } from "./record.ts"
+
+const NO_PATH: JsonPath = []
 import type { Bound } from "./rules.ts"
 import type { State } from "./state.ts"
 
@@ -75,8 +77,8 @@ export class FollowWalk {
   baseDepth = 0
   /** Replays in progress: their calls are not recorded again. */
   replaying = 0
-  /** The written path of the call being replayed. */
-  replayWritten: JsonPath | null = null
+  /** The call being replayed (where its node is written). */
+  replayCall: Call | null = null
   /** The kernel driving the walk: its open containers are the objects whose dereference is in progress. */
   #kernel: Driver | null = null
   /** The entry's own objects of the walked data and their counterparts in the entry (hoisted members filtered). */
@@ -100,7 +102,7 @@ export class FollowWalk {
 
   /** True below a followed target (or while a call below one is replayed). */
   get inTarget(): boolean {
-    return this.base !== null || this.replayWritten !== null
+    return this.base !== null || this.replayCall !== null
   }
 
   /** The kernel that drives the walk (set before the walk). */
@@ -121,7 +123,7 @@ export class FollowWalk {
 
   /** Where the node at a path (its first `depth` segments) is written. */
   writtenPath(segs: readonly Segment[], depth: number): JsonPath {
-    if (this.replayWritten !== null) return [...this.replayWritten]
+    if (this.replayCall !== null) return writtenOf(this.replayCall)
     const base = this.base
     if (base === null) return segs.slice(0, depth)
     return [...base, ...segs.slice(this.baseDepth, depth)]
@@ -136,7 +138,10 @@ export class FollowWalk {
       key: at.key,
       container: at.container,
       scope: at.scope,
-      written: this.writtenPath(at.segs, at.depth),
+      // recorded only below a followed target: its written path is set
+      /* v8 ignore next */
+      base: this.base ?? NO_PATH,
+      from: this.baseDepth - recorder.depth,
     }
     recorder.entries.push(call)
   }

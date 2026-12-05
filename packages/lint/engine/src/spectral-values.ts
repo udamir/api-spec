@@ -4,13 +4,17 @@
 // function receives the identical object Spectral's runner gives it. A filter of such a rule runs on the bundle's
 // object while no member it reads is a `$ref` (the followed walk's values are the bundle's), else on that value.
 
-import { getProp, type JsonPath, type NodeView, type Segment } from "@aspec/lint-core"
+import { getProp, itemAt, type JsonPath, type NodeView, type Segment } from "@aspec/lint-core"
 import { filterMember, NeedsValue, type FilterProgram, type FilterScope } from "@aspec/lint-query"
-import { isRefNode } from "./tree/followed.ts"
+import { dirtyObjects, isRefNode, type RefSite } from "./tree/followed.ts"
 
 /** The run's resolved tree, and whether resolved rules follow references (a dereferenced document). */
 export interface ValuesInput {
   readonly resolvedTree: () => unknown
+  /** The walked data (the bundle). */
+  readonly data: unknown
+  /** Its `$ref` sites, when the host knows them (else they are scanned). */
+  readonly sites?: () => Iterable<RefSite>
   /** The document is dereferenced: resolved rules see Spectral's resolved tree. */
   readonly dereferenced: boolean
   /** The walked data is a bundle with content of other files: filters always read the resolved tree. */
@@ -66,6 +70,11 @@ export class SpectralValues {
   readonly #input: ValuesInput
   readonly #plain = new Scope()
   readonly #resolving = new ResolvingScope()
+  /** The objects the dereference copies (single-file bundles; the others are shared with the bundle). */
+  #dirty: ReadonlySet<object> | undefined = undefined
+  /** The last path looked up and the resolved values along it (the walk's paths share long prefixes). */
+  readonly #path: Segment[] = []
+  readonly #values: unknown[] = []
 
   constructor(input: ValuesInput) {
     this.#input = input
@@ -73,18 +82,43 @@ export class SpectralValues {
 
   /** The value a function receives at a match: the resolved tree's at the path for a resolved rule. */
   valueAt(node: NodeView, path: JsonPath, tree: "resolved" | "unresolved"): unknown {
-    return tree === "resolved" && this.#input.dereferenced ? this.#resolvedAt(path) : node.value
+    if (tree === "unresolved" || !this.#input.dereferenced) return node.value
+    return this.#shared(node.value) ? node.value : this.#resolvedAt(path)
   }
 
+  /**
+   * True when the resolved tree holds the bundle's own value at this place: a primitive, or an object the dereference
+   * does not copy (no `$ref` below it) in a bundle of one file.
+   */
+  #shared(value: unknown): boolean {
+    if (typeof value !== "object" || value === null) return true
+    if (this.#input.bundled) return false
+    this.#dirty ??= dirtyObjects(this.#input.data, this.#input.sites)
+    return !this.#dirty.has(value)
+  }
+
+  /** The resolved tree's value at a path (the followed walk meets the resolved tree's nodes: every segment is there). */
   #resolvedAt(path: JsonPath): unknown {
-    let value = this.#input.resolvedTree()
-    // the followed walk meets the resolved tree's nodes: every segment is a member there
-    for (const segment of path) value = getProp(value, segment)
-    return value
+    const last = this.#path
+    const values = this.#values
+    if (values.length === 0) values.push(this.#input.resolvedTree())
+    let common = 0
+    while (common < path.length && common < last.length && last[common] === path[common]) common++
+    last.length = common
+    values.length = common + 1
+    for (let i = common; i < path.length; i++) {
+      const segment = itemAt(path, i)
+      last.push(segment)
+      values.push(getProp(values[i], segment))
+    }
+    return values[path.length]
   }
 
   /** A filter at the matched node (the last step of a `given`). */
   filter(program: FilterProgram, node: NodeView, tree: "resolved" | "unresolved"): boolean {
+    // the automaton's pre-checks: a filter that holds only for objects, or only at one key
+    if (program.objectOnly && (typeof node.value !== "object" || node.value === null)) return false
+    if (program.keyEq !== undefined && node.key !== program.keyEq) return false
     // a filter is the last step of a `given`: it never runs at the root
     /* v8 ignore next */
     const key = node.key ?? null

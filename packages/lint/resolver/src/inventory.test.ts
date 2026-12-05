@@ -120,6 +120,23 @@ describe("createInventory: resolved tree", () => {
   })
 })
 
+describe("createInventory: reference sites", () => {
+  it("lists the `$ref` objects of a bundle of one file where the reference graph found them", async () => {
+    expect((await open({ a: 1 })).referenceSites()).toEqual([])
+    const inventory = await open({ a: { $ref: "#/b" }, b: { c: [{ $ref: "#/a" }] } })
+    expect(inventory.dereferences).toBe(true)
+    expect(inventory.referenceSites()).toEqual([
+      { location: ["a"], ref: "#/b" },
+      { location: ["b", "c", "0"], ref: "#/a" },
+    ])
+  })
+
+  it("has none for a bundle with content of other files", async () => {
+    const inventory = await open({ a: { $ref: "other.json" } }, { [`${ROOT}/other.json`]: { k: 1 } })
+    expect(inventory.referenceSites()).toBeUndefined()
+  })
+})
+
 describe("createInventory: origin mapping (Spectral's findAssociatedItemForPath)", () => {
   it("maps paths without references to the entry, with the missing tail", async () => {
     const inventory = await open(single())

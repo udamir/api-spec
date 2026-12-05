@@ -21,6 +21,7 @@ import { OAS_DEFINITION } from "../../rulesets/src/oas/definition.ts"
 import type { RuleDefinition } from "../../rulesets/src/types.ts"
 import { formatVersions } from "../../rulesets/src/catalog/versions.ts"
 import { PRESETS_FILE, spectralPresetsData } from "./spectral-presets.ts"
+import { ROUTES_FILE, spectralRoutesData } from "./spectral-routes.ts"
 import { VENDOR_FACETS } from "./vendor-facets.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
@@ -420,7 +421,9 @@ const notRule = (entry: Json): Json => ({
 // ------------------------------------------------------------------ output
 
 /** The repository's catalog data from the design's inventory. */
-export const generate = (design: string): { api: Json; proto: Json; graphql: Json; presets: Json; vendors: Json } => {
+export const generate = (
+  design: string,
+): { api: Json; proto: Json; graphql: Json; presets: Json; routes: Json; vendors: Json } => {
   const yamlFile = join(design, "catalog/unified-rules.yaml")
   const inventory = parse<Json>(readFileSync(yamlFile, "utf8"))
   const sources = readSources(design)
@@ -445,6 +448,7 @@ export const generate = (design: string): { api: Json; proto: Json; graphql: Jso
     proto,
     graphql,
     presets: spectralPresetsData(api),
+    routes: spectralRoutesData(),
     vendors: { ...header, vendors: sources.vendorRules },
   }
 }
@@ -471,13 +475,14 @@ export const serialize = (value: unknown): string => `${pretty(value, 0)}\n`
 
 const main = (): void => {
   const design = resolve(process.argv[2] ?? DEFAULT_DESIGN)
-  const { api, proto, graphql, presets, vendors } = generate(design)
+  const { api, proto, graphql, presets, routes, vendors } = generate(design)
   mkdirSync(DATA_DIR, { recursive: true })
   mkdirSync(dirname(VENDOR_FILE), { recursive: true })
   writeFileSync(join(DATA_DIR, "api.json"), serialize(api))
   writeFileSync(join(DATA_DIR, "proto.json"), serialize(proto))
   writeFileSync(join(DATA_DIR, "graphql.json"), serialize(graphql))
   writeFileSync(join(DATA_DIR, PRESETS_FILE), serialize(presets))
+  writeFileSync(join(DATA_DIR, ROUTES_FILE), serialize(routes))
   writeFileSync(VENDOR_FILE, serialize(vendors))
   console.log(
     `catalog: ${(api["rules"] as unknown[]).length} API rules, ${(proto["rules"] as unknown[]).length} protobuf rules written to ${DATA_DIR}`,

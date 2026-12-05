@@ -5,10 +5,6 @@
 
 import { itemAt } from "@aspec/lint-core"
 
-const SEP = "\u0000"
-
-const keyOf = (tokens: readonly string[]): string => tokens.join(SEP)
-
 /** The length of the common prefix of two token lists. */
 const commonPrefix = (a: readonly string[], b: readonly string[]): number => {
   let common = 0
@@ -99,17 +95,32 @@ const addNew = (list: readonly number[], reached: Set<number>, todo: number[]): 
 }
 
 export class StemGraph {
-  readonly #ids = new Map<string, number>()
+  /** The pointers met so far as a trie (a node per prefix): its node ids are the graph's. */
+  readonly #trie = new Map<number, Map<string, number>>()
   readonly #edges: number[][] = []
   #components: Components | undefined = undefined
   readonly #reach = new Map<number, Set<number>>()
 
-  #id(key: string): number {
-    let id = this.#ids.get(key)
+  /** The node of the prefix `parent` + `token`, created on first use (`parent` -1: the root). */
+  #node(parent: number, token: string): number {
+    let children = this.#trie.get(parent)
+    if (children === undefined) this.#trie.set(parent, (children = new Map<string, number>()))
+    let id = children.get(token)
     if (id === undefined) {
       id = this.#edges.length
-      this.#ids.set(key, id)
+      children.set(token, id)
       this.#edges.push([])
+    }
+    return id
+  }
+
+  /** The node of a pointer, if met (-1 for the empty pointer). */
+  #find(tokens: readonly string[]): number | undefined {
+    let id = -1
+    for (const token of tokens) {
+      const next = this.#trie.get(id)?.get(token)
+      if (next === undefined) return undefined
+      id = next
     }
     return id
   }
@@ -117,12 +128,12 @@ export class StemGraph {
   /** A local site at `location` whose `$ref` points at `target` (neither empty nor a prefix of the location). */
   addSite(location: readonly string[], target: readonly string[]): void {
     const common = commonPrefix(location, target)
-    const targetKey = keyOf(target)
-    const t = this.#id(targetKey)
-    let key = ""
+    let t = -1
+    for (const token of target) t = this.#node(t, token)
+    let prefix = -1
     for (let k = 1; k < location.length; k++) {
-      key = k === 1 ? itemAt(location, 0) : key + SEP + itemAt(location, k - 1)
-      if (k > common && key !== targetKey) itemAt(this.#edges, this.#id(key)).push(t)
+      prefix = this.#node(prefix, itemAt(location, k - 1))
+      if (k > common && prefix !== t) itemAt(this.#edges, prefix).push(t)
     }
   }
 
@@ -141,15 +152,18 @@ export class StemGraph {
 
   /** The site at `location` is circular for `target`: some prefix of the location is reachable from the target. */
   isCircular(location: readonly string[], target: readonly string[]): boolean {
-    const t = this.#ids.get(keyOf(target))
-    if (t === undefined) return false
+    const t = this.#find(target)
+    // a target with no `$ref` site below it reaches nothing (most targets: schemas without references)
+    if (t === undefined || t < 0 || itemAt(this.#edges, t).length === 0) return false
     const components = (this.#components ??= new Components(this.#edges))
     const common = commonPrefix(location, target)
-    let key = ""
+    let c = -1
     for (let k = 1; k <= location.length; k++) {
-      key = k === 1 ? itemAt(location, 0) : key + SEP + itemAt(location, k - 1)
-      const c = this.#ids.get(key)
-      if (c !== undefined && this.#reaches(components, t, c, k > common && k < location.length)) return true
+      const next = this.#trie.get(c)?.get(itemAt(location, k - 1))
+      // below a prefix no pointer passes through, no longer prefix is a node either
+      if (next === undefined) return false
+      c = next
+      if (this.#reaches(components, t, c, k > common && k < location.length)) return true
     }
     return false
   }

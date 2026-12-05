@@ -21,6 +21,7 @@ import {
 } from "../../rulesets/src/index.ts"
 import { DATA_DIR, DEFAULT_DESIGN, generate, serialize, VENDOR_FILE } from "./generate.ts"
 import { PRESETS_FILE } from "./spectral-presets.ts"
+import { ROUTES_FILE } from "./spectral-routes.ts"
 import { VENDOR_FACETS } from "./vendor-facets.ts"
 
 /** Canonical ids that are also a composite vendor id, kept because another name would rename a well-known check (§14.2). */
@@ -123,12 +124,13 @@ export const ambiguousIds = (catalog: Catalog): string[] => {
 }
 
 const freshnessProblems = (design: string): string[] => {
-  const { api, proto, graphql, presets, vendors } = generate(design)
+  const { api, proto, graphql, presets, routes, vendors } = generate(design)
   const files: [string, unknown][] = [
     [join(DATA_DIR, "api.json"), api],
     [join(DATA_DIR, "proto.json"), proto],
     [join(DATA_DIR, "graphql.json"), graphql],
     [join(DATA_DIR, PRESETS_FILE), presets],
+    [join(DATA_DIR, ROUTES_FILE), routes],
     [VENDOR_FILE, vendors],
   ]
   return files.flatMap(([file, value]) =>

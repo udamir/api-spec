@@ -117,7 +117,12 @@ const probeTree = (probe: Probe, data: unknown, entry: unknown): PathTree => {
 }
 
 /** The followed walk of the bundle with a probe on every node. */
-const followedOf = (data: unknown, entry: unknown, resolved: unknown): Probe => {
+const followedOf = (
+  data: unknown,
+  entry: unknown,
+  resolved: unknown,
+  sites: readonly { readonly location: readonly string[]; readonly ref: string }[] | undefined,
+): Probe => {
   const probe: Probe = { expected: expectedOf(resolved), count: 0, difference: undefined, misplaced: [] }
   const rule = treeRule(
     defineRule({
@@ -133,7 +138,8 @@ const followedOf = (data: unknown, entry: unknown, resolved: unknown): Probe => 
     root: data,
     sink: new Sink(),
     sinkTree: "model-raw",
-    follow: data === entry ? {} : { entry },
+    // the reference graph's sites, as the lint passes them (a bundle of one file)
+    follow: data === entry ? (sites === undefined ? {} : { sites: () => sites }) : { entry },
   })
   if (probe.difference === undefined && probe.count < LIMIT) {
     const rest = probe.expected.next()
@@ -143,8 +149,8 @@ const followedOf = (data: unknown, entry: unknown, resolved: unknown): Probe => 
 }
 
 const check = (name: string, bundled: Bundle): { ok: boolean; nodes: number } => {
-  const resolved = createInventory(bundled).resolved
-  const probe = followedOf(bundled.document.data, bundled.entry.data, resolved)
+  const inventory = createInventory(bundled)
+  const probe = followedOf(bundled.document.data, bundled.entry.data, inventory.resolved, inventory.referenceSites())
   if (probe.difference === undefined && probe.misplaced.length === 0) return { ok: true, nodes: probe.count }
   console.log(`${name}: ${probe.count} nodes`)
   if (probe.difference !== undefined) console.log(`  first difference ${probe.difference}`)

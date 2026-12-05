@@ -22,6 +22,7 @@ import { runNative } from "./native.ts"
 import { sourceIndex } from "./places.ts"
 import { runSpectralTree, spectralRoutes } from "./spectral-route.ts"
 import type { FollowOptions } from "./tree/follow-walk.ts"
+import type { RefSite } from "./tree/followed.ts"
 import { COLLECTED_REFERENCES, planFor, type Formats, type RulePlan } from "./plan.ts"
 import { prepareResults } from "./prepare.ts"
 import { toResult, type ReportEnv } from "./report.ts"
@@ -128,6 +129,7 @@ const runCompat = (run: Run): void => {
     dereferenced: run.dereferenced,
     references: run.inventory.dereferences,
     replay: run.options.replay !== false,
+    sites: sitesOf(run),
   })
 }
 
@@ -154,7 +156,17 @@ const treeRoute = async (run: Run): Promise<TreeRoute | undefined> =>
 const followIn = (run: Run, tree: "model-raw" | "model-resolved"): { follow?: FollowOptions } => {
   if (tree !== "model-raw" || !run.dereferenced || !run.inventory.dereferences) return {}
   const replay = run.options.replay !== false
-  return { follow: run.bundle.bundled ? { replay, entry: run.entry.data } : { replay } }
+  if (run.bundle.bundled) return { follow: { replay, entry: run.entry.data } }
+  const sites = sitesOf(run)
+  // the reference graph knows the sites of every bundle of one file
+  /* v8 ignore next */
+  return { follow: sites === undefined ? { replay } : { replay, sites } }
+}
+
+/** The `$ref` sites the reference graph found while bundling (a bundle of one file), for the followed walks. */
+const sitesOf = (run: Run): (() => Iterable<RefSite>) | undefined => {
+  const sites = run.inventory.referenceSites()
+  return sites === undefined ? undefined : () => sites
 }
 
 const runModels = (run: Run, route: TreeRoute | undefined): void => {

@@ -164,7 +164,7 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
     name: "engine",
     type: "string",
     description:
-      "engine: auto (per rule), tree (native rules on the tree engine), model (native rules on the model crawl), fallback (Spectral rules on the query automaton)",
+      "engine: auto (per rule), tree (native rules on the tree engine, certified Spectral rules on the tree route), model (native rules on the model crawl), fallback (as auto)",
     choices: ENGINES,
     default: "auto",
   },

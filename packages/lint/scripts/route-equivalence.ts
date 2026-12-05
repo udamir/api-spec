@@ -1,5 +1,5 @@
 // Gate `route equivalence` (design chapter 16 §16.8.2, stage T4): a ruleset linted on the corpus with `--engine
-// fallback` (every Spectral rule on the query automaton) and `auto` (certified rules on the tree route) gives identical
+// fallback` (every Spectral rule on the query automaton) and `tree` (certified rules on the tree route) gives identical
 // results, document by document, in order. Each engine runs in a process of its own, because custom functions may
 // keep state across documents (IBM's `ibm-no-circular-refs` reports each `$ref` value once per process).
 //
@@ -60,7 +60,7 @@ const run = (engine: EngineChoice, ruleset: string, filter: string | undefined):
 const main = (ruleset: string, filter: string | undefined): number => {
   const list = files(filter)
   const fallback = run("fallback", ruleset, filter)
-  const auto = run("auto", ruleset, filter)
+  const auto = run("tree", ruleset, filter)
   let results = 0
   let failures = 0
   list.forEach((file, i) => {
@@ -71,7 +71,7 @@ const main = (ruleset: string, filter: string | undefined): number => {
     failures++
     const seen = new Set(got)
     const wanted = new Set(expected)
-    console.log(`${file}: fallback ${expected.length}, auto ${got.length}`)
+    console.log(`${file}: fallback ${expected.length}, tree ${got.length}`)
     for (const line of expected.filter((e) => !seen.has(e)).slice(0, 3)) console.log(`  - ${line}`)
     for (const line of got.filter((g) => !wanted.has(g)).slice(0, 3)) console.log(`  + ${line}`)
   })

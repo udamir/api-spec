@@ -41,8 +41,20 @@ export const isRefNode = (value: unknown): value is { readonly $ref: string } =>
   hasOwn(value, "$ref") &&
   typeof Reflect.get(value, "$ref") === "string"
 
+const tokenCache = new Map<string, readonly string[] | null>()
+
 /** api-ref-bundler's `parseTokens` of a local `$ref` (`#` and a JSON pointer); undefined for any other `$ref`. */
-export const localTokens = (ref: string): string[] | undefined => {
+export const localTokens = (ref: string): readonly string[] | undefined => {
+  let tokens = tokenCache.get(ref)
+  if (tokens === undefined) {
+    // bounded: a document's distinct `$ref`s are few; start over past this size
+    if (tokenCache.size > 4096) tokenCache.clear()
+    tokenCache.set(ref, (tokens = parseLocal(ref) ?? null))
+  }
+  return tokens ?? undefined
+}
+
+const parseLocal = (ref: string): string[] | undefined => {
   if (!ref.startsWith("#")) return undefined
   const pointer = ref.slice(1)
   if (pointer === "") return []
@@ -101,6 +113,43 @@ export const scanSites = (root: unknown): RefSite[] => {
   return sites
 }
 
+const sitesCache = new WeakMap<object, readonly RefSite[]>()
+
+/**
+ * The `$ref` sites of a document, once per document object (the walk's stem graph and the resolved tree share them):
+ * the host's (the reference graph's, found while bundling), else a scan.
+ */
+export const documentSites = (root: unknown, host?: () => Iterable<RefSite>): readonly RefSite[] => {
+  if (!isObjectLike(root)) return []
+  let sites = sitesCache.get(root)
+  if (sites === undefined) sitesCache.set(root, (sites = host === undefined ? scanSites(root) : [...host()]))
+  return sites
+}
+
+const dirtyCache = new WeakMap<object, ReadonlySet<object>>()
+
+/**
+ * The objects of a document on the way to a `$ref` site (the root, the containers above every site, the sites): the
+ * dereference copies these and shares every other object with the document as it is.
+ */
+export const dirtyObjects = (root: unknown, host?: () => Iterable<RefSite>): ReadonlySet<object> => {
+  if (!isObjectLike(root)) return new Set()
+  let dirty = dirtyCache.get(root)
+  if (dirty !== undefined) return dirty
+  const found = new Set<object>([root])
+  for (const { location } of documentSites(root, host)) {
+    let node: unknown = root
+    for (const token of location) {
+      node = step(node, token).value
+      // a site's location leads through objects to the `$ref` object
+      /* v8 ignore next */
+      if (isObjectLike(node)) found.add(node)
+    }
+  }
+  dirtyCache.set(root, (dirty = found))
+  return dirty
+}
+
 /** What decides a reference: the document, its `$ref` sites, and the objects whose dereference is in progress. */
 export interface ReferenceHost {
   readonly root: unknown
@@ -142,7 +191,7 @@ export class References {
   #stemGraph(): StemGraph {
     if (this.#stem !== undefined) return this.#stem
     const stem = new StemGraph()
-    for (const site of this.#host.sites?.() ?? scanSites(this.#host.root)) {
+    for (const site of documentSites(this.#host.root, this.#host.sites)) {
       const tokens = localTokens(site.ref)
       if (tokens !== undefined && tokens.length > 0 && !isPrefix(tokens, site.location))
         stem.addSite(site.location, tokens)

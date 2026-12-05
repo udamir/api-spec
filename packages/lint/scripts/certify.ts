@@ -53,12 +53,6 @@ const automaton = (expressions: readonly string[], data: unknown): Map<string, M
   return out
 }
 
-const valueAt = (root: unknown, path: JsonPath): unknown => {
-  let value = root
-  for (const segment of path) value = isObjectLike(value) ? Reflect.get(value, segment) : undefined
-  return value
-}
-
 /** The certified expressions of a group as one tree rule each, recording their matches. */
 const treeMatches = (
   certified: ReadonlyMap<string, Certified>,
@@ -66,13 +60,14 @@ const treeMatches = (
   tree: "resolved" | "unresolved",
 ): Map<string, Match[]> => {
   const out = new Map<string, Match[]>()
-  const values = new SpectralValues({ resolvedTree: doc.resolved, dereferenced: true, bundled: false })
+  const values = new SpectralValues({ resolvedTree: doc.resolved, data: doc.data, dereferenced: true, bundled: false })
   const rules: TreeRule[] = [...certified].map(([expression, cert], i) => {
     const matches: Match[] = []
     out.set(expression, matches)
     const visit = (node: NodeView): void => {
       const path = node.path
-      const value = cert.key ? node.key : tree === "resolved" ? valueAt(doc.resolved(), path) : node.value
+      // the tree route's values (identity included): the resolved tree's at the path, or the bundle's shared object
+      const value = cert.key ? node.key : values.valueAt(node, path, tree)
       matches.push({ path, value })
     }
     const filter = cert.filter

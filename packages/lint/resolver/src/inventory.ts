@@ -12,7 +12,7 @@ import {
   type ReferenceGraphNode,
   type ReferenceGraphView,
 } from "@aspec/lint-core"
-import { bundleState } from "./bundle.ts"
+import { bundleState, type BundleState } from "./bundle.ts"
 import { type OriginContext, resolvedOrigin, resolvedPlaceKey, unresolvedOrigin } from "./origin.ts"
 import { externalRefs, graphNodes, rootNode } from "./ref-graph.ts"
 import { entryDereference, type EntryDereference, untouchedDereference } from "./ref-map.ts"
@@ -80,6 +80,17 @@ const inventoryView = (inventory: Inventory, context: OriginContext, formats: Fo
   }
 }
 
+/** The `$ref` objects the reference graph of a bundle of one file found, where they are written. */
+const graphSites = (state: BundleState): { readonly location: readonly string[]; readonly ref: string }[] => {
+  const out: { location: readonly string[]; ref: string }[] = []
+  // without a reference graph there is no `$ref`; in a bundle of one file every `$ref` object is a site of the entry
+  /* v8 ignore next 2 */
+  for (const site of state.bundler?.graph.sites ?? [])
+    if (site.kind === "ref" && site.node !== null && site.owner === null)
+      out.push({ location: site.tokens, ref: site.ref })
+  return out
+}
+
 /** The inventory of a bundle; the resolved tree is built the first time it is read. */
 export const createInventory = (bundle: Bundle): Inventory => {
   const state = bundleState(bundle)
@@ -98,6 +109,7 @@ export const createInventory = (bundle: Bundle): Inventory => {
       return resolution !== undefined || state.bundler === null
     },
     dereferences: state.bundler !== null,
+    referenceSites: () => (state.originMap === null ? graphSites(state) : undefined),
     get entryDereference() {
       dereference ??= state.ignoresReferences
         ? untouchedDereference(bundle.entry.data)

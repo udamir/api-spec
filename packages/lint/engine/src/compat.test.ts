@@ -20,7 +20,7 @@ const run = async (
   data: unknown,
   rules: Parameters<typeof ruleset>[0],
   stats?: LintStats,
-  engine?: "fallback" | "auto",
+  engine?: "fallback" | "tree",
 ) =>
   lint(await memoryBundle(memoryDocument(SOURCE, data)), ruleset(rules), {
     ...(stats === undefined ? {} : { stats }),
@@ -261,7 +261,7 @@ describe("compat rules", () => {
     expect(stats.visited).toBeGreaterThan(0)
     // the tree route follows the references and replays what it recorded below `s`
     paths.length = 0
-    await run(data, [spectralRule("deep", "$..q", [thenClause(spy)])], newStats(), "auto")
+    await run(data, [spectralRule("deep", "$..q", [thenClause(spy)])], newStats(), "tree")
     expect(paths).toEqual(expected)
     expect(stats.resolved).toBe(true)
   })

@@ -5,7 +5,16 @@ import { describe, expect, it } from "vite-plus/test"
 import { generatedDocuments } from "../../../test-support/followed-documents.ts"
 import { Sink } from "../sink.ts"
 import type { FollowOptions } from "./follow-walk.ts"
-import { isRefNode, localTokens, pointerLocation, referenceLoops, References, scanSites } from "./followed.ts"
+import {
+  dirtyObjects,
+  documentSites,
+  isRefNode,
+  localTokens,
+  pointerLocation,
+  referenceLoops,
+  References,
+  scanSites,
+} from "./followed.ts"
 import { treeRule } from "./rules.ts"
 import { runTree } from "./run.ts"
 
@@ -352,6 +361,16 @@ describe("References", () => {
     expect(pointerLocation(root, ["l1", "x"])).toBeUndefined()
     expect(referenceLoops(root, root.l1)).toBe(true)
     expect(referenceLoops(root, root.a)).toBe(false)
+  })
+
+  it("cache the pointers of local references and the sites and copied objects of a document", () => {
+    for (let i = 0; i < 5000; i++) localTokens(`#/x${i}`)
+    expect(localTokens("#/x1")).toEqual(["x1"])
+    expect(documentSites(1)).toEqual([])
+    expect(dirtyObjects(1).size).toBe(0)
+    const root = { a: { b: { $ref: "#/c" } }, c: {}, d: { e: 1 } }
+    expect(documentSites(root, () => [{ location: ["a", "b"], ref: "#/c" }])).toBe(documentSites(root))
+    expect([...dirtyObjects(root)]).toEqual([root, root.a, root.a.b])
   })
 
   it("scan every $ref site once", () => {
