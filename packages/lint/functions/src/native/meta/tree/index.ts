@@ -1,5 +1,6 @@
-// The ports of the info, docs, tags, servers and security rules to tree rules (stage T1), by the v1 export they port.
+// The ports of the info, docs, tags, servers and security rules to tree rules (stages T1 and T2), by the v1 export they port.
 
+export { operationSecurityRequired } from "./collectors.ts"
 export { operationDescription, operationSummary, parameterDescription } from "./docs.ts"
 export { infoContact, infoLicense, licenseUrl } from "./info.ts"
 export { noUnsafeMarkdown } from "./markdown.ts"

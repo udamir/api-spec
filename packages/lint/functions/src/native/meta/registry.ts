@@ -2,7 +2,7 @@
 // `server-security-defined` (AsyncAPI servers) is the `asyncapi` group's; `serverSecurityDefined` of `./security.ts`
 // is the scheme part of server lists that `operation-security-defined`'s checks share, kept for its unit tests. Each
 // class L and C rule carries its tree rule (design chapter 16, stage T1, `./tree/`): the tree engine runs it, the model
-// engine the v1 `check`; `operation-security-required` (class X) stays on the v1 adapter.
+// engine the v1 `check`; the class X rules are collectors there (stage T2, `./tree/collectors.ts`).
 
 import { operationDescription, operationSummary, parameterDescription } from "./docs.ts"
 import { infoContact, infoLicense, licenseUrl } from "./info.ts"
@@ -36,7 +36,7 @@ export const metaRules: Readonly<Record<string, NativeRuleImplementation>> = {
   "no-server-trailing-slash": ported(noServerTrailingSlash, tree.noServerTrailingSlash),
   "server-variables": ported(serverVariables, tree.serverVariables),
   "operation-security-defined": ported(operationSecurityDefined, tree.operationSecurityDefined),
-  "operation-security-required": operationSecurityRequired,
+  "operation-security-required": ported(operationSecurityRequired, tree.operationSecurityRequired),
 }
 
 export type { NativeProfile, NativeRuleImplementation, NativeRuleRequest } from "./types.ts"

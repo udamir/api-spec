@@ -1,7 +1,9 @@
 // `tag-description` (class L; C with `scope: root`), `tags-alphabetical` and the native `no-duplicated-tag-names`
 // (class C: the document's version and tag list) as tree rules, with the v1 checks of `../tags.ts`. Redocly's
-// `no-duplicated-tag-names` (one name set for the document, reported in `finalize`, class X) stays on the v1 adapter.
+// `no-duplicated-tag-names` (one name set for the document, reported in `finalize`, class X) is a collector
+// (`./collectors.ts`).
 
+import { redoclyDuplicatedTagNames } from "./collectors.ts"
 import { definedAndNonEmptyIn, isRedocly } from "../support.ts"
 import { rootTagsOf } from "../tag-lists.ts"
 import {
@@ -61,7 +63,7 @@ export const tagsAlphabetical: Port = (request) => {
 }
 
 export const noDuplicatedTagNames: Port = (request) => {
-  if (isRedocly(request)) return undefined
+  if (isRedocly(request)) return redoclyDuplicatedTagNames(request)
   const { kinds, ignoreCase } = duplicatesOptions(request)
   return port<Root>({
     kinds,

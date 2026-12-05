@@ -34,7 +34,7 @@ interface Exception {
   readonly methods?: readonly string[]
 }
 
-const isException = (item: unknown): item is Exception => {
+export const isException = (item: unknown): item is Exception => {
   const methods = getProp(item, "methods")
   return (
     typeof getProp(item, "path") === "string" &&
@@ -44,9 +44,9 @@ const isException = (item: unknown): item is Exception => {
 
 const isExceptions = (value: unknown): value is readonly Exception[] => Array.isArray(value) && value.every(isException)
 
-const EXCEPTIONS: OptionCheck = { expected: "an array of { path, methods } objects", test: isExceptions }
+export const EXCEPTIONS: OptionCheck = { expected: "an array of { path, methods } objects", test: isExceptions }
 
-const excepted = (exceptions: readonly Exception[], path: string, method: string): boolean =>
+export const excepted = (exceptions: readonly Exception[], path: string, method: string): boolean =>
   exceptions.some(
     (item) =>
       item.path === path && (item.methods === undefined || item.methods.some((m) => m.toLowerCase() === method)),
@@ -61,8 +61,15 @@ interface State {
   readonly unsecured: Unsecured[]
 }
 
+/** A path item as the rule reads it: its key, kind and the node above (a model node or a tree node's view). */
+export interface ItemPlace {
+  readonly key: string | number | undefined
+  readonly kind: string
+  parent(): ItemPlace | undefined
+}
+
 /** The key a path item is written under (its reference site's for a `$ref`'d one): Redocly's `PathItem` key. */
-export const pathItemKey = (item: ModelNode | undefined): string => {
+export const pathItemKey = (item: ItemPlace | undefined): string => {
   const parent = item?.parent()
   return String((parent?.kind === "oas:Reference" ? parent : item)?.key ?? "")
 }
@@ -95,7 +102,7 @@ const collectXWebhooks = (node: ModelNode, exceptions: readonly Exception[], sta
     }
 }
 
-const MESSAGES = {
+export const MESSAGES = {
   redocly: {
     openapi: "Every operation should have security defined on it or on the root level.",
     asyncapi: "Every operation should have security defined on it.",
@@ -107,7 +114,7 @@ const MESSAGES = {
 }
 
 /** Redocly's AsyncAPI `security-defined` links its own page. */
-const ASYNC_REFERENCE = { documentationUrl: `${REDOCLY_DOCS}/async/security-defined` }
+export const ASYNC_REFERENCE = { documentationUrl: `${REDOCLY_DOCS}/async/security-defined` }
 
 const report = (
   context: NativeRuleContext,

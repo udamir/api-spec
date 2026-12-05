@@ -72,8 +72,10 @@ const async3 = (root: unknown): JsonPath[] => {
   })
 }
 
+/** Where the operations of an AsyncAPI document are that no security covers. */
+export const unsecuredPaths = (root: unknown, version: SpecVersion): JsonPath[] =>
+  version === "async3" ? async3(root) : async2(root)
+
 /** The operations of an AsyncAPI document that no security covers. */
-export const asyncUnsecured = (document: ModelNode, context: NativeRuleContext, version: SpecVersion): Unsecured[] => {
-  const paths = version === "async3" ? async3(context.root) : async2(context.root)
-  return paths.map((path) => ({ at: document, path }))
-}
+export const asyncUnsecured = (document: ModelNode, context: NativeRuleContext, version: SpecVersion): Unsecured[] =>
+  unsecuredPaths(context.root, version).map((path) => ({ at: document, path }))

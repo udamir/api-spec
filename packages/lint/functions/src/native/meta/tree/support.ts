@@ -3,7 +3,7 @@
 // and carried by the v1 rule (`NativeRule.tree`): the tree engine runs it, the model engine keeps running the v1
 // `check` (the oracle of the engine differential) until T7 removes the v1 API. Each port keeps its v1 rule's targets,
 // messages, places, options and vendor facets byte for byte; the class X rules (Redocly's `no-duplicated-tag-names`,
-// `operation-security-required`) stay on the v1 adapter.
+// `operation-security-required`) are collectors (stage T2, `./collectors.ts`).
 
 import {
   defineRule,
@@ -20,8 +20,8 @@ import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 /** A port as built: its id is the v1 rule's name. */
 export type PortRule<S = unknown> = Omit<RuleDefinition<S>, "id">
 
-/** A request's port; undefined where the rule stays on the v1 adapter. */
-export type Port = (request: NativeRuleRequest) => PortRule | undefined
+/** A request's port. */
+export type Port = (request: NativeRuleRequest) => PortRule
 
 /** The v1 implementation whose rules carry their port (checked options first: the v1 `create` validates them). */
 export const ported = (implementation: NativeRuleImplementation, port: Port): NativeRuleImplementation => ({
@@ -29,7 +29,7 @@ export const ported = (implementation: NativeRuleImplementation, port: Port): Na
   create: (request) => {
     const rule = implementation.create(request)
     const tree = port(request)
-    return tree === undefined ? rule : { ...rule, tree: defineRule({ ...tree, id: rule.name }) }
+    return { ...rule, tree: defineRule({ ...tree, id: rule.name }) }
   },
 })
 

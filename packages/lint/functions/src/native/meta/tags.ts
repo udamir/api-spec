@@ -3,7 +3,7 @@
 // first tag out of order (Spectral's granularity, Redocly's location, `ignoreCase`); no-duplicated-tag-names every tag
 // list (`scope: all`), a duplicate within one list. Under the Redocly profile Redocly's tag-wide name set is kept.
 
-import { getProp, getString, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
+import { getProp, getString, type JsonPath, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { ownerOf, rootTags, tagName } from "./tag-lists.ts"
 import {
   API,
@@ -201,11 +201,43 @@ const REDOCLY_ORDER: Readonly<Record<string, readonly string[]>> = {
   async3: ["info", "servers", "channels", "operations", "components"],
 }
 
-const rank = (version: SpecVersion, node: ModelNode): number => {
+/** Redocly's walk rank of a tag: its document member's place in the visiting order. */
+const rank = (version: SpecVersion, path: JsonPath): number => {
   const order = REDOCLY_ORDER[String(version)] ?? []
-  const index = order.indexOf(String(node.path[0]))
+  const index = order.indexOf(String(path[0]))
   return index < 0 ? order.length : index
 }
+
+/** A tag as the collector met it. */
+export interface MetTag {
+  readonly value: unknown
+  readonly path: JsonPath
+}
+
+/** Redocly: in its walk order, every later tag of a seen name (each object once) is reported at the tag. */
+export const duplicateTags = (
+  version: SpecVersion,
+  tags: readonly MetTag[],
+  ignoreCase: boolean,
+  report: (problem: { readonly message: string; readonly path: JsonPath }) => void,
+): void => {
+  const ordered = tags
+    .map((tag, i) => ({ tag, i, rank: rank(version, tag.path) }))
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+  const names = new Set<string>()
+  const objects = new Set<unknown>()
+  for (const { tag } of ordered) {
+    if (objects.has(tag.value)) continue
+    objects.add(tag.value)
+    const name = tagName(tag.value, ignoreCase)
+    if (name !== undefined && names.has(name))
+      report({ message: `Duplicate tag name found: '${String(getProp(tag.value, "name"))}'.`, path: tag.path })
+    else if (name !== undefined) names.add(name)
+  }
+}
+
+/** The kinds of tags. */
+export const TAG_KINDS: readonly string[] = TAG
 
 interface DuplicateState {
   readonly tags: ModelNode[]
@@ -224,20 +256,7 @@ const duplicatesRedocly = (request: NativeRuleRequest) => {
     finalize: (state, context) => {
       const first = state.tags[0]
       if (first === undefined) return
-      const version = versionOf(first)
-      const ordered = state.tags
-        .map((node, i) => ({ node, i, rank: rank(version, node) }))
-        .sort((a, b) => a.rank - b.rank || a.i - b.i)
-      const names = new Set<string>()
-      const objects = new Set<unknown>()
-      for (const { node } of ordered) {
-        if (objects.has(node.value)) continue
-        objects.add(node.value)
-        const name = tagName(node.value, ignoreCase)
-        if (name !== undefined && names.has(name))
-          context.report({ message: `Duplicate tag name found: '${String(getProp(node.value, "name"))}'.`, at: node })
-        else if (name !== undefined) names.add(name)
-      }
+      duplicateTags(versionOf(first), state.tags, ignoreCase, (problem) => context.report(problem))
     },
   })
 }
