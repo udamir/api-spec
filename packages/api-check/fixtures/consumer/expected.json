@@ -1,0 +1,92 @@
+{
+  "@aspec/lint/rule": {
+    "definitions": [
+      {
+        "id": "consumer-summary-length",
+        "severity": "warn",
+        "kinds": [
+          "Operation"
+        ],
+        "paths": [],
+        "collector": false,
+        "options": {
+          "max": 20
+        }
+      },
+      {
+        "id": "consumer-unique-tags",
+        "severity": "error",
+        "kinds": [
+          "Operation"
+        ],
+        "paths": [],
+        "collector": true,
+        "options": null
+      },
+      {
+        "id": "consumer-server-urls",
+        "severity": "info",
+        "paths": [
+          "openapi"
+        ],
+        "collector": false,
+        "options": null
+      }
+    ]
+  },
+  "@aspec/lint/kinds": {
+    "family": "overlay",
+    "detects": true,
+    "duplicate": "registerKinds: the family \"overlay\" or prefix \"ovl\" is taken"
+  },
+  "@aspec/jv": {
+    "standalone": [
+      {
+        "message": "\"name\" property type must be string",
+        "path": [
+          "body",
+          "name"
+        ]
+      }
+    ],
+    "checked": [
+      {
+        "instancePath": "",
+        "schemaPath": "#/required",
+        "keyword": "required",
+        "params": {
+          "missingProperty": "name"
+        },
+        "message": "must have required property 'name'"
+      }
+    ],
+    "examples": [
+      {
+        "path": [
+          "components",
+          "schemas",
+          "Pet",
+          "example"
+        ],
+        "message": "Example does not match the schema: \"example\" property must have required property \"name\""
+      }
+    ]
+  },
+  "@aspec/lint": [
+    "no-empty-servers 1 /servers",
+    "info-contact 1 /info/contact",
+    "info-license 1 /info/license",
+    "info-description 1 /info",
+    "operation-description 1 /paths/~1pets/get/description",
+    "operation-summary 1 /paths/~1pets/get/summary",
+    "operation-tag-defined 1 /paths/~1pets/get/tags/0",
+    "operation-4xx-response 1 /paths/~1pets/get/responses",
+    "operation-description 1 /paths/~1pets/post/description",
+    "operation-operationId 1 /paths/~1pets/post/operationId",
+    "operation-summary 1 /paths/~1pets/post/summary",
+    "operation-tag-defined 1 /paths/~1pets/post/tags/0",
+    "operation-4xx-response 1 /paths/~1pets/post/responses",
+    "no-unused-components 1 /components/schemas/Pet",
+    "valid-schema-example 1 /components/schemas/Pet/example"
+  ]
+}

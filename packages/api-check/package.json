@@ -1,0 +1,28 @@
+{
+  "name": "@aspec/api-check",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The compatibility suite of the published packages @aspec/lint and @aspec/jv: API reports, package checks, type tests and consumer fixtures on the packed tarballs",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "node scripts/check.ts",
+    "check:update": "node scripts/check.ts --update",
+    "verify": "pnpm typecheck && pnpm check"
+  },
+  "devDependencies": {
+    "@aspec/jv": "workspace:*",
+    "@aspec/lint": "workspace:*",
+    "@arethetypeswrong/cli": "0.18.5",
+    "@microsoft/api-extractor": "7.60.1",
+    "@types/node": "26.6.11",
+    "expect-type": "1.4.0",
+    "publint": "0.3.25",
+    "typescript": "7.0.2",
+    "typescript-lowest": "npm:typescript@5.4.5"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
