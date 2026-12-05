@@ -1,8 +1,10 @@
 export type * from "./types.ts"
 export type * from "./ruleset-types.ts"
 export type * from "./location-types.ts"
+export type * from "./tree-types.ts"
+export { defineRule } from "./rule.ts"
 export { itemAt } from "./array.ts"
-export { errorMessage, FastLintError, isFunctionOptionsError, type ErrorCode } from "./errors.ts"
+export { AspecLintError, errorMessage, FastLintError, isFunctionOptionsError, type ErrorCode } from "./errors.ts"
 export {
   getArray,
   getObject,

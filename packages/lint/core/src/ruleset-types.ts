@@ -142,7 +142,8 @@ export interface GivenTarget {
   readonly picks?: readonly AliasPick[]
 }
 
-interface RuleBase {
+/** The members every rule of a compiled ruleset has (Spectral, native and tree rules). */
+export interface RuleBase {
   /** The rule's name in the ruleset (its key in `Ruleset.rules`); location overrides name it. */
   readonly name: string
   /**

@@ -1,0 +1,193 @@
+// Tree rules (design chapter 16 §16.4): the native rule format of the tree engine. The rule API of `@aspec/lint/rule`
+// (`RuleDefinition`, the node view, the rule context, reports) and the internal IR (`TreeRule`). Types only.
+//
+// Visitors and predicates are declared with method syntax, so their parameters are bivariant: a rule with its own state
+// and options type is still a `RuleDefinition` (the engine holds rules of many state types in one list).
+
+import type { FileLocation, RuleLocations } from "./location-types.ts"
+import type { RuleBase, Scope } from "./ruleset-types.ts"
+import type { JsonPath, Segment, Suggestion } from "./types.ts"
+
+/** Severity of a rule as authored. */
+export type SeverityLabel = "error" | "warn" | "info" | "hint"
+
+/** API types: the built-in ones, and the families of registered kind providers. */
+export type Family = "openapi" | "asyncapi" | "arazzo" | "graphapi" | "protoapi" | (string & {})
+
+/** Options of a rule, as configured (or the rule's defaults). */
+export type Options = Readonly<Record<string, unknown>>
+
+/** The profile whose messages a run uses (native wording, or a vendor's). */
+export type Profile = "native" | "redocly" | "spectral"
+
+/** `$ref` handling of path targets: as written (the `$ref` object and its member; the target is not entered). */
+export type Follow = "written"
+
+/** The `$ref` at a reference site. */
+export interface RefView {
+  /** The `$ref` as written in its file (in the bundle when the host does not know the written text). */
+  readonly written: string
+  /** The kind the target is visited with; undefined when the target does not resolve to an object. */
+  readonly targetKind: string | undefined
+  /** Where the target is written; undefined when the reference does not resolve. */
+  readonly targetPath: JsonPath | undefined
+}
+
+/** A kind node above the visited one (its parent chain passes through `$ref` sites). */
+export interface ParentView {
+  readonly value: unknown
+  readonly key: Segment | undefined
+  readonly kind: string
+  readonly labels: readonly string[]
+  /** A `$ref` site whose target the walk visits below it. */
+  readonly reference: boolean
+  /** Where the node is written. */
+  readonly path: JsonPath
+  /** The nearest kind node above this one, optionally of a format kind or label. */
+  parent(kind?: string): ParentView | undefined
+}
+
+/**
+ * What a visitor sees at a node. One object per run, updated in place: valid only during the call, read-only; copy
+ * what you keep (`path` and `writtenPath` are fresh arrays per read; `value` is the document's own value).
+ */
+export interface NodeView {
+  readonly value: unknown
+  readonly key: Segment | undefined
+  /** The object or array the value is a member of (undefined at the root). */
+  readonly container: unknown
+  /** Format kind of the position (`oas:Operation`); `""` on a path position that is no kind node. */
+  readonly kind: string
+  /** Canonical labels of this visit, value- and scope-dependent ones included. */
+  readonly labels: readonly string[]
+  readonly family: Family
+  /** The catalog version (`oas3_1`, `async2`, `arazzo1`, `graphapi`, `protoapi`). */
+  readonly version: string
+  readonly scope: Scope
+  /** The path of this visit (fresh array per read). */
+  readonly path: JsonPath
+  /** Where the value is written in the bundle (fresh array per read). */
+  readonly writtenPath: JsonPath
+  /** Reached through a `$ref` (a followed target, or a node below one). */
+  readonly followed: boolean
+  /** The nearest kind node above, through `$ref` sites, optionally of a format kind or label. */
+  parent(kind?: string): ParentView | undefined
+  /** At a `$ref` site: the reference; undefined elsewhere. */
+  ref(): RefView | undefined
+  /** A canonical property (`name`, `description`, `deprecated`, `required`, `type`, `path`, `method`, …). */
+  prop(name: string): unknown
+}
+
+/** A place a report names besides its own. */
+export interface ReportPlace {
+  /** A path below the visited node. */
+  readonly path?: JsonPath
+  /** An absolute path (instead of the visited node's). */
+  readonly at?: JsonPath
+  /** A place in a file of the bundle. */
+  readonly location?: FileLocation
+  readonly onKey?: boolean
+  readonly message?: string
+}
+
+/** A problem. `path` is below the visited node (the root in `finalize`), `at` absolute. */
+export interface Report extends ReportPlace {
+  readonly message: string
+  /** The `$ref` site the node was reached through (Redocly's `from`): a place, or `"site"` for the visit's own site. */
+  readonly from?: ReportPlace | "site"
+  readonly related?: readonly ReportPlace[]
+  readonly suggest?: readonly Suggestion[]
+  /** The result's severity instead of the rule's. */
+  readonly severity?: SeverityLabel
+  readonly documentationUrl?: string
+}
+
+/** Message templates per profile; `{name}` placeholders. */
+export type Messages = Readonly<
+  Record<string, { readonly native: string; readonly redocly?: string; readonly spectral?: string }>
+>
+
+/** The rule's view of one run: one object per (rule, document), created before the walk. */
+export interface RuleContext<S = unknown, O extends Options = Options> {
+  readonly options: O
+  /** The collector state `create` made (undefined without `create`). */
+  state: S
+  readonly profile: Profile
+  report(report: Report): void
+  /** A message of the rule's table in the run's profile (the native one when the profile has none), filled in. */
+  message(id: string, args?: Readonly<Record<string, unknown>>): string
+  /** The parsed document an Arazzo source description's `url` names, when the host loaded it. */
+  sourceDocument(url: string): unknown
+}
+
+/** A visitor (bivariant in its parameters). */
+export type Visitor<S = unknown, O extends Options = Options> = {
+  visit(node: NodeView, ctx: RuleContext<S, O>): void
+}["visit"]
+
+/** A node filter (bivariant in its parameters). */
+export type NodeFilter<S = unknown, O extends Options = Options> = {
+  when(node: NodeView, ctx: RuleContext<S, O>): boolean
+}["when"]
+
+/** A position of a path tree: what runs there. */
+export interface PathNode<S = unknown, O extends Options = Options> {
+  readonly visit?: Visitor<S, O>
+  /** Only nodes whose kind or labels include one of these. */
+  readonly kinds?: readonly string[]
+  readonly when?: NodeFilter<S, O>
+}
+
+/**
+ * A path tree in json-crawl syntax: `"/name"` (key `name`), `"/x-*"` (a prefix, string keys only), `"/*"` (any key or
+ * index), `"/**"` (any depth below), `"/0"` (an index). Precedence exact > longest prefix > `/*`, `/**` carried down;
+ * every matching position runs (rule trees merge). Keys with `/` or `~` are written JSON-pointer-escaped.
+ */
+export interface PathTree<S = unknown, O extends Options = Options> extends PathNode<S, O> {
+  readonly [key: `/${string}`]: PathTree<S, O> | undefined
+}
+
+/** A tree rule as authored (`defineRule`). */
+export interface RuleDefinition<S = unknown, O extends Options = Options> {
+  /** Canonical id: the result code. */
+  readonly id: string
+  readonly severity: SeverityLabel
+  readonly description?: string
+  readonly documentationUrl?: string
+  /** API types the rule runs on (absent: every type that has one of its targets). */
+  readonly families?: readonly Family[]
+  /** Catalog versions the rule runs on (absent: every version). */
+  readonly versions?: readonly string[]
+  readonly options?: { readonly defaults: O }
+  /** Kind targets: format kinds or labels with the rule's `visit`, or a visitor per kind. */
+  readonly kinds?: readonly string[] | Readonly<Record<string, Visitor<S, O>>>
+  /** Path targets per API type. */
+  readonly paths?: Readonly<Partial<Record<Family, PathTree<S, O>>>>
+  readonly follow?: Follow
+  /** Kind targets: check each object once over every kind and scope it is visited with (default true). */
+  readonly once?: boolean
+  /** Node filter of the kind targets. */
+  readonly when?: NodeFilter<S, O>
+  readonly visit?: Visitor<S, O>
+  /** Runs at `$ref` sites of the rule's kinds (with `node.ref()`). */
+  readonly ref?: Visitor<S, O>
+  /** Collector: state per document, created before the walk. */
+  create?(options: O): S
+  /** Collector: reports after the walk. */
+  finalize?(ctx: RuleContext<S, O>): void
+  readonly messages?: Messages
+  readonly locations?: RuleLocations
+}
+
+/** The internal IR of a tree rule: the ruleset fields of every rule plus the definition. */
+export interface TreeRule extends RuleBase {
+  readonly type: "tree"
+  readonly rule: RuleDefinition
+  readonly options: Options
+  /** API types the rule runs on (`null`: every type that has one of its targets). */
+  readonly families: readonly string[] | null
+  /** Catalog versions the rule runs on (`null`: every version). */
+  readonly versions: readonly string[] | null
+  /** Called with the rule's context right after its `create` (the v1 adapter reports its `create` failure there). */
+  readonly start?: (ctx: RuleContext) => void
+}

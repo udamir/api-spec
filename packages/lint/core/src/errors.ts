@@ -11,15 +11,20 @@ export type ErrorCode =
   | "aborted"
   | "internal"
 
-export class FastLintError extends Error {
+export class AspecLintError extends Error {
   readonly code: ErrorCode
 
   constructor(code: ErrorCode, message: string, options?: ErrorOptions) {
     super(message, options)
-    this.name = "FastLintError"
+    this.name = "AspecLintError"
     this.code = code
   }
 }
+
+/** @deprecated Renamed to `AspecLintError` (the same class); this alias will be removed in a later major version. */
+export const FastLintError = AspecLintError
+/** @deprecated Renamed to `AspecLintError`. */
+export type FastLintError = AspecLintError
 
 /** Message of any thrown value. */
 export const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error))

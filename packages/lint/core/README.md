@@ -36,5 +36,5 @@ Shared types and helpers of every aspec lint package. No runtime dependencies; r
 | `LineMap`, `lineStarts`, `LineEndings`, `range`, `EMPTY_RANGE` | offsets to line/character; the line index is built lazily in one linear pass; line endings are `"any"` (`\n`, `\r\n`, lone `\r`; the default, JSON) or `"lf"` (`\n` only, `@stoplight/yaml`); `LineMap.starts` exposes the line starts |
 | `toSeverity`, `isSeverityValue`, `severityName`, `SEVERITY` | Spectral severity values |
 | `codePointCompare`, `textCollator`, `numericCollator`, `compareRanges`, `sign`, `Collator` | deterministic ordering. `textCollator` and `numericCollator` compare as `new Intl.Collator("en")` and `new Intl.Collator("en", { numeric: true })` do; text of printable ASCII is compared without ICU (its root collation, verified against `Intl.Collator` on generated strings), and the ICU collator is created on first use for other text (creating one takes about 5 ms of every start) |
-| `FastLintError`, `errorMessage` | the error type crossing packages (`code` + message) |
+| `AspecLintError`, `errorMessage` | the error type crossing packages (`code` + message) |
 | `isFunctionOptionsError(error)` | true for an `Error` with `code: "invalid-function-options"` and an array `path` (`FunctionOptionsErrorShape`), whichever package threw it |

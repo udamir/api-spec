@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vite-plus/test"
 import { itemAt } from "./array.ts"
-import { errorMessage, FastLintError, isFunctionOptionsError } from "./errors.ts"
+import { AspecLintError, errorMessage, FastLintError, isFunctionOptionsError } from "./errors.ts"
+import { defineRule } from "./rule.ts"
 import { codePointCompare, compareRanges, numericCollator, sign, textCollator } from "./order.ts"
 import { EMPTY_RANGE, LineMap, lineStarts, range } from "./range.ts"
 import { isSeverityValue, SEVERITY, severityName, toSeverity } from "./severity.ts"
 
 describe("errors", () => {
   it("carries a code", () => {
-    const error = new FastLintError("internal", "boom", { cause: 1 })
+    const error = new AspecLintError("internal", "boom", { cause: 1 })
     expect(error.code).toBe("internal")
-    expect(error.name).toBe("FastLintError")
+    expect(error.name).toBe("AspecLintError")
+    expect(FastLintError).toBe(AspecLintError)
+    expect(new FastLintError("internal", "old name")).toBeInstanceOf(AspecLintError)
     expect(errorMessage(error)).toBe("boom")
     expect(errorMessage(42)).toBe("42")
   })
@@ -98,5 +101,12 @@ describe("itemAt", () => {
     expect(itemAt([1, 2], 1)).toBe(2)
     expect(() => itemAt([1], 1)).toThrow(RangeError)
     expect(() => itemAt([1], -1)).toThrow(RangeError)
+  })
+})
+
+describe("defineRule", () => {
+  it("returns the definition as given", () => {
+    const rule = { id: "r", severity: "warn" as const }
+    expect(defineRule(rule)).toBe(rule)
   })
 })
